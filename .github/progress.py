@@ -4,9 +4,9 @@
 Usage: progress.py CUR_DIR [PREV_DIR]
        progress.py --badges OUT_DIR CUR_DIR
 One line per version of MAIN_VERSIONS (fuzzy-matched code, objdiff's fuzzy_match_percent, and its change since
-PREV_DIR when it moved; a 🎉 when it passed a multiple of 10% since PREV_DIR), the other versions' percentages in one
-line under them, then, with PREV_DIR, the Game files whose match changed, with the changed functions of the files
-not yet complete.
+PREV_DIR when it moved; a 🎉 when it passed a multiple of 10% since PREV_DIR; the Game files matched, and their change
+since PREV_DIR when it moved), the other versions' percentages in one line under them, then, with PREV_DIR, the Game
+files whose match changed, with the changed functions of the files not yet complete.
 Files come newly matched first, then rising, then falling, each group by bytes changed (biggest first); more than
 COLLAPSE functions of one file now at 100.00% become one count line. The message stops after the last whole file
 that fits in MAX_CONTENT, with a count of the files left out.
@@ -70,6 +70,8 @@ def load(d, ver):
                                 for f in u.get("functions", [])}}
     measures = {k: int(v) for k, v in m.items() if not k.endswith("_percent")}
     measures["fuzzy_code"] = round(measures.get("total_code", 0) * float(m.get("fuzzy_match_percent", 0.0)) / 100)
+    measures["matched_files"] = sum(u["complete"] for u in units.values())
+    measures["total_files"] = len(units)
     return measures, units
 
 
@@ -180,6 +182,8 @@ def main():
             others.append(f"{ver} {cur_pct:.2f}%")
             continue
         stats = f"{moved}, {stats}" if moved else stats
+        files = cur["matched_files"] - prev["matched_files"] if prev else 0
+        stats += f" · {cur['matched_files']:,} / {cur['total_files']:,} files" + (f" ({files:+})" if files else "")
         who = f"{GAME} {ver}" if len(mains) > 1 else GAME
         lines.append(f"{who} is **{cur_pct:.2f}%** decompiled{end} `{stats}`")
     if others:
