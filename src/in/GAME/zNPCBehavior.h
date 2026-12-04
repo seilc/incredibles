@@ -69,6 +69,8 @@ namespace zNPC
             return speed;
         }
     };
+
+    void setup_teeth();
 } // namespace zNPC
 
 #endif

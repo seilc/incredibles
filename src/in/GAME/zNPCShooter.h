@@ -66,6 +66,11 @@ namespace zNPC
         virtual bool runnable(F32 dt);
         virtual void done_attack();
     };
+
+    struct shooter
+    {
+        static void static_scene_setup();
+    };
 } // namespace zNPC
 
 #endif

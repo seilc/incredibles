@@ -202,6 +202,11 @@ namespace zNPC
             return 20;
         }
     };
+
+    struct missile
+    {
+        static void static_scene_setup();
+    };
 } // namespace zNPC
 
 #endif

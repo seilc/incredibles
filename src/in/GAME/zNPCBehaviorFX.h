@@ -75,6 +75,8 @@ namespace zNPC
             F32 max_rot;
             F32 fade_time;
         };
+
+        static void setup();
     };
 
     class laser_bone : public firing_bone
