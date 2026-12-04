@@ -8,11 +8,9 @@
 class zUICustom
 {
 public:
-    zUICustom(zUI* ui);
+    zUICustom(zUI* ui) : ui(ui) {}
 
     void* operator new(size_t size);
-
-    zUI* GetUI() const;
 
     virtual void Init();
     virtual void Setup();
@@ -30,9 +28,11 @@ public:
     virtual void PostInitMotion();
     virtual void PreApplyMotionFrame(zUIMotionFrame* frame);
     virtual void PostApplyMotionFrame(zUIMotionFrame* frame);
-    virtual bool IsSystem(zUI* ptr);
-    virtual bool IsSignalAllowed(U32 toEvent);
-    virtual bool IsForcePreUpdate();
+    virtual bool IsSystem(zUI*) { return false; }
+    virtual bool IsSignalAllowed(U32) { return true; }
+    virtual bool IsForcePreUpdate() { return false; }
+
+    zUI* GetUI() const { return ui; }
 
 protected:
     zUI* ui;
