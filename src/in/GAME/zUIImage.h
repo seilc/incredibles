@@ -9,7 +9,7 @@ class zUIImage : public zUI
 {
 public:
     zUIImageAsset* GetAsset() const { return (zUIImageAsset*)zUI::GetAsset(); }
-    void SetTexture(U32 id, bool clearPrev);
+    void SetTexture(U32 id, bool clearPrev = false);
 
 private:
     struct ImageState
