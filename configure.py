@@ -637,7 +637,7 @@ config.libs = [
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zAnimCache.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zAnimList.cpp"),
             GameObject(NonMatching, "in/GAME/zAssetTypes.cpp"),
-            GameObject(NonMatching, "in/GAME/zBulletTime.cpp"),
+            GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zBulletTime.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zCam.cpp"),
             GameObject(Matching, "in/GAME/zCameraFly.cpp"),
             GameObject(Matching, "in/GAME/zCameraTweak.cpp"),
