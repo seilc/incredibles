@@ -1,10 +1,15 @@
-The Incredibles (GameCube)  
-[![Build Status]][actions] [![GICE78 Progress]][treemap] <!--[![Code Progress]][progress] [![Data Progress]][progress]--> [![Discord Badge]][discord]
-=============
+# The Incredibles
+
+[![Build Status]][actions] [![GICE78 Progress]][treemap] [![GICF78 Progress]][treemap] [![GICP78 Progress]][treemap] [![GICJ78_20040913 Progress]][treemap] [![GICE78_20040912 Progress]][treemap] [![GICE78_20040719 Progress]][treemap] <!--[![Code Progress]][progress] [![Data Progress]][progress]--> [![Discord Badge]][discord]
 
 [Build Status]: https://github.com/seilc/incredibles/actions/workflows/build.yml/badge.svg
 [actions]: https://github.com/seilc/incredibles/actions/workflows/build.yml
 [GICE78 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGICE78.json
+[GICF78 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGICF78.json
+[GICP78 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGICP78.json
+[GICJ78_20040913 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGICJ78_20040913.json
+[GICE78_20040912 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGICE78_20040912.json
+[GICE78_20040719 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGICE78_20040719.json
 [treemap]: https://seilc.github.io/incredibles/treemap.png
 <!--
 decomp.dev progress badges (hidden until the project is registered on decomp.dev)
@@ -16,46 +21,128 @@ See https://decomp.dev/api for an API overview.
 [Discord Badge]: https://img.shields.io/discord/829152115322257436?color=%237289DA&logo=discord&logoColor=%23FFFFFF
 [discord]: https://discord.gg/dVbGFdYU6A
 
-A work-in-progress matching decompilation of *The Incredibles* for the GameCube (retail and prototype builds, below),
-built on Heavy Iron's EvilEngine. Much of the engine is shared with the [Ratatouille prototype decomp](https://github.com/seilc/rat)
-and the [Rise of the Underminer decomp](https://github.com/seilc/rotu), which this project ports matched code from.
+A work-in-progress decompilation of *The Incredibles* for the GameCube. The game runs on
+[EvilEngine](https://heavyironmodding.org/wiki/EvilEngine), Heavy Iron Studios' (unofficially named) game engine for the
+PlayStation 2, GameCube, and Xbox. It builds 6 versions of the game, from 3 retail discs, a demo disc, and 2 prototypes.
+Each one matches its original executable byte for byte.
+
+Much of the engine code comes from the [Ratatouille prototype](https://github.com/seilc/rat) and
+[Rise of the Underminer](https://github.com/seilc/rotu) decompilations, since all three games share the engine.
+EvilEngine itself is also being decompiled, in [evilengine](https://github.com/seilc/evilengine).
 
 ![Progress treemap][treemap]
 
 This repository does **not** contain any game assets or assembly whatsoever. An existing copy of the game is required.
 
-Full disclosure: this project is AI-assisted since October 23, 2026. The code matched before then was decompiled by
-hand by the contributors below. Since then, an LLM has finished the move to decomp-toolkit, and new code is ported
-or decompiled with its help, then reviewed and checked against the original binary. Matching code is
-byte-identical to the original, but names, types and source structure beyond what the binary and its debug info
-prove may be guesses.
+Code matched before October 23, 2026 was decompiled by hand by the contributors below. Since then, new code has been
+ported or decompiled with the help of an LLM, then reviewed and checked against the original binaries.
 
-Supported versions:
+Matching code is byte-for-byte identical to the original. Names, types, and the layout of the source may still be
+guesses where the binaries don't show them.
 
-- `GICE78` - The Incredibles (USA), retail (SHA-1 `c7413be2fba5b8cc47b7506ecb7785677a4a1c12`)
-- `GICF78` - Les Indestructibles (France), retail (SHA-1 `fd8b7bc9b5149f9d96ac7110b7d53cd2338ca936`)
-- `GICP78` - The Incredibles (Europe), retail (SHA-1 `c73f9b261a25c4109626757f1b992662b4df886d`)
-- `GICJ78_20040913` - The Incredibles (Japan), demo disc, Build 302 (SHA-1 `03820f44b96fe548ab1b233cf9c761a2067c325d`)
-- `GICE78_20040912` - The Incredibles (USA), prototype, Build 300 (SHA-1 `07edbff92cfe28b9a1b8fee6dd3630004d2b3750`)
-- `GICE78_20040719` - The Incredibles (USA), prototype (SHA-1 `cd33c28bb15c6fd41a33a72288a816e4fda0bec7`)
+## Versions
 
-Building
-========
+| Version | What it is |
+| --- | --- |
+| `GICE78` | Retail, USA |
+| `GICF78` | Retail, France (*Les Indestructibles*) |
+| `GICP78` | Retail, Europe |
+| `GICJ78_20040913` | [Japanese demo disc, Build 302 (Sep 13, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_13,_2004_TGS_demo)) |
+| `GICE78_20040912` | [Prototype, USA, Build 300 (Sep 12, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_12,_2004_prototype)) |
+| `GICE78_20040719` | [Prototype, USA (Jul 19, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Jul_19,_2004_prototype)) |
 
-- Install Python 3 and ninja (on Linux/macOS also [wibo](https://github.com/decompals/wibo) or wine; `configure.py`
-  downloads wibo automatically).
-- Copy `sys/main.dol` from the disc to `orig/<version>/sys/main.dol` (its SHA-1 is listed above).
-- Run `python configure.py`, then `ninja`. To build a version other than `GICE78`, pass it with `--version`.
+## Dependencies
 
-The project is built with [decomp-toolkit](https://github.com/encounter/decomp-toolkit) on the
-[dtk-template](https://github.com/encounter/dtk-template) layout; [objdiff](https://github.com/encounter/objdiff)
-reads the generated `objdiff.json`.
+### Windows
 
-Credits
-=======
+On Windows, it's **highly recommended** to use native tooling. WSL or msys2 are **not** required.  
+When running under WSL, [objdiff](#diffing) is unable to get filesystem notifications for automatic rebuilds.
+
+- Install [Python](https://www.python.org/downloads/) and add it to `%PATH%`.
+  - Also available from the [Windows Store](https://apps.microsoft.com/store/detail/python-311/9NRWMJP3717K).
+- Download [ninja](https://github.com/ninja-build/ninja/releases) and add it to `%PATH%`.
+  - Quick install via pip: `pip install ninja`
+
+### macOS
+
+- Install [ninja](https://github.com/ninja-build/ninja/wiki/Pre-built-Ninja-packages):
+
+  ```sh
+  brew install ninja
+  ```
+
+- Install [wine-crossover](https://github.com/Gcenx/homebrew-wine):
+
+  ```sh
+  brew install --cask --no-quarantine gcenx/wine/wine-crossover
+  ```
+
+After OS upgrades, if macOS complains about `Wine Crossover.app` being unverified, you can unquarantine it using:
+
+```sh
+sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
+```
+
+### Linux
+
+- Install [ninja](https://github.com/ninja-build/ninja/wiki/Pre-built-Ninja-packages).
+- For non-x86(_64) platforms: Install wine from your package manager.
+  - For x86(_64), [wibo](https://github.com/decompals/wibo), a minimal 32-bit Windows binary wrapper, will be automatically downloaded and used.
+
+## Building
+
+- Clone the repository:
+
+  ```sh
+  git clone https://github.com/seilc/incredibles.git
+  ```
+
+- Using [Dolphin Emulator](https://dolphin-emu.org/), extract your game to `orig/<VERSION>`, such as `orig/GICE78`.
+  - To save space, the only necessary file is `sys/main.dol`. Any others can be deleted.
+- Configure:
+
+  ```sh
+  python configure.py                       # USA
+  python configure.py -v GICE78_20040719    # Jul 19, 2004 prototype
+  ```
+
+  Leave out `-v` to get `GICE78`. Any version from the table above works.
+
+- Build:
+
+  ```sh
+  ninja
+  ```
+
+  The game's executable is written to `build/<VERSION>/main.dol`.
+
+## Running
+
+To run a build, copy its executable over `sys/main.dol` in a full extracted copy of the disc, then open that file in
+Dolphin.
+
+## Code style
+
+Much of the code comes from the Ratatouille decompilation and keeps its layout, so some of it looks inconsistent on
+purpose.
+
+Please don't run an auto-formatter over the C/C++ source. New code uses 4-space indents, puts function braces on their
+own line, and keeps control-statement braces on the same line.
+
+## Diffing
+
+Once the initial build succeeds, an `objdiff.json` should exist in the project root.
+
+Download the latest release from [encounter/objdiff](https://github.com/encounter/objdiff). Under project settings, set `Project directory`. The configuration should be loaded automatically.
+
+Select an object from the left sidebar to begin diffing. Changes to the project will rebuild automatically: changes to source files, headers, `configure.py`, `splits.txt` or `symbols.txt`.
+
+![](assets/objdiff.png)
+
+## Credits
 
 **[bfbbdecomp/bfbb](https://github.com/bfbbdecomp/bfbb)** -
-Code ported from it: engine code, types and the Bink headers.
+Code ported from it: engine code, types, and the Bink headers.
 
 **[@seilc](https://github.com/seilc)** -
 Starting the project, working on tools, decompilation.
@@ -77,6 +164,10 @@ Writing [documentation](https://github.com/bfbbdecomp/bfbb/blob/master/docs/Walk
 
 **[@mkst](https://github.com/mkst)** ([conker](https://github.com/mkst/conker)) -
 Continuous Integration for the original build.
+
+**[@encounter](https://github.com/encounter)** -
+Creating [decomp-toolkit](https://github.com/encounter/decomp-toolkit),
+[dtk-template](https://github.com/encounter/dtk-template), and [objdiff](https://github.com/encounter/objdiff).
 
 And to [everyone else](https://github.com/seilc/incredibles/graphs/contributors) who has contributed to the project
 in any way.
