@@ -13,7 +13,7 @@ that fits in MAX_CONTENT, with a count of the files left out.
 Optional environment, for the line naming who pushed what: PUSHER (GitHub login), REPO (owner/name), HEAD_SHA,
 PREV_SHA, COMMITS (the number of commits pushed).
 Prints nothing when nothing changed since PREV_DIR.
-With --badges, writes instead a shields.io endpoint badge for each version's line, OUT_DIR/<VERSION>.json, for the
+With --badges, writes instead a shields.io endpoint badge for each version, OUT_DIR/<VERSION>.json, for the
 README (published to GitHub Pages with treemap.py's image).
 Each directory holds <VERSION>_report/report.json, as downloaded from the Build workflow's artifacts.
 """
@@ -127,9 +127,9 @@ def contributor():
 
 
 def badges(out_dir, cur_dir):
-    """Write OUT_DIR/<VERSION>.json for each version of MAIN_VERSIONS: the percentage its line shows, labelled with
-    the version, or "decompiled" when there is only one."""
-    rows = [(ver, load(cur_dir, ver)) for ver in MAIN_VERSIONS]
+    """Write OUT_DIR/<VERSION>.json for each version of VERSIONS: its code percentage, labelled with the version, or
+    "decompiled" when there is only one."""
+    rows = [(ver, load(cur_dir, ver)) for ver in VERSIONS]
     rows = [(ver, loaded[0]) for ver, loaded in rows if loaded]
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     for ver, cur in rows:
