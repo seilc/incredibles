@@ -709,7 +709,7 @@ config.libs = [
             GameObject(NonMatching, "in/GAME/zNPCLobber.cpp"),
             GameObject(NonMatching, "in/GAME/zNPCMelee.cpp"),
             GameObject(NonMatching, "in/GAME/zNPCMeleeShielded.cpp"),
-            GameObject(NonMatching, "in/GAME/zNPCMgr.cpp"),
+            GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zNPCMgr.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zNPCMine.cpp"),
             GameObject(NonMatching, "in/GAME/zNPCNavigation.cpp"),
             GameObject(NonMatching, "in/GAME/zNPCNavigationMesh.cpp"),

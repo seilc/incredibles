@@ -3,6 +3,8 @@
 
 #include "types.h"
 
+struct xFactory;
+
 enum en_npctyp
 {
     NPC_TYPE_UNKNOWN,
@@ -125,6 +127,9 @@ struct zNPCTypeInfo
     void(*reset)();
 };
 
+void zNPCTypes_StartupTypes();
+void zNPCTypes_ShutdownTypes();
+void zNPCTypes_RegisterTypes(xFactory* fac);
 const zNPCTypeInfo* zNPCTypesGetInfo();
 
 #endif

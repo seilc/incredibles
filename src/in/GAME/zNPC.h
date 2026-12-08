@@ -96,6 +96,11 @@ namespace zNPC
         {
             return type;
         }
+
+        void set_type(U32 type)
+        {
+            this->type = type;
+        }
     };
 
     void destroy_npc(xFactoryInst* inst);
