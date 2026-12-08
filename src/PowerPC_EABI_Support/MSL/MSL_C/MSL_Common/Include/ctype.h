@@ -7,6 +7,7 @@ extern "C" {
 
 extern int isdigit(int);
 extern int isprint(int);
+extern int isspace(int);
 
 #ifdef __cplusplus
 }
