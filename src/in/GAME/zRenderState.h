@@ -51,10 +51,26 @@ typedef enum _SDRenderState
     SDRS_LaserBolt,
     SDRS_PatStunRings,
     SDRS_Decal,
+    SDRS_UberLaser,
+    SDRS_GCWaterBumpGen,
     SDRS_Total = -1
 } SDRenderState;
 
-void zRenderState(SDRenderState next);
+// sRSBits
+#define k_ZRENDERSTATE_TEXTUREFILTER 0x1
+#define k_ZRENDERSTATE_TEXTUREADDRESS 0x2
+#define k_ZRENDERSTATE_FOG 0x4
+#define k_ZRENDERSTATE_VERTEXALPHA 0x8
+#define k_ZRENDERSTATE_CULLMODE 0x10
+#define k_ZRENDERSTATE_SRCBLEND 0x20
+#define k_ZRENDERSTATE_DESTBLEND 0x40
+#define k_ZRENDERSTATE_SHADEMODE 0x80
+#define k_ZRENDERSTATE_ZWRITE 0x100
+#define k_ZRENDERSTATE_ZTEST 0x200
+
+void zRenderStateInit();
 SDRenderState zRenderStateCurrent();
+void zRenderStateBegin();
+void zRenderState(SDRenderState next);
 
 #endif
