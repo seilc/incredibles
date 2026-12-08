@@ -59,6 +59,21 @@ inline void trim_ws(const char*& text, size_t& size)
 
 inline void trim_ws(substr& s) { trim_ws(s.text, s.size); }
 
+inline char* trim_ws(char* text)
+{
+    while (is_ws(*text))
+        text++;
+
+    char* tail = text;
+    for (char* s = text; *s; s++) {
+        if (!is_ws(*s))
+            tail = s + 1;
+    }
+
+    *tail = '\0';
+    return text;
+}
+
 inline const char* find_char(const substr& s, char c)
 {
     if (!s.text) return NULL;

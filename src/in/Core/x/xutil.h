@@ -20,7 +20,7 @@ F32 xClampAngle0_2PI(F32 angle);
 void quicksort_int(void* base, size_t num, size_t width, size_t key_offset);
 void quicksort_uint(void* base, size_t num, size_t width, size_t key_offset);
 void quicksort_float(void* base, size_t num, size_t width, size_t key_offset);
-void quicksort_istr(void* base, size_t num, size_t width, size_t key_offset);
+void quicksort_istr(void* base, size_t num, size_t width, size_t key_offset = 0);
 void isort_int(void* base, size_t num, size_t width, size_t key_offset); // UNUSED
 void isort_float(void* base, size_t num, size_t width, size_t key_offset);
 void isort_istr(void* base, size_t num, size_t width, size_t key_offset); // UNUSED
