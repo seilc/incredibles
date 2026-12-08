@@ -48,6 +48,7 @@
 #define HASH_FMVRS01_subtitle                   0x40E82326 // xStrHash("FMVRS01_subtitle")
 #define HASH_FMVRS01a_subtitle                  0x1B3AB547 // xStrHash("FMVRS01a_subtitle")
 #define HASH_FMVRS02a_subtitle                  0x820F4AF0 // xStrHash("FMVRS02a_subtitle")
+#define HASH_fx_bot_dust                        0xDCDD4B8B // xStrHash("fx_bot_dust")
 #define HASH_fx_streak2                         0x9F681A2B // xStrHash("fx_streak2")
 #define HASH_gc_water_lightkit                  0x01092433 // xStrHash("gc_water_lightkit")
 #define HASH_gc_wbump                           0xBE266DB6 // xStrHash("gc_wbump")
