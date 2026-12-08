@@ -6,6 +6,7 @@
 #include "xSnd.h"
 
 struct RwTexture;
+struct zWireframeAsset;
 
 namespace stats
 {
@@ -105,6 +106,25 @@ private:
     F32 waitTime;
 };
 
+class zUICustomWireframe : public zUICustom
+{
+public:
+    zUICustomWireframe(zUI* ui);
+
+    virtual void Init();
+    virtual bool PreRender();
+    virtual void PreUpdate(F32 dt);
+    virtual void Exit();
+
+private:
+    zWireframeAsset* wireframeAsset;
+    RwIm2DVertex* vertices;
+    F32 dX;
+    F32 dY;
+    F32 rotation;
+    F32 scale;
+};
+
 class zUICustomSecretsScreenControl : public zUICustom
 {
 public:
@@ -126,6 +146,8 @@ private:
     S8 currRow;
     S8 currCol;
 };
+
+extern U32 loadSceneID;
 
 S32 zUIIncrediblesGetPauseType();
 
