@@ -10,6 +10,7 @@ struct zFlame;
 #define k_ZTRANSIENT_TYPE_FLAME 0x1
 #define k_ZTRANSIENT_TYPE_EXPLOSION 0x2
 #define k_ZTRANSIENT_TYPE_ALL 0x3
+#define k_ZTRANSIENT_TYPE_MODEL 0x4
 
 namespace zTransient {
 

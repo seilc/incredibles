@@ -120,8 +120,19 @@ protected:
         stack = it;
     }
 
-    void link(node_base* a, node_base* b);
-    void unlink(node_base* it);
+    void link(node_base* it, node_base* at)
+    {
+        it->next = at;
+        it->prev = at->prev;
+        it->prev->next = it;
+        it->next->prev = it;
+    }
+
+    void unlink(node_base* it)
+    {
+        it->prev->next = it->next;
+        it->next->prev = it->prev;
+    }
 };
 
 template <class T>
@@ -151,9 +162,20 @@ public:
     node_type* end() const { return (node_type*)&tail; }
     T& back() { return ((node_type*)tail.prev)->value; }
 
+    node_type* insert(node_type* it)
+    {
+        return (node_type*)pool_list_base::insert((node_base*)it);
+    }
+
     node_type* erase(node_type* it)
     {
         return (node_type*)pool_list_base::erase((node_base*)it);
+    }
+
+    void move(node_type* it, node_type* at)
+    {
+        unlink((node_base*)it);
+        link((node_base*)it, (node_base*)at);
     }
 
     node_type* get_iterator(const T* value)
@@ -177,6 +199,9 @@ public:
     }
 
     void create(S32 max_size) { create(max_size, new (eMemStaticType_0, 0) T[max_size]); }
+    S32 size() const { return _size; }
+    S32 max_size() const { return _max_size; }
+    bool full() const { return size() == max_size(); }
     void clear() { _size = 0; }
     T* begin() { return _buffer; }
     T* end() { return _buffer + _size; }
