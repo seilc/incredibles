@@ -33,24 +33,32 @@ namespace z
         void register_lightweight(lightweight_system_base* new_system);
     } // namespace lightweight_manager
 
-    template <class T, S32 N>
+    template <class T, S32 size>
+    class lightweight_system : public lightweight_system_base
+    {
+        T object[size];
+        lightweight_system** system;
+        U32 current_id;
+
+    public:
+        lightweight_system(lightweight_system** system);
+
+        T* get_index(U32 index)
+        {
+            return &object[index];
+        }
+    };
+
+    template <class T, S32 size>
     class lightweight
     {
         bool used;
         U32 id;
 
     public:
-        lightweight(bool used)
-        {
-            this->used = used;
-        }
+        static lightweight_system<T, size>*& get_system();
 
-        void set_used(bool value)
-        {
-            used = value;
-        }
-
-        static void add(const T& item);
+        lightweight(bool used) : used(used) {}
 
         virtual void render() const {}
         virtual void post_render_2d() const {}
@@ -58,6 +66,20 @@ namespace z
         virtual void update(F32) {}
         virtual void destroy() {}
         virtual void reset() {}
+
+        static void add(const T& item);
+
+        static T* get_index(U32 index)
+        {
+            return get_system()->get_index(index);
+        }
+
+        bool is_used() const { return used; }
+
+        void set_used(bool value)
+        {
+            used = value;
+        }
     };
 } // namespace z
 
