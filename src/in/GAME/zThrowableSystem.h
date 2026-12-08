@@ -16,5 +16,7 @@ void zThrowableSystemRegister(U32 baseModel, U32 animCode, F32 strongVelocity, F
                               zThrowableDestroyCallback destroy, void* destroyData, zShrapnelAsset* shrapnel,
                               const char* splashName, U32 flags, const xVec3* preferOffset, const xVec3* preferUp);
 bool zThrowableSystemModelAdded(U32 model);
+bool zThrowableSystemCalcTrajectory(xEnt* ent, const xVec3* point, F32 launchVelocity, F32 gravity, F32* angle,
+                                    F32* time);
 
 #endif

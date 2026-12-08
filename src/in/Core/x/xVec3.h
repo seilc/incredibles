@@ -36,6 +36,12 @@ struct xVec3
         *this *= f;
         return 1.0f / f;
     }
+    xVec3 normal() const
+    {
+        xVec3 v = *this;
+        v.normalize();
+        return v;
+    }
     F32 length2() const { return x * x + y * y + z * z; }
     F32 distance(const xVec3& c) const { return (c - *this).length(); }
 

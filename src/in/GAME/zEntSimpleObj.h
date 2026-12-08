@@ -50,4 +50,7 @@ struct zEntSimpleObj : zEnt
     xEntOpacity opacity;
 };
 
+void zEntSimpleObj_Init(zEntSimpleObj* ent, xEntAsset* asset, bool physparams, bool candestroy);
+void zEntSimpleObj_Setup(zEntSimpleObj* ent);
+
 #endif
