@@ -1,15 +1,17 @@
 #ifndef ZSURFACE_H
 #define ZSURFACE_H
 
-#include "xMath3.h"
+#include "xVec3.h"
 #include "zSurfAsset.h"
-
-#include <rwcore.h>
 
 struct xBase;
 struct xCollis;
-struct xSweptSphere;
+struct xModelInstance;
+struct RwTexture;
 struct xSurface;
+struct xSweptSphere;
+struct xSerial;
+struct xScene;
 
 struct zSurfacePropTexAnim
 {
@@ -57,9 +59,23 @@ struct zSurfaceProps
 
 #define zSurfaceGetProps(surf) ((zSurfaceProps*)((surf)->moprops))
 
+void zSurfaceInit();
 void zSurfaceRegisterMapper(U32 assetId);
+void zSurfaceExit();
+void zSurfaceResetSurface(xSurface* surf);
 xSurface* zSurfaceGetSurface(U32 mat_id);
+xSurface* zSurfaceGetSurface(U32 oid, void* optr, xModelInstance* mptr);
 xSurface* zSurfaceGetSurface(const xSweptSphere* sphere);
 xSurface* zSurfaceGetSurface(const xCollis* coll);
+bool zSurfaceOutOfBounds(const xSurface& s);
+F32 zSurfaceGetSlideStartAngle(const xSurface* surf); // UNUSED
+S32 zSurfaceGetDamageType(const xSurface* surf);
+void zSurfaceSlicken(xSurface* surf, S32 dslick); // UNUSED
+void zSurfaceSave(xSurface* ent, xSerial* s);
+void zSurfaceLoad(xSurface* ent, xSerial* s);
+void zSurfaceSetup(xSurface* s);
+void zSurfaceUpdate(xBase* to, xScene* sc, F32 dt);
+xSurface& zSurfaceGetDefault();
+inline void zSurfaceUpdateTextureAnim(F32 dt, xSurface*, zSurfaceProps* moprops);
 
 #endif

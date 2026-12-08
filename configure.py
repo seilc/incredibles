@@ -732,7 +732,7 @@ config.libs = [
             GameObject(NonMatching, "in/GAME/zShrapnel.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zSlideCamera.cpp"),
             GameObject(NonMatching, "in/GAME/zSlideTrack.cpp"),
-            GameObject(NonMatching, "in/GAME/zSurface.cpp"),
+            GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zSurface.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zSymbol.cpp"),
             GameObject(NonMatching, "in/GAME/zTalkBox.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zTaskBox.cpp"),
