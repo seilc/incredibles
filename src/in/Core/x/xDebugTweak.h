@@ -20,6 +20,14 @@ struct tweak_callback
     event_callback on_update;
     convert_callback convert_mem_to_tweak;
     convert_callback convert_tweak_to_mem;
+
+    static tweak_callback create(event_callback on_change, event_callback on_select = NULL, event_callback on_unselect = NULL, event_callback on_start_edit = NULL, event_callback on_stop_edit = NULL, event_callback on_expand = NULL, event_callback on_collapse = NULL, event_callback on_update = NULL, convert_callback convert_mem_to_tweak = NULL, convert_callback convert_tweak_to_mem = NULL)
+    {
+        tweak_callback cb = { on_change, on_select, on_unselect, on_start_edit, on_stop_edit,
+                              on_expand, on_collapse, on_update,
+                              convert_mem_to_tweak, convert_tweak_to_mem };
+        return cb;
+    }
 };
 
 struct tweak_info

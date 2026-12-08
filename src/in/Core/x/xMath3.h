@@ -300,6 +300,12 @@ inline void xMat3x3MulScale(xMat3x3* o, const xMat3x3* m, xVec3* s)
     return xMat3x3MulScaleC(o, m, s->x, s->y, s->z);
 }
 
+inline void xMat4x3RotY(xMat4x3* m, F32 t)
+{
+    xMat3x3RotY(m, t);
+    xVec3Copy(&m->pos, &g_O3);
+}
+
 inline void xMat4x3ScaleC(xMat4x3* m, F32 x, F32 y, F32 z)
 {
     xMat3x3ScaleC(m, x, y, z);
