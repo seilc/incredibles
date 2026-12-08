@@ -9,6 +9,7 @@ class zUIImage : public zUI
 {
 public:
     zUIImageAsset* GetAsset() const { return (zUIImageAsset*)zUI::GetAsset(); }
+    xTextureHandle& GetTexture() const { return texture; }
     void SetTexture(U32 id, bool clearPrev = false);
 
 private:
@@ -21,7 +22,7 @@ private:
 
     ImageState currentImage;
     ImageState startMovementImage;
-    xTextureHandle texture;
+    mutable xTextureHandle texture;
     U32 unk0x94;
 };
 

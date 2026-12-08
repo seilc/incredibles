@@ -6,6 +6,7 @@
 #include "xFile.h"
 #include "xFont.h"
 #include "xGlobals.h"
+#include "xGroup.h"
 #include "xMath.h"
 #include "xpkrsvc.h"
 #include "xRand.h"
@@ -14,6 +15,7 @@
 #include "xstransvc.h"
 #include "xString.h"
 #include "xTextAsset.h"
+#include "xTextureManager.h"
 #include "xutil.h"
 #include "zBase.h"
 #include "zGlobals.h"
@@ -34,6 +36,7 @@
 
 #define MAX_CHECKPOINTS 8
 #define VOLUME_BAR_COUNT 11
+#define TOTAL_BONUS ((U32)69)
 
 struct Scene
 {
@@ -56,9 +59,11 @@ namespace
     xTWEAKABLE xColor VOLUME_ACTIVE_COLOR = { 0x62, 0xD8, 0xFF, 0xFF };
     xTWEAKABLE F32 VOLUME_WIDTH_PERCENTAGE = 0.6f;
     xTWEAKABLE F32 VOLUME_HEIGHT_PERCENTAGE = 0.3f;
+    xTWEAKABLE F32 ARTWORK_SCROLL_TIMER = 0.5f;
 
     Scene scenes[32];
     S32 numScenes;
+    bool unlockedBonus[70];
     char sceneBaseImage[32];
     U32 sceneCurrent;
     U32 sceneCheckPointTotal;
@@ -1169,4 +1174,231 @@ void zUICustomSecretsScreenControl::changeFocusY(S32 dir)
     }
 
     currFocus += currCol;
+}
+
+zUICustomArtworkManager::zUICustomArtworkManager(zUI* ui) : zUICustom(ui)
+{
+}
+
+void zUICustomArtworkManager::Init()
+{
+    xGroup* group = (xGroup*)zSceneFindObject(ui->asset->customWidget);
+
+    items = NULL;
+    control = NULL;
+    bigControl = NULL;
+    bigTextControl = NULL;
+    nextDescription = NULL;
+
+    numItems = 0;
+    for (U32 i = 0; i < xGroupGetCount(group); i++) {
+        xBase* b = xGroupGetItemPtr(group, i);
+        if (b == NULL)
+            continue;
+
+        if (b->baseType == eBaseTypeUIText) {
+            bigTextControl = (zUIText*)b;
+            continue;
+        }
+
+        zUIImage* ui = (zUIImage*)b;
+
+        if (ui->asset->customWidget == 1) {
+            control = ui;
+            continue;
+        }
+        if (ui->asset->customWidget == 2) {
+            bigControl = ui;
+            continue;
+        }
+
+        numItems++;
+    }
+
+    items = (zUIImage**)zUIAllocStaticMemory(numItems * sizeof(zUIImage*));
+
+    S32 itemIterator = 0;
+    for (U32 i = 0; i < xGroupGetCount(group); i++) {
+        xBase* b = xGroupGetItemPtr(group, i);
+        if (b == NULL || b == control || b == bigControl || b->baseType == eBaseTypeUIText)
+            continue;
+
+        zUIImage* image = (zUIImage*)b;
+        items[itemIterator++] = image;
+    }
+
+    selectedArtwork = 0;
+    displayIndex = 0;
+    activeItem = 0;
+    timeBeforeScroll = 0.0f;
+    delayScroll = false;
+}
+
+bool zUICustomArtworkManager::HandleEvent(xBase* from, U32 toEvent, const F32*, xBase*, U32)
+{
+    switch (toEvent) {
+    case eEventInvisible:
+    case eEventUISignalDeactivateScreen:
+    case eEventUISignalDeactivatedScreen:
+        timeBeforeScroll = 0.0f;
+        delayScroll = false;
+        nextDescription = NULL;
+        break;
+
+    case eEventUISignalActivateScreen:
+        selectedArtwork = 0;
+        activeItem = 0;
+        displayIndex = 0;
+        timeBeforeScroll = 0.0f;
+        delayScroll = false;
+        break;
+
+    case eEventUISelect:
+        for (S32 i = 0; i < numItems; i++) {
+            if (from != items[i])
+                continue;
+
+            selectedArtwork = displayIndex + i;
+
+            char buffer[32], textBuffer[48];
+            strcpy(buffer, "UI BONUS ");
+            AddArtworkIndex(buffer, selectedArtwork);
+            strcpy(textBuffer, "UI TXT BONUS DESCRIPTION ");
+            AddArtworkIndex(textBuffer, selectedArtwork);
+            activeItem = i;
+
+            control->SetTexture(xStrHash(buffer));
+            if (bigControl)
+                bigControl->SetTexture(xStrHash(buffer));
+            if (bigTextControl) {
+                nextDescription = xTextFindString(textBuffer);
+                if (!nextDescription)
+                    nextDescription = "";
+                lastDescriptionValid = nextDescription[0] != '\0';
+            }
+            return false;
+        }
+
+        UpdateImages();
+
+        items[activeItem]->HandleEvent(ui, eEventUIFocusOn_Select);
+        items[activeItem]->Signal(eEventUIFocusOn_Select);
+        break;
+
+    case eEventUISignalUp:
+        if (timeBeforeScroll > 0.0f) {
+            lastScrollUp = true;
+            delayScroll = true;
+            break;
+        }
+
+        timeBeforeScroll = ARTWORK_SCROLL_TIMER;
+
+        if (displayIndex > 0) {
+            displayIndex--;
+            UpdateImages();
+
+            items[activeItem]->HandleEvent(ui, eEventUIFocusOn_Select);
+            items[activeItem]->Signal(eEventUIFocusOn_Select);
+
+            items[activeItem]->Signal(eEventSuccess);
+        } else
+            items[activeItem]->Signal(eEventFailure);
+        break;
+
+    case eEventUISignalDown:
+        if (timeBeforeScroll > 0.0f) {
+            lastScrollUp = false;
+            delayScroll = true;
+            break;
+        }
+
+        timeBeforeScroll = ARTWORK_SCROLL_TIMER;
+
+        if (displayIndex + numItems < TOTAL_BONUS) {
+            displayIndex++;
+            UpdateImages();
+
+            items[activeItem]->HandleEvent(ui, eEventUIFocusOn_Select);
+            items[activeItem]->Signal(eEventUIFocusOn_Select);
+
+            items[activeItem]->Signal(eEventSuccess);
+        } else
+            items[activeItem]->Signal(eEventFailure);
+        break;
+
+    case eEventUISignalEnlargeWindow:
+        if (bigTextControl)
+            bigTextControl->Signal(lastDescriptionValid ? eEventSuccess : eEventFailure);
+    }
+
+    return true;
+}
+
+void zUICustomArtworkManager::PreUpdate(F32 dt)
+{
+    if (timeBeforeScroll > 0.0f) {
+        timeBeforeScroll -= dt;
+        if (timeBeforeScroll <= 0.0f) {
+            timeBeforeScroll = 0.0f;
+            if (delayScroll && items[0]->visible) {
+                HandleEvent(NULL, lastScrollUp ? eEventUISignalUp : eEventUISignalDown, NULL, NULL, 0);
+                delayScroll = false;
+            }
+        }
+    }
+
+    if (nextDescription && control->GetTexture().IsReady()) {
+        bigTextControl->SetText(nextDescription);
+        if (bigControl && bigControl->visible)
+            bigTextControl->Signal(lastDescriptionValid ? eEventSuccess : eEventFailure);
+        nextDescription = NULL;
+    }
+}
+
+void zUICustomArtworkManager::UpdateImages()
+{
+    for (S32 i = 0; i < numItems; i++) {
+        S32 realItem = i + displayIndex;
+        char buffer[32];
+
+        strcpy(buffer, "UI BONUS THUMB ");
+        AddArtworkIndex(buffer, realItem);
+
+        items[i]->SetTexture(xStrHash(buffer));
+    }
+
+    ui->Signal(displayIndex > 0 ? eEventUISignalLess : eEventUISignalNoLess);
+    ui->Signal(displayIndex + numItems < TOTAL_BONUS ? eEventUISignalMore : eEventUISignalNoMore);
+}
+
+void zUICustomArtworkManager::AddArtworkIndex(char* buffer, S32 index)
+{
+    static S32 translationTable[TOTAL_BONUS] = {
+        -1, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+        10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+        20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+        30, 31, -2, 33, 36, 42, 44, 45, 47, 48,
+        50, 51, 35, 52, 53, 54, 55, 56, 57, 58,
+        59, 60, 61, 62, 63, 64, 65, 66, 67, 68,
+        69, 70, 71, 72, 73, 74, 75, 76, 77
+    };
+
+    buffer += strlen(buffer);
+    S32 realIndex = translationTable[index];
+    S32 unlockIndex = index == 0 ? 0 : (U32)index <= 31 ? index - 1 : index == 32 ? 0 : index - 2;
+
+    switch (realIndex) {
+    case -1:
+        strcpy(buffer, "HI");
+        break;
+    case -2:
+        strcpy(buffer, "PIXAR");
+        break;
+    default:
+        if (unlockedBonus[unlockIndex])
+            sprintf(buffer, "%d", realIndex);
+        else
+            sprintf(buffer, "NO %d", index % 2 + 1);
+    }
 }

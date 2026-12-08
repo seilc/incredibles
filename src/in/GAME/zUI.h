@@ -68,8 +68,7 @@ public:
     zUI();
 
     zUIAsset* GetAsset() const { return asset; }
-    void HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget,
-                     U32 toParamWidgetID);
+    void HandleEvent(xBase* from, U32 toEvent, const F32* toParam = NULL, xBase* toParamWidget = NULL, U32 toParamWidgetID = 0);
     void Signal(xBase* from, U32 event);
     void Signal(U32 event);
     void Update(F32 dt);
