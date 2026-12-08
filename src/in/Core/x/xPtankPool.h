@@ -166,6 +166,8 @@ struct ptank_pool__color_mat_uv2 : ptank_pool
 
 struct ptank_pool__pos_color_size : ptank_pool
 {
+    enum { GROUP_TYPE = PGT_POS_COLOR_SIZE };
+
     xVec3* pos;
     xColor* color;
     xVec2* size;
@@ -213,6 +215,8 @@ struct ptank_pool__pos_color_size : ptank_pool
 
 struct ptank_pool__pos_color_size_uv2 : ptank_pool
 {
+    enum { GROUP_TYPE = PGT_POS_COLOR_SIZE_UV2 };
+
     xVec3* pos;
     xColor* color;
     xVec2* size;

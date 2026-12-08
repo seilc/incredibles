@@ -12,6 +12,9 @@
 // Reference a variable twice without code, so MWCC gives it a register
 #define DECOMP_FORCEREGISTER(x) ((void)(x), (void)(x))
 
+// Spend an expression's virtual registers without code
+#define DECOMP_FORCEVREGS(...) ((void)(__VA_ARGS__))
+
 // Compile without matching hacks.
 #if defined(NON_MATCHING) || !defined(__MWERKS__)
 #define DECOMP_FORCEACTIVE(...)
