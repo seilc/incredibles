@@ -74,7 +74,7 @@ def load(d, ver):
         meta = u.get("metadata", {})
         if CATEGORY not in meta.get("progress_categories", []):
             continue
-        key = u["name"].split("/", 1)[-1]  # without the build's prefix (ratsgc_m/)
+        key = u["name"].split("/", 1)[-1]  # without the build's prefix (main/)
         um = u.get("measures", {})
         units[key] = {"name": Path(meta.get("source_path") or key).name, "complete": bool(meta.get("complete")),
                       "fuzzy": float(um.get("fuzzy_match_percent", 0.0)), "size": int(um.get("total_code", 0)),
