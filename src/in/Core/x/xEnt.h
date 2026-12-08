@@ -207,6 +207,11 @@ inline void xEntEnable(xEnt* ent)
     xBaseEnable(ent);
 }
 
+inline void xEntDisable(xEnt* ent)
+{
+    xBaseDisable(ent);
+}
+
 inline U32 xEntIsEnabled(const xEnt* ent)
 {
     return xBaseIsEnabled(ent);

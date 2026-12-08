@@ -118,6 +118,7 @@ void xVec3Init(xVec3& o, F32 x, F32 y, F32 z);
 void xVec3AddTo(xVec3& o, const xVec3& v);
 void xVec3AddTo(xVec3* o, const xVec3* v);
 void xVec3Inv(xVec3* o, const xVec3* v);
+void xVec3Inv(xVec3& v);
 F32 xVec3Hdng(xVec3* hdng, const xVec3* a, const xVec3* b);
 F32 xVec3NormalizeSafe(xVec3& v);
 F32 xVec3NormalizeSafe(xVec3& o, const xVec3& v);
@@ -206,6 +207,9 @@ do {                                                                            
     F32 dz__ = (a)->z - (b)->z;                                                                   \
     *(outlen) = dx__ * dx__ + dy__ * dy__ + dz__ * dz__;                                          \
 } while (0)
+
+#define v3cross(o, a, b)                        \
+    (o##x = a##y * b##z - b##y * a##z, o##y = a##z * b##x - b##z * a##x, o##z = a##x * b##y - b##x * a##y)
 
 inline void xVec3::Sub(const xVec3& a, const xVec3& b)
 {

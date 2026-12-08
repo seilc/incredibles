@@ -29,6 +29,7 @@ namespace zNPC
         static navigation_mesh_driven* Get(navigation_mesh* full_mesh, S32 sub_mesh_index);
         void Init(S32 group_index, const xMat4x3& local_space_origin);
         void UpdateGroup(S32 group_num, const xMat4x3* to_world);
+        S32 NumGroups() { return num_groups; }
     };
 
     void get_triangle_uv_pos(F32& u, F32& v, const xVec3* v0, const xVec3* v1, const xVec3* v2, const xVec3& pos);

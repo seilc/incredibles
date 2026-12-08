@@ -94,6 +94,11 @@ inline F32 xatan2(F32 y, F32 x)
     return xAngleClampFast(std::atan2f(y, x));
 }
 
+inline F32 xmin(F32 a, F32 b)
+{
+    return MIN(a, b);
+}
+
 inline void xsinfast(F32& fResult, F32 fAngle)
 {
     F32 fASqr = fAngle * fAngle;

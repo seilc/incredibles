@@ -126,6 +126,13 @@ inline void xVec3Inv(xVec3* o, const xVec3* v)
     o->x = -v->x, o->y = -v->y, o->z = -v->z;
 }
 
+inline void xVec3Inv(xVec3& v)
+{
+    v.x = -v.x;
+    v.y = -v.y;
+    v.z = -v.z;
+}
+
 inline F32 xVec3Length2(const xVec3* v)
 {
     return v->x * v->x + v->y * v->y + v->z * v->z;
