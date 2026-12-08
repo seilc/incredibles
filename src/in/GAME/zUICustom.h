@@ -1,9 +1,13 @@
 #ifndef ZUICUSTOM_H
 #define ZUICUSTOM_H
 
-#include "zUI.h"
+#include "types.h"
 
 #include <new>
+
+class zUI;
+struct xBase;
+struct zUIMotionFrame;
 
 class zUICustom
 {

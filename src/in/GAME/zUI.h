@@ -4,8 +4,8 @@
 #include "xDynAsset.h"
 #include "xColor.h"
 #include "zUIAsset.h"
+#include "zUICustom.h"
 
-struct zUICustom;
 struct zUIMotionAsset;
 
 struct zUIMotionFrame
@@ -27,16 +27,6 @@ struct zUIMotionFrame
 
 class zUI : public xBase
 {
-    // zUI's member variables are split;
-    // some of them are defined before the virtual functions
-    // and some of them are defined after.
-    // This affects where the vtable pointer is stored.
-    // The current split gives the correct vtable offset,
-    // so it shouldn't need to be changed.
-    // However, it's likely that not everything should be public
-    // and we might want to change some things to protected or private
-    // (the Do* functions are likely protected and
-    // all the member variables are likely private)
 public:
     struct State
     {
@@ -49,7 +39,7 @@ public:
         U8 pad[3];
     };
 
-    zUIAsset* asset;
+    const zUIAsset* asset;
     State current;
     State startMovement;
     F32 z;
@@ -67,13 +57,57 @@ public:
 
     zUI();
 
-    zUIAsset* GetAsset() const { return asset; }
+    zUIAsset* GetAsset() const { return (zUIAsset*)asset; }
     void HandleEvent(xBase* from, U32 toEvent, const F32* toParam = NULL, xBase* toParamWidget = NULL, U32 toParamWidgetID = 0);
     void Signal(xBase* from, U32 event);
     void Signal(U32 event);
-    void Update(F32 dt);
-    void Render() const;
-    void Exit();
+
+    void Setup()
+    {
+        DoSetup();
+        if (custom) {
+            custom->Setup();
+        }
+    }
+
+    void Reset()
+    {
+        DoReset();
+        if (custom)
+            custom->Reset();
+    }
+
+    void Render() const
+    {
+        if (custom) {
+            if (!custom->PreRender()) {
+                return;
+            }
+        }
+        DoRender();
+        if (custom) {
+            custom->PostRender();
+        }
+    }
+
+    void Update(F32 dt)
+    {
+        if (custom) {
+            custom->PreUpdate(dt);
+        }
+        DoUpdate(dt);
+        if (custom) {
+            custom->PostUpdate(dt);
+        }
+    }
+
+    void Exit()
+    {
+        if (custom) {
+            custom->Exit();
+        }
+        DoExit();
+    }
 
     virtual U32 GetSortKey() const = 0;
     virtual bool Blends() const;
@@ -98,10 +132,11 @@ public:
     virtual void Visible();
     virtual void Invisible();
 
+private:
     zUIMotionAsset* motion;
     F32 motionTime;
-    U8 motionFiredEvent;
-    U8 motionLoop;
+    bool motionFiredEvent;
+    bool motionLoop;
 };
 
 typedef void* (*zUICustomStaticAllocator)(U32 size, void* user);

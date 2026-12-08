@@ -5,7 +5,7 @@
 
 void iDrawBegin();
 void iDrawEnd();
-void iDrawSetFBMSK(U32 abgr, U32 setMask, bool);
+void iDrawSetFBMSK(U32 abgr, U32 setMask = 0xFFFFFFFF, bool = true);
 void iXFBreset();
 void* iXFBalloc(U32 size);
 

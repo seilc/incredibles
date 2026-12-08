@@ -154,6 +154,7 @@
 #define HASH_UI_TXT_MCACCESSING                 0x101EE668 // xStrHash("UI TXT MCACCESSING")
 #define HASH_UI_TXT_MCFORMATTING                0x9813E3B3 // xStrHash("UI TXT MCFORMATTING")
 #define HASH_UI_TXT_SAVINGDATA                  0x7DC7C808 // xStrHash("UI TXT SAVINGDATA")
+#define HASH_UIS_MAINM_FAMILY_OUTLINE           0x2F2D2C1F // xStrHash("UIS MAINM FAMILY OUTLINE")
 #define HASH_vine_acrosspath_ft                 0x54922390 // xStrHash("vine_acrosspath_ft")
 #define HASH_vine_short_ft                      0x8A482156 // xStrHash("vine_short_ft")
 #define HASH_wall_decals_ft                     0xCBD10856 // xStrHash("wall_decals_ft")
