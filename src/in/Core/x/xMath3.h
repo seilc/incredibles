@@ -250,6 +250,11 @@ inline F32 xMat3x3LookVec3(xMat3x3& mat, const xVec3& at)
     return mag;
 }
 
+inline F32 xMat3x3LookAt4(xMat3x3& mat, const xVec3& from, const xVec3& to, const xVec3& hint_right)
+{
+    return xMat3x3LookVec4(mat, to.x - from.x, to.y - from.y, to.z - from.z, hint_right);
+}
+
 inline void xMat4x3Copy(xMat4x3* o, const xMat4x3* m)
 {
     *o = *m;
@@ -299,6 +304,12 @@ inline void xMat4x3ScaleC(xMat4x3* m, F32 x, F32 y, F32 z)
 inline void xMat4x3Scale(xMat4x3* m, const xVec3* s)
 {
     xMat4x3ScaleC(m, s->x, s->y, s->z);
+}
+
+inline void xMat4x3TranslC(xMat4x3* m, F32 x, F32 y, F32 z)
+{
+    xMat3x3Identity(m);
+    xVec3Init(&m->pos, x, y, z);
 }
 
 inline void xMat4x3OrthoInv(xMat4x3* o, const xMat4x3* m)

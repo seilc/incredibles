@@ -1885,7 +1885,7 @@ in/GAME/zPickup.cpp:
 	.text       start:0x801B2CA4 end:0x801B2CF4
 	.text       start:0x801B2CF4 end:0x801B2D20
 	.rodata     start:0x802E7BC8 end:0x802E7BF8
-	.sdata      start:0x803CD800 end:0x803CD830
+	.sdata      start:0x803CD800 end:0x803CD830 align:16
 	.sbss       start:0x803D0AC0 end:0x803D0AE0
 	.sdata2     start:0x803D6480 end:0x803D64D0
 
