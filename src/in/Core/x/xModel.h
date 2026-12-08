@@ -21,7 +21,8 @@ enum
     ModelInstance_ShareSkeleton = 0x8,
     ModelInstance_ChildTransform = 0x40,
     ModelInstance_NoRender = 0x400,
-    ModelInstance_NoMatrices = 0x2000
+    ModelInstance_NoMatrices = 0x2000,
+    ModelInstance_ExternalColor = 0x4000
 };
 
 struct xModelInstance

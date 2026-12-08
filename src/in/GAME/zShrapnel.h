@@ -1,10 +1,138 @@
 #ifndef ZSHRAPNEL_H
 #define ZSHRAPNEL_H
 
-#include "xModel.h"
 #include "zShrapnelAsset.h"
-#include "zLightning.h"
+#include "xCollide.h"
+#include "xParEmitter.h"
 #include "zExplosion.h"
+#include "zLightning.h"
+
+struct xCurveAsset;
+
+struct zFragBone
+{
+    S32 index;
+    xVec3 offset;
+};
+
+enum zFragLocType
+{
+    eFragLocBone,
+    eFragLocBoneUpdated,
+    eFragLocBoneLocal,
+    eFragLocBoneLocalUpdated,
+    eFragLocTag,
+    eFragLocTagUpdated,
+    eFragLocCount,
+    eFragLocForceSize = FORCEENUMSIZEINT
+};
+
+union zFragLocInfo
+{
+    zFragBone bone;
+    xModelTag tag;
+};
+
+struct zFragLocation
+{
+    zFragLocType type;
+    zFragLocInfo info;
+    F32 rand_radius;
+};
+
+struct zFragProjectileAsset : zFragAsset
+{
+    U32 modelInfoID;
+    RpAtomic* modelFile;
+    zFragLocation launch;
+    zFragLocation vel;
+    zFragLocation velPlusMinus;
+    zFragLocation rot;
+    zFragLocation rotPlusMinus;
+    F32 bounce;
+    S32 maxBounces;
+    U32 flags;
+    U32 childID;
+    zShrapnelAsset* child;
+    F32 minScale;
+    F32 maxScale;
+    U32 scaleCurveID;
+    xCurveAsset* scaleCurve;
+    F32 gravity;
+};
+
+struct zFragShrapnelAsset : zFragAsset
+{
+    U32 shrapnelID;
+    zShrapnelAsset* shrapAsset;
+};
+
+struct zFragParticleAsset : zFragAsset
+{
+    zFragLocation source;
+    zFragLocation vel;
+    xParEmitterCustomSettings emit;
+    U32 dummy0;
+    void* dummy1;
+};
+
+struct zFragLightningAsset : zFragAsset
+{
+    zFragLocation start;
+    zFragLocation end;
+    U32 startParentID;
+    U32 endParentID;
+};
+
+struct zFragSoundAsset : zFragAsset
+{
+    U32 assetID;
+    zFragLocation source;
+};
+
+struct zFragShockwaveAsset : zFragAsset
+{
+    U32 modelInfoID;
+    F32 birthRadius;
+    F32 deathRadius;
+    F32 birthVelocity;
+    F32 deathVelocity;
+    F32 birthSpin;
+    F32 deathSpin;
+    F32 birthColor[4];
+    F32 deathColor[4];
+};
+
+struct zFragExplosionAsset : zFragAsset
+{
+    U32 type;
+    zFragLocation loc;
+    U32 flags;
+};
+
+struct zFragDistortionAsset : zFragAsset
+{
+    U32 type;
+    zFragLocation loc;
+    U32 flags;
+    F32 radius;
+    F32 duration;
+    F32 intensity;
+    F32 freq;
+    F32 repeat_delay;
+};
+
+struct zFragFireAsset : zFragAsset
+{
+    zFragLocation loc;
+    U32 flags;
+    F32 radius;
+    F32 scale;
+    F32 fuel;
+    F32 heat;
+    F32 damage;
+    F32 knockback;
+};
 
 struct zFragGroup
 {
@@ -19,7 +147,7 @@ struct zFragShrapnel
 struct zFragParticle
 {
     zFragParticleAsset* fasset;
-    U8 no_last_position;
+    bool no_last_position;
     F32 emit_remaining;
     xVec3 last_position;
 };
@@ -114,5 +242,13 @@ struct zFrag
     zFrag* prev;
     zFrag* next;
 };
+
+void zShrapnel_DefaultInit(zShrapnelAsset* shrap, xModelInstance* parent, xVec3* initOffset, zShrapnelFragCallback cb);
+
+inline void zShrapnel_CalcBounceCoefficients(F32& c1, F32& c2, F32 bounce, F32 friction)
+{
+    c1 = (friction - 1.0f) * bounce - (1.0f + friction);
+    c2 = friction * (bounce - 1.0f) + 1.0f;
+}
 
 #endif
