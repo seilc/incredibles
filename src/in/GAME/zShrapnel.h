@@ -243,6 +243,7 @@ struct zFrag
     zFrag* next;
 };
 
+void zShrapnel_GameInit();
 void zShrapnel_DefaultInit(zShrapnelAsset* shrap, xModelInstance* parent, xVec3* initOffset, zShrapnelFragCallback cb);
 
 inline void zShrapnel_CalcBounceCoefficients(F32& c1, F32& c2, F32 bounce, F32 friction)

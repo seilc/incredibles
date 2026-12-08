@@ -157,7 +157,7 @@ public:
     void render(bool cache = true) const { render(temp_layout(cache), 0, -1); }
     F32 yextent(F32 max, S32& size, const layout& l, S32 begin_jot, S32 end_jot) const;
     F32 yextent(const layout& l, S32 begin_jot, S32 end_jot) const { S32 size; return yextent(HUGE, size, l, begin_jot, end_jot); }
-    F32 yextent(bool cache) const { return yextent(temp_layout(cache), 0, -1); }
+    F32 yextent(bool cache = true) const { return yextent(temp_layout(cache), 0, -1); }
     F32 yextent(F32 max, S32& size, bool cache) const { return yextent(max, size, temp_layout(cache), 0, -1); }
 
     static tag_entry_list read_tag(const substr& s);
@@ -168,6 +168,7 @@ public:
     static void register_tags(const tag_type* t, size_t size);
     static tag_type* find_format_tag(const substr& s, S32& index);
     static tag_type* find_format_tag(const substr& s) { S32 index; return find_format_tag(s, index); }
+    static void set_japanese_word_breaking(bool enabled) { japanese_word_breaking = enabled; }
     static bool get_japanese_word_breaking() { return japanese_word_breaking; }
 
     static void log_layout_stats(bool) {}

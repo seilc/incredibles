@@ -4,6 +4,8 @@
 #include "types.h"
 #include "zNPCTypes.h"
 
+void zAssetStartup();
+void zAssetShutdown();
 void* RWTX_Read(void*, U32, void* indata, U32 insize, U32* outsize);
 void TextureRW3_Unload(void* userdata, U32);
 

@@ -8,6 +8,7 @@
 class zUIImage;
 class zUIText;
 struct RwTexture;
+struct xIniFile;
 struct zWireframeAsset;
 
 namespace stats
@@ -284,8 +285,11 @@ private:
 };
 
 extern U32 loadSceneID;
+extern char* allsoaklevels[];
 
 void zUIIncrediblesAdvanceStage();
+void zUIIncrediblesInitINI(xIniFile* ini);
+void zUIIncrediblesStartup();
 void zUIIncrediblesResetGame();
 U32 zUIIncrediblesGetTotalCheckpoints();
 U32 zUIIncrediblesGetHitCheckpoints();

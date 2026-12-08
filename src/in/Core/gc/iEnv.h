@@ -25,6 +25,10 @@ struct iEnv
     S32 memlvl;
 };
 
+inline void iEnvStartup()
+{
+}
+
 void iEnvLoadBegin(iEnv* env, S32 dataType, S32 count);
 bool iEnvLoadJSP(iEnv* env, U32 aid, const void* data, U32, S32 dataType, S32 index);
 void iEnvJSPVisibilityInc(iEnv* env, xJSPHeader* jsp);

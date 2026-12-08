@@ -6,6 +6,7 @@
 #include "zEnv.h"
 #include "xScene.h"
 #include "xDynAsset.h"
+#include "xutil.h"
 
 struct zSceneParameters : xDynAsset
 {
@@ -70,20 +71,27 @@ xBase* zSceneFindObject(U32 gameID);
 void zSceneForAllBase(zSceneCallback func, S32 baseType, void* data = NULL);
 U32 zScene_ScreenAdjustMode();
 void zSceneRender();
-bool zSceneLoadPackFile(U32 id, S32 options, bool noLocalized,
-                        const char* filename);
+bool zSceneLoadPackFile(U32 id, S32 options, bool noLocalized, const char* filename = NULL);
 const char* zSceneGetLevelName(U32 sceneID);
 const char* zSceneGetAreaName(U32 sceneID);
+void zSceneCardCheckStartup_set(S32 needed, S32 available, S32 files);
 void zSceneSpecialRenderSet(zSceneSpecialRenderCallback callback);
 void zSceneReset();
 void zSceneStoreCheckPoint(const xVec3& pos, F32 rot, U32 initialCameraID);
 void zSceneDiskSpin(F32 fSeconds);
 void zSceneEnableScreenAdj(U32 enable);
 void zSceneSetOldScreenAdj();
+void zSceneMemLvlChkCB();
 
 inline void zSceneEnableDrawing(zScene* s, bool enabled)
 {
     s->enableDrawing = enabled;
+}
+
+inline void zSceneLoadPackFile(const char* id, S32 options, bool noLocalized, const char* filename = NULL)
+{
+    U32 iid = IDTAG(id[0], id[1], id[2], id[3]);
+    zSceneLoadPackFile(iid, options, noLocalized, filename);
 }
 
 #endif
