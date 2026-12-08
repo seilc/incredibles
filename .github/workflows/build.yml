@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   build:
-    # Fork PRs get no secrets, so no image: skip them.
+    # Fork PRs get no secrets, so they can't pull the build image. Skip them.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     # Private build container with the original DOL and the compilers (seilc/incredibles-build).
     container:

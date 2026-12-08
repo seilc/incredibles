@@ -1,21 +1,35 @@
 #!/usr/bin/env python3
-"""Print a Discord message (JSON payload) with per-version Game progress from objdiff reports.
+"""Print a Discord message (JSON payload) with each version's Game progress, from objdiff reports.
 
-Usage: progress.py CUR_DIR [PREV_DIR]
-       progress.py --badges OUT_DIR CUR_DIR
-One line per version of MAIN_VERSIONS (fuzzy-matched code, objdiff's fuzzy_match_percent, and its change since
-PREV_DIR when it moved; a 🎉 when it passed a multiple of 10% since PREV_DIR; the Game files matched, and their change
-since PREV_DIR when it moved), the other versions' percentages in one line under them, then, with PREV_DIR, the Game
-files whose match changed, with the changed functions of the files not yet complete.
-Files come newly matched first, then rising, then falling, each group by bytes changed (biggest first); more than
-COLLAPSE functions of one file now at 100.00% become one count line. The message stops after the last whole file
-that fits in MAX_CONTENT, with a count of the files left out.
-Optional environment, for the line naming who pushed what: PUSHER (GitHub login), REPO (owner/name), HEAD_SHA,
-PREV_SHA, COMMITS (the number of commits pushed).
-Prints nothing when nothing changed since PREV_DIR.
-With --badges, writes instead a shields.io endpoint badge for each version, OUT_DIR/<VERSION>.json, for the
-README (published to GitHub Pages with treemap.py's image).
+Usage:
+    progress.py CUR_DIR [PREV_DIR]
+    progress.py --badges OUT_DIR CUR_DIR
+
 Each directory holds <VERSION>_report/report.json, as downloaded from the Build workflow's artifacts.
+The Game files are the units in objdiff's CATEGORY progress category.
+
+The message starts with one line per version of MAIN_VERSIONS. Each line shows:
+- the code matched, as objdiff's fuzzy_match_percent
+- the Game files matched
+- the change in each since PREV_DIR, when it moved
+- a 🎉 when the percentage passed a multiple of 10% since PREV_DIR
+The other versions' percentages share one line below them.
+
+With PREV_DIR, the Game files whose match changed come next. A file not yet complete also lists its changed functions.
+Newly matched files come first, then rising ones, then falling ones, each group sorted by bytes changed, biggest first.
+More than COLLAPSE functions of one file now at 100.00% become one count line.
+
+The message stops after the last whole file that fits in MAX_CONTENT, with a count of the files left out.
+Nothing is printed when nothing changed since PREV_DIR.
+
+The line naming who pushed what reads these optional environment variables:
+- PUSHER, the GitHub login
+- REPO, as owner/name
+- HEAD_SHA and PREV_SHA
+- COMMITS, the number of commits pushed
+
+With --badges, it writes a shields.io endpoint badge for each version instead, as OUT_DIR/<VERSION>.json.
+They are published to GitHub Pages with treemap.py's image, for the README.
 """
 import json
 import os
@@ -24,7 +38,7 @@ from pathlib import Path
 
 GAME = "Incredibles"
 VERSIONS = ["GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912", "GICE78_20040719"]
-MAIN_VERSIONS = VERSIONS[:1]  # a line each; the other versions share one
+MAIN_VERSIONS = VERSIONS[:1]  # a line each, the other versions share one
 USERNAME = "Mr. Incredible"
 CATEGORY = "game"
 ABBREVS = {"DEBUG": "D", "RELEASE": "R", "MASTERDEBUG": "MD", "MASTER": "M"}
@@ -127,8 +141,8 @@ def contributor():
 
 
 def badges(out_dir, cur_dir):
-    """Write OUT_DIR/<VERSION>.json for each version of VERSIONS: its code percentage, labelled with the version, or
-    "decompiled" when there is only one."""
+    """Write OUT_DIR/<VERSION>.json for each version of VERSIONS.
+    Each badge shows the version's code percentage, labelled with the version, or "decompiled" when there is only one."""
     rows = [(ver, load(cur_dir, ver)) for ver in VERSIONS]
     rows = [(ver, loaded[0]) for ver, loaded in rows if loaded]
     Path(out_dir).mkdir(parents=True, exist_ok=True)

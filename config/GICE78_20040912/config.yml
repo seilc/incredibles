@@ -8,8 +8,9 @@ splits: config/GICE78_20040912/splits.txt
 # See config.example.yml for a list.
 ldscript_template: config/GICE78_20040912/ldscript.tpl
 
-# Pool references taken minus 4, which dtk attributes to the previous symbol (in another object, or in the same
-# object's section, as xsavegame's .sbss2): named after the real target so objects compare per function.
+# Pool references taken minus 4, which dtk gives to the previous symbol.
+# That symbol can be in another object, or in the same object's section (xsavegame's .sbss2).
+# Naming them after the real target lets objects compare per function.
 add_relocations:
 - source: .text:0x8000E008
   type: sda21
@@ -309,9 +310,9 @@ add_relocations:
   type: l
   target: TRKInterruptHandler
 block_relocations:
-  # LogoData image bytes that read as an address inside xFont's get_texture_size (0x80036E00): dtk made the local
-  # function global to serve this false pointer, which a compiled xFont.o can't provide.
+  # LogoData image bytes that read as an address inside xFont's get_texture_size (0x80036E00).
+  # dtk made that local function global to serve this false pointer, which a compiled xFont.o can't provide.
   - source: 0x80323114
-  # LogoData bytes that read as an address inside a local add_behavior<zNPC::common> copy (0x801E9844), whose
-  # name other objects share, so the link can't resolve it.
+  # LogoData bytes that read as an address inside a local add_behavior<zNPC::common> copy (0x801E9844).
+  # Other objects share that copy's name, so the link can't resolve it.
   - source: 0x80320E18

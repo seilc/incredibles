@@ -8,8 +8,9 @@ splits: config/GICE78_20040719/splits.txt
 # See config.example.yml for a list.
 ldscript_template: config/GICE78_20040719/ldscript.tpl
 
-# Pool references taken minus 4, which dtk attributes to the previous symbol (in another object, or in the same
-# object's section, as xsavegame's .sbss2): named after the real target so objects compare per function.
+# Pool references taken minus 4, which dtk gives to the previous symbol.
+# That symbol can be in another object, or in the same object's section (xsavegame's .sbss2).
+# Naming them after the real target lets objects compare per function.
 add_relocations:
 - source: .text:0x80027E48
   type: sda21

@@ -8,8 +8,9 @@ splits: config/GICP78/splits.txt
 # See config.example.yml for a list.
 ldscript_template: config/GICP78/ldscript.tpl
 
-# Pool references taken minus 4, which dtk attributes to the previous symbol (in another object, or in the same
-# object's section, as xsavegame's .sbss2): named after the real target so objects compare per function.
+# Pool references taken minus 4, which dtk gives to the previous symbol.
+# That symbol can be in another object, or in the same object's section (xsavegame's .sbss2).
+# Naming them after the real target lets objects compare per function.
 add_relocations:
 - source: .text:0x8000E008
   type: sda21
@@ -309,6 +310,6 @@ add_relocations:
   type: l
   target: TRKInterruptHandler
 block_relocations:
-  # LogoData image bytes that read as an address inside xFont's parse_tag_tex (0x80036E00): dtk made the local
-  # function global to serve this false pointer, which a compiled xFont.o can't provide.
+  # LogoData image bytes that read as an address inside xFont's parse_tag_tex (0x80036E00).
+  # dtk made that local function global to serve this false pointer, which a compiled xFont.o can't provide.
   - source: 0x80321EB4

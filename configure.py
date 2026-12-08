@@ -235,7 +235,7 @@ elif args.warn == "off":
 elif args.warn == "error":
     cflags_base.append("-W error")
 
-# Library flags (Rat's base flags; the libraries come from Rat, via RotU)
+# Library flags. These are Rat's base flags, since the libraries come from Rat via RotU.
 cflags_lib_base = [
     "-nodefaults",
     "-proc gekko",
@@ -443,9 +443,8 @@ cflags_incredibles = [
 
 config.linker_version = "GC/2.6"
 
-# Game code prefix: include/prefix.pch++, precompiled with the game flags into
-# build/<version>/include/prefix.mch (found through -i build/<version>/include) and passed to
-# every game unit with -prefix (cflags_incredibles).
+# include/prefix.pch++ is precompiled with the game flags into build/<version>/include/prefix.mch.
+# Every game unit gets it through -prefix (cflags_incredibles), found with -i build/<version>/include.
 config.precompiled_headers = [
     {
         "source": "prefix.pch++",
@@ -453,7 +452,7 @@ config.precompiled_headers = [
         "cflags": [f for f in cflags_incredibles if f != "-prefix prefix.mch"],
     }
 ]
-# decomp.me contexts read the prefix header itself (scratches can't use the .mch).
+# decomp.me can't use the .mch, so its contexts read the prefix header itself.
 config.context_prefixes = {"prefix.mch": Path("include/prefix.pch++")}
 
 
@@ -498,7 +497,7 @@ def MatchingFor(*versions):
     return config.version in versions
 
 
-# A game object; keyword flags become compiler flags (sym="on" -> -sym on)
+# A game object. Keyword flags become compiler flags (sym="on" -> -sym on).
 def GameObject(completed: bool, name: str, **flags: Any) -> Object:
     return Object(completed, name, extra_cflags=[f"-{flag} {value}" for flag, value in flags.items()])
 

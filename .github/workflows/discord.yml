@@ -28,7 +28,7 @@ jobs:
           curl -fsS -H "Content-Type: application/json" -H "X-GitHub-Event: push" \
             --data-binary @"$GITHUB_EVENT_PATH" "$HOOK"
 
-  # No webhook here: Pillow comes from PyPI, installed only after the reports are saved.
+  # This job gets no webhook, since it runs Pillow from PyPI. Pillow is installed only after the reports are saved.
   treemap:
     if: >-
       github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push'
@@ -94,7 +94,7 @@ jobs:
           retention-days: 1
           overwrite: true
 
-      # Without its treemap, the site would replace the last one with nothing: keep the old site.
+      # Without a new treemap, a deploy would replace the old one with nothing. Keep the old site instead.
       - name: Save Pages site
         id: site
         if: steps.badges.outcome == 'success' && hashFiles('site/treemap.png') != ''
@@ -104,7 +104,8 @@ jobs:
           path: site
           retention-days: 1
 
-  # The README's treemap and badges. Only deploys: nothing from the repository or PyPI runs with the Pages token.
+  # Publishes the README's treemap and badges.
+  # This job only deploys, so no code from the repository or PyPI runs with the Pages token.
   pages:
     needs: treemap
     if: needs.treemap.outputs.site == 'success'

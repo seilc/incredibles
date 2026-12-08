@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Draw a treemap of the Game units as a PNG, for the Discord progress post and the README.
 
-Usage: treemap.py CUR_DIR OUT.png [PREV_DIR]
-Every Game unit of every version, each from the first version with code for it, including units only later versions
-have, grouped by folder and sized by code bytes (tiny units raised to a minimum box): green is complete, grey has
-nothing matched, and blue is partly matched, brighter the more is matched. With PREV_DIR, units whose match changed in
-any version get an outline, or a yellow fill when too small for one. Wide and short, with folder headings only, to stay
-readable on a phone without filling the screen.
-Each directory holds <VERSION>_report/report.json, as for progress.py. Needs Pillow; progress.py doesn't, so a failure
-here only costs the post its image.
+Usage:
+    treemap.py CUR_DIR OUT.png [PREV_DIR]
+
+Each directory holds <VERSION>_report/report.json, as for progress.py.
+The map shows every Game unit of every version, including the units only later versions have.
+Each is taken from the first version with code for it.
+Units are grouped by folder and sized by code bytes, with tiny units raised to a minimum box.
+Green is complete, grey has nothing matched, and blue is partly matched, brighter the more is matched.
+
+With PREV_DIR, units whose match changed in any version get an outline, or a yellow fill when too small for one.
+The image is wide and short, with folder headings only, so it stays readable on a phone without filling the screen.
+
+This script needs Pillow and progress.py doesn't, so a failure here only costs the post its image.
 """
 import json
 import sys
@@ -64,7 +69,7 @@ def changed_units(cur_dir, prev_dir):
 
 
 def squarify(values, x0, y0, x1, y1):
-    """Rectangles for values sorted large to small: the squarified layout of d3.treemap."""
+    """Rectangles for values sorted large to small, in d3.treemap's squarified layout."""
     boxes, total, i0, n = [], sum(values), 0, len(values)
     while i0 < n:
         dx, dy = x1 - x0, y1 - y0
@@ -100,7 +105,7 @@ def squarify(values, x0, y0, x1, y1):
 
 
 def folder_boxes(sizes):
-    """{folder: rectangle}: a column per top folder, its folders stacked, so that a byte takes the same area everywhere."""
+    """{folder: rectangle}, a column per top folder with its folders stacked, so a byte takes the same area everywhere."""
     columns = {}
     for name, size in sizes.items():
         columns.setdefault(name.split("/")[0], {})[name] = size
