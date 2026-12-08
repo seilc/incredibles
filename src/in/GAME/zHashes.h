@@ -91,6 +91,7 @@
 #define HASH_gc_water_lightkit                  0x01092433 // xStrHash("gc_water_lightkit")
 #define HASH_gc_wbump                           0xBE266DB6 // xStrHash("gc_wbump")
 #define HASH_generator_switch_rs                0x2FB3EB28 // xStrHash("generator_switch_rs")
+#define HASH_ice_crystals                       0xE5324AB9 // xStrHash("ice_crystals")
 #define HASH_Idle01                             0x6C9F2581 // xStrHash("Idle01")
 #define HASH_Impact                             0x0B22C27E // xStrHash("Impact")
 #define HASH_INCREDISLAM_ATTACK                 0xFEAFA608 // xStrHash("INCREDISLAM_ATTACK")
@@ -207,6 +208,7 @@
 #define HASH_Volume_SFX_                        0xEE46E19A // xStrHash("Volume(SFX)")
 #define HASH_wall_decals_ft                     0xCBD10856 // xStrHash("wall_decals_ft")
 #define HASH_water_blue_green_NJ                0xA362C765 // xStrHash("water_blue_green_NJ")
+#define HASH_waterfall_water_sprite             0x28564D4A // xStrHash("waterfall_water_sprite")
 #define HASH_Wireframe                          0x148E911C // xStrHash("Wireframe")
 
 #endif

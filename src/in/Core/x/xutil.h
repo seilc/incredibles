@@ -42,6 +42,22 @@ T binary_find(T first, T last, const V& value, C cmp)
     return notfound;
 }
 
+template <class T, class V, class C>
+T binary_find_partial(T first, T last, const V& value, C cmp)
+{
+    while (first < last) {
+        const T mid = first + (last - first) / 2;
+        S32 c = cmp(value, *mid);
+        if (c < 0)
+            last = mid;
+        else if (c > 0)
+            first = mid + 1;
+        else
+            return mid;
+    }
+    return first;
+}
+
 template <class T> static inline T xUtil_choose(const T* list, S32 cnt, const F32* wts)
 {
     if (!list) {
