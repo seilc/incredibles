@@ -180,6 +180,23 @@ private:
     F32 scale;
 };
 
+class zUICustomControlOverlay : public zUICustom
+{
+public:
+    zUICustomControlOverlay(zUI* ui);
+
+    virtual void Init();
+    virtual void PreUpdate(F32 dt);
+    virtual bool PreRender();
+
+    void UpdatePlayerText();
+    void RenderLines();
+
+private:
+    U32 controlCount;
+    U32 currPlayer;
+};
+
 class zUICustomSecretsScreenControl : public zUICustom
 {
 public:

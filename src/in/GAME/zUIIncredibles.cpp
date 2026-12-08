@@ -967,6 +967,236 @@ void zUICustomWireframe::Exit()
 {
 }
 
+struct zUICustomControlOverlayLineList
+{
+    F32 x1;
+    F32 y1;
+    F32 x2;
+    F32 y2;
+    F32 x3;
+    F32 y3;
+};
+
+zUICustomControlOverlay::zUICustomControlOverlay(zUI* ui) : zUICustom(ui)
+{
+}
+
+void zUICustomControlOverlay::Init()
+{
+    controlCount = 10;
+    currPlayer = 0;
+}
+
+void zUICustomControlOverlay::UpdatePlayerText()
+{
+    zUIText* text = (zUIText*)zSceneFindObject(xStrHash("UI PLY LSTICK TEXT"));
+    text->SetText(xTextFindString(xStrHash("PLY TXT LEFTSTICK")));
+
+    text = (zUIText*)zSceneFindObject(xStrHash("UI PLY RIGHTSTICK TEXT"));
+    text->SetText(xTextFindString(xStrHash("PLY TXT RIGHTSTICK")));
+
+    text = (zUIText*)zSceneFindObject(xStrHash("UI PLY LTRIGGER TEXT"));
+    text->SetText(xTextFindString(xStrHash("PLY TXT LTRIGGER")));
+
+    text = (zUIText*)zSceneFindObject(xStrHash("UI PLY RTRIGGER TEXT"));
+    text->SetText(xTextFindString(xStrHash("PLY TXT RTRIGGER")));
+
+    text = (zUIText*)zSceneFindObject(xStrHash("UI PLY START TEXT"));
+    text->SetText(xTextFindString(xStrHash("PLY TXT START")));
+
+    text = (zUIText*)zSceneFindObject(xStrHash("UI PLY Y TEXT"));
+    text->SetText(xTextFindString(xStrHash("PLY TXT Y")));
+
+    text = (zUIText*)zSceneFindObject(xStrHash("UI PLY X TEXT"));
+    text->SetText(xTextFindString(xStrHash("PLY TXT X")));
+
+    text = (zUIText*)zSceneFindObject(xStrHash("UI PLY A TEXT"));
+    text->SetText(xTextFindString(xStrHash("PLY TXT A")));
+
+    text = (zUIText*)zSceneFindObject(xStrHash("UI PLY B TEXT"));
+    text->SetText(xTextFindString(xStrHash("PLY TXT B")));
+
+    text = (zUIText*)zSceneFindObject(xStrHash("UI PLY WHITE TEXT"));
+    text->SetText(xTextFindString(xStrHash("PLY TXT WHITE")));
+}
+
+void zUICustomControlOverlay::PreUpdate(F32)
+{
+    if (currPlayer != globals.playerTag) {
+        UpdatePlayerText();
+        currPlayer = globals.playerTag;
+    }
+}
+
+bool zUICustomControlOverlay::PreRender()
+{
+    RenderLines();
+    return false;
+}
+
+void zUICustomControlOverlay::RenderLines()
+{
+    RwIm2DVertex vertices[80];
+    RwImVertexIndex indices[120];
+    zUICustomControlOverlayLineList lineList[10] = {
+        { 130.0f, 210.0f, 130.0f, 130.0f, 385.0f, 130.0f },
+        { 245.0f, 280.0f, 245.0f, 290.0f, 385.0f, 290.0f },
+        { -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f },
+#if IN_SEP12 || IN_SEP13
+        { -1.0f, -1.0f, 290.0f, 165.0f, 395.0f, 165.0f },
+#else
+        { -1.0f, -1.0f, 290.0f, 165.0f, 385.0f, 165.0f },
+#endif
+        { -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f },
+        { 280.0f, 195.0f, 280.0f, 205.0f, 385.0f, 205.0f },
+        { 255.0f, 240.0f, 255.0f, 330.0f, 385.0f, 330.0f },
+        { 280.0f, 220.0f, 280.0f, 370.0f, 385.0f, 370.0f },
+        { 312.0f, 220.0f, 312.0f, 250.0f, 385.0f, 250.0f },
+        { -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f },
+    };
+
+    F32 lineHalfWidth = 1.5f;
+    S32 vertexCount = 0;
+    S32 indexCount = 0;
+
+    RwReal z = RwIm2DGetNearScreenZ();
+    if (xabs(z) <= EPSILON)
+        z = (z >= 0.0f) ? EPSILON : -EPSILON;
+
+    RwReal zRecip = 1.0f / z;
+    F32 scaleX = ui->current.width / FB_XRES;
+    F32 scaleY = ui->current.height / FB_YRES;
+
+    for (U32 i = 0; i < controlCount; i++) {
+        if (lineList[i].x2 == -1.0f || lineList[i].y2 == -1.0f)
+            continue;
+
+        if (lineList[i].x1 != -1.0f && lineList[i].y1 != -1.0f) {
+            xVec3 p1, p2, dir;
+            p1.x = lineList[i].x1 * FB_XRES * (1.0f / SCREEN_WIDTH);
+            p1.y = lineList[i].y1 * FB_YRES * (1.0f / SCREEN_HEIGHT);
+            p1.z = 0.0f;
+            p2.x = lineList[i].x2 * FB_XRES * (1.0f / SCREEN_WIDTH);
+            p2.y = lineList[i].y2 * FB_YRES * (1.0f / SCREEN_HEIGHT);
+            p2.z = 0.0f;
+
+            xVec3Sub(&dir, &p2, &p1);
+            xVec3Normalize(&dir, &dir);
+            F32 dot = xVec3Dot(&p1, &dir);
+            xVec3SMulBy(&dir, dot);
+            xVec3Sub(&dir, &p1, &dir);
+            xVec3Normalize(&dir, &dir);
+            xVec3SMulBy(&dir, lineHalfWidth);
+
+            S32 oldCount = vertexCount;
+
+            RwIm2DVertexSetScreenX(&vertices[vertexCount], p1.x - dir.x);
+            RwIm2DVertexSetScreenY(&vertices[vertexCount], p1.y - dir.y);
+            RwIm2DVertexSetScreenZ(&vertices[vertexCount], z);
+            RwIm2DVertexSetRecipCameraZ(&vertices[vertexCount], zRecip);
+            RwIm2DVertexSetIntRGBA(&vertices[vertexCount], 89, 197, 236, 255);
+            vertexCount++;
+
+            RwIm2DVertexSetScreenX(&vertices[vertexCount], p1.x + dir.x);
+            RwIm2DVertexSetScreenY(&vertices[vertexCount], p1.y + dir.y);
+            RwIm2DVertexSetScreenZ(&vertices[vertexCount], z);
+            RwIm2DVertexSetRecipCameraZ(&vertices[vertexCount], zRecip);
+            RwIm2DVertexSetIntRGBA(&vertices[vertexCount], 89, 197, 236, 255);
+            vertexCount++;
+
+            RwIm2DVertexSetScreenX(&vertices[vertexCount], p2.x + dir.x);
+            RwIm2DVertexSetScreenY(&vertices[vertexCount], p2.y + dir.y);
+            RwIm2DVertexSetScreenZ(&vertices[vertexCount], z);
+            RwIm2DVertexSetRecipCameraZ(&vertices[vertexCount], zRecip);
+            RwIm2DVertexSetIntRGBA(&vertices[vertexCount], 89, 197, 236, 255);
+            vertexCount++;
+
+            RwIm2DVertexSetScreenX(&vertices[vertexCount], p2.x - dir.x);
+            RwIm2DVertexSetScreenY(&vertices[vertexCount], p2.y - dir.y);
+            RwIm2DVertexSetScreenZ(&vertices[vertexCount], z);
+            RwIm2DVertexSetRecipCameraZ(&vertices[vertexCount], zRecip);
+            RwIm2DVertexSetIntRGBA(&vertices[vertexCount], 89, 197, 236, 255);
+            vertexCount++;
+
+            indices[indexCount++] = oldCount;
+            indices[indexCount++] = oldCount + 1;
+            indices[indexCount++] = oldCount + 2;
+            indices[indexCount++] = oldCount + 2;
+            indices[indexCount++] = oldCount + 3;
+            indices[indexCount++] = oldCount;
+        }
+
+        if (lineList[i].x3 != -1.0f && lineList[i].y3 != -1.0f) {
+            xVec3 p1, p2, dir;
+            p1.x = lineList[i].x3 * FB_XRES * (1.0f / SCREEN_WIDTH);
+            p1.y = lineList[i].y3 * FB_YRES * (1.0f / SCREEN_HEIGHT);
+            p1.z = 0.0f;
+            p2.x = lineList[i].x2 * FB_XRES * (1.0f / SCREEN_WIDTH);
+            p2.y = lineList[i].y2 * FB_YRES * (1.0f / SCREEN_HEIGHT);
+            p2.z = 0.0f;
+
+            xVec3Sub(&dir, &p2, &p1);
+            xVec3Normalize(&dir, &dir);
+            F32 dot = xVec3Dot(&p1, &dir);
+            xVec3SMulBy(&dir, dot);
+            xVec3Sub(&dir, &p1, &dir);
+            xVec3Normalize(&dir, &dir);
+            xVec3SMulBy(&dir, lineHalfWidth);
+
+            S32 oldCount = vertexCount;
+
+            RwIm2DVertexSetScreenX(&vertices[vertexCount], p1.x - dir.x);
+            RwIm2DVertexSetScreenY(&vertices[vertexCount], p1.y - dir.y);
+            RwIm2DVertexSetScreenZ(&vertices[vertexCount], z);
+            RwIm2DVertexSetRecipCameraZ(&vertices[vertexCount], zRecip);
+            RwIm2DVertexSetIntRGBA(&vertices[vertexCount], 89, 197, 236, 255);
+            vertexCount++;
+
+            RwIm2DVertexSetScreenX(&vertices[vertexCount], p1.x + dir.x);
+            RwIm2DVertexSetScreenY(&vertices[vertexCount], p1.y + dir.y);
+            RwIm2DVertexSetScreenZ(&vertices[vertexCount], z);
+            RwIm2DVertexSetRecipCameraZ(&vertices[vertexCount], zRecip);
+            RwIm2DVertexSetIntRGBA(&vertices[vertexCount], 89, 197, 236, 255);
+            vertexCount++;
+
+            RwIm2DVertexSetScreenX(&vertices[vertexCount], p2.x + dir.x);
+            RwIm2DVertexSetScreenY(&vertices[vertexCount], p2.y + dir.y);
+            RwIm2DVertexSetScreenZ(&vertices[vertexCount], z);
+            RwIm2DVertexSetRecipCameraZ(&vertices[vertexCount], zRecip);
+            RwIm2DVertexSetIntRGBA(&vertices[vertexCount], 89, 197, 236, 255);
+            vertexCount++;
+
+            RwIm2DVertexSetScreenX(&vertices[vertexCount], p2.x - dir.x);
+            RwIm2DVertexSetScreenY(&vertices[vertexCount], p2.y - dir.y);
+            RwIm2DVertexSetScreenZ(&vertices[vertexCount], z);
+            RwIm2DVertexSetRecipCameraZ(&vertices[vertexCount], zRecip);
+            RwIm2DVertexSetIntRGBA(&vertices[vertexCount], 89, 197, 236, 255);
+            vertexCount++;
+
+            indices[indexCount++] = oldCount;
+            indices[indexCount++] = oldCount + 1;
+            indices[indexCount++] = oldCount + 2;
+            indices[indexCount++] = oldCount + 2;
+            indices[indexCount++] = oldCount + 3;
+            indices[indexCount++] = oldCount;
+        }
+    }
+
+    RwShadeMode oldShadeMode;
+    RwBool oldAlphaEnable;
+    RwRenderStateGet(rwRENDERSTATESHADEMODE, &oldShadeMode);
+    RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &oldAlphaEnable);
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+
+    RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, vertices, vertexCount, indices, indexCount);
+
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)oldShadeMode);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)oldAlphaEnable);
+}
+
 zUICustomSecretsScreenControl::zUICustomSecretsScreenControl(zUI* ui) : zUICustom(ui), input(NULL)
 {
 }
