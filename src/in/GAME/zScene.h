@@ -21,7 +21,18 @@ struct zSceneParameters : xDynAsset
     U32 flags;
     F32 waterTileWidth;
     F32 lodFadeDistance;
-    U32 pad[4];
+    F32 waterTileOffsetX;
+    F32 waterTileOffsetZ;
+    U8 numCheckpoints;
+    U8 pad1[3];
+    F32 grassDistFade;
+    F32 grassDistCull;
+    U32 piggybank;
+    U32 maxAnimationMem;
+    U32 maxArtMem;
+    U32 maxDesignMem;
+    U32 maxProgrammingMem;
+    U32 pad[3];
 };
 
 struct zScene : xScene

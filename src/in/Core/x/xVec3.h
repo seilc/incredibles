@@ -98,6 +98,7 @@ struct xVec3
         return len;
     }
 
+    F32 right_normalize() { return safe_normalize(m_UnitAxisX); }
     F32 up_normalize() { return safe_normalize(m_UnitAxisY); }
     void Sub(const xVec3& a, const xVec3& b);
     void Average(const xVec3& a, const xVec3& b, const xVec3& c);
