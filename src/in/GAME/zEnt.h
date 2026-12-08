@@ -19,6 +19,7 @@ void zEntReset(zEnt* ent);
 void zEntEventAllOfType(U32 toEvent, U32 type);
 void zEntParseModelInfo(xEnt* ent, U32 assetID);
 xModelInstance* zEntRecurseModelInfo(void* info, xEnt* ent);
+void zEntAnimEventCore(xModelInstance* model, xAnimTable* atbl, U32 animEvent, const F32* animParam, xEnt*);
 void zEntAnimEvent(zEnt* ent, U32 animEvent, const F32* animParam);
 xModelAssetParam* zEntGetModelParams(U32 assetID, U16* size);
 const char* zParamGetString(xModelAssetParam* param, U32 size, const char* tok, const char* def);

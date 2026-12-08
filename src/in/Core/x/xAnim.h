@@ -232,7 +232,7 @@ xAnimState* xAnimTableGetStateID(xAnimTable* table, U32 ID);
 xAnimState* xAnimTableGetState(xAnimTable* table, const char* name);
 void EffectSingleStart_ForceEffect(xAnimSingle* single, xAnimEffect* force_effect);
 void xAnimPhysicsEval(xAnimPhysicsData* phys, F32 time, xVec3* disp, F32* yaw);
-void xAnimPlaySetState(xAnimSingle* single, xAnimState* state, F32 startTime);
+void xAnimPlaySetState(xAnimSingle* single, xAnimState* state, F32 startTime = 0.0f);
 void xAnimPlaySetup(xAnimPlay* play, void* object, xAnimTable* table, xModelInstance* modelInst);
 void xAnimPlayChooseTransition(xAnimPlay* play);
 void xAnimPlayStartTransition(xAnimPlay* play, xAnimTransition* transition);
