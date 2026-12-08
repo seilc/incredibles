@@ -88,6 +88,7 @@ public:
 
     void create(F32 minx, F32 miny, F32 maxx, F32 maxy, F32 min_width, F32 max_width, S32 max_entries);
     void clear();
+    bool full() const;
     void intersect_point(F32 x, F32 y, intersect_callback cb, void* context); // UNUSED
     void intersect_rect(F32 x0, F32 y0, F32 x1, F32 y1, intersect_callback cb, void* context);
 
@@ -99,6 +100,8 @@ public:
     void intersect_rect(F32 x0, F32 y0, F32 x1, F32 y1, T& cb);
 
     entry_data* insert(void* value, S32 type, F32 x, F32 y, F32 r);
+    void erase(entry_data* e);
+    void move(entry_data* e, F32 x, F32 y, F32 r);
     void insert_internal(entry_data* e, F32 x0, F32 y0, F32 x1, F32 y1, F32 width);
     void erase_internal(entry_data* e);
 
@@ -112,6 +115,7 @@ private:
     S32 get_grid_shift(F32 size, F32 max_width) const;
     cell& grid_cell(S32 gx, S32 gy);
     entry_data* alloc_entry();
+    void free_entry(entry_data* e);
     entry_node* alloc_node();
     void free_node(entry_node* e);
     cell* alloc_children();
@@ -148,6 +152,11 @@ private:
     S32 cell_buffer_size;
 };
 
+inline bool xSpacePartitionTree2D::full() const
+{
+    return free_entries == NULL || free_cells_size < safety_free_cells_size;
+}
+
 inline xSpacePartitionTree2D::entry_data* xSpacePartitionTree2D::insert(void* value, S32 type, F32 x, F32 y, F32 r)
 {
     entry_data* e = alloc_entry();
@@ -155,6 +164,18 @@ inline xSpacePartitionTree2D::entry_data* xSpacePartitionTree2D::insert(void* va
     e->type = type;
     insert_internal(e, x - r, y - r, x + r, y + r, 2.0f * r);
     return e;
+}
+
+inline void xSpacePartitionTree2D::erase(entry_data* e)
+{
+    erase_internal(e);
+    free_entry(e);
+}
+
+inline void xSpacePartitionTree2D::move(entry_data* e, F32 x, F32 y, F32 r)
+{
+    erase_internal(e);
+    insert_internal(e, x - r, y - r, x + r, y + r, 2.0f * r);
 }
 
 template <class T>
@@ -244,6 +265,12 @@ inline xSpacePartitionTree2D::entry_data* xSpacePartitionTree2D::alloc_entry()
     entry_data* e = free_entries;
     free_entries = e->next_free_entry;
     return e;
+}
+
+inline void xSpacePartitionTree2D::free_entry(entry_data* e)
+{
+    e->next_free_entry = free_entries;
+    free_entries = e;
 }
 
 inline xSpacePartitionTree2D::entry_node* xSpacePartitionTree2D::alloc_node()

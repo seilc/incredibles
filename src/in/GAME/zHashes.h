@@ -2,6 +2,7 @@
 #define ZHASHES_H
 
 #define HASH_ACTIONLINES                        0x7830BF69 // xStrHash("ACTIONLINES")
+#define HASH_Burn                               0x08EE6E37 // xStrHash("Burn")
 #define HASH_db03_path_a                        0x923EE315 // xStrHash("db03_path_a")
 #define HASH_db03_path_b                        0x923EE316 // xStrHash("db03_path_b")
 #define HASH_db03_path_c                        0x923EE317 // xStrHash("db03_path_c")
@@ -52,8 +53,10 @@
 #define HASH_fx_streak2                         0x9F681A2B // xStrHash("fx_streak2")
 #define HASH_gc_water_lightkit                  0x01092433 // xStrHash("gc_water_lightkit")
 #define HASH_gc_wbump                           0xBE266DB6 // xStrHash("gc_wbump")
+#define HASH_Impact                             0x0B22C27E // xStrHash("Impact")
 #define HASH_LensFlare01                        0x8D5DBC59 // xStrHash("LensFlare01")
 #define HASH_LOADING_SCREEN                     0x7F67BBC4 // xStrHash("LOADING SCREEN")
+#define HASH_None                               0x0A887D30 // xStrHash("None")
 #define HASH_PAUSE_TIMER                        0xCB3F6340 // xStrHash("PAUSE_TIMER")
 #define HASH_PAUSE_TIMER0                       0x016FC9F0 // xStrHash("PAUSE_TIMER0")
 #define HASH_PAUSE_TIMER00                      0xBC345600 // xStrHash("PAUSE_TIMER00")
@@ -77,6 +80,7 @@
 #define HASH_PAUSE_TIMER9                       0x016FC9F9 // xStrHash("PAUSE_TIMER9")
 #define HASH_PAUSE_TIMER90                      0xBC345A9B // xStrHash("PAUSE_TIMER90")
 #define HASH_PAUSE_TIMER99                      0xBC345AA4 // xStrHash("PAUSE_TIMER99")
+#define HASH_Plasma                             0xD8354BEA // xStrHash("Plasma")
 #define HASH_PROMO1_subtitle                    0xF5B911C5 // xStrHash("PROMO1_subtitle")
 #define HASH_PROMO2_subtitle                    0xC98FB328 // xStrHash("PROMO2_subtitle")
 #define HASH_rlii0006                           0xA43B805C // xStrHash("rlii0006")

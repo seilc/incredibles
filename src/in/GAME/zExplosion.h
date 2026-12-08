@@ -28,13 +28,21 @@ struct trail_emitter
     F32 sparks_emitted;
     presence_volume* presence;
     iSndHandle tracking_sound;
+
+    void start(S32 type, const xVec3& loc);
+    void stop();
+    void update(const xVec3& loc, F32 dt, F32 intensity);
 };
 
+void startup();
 void scene_enter();
 void scene_exit();
 void reset();
 void update(F32 dt);
+void pre_render();
 void render();
+S32 find_type(U32 id);
+void emit(S32 type, const xVec3& loc);
 
 }
 

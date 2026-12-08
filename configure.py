@@ -667,7 +667,7 @@ config.libs = [
             GameObject(NonMatching, "in/GAME/zEntSimpleObj.cpp"),
             GameObject(NonMatching, "in/GAME/zEntTrigger.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zEnv.cpp"),
-            GameObject(NonMatching, "in/GAME/zExplosion.cpp"),
+            GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zExplosion.cpp"),
             GameObject(NonMatching, "in/GAME/zFire.cpp"),
             GameObject(NonMatching, "in/GAME/zFlameEmitter.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78"), "in/GAME/zFMV.cpp"),

@@ -50,6 +50,8 @@ inline S32 xBinom(S32 n, S32 r)
     return binom_triangle[n * (n + 1) / 2 + r];
 }
 
+struct tweak_callback;
+
 struct xFuncPiece
 {
     F32 coef[5];
@@ -73,6 +75,7 @@ struct xResponseCurve
     void reset(U32 values, const void* curve, U32 nodes);
     void eval_linear(F32 t, F32* value) const;
     void eval_smooth(F32 t, F32* value) const;
+    void add_tweaks(const char* tweak_prefix, const char** value_names, const tweak_callback* cb = NULL, void* cb_context = NULL) {}
 
     inode* get_node(size_t index) const
     {
