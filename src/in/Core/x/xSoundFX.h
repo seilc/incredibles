@@ -18,7 +18,7 @@ void xSoundFXUpdateEnvironmentalStreamSounds(xSoundFX* pSoundFXList, U32 numSoun
 void xSoundFXInit(void* t, void* asset);
 void xSoundFXInit(xSoundFX* t, xSoundFXAsset* asset);
 void xSoundFXReset(xSoundFX* sfx);
-void xSoundFXEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*, U32);
+void xSoundFXEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam = NULL, xBase* = NULL, U32 = 0);
 xSoundFX* xSoundFXGet(U32 soundfxID);
 
 inline void xSoundFXSetSoundFXPlaying(xSoundFXAsset* asset, bool playing)

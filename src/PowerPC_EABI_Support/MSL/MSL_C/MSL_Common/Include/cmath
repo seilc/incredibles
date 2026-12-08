@@ -13,6 +13,7 @@ inline float asinf(float x) { return asin(x); }
 inline float atan2f(float y, float x) { return atan2(y, x); }
 inline float atan2(float y, float x) { return atan2f(y, x); }
 inline float ceilf(float x) { return ceil(x); }
+inline float ceil(float x) { return ceilf(x); }
 inline float cosf(float x) { return cos(x); }
 inline float cos(float x) { return cosf(x); }
 inline float expf(float x) { return exp(x); }

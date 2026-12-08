@@ -1,12 +1,42 @@
 #ifndef ZDESTRUCTIBLE_H
 #define ZDESTRUCTIBLE_H
 
+#include "zShrapnelAsset.h"
+#include "xDestructibleAsset.h"
 #include "xSnd.h"
 
+struct xBase;
 struct xEnt;
-struct xModelInstance;
-struct xDestructibleAsset;
-struct zDestructibleState;
+struct xScene;
+
+namespace xRumble {
+struct sphericalEmitter;
+}
+
+struct zDestructibleStateAttachedAnimList
+{
+    U32 nanimations;
+    void** animData;
+};
+
+struct zDestructibleState
+{
+    xModelInstance* model;
+    zShrapnelAsset* shrapnel;
+    zShrapnelAsset* shrapnelhit;
+    U32 percent;
+    xSndGroupHandle sg_handle_idle;
+    xSndGroupHandle sg_handle_hit;
+    xSndGroupHandle sg_handle_hit_switch;
+    iSndHandle sh_handle_idle;
+    iSndHandle sh_handle_hit;
+    iSndHandle sh_handle_hit_switch;
+    U32 sg_fx_id;
+    U32 sg_fx_id_switch;
+    xRumble::sphericalEmitter* rumbleHit;
+    xRumble::sphericalEmitter* rumbleSwitch;
+    zDestructibleStateAttachedAnimList* animList;
+};
 
 struct zDestructible
 {
@@ -36,7 +66,13 @@ struct zDestructible
     bool active;
 };
 
+void zDestructibleAsset_Reset(zDestructible*& dest, xEnt* ent);
+void zDestructibleAsset_ReReset(zDestructible*& dest, xEnt*);
+void zDestructibleAsset_Init(U32 assetID, zDestructible*& dest, xEnt* ent, U32);
 void zDestructibleAsset_CopyLODDistances(xEnt* ent, zDestructible* destructible);
+void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to, U32 toEvent, const F32* toParam,
+                                xBase*, U32);
+void zDestructibleAsset_Update(xEnt* ent, zDestructible* dest, xScene* sc, F32 dt);
 zDestructible* zDestructibleGetFromEntity(xEnt* ent);
 
 #endif
