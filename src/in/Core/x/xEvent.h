@@ -842,8 +842,7 @@ void zEntEvent(char* to, U32 toEvent);
 void zEntEvent(U32 toID, U32 toEvent);
 void zEntEvent(xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
                U32 toParamWidgetID);
-void zEntEvent(xBase* from, U32, xBase* to, U32 toEvent, const F32* toParam,
-               xBase* toParamWidget = NULL, U32 toParamWidgetID = 0, ForceEvent forceEvent = FE_NO);
+void zEntEvent(xBase* from, U32 fromEvent, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget = NULL, U32 toParamWidgetID = 0, ForceEvent forceEvent = FE_NO);
 
 inline void zEntEvent(xBase* to, U32 toEvent)
 {
