@@ -10,6 +10,12 @@ struct zFlameEmitter : public xBase
 {
     struct asset_type;
 
+    // flags
+    enum
+    {
+        FLAG_ON = 0x2
+    };
+
     const asset_type* asset;
     xMat4x3 mat;
 
@@ -37,8 +43,8 @@ struct zFlameEmitter : public xBase
     void destroy_flames();
     void dump_flames();
     static void cb_dispatch(xBase*, xBase* to, U32 event, const F32* argf, xBase*, U32);
-    void debug_init();
-    void debug_render();
+    void debug_init() {}
+    void debug_render() {}
 
 private:
     S32 flags;
