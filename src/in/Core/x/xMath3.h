@@ -207,6 +207,14 @@ inline void xMat3x3Copy(xMat3x3* o, const xMat3x3* m)
     *o = *m;
 }
 
+inline void xMat3x3SMul(xMat3x3* o, const xMat3x3* m, F32 s)
+{
+    xVec3SMul(&o->right, &m->right, s);
+    xVec3SMul(&o->up, &m->up, s);
+    xVec3SMul(&o->at, &m->at, s);
+    o->flags = 0;
+}
+
 inline void xMat3x3Identity(xMat3x3* m)
 {
     xMat3x3Copy(m, &g_I3);

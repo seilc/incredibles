@@ -135,7 +135,7 @@ F32 xAccelMoveTime(F32 dx, F32 a, F32, F32 maxv);
 void xAccelMove(F32& x, F32& v, F32 a, F32 dt, F32 maxv);
 void xAccelMoveRange(F32& x, F32& v, F32 accel_min, F32 accel_max, F32 dt, F32 endx, F32 maxv);
 void xAccelStop(F32& x, F32& v, F32 a, F32 dt);
-F32 xFuncPiece_Eval(xFuncPiece* func, F32 param, xFuncPiece** iterator);
+F32 xFuncPiece_Eval(xFuncPiece* func, F32 param, xFuncPiece** iterator = NULL);
 void xFuncPiece_Derivative(xFuncPiece* deriv, xFuncPiece* func);
 void xFuncPiece_EndPoints(xFuncPiece* func, F32 pi, F32 pf, F32 fi, F32 ff);
 void xFuncPiece_EndPointsAndSlopes(xFuncPiece* func, F32 pi, F32 pf, F32 fi, F32 ff, F32 vi, F32 vf);

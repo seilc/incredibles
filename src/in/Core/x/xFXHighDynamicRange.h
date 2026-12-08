@@ -32,12 +32,14 @@ void xFXHighDynamicRangeUpdate(F32 dt);
 S32 xFXHighDynamicRangeGetBackgroundGlow();
 void xFXHighDynamicRangeSetConfiguration(const xFXHighDynamicRangeConfiguration& configuration);
 void xFXHighDynamicRangeGetConfiguration(xFXHighDynamicRangeConfiguration& configuration);
-void xFXHighDynamicRangeSetGlowClamp(S32 glow_min, bool dest_test);
+void xFXHighDynamicRangeSetGlowClamp(S32 glow_min, bool dest_test = false);
 void xFXHighDynamicRangeResetGlowClamp();
 void xFXHighDynamicRangeSetBackground(S32 glow, S32 darken, F32 time);
 void xFXHighDynamicRangeSetBackgroundDefault(S32 glow, S32 darken, bool apply);
 
-inline void xFXHighDynamicRangeBrighten(bool bright, bool force_change)
+inline bool xFXHighDynamicRangeIsBright() { return HDR_brightening; }
+
+inline void xFXHighDynamicRangeBrighten(bool bright, bool force_change = false)
 {
     if (HDR_brightening != bright || force_change) {
         HDR_brightening = bright;
