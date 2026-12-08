@@ -164,7 +164,7 @@ struct zPlayer : zEnt
 
     bool IsFloorColliding() const { return Get_floor_collision() && CollisionOn(); }
 
-    virtual xVec3* GetFloorPosition() const;
+    virtual const xVec3* GetFloorPosition() const { return &floor_pos; }
     virtual const char** GetBoneNames() const;
     virtual bool IsVisible() const;
     virtual void RenderTransparent(F32 alpha);

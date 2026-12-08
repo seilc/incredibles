@@ -643,7 +643,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zCameraTweak.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zCamFP.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zCamMarker.cpp"),
-            GameObject(NonMatching, "in/GAME/zCamPlayer.cpp"),
+            GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zCamPlayer.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zCamSwing.cpp"),
             GameObject(NonMatching, "in/GAME/zCheat.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zCollGeom.cpp"),

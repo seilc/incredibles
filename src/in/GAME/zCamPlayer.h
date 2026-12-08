@@ -3,11 +3,36 @@
 
 #include "xCam.h"
 #include "xCamSupport.h"
-#include "xEnt.h"
 
-class zCamPlayer : public xCam
+struct xEnt;
+
+struct zCamPlayer : xCam
 {
-public:
+    struct rest_config
+    {
+        F32 dist;
+        F32 input_center_phi;
+        F32 yaw_offset;
+        F32 pitch_offset;
+    };
+
+    virtual void create();
+    virtual void start();
+    virtual void update(xScene&, F32 dt);
+
+    void track_target() { flags |= 0x10000; }
+    void track_ground() { flags &= ~0x10000; }
+
+    F32 get_rest_dist_default() const;
+    void get_rest_default(rest_config& cfg) const;
+    void set_rest(const rest_config& cfg, bool lazy, F32 blend_time);
+    void set_rest_dist(F32 dist, bool lazy, F32 blend_time);
+    void set_pitch_offset(F32 pitch_offset, F32 blend_speed);
+    void snap_to(const xMat4x3& mat);
+    void set_secondary_target(const xEnt& ent, F32 radius, F32 margin_angle);
+    void set_secondary_target(const xVec3& center, F32 radius, F32 margin_angle);
+
+private:
     struct target_traits
     {
         xVec3 loc;
@@ -21,13 +46,41 @@ public:
         xVec3 loc;
     };
 
-    struct rest_config
-    {
-        F32 dist;
-        F32 input_center_phi;
-        F32 yaw_offset;
-        F32 pitch_offset;
-    };
+    void snap_reset(const xMat4x3& mat);
+    void reset();
+    void reset_zone();
+    void reset_basis();
+    void reset_target();
+    void reset_mount();
+    void reset_drift();
+    void reset_input();
+    void reset_aggression();
+    void reset_pitch();
+    void update_target(F32 dt);
+    void update_mount(F32 dt);
+    void update_drift(F32);
+    void update_input(F32 dt);
+    void update_zone(F32 dt);
+    void update_zone_dist(F32 dt);
+    void update_zone_phi(F32);
+    void update_zone_pitch_offset(F32 dt);
+    void update_input_theta(F32 dt);
+    void update_secondary_clamping(F32 dt);
+    void update_aggression(F32 dt);
+    void update_restoration(F32 dt);
+    void update_dist_restoration(F32 dt);
+    void update_path(F32);
+    void update_result(F32 dt);
+    void update_pitch(F32 dt);
+    void apply_basis();
+    void precollide();
+    void collide_pivot();
+    void collide_compress();
+    void debug_update(F32) {}
+    void debug_init() {}
+
+    static void cart_to_polar(const xVec3& loc, const xVec3& origin, F32& theta, F32& phi, F32& dist);
+    static void polar_to_cart(xVec3& loc, const xVec3& origin, F32 theta, F32 phi, F32 dist);
 
     target_traits target_goal;
     target_traits target;
@@ -83,7 +136,7 @@ public:
     } aggression;
     struct
     {
-        xEnt* ent;
+        const xEnt* ent;
         xVec3 center;
         F32 radius;
         F32 margin_angle;
@@ -125,16 +178,34 @@ public:
     F32 last_mount_offset;
     bool grounded;
     bool was_colliding;
+    bool first_frame;
     xMat4x3 snap_mat;
 
-    void create();
-    void start();
-    void update(xScene& scene, F32 dt);
-    void snap_to(const xMat4x3& mat);
-
+public:
     void set_start_theta(F32 theta) { start_zone.theta = theta; start_zone.which |= 4; }
-    void track_target() { flags |= 0x10000; }
-    void track_ground() { flags &= ~0x10000; }
+    void set_start_dist(F32 dist) { start_zone.dist = dist; start_zone.which |= 2; }
+    void set_start_phi(F32 phi) { start_zone.phi = phi; start_zone.which |= 1; }
+    void set_start_pitch_offset(F32 pitch_offset) { start_zone.pitch_offset = pitch_offset; start_zone.which |= 8; }
+    void set_start_yaw_offset(F32 yaw_offset) { start_zone.yaw_offset = yaw_offset; start_zone.which |= 0x10; }
+    void reset_secondary_target() { flags &= ~0x20000; }
 };
+
+inline void zCamPlayer::cart_to_polar(const xVec3& loc, const xVec3& origin, F32& theta, F32& phi, F32& dist)
+{
+    F32 dx = loc.x - origin.x, dy = loc.y - origin.y, dz = loc.z - origin.z;
+    dist = xsqrt(dx * dx + dy * dy + dz * dz);
+    theta = xatan2(dx, dz);
+    if (dist > 0.001f) {
+        phi = xasin(dy / dist);
+    }
+}
+
+inline void zCamPlayer::polar_to_cart(xVec3& loc, const xVec3& origin, F32 theta, F32 phi, F32 dist)
+{
+    F32 cp = dist * icos(phi);
+    loc.x = origin.x + cp * isin(theta);
+    loc.y = origin.y + dist * isin(phi);
+    loc.z = origin.z + cp * icos(theta);
+}
 
 #endif

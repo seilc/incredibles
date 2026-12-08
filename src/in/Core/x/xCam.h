@@ -150,6 +150,8 @@ public:
     static void spring_interp(xQuat& s, F32& v, const xQuat& s0, const xQuat& s1, F32 dt, F32 speed, F32 e);
     template <class T, class U>
     static void spring_interp(T& s, U& v, const T& s0, const T& s1, F32 dt, F32 speed);
+    static void spring_interp_xz(xVec3& s, F32& v, const xVec3& s0, const xVec3& s1, F32 dt, F32 speed, F32 e);
+    static void spring_interp_xz(xVec3& s, F32& v, const xVec3& s0, const xVec3& s1, F32 dt, F32 speed);
 
     virtual void create();
     virtual void destroy() {}
@@ -364,6 +366,21 @@ inline void xCam::spring_interp(xVec3& s, xVec3& v, const xVec3& s0, const xVec3
     spring_interp(s.z, v.z, s0.z, s1.z, dt, speed, e);
 }
 
+inline void xCam::spring_interp_xz(xVec3& s, F32& v, const xVec3& s0, const xVec3& s1, F32 dt, F32 speed, F32 e)
+{
+    F32 dx = s0.x - s1.x, dz = s0.z - s1.z;
+    F32 sdist = xsqrt(dx * dx + dz * dz);
+    if (sdist < 0.0001f) { s.x = s1.x; s.z = s1.z; v = 0.0f; return; }
+    F32 dist = sdist;
+    xDampSpring(dist, v, dt, speed, e);
+    if (v > 0.0f) v = 0.0f;
+    if (dist <= 0.0f) { s = s1; return; }
+
+    F32 u = dist / sdist;
+    s.x = u * dx + s1.x;
+    s.z = u * dz + s1.z;
+}
+
 inline void xCam::spring_interp(xQuat& s, F32& v, const xQuat& s0, const xQuat& s1, F32 dt, F32 speed, F32 e)
 {
     F32 sa = xabs(xrmod(xQuatGetAngleDiff(&s0, &s1) + PI) - PI);
@@ -380,6 +397,12 @@ void xCam::spring_interp(T& s, U& v, const T& s0, const T& s1, F32 dt, F32 speed
 {
     F32 e = xDampSpringCoeff(dt, speed);
     spring_interp(s, v, s0, s1, dt, speed, e);
+}
+
+inline void xCam::spring_interp_xz(xVec3& s, F32& v, const xVec3& s0, const xVec3& s1, F32 dt, F32 speed)
+{
+    F32 e = xDampSpringCoeff(dt, speed);
+    spring_interp_xz(s, v, s0, s1, dt, speed, e);
 }
 
 class xCamBlend : public xCam
