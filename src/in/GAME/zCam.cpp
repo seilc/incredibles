@@ -152,7 +152,7 @@ static void zCamNotifyTriggers()
     while (it != end) {
         zEntTrigger& trig = **it;
 
-        if (xBaseIsEnabled(&trig) && !(zEntTriggerAsset(trig)->flags & 0x1)) {
+        if (xBaseIsEnabled(&trig) && !(zEntTriggerAsset(trig).flags & eDirectionalTrigger)) {
             bool want_enter = false;
             bool want_exit = false;
             xLinkAsset* link = trig.link;

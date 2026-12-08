@@ -142,4 +142,9 @@ inline bool xBoxHitsBox(const xBox& a, const xBox& b)
            a.lower.x <= b.upper.x && a.lower.y <= b.upper.y && a.lower.z <= b.upper.z;
 }
 
+inline bool xSphereHitsVCircle(const xSphere& o, const xVec3& cc, F32 cr)
+{
+    return xSphereHitsVCircle(o.center, o.r, cc, cr);
+}
+
 #endif
