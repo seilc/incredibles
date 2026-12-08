@@ -152,6 +152,7 @@
 #define HASH_shadow_round                       0x1A2A0413 // xStrHash("shadow_round")
 #define HASH_shadow_short_hs                    0xEF0E9F61 // xStrHash("shadow_short_hs")
 #define HASH_simple_shadow_table                0x98A3F56C // xStrHash("simple shadow table")
+#define HASH_Small                              0xBB54A05B // xStrHash("Small")
 #define HASH_spark_single2                      0xE2F60F70 // xStrHash("spark_single2")
 #define HASH_spark_single_muzzle                0x24308662 // xStrHash("spark_single_muzzle")
 #define HASH_tree_banion_md_top_ft              0xB4BE599F // xStrHash("tree_banion_md_top_ft")

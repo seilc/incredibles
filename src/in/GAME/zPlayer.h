@@ -168,6 +168,8 @@ struct zPlayer : zEnt
         return &drv;
     }
 
+    static const S32 MAX_EXTRA_SPHERES = 5;
+
     xVec3 trigLastFramePos;
     xOneLinerManager* pOneLinerSys;
     zHud::Incredimeter* pIncredimeter;
@@ -200,7 +202,7 @@ struct zPlayer : zEnt
     xSurface* floor_surface;
     xVec3 floor_pos;
     xVec3 floor_normal;
-    xSphere extraSpheres[5];
+    xSphere extraSpheres[MAX_EXTRA_SPHERES];
     S32 numExtraSpheres;
     U32 collisionFlags;
     U8 currentIsNearLedge;

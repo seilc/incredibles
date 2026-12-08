@@ -45,6 +45,22 @@ struct xBallPhysics
 
     bool use_cheaper_collision;
 
+    xBallPhysics(const xBallPhysicsProperties& properties, const xVec3& velocity, const xVec3& rotation_velocity,
+                 const xVec3& ground_normal, F32 radius, bool live)
+        : properties(&properties), velocity(velocity), rotation_velocity(rotation_velocity),
+          ground_normal(ground_normal), radius(radius), live(live), splashed(false)
+    {
+        roll_sound = ISNDHANDLE_INVALID;
+        air_time = 0.0f;
+        roll_time = 0.0f;
+    }
+
+    xBallPhysics(const xBallPhysicsProperties& properties) : properties(&properties), use_cheaper_collision(false)
+    {
+        radius = 0.0f;
+        reset_physics();
+    }
+
     void reset_physics();
     void die();
     bool hit_water(const xSweptSphere& sws);
