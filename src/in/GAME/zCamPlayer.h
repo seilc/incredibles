@@ -133,6 +133,8 @@ public:
     void snap_to(const xMat4x3& mat);
 
     void set_start_theta(F32 theta) { start_zone.theta = theta; start_zone.which |= 4; }
+    void track_target() { flags |= 0x10000; }
+    void track_ground() { flags &= ~0x10000; }
 };
 
 #endif

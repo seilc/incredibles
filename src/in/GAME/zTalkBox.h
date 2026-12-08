@@ -48,6 +48,7 @@ struct ztalkbox : xBase
     zNPC::base* npc;
 
     static ztalkbox* get_active();
+    static void end_conversation_all();
 
     void start_talk(const char* s, callback* cb, zNPC::base* npc);
     void stop_talk();

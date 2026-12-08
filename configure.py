@@ -722,7 +722,7 @@ config.libs = [
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zNPCWaterhose.cpp"),
             GameObject(Matching, "in/GAME/zPendulum.cpp"),
             GameObject(NonMatching, "in/GAME/zPlatform.cpp"),
-            GameObject(NonMatching, "in/GAME/zPlayer.cpp"),
+            GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zPlayer.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zPlayerBase.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zPortal.cpp"),
             GameObject(Matching, "in/GAME/zReference.cpp"),

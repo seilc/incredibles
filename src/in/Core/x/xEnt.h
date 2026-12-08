@@ -46,12 +46,14 @@ typedef U32(*xEntCollisDepenQueryCallback)(xEnt*, xEnt*, xScene*, F32, xCollis*)
 
 // xEntFrame::mode
 #define k_XENT_SET_DPOS (1 << 1)
+#define k_XENT_SET_VEL (1 << 2)
 #define k_XENT_SET_ROT (1 << 4)
 
 // xEnt::flags
 #define k_XENT_IS_VISIBLE ((U8)(1 << 0))
 #define k_XENT_IS_STACKED ((U8)(1 << 1))
 #define k_XENT_IS_VISIBILITY_CULLED ((U8)(1 << 2))
+#define k_XENT_NO_SHADOW ((U8)(1 << 6))
 #define k_XENT_IS_OBSTACLE ((U8)(1 << 6))
 #define k_XENT_IS_HIDDEN ((U8)(1 << 7))
 
@@ -229,6 +231,11 @@ inline void xEntVisibilityCullOff(xEnt* ent)
 inline xMat4x3* xEntGetFrame(const xEnt* ent)
 {
     return xModelGetFrame(ent->model);
+}
+
+inline U32 xEntGetAnimFlags(const xEnt* ent)
+{
+    return ent->model->Anim->Single->State->UserFlags;
 }
 
 struct xEntOpacity

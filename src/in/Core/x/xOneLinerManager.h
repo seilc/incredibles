@@ -65,6 +65,17 @@ class xOneLinerManager
 public:
     void Init(U16 eventCount);
     void Inform(S32 event, void* pEventSpecific, F32 fOverrideDuration);
+
+    void Inform(S32 event, bool bEventSpecific, F32 fOverrideDuration)
+    {
+        Inform(event, (void*)bEventSpecific, fOverrideDuration);
+    }
+
+    void Inform(S32 event, S32 iEventSpecific, F32 fOverrideDuration)
+    {
+        Inform(event, (void*)iEventSpecific, fOverrideDuration);
+    }
+
     bool SystemIsDisabled();
     void PlaySound(S32 index, F32 currentTime);
     void play();

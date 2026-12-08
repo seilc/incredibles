@@ -76,4 +76,16 @@ inline void xQuickCullForSphere(xQCData* q, const xSphere* s)
     xQuickCullForSphere(&xqc_def_ctrl, q, s);
 }
 
+inline void xQuickCullMerge(xQCData* merged, xQCData* a, xQCData* b)
+{
+    merged->xmin = MIN(a->xmin, b->xmin);
+    merged->ymin = MIN(a->ymin, b->ymin);
+    merged->zmin = MIN(a->zmin, b->zmin);
+    merged->zmin_dup = merged->zmin;
+    merged->xmax = MAX(a->xmax, b->xmax);
+    merged->ymax = MAX(a->ymax, b->ymax);
+    merged->zmax = MAX(a->zmax, b->zmax);
+    merged->zmax_dup = merged->zmax;
+}
+
 #endif

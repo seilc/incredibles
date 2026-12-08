@@ -178,4 +178,15 @@ inline F32 xVec3NormalizeSafe(xVec3& v)
     return len_squ;
 }
 
+inline F32 xVec3NormalizeSafe(xVec3& o, const xVec3& v)
+{
+    F32 len_squ = v.length2();
+    if (len_squ < 9.9999994e-11f) {
+        return 0.0f;
+    }
+    len_squ = xsqrt(len_squ);
+    xVec3ScaleC(o, v, 1.0f / len_squ);
+    return len_squ;
+}
+
 #endif

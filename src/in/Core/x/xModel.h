@@ -18,8 +18,11 @@ template <class T> struct basic_rect;
 enum
 {
     ModelInstance_Render = 0x1,
+    ModelInstance_Eval = 0x2,
+    ModelInstance_UpdateAnim = 0x4,
     ModelInstance_ShareSkeleton = 0x8,
     ModelInstance_ChildTransform = 0x40,
+    ModelInstance_ChooseTransition = 0x100,
     ModelInstance_NoRender = 0x400,
     ModelInstance_AnimColl = 0x800,
     ModelInstance_AnimCollValid = 0x1000,

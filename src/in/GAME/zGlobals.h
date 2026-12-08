@@ -86,4 +86,14 @@ struct zGlobals : xGlobals
 
 extern zGlobals globals;
 
+inline void zPlayerControlOff(zControlOwner owner)
+{
+    globals.player.ControlOff |= owner;
+}
+
+inline void zPlayerControlOn(zControlOwner owner)
+{
+    globals.player.ControlOff &= ~owner;
+}
+
 #endif

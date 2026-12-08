@@ -9,8 +9,12 @@ struct RpCollTree;
 struct xBound;
 struct xEnv;
 struct xScene;
+struct xSweptSphere;
 
 typedef RwBool (*RpCollTreeLeafCB)(RwInt32 numTriangles, RwInt32 triOffset, void* data);
+
+void xSweptSpherePrepare(xSweptSphere& sws, const xVec3& start, const xVec3& dir, F32 dist, F32 radius);
+void xSweptSpherePrepare(xSweptSphere* sws, const xVec3* start, const xVec3* end, F32 radius);
 
 struct xSweptSphere
 {
@@ -38,6 +42,11 @@ struct xSweptSphere
     xPlane tri_plane;
 
     xSweptSphere();
+
+    xSweptSphere(const xVec3& start, const xVec3& end, F32 radius)
+    {
+        xSweptSpherePrepare(this, &start, &end, radius);
+    }
 };
 
 struct xCollideLineSegment
@@ -60,8 +69,6 @@ struct xCollideProcessedTri
 };
 
 void xSweptSphereDetectInitialPenetration(xSweptSphere& sws);
-void xSweptSpherePrepare(xSweptSphere& sws, const xVec3& start, const xVec3& dir, F32 dist, F32 radius);
-void xSweptSpherePrepare(xSweptSphere* sws, const xVec3* start, const xVec3* end, F32 radius);
 void xSweptSphereResetCollision(xSweptSphere* sws);
 void xSweptSphereGetResults(xSweptSphere* sws);
 S32 xSweptSphereToEnv(xSweptSphere* sws, xEnv* env);

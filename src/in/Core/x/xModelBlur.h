@@ -35,6 +35,12 @@ public:
     void create();
     bool activate(F32 lifetime, F32 alpha, const config_data& cfg, xModelInstance* model);
     void deactivate();
+
+    bool active() const
+    {
+        return activity != NULL;
+    }
+
     void move(const xVec3& center);
     void set_config(const config_data& cfg);
     bool visible() const;

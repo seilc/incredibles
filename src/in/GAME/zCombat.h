@@ -231,4 +231,13 @@ inline zCombat* zCombatGetFrom(xEnt* ent)
     return (zCombat*)ent->user_data;
 }
 
+inline zCombat* zCombatGetFrom(const xEnt* ent)
+{
+    if (xSkyDome_EntityIsSkyDome(ent)) {
+        return NULL;
+    }
+
+    return (zCombat*)ent->user_data;
+}
+
 #endif

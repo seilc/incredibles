@@ -29,7 +29,8 @@ enum
     AnimFile_PhysicsX = 0x10000,
     AnimFile_PhysicsY = 0x20000,
     AnimFile_PhysicsZ = 0x40000,
-    AnimFile_PhysicsYaw = 0x80000
+    AnimFile_PhysicsYaw = 0x80000,
+    AnimFile_PhysicsKillVelY = 0x100000
 };
 
 // xAnimState::Flags

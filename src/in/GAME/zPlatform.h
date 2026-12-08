@@ -11,6 +11,24 @@ struct xPlatformAsset;
 struct zDestructible;
 struct zPlatFMRunTime;
 
+enum
+{
+    ePlatformTypeER,
+    ePlatformTypeOrbit,
+    ePlatformTypeSpline,
+    ePlatformTypeMP,
+    ePlatformTypeMech,
+    ePlatformTypePen,
+    ePlatformTypeConvBelt,
+    ePlatformTypeFalling,
+    ePlatformTypeFR,
+    ePlatformTypeBreakaway,
+    ePlatformTypeSpringboard,
+    ePlatformTypeTeeter,
+    ePlatformTypePaddle,
+    ePlatformTypeFM
+};
+
 struct zPlatform : zEnt
 {
     xPlatformAsset* plat_asset;
@@ -30,5 +48,9 @@ struct zPlatform : zEnt
     xEntOpacity opacity;
     iSndHandle sndID;
 };
+
+void zPlatform_Shake(zPlatform* plat, F32, F32 ampl = 0.2f, F32 freq = 12.0f * PI);
+void zPlatform_Mount(zPlatform* plat);
+void zPlatform_Dismount(zPlatform* plat);
 
 #endif
