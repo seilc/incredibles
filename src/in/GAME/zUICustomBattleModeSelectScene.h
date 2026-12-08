@@ -1,7 +1,43 @@
 #ifndef ZUICUSTOMBATTLEMODESELECTSCENE_H
 #define ZUICUSTOMBATTLEMODESELECTSCENE_H
 
-#include "types.h"
+#include "zUICustomBattleModeSelectPlayer.h"
+
+class zUICustomBattleModeSelectSceneManager : public zUICustom
+{
+public:
+    struct contentDetails
+    {
+        char name[128];
+        char filename[128];
+        char description[128];
+        char moviename[128];
+        enCONTENT_TYPE contentType;
+        enCONTENT_STATE contentState;
+        S32 contentListIdx;
+    };
+
+    zUICustomBattleModeSelectSceneManager(zUI* ui);
+
+    S32 numItems;
+    zUIText** items;
+    zUIText* removeButton;
+    xBase* dispatcher;
+    zUIText* levelName;
+    zUIText* levelDescription;
+    zUIText* fromUIText;
+    zUIImage* image;
+    zUI* fromUI;
+    contentDetails battle_scenes[128];
+    S32 maxContents;
+    S32 defaultContents;
+    S32 activeItem;
+    S32 selectedContent;
+    S32 displayIndex;
+    bool downloadable_content_available;
+    bool local_content_available;
+    bool manager_available;
+};
 
 extern U32 curr_content_sceneID;
 

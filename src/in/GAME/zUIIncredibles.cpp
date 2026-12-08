@@ -14,9 +14,12 @@
 #include "zRenderState.h"
 #include "zScene.h"
 #include "zUI.h"
+#include "zUIController.h"
+#include "zUICustomBattleModeSelectScene.h"
 #include "zUIImage.h"
 #include "zUIText.h"
 
+#include <ctype.h>
 #include <stdio.h>
 
 #define MAX_CHECKPOINTS 8
@@ -43,6 +46,59 @@ namespace
     U32 sceneCurrent;
     U32 sceneCheckPointTotal;
     U32 sceneCheckPointHit;
+
+    U32 GetSceneNumber(const char* str, U32 size, bool* isBM01)
+    {
+        if (isBM01) {
+            *isBM01 = false;
+        }
+
+        if (size == 7 && imemcmp(str, "current", 7) == 0) {
+            return sceneCurrent;
+        }
+
+        bool isNumber = true;
+        for (U32 i = 0; i < size; i++)
+            if (!isdigit(str[i])) {
+                isNumber = false;
+                break;
+            }
+
+        U32 sceneNumber = 0;
+        if (isNumber) {
+            for (U32 i = 0; i < size; i++) {
+                sceneNumber *= 10;
+                sceneNumber += str[i] - '0';
+            }
+        } else {
+            U32 id = xStrHash(str, size);
+            xBase* base = zSceneFindObject(id);
+            if (!base) {
+                return 0;
+            }
+
+            if (base->baseType == eBaseTypeUIController) {
+                zUIController* controller = (zUIController*)base;
+                if (!controller->custom) {
+                    return 0;
+                }
+
+                if (isBM01) {
+                    *isBM01 = ((zUICustomBattleModeSelectSceneManager*)controller->custom)->selectedContent == 0;
+                }
+
+                return 0;
+            }
+
+            if (base->baseType != eBaseTypeCounter)
+                return 0;
+            sceneNumber = ((xCounter*)base)->count;
+        }
+
+        if (sceneNumber >= (U32)numScenes)
+            sceneNumber = 0;
+        return sceneNumber;
+    }
 
     void RenderQuadList(RwIm2DVertex* vertex, U32 count);
 }
