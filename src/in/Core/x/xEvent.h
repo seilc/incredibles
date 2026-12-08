@@ -850,7 +850,7 @@ inline void zEntEvent(xBase* to, U32 toEvent)
     zEntEvent(NULL, 0, to, toEvent, NULL, NULL, 0, FE_NO);
 }
 
-inline void zEntEvent(xBase* to, U32 toEvent, F32 toParam0, F32 toParam1, F32 toParam2, F32 toParam3)
+inline void zEntEvent(xBase* to, U32 toEvent, F32 toParam0, F32 toParam1 = 0.0f, F32 toParam2 = 0.0f, F32 toParam3 = 0.0f)
 {
     F32 toParam[4];
     toParam[0] = toParam0;
