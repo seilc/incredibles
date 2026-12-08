@@ -115,6 +115,7 @@ void xVec3Copy(xVec3* o, const xVec3* v);
 F32 xVec3Dot(const xVec3* a, const xVec3* b);
 F32 xVec3Length(const xVec3* v);
 F32 xVec3Length(F32 x, F32 y, F32 z);
+F32 xVec3LengthFast(const xVec3* v);
 void xVec3Cross(xVec3* o, const xVec3* a, const xVec3* b);
 void xVec3SMul(xVec3* o, const xVec3* v, F32 s);
 void xVec3Sub(xVec3* o, const xVec3* a, const xVec3* b);

@@ -52,5 +52,6 @@ struct zEntSimpleObj : zEnt
 
 void zEntSimpleObj_Init(zEntSimpleObj* ent, xEntAsset* asset, bool physparams, bool candestroy);
 void zEntSimpleObj_Setup(zEntSimpleObj* ent);
+void zEntSimpleObj_MoveUpdate(zEntSimpleObj* object);
 
 #endif

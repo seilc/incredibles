@@ -148,6 +148,13 @@ inline F32 xVec3Length(const xVec3* v)
     return xsqrt(v->x * v->x + v->y * v->y + v->z * v->z);
 }
 
+inline F32 xVec3LengthFast(const xVec3* v)
+{
+    F32 len;
+    xsqrtfast(len, v->x * v->x + v->y * v->y + v->z * v->z);
+    return len;
+}
+
 inline F32 xVec3Hdng(xVec3* hdng, const xVec3* a, const xVec3* b)
 {
     F32 d;
