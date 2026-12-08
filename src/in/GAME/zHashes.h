@@ -85,6 +85,8 @@
 #define HASH_light_ray_ft                       0x9099B35C // xStrHash("light_ray_ft")
 #define HASH_LOADING_SCREEN                     0x7F67BBC4 // xStrHash("LOADING SCREEN")
 #define HASH_metal_prison_glow_ft               0x2D92E260 // xStrHash("metal_prison_glow_ft")
+#define HASH_MUSIC_Menu_ARAM_WAV                0x2B3E6EE1 // xStrHash("MUSIC_Menu_ARAM.WAV")
+#define HASH_MUSIC_Menu_WAV                     0x2E9491F3 // xStrHash("MUSIC_Menu.WAV")
 #define HASH_None                               0x0A887D30 // xStrHash("None")
 #define HASH_palm_clump_new_ft                  0xEC78B2F6 // xStrHash("palm_clump_new_ft")
 #define HASH_palmtree_a_new_ft                  0x2A2E82AE // xStrHash("palmtree_a_new_ft")
