@@ -686,7 +686,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zHudTextureFlasher.cpp"),
             GameObject(NonMatching, "in/GAME/zIncrediBallPlayer.cpp"),
             GameObject(Matching, "in/GAME/zKaboomMinigame.cpp"),
-            GameObject(NonMatching, "in/GAME/zLaserBeam.cpp"),
+            GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zLaserBeam.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zLight.cpp"),
             GameObject(Matching, "in/GAME/zLightEffect.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zLightning.cpp"),

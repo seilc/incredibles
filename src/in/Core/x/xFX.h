@@ -102,7 +102,7 @@ struct xFXRibbon
     static RwRaster* get_raster(const char* name);
     static RwRaster* get_raster(U32 id);
 
-    void create(S32 disableAutomaticDebugTweaks);
+    void create(S32 disableAutomaticDebugTweaks = FALSE);
     void clear();
     void set_config(const config_type* cfg);
     void insert(const xVec3& loc, const xVec3& norm, F32 scale, F32 alpha, S32 flags);

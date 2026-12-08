@@ -10,6 +10,11 @@ struct location_asset : xDynAsset
     xVec3 loc;
 
     static char* type_name() { return "location"; }
+
+    bool valid() const
+    {
+        return baseType == eBaseTypeUnknown && version == 1 && type == xStrHash(type_name());
+    }
 };
 
 struct pointer_asset : xDynAsset
