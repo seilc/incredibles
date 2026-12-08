@@ -735,7 +735,7 @@ config.libs = [
             GameObject(NonMatching, "in/GAME/zSurface.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zSymbol.cpp"),
             GameObject(NonMatching, "in/GAME/zTalkBox.cpp"),
-            GameObject(NonMatching, "in/GAME/zTaskBox.cpp"),
+            GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zTaskBox.cpp"),
             GameObject(NonMatching, "in/GAME/zTextBox.cpp"),
             GameObject(NonMatching, "in/GAME/zTrainCar.cpp"),
             GameObject(Matching, "in/GAME/zTrainPath.cpp"),
