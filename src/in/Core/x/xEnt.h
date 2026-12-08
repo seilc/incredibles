@@ -52,6 +52,7 @@ typedef U32(*xEntCollisDepenQueryCallback)(xEnt*, xEnt*, xScene*, F32, xCollis*)
 #define k_XENT_IS_VISIBLE ((U8)(1 << 0))
 #define k_XENT_IS_STACKED ((U8)(1 << 1))
 #define k_XENT_IS_VISIBILITY_CULLED ((U8)(1 << 2))
+#define k_XENT_IS_HIDDEN ((U8)(1 << 7))
 
 // xEnt::pflags
 #define k_XENT_IS_MOVING ((U8)(1 << 0))
@@ -301,7 +302,7 @@ inline bool xEntMoves(const xEnt& ent)
 
 inline U32 xEntIsVisible(const xEnt* ent)
 {
-    return (ent->flags & (k_XENT_IS_VISIBLE | k_XENT_IS_VISIBILITY_CULLED | 0x80)) == k_XENT_IS_VISIBLE;
+    return (ent->flags & (k_XENT_IS_VISIBLE | k_XENT_IS_VISIBILITY_CULLED | k_XENT_IS_HIDDEN)) == k_XENT_IS_VISIBLE;
 }
 
 #endif

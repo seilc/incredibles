@@ -113,6 +113,8 @@ struct zPlayer : zEnt
 
     bool Get_collisionOn() const { return (zPlayerFlags >> 4) & 0x1; }
 
+    bool Get_started_death_screen_fade() const { return (zPlayerFlags >> 0) & 0x1; }
+
     virtual void SetEnemyIsNear(bool isit);
 
     xEntDrive* GetDrive()

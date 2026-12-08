@@ -656,7 +656,7 @@ config.libs = [
             GameObject(NonMatching, "in/GAME/zCommonPlayer.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zConditional.cpp"),
             GameObject(Matching, "in/GAME/zConfiguration.cpp"),
-            GameObject(NonMatching, "in/GAME/zCutsceneMgr.cpp"),
+            GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zCutsceneMgr.cpp"),
             GameObject(NonMatching, "in/GAME/zDashPlayer.cpp"),
             GameObject(NonMatching, "in/GAME/zDestructible.cpp"),
             GameObject(NonMatching, "in/GAME/zDispatcher.cpp"),

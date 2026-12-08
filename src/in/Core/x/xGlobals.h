@@ -83,7 +83,7 @@ struct xGlobals
     S16 ForceCinematic;
     S32 useHIPHOP;
     U8 NoMusic;
-    U8 NoCutscenes;
+    bool NoCutscenes;
     U8 NoPadCheck;
     S8 currentActivePad;
     U8 firstStartPressed;

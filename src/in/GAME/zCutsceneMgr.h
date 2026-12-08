@@ -2,6 +2,15 @@
 #define ZCUTSCENEMGR_H
 
 #include "xCutsceneMgr.h"
+#include "xModelPipe.h"
+
+#include <rpworld.h>
+
+struct zCutsceneMgr : xCutsceneMgr
+{
+    bool pausedMusic;
+    bool sendDoneForDisabledCutscene;
+};
 
 struct zCutsceneHack
 {
@@ -18,15 +27,21 @@ struct zCutsceneHack
     U32 atomic_Idx[8];
 };
 
-struct zCutsceneMgr : xCutsceneMgr
-{
-    bool pausedMusic;
-    bool sendDoneForDisabledCutscene;
-};
+struct xScene;
+struct xSerial;
 
-void zCutsceneMgr_Started();
 S32 zCutsceneMgrGetHackTableSize();
 zCutsceneHack& zCutsceneMgrGetHackTableDataByIdx(S32 idx);
+void zCutsceneMgrInit(void* b, void* tasset);
+void zCutsceneMgrInit(xBase* b, xCutsceneMgrAsset* tasset);
+void zCutsceneMgrReset(zCutsceneMgr* t);
+void zCutsceneMgrSave(zCutsceneMgr*, xSerial* s);
+void zCutsceneMgrLoad(zCutsceneMgr*, xSerial* s);
+void zCutsceneMgrEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*, U32);
+void zCutsceneMgrFinishLoad(xBase* to);
+void zCutsceneMgrFinishExit(xBase* to);
+void zCutsceneMgrUpdate(xBase* to, xScene* sc, F32 dt);
+void zCutsceneMgr_Started();
 
 inline bool zCutsceneMgrRunning(zCutsceneMgr* t)
 {
