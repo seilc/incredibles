@@ -2,9 +2,11 @@
 #define XCUTSCENE_H
 
 #include "xFile.h"
-#include "xCSNNosey.h"
 #include "xModel.h"
 #include "iSnd.h"
+
+#include <rwcore.h>
+#include <rpworld.h>
 
 struct xEnt;
 
@@ -64,6 +66,15 @@ struct xCutsceneModelHack
     xModelPipe* pipe;
 };
 
+struct XCSNNosey
+{
+    virtual void CanRenderNow() {}
+    virtual void UpdatedAnimated(RpAtomic*, RwMatrix*, U32, U32, U32&) {}
+
+    void* userdata;
+    S32 flg_nosey;
+};
+
 struct xCutscene
 {
     xCutsceneInfo* Info;
@@ -102,6 +113,9 @@ struct xCutscene
     bool started;
     bool useDefaultTrack;
     U32 useDefaultTrackID;
+
+    void NoseySet(XCSNNosey* noz) { cb_nosey = noz; }
+    void NoseyClear() { NoseySet(NULL); }
 };
 
 void xCutscene_Init(void* toc);
