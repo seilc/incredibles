@@ -6,6 +6,7 @@
 #include "xMath.h"
 #include "xRand.h"
 #include "xSnd.h"
+#include "xSndMgr.h"
 #include "xstransvc.h"
 #include "xString.h"
 #include "xTextAsset.h"
@@ -23,6 +24,7 @@
 #include <stdio.h>
 
 #define MAX_CHECKPOINTS 8
+#define VOLUME_BAR_COUNT 11
 
 struct Scene
 {
@@ -40,6 +42,10 @@ struct Scene
 
 namespace
 {
+    xTWEAKABLE xColor VOLUME_ACTIVE_COLOR = { 0x62, 0xD8, 0xFF, 0xFF };
+    xTWEAKABLE F32 VOLUME_WIDTH_PERCENTAGE = 0.6f;
+    xTWEAKABLE F32 VOLUME_HEIGHT_PERCENTAGE = 0.3f;
+
     Scene scenes[32];
     S32 numScenes;
     char sceneBaseImage[32];
@@ -211,6 +217,99 @@ bool zUICustomCheckpoints::PreRender()
     RenderQuadList(vertex, effectiveCheckpoints);
 
     return false;
+}
+
+zUICustomVolume::zUICustomVolume(zUI* ui, S16 category) : zUICustom(ui), category(category)
+{
+}
+
+bool zUICustomVolume::PreRender()
+{
+    zRenderState(SDRS_Default);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+
+    S32 volume = GetVolume() * 11.0f + 0.25f;
+
+    RwIm2DVertex vertex[VOLUME_BAR_COUNT * 4];
+    F32 widthPerItem = ui->current.width / VOLUME_BAR_COUNT;
+    xColor activeColor = VOLUME_ACTIVE_COLOR;
+    activeColor.a = ui->current.color.a;
+    for (U32 i = 0; i < VOLUME_BAR_COUNT; i++) {
+        F32 leftX = (ui->current.x + widthPerItem * i) * FB_XRES * (1.0f / SCREEN_WIDTH);
+        F32 rightX = leftX + VOLUME_WIDTH_PERCENTAGE * widthPerItem * FB_XRES * (1.0f / SCREEN_WIDTH);
+        F32 topY = (ui->current.y + ui->current.height * (1.0f - i / 10.0f) * VOLUME_HEIGHT_PERCENTAGE) * FB_YRES * (1.0f / SCREEN_HEIGHT);
+        F32 bottomY = (ui->current.y + ui->current.height) * FB_YRES * (1.0f / SCREEN_HEIGHT);
+        xColor* color = (S32)i < volume ? &activeColor : &ui->current.color;
+
+        RwIm2DVertexSetScreenX(&vertex[i * 4 + 0], leftX);
+        RwIm2DVertexSetScreenY(&vertex[i * 4 + 0], topY);
+        RwIm2DVertexSetIntRGBA(&vertex[i * 4 + 0], color->r, color->g, color->b, color->a);
+        RwIm2DVertexSetScreenX(&vertex[i * 4 + 1], leftX);
+        RwIm2DVertexSetScreenY(&vertex[i * 4 + 1], bottomY);
+        RwIm2DVertexSetIntRGBA(&vertex[i * 4 + 1], color->r, color->g, color->b, color->a);
+        RwIm2DVertexSetScreenX(&vertex[i * 4 + 2], rightX);
+        RwIm2DVertexSetScreenY(&vertex[i * 4 + 2], topY);
+        RwIm2DVertexSetIntRGBA(&vertex[i * 4 + 2], color->r, color->g, color->b, color->a);
+        RwIm2DVertexSetScreenX(&vertex[i * 4 + 3], rightX);
+        RwIm2DVertexSetScreenY(&vertex[i * 4 + 3], bottomY);
+        RwIm2DVertexSetIntRGBA(&vertex[i * 4 + 3], color->r, color->g, color->b, color->a);
+    }
+
+    RenderQuadList(vertex, VOLUME_BAR_COUNT);
+
+    return false;
+}
+
+bool zUICustomVolume::HandleEvent(xBase*, U32 toEvent, const F32*, xBase*, U32)
+{
+    switch (toEvent) {
+    case eEventIncrement: {
+        F32 oldVol = GetVolume();
+        F32 vol = oldVol;
+        vol += 1.0f / 11.0f;
+        if (vol > 1.0f)
+            vol = 1.0f;
+        SetVolume(vol);
+        ui->Signal(oldVol != vol ? eEventIncrementSuccess : eEventIncrementFailed);
+        break;
+    }
+    case eEventDecrement: {
+        F32 oldVol = GetVolume();
+        F32 vol = oldVol;
+        vol -= 1.0f / 11.0f;
+        if (vol < 0.0f)
+            vol = 0.0f;
+        SetVolume(vol);
+        ui->Signal(oldVol != vol ? eEventDecrementSuccess : eEventDecrementFailed);
+        break;
+    }
+    }
+
+    return true;
+}
+
+F32 zUICustomVolume::GetVolume() const
+{
+    return xSndMgrGetUserVolume(category == xSndCat_ALL_BUT_MUSIC ? (S16)xSndCat_GAME_3D : category);
+}
+
+void zUICustomVolume::SetVolume(F32 volume)
+{
+    if (category == xSndCat_ALL_BUT_MUSIC) {
+        xSndMgrSetUserVolume(xSndCat_GAME_3D, volume);
+        xSndMgrSetUserVolume(xSndCat_GAME_2D, volume);
+        xSndMgrSetUserVolume(xSndCat_DIALOG, volume);
+        xSndMgrSetUserVolume(xSndCat_CUTSCENE, volume);
+        xSndMgrSetUserVolume(xSndCat_UI, volume);
+    } else {
+        xSndMgrSetUserVolume(category, volume);
+    }
 }
 
 zUICustomSoundMode::zUICustomSoundMode(zUI* ui) : zUICustom(ui)

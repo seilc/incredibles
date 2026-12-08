@@ -38,6 +38,21 @@ private:
     RwTexture* texture;
 };
 
+class zUICustomVolume : public zUICustom
+{
+public:
+    zUICustomVolume(zUI* ui, S16 category);
+
+    virtual bool PreRender();
+    virtual bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
+
+    F32 GetVolume() const;
+    void SetVolume(F32 volume);
+
+private:
+    S16 category;
+};
+
 class zUICustomSoundMode : public zUICustom
 {
 public:
