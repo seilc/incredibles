@@ -12,11 +12,14 @@ struct zEnt : xEnt
 };
 
 void zEntInit(zEnt* ent, xEntAsset* asset, U32 type);
+void zEntSetup(zEnt* ent);
 void zEntSave(zEnt* ent, xSerial* s);
 void zEntLoad(zEnt* ent, xSerial* s);
+void zEntReset(zEnt* ent);
 void zEntEventAllOfType(U32 toEvent, U32 type);
 void zEntParseModelInfo(xEnt* ent, U32 assetID);
 xModelInstance* zEntRecurseModelInfo(void* info, xEnt* ent);
+void zEntAnimEvent(zEnt* ent, U32 animEvent, const F32* animParam);
 xModelAssetParam* zEntGetModelParams(U32 assetID, U16* size);
 const char* zParamGetString(xModelAssetParam* param, U32 size, const char* tok, const char* def);
 S32 zParamGetInt(xModelAssetParam* param, U32 size, const char* tok, S32 def);
