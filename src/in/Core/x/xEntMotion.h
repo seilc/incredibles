@@ -143,6 +143,11 @@ void xEntMechForward(xEntMotion* motion);
 void xEntMechReverse(xEntMotion* motion);
 void xEntMotionTranslate(xEntMotion* motion, const xVec3* dpos, xMat4x3* dmat);
 
+inline U32 xEntMotionIsStopped(const xEntMotion* motion)
+{
+    return (motion->ent_motion_flags & k_XENTMOTION_STOPPED) != 0;
+}
+
 inline void xEntMotionStop(xEntMotion* motion)
 {
     motion->ent_motion_flags |= k_XENTMOTION_STOPPED;
