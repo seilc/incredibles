@@ -77,6 +77,7 @@ struct tweak_info
 typedef bool(*xDebugRemoveTweaksCallback)(const tweak_info&, void*);
 
 inline void xDebugAddTweak(const char*, const S32*, S32, S32, const tweak_callback*, void*, U32) {}
+inline void xDebugAddTweak(const char*, const U8*, U8, U8, const tweak_callback*, void*, U32) {}
 inline void xDebugAddTweak(const char*, const F32*, F32, F32, const tweak_callback*, void*, U32) {}
 
 inline void xDebugRemoveTweak(const char*) {}

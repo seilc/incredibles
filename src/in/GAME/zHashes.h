@@ -102,6 +102,7 @@
 #define HASH_light_hall_top_ft                  0xA049A3D9 // xStrHash("light_hall_top_ft")
 #define HASH_light_hall_top_jspd_ft             0x2FBDEC65 // xStrHash("light_hall_top_jspd_ft")
 #define HASH_light_ray_ft                       0x9099B35C // xStrHash("light_ray_ft")
+#define HASH_lightning                          0x24E99E06 // xStrHash("lightning")
 #define HASH_LOADING_SCREEN                     0x7F67BBC4 // xStrHash("LOADING SCREEN")
 #define HASH_MapScroller                        0x92F04FCA // xStrHash("MapScroller")
 #define HASH_metal_prison_glow_ft               0x2D92E260 // xStrHash("metal_prison_glow_ft")
