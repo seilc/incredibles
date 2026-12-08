@@ -435,6 +435,8 @@ cflags_incredibles = [
     "-DRELEASE=0",
     "-DMASTERDEBUG=0",
     "-DMASTER=1",
+    f"-DIN_SEP12={int(config.version == 'GICE78_20040912')}",
+    f"-DIN_SEP13={int(config.version == 'GICJ78_20040913')}",
     "-prefix prefix.mch",
     "-sdata 64",
     "-sdata2 64",

@@ -4,6 +4,7 @@
 #include "iMath.h"
 #include "xEvent.h"
 #include "xFile.h"
+#include "xFont.h"
 #include "xGlobals.h"
 #include "xMath.h"
 #include "xpkrsvc.h"
@@ -13,6 +14,7 @@
 #include "xstransvc.h"
 #include "xString.h"
 #include "xTextAsset.h"
+#include "xutil.h"
 #include "zBase.h"
 #include "zGlobals.h"
 #include "zRenderState.h"
@@ -23,6 +25,8 @@
 #include "zUIImage.h"
 #include "zUIText.h"
 #include "zWireFrameAsset.h"
+
+#include "decomp.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -114,6 +118,52 @@ namespace
     }
 
     void RenderQuadList(RwIm2DVertex* vertex, U32 count);
+}
+
+DECOMP_FORCEACTIVE("%s %s");
+
+xTWEAKABLE S32 NUMBER_SCROLLER_ELEMENTS_PER_LINE = 12;
+xTWEAKABLE F32 NUMBER_SCROLLER_SWITCH_TIME = 0.4f;
+xTWEAKABLE F32 DESCRIPTION_SCROLLER_SPEED = 200.0f;
+xTWEAKABLE S32 DESCRIPTION_SCROLLER_FADE_CHARS = 6;
+xTWEAKABLE F32 MAP_SCROLLER_MAX_SPEED = 3.0f;
+xTWEAKABLE F32 MAP_SCROLLER_ACCELERATION = 0.75f;
+xTWEAKABLE F32 MAP_SCROLLER_SLOW_SPEED = 0.5f;
+xTWEAKABLE F32 MAP_SCROLLER_SLOW_DISTANCE = 0.055f;
+
+zUICustomNumberScroller::zUICustomNumberScroller(zUI* ui) : zUICustom(ui), current(0), timeLeft(0.0f)
+{
+}
+
+void zUICustomNumberScroller::Reset()
+{
+    current = 0;
+    timeLeft = 0.0f;
+}
+
+void zUICustomNumberScroller::PreUpdate(F32 dt)
+{
+    static S32 numbers[] = {
+        120970, 111073, 70573, 12676, 10780, 10303, 11804, 30647, 72446, 91076,
+        210779, 111473, 11234, 71336, 50278, 40881, 62282, 42879, 100579,
+    };
+
+    if (timeLeft <= 0.0f) {
+        char* bufferIterator = buffer;
+        for (S32 i = 0; i < NUMBER_SCROLLER_ELEMENTS_PER_LINE; i++) {
+            sprintf(bufferIterator, "%s%06d", i == 0 ? "" : " ", numbers[(current + i) % (S32)ARRAY_LENGTH(numbers)]);
+            bufferIterator += i == 0 ? 6 : 7;
+        }
+
+        if (++current >= (S32)ARRAY_LENGTH(numbers))
+            current = 0;
+
+        timeLeft = NUMBER_SCROLLER_SWITCH_TIME;
+    } else
+        timeLeft -= dt;
+
+    zUIText* text = (zUIText*)ui;
+    text->SetText(buffer);
 }
 
 zUICustomSceneImage::zUICustomSceneImage(zUI* ui) : zUICustom(ui), counter(NULL)
@@ -224,6 +274,249 @@ bool zUICustomCheckpoints::PreRender()
     RenderQuadList(vertex, effectiveCheckpoints);
 
     return false;
+}
+
+zUICustomMapScroller::zUICustomMapScroller(zUI* ui) : zUICustom(ui), counter(NULL)
+{
+}
+
+void zUICustomMapScroller::Reset()
+{
+    counter = NULL;
+    if (ui->asset->customWidget) {
+        xBase* b = zSceneFindObject(ui->asset->customWidget);
+        if (b && b->baseType == eBaseTypeCounter)
+            counter = (xCounter*)b;
+    }
+
+    SignalEffect();
+    currentX = destX;
+    currentY = destY;
+    currentSpeed = 0.0f;
+    lastRunning = false;
+}
+
+bool zUICustomMapScroller::HandleEvent(xBase*, U32 toEvent, const F32*, xBase*, U32)
+{
+    switch (toEvent) {
+    case eEventUISignalEffect:
+        SignalEffect();
+        return true;
+    }
+
+    return true;
+}
+
+void zUICustomMapScroller::PreUpdate(F32 dt)
+{
+    if (currentX != destX || currentY != destY) {
+        if (!lastRunning) {
+            ui->Signal(eEventUISignalMapStart);
+            lastRunning = true;
+        }
+
+        F32 dx = destX - currentX, dy = destY - currentY;
+        F32 distance = xsqrt(dx * dx + dy * dy);
+
+        if (distance < MAP_SCROLLER_SLOW_DISTANCE) {
+            currentSpeed -= MAP_SCROLLER_ACCELERATION * dt;
+            if (currentSpeed < MAP_SCROLLER_SLOW_SPEED)
+                currentSpeed = MAP_SCROLLER_SLOW_SPEED;
+        } else {
+            currentSpeed += MAP_SCROLLER_ACCELERATION * dt;
+            if (currentSpeed > MAP_SCROLLER_MAX_SPEED)
+                currentSpeed = MAP_SCROLLER_MAX_SPEED;
+        }
+
+        F32 maxMove = currentSpeed * dt;
+        if (distance < maxMove) {
+            currentX = destX;
+            currentY = destY;
+        } else {
+            F32 angle = xatan2(dy, dx);
+            currentX += maxMove * icos(angle);
+            currentY += maxMove * isin(angle);
+        }
+    } else {
+        if (lastRunning) {
+            ui->Signal(eEventUISignalMapEnd);
+            lastRunning = false;
+        }
+        currentSpeed = 0.0f;
+    }
+}
+
+void zUICustomMapScroller::PreApplyMotionFrame(zUIMotionFrame* frame)
+{
+    frame->offsetU = currentX;
+    frame->offsetV = currentY;
+}
+
+void zUICustomMapScroller::SignalEffect()
+{
+    S32 scene = counter ? counter->count : sceneCurrent;
+    if (scene < 0 || scene > numScenes)
+        scene = 0;
+
+    zUIImage* image = (zUIImage*)ui;
+    F32 x = scenes[scene].mapX / 255.0f, y = scenes[scene].mapY / 255.0f;
+    F32 spanU = image->GetAsset()->u2 - image->GetAsset()->u1;
+    F32 spanV = image->GetAsset()->v3 - image->GetAsset()->v1;
+    destX = x - spanU / 2.0f;
+    destY = y - spanV / 2.0f;
+}
+
+zUICustomDescriptionScroller::zUICustomDescriptionScroller(zUI* ui) : zUICustom(ui)
+{
+}
+
+void zUICustomDescriptionScroller::Reset()
+{
+    currentTime = 0.0f;
+    counter = NULL;
+    if (ui->asset->customWidget) {
+        xBase* b = zSceneFindObject(ui->asset->customWidget);
+        if (b && b->baseType == eBaseTypeCounter)
+            counter = (xCounter*)b;
+    }
+
+    baseText = ((zUIText*)ui)->GetText();
+    buffer[0] = '\0';
+    ((zUIText*)ui)->SetText(buffer);
+    running = baseText != NULL;
+}
+
+#if !IN_SEP12 && !IN_SEP13
+namespace {
+
+S32 descstrlen(const char* baseText)
+{
+    S32 ret = 0;
+    bool inBlock = false;
+
+    while (*baseText) {
+        U32 ch = *baseText++;
+        if (ch >= 0x80) {
+            ch = (ch & 0x80) << 7;
+            ch |= *baseText++ & 0x7F;
+        }
+
+        if (ch == '{')
+            inBlock = true;
+        else if (ch == '}')
+            inBlock = false;
+        else if (!inBlock)
+            ret++;
+    }
+    return ret;
+}
+
+char* descstrncpy(char* dest, const char* source, S32 chars, char** outDest, const char** outSource)
+{
+    bool inBlock = false;
+
+    while (*source && chars > 0) {
+        U32 ch = *source;
+        *dest++ = *source++;
+        if (ch >= 0x80) {
+            ch = (ch & 0x7F) << 7;
+            ch |= *source & 0x7F;
+            *dest++ = *source++;
+        }
+        if (ch == 0x3FFF)
+            dest -= 2;
+
+        if (ch == '{')
+            inBlock = true;
+        else if (!inBlock && ch != 0x3FFF)
+            chars--;
+        else if (ch == '}')
+            inBlock = false;
+    }
+    *dest = '\0';
+    if (outDest)
+        *outDest = dest;
+    if (outSource)
+        *outSource = source;
+    return dest;
+}
+
+} // namespace
+#endif
+
+void zUICustomDescriptionScroller::PreUpdate(F32 dt)
+{
+    if (running) {
+        S32 numCharacters = currentTime * DESCRIPTION_SCROLLER_SPEED;
+#if IN_SEP12 || IN_SEP13
+        S32 length = textstrlen(baseText);
+#else
+        S32 length = descstrlen(baseText);
+#endif
+
+        char* outDest = buffer;
+        const S32 CHARS = DESCRIPTION_SCROLLER_FADE_CHARS;
+
+        xRegion region = xSTGetLocalizationEnum();
+#if IN_SEP12 || IN_SEP13
+        if (region == eRegionKR) {
+#else
+        if ((region == eRegionKR || region == eRegionJP) && globals.demoType == zDT_NONE) {
+#endif
+            strcpy(outDest, "{w*1.3}{h*1.3}");
+            outDest += strlen(outDest);
+        }
+
+        if (numCharacters >= length + CHARS) {
+            strcpy(outDest, baseText);
+            running = false;
+            return;
+        }
+
+        const char* outSource = baseText;
+        if (numCharacters > CHARS)
+#if IN_SEP12 || IN_SEP13
+            textstrncpy(outDest, baseText, numCharacters - CHARS, &outDest, &outSource);
+#else
+            descstrncpy(outDest, baseText, numCharacters - CHARS, &outDest, &outSource);
+#endif
+
+        S32 start = numCharacters > CHARS ? 0 : CHARS - numCharacters;
+        for (S32 i = start; i < CHARS; i++) {
+            const F32 alpha = 1.0f - 1.0f / CHARS;
+            sprintf(outDest, "{a=%.2f}{sa=%.2f}", alpha, alpha);
+            outDest += strlen(outDest);
+#if IN_SEP12 || IN_SEP13
+            textstrncpy(outDest, outSource, 1, &outDest, &outSource);
+#else
+            descstrncpy(outDest, outSource, 1, &outDest, &outSource);
+#endif
+        }
+        strcpy(outDest, "{a=0}{sa=0}");
+#if IN_SEP12 || IN_SEP13
+        strcat(outDest, outSource);
+#endif
+
+        currentTime += dt;
+    }
+}
+
+bool zUICustomDescriptionScroller::HandleEvent(xBase*, U32 toEvent, const F32*, xBase*, U32)
+{
+    switch (toEvent) {
+    case eEventSetText:
+        currentTime = 0.0f;
+        buffer[0] = '\0';
+
+        S32 scene = counter == NULL ? sceneCurrent : counter->count;
+        if (scene < 0 || scene >= numScenes)
+            scene = 0;
+
+        baseText = scenes[scene].levelDescription;
+        running = baseText != NULL;
+        return false;
+    }
+    return true;
 }
 
 zUICustomVolume::zUICustomVolume(zUI* ui, S16 category) : zUICustom(ui), category(category)
