@@ -55,6 +55,7 @@ private:
 
 extern U32 curr_content_sceneID;
 extern bool bBattleSceneAvailable;
+extern bool gBattleCheat;
 
 void zUIIncredibles_IsBattleScene(zUI*);
 

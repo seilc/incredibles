@@ -7,9 +7,11 @@
 #include "xFont.h"
 #include "xGlobals.h"
 #include "xGroup.h"
+#include "xIni.h"
 #include "xMath.h"
 #include "xpkrsvc.h"
 #include "xRand.h"
+#include "xserializer.h"
 #include "xSnd.h"
 #include "xSndMgr.h"
 #include "xstransvc.h"
@@ -18,17 +20,26 @@
 #include "xTextureManager.h"
 #include "xutil.h"
 #include "zBase.h"
+#include "zConfiguration.h"
+#include "zGame.h"
+#include "zGameState.h"
 #include "zGlobals.h"
+#include "zHashes.h"
+#include "zLoadingScreen.h"
+#include "zMain.h"
+#include "zMusic.h"
+#include "zNPCBossOmnidroid10.h"
+#include "zPortal.h"
 #include "zRenderState.h"
 #include "zScene.h"
+#include "zScript.h"
 #include "zUI.h"
 #include "zUIController.h"
+#include "zUICustomBattleModeSelectPlayer.h"
 #include "zUICustomBattleModeSelectScene.h"
 #include "zUIImage.h"
 #include "zUIText.h"
 #include "zWireFrameAsset.h"
-
-#include "decomp.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -37,11 +48,12 @@
 #define MAX_CHECKPOINTS 8
 #define VOLUME_BAR_COUNT 11
 #define TOTAL_BONUS ((U32)69)
+#define MOVIES_COUNT 40
 
 struct Scene
 {
     char levelCode[5];
-    U8 pad0;
+    U8 bonusCount;
     U8 mapX;
     U8 mapY;
     const char* levelName;
@@ -52,6 +64,9 @@ struct Scene
     U32 flags;
 };
 
+S32 APPLE_DEMO;
+char sceneBaseName[32];
+char sceneBaseDescription[256];
 U32 loadSceneID;
 
 namespace
@@ -61,13 +76,25 @@ namespace
     xTWEAKABLE F32 VOLUME_HEIGHT_PERCENTAGE = 0.3f;
     xTWEAKABLE F32 ARTWORK_SCROLL_TIMER = 0.5f;
 
+    const char* SCENE_STATUS_BONUS;
     Scene scenes[32];
     S32 numScenes;
+    S32 latestScene;
+    bool unlockCheatOn;
+    bool unlockedMovies[MOVIES_COUNT];
+    U8 battleModeBonusCount;
+    bool isBM01;
+    U32 stageBeforeBattleMode;
     bool unlockedBonus[70];
+    U32 BONUS_FMV_LIST[] = { 8, 29, 31 };
     char sceneBaseImage[32];
     U32 sceneCurrent;
+    bool sceneUnlockAll;
     U32 sceneCheckPointTotal;
     U32 sceneCheckPointHit;
+
+    // Scene::flags
+    const U32 SCENEFLAGS_COMPLETED = 0x1;
 
     U32 GetSceneNumber(const char* str, U32 size, bool* isBM01)
     {
@@ -122,10 +149,119 @@ namespace
         return sceneNumber;
     }
 
+    void ParseTagSceneName(xtextbox::jot& j, const xtextbox&, const xtextbox&, const xtextbox::split_tag& ti)
+    {
+        j.reset_flags();
+        j.flag.invisible = j.flag.ethereal = true;
+        if (ti.action.size != 1 || ti.action.text[0] != ':' || !ti.value.size) {
+            return;
+        }
+
+        U32 sceneNumber = GetSceneNumber(ti.value.text, ti.value.size, NULL);
+
+        j.context = NULL;
+        if (sceneNumber == 0) {
+            char full[64], sceneStr[8];
+            SCENEIDSTR(xglobals->sceneCur->sceneID, sceneStr);
+            sprintf(full, "%s %s", sceneBaseName, sceneStr);
+            U32 len = 0;
+            j.context = (void*)xTextFindString(full, &len);
+            j.context_size = len;
+        }
+
+        if (!j.context) {
+            Scene* sceneCur = &scenes[sceneNumber];
+            j.context = (void*)sceneCur->levelName;
+            j.context_size = sceneCur->levelNameLength;
+        }
+
+        j.flag.insert = true;
+    }
+
+    void ParseTagSceneDescription(xtextbox::jot& j, const xtextbox&, const xtextbox&, const xtextbox::split_tag& ti)
+    {
+        j.reset_flags();
+        j.flag.invisible = j.flag.ethereal = true;
+        if (ti.action.size != 1 || ti.action.text[0] != ':' || !ti.value.size) {
+            return;
+        }
+
+        U32 sceneNumber = GetSceneNumber(ti.value.text, ti.value.size, NULL);
+        Scene* sceneCur = &scenes[sceneNumber];
+        j.context = (void*)sceneCur->levelDescription;
+        j.context_size = sceneCur->levelDescriptionLength;
+        j.flag.insert = true;
+    }
+
+    void ParseTagSceneStatus(xtextbox::jot& j, const xtextbox&, const xtextbox&, const xtextbox::split_tag& ti)
+    {
+        j.reset_flags();
+        j.flag.invisible = j.flag.ethereal = true;
+        if (ti.action.size != 1 || ti.action.text[0] != ':' || !ti.value.size) {
+            return;
+        }
+
+        bool isBM01 = false;
+        U32 sceneNumber = GetSceneNumber(ti.value.text, ti.value.size, &isBM01);
+
+        U32 bonusCount = scenes[sceneNumber].bonusCount;
+        if (isBM01 && sceneNumber == 0) {
+            bonusCount = battleModeBonusCount;
+        }
+
+        if (bonusCount) {
+            static char buffer[48];
+            sprintf(buffer, SCENE_STATUS_BONUS, bonusCount);
+            j.context = buffer;
+            j.context_size = strlen(buffer);
+        } else {
+            j.context = (void*)"";
+            j.context_size = 0;
+        }
+
+        j.flag.insert = true;
+    }
+
+    void ParseTagLoadingSceneName(xtextbox::jot& j, const xtextbox&, const xtextbox&, const xtextbox::split_tag&)
+    {
+        j.reset_flags();
+        j.flag.invisible = j.flag.ethereal = true;
+
+        const char* sceneName = zSceneGetLevelName(loadSceneID);
+        j.context = (void*)sceneName;
+        j.context_size = strlen(sceneName);
+        j.flag.insert = true;
+    }
+
+    void ParseTagIgnore(xtextbox::jot& j, const xtextbox&, const xtextbox&, const xtextbox::split_tag&)
+    {
+        j.reset_flags();
+        j.flag.invisible = j.flag.ethereal = true;
+    }
+
+    void ParseTagSpace(xtextbox::jot& j, const xtextbox&, const xtextbox&, const xtextbox::split_tag&)
+    {
+        j.reset_flags();
+        j.flag.invisible = j.flag.ethereal = true;
+        j.context = (void*)" ";
+        j.context_size = 1;
+        j.flag.insert = true;
+    }
+
+    xtextbox::tag_type newTags[] = {
+        { { "loadingscenename", 16 }, ParseTagLoadingSceneName, NULL, NULL },
+        { { "scenedesc", 9 }, ParseTagSceneDescription, NULL, NULL },
+        { { "scenename", 9 }, ParseTagSceneName, NULL, NULL },
+        { { "scenestatus", 11 }, ParseTagSceneStatus, NULL, NULL },
+        { { "tlh", 3 }, ParseTagIgnore, NULL, NULL },
+        { { "tli", 3 }, ParseTagIgnore, NULL, NULL },
+        { { "tls", 3 }, ParseTagSpace, NULL, NULL },
+    };
+
     void RenderQuadList(RwIm2DVertex* vertex, U32 count);
 }
 
-DECOMP_FORCEACTIVE("%s %s");
+char* allsoaklevels[32];
 
 xTWEAKABLE S32 NUMBER_SCROLLER_ELEMENTS_PER_LINE = 12;
 xTWEAKABLE F32 NUMBER_SCROLLER_SWITCH_TIME = 0.4f;
@@ -1406,6 +1542,33 @@ void zUICustomSecretsScreenControl::changeFocusY(S32 dir)
     currFocus += currCol;
 }
 
+void zUIIncrediblesUnlock(UnlockFeature feature)
+{
+    switch (feature) {
+    case Unlock_Scenes:
+        for (S32 i = 1; i < numScenes; i++) {
+            Scene* scene = &scenes[i];
+            scene->flags = SCENEFLAGS_COMPLETED;
+        }
+        unlockCheatOn = true;
+        latestScene = numScenes;
+        break;
+    }
+}
+
+void zUIIncrediblesAdvanceStage()
+{
+    for (S32 i = 1; i < numScenes; i++) {
+        U32 sceneID = IDTAG(
+            scenes[i].levelCode[0], scenes[i].levelCode[1], scenes[i].levelCode[2], scenes[i].levelCode[3]);
+        if (globals.sceneCur->sceneID == sceneID) {
+            scenes[i].flags |= SCENEFLAGS_COMPLETED;
+            latestScene = MAX(latestScene, i + 1);
+            return;
+        }
+    }
+}
+
 zUICustomArtworkManager::zUICustomArtworkManager(zUI* ui) : zUICustom(ui)
 {
 }
@@ -1631,4 +1794,400 @@ void zUICustomArtworkManager::AddArtworkIndex(char* buffer, S32 index)
         else
             sprintf(buffer, "NO %d", index % 2 + 1);
     }
+}
+
+namespace
+{
+    bool zUIIncrediblesIsBattleMode(U32 sceneID)
+    {
+        return (sceneID & 0xFFFF0000) == IDTAG('B','M',0,0);
+    }
+}
+
+void zUIIncrediblesInitINI(xIniFile* ini)
+{
+    sceneUnlockAll = xIniGetInt(ini, "UnlockAll", 0) != 0;
+
+    strcpy(scenes[0].levelCode, "XXXX");
+    scenes[0].flags = SCENEFLAGS_COMPLETED;
+    scenes[0].mapX = 0;
+    scenes[0].mapY = 0;
+
+    numScenes = APPLE_DEMO ? 2 : 1;
+
+    for (S32 i = 1;; i++) {
+        char buffer[32];
+        sprintf(buffer, "Scene%02d", i);
+        const char* str = xIniGetString(ini, buffer, NULL);
+        if (!str) {
+            break;
+        }
+
+        const char* end = str;
+        while (*end && *end != ',') {
+            end++;
+        }
+        if (*end) {
+            end++;
+        }
+
+        U32 levelCodeLength = end - str > 4 ? 4 : end - str;
+        memcpy(scenes[i].levelCode, str, levelCodeLength);
+        scenes[i].levelCode[levelCodeLength] = '\0';
+
+        char number[16];
+        str = end;
+        while (isspace(*str)) {
+            str++;
+        }
+        end = str;
+        while (*end && *end != ',') {
+            end++;
+        }
+        if (*end) {
+            end++;
+        }
+        memcpy(number, str, end - str);
+        number[end - str] = '\0';
+        scenes[i].mapX = atoi(number);
+
+        str = end;
+        while (isspace(*str)) {
+            str++;
+        }
+        end = str;
+        while (*end && *end != ',') {
+            end++;
+        }
+        if (*end) {
+            end++;
+        }
+        memcpy(number, str, end - str);
+        number[end - str] = '\0';
+        scenes[i].mapY = atoi(number);
+
+        scenes[i].flags = 0;
+        allsoaklevels[i - 1] = scenes[i].levelCode;
+        numScenes = i + 1;
+    }
+
+    allsoaklevels[numScenes - 1] = NULL;
+
+    strcpy(sceneBaseName, xIniGetString(ini, "SceneBaseName", ""));
+    strcpy(sceneBaseDescription, xIniGetString(ini, "SceneBaseDescription", ""));
+    strcpy(sceneBaseImage, xIniGetString(ini, "SceneBaseImage", ""));
+}
+
+void zUIIncrediblesStartup()
+{
+    xtextbox::register_tags(newTags, ARRAY_LENGTH(newTags));
+    zUIIncrediblesResetGame();
+}
+
+void zUIIncrediblesInit()
+{
+    zScene* scene = globals.sceneCur;
+
+    for (S32 i = 0; i < numScenes; i++) {
+        char full[64];
+        U32 len;
+
+        sprintf(full, "%s %s", sceneBaseName, scenes[i].levelCode);
+        len = 0;
+        scenes[i].levelName = xTextFindString(full, &len);
+        if (!scenes[i].levelName) {
+            scenes[i].levelName = "";
+        }
+        scenes[i].levelNameLength = len;
+
+        sprintf(full, "%s %s", sceneBaseDescription, scenes[i].levelCode);
+        len = 0;
+        scenes[i].levelDescription = xTextFindString(full, &len);
+        if (!scenes[i].levelDescription) {
+            scenes[i].levelDescription = "";
+        }
+        scenes[i].levelDescriptionLength = len;
+
+        sprintf(full, "%s %s", sceneBaseImage, scenes[i].levelCode);
+        scenes[i].imageID = xStrHash(full);
+    }
+
+    sceneCurrent = 0;
+
+    for (S32 i = 1; i < numScenes; i++) {
+        const char* lc = scenes[i].levelCode;
+        if (globals.sceneCur->sceneID == IDTAG(lc[0], lc[1], lc[2], lc[3])) {
+            sceneCurrent = (S16)i;
+            if (i > latestScene) {
+                latestScene = i;
+            }
+            break;
+        }
+    }
+
+    isBM01 = globals.sceneCur->sceneID == IDTAG('B','M','0','1');
+    sceneCheckPointHit = 0;
+
+    if (globals.sceneCur && globals.sceneCur->parameters && globals.sceneCur->parameters->numCheckpoints) {
+        sceneCheckPointTotal = globals.sceneCur->parameters->numCheckpoints;
+        return;
+    }
+
+    sceneCheckPointTotal = 0;
+
+    for (S32 i = 0; i < scene->num_trigs; i++) {
+        xEnt* trigger = scene->trigs[i];
+        for (S32 j = 0; j < trigger->linkCount; j++) {
+            if (trigger->link[j].dstEvent == eEventDispatcher_StoreCheckPoint) {
+                sceneCheckPointTotal++;
+            }
+        }
+    }
+
+    zScript* script = (zScript*)scene->baseList[eBaseTypeScript];
+    for (S32 i = 0; i < scene->baseCount[eBaseTypeScript]; i++) {
+        const xScriptAsset* asset = (script++)->tasset;
+        const xScriptEventAsset* event = (const xScriptEventAsset*)(asset + 1);
+        for (S32 j = 0; j < (S32)asset->eventCount; j++) {
+            if ((event++)->paramEvent == eEventDispatcher_StoreCheckPoint) {
+                sceneCheckPointTotal++;
+            }
+        }
+    }
+}
+
+void zUIIncrediblesResetGame()
+{
+    unlockCheatOn = false;
+
+    for (S32 i = 1; i < numScenes; i++) {
+        scenes[i].flags = sceneUnlockAll ? SCENEFLAGS_COMPLETED : 0;
+        scenes[i].bonusCount = 0;
+    }
+
+    battleModeBonusCount = 0;
+
+    for (S32 i = 0; i < MOVIES_COUNT; i++)
+        unlockedMovies[i] = sceneUnlockAll;
+
+    for (S32 i = 0; i < ARRAY_LENGTH(unlockedBonus); i++)
+        unlockedBonus[i] = sceneUnlockAll;
+
+    latestScene = sceneUnlockAll ? numScenes : 1;
+}
+
+void zUIIncrediblesSceneSetup()
+{
+    SCENE_STATUS_BONUS = xTextFindString("UI TXT SCENE STATUS BONUS");
+}
+
+U32 zUIIncrediblesGetTotalCheckpoints()
+{
+    return sceneCheckPointTotal;
+}
+
+U32 zUIIncrediblesGetHitCheckpoints()
+{
+    return sceneCheckPointHit;
+}
+
+void zUIIncrediblesWarp(xCounter* counter)
+{
+    U32 sceneCode = IDTAG(
+        scenes[counter->count].levelCode[0], scenes[counter->count].levelCode[1],
+        scenes[counter->count].levelCode[2], scenes[counter->count].levelCode[3]);
+    zUIIncrediblesWarp(sceneCode);
+}
+
+void zUIIncrediblesWarpDirect(U32 sceneIndex)
+{
+    U32 sceneCode = IDTAG(
+        scenes[sceneIndex].levelCode[0], scenes[sceneIndex].levelCode[1],
+        scenes[sceneIndex].levelCode[2], scenes[sceneIndex].levelCode[3]);
+    zUIIncrediblesWarp(sceneCode);
+}
+
+void zUIIncrediblesWarp(U32 sceneCode)
+{
+    zLoadingScreen::UnSetShowStats();
+
+    static zPortal portal;
+    static xPortalAsset portalAsset;
+    memset(&portalAsset, 0, sizeof(portalAsset));
+    portalAsset.baseType = eBaseTypePortal;
+    portalAsset.assetCameraID = HASH_START;
+    portalAsset.assetMarkerID = HASH_WARP_MARKER;
+    portalAsset.sceneID = sceneCode;
+    zMusicKill();
+    xTextureManager::Get().FreeMemory();
+    zPortalInit(&portal, &portalAsset);
+    zSceneSwitch(&portal, 1);
+    if (sceneCode != SCENE_ID_MNU_START)
+        zGameStateSwitchEvent(eEventDispatcher_SetGameState_SceneSwitch);
+    else {
+        if (globals.sceneCur->sceneID != IDTAG('H','S','0','1') || !zNPC::gOm10Defeated) {
+            zGameStateSwitchEvent(eEventDispatcher_SetGameState_Exit);
+            zUIIncrediblesResetGame();
+        } else {
+            gExitAfterPause = true;
+        }
+    }
+}
+
+void zUIIncrediblesHitCheckPoint()
+{
+    sceneCheckPointHit++;
+}
+
+void zUIIncrediblesPlayedMovie(S32 index)
+{
+    if (index >= 0 && index < MOVIES_COUNT)
+        unlockedMovies[index] = true;
+}
+
+void zUIIncrediblesOpenBonus(S32 index)
+{
+    if (!unlockedBonus[index]) {
+        if (isBM01) {
+            battleModeBonusCount++;
+        } else {
+            scenes[sceneCurrent].bonusCount++;
+        }
+    }
+    unlockedBonus[index] = true;
+
+    if (index >= ARRAY_LENGTH(unlockedBonus) - ARRAY_LENGTH(BONUS_FMV_LIST)) {
+        zUIIncrediblesPlayedMovie(BONUS_FMV_LIST[index - (ARRAY_LENGTH(unlockedBonus) - ARRAY_LENGTH(BONUS_FMV_LIST))]);
+    }
+}
+
+void zUIIncrediblesSave(xSerial* serial)
+{
+    for (S32 i = 1; i < numScenes; i++) {
+        serial->Write(scenes[i].flags);
+        serial->Write(scenes[i].bonusCount);
+    }
+
+    serial->Write(battleModeBonusCount);
+
+    for (U32 i = 0; i < MOVIES_COUNT; i++) {
+        U8 b = unlockedMovies[i] ? (U8)1 : (U8)0;
+        serial->Write(b);
+    }
+
+    const U32 TOTAL_BONUS_CONST = ARRAY_LENGTH(unlockedBonus);
+    const U32 INDEX_COUNT = (TOTAL_BONUS_CONST + 31) / 32;
+    U32 index[INDEX_COUNT];
+    for (S32 i = 0; i < INDEX_COUNT; i++) {
+        index[i] = 0;
+    }
+
+    for (S32 i = 0; i < TOTAL_BONUS_CONST; i++) {
+        if (unlockedBonus[i]) {
+            index[i >> 5] |= 1 << (i & 31);
+        }
+    }
+
+    for (S32 i = 0; i < INDEX_COUNT; i++) {
+        serial->Write(index[i]);
+    }
+
+    serial->Write_b1((U32)globals.invertJoystick);
+    serial->Write_b1((U32)globals.invertCameraX);
+    serial->Write_b1((U32)globals.invertCameraY);
+    serial->Write(curr_content_sceneID);
+    serial->Write(curr_content_playerID);
+    serial->Write((U32)gBattleCheat);
+}
+
+static ePauseType pause_type;
+
+ePauseType zUIIncrediblesGetPauseType() { return pause_type; }
+
+void zUIIncrediblesSetPauseType(ePauseType type)
+{
+    pause_type = type;
+}
+
+void zUIIncrediblesLoad(xSerial* serial)
+{
+    if (!zUIIncrediblesIsBattleMode(globals.sceneCur->sceneID)) {
+        stageBeforeBattleMode = globals.sceneCur->sceneID;
+    }
+
+    for (S32 i = 1; i < numScenes; i++) {
+        serial->Read(&scenes[i].flags);
+        serial->Read(&scenes[i].bonusCount);
+    }
+
+    serial->Read(&battleModeBonusCount);
+
+    for (U32 i = 0; i < MOVIES_COUNT; i++) {
+        U8 b;
+        serial->Read(&b);
+        unlockedMovies[i] = b;
+    }
+
+    const U32 TOTAL_BONUS_CONST = ARRAY_LENGTH(unlockedBonus);
+    const U32 INDEX_COUNT = (TOTAL_BONUS_CONST + 31) / 32;
+    U32 index[INDEX_COUNT];
+    for (S32 i = 0; i < INDEX_COUNT; i++) {
+        serial->Read(&index[i]);
+    }
+
+    for (S32 i = 0; i < TOTAL_BONUS_CONST; i++) {
+        unlockedBonus[i] = index[i >> 5] & (1 << (i & 31));
+    }
+
+    S32 val = 0;
+    serial->Read_b1(&val);
+    globals.invertJoystick = val ? true : false;
+    serial->Read_b1(&val);
+    globals.invertCameraX = val ? true : false;
+    serial->Read_b1(&val);
+    globals.invertCameraY = val ? true : false;
+    serial->Read(&curr_content_sceneID);
+    serial->Read(&curr_content_playerID);
+    zConfig_setScenePlayer_MapEntry_Fixed(curr_content_sceneID, curr_content_playerID, 0);
+
+    U32 cheat;
+    serial->Read(&cheat);
+    gBattleCheat = cheat;
+    zUIIncrediblesSetLatestSceneFromSave();
+}
+
+void zUIIncrediblesSetLatestSceneFromSave()
+{
+    for (latestScene = 1; latestScene < numScenes; latestScene++) {
+        if (!(scenes[latestScene].flags & SCENEFLAGS_COMPLETED)) {
+            return;
+        }
+    }
+}
+
+U32 zUIIncrediblesGetGameProgress()
+{
+    return 100.0f * ((F32)(latestScene - 1) / (numScenes - 1)) + 0.5f;
+}
+
+bool zUIIncrediblesSceneIsCompleted(const char* level)
+{
+    for (S32 i = 1; i < numScenes; i++) {
+        if (strcmp(scenes[i].levelCode, level) == 0) {
+            return scenes[i].flags & SCENEFLAGS_COMPLETED;
+        }
+    }
+    return false;
+}
+
+U32 zUIIncrediblesGetAutoSaveStage()
+{
+    if (zUIIncrediblesIsBattleMode(globals.sceneCur->sceneID)) {
+        return stageBeforeBattleMode;
+    }
+
+    if (globals.sceneCur->pendingPortal) {
+        return globals.sceneCur->pendingPortal->passet->sceneID;
+    }
+    return globals.sceneCur->sceneID;
 }

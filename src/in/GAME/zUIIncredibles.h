@@ -9,6 +9,7 @@ class zUIImage;
 class zUIText;
 struct RwTexture;
 struct xIniFile;
+struct xSerial;
 struct zWireframeAsset;
 
 namespace stats
@@ -284,13 +285,30 @@ private:
     bool lastDescriptionValid;
 };
 
+enum ePauseType
+{
+    PAUSE_NORMAL,
+    PAUSE_STATS,
+    PAUSE_JOIN,
+    PAUSE_UPGRADE,
+    PAUSE_MAINMENU
+};
+
+enum UnlockFeature
+{
+    Unlock_Scenes
+};
+
 extern U32 loadSceneID;
 extern char* allsoaklevels[];
 
+void zUIIncrediblesUnlock(UnlockFeature feature);
 void zUIIncrediblesAdvanceStage();
 void zUIIncrediblesInitINI(xIniFile* ini);
 void zUIIncrediblesStartup();
+void zUIIncrediblesInit();
 void zUIIncrediblesResetGame();
+void zUIIncrediblesSceneSetup();
 U32 zUIIncrediblesGetTotalCheckpoints();
 U32 zUIIncrediblesGetHitCheckpoints();
 void zUIIncrediblesWarp(xCounter* counter);
@@ -299,7 +317,15 @@ void zUIIncrediblesWarp(U32 sceneCode);
 void zUIIncrediblesHitCheckPoint();
 void zUIIncrediblesPlayedMovie(S32 index);
 void zUIIncrediblesOpenBonus(S32 index);
-S32 zUIIncrediblesGetPauseType();
+void zUIIncrediblesFlagLevel();
+void zUIIncrediblesSave(xSerial* serial);
+ePauseType zUIIncrediblesGetPauseType();
+void zUIIncrediblesSetPauseType(ePauseType type);
+void zUIIncrediblesLoad(xSerial* serial);
+void zUIIncrediblesSetUpdateUnlock();
+void zUIIncrediblesSetLatestSceneFromSave();
+U32 zUIIncrediblesGetGameProgress();
+bool zUIIncrediblesSceneIsCompleted(const char* level);
 U32 zUIIncrediblesGetAutoSaveStage();
 
 #endif

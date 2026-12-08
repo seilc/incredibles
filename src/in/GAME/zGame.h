@@ -12,6 +12,7 @@ extern U32 gSoak;
 extern U32 gzAsyncSceneID;
 extern char** soaklevels;
 extern S32 enableSuperSoaker;
+extern bool gExitAfterPause;
 
 enum pause_ability
 {
