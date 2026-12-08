@@ -11,6 +11,13 @@ namespace xScreenWarp {
 struct warper;
 }
 
+struct zFlame;
+
+enum
+{
+    MAX_NEARBY = 6
+};
+
 namespace zFire {
 
 struct property_set
@@ -30,7 +37,7 @@ struct spawn_data
     F32 heat;
     F32 heat_absorb;
     xEnt* driver;
-    property_set* props;
+    const property_set* props;
 };
 
 struct handle
@@ -38,6 +45,8 @@ struct handle
     xSpacePartitionTree2D::entry_data* node;
 
     bool valid() const { return node != NULL; }
+    zFlame& operator*() const { return *(zFlame*)node->value; }
+    handle& invalidate() { node = NULL; return *this; }
 };
 
 extern bool _enabled;
@@ -47,10 +56,13 @@ void scene_exit();
 void setup();
 void reset();
 void update(F32 dt);
+void pre_render();
 void render();
 handle emit(const spawn_data& params, bool* success = NULL);
 void emit_sphere(const spawn_data& params, const xVec3& center, F32 radius);
 void destroy(handle h);
+U32 find_in_sphere(zFlame** found, U32 max_found, const xVec3& loc, F32 r);
+U32 find_in_circle(zFlame** found, U32 max_found, F32 x, F32 z, F32 r);
 
 inline bool enabled() { return _enabled; }
 
@@ -71,13 +83,13 @@ struct zFlame
     F32 smoke_emitted;
     F32 wisps_emitted;
     xScreenWarp::warper* warp;
-    zFire::property_set* props;
+    const zFire::property_set* props;
     zFire::handle h;
     U8 nearby_size;
     U8 pad1;
     U8 face_frame;
     U8 floor_frame;
-    zFlame* nearby[6];
+    zFlame* nearby[MAX_NEARBY];
     iSndHandle sound;
     S8 face_flip;
     S8 floor_flip;
@@ -98,6 +110,10 @@ struct zFlame
     void unlink_nearby();
     void relink_nearby(zFlame* old_addr);
     void refresh_nearby();
+    bool ready_to_die() const
+    {
+        return (flags & 0x804) == 0x800 && effects_heat <= 0.0f;
+    }
 };
 
 #endif
