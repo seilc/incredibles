@@ -16,7 +16,7 @@ void xSTDisconnect(U32 sid, S32 flg_hiphop);
 S32 xSTSwitchScene(U32 sid, void* userdata, S32(*progmon)(void*, F32));
 const char* xSTAssetName(U32 aid);
 en_pkrfindmyass xSTRandMemToAsset(PKRAssetTOCInfo* ainfo, const void* addr);
-void* xSTFindAsset(U32 aid, U32* size);
+void* xSTFindAsset(U32 aid, U32* size = NULL);
 S32 xSTAssetCountByType(U32 type);
 void* xSTFindAssetByType(U32 type, S32 idx, U32* size);
 S32 xSTGetAssetInfo(U32 aid, PKRAssetTOCInfo* tocainfo);

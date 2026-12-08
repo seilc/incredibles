@@ -26,6 +26,8 @@ public:
     S32 create_system(const xParticleBatchSystem& system);
 };
 
+#define xPARTICLEBATCHGROUP_CREATE_SYSTEM(group, system) (group).create_system((system))
+
 void xParticleBatchSceneEnter();
 void xParticleBatchSceneExit();
 void xParticleBatchReset();

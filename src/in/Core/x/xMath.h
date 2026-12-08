@@ -19,6 +19,7 @@
 
 #define EPSILON 1e-5f
 #define PI 3.14159265f
+#define DEG2RAD(x) ((x) * (PI / 180.0f))
 #define HUGE 1e38f
 
 inline S32 log2ceil(S32 value)
