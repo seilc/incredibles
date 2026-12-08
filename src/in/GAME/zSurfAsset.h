@@ -46,6 +46,7 @@ struct zSurfUVFX
 
 // zSurfAssetBase::phys_flags
 #define k_ZSURFASSETBASE_OOB 0x10
+#define k_ZSURFASSETBASE_GRABBABLE 0x40
 
 struct zSurfAssetBase : xBaseAsset
 {
