@@ -232,6 +232,8 @@ private:
 
 extern U32 loadSceneID;
 
+U32 zUIIncrediblesGetTotalCheckpoints();
+U32 zUIIncrediblesGetHitCheckpoints();
 S32 zUIIncrediblesGetPauseType();
 
 #endif

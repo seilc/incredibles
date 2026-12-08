@@ -57,7 +57,8 @@ U32 zConditional_GetCount(zConditional* c)
         if (c->asset->expr1 == zVarEntryTable[i].varNameID) {
             v = &zVarEntryTable[i];
 
-            if (zVarEntryNeedsContext(i)) {
+            if (i == eVarEntryCounterValue || i == eVarEntryIsEnabled || i == eVarEntryIsVisible ||
+                i == eVarEntryIsReferenceNULL) {
                 U32 id = c->asset->value_asset;
 
                 if (id) {
@@ -93,7 +94,8 @@ U32 zConditional_Evaluate(zConditional* c)
         return FALSE;
     }
 
-    if (zVarEntryNeedsContext(c->varEntry->entry)) {
+    if (c->varEntry->entry == eVarEntryCounterValue || c->varEntry->entry == eVarEntryIsEnabled ||
+        c->varEntry->entry == eVarEntryIsVisible || c->varEntry->entry == eVarEntryIsReferenceNULL) {
         U32 id = c->asset->value_asset;
 
         if (id) {

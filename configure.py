@@ -750,7 +750,7 @@ config.libs = [
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zUIModel.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zUIText.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zUIUserString.cpp"),
-            GameObject(NonMatching, "in/GAME/zVar.cpp"),
+            GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zVar.cpp"),
             GameObject(NonMatching, "in/GAME/zVioletPlayer.cpp"),
             GameObject(Matching, "in/GAME/zVolume.cpp"),
             GameObject(NonMatching, "in/GAME/zWaterhose.cpp"),

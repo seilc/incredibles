@@ -8,7 +8,7 @@
 
 S32 xUtilStartup();
 S32 xUtilShutdown();
-char* xUtil_idtag2string(U32 srctag, S32 bufidx);
+char* xUtil_idtag2string(U32 srctag, S32 bufidx = 0);
 U32 xUtil_crc_init();
 U32 xUtil_crc_update(U32 crc_accum, char* data, S32 datasize);
 void strtosjis(U8* string, U8* dest);

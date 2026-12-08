@@ -5,6 +5,8 @@
 
 #include <stddef.h>
 
+#define xToUpper(c) (((c) >= 'a' && (c) <= 'z') ? (c) - 32 : (c))
+
 struct substr
 {
     const char* text;

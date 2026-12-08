@@ -165,8 +165,6 @@ const char* xStrTokBuffer(const char* string, const char* control, void* buffer)
     return (const char*)(nextoken + 1);
 }
 
-#define xToUpper(c) (((c) >= 'a' && (c) <= 'z') ? (c) - 32 : (c))
-
 const char* xStristr(const char* str1, const char* str2)
 {
     char* cp = (char*)str1;

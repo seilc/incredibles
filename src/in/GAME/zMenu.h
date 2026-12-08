@@ -4,6 +4,7 @@
 #include "types.h"
 
 S32 zMenuRunning();
+U32 zMenuGetBadCard();
 void zMenuPause(bool bPause);
 
 #endif

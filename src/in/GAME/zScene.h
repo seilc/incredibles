@@ -55,6 +55,8 @@ void zSceneForAllBase(zSceneForAllBaseCallback func, S32 baseType, void* data);
 U32 zScene_ScreenAdjustMode();
 bool zSceneLoadPackFile(U32 id, S32 options, bool noLocalized,
                         const char* filename);
+const char* zSceneGetLevelName(U32 sceneID);
+const char* zSceneGetAreaName(U32 sceneID);
 void zSceneSpecialRenderSet(zSceneSpecialRenderCallback callback);
 
 #endif
