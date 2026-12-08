@@ -1,29 +1,13 @@
 #ifndef ZUI_H
 #define ZUI_H
 
-#include "xDynAsset.h"
+#include "xBase.h"
 #include "xColor.h"
 #include "zUIAsset.h"
 #include "zUICustom.h"
+#include "zUIMotion.h"
 
 struct zUIMotionAsset;
-
-struct zUIMotionFrame
-{
-    F32 offsetX;
-    F32 offsetY;
-    F32 scaleX;
-    F32 scaleY;
-    F32 centerScaleX;
-    F32 centerScaleY;
-    F32 textScaleX;
-    F32 textScaleY;
-    F32 rotation;
-    F32 offsetU;
-    F32 offsetV;
-    xColor color;
-    U8 brightness;
-};
 
 class zUI : public xBase
 {
@@ -56,9 +40,28 @@ public:
     bool forcepreupdate;
 
     zUIAsset* GetAsset() const { return (zUIAsset*)asset; }
-    void HandleEvent(xBase* from, U32 toEvent, const F32* toParam = NULL, xBase* toParamWidget = NULL, U32 toParamWidgetID = 0);
-    void Signal(xBase* from, U32 event);
-    void Signal(U32 event);
+
+    virtual U32 GetSortKey() const = 0;
+    virtual bool Blends() const;
+    virtual bool IsUIText() { return false; }
+    virtual bool IsForcePreUpdate() { return forcepreupdate; }
+    virtual void DoInit();
+    virtual void DoSetup();
+    virtual void DoReset();
+    virtual void DoResetMotion();
+    virtual void DoHandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
+    virtual void DoRender() const = 0;
+    virtual void DoUpdate(F32 dt);
+    virtual void DoExit();
+    virtual void DoInitMotion();
+    virtual void DoApplyMotionFrame(const zUIMotionFrame* frame);
+
+    void Init()
+    {
+        DoInit();
+        if (custom)
+            custom->Init();
+    }
 
     void Setup()
     {
@@ -73,6 +76,20 @@ public:
         DoReset();
         if (custom)
             custom->Reset();
+    }
+
+    void ResetMotion()
+    {
+        DoResetMotion();
+        if (custom)
+            custom->ResetMotion();
+    }
+
+    void HandleEvent(xBase* from, U32 toEvent, const F32* toParam = NULL, xBase* toParamWidget = NULL, U32 toParamWidgetID = 0)
+    {
+        if (!custom || custom->HandleEvent(from, toEvent, toParam, toParamWidget, toParamWidgetID)) {
+            DoHandleEvent(from, toEvent, toParam, toParamWidget, toParamWidgetID);
+        }
     }
 
     void Render() const
@@ -107,21 +124,36 @@ public:
         DoExit();
     }
 
-    virtual U32 GetSortKey() const = 0;
-    virtual bool Blends() const;
-    virtual bool IsUIText() { return false; }
-    virtual bool IsForcePreUpdate() { return forcepreupdate; }
-    virtual void DoInit();
-    virtual void DoSetup();
-    virtual void DoReset();
-    virtual void DoResetMotion();
-    virtual void DoHandleEvent(xBase*, U32 toEvent, const F32* toParam, xBase* toParamWidget,
-                               U32);
-    virtual void DoRender() const = 0;
-    virtual void DoUpdate(F32 dt);
-    virtual void DoExit();
-    virtual void DoInitMotion();
-    virtual void DoApplyMotionFrame(const zUIMotionFrame* frame);
+    void Signal(xBase* from, U32 event);
+    void Signal(U32 event)
+    {
+        Signal(this, event);
+    }
+
+    void InitMotion()
+    {
+        if (custom)
+            custom->PreInitMotion();
+        DoInitMotion();
+        if (custom)
+            custom->PostInitMotion();
+    }
+
+    void ApplyMotionFrame(const zUIMotionFrame* frame)
+    {
+        if (custom) {
+            zUIMotionFrame newFrame = *frame;
+            custom->PreApplyMotionFrame(&newFrame);
+            DoApplyMotionFrame(&newFrame);
+            custom->PostApplyMotionFrame(&newFrame);
+        } else
+            DoApplyMotionFrame(frame);
+    }
+
+    void StopMotion();
+    void RunMotion(zUIMotionAsset* asset, bool loop, bool reset);
+    F32 CalcAcceleratedDistance(F32, F32 totalDistance, F32 startTime, F32 endTime, F32 accelTime, F32 decelTime);
+    void ApplyMotion();
     void AutoMenu(U32 zUIAsset::*item, U32 event);
     virtual void FocusOn();
     virtual void FocusOff();
@@ -130,6 +162,8 @@ public:
     virtual void Visible();
     virtual void Invisible();
 
+    static bool bAllowInput;
+
 private:
     zUIMotionAsset* motion;
     F32 motionTime;
@@ -137,12 +171,12 @@ private:
     bool motionLoop;
 };
 
-typedef void* (*zUICustomStaticAllocator)(U32 size, void* user);
-typedef void (*zUICustomSignalHandler)(zUI* from, U32 dest, U32 event, const F32* param,
-                                       xBase* paramWidget, U32 paramWidgetID, void* user);
-
 void zUI_Init(zUI* text, zUIAsset* asset);
 void* zUIAllocStaticMemory(U32 size);
+
+typedef void* (*zUICustomStaticAllocator)(U32, void*);
+typedef void (*zUICustomSignalHandler)(zUI*, U32, U32, const F32*, xBase*, U32, void*);
+
 void zUISetCustomStaticAllocator(zUICustomStaticAllocator allocator, void* user);
 void zUISetCustomSignalHandler(zUICustomSignalHandler handler, void* user);
 
