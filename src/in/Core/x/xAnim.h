@@ -55,6 +55,9 @@ enum
     AnimTransition_Default = 0x10
 };
 
+// xAnimSingle::SingleFlags
+#define AnimSingle_PhysDisp 0x4
+
 struct xAnimPhysicsData
 {
     xVec3* tranTable;
