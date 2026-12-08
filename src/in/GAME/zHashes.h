@@ -93,6 +93,7 @@
 #define HASH_generator_switch_rs                0x2FB3EB28 // xStrHash("generator_switch_rs")
 #define HASH_Idle01                             0x6C9F2581 // xStrHash("Idle01")
 #define HASH_Impact                             0x0B22C27E // xStrHash("Impact")
+#define HASH_INCREDISLAM_ATTACK                 0xFEAFA608 // xStrHash("INCREDISLAM_ATTACK")
 #define HASH_leafclump_ft                       0x39166B00 // xStrHash("leafclump_ft")
 #define HASH_leafs_ground_nj                    0xA388625E // xStrHash("leafs_ground_nj")
 #define HASH_leaves_groundcover_ft              0x438202E4 // xStrHash("leaves_groundcover_ft")
