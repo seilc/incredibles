@@ -3,6 +3,10 @@
 
 #include "xBase.h"
 
+struct xDynAsset;
+struct xIniFile;
+struct xScene;
+
 namespace zNPC {
 struct base;
 }
@@ -47,11 +51,30 @@ struct ztalkbox : xBase
     U32 triggerPads;
     zNPC::base* npc;
 
+    static void load_settings(xIniFile& ini);
+    static void init();
+    static void load(xBase& data, xDynAsset& asset, size_t asset_size);
+    static void update_all(xScene& s, F32 dt);
+    static void render_all();
+    static void reset_all();
     static ztalkbox* get_active();
     static void end_conversation_all();
 
+    void load(const asset_type& a);
+    void reset();
+    void set_text(const char* s);
+    void set_text(U32 id);
+    void add_text(const char* s);
+    void add_text(U32 id);
+    void clear_text();
     void start_talk(const char* s, callback* cb, zNPC::base* npc);
+    void start_talk(U32 text_id, callback* cb, zNPC::base* npc);
     void stop_talk();
+    void stop_wait(U32 mask);
+    void show();
+    void hide();
+    void MasterTellSlaves(S32 isBeginning);
+    void MasterLoveSlave(const xBase* slave, S32 starting);
 };
 
 #endif

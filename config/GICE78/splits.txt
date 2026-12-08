@@ -1436,7 +1436,7 @@ in/GAME/zTurret.cpp:
 	.text       start:0x801667C4 end:0x80168248
 	.ctors      start:0x802D1684 end:0x802D1688
 	.rodata     start:0x802E5AF0 end:0x802E5B40
-	.bss        start:0x803921D0 end:0x80392290
+	.bss        start:0x803921D0 end:0x80392290 align:16
 	.sdata      start:0x803CD540 end:0x803CD568
 	.sbss       start:0x803D0468 end:0x803D0498
 	.sdata2     start:0x803D5728 end:0x803D57A0

@@ -3,6 +3,48 @@
 
 #include "xMemMgr.h"
 
+template <class T, size_t SIZE>
+class fixed_queue
+{
+public:
+    class iterator
+    {
+    public:
+        iterator& operator+=(int i) { _it = (_it + (SIZE+1) + i) % (SIZE+1); return *this; }
+        iterator operator-=(int i) { return (*this += -i); }
+        iterator operator-(int i) const { iterator c = *this; c -= i; return c; }
+        T& operator*() const { return _owner->_buffer[_it]; }
+
+    private:
+        size_t _it;
+        fixed_queue* _owner;
+
+        friend class fixed_queue;
+    };
+
+    void reset() { clear(); }
+    size_t size() const { return ((SIZE+1) + _last - _first) % (SIZE+1); }
+    size_t max_size() const { return SIZE; }
+    bool empty() const { return _last == _first; }
+    bool full() const { return size() == max_size(); }
+    void clear() { _first = _last = 0; }
+    void push_back() { _last = (_last + 1) % (SIZE+1); }
+    void pop_front() { _first = (_first + 1) % (SIZE+1); }
+    iterator begin() const { return create_iterator(_first); }
+    iterator end() const { return create_iterator(_last); }
+    T& front() { return *begin(); }
+    T& back() { return *(end() - 1); }
+
+private:
+    iterator create_iterator(size_t i) const { iterator r; r._it = i; r._owner = (fixed_queue*)this; return r; }
+
+    size_t _first;
+    size_t _last;
+    T _buffer[SIZE+1];
+
+    friend class iterator;
+};
+
 template <class T>
 class static_queue
 {

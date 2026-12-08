@@ -49,7 +49,7 @@ struct zScene : xScene
     bool enableDrawing;
 };
 
-typedef xBase* (*zSceneForAllBaseCallback)(xBase*, zScene*, void*);
+typedef xBase*(*zSceneCallback)(xBase*, zScene*, void*);
 typedef void (*zSceneSpecialRenderCallback)();
 
 #define ZSCENE_LOAD_HIP 0x1
@@ -67,7 +67,7 @@ void zSceneSetup();
 void zSceneUpdate(F32 elapsedSec);
 void zSceneObjHashtableAdd(U32 id, xBase* base);
 xBase* zSceneFindObject(U32 gameID);
-void zSceneForAllBase(zSceneForAllBaseCallback func, S32 baseType, void* data);
+void zSceneForAllBase(zSceneCallback func, S32 baseType, void* data = NULL);
 U32 zScene_ScreenAdjustMode();
 void zSceneRender();
 bool zSceneLoadPackFile(U32 id, S32 options, bool noLocalized,
