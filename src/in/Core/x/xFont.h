@@ -266,6 +266,8 @@ public:
     bool changed(const xtextbox& ctb);
 
     size_t jots_size() const { return _jots_size; }
+    const jot_line* lines() const { return _lines; }
+    size_t lines_size() const { return _lines_size; }
 };
 
 void render_fill_rect(const basic_rect<F32>& bounds, xColor color);
