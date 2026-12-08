@@ -209,6 +209,8 @@ struct ptank_pool__pos_color_size : ptank_pool
     }
 };
 
+#define FPTANK_FIELDS_pos_color_size(F) F(xVec3, pos) F(xColor, color) F(xVec2, size)
+
 struct ptank_pool__pos_color_size_uv2 : ptank_pool
 {
     xVec3* pos;
