@@ -1,26 +1,24 @@
 #ifndef ZLOD_H
 #define ZLOD_H
 
-#include "xModelBucket.h"
+#include "types.h"
 
 struct xEnt;
+struct xModelBucket;
+
+#define MAX_LOD_LEVELS 3
 
 struct zLODTable
 {
     xModelBucket** baseBucket;
     F32 noRenderDist;
     U32 flags;
-    xModelBucket** lodBucket[3];
-    F32 lodDist[3];
+    xModelBucket** lodBucket[MAX_LOD_LEVELS];
+    F32 lodDist[MAX_LOD_LEVELS];
 };
 
-struct zLODManager
-{
-    S32 numextra;
-    zLODTable* lod;
-    xModelInstance* model;
-    F32 adjustNoRenderDist;
-};
+// zLODTable::flags
+#define k_ZLODTABLE_IGNORE_SCALE 0x1
 
 void zLOD_Setup(F32 fadeDistance);
 void zLOD_Update(U32 percent_update);

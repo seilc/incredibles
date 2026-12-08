@@ -36,6 +36,7 @@ struct zDestructible
     bool active;
 };
 
+void zDestructibleAsset_CopyLODDistances(xEnt* ent, zDestructible* destructible);
 zDestructible* zDestructibleGetFromEntity(xEnt* ent);
 
 #endif
