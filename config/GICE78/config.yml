@@ -317,7 +317,3 @@ add_relocations:
 - source: .init:0x80005508
   type: l
   target: TRKInterruptHandler
-block_relocations:
-  # LogoData image bytes that read as an address inside xFont's parse_tag_tex (0x80036E00).
-  # dtk made that local function global to serve this false pointer, which a compiled xFont.o can't provide.
-  - source: 0x80322074

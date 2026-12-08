@@ -317,10 +317,3 @@ add_relocations:
 - source: .init:0x80005508
   type: l
   target: TRKInterruptHandler
-block_relocations:
-  # LogoData image bytes that read as an address inside xFont's get_texture_size (0x80036E00).
-  # dtk made that local function global to serve this false pointer, which a compiled xFont.o can't provide.
-  - source: 0x80323114
-  # LogoData bytes that read as an address inside a local add_behavior<zNPC::common> copy (0x801E9844).
-  # Other objects share that copy's name, so the link can't resolve it.
-  - source: 0x80320E18
