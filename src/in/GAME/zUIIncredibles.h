@@ -300,5 +300,6 @@ void zUIIncrediblesHitCheckPoint();
 void zUIIncrediblesPlayedMovie(S32 index);
 void zUIIncrediblesOpenBonus(S32 index);
 S32 zUIIncrediblesGetPauseType();
+U32 zUIIncrediblesGetAutoSaveStage();
 
 #endif

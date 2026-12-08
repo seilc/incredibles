@@ -56,6 +56,18 @@ struct XSGAutoData
     void HWDisconnect(st_ISGSESSION* isg);
     S32 HWCheckConnect(S32);
     void Refresh();
+    S32 LastGame()
+    {
+        return lastGame;
+    }
+    S32 LastTarget()
+    {
+        return lastTarg;
+    }
+    S32 LastPhysicalSlot()
+    {
+        return lastPhysicalSlot;
+    }
 
     friend void xSGAutoSave_Startup();
 
@@ -75,11 +87,11 @@ S32 xSGCheckForCorruptFiles(st_XSAVEGAME_DATA* xsgdata, char (*fileName)[64]);
 S32 xSGTgtCount(st_XSAVEGAME_DATA* xsgdata, S32* max);
 S32 xSGTgtPhysSlotIdx(st_XSAVEGAME_DATA* xsgdata, S32 tidx);
 S32 xSGTgtIsFormat(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32* badEncode = NULL);
-S32 xSGTgtFormatTgt(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32* canRecover);
+S32 xSGTgtFormatTgt(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32* canRecover = NULL);
 S32 xSGTgtSelect(st_XSAVEGAME_DATA* xsgdata, S32 tidx);
 S32 xSGTgtHasGameDir(st_XSAVEGAME_DATA* xsgdata, S32 tidx);
 S32 xSGTgtHaveRoom(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32 fsize, S32 slotidx, S32* bytesNeeded, S32* availOnDisk,
-                   S32* needFile);
+                   S32* needFile = NULL);
 S32 xSGTgtHaveRoomStartup(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32 fsize, S32 slotidx, S32* bytesNeeded,
                           S32* availOnDisk, S32* needFile);
 bool xSGCheckMemoryCard(st_XSAVEGAME_DATA* xsgdata, S32 index);
@@ -97,18 +109,18 @@ S32 xSGSetup(st_XSAVEGAME_DATA* xsgdata);
 S32 xSGSetup(st_XSAVEGAME_DATA* xsgdata, S32 gidx, char* label, S32 progress, S64 playtime, S32 thumbIconIdx);
 S32 xSGProcess(st_XSAVEGAME_DATA* xsgdata);
 S32 xSGWrapup(st_XSAVEGAME_DATA* xsgdata);
-en_XSGASYNC_STATUS xSGAsyncStatus(st_XSAVEGAME_DATA* xsgdata, S32 block, en_XSG_WHYFAIL* whyFail, char* errmsg);
+en_XSGASYNC_STATUS xSGAsyncStatus(st_XSAVEGAME_DATA* xsgdata, S32 block, en_XSG_WHYFAIL* whyFail, char* errmsg = NULL);
 S32 xSGWriteData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_WRITECONTEXT* wctxt, char* data, S32 elesiz, S32 n);
 S32 xSGWriteStrLen(const char* str);
 S32 xSGWriteData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_WRITECONTEXT* wctxt, char* data, S32 n);
-S32 xSGWriteData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_WRITECONTEXT* wctxt, S32* data, S32 n);
-S32 xSGWriteData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_WRITECONTEXT* wctxt, U32* data, S32 n);
-S32 xSGWriteData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_WRITECONTEXT* wctxt, F32* data, S32 n);
+S32 xSGWriteData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_WRITECONTEXT* wctxt, S32* data, S32 n = 1);
+S32 xSGWriteData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_WRITECONTEXT* wctxt, U32* data, S32 n = 1);
+S32 xSGWriteData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_WRITECONTEXT* wctxt, F32* data, S32 n = 1);
 S32 xSGReadData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_READCONTEXT* rctxt, char* buff, S32 elesiz, S32 n);
 S32 xSGReadData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_READCONTEXT* rctxt, char* buff, S32 n);
-S32 xSGReadData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_READCONTEXT* rctxt, S32* buff, S32 n);
-S32 xSGReadData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_READCONTEXT* rctxt, U32* buff, S32 n);
-S32 xSGReadData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_READCONTEXT* rctxt, F32* buff, S32 n);
+S32 xSGReadData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_READCONTEXT* rctxt, S32* buff, S32 n = 1);
+S32 xSGReadData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_READCONTEXT* rctxt, U32* buff, S32 n = 1);
+S32 xSGReadData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_READCONTEXT* rctxt, F32* buff, S32 n = 1);
 S32 xSG_chdir_gamedir(st_XSAVEGAME_DATA* xsgdata);
 char* xSG_cm_slotname(st_XSAVEGAME_DATA* xsgdata, S32 slotidx);
 S32 xSG_sv_flipinfo(st_XSAVEGAME_DATA* xsgdata);
