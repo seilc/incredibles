@@ -74,7 +74,7 @@ S32 xSGDone(st_XSAVEGAME_DATA* xsgdata);
 S32 xSGCheckForCorruptFiles(st_XSAVEGAME_DATA* xsgdata, char (*fileName)[64]);
 S32 xSGTgtCount(st_XSAVEGAME_DATA* xsgdata, S32* max);
 S32 xSGTgtPhysSlotIdx(st_XSAVEGAME_DATA* xsgdata, S32 tidx);
-S32 xSGTgtIsFormat(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32* badEncode);
+S32 xSGTgtIsFormat(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32* badEncode = NULL);
 S32 xSGTgtFormatTgt(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32* canRecover);
 S32 xSGTgtSelect(st_XSAVEGAME_DATA* xsgdata, S32 tidx);
 S32 xSGTgtHasGameDir(st_XSAVEGAME_DATA* xsgdata, S32 tidx);

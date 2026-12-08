@@ -24,5 +24,7 @@ S32 zSaveLoad_getMCneeded();
 S32 zSaveLoad_getMCAccessType();
 S32 zSaveLoadGetAutoSaveCard();
 void zSaveLoad_BuildName(char* name_txt, size_t max_len, S32 idx);
+U32 zSaveLoad_LoadLoop();
+U32 zSaveLoad_SaveLoop();
 
 #endif

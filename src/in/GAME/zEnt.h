@@ -16,6 +16,7 @@ void zEntSetup(zEnt* ent);
 void zEntSave(zEnt* ent, xSerial* s);
 void zEntLoad(zEnt* ent, xSerial* s);
 void zEntReset(zEnt* ent);
+void zEntEventAll(xBase* from, U32 fromEvent, U32 toEvent, F32* toParam = NULL);
 void zEntEventAllOfType(U32 toEvent, U32 type);
 void zEntParseModelInfo(xEnt* ent, U32 assetID);
 xModelInstance* zEntRecurseModelInfo(void* info, xEnt* ent);

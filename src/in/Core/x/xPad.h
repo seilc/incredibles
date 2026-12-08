@@ -8,6 +8,27 @@
 #define k_XPAD_BUTTON_MAX 22
 #define k_XPAD_ANALOG_MAX 2
 
+// xPad::on
+#define k_XPAD_A 0x10000
+#define k_XPAD_B 0x20000
+#define k_XPAD_C 0x40000
+#define k_XPAD_D 0x80000
+#define k_XPAD_E 0x100000
+#define k_XPAD_F 0x200000
+#define k_XPAD_L1 0x100
+#define k_XPAD_L2 0x200
+#define k_XPAD_L3 0x400
+#define k_XPAD_R1 0x1000
+#define k_XPAD_R2 0x2000
+#define k_XPAD_R3 0x4000
+#define k_XPAD_SELECT 0x2
+#define k_XPAD_START 0x1
+#define k_XPAD_UP 0x10
+#define k_XPAD_DOWN 0x40
+#define k_XPAD_RIGHT 0x20
+#define k_XPAD_LEFT 0x80
+#define k_XPAD_ANY 0x3f77f3
+
 typedef struct _tagPadAnalog
 {
     S8 x;

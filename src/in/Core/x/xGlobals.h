@@ -86,7 +86,7 @@ struct xGlobals
     bool NoCutscenes;
     U8 NoPadCheck;
     S8 currentActivePad;
-    U8 firstStartPressed;
+    bool firstStartPressed;
     U8 fromLauncher;
     bool skipAssertWithController;
     bool FlashWIP;

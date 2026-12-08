@@ -694,7 +694,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zLightWeight.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zLOD.cpp"),
             GameObject(NonMatching, "in/GAME/zMain.cpp"),
-            GameObject(NonMatching, "in/GAME/zMenu.cpp"),
+            GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zMenu.cpp"),
             GameObject(Matching, "in/GAME/zMovePoint.cpp"),
             GameObject(NonMatching, "in/GAME/zMrIncrediblePlayer.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zMusic.cpp"),

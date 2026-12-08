@@ -48,7 +48,7 @@ union FloatAndVoid
 U32 xUpdateCull_AlwaysTrueCB(void*, void*);
 U32 xUpdateCull_DistanceSquaredCB(void* ent, void* cbdata);
 xUpdateCullMgr* xUpdateCull_Init(void** ent, U32 entCount, xGroup** group, U32 groupCount);
-void xUpdateCull_Update(xUpdateCullMgr* m, U32 percent_update);
+void xUpdateCull_Update(xUpdateCullMgr* m, U32 percent_update = 100);
 void xUpdateCull_SetCB(xUpdateCullMgr* m, void* entity, xUpdateCullEntCallback cb, void* cbdata);
 void xUpdateCull_Reset(xUpdateCullMgr* m);
 

@@ -45,14 +45,20 @@ typedef void (*zSceneSpecialRenderCallback)();
 #define ZSCENE_LOAD_HOP 0x2
 
 extern bool gInSceneResetOrInit;
+extern zEnv* gCurEnv;
 
 bool zSceneIsLoadingPackFile();
 void zSceneSet(xBase* b, S32 idx);
+void zSceneInit(U32 theSceneID, S32 reloadInProgress);
+void zSceneExit(S32 beginReload);
 void zSceneSwitch(zPortal* p, S32 forceSameScene);
+void zSceneSetup();
+void zSceneUpdate(F32 elapsedSec);
 void zSceneObjHashtableAdd(U32 id, xBase* base);
 xBase* zSceneFindObject(U32 gameID);
 void zSceneForAllBase(zSceneForAllBaseCallback func, S32 baseType, void* data);
 U32 zScene_ScreenAdjustMode();
+void zSceneRender();
 bool zSceneLoadPackFile(U32 id, S32 options, bool noLocalized,
                         const char* filename);
 const char* zSceneGetLevelName(U32 sceneID);

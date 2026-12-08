@@ -7,7 +7,7 @@
 #include "xEntDrive.h"
 #include "xOneLinerManager.h"
 
-struct jump;
+struct zPlayer;
 struct zSlideCam;
 struct xJSPHeader;
 struct xClumpCollBSPTriangle;
@@ -27,14 +27,60 @@ namespace zHud
 
 #define ZPLAYER_CUTSCENEREADY 0x8000
 
+enum jump_state
+{
+    UP,
+    HOLD,
+    FALL_START,
+    FALL
+};
+
+struct jump
+{
+    virtual bool Check();
+    virtual void Begin();
+    virtual void Update(F32 dt);
+    virtual jump_state State();
+
+    zPlayer* player;
+    xVec3 direction;
+    xVec3 gravity_velocity;
+    F32 time;
+    F32 y;
+    F32 last_y;
+    F32 velocity;
+    F32 fall_gravity;
+    F32 fall_gravity_blend_time;
+    F32 fall_gravity_final;
+    F32 accelerate_up_time;
+    F32 slow_time;
+    F32 height;
+    F32 time_to_apex;
+    F32 fall_start_time;
+    F32 minimum_time;
+    F32 blurLife;
+    F32 blurAlpha;
+    F32 blurFadeInTime;
+    F32 blurFadeOutTime;
+    U32 kButtonJump;
+    bool need_button;
+    bool stop_button;
+    bool camera_track;
+    char* name;
+};
+
 struct zPlayer : zEnt
 {
     bool Get_cutsceneReady() const;
+
+    void Set_gravityDisabled() { zPlayerFlags |= (1 << 5); }
 
     void Set_cutsceneReady()
     {
         zPlayerFlags |= ZPLAYER_CUTSCENEREADY;
     }
+
+    void Clear_gravityDisabled() { zPlayerFlags &= ~(1 << 5); }
 
     void Clear_cutsceneReady();
 

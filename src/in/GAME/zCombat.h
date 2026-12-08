@@ -15,6 +15,22 @@ struct xSweptSphere;
 
 #define MAX_EFFECT_BONES 2
 
+enum zAttackTableInput
+{
+    zATI_NONE,
+    zATI_TAP1,
+    zATI_TAP2,
+    zATI_TAP3,
+    zATI_TAP4,
+    zATI_REL1,
+    zATI_REL2,
+    zATI_REL3,
+    zATI_REL4,
+    zATI_NOPOWER,
+    zATI_ADEF,
+    zATI_COUNT
+};
+
 struct zAttackTableState
 {
     struct hitBoneInfo
