@@ -661,7 +661,7 @@ config.libs = [
             GameObject(NonMatching, "in/GAME/zDestructible.cpp"),
             GameObject(NonMatching, "in/GAME/zDispatcher.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zDuplicator.cpp"),
-            GameObject(NonMatching, "in/GAME/zEGenerator.cpp"),
+            GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zEGenerator.cpp"),
             GameObject(NonMatching, "in/GAME/zElastiGirlPlayer.cpp"),
             GameObject(NonMatching, "in/GAME/zEnt.cpp"),
             GameObject(NonMatching, "in/GAME/zEntButton.cpp"),

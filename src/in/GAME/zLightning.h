@@ -18,6 +18,17 @@ struct zLightningParticle
     U8 pad[48];
 };
 
+typedef enum _tagLightningType
+{
+    eLT_Line,
+    eLT_Rotating,
+    eLT_Zeus,
+    eLT_Func
+} LightningType;
+
+// zLightning::flags
+#define f_LIGHTNING_NODECAY (1u<<4)
+
 struct zLightning
 {
     U32 type;
@@ -65,5 +76,41 @@ struct zLightning
     void* context;
     F32 weightParam[12];
 };
+
+typedef struct _tagLightningAdd
+{
+    U32 type;
+    F32 setup_degrees;
+    F32 move_degrees;
+    F32 rot_radius;
+    xVec3* start;
+    xVec3* end;
+    S16 total_points;
+    S16 end_points;
+    F32 time;
+    F32 arc_height;
+    F32 thickness;
+    F32 segmentsPerMeter;
+    xColor color;
+    F32 rand_radius;
+    U32 flags;
+    F32 zeus_normal_offset;
+    F32 zeus_back_offset;
+    F32 zeus_side_offset;
+    F32 branchSpeed;
+    U32 mainTexture;
+    U32 branchTexture;
+    S32 damage;
+    F32 knockBackSpeed;
+    xEnt* followStart;
+    xEnt* followEnd;
+    iSndHandle sndHandle;
+    bool collisionEnabled;
+    bool isMain;
+} LightningAdd;
+
+zLightning* zLightningAdd(LightningAdd* add);
+void zLightningKill(zLightning* l);
+void zLightningModifyEndpoints(zLightning* l, const xVec3* start, const xVec3* end);
 
 #endif
