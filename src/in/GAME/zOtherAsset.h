@@ -3,6 +3,7 @@
 
 #include "xDynAsset.h"
 #include "xVec3.h"
+#include "zBase.h"
 
 struct location_asset : xDynAsset
 {
@@ -19,6 +20,11 @@ struct pointer_asset : xDynAsset
     F32 roll;
 
     static char* type_name() { return "pointer"; }
+
+    bool valid() const
+    {
+        return baseType == eBaseTypeUnknown && version == 1 && type == xStrHash(type_name());
+    }
 };
 
 #endif

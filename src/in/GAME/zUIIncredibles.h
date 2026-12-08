@@ -251,8 +251,15 @@ private:
 
 extern U32 loadSceneID;
 
+void zUIIncrediblesResetGame();
 U32 zUIIncrediblesGetTotalCheckpoints();
 U32 zUIIncrediblesGetHitCheckpoints();
+void zUIIncrediblesWarp(xCounter* counter);
+void zUIIncrediblesWarpDirect(U32 sceneIndex);
+void zUIIncrediblesWarp(U32 sceneCode);
+void zUIIncrediblesHitCheckPoint();
+void zUIIncrediblesPlayedMovie(S32 index);
+void zUIIncrediblesOpenBonus(S32 index);
 S32 zUIIncrediblesGetPauseType();
 
 #endif

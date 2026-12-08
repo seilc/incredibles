@@ -42,4 +42,6 @@ protected:
     zUI* ui;
 };
 
+extern zUICustom* pBattleSceneManager;
+
 #endif

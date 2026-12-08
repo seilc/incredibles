@@ -64,5 +64,15 @@ bool zSceneLoadPackFile(U32 id, S32 options, bool noLocalized,
 const char* zSceneGetLevelName(U32 sceneID);
 const char* zSceneGetAreaName(U32 sceneID);
 void zSceneSpecialRenderSet(zSceneSpecialRenderCallback callback);
+void zSceneReset();
+void zSceneStoreCheckPoint(const xVec3& pos, F32 rot, U32 initialCameraID);
+void zSceneDiskSpin(F32 fSeconds);
+void zSceneEnableScreenAdj(U32 enable);
+void zSceneSetOldScreenAdj();
+
+inline void zSceneEnableDrawing(zScene* s, bool enabled)
+{
+    s->enableDrawing = enabled;
+}
 
 #endif

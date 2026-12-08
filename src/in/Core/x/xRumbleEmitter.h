@@ -9,6 +9,8 @@ namespace xRumble {
 
 struct effectAsset : xDynAsset
 {
+    enum { VERSION = 3 };
+
     F32 time;
     F32 intensity;
     U32 id;

@@ -153,7 +153,7 @@ void zConditionalEventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32
         zConditionalReset(t);
         break;
     }
-    case eEventMusicTrackPlayTemporary: // ???
+    case eEventMusicTempSong: // ???
     {
         break;
     }

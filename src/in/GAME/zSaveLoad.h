@@ -26,5 +26,7 @@ S32 zSaveLoadGetAutoSaveCard();
 void zSaveLoad_BuildName(char* name_txt, size_t max_len, S32 idx);
 U32 zSaveLoad_LoadLoop();
 U32 zSaveLoad_SaveLoop();
+void zSaveLoad_DispatchCB(U32 dispatchEvent, const F32* toParam);
+void zSaveLoad_TriggerAutoSave();
 
 #endif

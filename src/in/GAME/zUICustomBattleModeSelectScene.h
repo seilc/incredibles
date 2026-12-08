@@ -19,6 +19,8 @@ public:
 
     zUICustomBattleModeSelectSceneManager(zUI* ui);
 
+    void getBattleScenes();
+
     S32 numItems;
     zUIText** items;
     zUIText* removeButton;
@@ -40,5 +42,7 @@ public:
 };
 
 extern U32 curr_content_sceneID;
+
+void zUIIncredibles_IsBattleScene(zUI*);
 
 #endif
