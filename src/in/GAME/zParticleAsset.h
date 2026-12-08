@@ -6,6 +6,16 @@
 
 struct zParticleAsset : xDynAsset
 {
+    static const char* type_name() { return "Effect:particle_generator"; }
+
+    enum
+    {
+        ATTACH_FIXED,
+        ATTACH_ENTITY,
+        ATTACH_ENTITY_TAG,
+        MAX_ATTACH
+    };
+
     enum
     {
         SYSTEM_DUMMY,

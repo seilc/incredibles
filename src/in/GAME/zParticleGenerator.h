@@ -53,6 +53,12 @@ public:
 
 struct zParticleGenerator : xBase
 {
+    // flags
+    enum
+    {
+        FLAG_ON = 0x1
+    };
+
     zParticleAsset* asset;
     S32 flags;
 
@@ -65,5 +71,13 @@ struct zParticleGenerator : xBase
     static xEnt* get_attach_entity(const zParticleAsset& asset);
     static void perturb_dir(xVec3& dir, F32 angle);
 };
+
+void zParticleSceneEnter();
+void zParticleSceneExit();
+void zParticleSetup();
+void zParticleReset();
+void zParticleUpdate(F32 dt);
+void zParticlePreRender();
+void zParticleRender();
 
 #endif
