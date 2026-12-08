@@ -8,11 +8,6 @@
 class zUIImage : public zUI
 {
 public:
-    zUIImageAsset* GetAsset() const { return (zUIImageAsset*)zUI::GetAsset(); }
-    xTextureHandle& GetTexture() const { return texture; }
-    void SetTexture(U32 id, bool clearPrev = false);
-
-private:
     struct ImageState
     {
         F32 rotation;
@@ -22,10 +17,32 @@ private:
 
     ImageState currentImage;
     ImageState startMovementImage;
+
+    virtual U32 GetSortKey() const { return GetAsset()->image; }
+
+    zUIImageAsset* GetAsset() const { return (zUIImageAsset*)zUI::GetAsset(); }
+    xTextureHandle& GetTexture() const { return texture; }
+    void SetTexture(U32 id, bool clearPrev = false);
+    void PlayMovie(U32 id, bool loop, bool stopFrame, U32 startFrame, U32 endFrame);
+    void StopMovie();
+
+    virtual bool Blends() const;
+    virtual void DoInit();
+    virtual void DoReset();
+    virtual void DoResetMotion();
+    virtual void DoHandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
+    virtual void DoRender() const;
+    virtual void DoInitMotion();
+    virtual void DoApplyMotionFrame(const zUIMotionFrame* frame);
+    virtual void Visible();
+    virtual void Invisible();
+
+private:
     mutable xTextureHandle texture;
-    U32 unk0x94;
+    U32 currentID;
 };
 
 void zUIImage_Init(xBase& data, xDynAsset& asset, size_t);
+void zUIImage_Init(zUIImage* image, zUIImageAsset* asset);
 
 #endif

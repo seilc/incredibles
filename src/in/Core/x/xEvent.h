@@ -803,7 +803,7 @@ enum en_xEventTags
     eEventUIEmptyEvent,
     eEventSubtitlesEnabled,
     eEventSubtitlesDisabled,
-    eEventUISetBoxMappingForUVs,
+    eEventUISetBoxMapping,
     eEventPlayerEjected,
     eEventDamagePlayer,
     eEventFirstHealthPickup,
