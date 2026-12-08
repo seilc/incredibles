@@ -160,6 +160,7 @@ struct xDecalEmitter
     void emit(const xMat4x3& mat, const xVec3& scale, S32 texture_index);
     void update(F32 dt);
     bool valid() const { return curve_size != 0 && cfg.life_time > 0.0f; }
+    size_t texture_units() const { return texture.units; }
     bool need_update() const { return !units.empty() || debug_need_update(); }
     bool full() const { return units.full(); }
 

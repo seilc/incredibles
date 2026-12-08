@@ -33,6 +33,21 @@ enum zAttackTableInput
     zATI_COUNT
 };
 
+enum zAttackHitEffect
+{
+    zAHE_NONE,
+    zAHE_PUNCH_SMALL,
+    zAHE_PUNCH_NORMAL,
+    zAHE_PUNCH_HUGE,
+    zAHE_KICK_SMALL,
+    zAHE_KICK_NORMAL,
+    zAHE_KICK_HUGE,
+    zAHE_DOWN_SMASH_SMALL,
+    zAHE_DOWN_SMASH_NORMAL,
+    zAHE_DOWN_SMASH_HUGE,
+    zAHE_COUNT
+};
+
 enum zAttackEffect
 {
     zAE_NONE = 0x0,
