@@ -17,6 +17,7 @@
 #include "xSurface.h"
 #include "xutil.h"
 #include "zBomb.h"
+#include "zCommonPlayer.h"
 #include "zGlobals.h"
 #include "zHashes.h"
 #include "zMain.h"
@@ -297,7 +298,7 @@ void zIncrediSlam::Start(const xMat4x3& _startMat, F32 _hitRadius, S16 _hitPoint
     hitPoints = _hitPoints;
 
     xScene& scene = *globals.sceneCur;
-    zPlayer* player = ZPLAYER;
+    zCommonPlayer* player = (zCommonPlayer*)ZPLAYER;
 
     startMat = _startMat;
     scaleOfEffect = xVec3Length(&startMat.right);
