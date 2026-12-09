@@ -339,7 +339,7 @@ namespace z
         baseType = eBaseTypeProjBomb;
         bupdate = update_bomb_bounds;
         eventFunc = bomb_event_handler_func;
-        flags = k_XENT_IS_VISIBLE | k_XENT_IS_OBSTACLE;
+        flags = k_XENT_IS_VISIBLE | k_XENT_NO_SHADOW;
         moreFlags = k_MORE_FLAGS_THROWABLE;
         chkby = k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC;
         baseFlags |= k_XBASE_IS_ENABLED | k_XBASE_IS_ENTITY;
