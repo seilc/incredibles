@@ -170,12 +170,12 @@ S32 xCutscene_Destroy(xCutscene* csn)
             if (!csn->Data[i].DataPtr) {
                 continue;
             }
-            if ((csn->Data[i].DataType & 0x0FFFFFFF) == 6) {
+            if ((csn->Data[i].DataType & k_XCUTSCENEDATA_TYPE_MASK) == 6) {
                 RwFree(csn->Data[i].DataPtr);
             } else {
                 iModelUnload((RpAtomic*)csn->Data[i].DataPtr);
             }
-            csn->Data[i].DataType &= 0x0FFFFFFF;
+            csn->Data[i].DataType &= k_XCUTSCENEDATA_TYPE_MASK;
         }
     }
 
@@ -586,10 +586,10 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
             pipeCurr = NULL;
             if (!model) {
                 for (i = 0; i < csn->Info->NumData; i++) {
-                    if ((csn->Data[i].DataType & 0x0FFFFFFF) == 1 && data->AssetID == csn->Data[i].AssetID) {
+                    if ((csn->Data[i].DataType & k_XCUTSCENEDATA_TYPE_MASK) == 1 && data->AssetID == csn->Data[i].AssetID) {
                         model = (RpAtomic*)csn->Data[i].DataPtr;
                         tworoot = csn->Data[i].DataType & 0x20000000;
-                        noshadow = csn->Data[i].DataType & 0x10000000;
+                        noshadow = csn->Data[i].DataType & k_XCUTSCENEDATA_NOSHADOW;
                         pipeCurr = csn->ModelHack[i].pipe;
                         break;
                     }
@@ -718,7 +718,7 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                                     void* deltaModel = NULL;
 
                                     for (i = 0; i < csn->Info->NumData; i++)
-                                        if ((csn->Data[i].DataType & 0x0FFFFFFF) == 6 && data->AssetID == csn->Data[i].AssetID) {
+                                        if ((csn->Data[i].DataType & k_XCUTSCENEDATA_TYPE_MASK) == 6 && data->AssetID == csn->Data[i].AssetID) {
                                             deltaModel = csn->Data[i].DataPtr;
                                             break;
                                         }
