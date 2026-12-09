@@ -728,7 +728,7 @@ void xEntLoadModelFromDisk(xEnt* ent, const char* filename, xMemPool*)
     ent->model = xModelInstanceAlloc(imodel, ent, 0);
 
     while (imodel = iModelFile_RWMultiAtomic(imodel)) {
-        xModelInstanceAttach(xModelInstanceAlloc(imodel, ent, 0x8), ent->model);
+        xModelInstanceAttach(xModelInstanceAlloc(imodel, ent, ModelInstance_ShareSkeleton), ent->model);
     }
 }
 
@@ -739,7 +739,7 @@ xModelInstance* xEntLoadModel(xEnt* ent, RpAtomic* imodel, xModelInstance* reuse
     xModelInstance* model = xModelInstanceAllocReuse(imodel, ent, 0, 0, NULL, reuse_instance);
 
     while (imodel = iModelFile_RWMultiAtomic(imodel)) {
-        xModelInstanceAttach(xModelInstanceAlloc(imodel, ent, 0x8), model);
+        xModelInstanceAttach(xModelInstanceAlloc(imodel, ent, ModelInstance_ShareSkeleton), model);
     }
 
     if (ent) {

@@ -21,7 +21,10 @@ enum
     ModelInstance_Eval = 0x2,
     ModelInstance_UpdateAnim = 0x4,
     ModelInstance_ShareSkeleton = 0x8,
+    ModelInstance_RemapSkeleton = 0x10,
+    ModelInstance_AttachToBone = 0x20,
     ModelInstance_ChildTransform = 0x40,
+    ModelInstance_Morph = 0x80,
     ModelInstance_ChooseTransition = 0x100,
     ModelInstance_NoRender = 0x400,
     ModelInstance_AnimColl = 0x800,
@@ -160,7 +163,7 @@ inline void xModelAnimCollStop(xModelInstance& m) { m.Flags &= (U16)~(ModelInsta
 
 inline bool xModelAnimCollDirty(const xModelInstance& m)
 {
-    return (m.Flags & 0x1800) == 0x800;
+    return (m.Flags & (ModelInstance_AnimColl | ModelInstance_AnimCollValid)) == ModelInstance_AnimColl;
 }
 
 inline void xModelAnimCollApply(const xModelInstance& cm)

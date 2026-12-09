@@ -758,7 +758,7 @@ static void SweptSphereHitsEntCB(xScene*, xRay3* ray, xQCData* qcd, xEnt* ent, v
 
     if (sSweptSphereIgnoreMovers) {
         xModelInstance* collmod = ent->collModel ? ent->collModel : ent->model;
-        if (collmod->Flags & 0x800) {
+        if (collmod->Flags & ModelInstance_AnimColl) {
             return;
         }
 
@@ -874,7 +874,7 @@ S32 xSweptSphereToEnt(xSweptSphere* sws, xEnt* ent, xRay3* ray)
 
         xModelInstance* collmod = ent->collModel ? ent->collModel : ent->model;
 
-        if (collmod->Flags & 0x800) {
+        if (collmod->Flags & ModelInstance_AnimColl) {
             xModelAnimCollApply(*collmod);
         }
 
@@ -883,7 +883,7 @@ S32 xSweptSphereToEnt(xSweptSphere* sws, xEnt* ent, xRay3* ray)
             result = sphereToEntResults(sws, ent, react);
         }
 
-        if (collmod->Flags & 0x800) {
+        if (collmod->Flags & ModelInstance_AnimColl) {
             xModelAnimCollRestore(*collmod);
         }
 

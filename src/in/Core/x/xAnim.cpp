@@ -1597,10 +1597,10 @@ void xAnimPlaySetup(xAnimPlay* play, void* object, xAnimTable* table, xModelInst
     play->ModelInst = modelInst;
 
     modelInst->Anim = play;
-    modelInst->Flags |= 0x104;
+    modelInst->Flags |= ModelInstance_UpdateAnim | ModelInstance_ChooseTransition;
 
     if (table->MorphIndex) {
-        modelInst->Flags |= 0x80;
+        modelInst->Flags |= ModelInstance_Morph;
     }
 
     for (S32 i = 0; i < play->NumSingle; i++) {
