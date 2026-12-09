@@ -232,6 +232,11 @@ inline void xMat3x3Rot(xMat3x3* m, const xVec3* a, F32 t)
     xMat3x3RotC(m, a->x, a->y, a->z, t);
 }
 
+inline void xMat3x3Scale(xMat3x3* m, const xVec3* s)
+{
+    xMat3x3ScaleC(m, s->x, s->y, s->z);
+}
+
 inline F32 xMat3x3LookVec3(xMat3x3& mat, const xVec3& at)
 {
     F32 mag = at.length();

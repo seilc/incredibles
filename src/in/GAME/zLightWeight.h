@@ -67,7 +67,8 @@ namespace z
         virtual void destroy() {}
         virtual void reset() {}
 
-        static void add(const T& item);
+        static U32 add(const T& new_object);
+        static T* get(U32 handle);
 
         static T* get_index(U32 index)
         {

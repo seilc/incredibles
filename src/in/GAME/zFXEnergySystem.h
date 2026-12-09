@@ -80,6 +80,9 @@ public:
     void start();
     void end();
     void hide();
+    void set_master_size(F32 new_master_size) { master_size = new_master_size; }
+    void set_master_alpha(F32 new_master_alpha) { master_alpha = new_master_alpha; }
+    void set_config(config* new_config) { use_config = new_config; }
 
 private:
     xTWEAKABLE config* use_config;
