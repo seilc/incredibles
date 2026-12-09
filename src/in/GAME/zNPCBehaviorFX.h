@@ -312,6 +312,11 @@ namespace zNPC
         bool is_aimed(F32 angle);
         bool is_aimed_model_space(const xVec3& direction);
         F32 aim(F32 angle, F32 dt);
+
+        static bool is_valid_bone(common* npc, S32 index)
+        {
+            return bone_behavior::is_valid_bone(npc, index, "AimAffectBone");
+        }
     };
 
     // UNUSED: needed to match (speculative code)

@@ -718,7 +718,7 @@ config.libs = [
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zNPCOracle.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zNPCShooter.cpp"),
             GameObject(NonMatching, "in/GAME/zNPCTank.cpp"),
-            GameObject(NonMatching, "in/GAME/zNPCTurret.cpp"),
+            GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zNPCTurret.cpp"),
             GameObject(NonMatching, "in/GAME/zNPCTypes.cpp"),
             GameObject(NonMatching, "in/GAME/zNPCVelocipod.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zNPCWaterhose.cpp"),
