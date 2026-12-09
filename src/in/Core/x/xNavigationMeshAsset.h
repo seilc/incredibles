@@ -4,7 +4,10 @@
 #include "xBaseAsset.h"
 #include "xMath3.h"
 
+struct xVec2;
+
 enum { NO_TRIANGLE = 0xFF };
+#define MAX_TRIANGLES_PER_SUB_MESH ((U32)(NO_TRIANGLE-1))
 
 namespace xAsset
 {
@@ -27,6 +30,20 @@ namespace xAsset
                 U8 b;
                 U8 c;
                 U8 flags;
+
+                U8& operator[](S32 i)
+                {
+                    switch (i) {
+                    case 0:
+                        return a;
+                    case 1:
+                        return b;
+                    case 2:
+                        return c;
+                    }
+
+                    return a;
+                }
             };
 
             U8* portal_lookup;
@@ -53,6 +70,7 @@ namespace xAsset
         sub_mesh* sub_meshes;
 
         void get_triangle(const xVec3& position, S32& sub_mesh_index, S32& tri_index);
+        F32 get_height(S32 sub_mesh_index, S32 tri_index, const xVec2& point) const;
     };
 
     inline S32 GET_GROUP_INDEX(U8 flags)
