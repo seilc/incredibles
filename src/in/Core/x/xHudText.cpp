@@ -96,10 +96,10 @@ void text_widget::update(F32 dt)
     tb.bounds.h = rc.size.y;
 
     if (rc.size.x < 1.0f)
-        tb.bounds.w = 640.0f * rc.size.x / FB_XRES;
+        tb.bounds.w = SCREEN_WIDTH * rc.size.x / FB_XRES;
 
     if (rc.size.y < 1.0f) {
-        tb.bounds.h = 480.0f * rc.size.y / FB_YRES;
+        tb.bounds.h = SCREEN_HEIGHT * rc.size.y / FB_YRES;
     }
 
     tb.font.clip = tb.bounds;
