@@ -355,7 +355,7 @@ namespace
         const xSphere* hit = NULL;
         dist = ray.max_t;
 
-        const xSphere* player_spheres[5];
+        const xSphere* player_spheres[zPlayer::MAX_EXTRA_SPHERES];
         S32 player_spheres_size = ZPLAYER->GetCollisionSpheres(player_spheres);
         const xSphere** o = player_spheres;
         const xSphere** endo = o + player_spheres_size;
