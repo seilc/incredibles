@@ -204,7 +204,7 @@ void xShadowReceiveShadow(xEnt* ent, F32 shadowFactor, S32 shadowMode, RwMatrix*
     RwMatrix* mat;
     F32 radius;
 
-    S32 fogstate;
+    RwBool fogstate;
 
     if (shadowRast) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, shadowRast);
@@ -533,7 +533,7 @@ static RwCamera* ShadowCameraUpdate(RwCamera* shadowCamera, void* model, void (*
 
     RwCamera* camera = RwCameraGetCurrentCamera();
 
-    S32 fogstate;
+    RwBool fogstate;
     RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fogstate);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
 
@@ -1148,7 +1148,7 @@ void xShadowVertical_DrawCache(xShadowCache* cache, F32 shadowFactor, F32 fadeDi
     F32 radius;
     RwV3d scl, tr;
     xVec3 A, B;
-    S32 old_zwrite, fogstate;
+    RwBool old_zwrite, fogstate;
 
     if (shadowRast) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, shadowRast);

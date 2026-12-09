@@ -537,14 +537,14 @@ xModelInstance* load_model(U32 id)
 
 struct
 {
-    S32 fogenable;
-    S32 vertexalphaenable;
-    S32 zwriteenable;
-    S32 ztestenable;
-    S32 cullmode;
-    U32 srcblend;
-    U32 destblend;
-    U32 shademode;
+    RwBool fogenable;
+    RwBool vertexalphaenable;
+    RwBool zwriteenable;
+    RwBool ztestenable;
+    RwInt32 cullmode;
+    RwUInt32 srcblend;
+    RwUInt32 destblend;
+    RwUInt32 shademode;
     RwTextureFilterMode filter;
 } oldrs;
 
