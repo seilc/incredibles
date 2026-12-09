@@ -4,6 +4,7 @@
 #include "iSnd.h"
 #include "xCollide.h"
 #include "xColor.h"
+#include "xDecal.h"
 #include "xVec3.h"
 #include "zLightWeight.h"
 
@@ -45,11 +46,20 @@ namespace z
         U32 hitmarktextureid;
         xColor color;
 
+        static S32 splash;
+        static S32 laser_count;
+        static RwRaster* laser_raster;
+        static RwIm3DVertex* vert;
+        static xDecal::emit_context context;
+
         static void setup();
         laser();
         laser(xBase* firing_entity, const xVec3& start, const xVec3& direction, F32 speed, F32 length, F32 thickness,
               S32 damage, F32 shake, F32 max_laser_distance, F32 knockback_speed, U32 markID, bool use_glare,
               const xColor& color);
+        void calc_predicted_lifetime(F32 max_laser_distance);
+        void ground_effects(F32);
+        void entity_hit_effects();
         void destroy();
 
         void make_explosive(S32 type)
