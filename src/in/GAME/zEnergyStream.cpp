@@ -104,7 +104,7 @@ void EnergyStream::setup()
     default_config.ribbon_segments = 10;
     default_config.t_change = 0.2f;
     default_config.alpha = 0.999f;
-    default_config.rot_change = M_PI / 2;
+    default_config.rot_change = M_PI_2;
     default_config.max_width = 0.2f;
     default_config.min_width = 0.1f;
     default_config.speed = 10.0f;

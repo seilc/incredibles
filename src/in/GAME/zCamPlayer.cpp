@@ -892,7 +892,7 @@ void zCamPlayer::update_pitch(F32 dt)
     spring_interp(pitch_clamp, blend_vel.pitch_clamp, pitch_clamp, goal_pitch_clamp, dt, tweak::blend_speed::pitch_clamp);
 
     result_pitch = pitch_rest + pitch_clamp;
-    result_pitch = CLAMP(result_pitch, -M_PI / 2, M_PI / 2);
+    result_pitch = CLAMP(result_pitch, -M_PI_2, M_PI_2);
 }
 
 void zCamPlayer::apply_basis()

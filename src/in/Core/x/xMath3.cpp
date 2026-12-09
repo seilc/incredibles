@@ -1087,8 +1087,8 @@ void xMat3x3GetEuler(const xMat3x3* m, xVec3* a)
 {
     F32 pitch = -xasin(m->at.y), yaw, roll;
 
-    if (pitch < M_PI / 2) {
-        if (pitch > -M_PI / 2) {
+    if (pitch < M_PI_2) {
+        if (pitch > -M_PI_2) {
             yaw = xatan2(m->at.x, m->at.z);
             roll = xatan2(m->right.y, m->up.y);
         } else {

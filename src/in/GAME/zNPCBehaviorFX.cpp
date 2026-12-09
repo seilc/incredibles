@@ -903,7 +903,7 @@ namespace zNPC
         energy_config.ribbon_segments = 10;
         energy_config.t_change = 0.2f;
         energy_config.alpha = 0.999f;
-        energy_config.rot_change = M_PI / 2;
+        energy_config.rot_change = M_PI_2;
         energy_config.max_width = 0.2f;
         energy_config.min_width = 0.1f;
         energy_config.speed = 10.0f;

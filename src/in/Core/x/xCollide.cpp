@@ -2034,7 +2034,7 @@ static RpCollisionTriangle* sphereHitsEnv3CB(RpIntersection* isx, RpWorldSector*
             xVec3SMul(&hdng, &tohit, 1.0f / dist);
 
             F32 dot = xVec3Dot(&hdng, &colls[OTHER].hdng);
-            if (xabs(dot) > 0.70710677f) {
+            if (xabs(dot) > M_SQRT1_2) {
                 if (dist < colls[OTHER].dist) {
                     idx = OTHER;
                 } else {
@@ -2058,9 +2058,9 @@ static RpCollisionTriangle* sphereHitsEnv3CB(RpIntersection* isx, RpWorldSector*
         xVec3SMul(&hdng, &tohit, 1.0f / dist);
         F32 odot = xVec3Dot(&hdng, &colls[OTHER].hdng);
         if (dist < colls[OTHER].dist) {
-            if (xabs(odot) > 0.70710677f) {
+            if (xabs(odot) > M_SQRT1_2) {
                 F32 ndot = xVec3Dot(&hdng, &colls[NEXT2].hdng);
-                if (xabs(ndot) > 0.70710677f) {
+                if (xabs(ndot) > M_SQRT1_2) {
                     if (NEXT2 < OTHER) {
                         OTHER = NEXT2;
                     }
@@ -2078,7 +2078,7 @@ static RpCollisionTriangle* sphereHitsEnv3CB(RpIntersection* isx, RpWorldSector*
                 idx = NEXT2;
             }
         } else {
-            if (xabs(odot) > 0.70710677f) {
+            if (xabs(odot) > M_SQRT1_2) {
                 return tri;
             }
 

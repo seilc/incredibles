@@ -30,6 +30,7 @@ do {                                            \
 #define EPSILON 1e-5f
 #define M_PI 3.14159265358979323846f
 #define M_PI_2 1.57079632679489661923f
+#define M_1_PI 0.31830988618379067154f
 #define M_SQRT1_2 0.70710678118654752440f
 #define DEG2RAD(x) ((x) * (M_PI / 180.0f))
 #define RAD2DEG(x) ((x) * (180.0f / M_PI))

@@ -389,7 +389,7 @@ S32 energy_system::streak_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, 
 
         xVec3 screen_space_direction;
         xVec3Sub(screen_space_direction, screen_space_position, screen_space_system_position);
-        F32 rot = std::atan2f(screen_space_direction.y, screen_space_direction.x) + M_PI / 2;
+        F32 rot = std::atan2f(screen_space_direction.y, screen_space_direction.x) + M_PI_2;
         if (rot > M_PI) {
             rot -= 2.0f * M_PI;
         }

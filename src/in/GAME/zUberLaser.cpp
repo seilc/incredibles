@@ -459,7 +459,7 @@ void uber_laser::render() const
         xMat3x3LookAt(&mat, &g_O3, &direction);
 
         xMat3x3 rot;
-        xMat3x3Rot(&rot, &g_X3, M_PI / 2);
+        xMat3x3Rot(&rot, &g_X3, M_PI_2);
         xMat3x3Mul(&mat, &rot, &mat);
 
         xVec3 s = cfg->scale;
