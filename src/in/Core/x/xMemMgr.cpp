@@ -231,7 +231,7 @@ S32 xMemPushBase(U32 heapID)
 
     heap->state_idx++;
     xHeapState* sp = &heap->state[heap->state_idx];
-    *sp = *(sp - 1);
+    *sp = sp[-1];
     sp->free_funcs = NULL;
 
     if (sMemBaseNotifyFunc) {

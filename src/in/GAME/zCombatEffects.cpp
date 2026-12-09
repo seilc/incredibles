@@ -293,7 +293,7 @@ class RockParticleSystem : public zCombatEffects::ParticleSystem
 
             if (p->life < 0.0f) {
                 // BUG: copies the next-to-last particle, not the last
-                *p = *(--end - 1);
+                *p = (--end)[-1];
                 continue;
             }
 
@@ -432,7 +432,7 @@ S32 zCombatEffects::SparkParticleSystem::update(U8* mem, S32 count, ptank_pool& 
 
         if (p->life < 0.0f) {
             // BUG: copies the next-to-last particle, not the last
-            *p = *(--end - 1);
+            *p = (--end)[-1];
             continue;
         }
 
@@ -630,7 +630,7 @@ class BitsParticleSystem : public zCombatEffects::ParticleSystem
 
             if (p->life < 0.0f) {
                 // BUG: copies the next-to-last particle, not the last
-                *p = *(--end - 1);
+                *p = (--end)[-1];
                 continue;
             }
 

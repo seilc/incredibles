@@ -108,7 +108,7 @@ public:
 
             if (p->life < 0.0f) {
                 // BUG: copies the second-to-last particle, not the last
-                *p = *(--end - 1);
+                *p = (--end)[-1];
                 continue;
             }
 

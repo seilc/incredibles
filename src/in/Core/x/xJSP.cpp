@@ -322,7 +322,7 @@ void xJSP_Destroy(xJSPHeader* jsp)
 
     if (jsp->version < 5) {
         U32* tp = (U32*)jsp->stripVecList;
-        U32 test = *(tp - 4);
+        U32 test = tp[-4];
         RwMemNative32(&test, sizeof(U32));
         if (test != rwID_HI_STRIPVECS) {
             RwFree(jsp->stripVecList);

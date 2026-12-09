@@ -251,7 +251,7 @@ S32 energy_system::point_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, v
             if (p->master_lifetime < 0.0f) {
                 if (system->master_size >= use_config->master_flash_size) {
                     // BUG: Should be *p = *--end
-                    *p = *(--end - 1);
+                    *p = (--end)[-1];
 
                     if (system->kill) {
                         system->kill = false;
@@ -287,7 +287,7 @@ S32 energy_system::point_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, v
             F32 distance_along_normal = xabs(system->normal.dot(particle_to_position));
             if (distance_along_normal <= use_config->min_distance || p->a < 0.0f) {
                 // BUG: Should be *p = *--end
-                *p = *(--end - 1);
+                *p = (--end)[-1];
 
                 system->master_size += use_config->master_size_grow;
                 continue;
@@ -298,7 +298,7 @@ S32 energy_system::point_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, v
             F32 multiplier = MAX(0.0f, length - p->speed * dt);
             if (multiplier == 0.0f) {
                 // BUG: Should be *p = *--end
-                *p = *(--end - 1);
+                *p = (--end)[-1];
 
                 system->master_size += use_config->master_size_grow;
                 continue;
@@ -378,7 +378,7 @@ S32 energy_system::streak_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, 
         if (length <= use_config->min_distance) {
             --end;
             // BUG: Should be *p = *end
-            *p = *(end - 1);
+            *p = end[-1];
             system->master_size += use_config->master_size_grow;
             continue;
         }

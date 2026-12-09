@@ -156,7 +156,7 @@ namespace zNPC
 
             if (p->life < 0.0f || (cinematic_not_running & p->cfg->cinematic_only)) {
                 // BUG: copies the second-to-last particle, not the last
-                *p = *(--end - 1);
+                *p = (--end)[-1];
                 continue;
             }
 
