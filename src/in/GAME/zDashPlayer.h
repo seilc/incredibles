@@ -61,4 +61,6 @@ public:
 
 extern U8 DASH_LEVEL;
 
+xVec3 calculate_normal(xVec3* vertex, xVec3* normal, const xVec3& point);
+
 #endif

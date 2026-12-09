@@ -168,12 +168,13 @@ struct zPlayer : zEnt
     virtual const xVec3& GetFloorNormal() const { return floor_normal; }
 
     bool IsFloorColliding() const { return Get_floor_collision() && CollisionOn(); }
+    F32 GetFloorCollideDistance() const { return floor_distance; }
 
     virtual const xVec3* GetFloorPosition() const { return &floor_pos; }
     virtual const char** GetBoneNames() const { return NULL; }
     virtual bool IsVisible() const;
     virtual void RenderTransparent(F32 alpha);
-    virtual bool NeedsIncrediPower() const;
+    virtual bool NeedsIncrediPower() const { return false; }
     virtual void GiveIncrediPower(S16, bool) {}
     virtual void TakeIncrediPower(F32) {}
     virtual bool IsSwimming() const { return false; }

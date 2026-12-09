@@ -36,6 +36,7 @@
 #define HASH_console_straight_a_glowcard_rs_    0xA214A7AF // xStrHash("console_straight_a_glowcard_rs_")
 #define HASH_console_straight_a_nodest_rs_01    0x0DB6CEF6 // xStrHash("console_straight_a_nodest_rs_01")
 #define HASH_ControlOverlay                     0x6A5F1A0B // xStrHash("ControlOverlay")
+#define HASH_da_ball_bind_MINF                  0x875C3617 // xStrHash("da_ball_bind.MINF")
 #define HASH_dash_norm_bind_dff                 0x9C407FF9 // xStrHash("dash_norm_bind.dff")
 #define HASH_db03_path_a                        0x923EE315 // xStrHash("db03_path_a")
 #define HASH_db03_path_b                        0x923EE316 // xStrHash("db03_path_b")
