@@ -8,8 +8,6 @@
 
 #include <stdio.h>
 
-#define NUM_METER_MODELS 2
-
 namespace xhud {
 
 namespace {
@@ -30,8 +28,8 @@ unit_meter_widget::unit_meter_widget(const unit_meter_asset& a)
     , res(a)
     , anim_time(0.0f)
 {
-    for (S32 i = 0; i < 2; i++) {
-        for (S32 j = 0; j < 6; j++) {
+    for (S32 i = 0; i < NUM_METER_MODELS; i++) {
+        for (S32 j = 0; j < MAX_METER_UNITS; j++) {
             res.model[i].loc.x = NSCREENX(a.model[i].loc.x);
             res.model[i].loc.y = NSCREENY(a.model[i].loc.y);
 
@@ -99,7 +97,7 @@ void unit_meter_widget::update(F32 dt)
     if (!visible() || rc.a <= 0.5f/255.0f) return;
     anim_time += dt;
     S32 units = 0.5f + max_value;
-    if (units > 6) units = 6;
+    if (units > MAX_METER_UNITS) units = MAX_METER_UNITS;
 
     F32 mod_duration = 0.0f;
     for (S32 i = 0; i < units; i++) {
@@ -127,7 +125,7 @@ void unit_meter_widget::render()
         return;
 
     S32 units = 0.5f + max_value;
-    if (units > 6) units = 6;
+    if (units > MAX_METER_UNITS) units = MAX_METER_UNITS;
     for (S32 i = 0; i < units; i++) {
         S32 which = 0; if ((res.fill_forward && value >= i + 1) ||
             (!res.fill_forward && value >= units - i))

@@ -22,9 +22,9 @@ struct xMorphFrame
     F32 Scale;
     U16 Flags;
     U16 NumVerts;
-    S16* Targets[4];
-    S16 WeightStart[4];
-    S16 WeightEnd[4];
+    S16* Targets[MAX_MORPH_TARGETS];
+    S16 WeightStart[MAX_MORPH_TARGETS];
+    S16 WeightEnd[MAX_MORPH_TARGETS];
 };
 
 struct xMorphTargetFile

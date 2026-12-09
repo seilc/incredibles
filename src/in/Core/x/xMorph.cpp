@@ -53,7 +53,7 @@ xMorphSeqFile* xMorphSeqSetup(void* data, xMorphFindAssetCallback FindAssetCB)
         model = (RpAtomic*)assetlist[(U32)framelist[i].Model*2];
         mphtgt = (xMorphTargetFile*)assetlist[(U32)framelist[i].Model*2+1];
         framelist[i].Model = model;
-        for (j = 0; j < 4; j++) {
+        for (j = 0; j < MAX_MORPH_TARGETS; j++) {
             if ((U32)framelist[i].Targets[j] + 0x10000 == 0xFFFF) {
                 framelist[i].Targets[j] = NULL;
             } else {
@@ -78,7 +78,7 @@ void xMorphRender(xMorphSeqFile* seq, RwMatrix* mat, F32 time)
 {
     F32 lerp;
     U32 tidx, tcount;
-    S16 weight[4];
+    S16 weight[MAX_MORPH_TARGETS];
     S16* wptr;
     F32* times;
     xMorphFrame* frame;

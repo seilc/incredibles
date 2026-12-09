@@ -11,8 +11,8 @@ struct DirtyMorph
 {
     U32 count;
     F32 scale;
-    S16 weight[4];
-    S16* v_array[4];
+    S16 weight[MAX_MORPH_TARGETS];
+    S16* v_array[MAX_MORPH_TARGETS];
 };
 
 static RpGeometry* s_geom;
@@ -25,7 +25,7 @@ static S32 s_numV;
 static void MorphCommon(RpAtomic* model, RwMatrix* mat, S16** v_array, S16* weight, U32 normals, F32 scale, S32 dorender)
 {
     U32 i, a;
-    S16 wa[4], *va[4];
+    S16 wa[MAX_MORPH_TARGETS], *va[MAX_MORPH_TARGETS];
     S32 wsum;
     RwV3d *vold = NULL, *nold = NULL;
     RwInt32 lockMode;
@@ -43,7 +43,7 @@ static void MorphCommon(RpAtomic* model, RwMatrix* mat, S16** v_array, S16* weig
 
     a = 0;
     wsum = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MAX_MORPH_TARGETS; i++) {
         if (v_array[i] && weight[i]) {
             va[a] = v_array[i], wa[a] = weight[i], wsum += weight[i];
             a++;

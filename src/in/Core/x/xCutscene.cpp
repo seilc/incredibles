@@ -680,8 +680,8 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                                     xCutsceneMphRun* mphRun = (xCutsceneMphRun*)(mphFrame + numFrame);
                                     xMorphTargetFile* mphFile = (xMorphTargetFile*)((U32*)(mphdata + 1) + ((2 + numFrame * 2 + numRun * 2 + 3) & ~3));
 
-                                    S16* v_array[4] = { 0 };
-                                    S16 weight[4] = { 0 };
+                                    S16* v_array[MAX_MORPH_TARGETS] = { 0 };
+                                    S16 weight[MAX_MORPH_TARGETS] = { 0 };
 
                                     for (i = 1; i < numFrame - 1; i++) {
                                         if (mphFrame[i].Time >= breakTime) break;

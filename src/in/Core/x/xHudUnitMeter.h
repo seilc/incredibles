@@ -4,6 +4,8 @@
 #include "xHudMeter.h"
 #include "xHudAsset.h"
 
+#define MAX_METER_UNITS 6
+
 namespace xhud {
 
 class unit_meter_widget : public meter_widget
@@ -12,7 +14,7 @@ public:
     struct widget_chunk;
 
     unit_meter_asset res;
-    xModelInstance* model[6][2];
+    xModelInstance* model[MAX_METER_UNITS][NUM_METER_MODELS];
     F32 anim_time;
 
     static void load(xBase& data, xDynAsset& asset, size_t asset_size);

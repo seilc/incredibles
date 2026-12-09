@@ -69,9 +69,11 @@ struct model_info
     xVec3 size;
 };
 
+#define NUM_METER_MODELS 2
+
 struct unit_meter_asset : meter_asset
 {
-    model_info model[2];
+    model_info model[NUM_METER_MODELS];
     xVec3 offset;
     U32 fill_forward;
 
