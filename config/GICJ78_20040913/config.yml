@@ -96,6 +96,10 @@ add_relocations:
   type: sda21
   target: "@1891!.sbss2:0x803DB248"
   addend: -4
+- source: .text:0x8008D3D0
+  type: sda21
+  target: "defaultConfig__20@unnamed@zCheat_cpp@!.sbss:0x803D1E2C"
+  addend: -4
 - source: .text:0x800ABFC4
   type: sda21
   target: "@1176!.sdata2:0x803D5F68"

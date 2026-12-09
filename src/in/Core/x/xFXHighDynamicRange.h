@@ -18,7 +18,7 @@ struct xFXHighDynamicRangeConfiguration
 
 extern bool HDR_brightening;
 
-void xFXHighDynamicRangeSetColorize(F32 r, F32 g, F32 b, F32 alpha);
+void xFXHighDynamicRangeSetColorize(F32 r, F32 g, F32 b, F32 alpha = 1.0f);
 void xFXHighDynamicRangeInit();
 void xFXHighDynamicRangeSceneEnter();
 void xFXHighDynamicRangeSceneExit();

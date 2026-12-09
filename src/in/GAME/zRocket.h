@@ -67,6 +67,16 @@ namespace z
         rocket();
         rocket(xVec3* target_pos, F32 above_target_pos, xEnt* source, const xVec3& position,
                const xVec3& direction, F32 turn_speed, F32 rocket_speed);
+
+        rocket& operator=(const rocket& r);
+
+        static void setup();
+
+        void render() const;
+        void post_render_2d() const;
+        void post_render_3d() const;
+        void update(F32 dt);
+        void destroy();
     };
 
     class JetParticleSystem

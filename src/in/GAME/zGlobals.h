@@ -53,6 +53,8 @@ struct zPlayerGlobals
     zGrapplePoint* Grapple;
     U8 bCheatMode;
     U8 bHasBeenHit;
+
+    static bool ENABLE_HUD;
 };
 
 enum zGlobalDemoType

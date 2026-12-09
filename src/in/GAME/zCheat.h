@@ -31,6 +31,9 @@ enum zCheatStatus
 extern zCheats gCheats;
 
 void zCheatInit();
+void zCheatRemoveAll();
+void zCheatReset();
+void zCheatUpdate(F32 dt);
 F32 zCheatGetHeadScale();
 zCheatStatus zCheatProcess(const char* name);
 
