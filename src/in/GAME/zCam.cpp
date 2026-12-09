@@ -80,7 +80,7 @@ void zCamReset(const xMat4x3& mat)
     globals.cam->reset();
 
     follow_cam->set_start_theta(
-        PI + (have_default_orientation ? default_orientation.x : xatan2(mat.at.x, mat.at.z)));
+        M_PI + (have_default_orientation ? default_orientation.x : xatan2(mat.at.x, mat.at.z)));
 
     xMat3x3Euler(&globals.cam->mat, &default_orientation);
 
@@ -108,17 +108,17 @@ void zCamUpdate(F32 dt)
     if (globals.invertCameraY) {
         globals.cam->analog.offset.y = -globals.cam->analog.offset.y;
         globals.cam->analog.dir.y = -globals.cam->analog.dir.y;
-        globals.cam->analog.ang = 2.0f * PI - globals.cam->analog.ang;
+        globals.cam->analog.ang = 2.0f * M_PI - globals.cam->analog.ang;
     }
 
     if (globals.invertCameraX) {
         globals.cam->analog.offset.x = -globals.cam->analog.offset.x;
         globals.cam->analog.dir.x = -globals.cam->analog.dir.x;
 
-        if (globals.cam->analog.ang >= PI) {
-            globals.cam->analog.ang = 3.0f * PI - globals.cam->analog.ang;
+        if (globals.cam->analog.ang >= M_PI) {
+            globals.cam->analog.ang = 3.0f * M_PI - globals.cam->analog.ang;
         } else {
-            globals.cam->analog.ang = PI - globals.cam->analog.ang;
+            globals.cam->analog.ang = M_PI - globals.cam->analog.ang;
         }
     }
 
@@ -245,7 +245,7 @@ void zCamSetStartOrientation(F32 yaw, F32 pitch, F32 roll)
 {
     have_default_orientation = true;
     default_orientation.assign(yaw, pitch, roll);
-    follow_cam->set_start_theta(PI + yaw);
+    follow_cam->set_start_theta(M_PI + yaw);
 }
 
 xMat4x3& zCamGetMatrix()

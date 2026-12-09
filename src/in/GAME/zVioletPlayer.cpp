@@ -162,7 +162,7 @@ void zVioletPlayer::Update(F32 dt)
             stats::add("Sneaking Time", dt);
         } else {
             invisState = eInvisible;
-            alpha = 0.3f + 0.05f * std::sinf(1.5f * PI + 4.0f * (invisTimer - 0.2f));
+            alpha = 0.3f + 0.05f * std::sinf(1.5f * M_PI + 4.0f * (invisTimer - 0.2f));
         }
     } else {
         alpha += 8.0f * dt;

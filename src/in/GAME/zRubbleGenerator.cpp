@@ -268,7 +268,7 @@ void zRubble::Activate(const xVec3& source, const xVec3& target, F32 velocity, U
         this->velocity.z *= vxz;
     }
 
-    rotationalVelocity = 2.0f * PI * (rotations - 0.2f * xurand()) / maxTime;
+    rotationalVelocity = 2.0f * M_PI * (rotations - 0.2f * xurand()) / maxTime;
     time = 0.0f;
 
     chkby = k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC;
@@ -325,7 +325,7 @@ void zRubble::Update(F32 dt)
     }
     case MS_SETTLING: {
         F32 rotation = rotationalVelocity * (maxTime + time);
-        if (std::ceilf(rotationalVelocity * maxTime / (2.0f * PI)) - rotation / (2.0f * PI) <= 0.0f) {
+        if (std::ceilf(rotationalVelocity * maxTime / (2.0f * M_PI)) - rotation / (2.0f * M_PI) <= 0.0f) {
             rotation = 0.0f;
             motionState = MS_SETTLED;
             moreFlags |= k_MORE_FLAGS_THROWABLE;

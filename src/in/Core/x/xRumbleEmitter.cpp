@@ -40,7 +40,7 @@ F32 effectAsset::GetIntensity(F32 currentTime, F32 totalTime) const
         }
     }
     case 2:
-        return (1.0f - icos(2.0f * PI * param1 * currentTime)) / 2.0f;
+        return (1.0f - icos(2.0f * M_PI * param1 * currentTime)) / 2.0f;
     case 3:
         if (totalTime - currentTime <= param1) {
             return (totalTime - currentTime) / param1;

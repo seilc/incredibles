@@ -139,7 +139,7 @@ namespace
 
         F32 dz = max_dist / 7.0f;
         F32 dradius = slope * dz;
-        F32 dcos = icos(2.0f * PI / 32.0f), dsin = isin(2.0f * PI / 32.0f);
+        F32 dcos = icos(2.0f * M_PI / 32.0f), dsin = isin(2.0f * M_PI / 32.0f);
 
         F32 xdir = 1.0f, ydir = 0.0f;
 

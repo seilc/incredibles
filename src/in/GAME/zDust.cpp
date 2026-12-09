@@ -180,10 +180,10 @@ namespace
             p->loc.y += p->vel.y * dt + hsize;
             p->loc.z += p->vel.z * dt;
             p->rot += p->rot_vel * (1.0f - p->age) * dt;
-            if (p->rot > PI)
-                p->rot -= 2.0f * PI;
-            else if (p->rot < -PI)
-                p->rot += 2.0f * PI;
+            if (p->rot > M_PI)
+                p->rot -= 2.0f * M_PI;
+            else if (p->rot < -M_PI)
+                p->rot += 2.0f * M_PI;
 
             xIF_SPHERE_VISIBLE(p->loc.m_RwV3d, p->size) {
                 pool.next();
@@ -241,10 +241,10 @@ namespace
             p->loc.y += p->vel.y * dt + hsize;
             p->loc.z += p->vel.z * dt;
             p->rot += p->rot_vel * (1.0f - p->age) * dt;
-            if (p->rot > PI)
-                p->rot -= 2.0f * PI;
-            else if (p->rot < -PI)
-                p->rot += 2.0f * PI;
+            if (p->rot > M_PI)
+                p->rot -= 2.0f * M_PI;
+            else if (p->rot < -M_PI)
+                p->rot += 2.0f * M_PI;
 
             xIF_SPHERE_VISIBLE(p->loc.m_RwV3d, p->size) {
                 pool.next();
@@ -313,7 +313,7 @@ namespace
     void reset_ring_chains()
     {
         for (S32 i = 0; i < RING_CHAINS; i++)
-            ring_chain_ang[i] = (2.0f * PI / 4294967296.0f) * xrand_RandomInt32();
+            ring_chain_ang[i] = (2.0f * M_PI / 4294967296.0f) * xrand_RandomInt32();
 
         refreshed_ring_chains = false;
     }
@@ -321,7 +321,7 @@ namespace
     void get_ring_dir(F32& dx, F32& dz, const ring_chain_data& data, const xVec2* chain)
     {
         if (data.type == RING_CHAIN_RANDOM) {
-            F32 rand_ang = (2.0f * PI / 4294967296.0f) * xrand_RandomInt32() - PI;
+            F32 rand_ang = (2.0f * M_PI / 4294967296.0f) * xrand_RandomInt32() - M_PI;
             dx = icos(rand_ang);
             dz = isin(rand_ang);
         } else {
@@ -436,7 +436,7 @@ void zDustRingEmitter::kickup(const xVec3& center, F32 force, F32 dt)
     F32 life_min = tweak::ring::life_min;
     F32 life_delta = (tweak::ring::life_max - life_min) * (1.0f / 65535.0f);
     F32 rot_vel_min = tweak::ring::rot_vel_min;
-    F32 rot_vel_delta = (tweak::ring::rot_vel_max - rot_vel_min) * (2.0f * PI / 65535.0f);
+    F32 rot_vel_delta = (tweak::ring::rot_vel_max - rot_vel_min) * (2.0f * M_PI / 65535.0f);
     F32 growth = tweak::ring::growth;
 
     F32 intensity_min = data->intensity_min;
@@ -496,7 +496,7 @@ void zDustRingEmitter::kickup(const xVec3& center, F32 force, F32 dt)
                 p->uv = dirt_uvs + frame * 2;
 
                 rval = xrand_RandomInt32();
-                p->rot = (2.0f * PI / 65535.0f) * (rval & 0xFFFF) - PI;
+                p->rot = (2.0f * M_PI / 65535.0f) * (rval & 0xFFFF) - M_PI;
                 p->rot_vel = rot_vel_delta * (rval >> 16) + rot_vel_min;
                 if (rval & 0x10000)
                     p->rot_vel = -p->rot_vel;

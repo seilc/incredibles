@@ -100,11 +100,11 @@ void EnergyStream::setup()
     default_config.distance_min = 0.0f;
     default_config.distance_max = 1.0f;
     default_config.ribbon_texture_repeat = 5.0f;
-    default_config.rot_change_distance = PI;
+    default_config.rot_change_distance = M_PI;
     default_config.ribbon_segments = 10;
     default_config.t_change = 0.2f;
     default_config.alpha = 0.999f;
-    default_config.rot_change = PI / 2;
+    default_config.rot_change = M_PI / 2;
     default_config.max_width = 0.2f;
     default_config.min_width = 0.1f;
     default_config.speed = 10.0f;
@@ -137,7 +137,7 @@ void EnergyStream::create_matrix()
 xVec3 EnergyStream::get_random_point(S32 i)
 {
     F32 d = cfg->distance_min + (cfg->distance_max - cfg->distance_min) * xurand();
-    F32 r = 2.0f * (PI * xurand());
+    F32 r = 2.0f * (M_PI * xurand());
     F32 t = cfg->t_change * (xurand() - 0.5f) + i / 4.0f;
     xVec3 rotation = { icos(r), isin(r), 0.0f };
     xMat3x3RMulVec(&rotation, &mat, &rotation);

@@ -52,15 +52,15 @@ namespace {
         } // namespace zone_rest
 
         namespace input {
-            xTWEAKABLE F32 x_accel = 42.0f * PI;
-            xTWEAKABLE F32 x_vel = 11.0f * PI;
+            xTWEAKABLE F32 x_accel = 42.0f * M_PI;
+            xTWEAKABLE F32 x_vel = 11.0f * M_PI;
         } // namespace input
 
         namespace aggression {
             xTWEAKABLE F32 dist_start = 1.5f;
             xTWEAKABLE F32 dist_stop = 2.5f;
             xTWEAKABLE F32 delay_start = 0.0f;
-            xTWEAKABLE F32 theta_vel = PI;
+            xTWEAKABLE F32 theta_vel = M_PI;
         } // namespace aggression
 
         namespace blend_speed {
@@ -257,7 +257,7 @@ void zCamPlayer::snap_reset(const xMat4x3& mat)
 
     xVec3 start_euler;
     xMat3x3GetEuler(&mat, &start_euler);
-    F32 start_yaw_offset = xrmod(start_euler.x - start_theta) - PI;
+    F32 start_yaw_offset = xrmod(start_euler.x - start_theta) - M_PI;
     F32 start_pitch_offset = start_euler.y - (start_phi + tweak::zone_rest::pitch_offset);
 
     set_start_theta(start_theta);
@@ -321,7 +321,7 @@ void zCamPlayer::reset_basis()
     if (start_zone.which & 0x4)
         basis.theta = start_zone.theta;
     else
-        basis.theta = PI + xatan2(mat.at.x, mat.at.z);
+        basis.theta = M_PI + xatan2(mat.at.x, mat.at.z);
 
     xVec3 mount_origin = { basis.origin.x, basis.origin.y + mount_offset + tweak::pivot_height, basis.origin.z };
     polar_to_cart(basis.loc, mount_origin, basis.theta, basis.phi, basis.dist);
@@ -525,7 +525,7 @@ void zCamPlayer::update_drift(F32)
     if (flags & 0x80000) {
         vel_drift.dtheta = 0.0f;
     } else {
-        vel_drift.dtheta = xrmod(PI + (theta - basis.theta)) - PI;
+        vel_drift.dtheta = xrmod(M_PI + (theta - basis.theta)) - M_PI;
         basis.theta = theta;
     }
 
@@ -618,8 +618,8 @@ void zCamPlayer::update_input_theta(F32 dt)
     bool snap_behind = !globals.player.ControlOff && (globals.pad0->on & 0x200);
     if (snap_behind) {
         const xVec3& dir = xEntGetFrame(ZPLAYER)->at;
-        F32 end_theta = xatan2(dir.x, dir.z) + PI;
-        F32 dtheta = xrmod(PI + (end_theta - basis.theta)) - PI;
+        F32 end_theta = xatan2(dir.x, dir.z) + M_PI;
+        F32 dtheta = xrmod(M_PI + (end_theta - basis.theta)) - M_PI;
         spring_interp(basis.theta, blend_vel.input_theta, basis.theta, basis.theta + dtheta, dt, 10.0f);
         input.vel_theta = 0.0f;
     } else {
@@ -670,16 +670,16 @@ void zCamPlayer::update_secondary_clamping(F32 dt)
     F32 Vscale = 1.0f / CAmag;
     F32 Vx = CAx * Vscale;
     F32 Vz = CAz * Vscale;
-    F32 yaw_start = PI + basis.theta + zone.cur.yaw_offset;
+    F32 yaw_start = M_PI + basis.theta + zone.cur.yaw_offset;
     F32 yaw_end;
     if (CAmag > radius) {
         F32 Px, Pz, Qx, Qz;
         bound_sphere_xz(Px, Pz, Qx, Qz, Cx, Cz, radius, Vx, Vz, CAmag);
         F32 yaw_P = xatan2(Px - Ax, Pz - Az);
         F32 yaw_Q = xatan2(Qx - Ax, Qz - Az);
-        F32 dyaw1 = xrmod(PI + (yaw_P - yaw_start)) - PI;
-        F32 dyaw2 = xrmod(PI + (yaw_Q - yaw_start)) - PI;
-        F32 max_dyaw = range_limit(0.5f * fov + margin_angle, 0.0f, PI);
+        F32 dyaw1 = xrmod(M_PI + (yaw_P - yaw_start)) - M_PI;
+        F32 dyaw2 = xrmod(M_PI + (yaw_Q - yaw_start)) - M_PI;
+        F32 max_dyaw = range_limit(0.5f * fov + margin_angle, 0.0f, M_PI);
         if (0.5f * xabs(dyaw2 - dyaw1) > max_dyaw) {
             yaw_end = zone.cur.yaw_offset + xatan2(Cx - Bx, Cz - Bz);
         }
@@ -700,7 +700,7 @@ void zCamPlayer::update_secondary_clamping(F32 dt)
 
     if (yaw_start == yaw_end) return;
 
-    F32 dtheta = xrmod(PI + (yaw_end - yaw_start)) - PI;
+    F32 dtheta = xrmod(M_PI + (yaw_end - yaw_start)) - M_PI;
 
     F32 CBx = Bx - Cx, CBz = Bz - Cz;
     F32 CBmag = xsqrt(xsqr(CBx) + xsqr(CBz));
@@ -748,7 +748,7 @@ void zCamPlayer::update_aggression(F32 dt)
     }
 
     F32 min_dtheta = aggression.theta_vel * dt;
-    F32 dtheta = xrmod(PI + (basis.theta - aggression.precollide_theta)) - PI;
+    F32 dtheta = xrmod(M_PI + (basis.theta - aggression.precollide_theta)) - M_PI;
     if (!xsamesign(dtheta, min_dtheta) || xabs(dtheta) < xabs(min_dtheta)) {
         basis.theta = aggression.precollide_theta + min_dtheta;
     }
@@ -862,7 +862,7 @@ void zCamPlayer::update_pitch(F32 dt)
     F32 look_diff = range_limit(target_height - look_height, tweak::look_offset_min, tweak::look_offset_max);
 
     look_height = target_height - look_diff;
-    F32 clamped_pitch = xrmod(PI + xatan2(look_height - result.loc.y, xzdist)) - PI;
+    F32 clamped_pitch = xrmod(M_PI + xatan2(look_height - result.loc.y, xzdist)) - M_PI;
     goal_pitch_clamp0 = clamped_pitch - goal_pitch_rest;
 
     F32 goal_pitch_clamp1;
@@ -892,7 +892,7 @@ void zCamPlayer::update_pitch(F32 dt)
     spring_interp(pitch_clamp, blend_vel.pitch_clamp, pitch_clamp, goal_pitch_clamp, dt, tweak::blend_speed::pitch_clamp);
 
     result_pitch = pitch_rest + pitch_clamp;
-    result_pitch = CLAMP(result_pitch, -PI / 2, PI / 2);
+    result_pitch = CLAMP(result_pitch, -M_PI / 2, M_PI / 2);
 }
 
 void zCamPlayer::apply_basis()
@@ -902,7 +902,7 @@ void zCamPlayer::apply_basis()
     xVec3 heading = { look_loc.x - mat.pos.x, 0.0f, look_loc.z - mat.pos.z };
     F32 xzdist2 = xsqr(heading.x) + xsqr(heading.z);
     if (xzdist2 >= 0.001f) {
-        F32 yaw = xrmod(PI + (zone.cur.yaw_offset + xatan2(heading.x, heading.z))) - PI;
+        F32 yaw = xrmod(M_PI + (zone.cur.yaw_offset + xatan2(heading.x, heading.z))) - M_PI;
         F32 pitch = -result_pitch + zone.cur.pitch_offset;
 
         xMat3x3Euler(&mat, yaw, pitch, 0.0f);

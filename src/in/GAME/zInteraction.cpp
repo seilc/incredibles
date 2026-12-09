@@ -29,7 +29,7 @@ static F32 sLogoAngle;
 static F32 sTurnStandDist = 1.6f;
 static F32 sTurnMinDot = 0.2f;
 static F32 sLaunchMaxDist2 = xsqr(1.5f);
-static F32 sLaunchHalfYawRange = 1.1f * PI;
+static F32 sLaunchHalfYawRange = 1.1f * M_PI;
 static F32 sLaunchFlipLength = 0.5f;
 static F32 sLaunchReelInBeginPull = 1.0f;
 static F32 sLaunchReelInBeginBounce;
@@ -376,7 +376,7 @@ void zTurn_EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
 void zTurn_UpdateOrientation(zTurn* turn, F32 deltaYaw)
 {
     turn->playerYaw += deltaYaw;
-    xMat3x3RotY(&turn->playerMat, PI + turn->playerYaw);
+    xMat3x3RotY(&turn->playerMat, M_PI + turn->playerYaw);
     xVec3Copy(&turn->playerMat.pos, (xVec3*)&turn->object->model->Mat->pos);
     xVec3AddScaled(&turn->playerMat.pos, &turn->playerMat.at, -sTurnStandDist);
     F32 yaw = turn->initObjYaw;
@@ -590,11 +590,11 @@ bool zTurn_Update(zTurn* turn, F32 dt)
     }
 
     deltaYaw = DEG2RAD(turn->currIncrement * asset->increment) - deltaYaw;
-    while (deltaYaw > PI) {
-        deltaYaw -= 2.0f * PI;
+    while (deltaYaw > M_PI) {
+        deltaYaw -= 2.0f * M_PI;
     }
-    while (deltaYaw < -PI) {
-        deltaYaw += 2.0f * PI;
+    while (deltaYaw < -M_PI) {
+        deltaYaw += 2.0f * M_PI;
     }
 
     zTurn_UpdateOrientation(turn, deltaYaw);
@@ -637,10 +637,10 @@ namespace {
             F32 z = 0.8f * xurand() + -0.4f;
             xVec3Init(path, 0.8f * xurand() + -0.4f, -1.0f, z);
 
-            F32 ang = 2.0f * PI * xurand() - PI;
+            F32 ang = 2.0f * M_PI * xurand() - M_PI;
             xVec3Init(sway_dir, isin(ang), 0.0f, icos(ang));
 
-            sway_time = 2.0f * PI * xurand();
+            sway_time = 2.0f * M_PI * xurand();
             xVec3Add(emit_state.start, emit_state.path);
         }
 
@@ -657,7 +657,7 @@ namespace {
             xVec3AddScaled(base_pos, path, dt);
             sway_time += dt;
             sway_time = xDangleClampFast(sway_time);
-            rotation = (PI / 4.0f) * isin(sway_time);
+            rotation = (M_PI / 4.0f) * isin(sway_time);
 
             position = base_pos;
             position.y += 1.0f;
@@ -882,10 +882,10 @@ bool zLaunch_Update(zLaunch* launch, F32 dt)
         F32 yaw = xatan2(ZPLAYER->model->Mat->at.x, ZPLAYER->model->Mat->at.z);
 
         F32 yawDiff = launch->jumpYaw - yaw;
-        if (yawDiff > PI)
-            yawDiff -= 2.0f * PI;
-        else if (yawDiff < -PI)
-            yawDiff += 2.0f * PI;
+        if (yawDiff > M_PI)
+            yawDiff -= 2.0f * M_PI;
+        else if (yawDiff < -M_PI)
+            yawDiff += 2.0f * M_PI;
 
         bool inRange = false;
         if (len2 < sLaunchMaxDist2) {

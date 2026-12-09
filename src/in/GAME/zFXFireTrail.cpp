@@ -98,7 +98,7 @@ void fire_trail::emit(const xVec3& position, const xVec3& normal, F32& emit_rema
             p->size = xurand() * (cfg->max_size - cfg->min_size) + cfg->min_size;
             p->size += cfg->size_delta * dt / 2.0f;
             p->vel = normal * cfg->start_speed;
-            p->rot = PI * (xurand() - 0.5f);
+            p->rot = M_PI * (xurand() - 0.5f);
             p->rot_delta = xurand() * (cfg->max_rot - cfg->min_rot) + cfg->min_rot;
             p->size_delta = cfg->size_delta;
             p->size_delta += cfg->size_delta2 * dt / 2.0f;

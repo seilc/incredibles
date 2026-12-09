@@ -84,14 +84,14 @@ U32 xMathSolveQuadratic(F32 a, F32 b, F32 c, F32* x1, F32* x2)
     return 2;
 }
 
-DECOMP_FORCEFLOAT(PI)
+DECOMP_FORCEFLOAT(M_PI)
 DECOMP_FORCEFLOAT(-1.0f)
 
 F32 xAngleClamp(F32 a)
 {
-    F32 b = xfmod(a, 2.0f * PI);
+    F32 b = xfmod(a, 2.0f * M_PI);
     if (b < 0.0f) {
-        b += 2.0f * PI;
+        b += 2.0f * M_PI;
     }
 
     return b;
@@ -100,9 +100,9 @@ F32 xAngleClamp(F32 a)
 F32 xAngleClampFast(F32 a)
 {
     if (a < 0.0f) {
-        a += 2.0f * PI;
-    } else if (a >= 2.0f * PI) {
-        a -= 2.0f * PI;
+        a += 2.0f * M_PI;
+    } else if (a >= 2.0f * M_PI) {
+        a -= 2.0f * M_PI;
     }
 
     return a;
@@ -110,11 +110,11 @@ F32 xAngleClampFast(F32 a)
 
 F32 xDangleClamp(F32 a)
 {
-    F32 b = xfmod(a, 2.0f * PI);
-    if (b >= PI) {
-        b -= 2.0f * PI;
-    } else if (b < -PI) {
-        b += 2.0f * PI;
+    F32 b = xfmod(a, 2.0f * M_PI);
+    if (b >= M_PI) {
+        b -= 2.0f * M_PI;
+    } else if (b < -M_PI) {
+        b += 2.0f * M_PI;
     }
 
     return b;
@@ -122,10 +122,10 @@ F32 xDangleClamp(F32 a)
 
 F32 xDangleClampFast(F32 a)
 {
-    if (a >= PI) {
-        a -= 2.0f * PI;
-    } else if (a < -PI) {
-        a += 2.0f * PI;
+    if (a >= M_PI) {
+        a -= 2.0f * M_PI;
+    } else if (a < -M_PI) {
+        a += 2.0f * M_PI;
     }
 
     return a;

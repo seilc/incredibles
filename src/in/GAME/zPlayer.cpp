@@ -1319,9 +1319,9 @@ void zPlayer::Update_Prediction(F32 dt)
         F32 velDot = xVec3Dot(&lastDir, &predictCurrDir);
         if (velDot < 0.0f) {
             if (newAngV > 0.0f) {
-                newAngV = PI - newAngV;
+                newAngV = M_PI - newAngV;
             } else {
-                newAngV = -PI - newAngV;
+                newAngV = -M_PI - newAngV;
             }
         }
 
@@ -1562,8 +1562,8 @@ void zPlayer::Update(F32 dt)
 
     if (reticleTarget) {
         reticleRot += 8.0f * dt;
-        if (reticleRot > 2 * PI)
-            reticleRot -= 2 * PI;
+        if (reticleRot > 2 * M_PI)
+            reticleRot -= 2 * M_PI;
         reticleAlpha += 3.0f * dt;
         if (reticleAlpha > 1.0f) {
             reticleAlpha = 1.0f;
@@ -2355,7 +2355,7 @@ void zPlayer::FindStaticCollisions(const xSphere& sphere)
     xCollis* coll = &collis->colls[collis->idx];
     coll->flags = k_HIT_CALC_ALL;
 
-    U8 ncolls = xSphereHitsEnv3(&sphere, xglobals->sceneCur->env, coll, k_XENT_MAX_COLL - collis->idx, PI / 4.0f);
+    U8 ncolls = xSphereHitsEnv3(&sphere, xglobals->sceneCur->env, coll, k_XENT_MAX_COLL - collis->idx, M_PI / 4.0f);
     collis->env_sidx = collis->idx;
     collis->env_eidx = collis->idx = collis->idx + ncolls;
 

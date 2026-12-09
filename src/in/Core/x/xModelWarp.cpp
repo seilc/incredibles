@@ -63,7 +63,7 @@ void xModelWarpSphereMapUVsByNormals(xVec2* uv, S32 verts_size, const xVec3* nor
     xVec2* end_uv = uv + verts_size;
 
     for (; uv != end_uv; uv++, norm++) {
-        uv->x = xasin(norm->x) * (1/PI) + 0.5f;
-        uv->y = -(xasin(norm->y) * (1/PI) + 0.5f);
+        uv->x = xasin(norm->x) * (1/M_PI) + 0.5f;
+        uv->y = -(xasin(norm->y) * (1/M_PI) + 0.5f);
     }
 }

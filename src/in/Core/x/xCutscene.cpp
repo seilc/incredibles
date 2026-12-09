@@ -329,7 +329,7 @@ void xCutscene_SetCameraMatrix(xCutscene* csn, xMat4x3* mat)
             tmpXap = keys[0].aperture[0] * invlerp + keys[1].aperture[0] * lerp;
             tmpFoc = keys[0].focal * invlerp + keys[1].focal * lerp;
             camFOV = 2.0f * xatan2(12.7f * tmpXap, tmpFoc);
-            camFOV *= (180.0f/PI);
+            camFOV *= (180.0f/M_PI);
         }
         data = (xCutsceneData*)((U8*)data + sizeof(xCutsceneData) + ((data->ChunkSize + 15) & ~15));
         dataIndex++;

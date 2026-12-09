@@ -326,7 +326,7 @@ public:
 
     void emit(EmitState& emit_state)
     {
-        F32 angle = 2.0f * PI * (xurand() - 0.5f);
+        F32 angle = 2.0f * M_PI * (xurand() - 0.5f);
 
         xVec3ScaleC(emit_state.travel_dir, emit_state.plane_x, icos(angle));
         xVec3AddScaled(emit_state.travel_dir, emit_state.plane_y, isin(angle));

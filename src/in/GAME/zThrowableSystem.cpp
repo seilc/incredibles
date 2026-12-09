@@ -49,17 +49,17 @@ struct StaticThrowableProperty
 };
 
 StaticThrowableProperty staticThrowableProperties[6] = {
-    { HASH_Small, 30.0f, 30.0f, 3.0f, 6.0f * PI, 25.0f, zThrowableSystemSmallCollideCB, zThrowableSystemDefaultDestroyCB,
+    { HASH_Small, 30.0f, 30.0f, 3.0f, 6.0f * M_PI, 25.0f, zThrowableSystemSmallCollideCB, zThrowableSystemDefaultDestroyCB,
       "Small Thrown Object Splash", 0 },
-    { HASH_Medium, 20.0f, 20.0f, 3.0f, 4.0f * PI, 25.0f, zThrowableSystemMediumCollideCB, zThrowableSystemDefaultDestroyCB,
+    { HASH_Medium, 20.0f, 20.0f, 3.0f, 4.0f * M_PI, 25.0f, zThrowableSystemMediumCollideCB, zThrowableSystemDefaultDestroyCB,
       "Medium Thrown Object Splash", 0 },
-    { HASH_Large, 20.0f, 20.0f, 3.0f, 4.0f * PI, 25.0f, zThrowableSystemLargeCollideCB, zThrowableSystemDefaultDestroyCB,
+    { HASH_Large, 20.0f, 20.0f, 3.0f, 4.0f * M_PI, 25.0f, zThrowableSystemLargeCollideCB, zThrowableSystemDefaultDestroyCB,
       "Large Thrown Object Splash", 0 },
-    { HASH_boT, 30.0f, 30.0f, 3.0f, 6.0f * PI, 25.0f, zThrowableSystemBotCollideCB, zThrowableSystemDefaultDestroyCB,
+    { HASH_boT, 30.0f, 30.0f, 3.0f, 6.0f * M_PI, 25.0f, zThrowableSystemBotCollideCB, zThrowableSystemDefaultDestroyCB,
       "Melee Bot Splash", 0 },
-    { HASH_Medium, 50.0f, 50.0f, 3.0f, 4.0f * PI, 25.0f, zThrowableSystemLongmediumCollideCB,
+    { HASH_Medium, 50.0f, 50.0f, 3.0f, 4.0f * M_PI, 25.0f, zThrowableSystemLongmediumCollideCB,
       zThrowableSystemDefaultDestroyCB, "Long-Medium Thrown Object Splash", 0 },
-    { HASH_Medium, 50.0f, 50.0f, 3.0f, 4.0f * PI, 25.0f, zThrowableSystemMediumCollideCB, zThrowableSystemDefaultDestroyCB,
+    { HASH_Medium, 50.0f, 50.0f, 3.0f, 4.0f * M_PI, 25.0f, zThrowableSystemMediumCollideCB, zThrowableSystemDefaultDestroyCB,
       "Medium Thrown Object Splash", 0 },
 };
 

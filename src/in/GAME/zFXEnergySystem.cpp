@@ -154,7 +154,7 @@ void energy_system::emit_points(const xMat3x3& mat, F32 dt)
                 break;
             }
 
-            F32 angle = xurand() * 2.0f * PI;
+            F32 angle = xurand() * 2.0f * M_PI;
             xVec3 direction = { icos(angle), isin(angle), 0.0f };
             xMat3x3RMulVec(&direction, &mat, &direction);
 
@@ -212,7 +212,7 @@ void energy_system::emit_streaks(const xMat3x3& mat, F32 dt)
                 break;
             }
 
-            F32 angle = xurand() * 2.0f * PI;
+            F32 angle = xurand() * 2.0f * M_PI;
             xVec3 direction = { isin(angle), icos(angle), 0.0f };
             xMat3x3RMulVec(&direction, &mat, &direction);
 
@@ -389,9 +389,9 @@ S32 energy_system::streak_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, 
 
         xVec3 screen_space_direction;
         xVec3Sub(screen_space_direction, screen_space_position, screen_space_system_position);
-        F32 rot = std::atan2f(screen_space_direction.y, screen_space_direction.x) + PI / 2;
-        if (rot > PI) {
-            rot -= 2.0f * PI;
+        F32 rot = std::atan2f(screen_space_direction.y, screen_space_direction.x) + M_PI / 2;
+        if (rot > M_PI) {
+            rot -= 2.0f * M_PI;
         }
 
         F32 multiplier = MAX(0.0f, length - p->speed * dt);

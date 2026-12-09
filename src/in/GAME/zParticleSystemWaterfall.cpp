@@ -294,8 +294,8 @@ S32 zParticleSystemWaterfallMist::update_particles(U8* mem, S32 count, ptank_poo
             }
 
             p->rot += p->rot_vel * dt;
-            if (p->rot > PI) p->rot -= 2.0f * PI;
-            else if (p->rot < -PI) p->rot += 2.0f * PI;
+            if (p->rot > M_PI) p->rot -= 2.0f * M_PI;
+            else if (p->rot < -M_PI) p->rot += 2.0f * M_PI;
             pool.SetRot(p->rot);
         }
 
@@ -367,7 +367,7 @@ void zParticleGeneratorWaterfallMist::update(F32 dt)
             p->color.a = alpha;
 
             U32 rval = xrand_RandomInt32();
-            p->rot = (2.0f * PI / 32767.0f) * (rval & 0x7FFF) - PI;
+            p->rot = (2.0f * M_PI / 32767.0f) * (rval & 0x7FFF) - M_PI;
             p->rot_vel = (rval >> 16) * rot_vel_delta + rot_vel_min;
             if (rval & 0x8000) {
                 p->rot_vel = -p->rot_vel;
@@ -578,7 +578,7 @@ void zParticleGeneratorWaterfallSplash::update(F32 dt)
             p->color.b = intensity * blue;
             p->color.a = alpha;
 
-            p->rot = (2.0f * PI / 4294967296.0f) * xrand_RandomInt32() - PI;
+            p->rot = (2.0f * M_PI / 4294967296.0f) * xrand_RandomInt32() - M_PI;
 
             F32 vel = vel_min + vel_delta * xrand_RandomInt32();
             F32 vel_pitch = vel_pitch_min + vel_pitch_delta * xrand_RandomInt32();

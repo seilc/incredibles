@@ -146,7 +146,7 @@ void zNPCSmokeSystem::update(xVec3& pos, xVec3& dir, F32 currentHitPoints, F32 s
             p->vel.z = 0.4f * (xurand() - 0.5f);
             p->vel += dir * 2.0f;
             p->vel.y = MAX(1.5f, p->vel.y);
-            p->rot = PI * xurand();
+            p->rot = M_PI * xurand();
             p->life = lifetime - timePassed;
             p->pos = pos;
             xVec3AddScaled(p->pos, p->pos, p->vel, timePassed);

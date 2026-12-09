@@ -252,7 +252,7 @@ class RockParticleSystem : public zCombatEffects::ParticleSystem
 
                 p->vel.y = MAX(rock_min_y_vel, p->vel.y);
 
-                p->rot = PI * xurand();
+                p->rot = M_PI * xurand();
                 p->life = rock_lifetime - time_passed;
 
                 p->pos = loc;
@@ -568,7 +568,7 @@ class BitsParticleSystem : public zCombatEffects::ParticleSystem
                 }
 
                 p->rot_change = (bits_rot_max - bits_rot_min) * xurand() + bits_rot_min;
-                p->rot = 2.0f * PI * xurand() - PI;
+                p->rot = 2.0f * M_PI * xurand() - M_PI;
 
                 p->life = (bits_max_life - bits_min_life) * xurand() + bits_min_life - time_passed;
 
@@ -613,7 +613,7 @@ class BitsParticleSystem : public zCombatEffects::ParticleSystem
         while (p != end) {
             p->vel.y -= bits_gravity * dt;
             p->rot += p->rot_change * dt;
-            p->rot = xrmod(PI + p->rot) - PI;
+            p->rot = xrmod(M_PI + p->rot) - M_PI;
 
             F32 bounce_y = system->bounce_y + p->size / 2.0f;
 
@@ -885,8 +885,8 @@ void start_spiral_ribbon(xFXRibbon&, spiral_config&, spiral_data& data)
 
 void spiral_ribbon_emit(xFXRibbon& ribbon, spiral_config& cfg, spiral_data& data, const xVec3& center, F32 frac)
 {
-    F32 ang = 2.0f * PI * (frac * cfg.freq) + cfg.ang_offset;
-    F32 rfrac = (cfg.flags & 0x1) ? isin(PI * frac) : frac;
+    F32 ang = 2.0f * M_PI * (frac * cfg.freq) + cfg.ang_offset;
+    F32 rfrac = (cfg.flags & 0x1) ? isin(M_PI * frac) : frac;
     F32 radius = cfg.radius_inner + rfrac * (cfg.radius_outer - cfg.radius_inner);
     xVec3 tan = { isin(ang), 0.0f, icos(ang) };
     xVec3 loc = center + tan * radius;

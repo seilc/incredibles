@@ -259,7 +259,7 @@ void uber_laser::update_ring(F32 dt)
     xVec3 ring_start = end;
     ring_start.y += cfg->ring_offset;
 
-    F32 angle_delta = 2.0f * PI / cfg->use_num_trails;
+    F32 angle_delta = 2.0f * M_PI / cfg->use_num_trails;
     F32 intensity = CLAMP(ring_delta / cfg->ring_fade_speed, 0.0f, 1.0f);
     F32 angle = 0.0f;
     for (S32 i = 0; i < cfg->use_num_trails; i++) {
@@ -459,7 +459,7 @@ void uber_laser::render() const
         xMat3x3LookAt(&mat, &g_O3, &direction);
 
         xMat3x3 rot;
-        xMat3x3Rot(&rot, &g_X3, PI / 2);
+        xMat3x3Rot(&rot, &g_X3, M_PI / 2);
         xMat3x3Mul(&mat, &rot, &mat);
 
         xVec3 s = cfg->scale;

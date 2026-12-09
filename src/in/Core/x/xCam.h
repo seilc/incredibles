@@ -279,7 +279,7 @@ inline void xCam::blend(F32& o, F32 a, F32 b, F32 s)
 
 inline void xCam::blend_radian(F32& o, F32 a, F32 b, F32 s)
 {
-    F32 diff = xrmod(PI + (b - a)) - PI;
+    F32 diff = xrmod(M_PI + (b - a)) - M_PI;
     o = xrmod(a + diff * s);
 }
 
@@ -383,7 +383,7 @@ inline void xCam::spring_interp_xz(xVec3& s, F32& v, const xVec3& s0, const xVec
 
 inline void xCam::spring_interp(xQuat& s, F32& v, const xQuat& s0, const xQuat& s1, F32 dt, F32 speed, F32 e)
 {
-    F32 sa = xabs(xrmod(xQuatGetAngleDiff(&s0, &s1) + PI) - PI);
+    F32 sa = xabs(xrmod(xQuatGetAngleDiff(&s0, &s1) + M_PI) - M_PI);
     if (sa < 0.0001f) { s = s1; v = 0.0f; return; }
     F32 a = sa;
     xDampSpring(a, v, dt, speed, e);

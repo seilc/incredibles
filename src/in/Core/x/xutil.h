@@ -230,12 +230,12 @@ void isort(void* base, size_t num, size_t width, T cmp)
 
 inline F32 xClampAngle0_2PI(F32 angle)
 {
-    return angle < 0.0f ? 2.0f * PI + angle : angle >= 2.0f * PI ? angle - 2.0f * PI : angle;
+    return angle < 0.0f ? 2.0f * M_PI + angle : angle >= 2.0f * M_PI ? angle - 2.0f * M_PI : angle;
 }
 
 inline F32 xClampAnglePI_PI(F32 angle)
 {
-    return angle < -PI ? 2.0f * PI + angle : angle >= PI ? angle - 2.0f * PI : angle;
+    return angle < -M_PI ? 2.0f * M_PI + angle : angle >= M_PI ? angle - 2.0f * M_PI : angle;
 }
 
 #endif

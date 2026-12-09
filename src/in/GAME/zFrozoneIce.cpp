@@ -426,11 +426,11 @@ void emit_spikes(const xVec3& A, const xVec3& B, F32 dt)
         xMat3x3 pre_scale_mat;
         xMat3x3ScaleC(&pre_scale_mat, width, yscale, width);
 
-        F32 yaw = (1.0f / 4294967296.0f) * (2.0f * PI) * xrand_RandomInt32() - PI;
-        F32 pitch = (1.0f / 4294967296.0f) * (PI * tweak::spike::rand_tilt) * xrand_RandomInt32() -
-                    PI * (0.5f * tweak::spike::rand_tilt);
-        F32 roll = (1.0f / 4294967296.0f) * (PI * tweak::spike::rand_tilt) * xrand_RandomInt32() -
-                   PI * (0.5f * tweak::spike::rand_tilt);
+        F32 yaw = (1.0f / 4294967296.0f) * (2.0f * M_PI) * xrand_RandomInt32() - M_PI;
+        F32 pitch = (1.0f / 4294967296.0f) * (M_PI * tweak::spike::rand_tilt) * xrand_RandomInt32() -
+                    M_PI * (0.5f * tweak::spike::rand_tilt);
+        F32 roll = (1.0f / 4294967296.0f) * (M_PI * tweak::spike::rand_tilt) * xrand_RandomInt32() -
+                   M_PI * (0.5f * tweak::spike::rand_tilt);
         xMat3x3 rot_mat;
         xMat3x3Euler(&rot_mat, yaw, pitch, roll);
 

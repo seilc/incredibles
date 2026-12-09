@@ -352,7 +352,7 @@ void xCamScreen::set_world_matrix(const xMat4x3& mat)
 void xCamScreen::set_fov(F32 fov)
 {
     this->fov = fov;
-    iCameraSetFOV(icam, (180.0f/PI) * fov);
+    iCameraSetFOV(icam, (180.0f/M_PI) * fov);
 }
 
 // UNUSED: needed to match (code from Incredibles PS2)

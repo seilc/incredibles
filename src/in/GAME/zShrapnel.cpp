@@ -581,7 +581,7 @@ void zFragLoc_Setup(zFragLocation* loc, xModelInstance* parent)
 
 static void random_sphere_offset(xVec3& offset, F32 radius)
 {
-    F32 ang = 2.0f * PI * xurand();
+    F32 ang = 2.0f * M_PI * xurand();
     F32 uz = 2.0f * xurand() - 1.0f;
     F32 r = xsqrt(1.0f - xsqr(uz));
     F32 rr = xurand(); rr = 1.0f - rr * rr * rr;

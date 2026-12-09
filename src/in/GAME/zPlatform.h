@@ -75,7 +75,7 @@ void zPlatform_PaddleStartRotate(xEnt* entplat, S32 direction, S32 stutter);
 void zPlatformBreakaway_Update(zPlatform* plat, xScene* sc, F32 dt);
 void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt);
 void zPlatform_Move(xEnt* entplat, xScene* s, F32 dt, xEntFrame* frame);
-void zPlatform_Shake(zPlatform* plat, F32, F32 ampl = 0.2f, F32 freq = 12.0f * PI);
+void zPlatform_Shake(zPlatform* plat, F32, F32 ampl = 0.2f, F32 freq = 12.0f * M_PI);
 void zPlatform_Mount(zPlatform* plat);
 void zPlatform_Dismount(zPlatform* plat);
 void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,

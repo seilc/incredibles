@@ -96,7 +96,7 @@ namespace
 
     void random_direction(xVec3& dir)
     {
-        F32 yaw = (2.0f * PI / 4294967296.0f) * xrand_RandomInt32();
+        F32 yaw = (2.0f * M_PI / 4294967296.0f) * xrand_RandomInt32();
         F32 z = (2.0f / 4294967296.0f) * xrand_RandomInt32() - 1.0f;
         F32 r = xsqrt(1.0f - xsqr(z));
         dir.assign(r * icos(yaw), r * isin(yaw), z);
@@ -372,7 +372,7 @@ namespace z
             const rubble_chunk_config& cfg = config.chunk_types[i];
             xVec3 prefer_offset = { cfg.prefer_offset.x * cfg.scale, cfg.prefer_offset.y * cfg.scale,
                                     cfg.prefer_offset.z * cfg.scale };
-            zThrowableSystemRegister(cfg.model, HASH_Medium, 50.0f, 50.0f, 3.0f, 4.0f * PI, 25.0f,
+            zThrowableSystemRegister(cfg.model, HASH_Medium, 50.0f, 50.0f, 3.0f, 4.0f * M_PI, 25.0f,
                                      zThrowableSystemLongmediumCollideCB, NULL, rubble_chunk::throw_destroy_callback,
                                      NULL, NULL, cfg.physics.splash_name, cfg.throwFlags, &prefer_offset,
                                      &cfg.prefer_up);
@@ -745,7 +745,7 @@ namespace z
             }
 
             if (explode_decal) {
-                F32 rot = (2.0f * PI / 4294967296.0f) * xrand_RandomInt32() - PI;
+                F32 rot = (2.0f * M_PI / 4294967296.0f) * xrand_RandomInt32() - M_PI;
                 F32 sin_rot = isin(rot);
                 F32 cos_rot = icos(rot);
 
@@ -817,7 +817,7 @@ namespace z
         mat.pos.z = p.z + v.z * t;
 
         F32 rot = motion.parabola.rot_vel * t;
-        rot = xrmod(PI + rot) - PI;
+        rot = xrmod(M_PI + rot) - M_PI;
         xMat3x3 rot_mat;
         xMat3x3Rot(&rot_mat, &motion.parabola.rot_axis, rot);
         xMat3x3Mul(&mat, &motion.parabola.start_mat, &rot_mat);
@@ -862,11 +862,11 @@ namespace z
             return;
         }
 
-        F32 dyaw = 2.0f * PI / emit;
+        F32 dyaw = 2.0f * M_PI / emit;
         F32 rscale_yaw = (1.0f / 4294967296.0f) * (dyaw * cfg.yaw_variance);
-        F32 yaw_min = (2.0f * PI / 4294967296.0f) * xrand_RandomInt32();
+        F32 yaw_min = (2.0f * M_PI / 4294967296.0f) * xrand_RandomInt32();
         for (; emit > 0; emit--) {
-            F32 yaw = xrmod(yaw_min + rscale_yaw * xrand_RandomInt32()) - PI;
+            F32 yaw = xrmod(yaw_min + rscale_yaw * xrand_RandomInt32()) - M_PI;
             F32 pitch = pitch_min + rscale_pitch * xrand_RandomInt32();
             F32 radius = cfg.radius_min + rscale_radius * xrand_RandomInt32();
             F32 velmag = cfg.vel_min + rscale_vel * xrand_RandomInt32();

@@ -802,9 +802,9 @@ void xCameraFXShakeUpdate(cameraFX* f, F32 dt, const xMat4x3*, xMat4x3* m)
         }
     }
 
-    x = f->shake.cycleTime * ((scale * (f->shake.dir.x * (f->shake.magnitude + noise))) / f->shake.cycleMax) * isin(PI * (f->shake.cycleTime / f->shake.cycleMax));
+    x = f->shake.cycleTime * ((scale * (f->shake.dir.x * (f->shake.magnitude + noise))) / f->shake.cycleMax) * isin(M_PI * (f->shake.cycleTime / f->shake.cycleMax));
     noise = 0.1f * (xurand() - 0.5f);
-    y = f->shake.cycleTime * ((scale * (f->shake.dir.y * (f->shake.magnitude + noise))) / f->shake.cycleMax) * isin(PI * (f->shake.cycleTime / f->shake.cycleMax));
+    y = f->shake.cycleTime * ((scale * (f->shake.dir.y * (f->shake.magnitude + noise))) / f->shake.cycleMax) * isin(M_PI * (f->shake.cycleTime / f->shake.cycleMax));
 
     xMat4x3MoveLocalRight(m, x);
     xMat4x3MoveLocalUp(m, y);
@@ -1325,7 +1325,7 @@ void xScrFxLensFlare_Render(RwCamera* cam)
             xVec3Normalize(&v2, &v2);
             F32 dot = xVec3Dot(&v1, &v2);
 
-            F32 inner = (PI * source->asset->coneAngle) / 180.0f;
+            F32 inner = (M_PI * source->asset->coneAngle) / 180.0f;
             F32 outer = 1.25f * inner;
             inner = icos(inner);
             outer = icos(outer);

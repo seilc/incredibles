@@ -2063,7 +2063,7 @@ void parse_tag_model(xtextbox::jot& a, const xtextbox& tb, const xtextbox&, cons
 
     model_tag_context& mtc = *(model_tag_context*)a.context;
     mtc.model = def_model_args.model;
-    mtc.rot = def_model_args.rot; mtc.rot *= PI / 180;
+    mtc.rot = def_model_args.rot; mtc.rot *= M_PI / 180;
     mtc.dst = def_model_args.dst;
 
     const xSphere* o = xModelGetLocalSBound(mtc.model);

@@ -95,7 +95,7 @@ void zTurretSmokeSystem::update(F32 dt)
             p->vel.z = 0.2f * (xurand() - 0.5f);
             p->vel += dir * 2.0f;
             p->vel.y = MAX(1.5f, p->vel.y);
-            p->rot = 2.0f * PI * xurand() - PI;
+            p->rot = 2.0f * M_PI * xurand() - M_PI;
             p->life = SMOKE_PARTICLE_LIFE - timePassed;
             p->pos = pos;
             xVec3AddScaled(p->pos, p->pos, p->vel, timePassed);

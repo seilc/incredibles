@@ -613,7 +613,7 @@ void zGrass::emit_clones(clone_node*& clones, clone_node*& last_clone, const gra
         }
 
         // BUG: shadows the int orient
-        F32 orient = 2.0f * PI * xurand();
+        F32 orient = 2.0f * M_PI * xurand();
 
         if (!head_free_clone) break;
 
@@ -1067,7 +1067,7 @@ void zGrass::create_animation_waves()
     anim_wave[3].wavelength = 10.0f;
 
     for (S32 i = 0; i < GRASS_NUM_WAVES; i++)
-        anim_wave[i].phase = PI * xurand();
+        anim_wave[i].phase = M_PI * xurand();
 
     refresh_animation_waves();
 

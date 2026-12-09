@@ -64,8 +64,8 @@ void zPendulum_Reset(zPendulum* pend, xScene* sc)
     xEntMotionPenData* aspen = &pend->motion.asset->pen;
 
     pend->lt = 0.0f;
-    pend->q1t = 1.0f - aspen->phase / (2.0f * PI);
-    pend->q3t = 0.5f - aspen->phase / (2.0f * PI);
+    pend->q1t = 1.0f - aspen->phase / (2.0f * M_PI);
+    pend->q3t = 0.5f - aspen->phase / (2.0f * M_PI);
 
     if (pend->q1t <= 0.0f) {
         pend->q1t += 1.0f;

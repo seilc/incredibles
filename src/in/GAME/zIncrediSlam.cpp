@@ -236,8 +236,8 @@ void zIncrediSlam::GenerateParticle(xVec3& pos, xVec3& vel, F32 size, F32 deltaS
         particle.col.a = alpha;
         particle.w = size;
         particle.h = size;
-        particle.rot = PI * (2.0f * xurand()) - PI;
-        particle.deltaRot = cfg->delta_rot * (PI * (2.0f * xurand()));
+        particle.rot = M_PI * (2.0f * xurand()) - M_PI;
+        particle.deltaRot = cfg->delta_rot * (M_PI * (2.0f * xurand()));
         particle.deltaSize = deltaSize;
         particle.life = life;
         particle.lifeAtStart = life;
@@ -265,8 +265,8 @@ void zIncrediSlam::UpdateParticles(F32 dt)
                 particle.w += particle.deltaSize * dt;
                 particle.h += particle.deltaSize * dt;
                 particle.rot += particle.deltaRot * dt;
-                if (particle.rot > PI) {
-                    particle.rot -= 2.0f * PI;
+                if (particle.rot > M_PI) {
+                    particle.rot -= 2.0f * M_PI;
                 }
 
                 F32 fadeTime = particle.lifeAtStart - particle.fadeTime;
@@ -334,7 +334,7 @@ void zIncrediSlam::Start(const xMat4x3& _startMat, F32 _hitRadius, S16 _hitPoint
         if (coll.flags & k_HIT_IT) {
             xMat4x3 mat;
 
-            F32 rot = 2.0f * (PI * xurand());
+            F32 rot = 2.0f * (M_PI * xurand());
             F32 cr = icos(rot), cs = isin(rot);
             mat.right.assign(cr, 0.0f, cs);
             mat.up.assign(-cs, 0.0f, cr);
@@ -389,13 +389,13 @@ void zIncrediSlam::UpdateWaves(F32 dt)
             F32 velDY;
             S32 i, j;
             F32 angleB;
-            for (i = 0, velY = 0.0f, velDY = 0.02f, angleA = 0.0f; i < INCREDISLAM_WAVE_LAYERS; i++, velY += velDY, velDY += 0.02f, angleA += PI * 10.0f / 180.0f) {
+            for (i = 0, velY = 0.0f, velDY = 0.02f, angleA = 0.0f; i < INCREDISLAM_WAVE_LAYERS; i++, velY += velDY, velDY += 0.02f, angleA += M_PI * 10.0f / 180.0f) {
                 F32 cosA = lengthA * icos(angleA);
                 F32 sinA = lengthA * isin(angleA);
                 lengthB = 0.01f;
                 dLength = 20.0f * (lengthB / 20.0f);
                 F32 ddLength = 2.0f * (-dLength / 20.0f);
-                for (j = 0, angleB = 0.0f; j < INCREDISLAM_LAYER_POINTS; j++, lengthB += dLength, dLength += ddLength, angleB += 2.0f * PI / (INCREDISLAM_LAYER_POINTS - 1)) {
+                for (j = 0, angleB = 0.0f; j < INCREDISLAM_LAYER_POINTS; j++, lengthB += dLength, dLength += ddLength, angleB += 2.0f * M_PI / (INCREDISLAM_LAYER_POINTS - 1)) {
                     F32 cosB = icos(angleB);
                     F32 sinB = isin(angleB);
                     xVec3& pos = wave[nextWave].layer[i].point[j].pos;
@@ -477,7 +477,7 @@ void zIncrediSlam::UpdateWaves(F32 dt)
         cfg->center.genTime -= dt;
         while (cfg->center.genTime < 0.0f) {
             xVec3 pos, vel;
-            F32 angle = PI * (2.0f * xurand());
+            F32 angle = M_PI * (2.0f * xurand());
 
             pos.x = cfg->center.radius * isin(angle) * xurand() + cfg->center.pos.x;
             pos.y = cfg->center.pos.y;

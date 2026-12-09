@@ -447,7 +447,7 @@ void zSmashRingEmitter::start(const config_type& cfg, const xVec3& center)
     act->yaccel_rise = -0.5f * cfg.gravity_rise;
     act->yaccel_fall = -0.5f * cfg.gravity_fall;
     act->du = (F32)cfg.texture_repeats / (F32)cfg.ring_segments;
-    F32 dang = 2.0f * PI / cfg.ring_segments;
+    F32 dang = 2.0f * M_PI / cfg.ring_segments;
     act->dcos = icos(dang);
     act->dsin = isin(dang);
     act->age_fall_scale = 1.0f / cfg.gravity_rise;

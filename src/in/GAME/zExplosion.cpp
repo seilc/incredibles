@@ -552,7 +552,7 @@ namespace {
 
     void random_direction(xVec3& dir)
     {
-        F32 ang = 2.0f * PI * xurand();
+        F32 ang = 2.0f * M_PI * xurand();
         F32 uz = 2.0f * xurand() - 1.0f;
         F32 r = xsqrt(1.0f - uz * uz);
         dir.assign(r * icos(ang), r * isin(ang), uz);
@@ -608,7 +608,7 @@ namespace {
 
             F32 s = xurand();
 
-            F32 theta = 2.0f * PI * xurand();
+            F32 theta = 2.0f * M_PI * xurand();
             xMat3x3 rotmat;
             xMat3x3Rot(&rotmat, &lookmat.at, theta);
             xMat3x3RMulVec(&m->dir, &rotmat, &lookmat.right);

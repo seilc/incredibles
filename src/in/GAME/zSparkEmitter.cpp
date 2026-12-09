@@ -43,9 +43,9 @@ void zSparkEmitter::Load(zSparkEmitterAsset* asset)
     if (linkCount)
         link = (xLinkAsset*)(asset + 1);
 
-    asset->yaw *= PI / 180.0f;
-    asset->pitch *= PI / 180.0f;
-    asset->dir_vary *= PI / 180.0f;
+    asset->yaw *= M_PI / 180.0f;
+    asset->pitch *= M_PI / 180.0f;
+    asset->dir_vary *= M_PI / 180.0f;
 
     F32 cpitch = icos(asset->pitch);
     emit_dir.assign(cpitch * isin(asset->yaw), isin(asset->pitch), cpitch * icos(asset->yaw));

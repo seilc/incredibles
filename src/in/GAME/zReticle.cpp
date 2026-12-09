@@ -95,10 +95,10 @@ void zReticle_Init()
 F32 zReticle_RotateSwirl(F32 angle, F32 dt)
 {
     F32 result = angle + dt * sRotSpeed;
-    if (result > PI)
-        result -= 2.0f * PI;
-    if (result < -PI) {
-        result += 2.0f * PI;
+    if (result > M_PI)
+        result -= 2.0f * M_PI;
+    if (result < -M_PI) {
+        result += 2.0f * M_PI;
     }
 
     return result;
@@ -119,7 +119,7 @@ static void UpdateReticle(zReticle* ret, F32 dt)
         }
     } else {
         ret->currPulse += sPulseSpeed * dt;
-        if (ret->currPulse > 2.0f * PI) ret->currPulse -= 2.0f * PI;
+        if (ret->currPulse > 2.0f * M_PI) ret->currPulse -= 2.0f * M_PI;
     }
 
     ret->currAngle = zReticle_RotateSwirl(ret->currAngle, dt);
@@ -159,14 +159,14 @@ void zReticle_RenderSwirl(xMat4x3* mat, F32 angle, xColor color)
     S32 currVert = 0;
     F32 x, y, ang, aspect = sXMult * ((sSwirlMaxU - sSwirlMinU) / (sSwirlMaxV - sSwirlMinV));
 
-    ang = angle + PI / 4.0f;
+    ang = angle + M_PI / 4.0f;
 
     x = aspect * icos(ang);
     y = isin(ang);
 
     RwIm3DVertexSetPos(&vert[currVert], x, y, 0.0f);
     RwIm3DVertexSetRGBA(&vert[currVert], color.r, color.g, color.b, color.a);
-    ang += PI / 2.0f;
+    ang += M_PI / 2.0f;
     RwIm3DVertexSetU(&vert[currVert], sSwirlMaxU);
     RwIm3DVertexSetV(&vert[currVert], sSwirlMinV);
     currVert++;
@@ -176,7 +176,7 @@ void zReticle_RenderSwirl(xMat4x3* mat, F32 angle, xColor color)
 
     RwIm3DVertexSetPos(&vert[currVert], x, y, 0.0f);
     RwIm3DVertexSetRGBA(&vert[currVert], color.r, color.g, color.b, color.a);
-    ang += PI / 2.0f;
+    ang += M_PI / 2.0f;
     RwIm3DVertexSetU(&vert[currVert], sSwirlMinU);
     RwIm3DVertexSetV(&vert[currVert], sSwirlMinV);
     currVert++;
@@ -186,7 +186,7 @@ void zReticle_RenderSwirl(xMat4x3* mat, F32 angle, xColor color)
 
     RwIm3DVertexSetPos(&vert[currVert], x, y, 0.0f);
     RwIm3DVertexSetRGBA(&vert[currVert], color.r, color.g, color.b, color.a);
-    ang += PI / 2.0f;
+    ang += M_PI / 2.0f;
     RwIm3DVertexSetU(&vert[currVert], sSwirlMinU);
     RwIm3DVertexSetV(&vert[currVert], sSwirlMaxV);
     currVert++;
@@ -223,14 +223,14 @@ void zReticle_RenderLetter(xMat4x3* mat, xColor color)
     S32 currVert = 0;
     F32 x, y, ang, aspect = (sLetterMaxV - sLetterMinV) / (sLetterMaxU - sLetterMinU);
 
-    ang = PI / 4.0f;
+    ang = M_PI / 4.0f;
 
     x = aspect * icos(ang);
     y = isin(ang);
 
     RwIm3DVertexSetPos(&vert[currVert], x, y, 0.0f);
     RwIm3DVertexSetRGBA(&vert[currVert], color.r, color.g, color.b, color.a);
-    ang += PI / 2.0f;
+    ang += M_PI / 2.0f;
     RwIm3DVertexSetU(&vert[currVert], sLetterMinU);
     RwIm3DVertexSetV(&vert[currVert], sLetterMinV);
     currVert++;
@@ -240,7 +240,7 @@ void zReticle_RenderLetter(xMat4x3* mat, xColor color)
 
     RwIm3DVertexSetPos(&vert[currVert], x, y, 0.0f);
     RwIm3DVertexSetRGBA(&vert[currVert], color.r, color.g, color.b, color.a);
-    ang += PI / 2.0f;
+    ang += M_PI / 2.0f;
     RwIm3DVertexSetU(&vert[currVert], sLetterMinU);
     RwIm3DVertexSetV(&vert[currVert], sLetterMaxV);
     currVert++;
@@ -250,7 +250,7 @@ void zReticle_RenderLetter(xMat4x3* mat, xColor color)
 
     RwIm3DVertexSetPos(&vert[currVert], x, y, 0.0f);
     RwIm3DVertexSetRGBA(&vert[currVert], color.r, color.g, color.b, color.a);
-    ang += PI / 2.0f;
+    ang += M_PI / 2.0f;
     RwIm3DVertexSetU(&vert[currVert], sLetterMaxU);
     RwIm3DVertexSetV(&vert[currVert], sLetterMaxV);
     currVert++;

@@ -777,7 +777,7 @@ void zLaserBeam::reset_color_anim()
     case asset_type::CA_PULSE:
         // BUG: xurand() is already scaled to [0, 1)
         color_anim.pulse.phase =
-            (asset->flags & asset_type::FLAG_RANDOM_COLOR_ANIM_TIME) ? (2.0f * PI / 4294967296.0f) * xurand() : 0.0f;
+            (asset->flags & asset_type::FLAG_RANDOM_COLOR_ANIM_TIME) ? (2.0f * M_PI / 4294967296.0f) * xurand() : 0.0f;
         break;
     case asset_type::CA_FLICKER:
         break;
@@ -789,9 +789,9 @@ void zLaserBeam::update_color_anim(F32 dt)
     switch (asset->color_anim_type) {
     case asset_type::CA_PULSE:
     {
-        F32 frequency = 2.0f * PI * asset->color_anim.pulse.frequency;
+        F32 frequency = 2.0f * M_PI * asset->color_anim.pulse.frequency;
         F32& phase = color_anim.pulse.phase;
-        phase = xrmod(phase + frequency * dt + PI) - PI;
+        phase = xrmod(phase + frequency * dt + M_PI) - M_PI;
         break;
     }
     case asset_type::CA_FLICKER:

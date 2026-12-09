@@ -466,7 +466,7 @@ namespace zNPC
 
                 p->life = cfg->life + true_dt - dt;
                 p->vel = normal * cfg->speed;
-                p->rot = PI * (xurand() - 0.5f);
+                p->rot = M_PI * (xurand() - 0.5f);
                 p->rot_delta = cfg->min_rot + xurand() * (cfg->max_rot - cfg->min_rot);
                 p->cfg = cfg;
                 xVec3AddScaled(p->pos, position, p->vel, dt);
@@ -899,11 +899,11 @@ namespace zNPC
         energy_config.distance_min = 0.0f;
         energy_config.distance_max = 0.4f;
         energy_config.ribbon_texture_repeat = 5.0f;
-        energy_config.rot_change_distance = PI;
+        energy_config.rot_change_distance = M_PI;
         energy_config.ribbon_segments = 10;
         energy_config.t_change = 0.2f;
         energy_config.alpha = 0.999f;
-        energy_config.rot_change = PI / 2;
+        energy_config.rot_change = M_PI / 2;
         energy_config.max_width = 0.2f;
         energy_config.min_width = 0.1f;
         energy_config.speed = 10.0f;
@@ -1242,9 +1242,9 @@ namespace zNPC
         owner->get_parameter("AimDirection", index, &aim_direction, z_axis);
 
         owner->get_parameter("MaxNegativeRotation", index, &min_rotation, -180.0f);
-        min_rotation = CLAMP(DEG2RAD(min_rotation), -PI, PI);
+        min_rotation = CLAMP(DEG2RAD(min_rotation), -M_PI, M_PI);
         owner->get_parameter("MaxPositiveRotation", index, &max_rotation, 180.0f);
-        max_rotation = CLAMP(DEG2RAD(max_rotation), -PI, PI);
+        max_rotation = CLAMP(DEG2RAD(max_rotation), -M_PI, M_PI);
 
         owner->get_parameter("RotationSpeed", index, &rotation_speed, rotation_speed);
         rotation_speed = DEG2RAD(rotation_speed);

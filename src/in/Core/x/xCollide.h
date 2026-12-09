@@ -108,7 +108,7 @@ void xSphereForModel(xSphere& o, const xModelInstance* model, bool childModels);
 U32 xRayHitsModelSingle(const xRay3* r, const xModelInstance* m, xCollis* coll);
 U32 xRayHitsModel(const xRay3* r, const xModelInstance* m, xCollis* coll);
 U32 xRayHitsEnv(const xRay3* r, const xEnv* env, xCollis* coll);
-S32 xSphereHitsModel3(const xSphere* b, const xModelInstance* m, xCollis* colls, U8 ncolls, F32 sth = PI / 4.0f);
+S32 xSphereHitsModel3(const xSphere* b, const xModelInstance* m, xCollis* colls, U8 ncolls, F32 sth = M_PI / 4.0f);
 S32 xSphereHitsEnv3(const xSphere* b, const xEnv* env, xCollis* colls, U8 ncolls, F32 sth);
 U32 xSphereHitsEnv(const xSphere* b, const xEnv* env, xCollis* coll);
 

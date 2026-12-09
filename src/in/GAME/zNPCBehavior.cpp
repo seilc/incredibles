@@ -85,7 +85,7 @@ public:
                 p->velocity.x *= xurand();
                 p->velocity.y *= xurand();
                 p->velocity.z *= xurand();
-                p->rot = 2.0f * (PI * (xurand() - 0.5f));
+                p->rot = 2.0f * (M_PI * (xurand() - 0.5f));
                 p->rot_delta = rot_delta * (xurand() - 0.5f);
                 p->life = life;
                 p->size = size;

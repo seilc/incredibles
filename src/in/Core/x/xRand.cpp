@@ -188,7 +188,7 @@ void xRandUniformSpherePoints(xVec3* loc, S32 amount, F32 zmin, F32 zmax)
     S32 yaw_sectors = (amount + z_sectors - 1) / z_sectors;
     S32 sectors = yaw_sectors * z_sectors;
 
-    F32 dyaw = 2.0f * PI / yaw_sectors;
+    F32 dyaw = 2.0f * M_PI / yaw_sectors;
     F32 dz = (zmax - zmin) / z_sectors;
 
     struct sector_type
@@ -200,7 +200,7 @@ void xRandUniformSpherePoints(xVec3* loc, S32 amount, F32 zmin, F32 zmax)
     sector_type* sector_buffer = (sector_type*)xMEMPUSHTEMP(sectors * sizeof(sector_type));
 
     sector_type* sector = sector_buffer;
-    F32 sector_yaw = (2.0f * PI / 4294967296.0f) * xrand_RandomInt32();
+    F32 sector_yaw = (2.0f * M_PI / 4294967296.0f) * xrand_RandomInt32();
     F32 sector_z;
     for (S32 lat_index = 0; lat_index < yaw_sectors; lat_index++) {
         sector_z = zmin;

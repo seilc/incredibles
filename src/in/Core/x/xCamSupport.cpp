@@ -254,7 +254,7 @@ S32 xCamSupportPath::polar_subdivide(path_node* vert, S32 vert_size, const xCamC
         F32 dx = isubdiv * (end.origin.x - x);
         F32 dy = isubdiv * (end.origin.y - y);
         F32 dz = isubdiv * (end.origin.z - z);
-        F32 dtheta = isubdiv * (xrmod(PI + (end.theta - theta)) - PI);
+        F32 dtheta = isubdiv * (xrmod(M_PI + (end.theta - theta)) - M_PI);
         F32 dphi = isubdiv * (end.phi - phi);
         F32 ddist = isubdiv * (end.dist - dist);
 

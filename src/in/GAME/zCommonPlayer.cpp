@@ -87,15 +87,15 @@ const RumbleParams attackRumbleParameters[] = {
 static char* INPUT_NAMES[10] = { "NONE", "T1", "T2", "T3", "T4", "R1", "R2", "R3", "R4", "END" };
 
 xTWEAKABLE S16 INSTANT_KILL_DAMAGE = 1000;
-xTWEAKABLE F32 LEAN_MIN_ANGLE = PI * 5.0f / 180.0f;
-xTWEAKABLE F32 LEAN_MAX_ANGLE = PI * 40.0f / 180.0f;
+xTWEAKABLE F32 LEAN_MIN_ANGLE = M_PI * 5.0f / 180.0f;
+xTWEAKABLE F32 LEAN_MAX_ANGLE = M_PI * 40.0f / 180.0f;
 xTWEAKABLE F32 LEAN_SMOOTH_CONSTANT = 20.0f;
 xTWEAKABLE F32 LEAN_SMOOTH_MINRATE = 1.0f;
 xTWEAKABLE F32 LEAN_MOVE_MAXDEFLECT = 0.5f;
 xTWEAKABLE F32 THROW_TURN_SPEED = 15.0f;
 xTWEAKABLE F32 sAutoMoveMaxParam = 4.0f;
-xTWEAKABLE F32 MIN_MOVEMENT_ANGLE = PI * 60.0f / 180.0f;
-xTWEAKABLE F32 MIN_ANIMATE_MOVEMENT_ANGLE = PI * 5.0f / 180.0f;
+xTWEAKABLE F32 MIN_MOVEMENT_ANGLE = M_PI * 60.0f / 180.0f;
+xTWEAKABLE F32 MIN_ANIMATE_MOVEMENT_ANGLE = M_PI * 5.0f / 180.0f;
 xTWEAKABLE F32 MAX_TURN_INPLACE_TIME = 0.3f;
 xTWEAKABLE F32 KNOCKBACK_HORIZ = 10.0f;
 xTWEAKABLE F32 KNOCKBACK_VERT = 7.0f;
@@ -547,11 +547,11 @@ void zCommonPlayer::Update_UpVector(F32 dt)
 
     F32 dot = xVec3Dot(&targUp, &currUp);
     if (dot < 0.0f) {
-        upDist = PI - upDist;
+        upDist = M_PI - upDist;
     }
 
-    if (upDist > PI) {
-        upDist -= 2.0f * PI;
+    if (upDist > M_PI) {
+        upDist -= 2.0f * M_PI;
     }
 
     if (upDist < upSpeed * dt && upDist > -upSpeed * dt) {
@@ -577,7 +577,7 @@ void zCommonPlayer::Update_UpVector(F32 dt)
 
     F32 lastAng;
     if (currUp.y < -0.999f) {
-        lastAng = PI;
+        lastAng = M_PI;
     } else {
         xVec3 cross;
         xVec3Cross(&cross, &rootMat.up, &currUp);
@@ -585,7 +585,7 @@ void zCommonPlayer::Update_UpVector(F32 dt)
         F32 len = xVec3Normalize(&cross, &cross);
         lastAng = xasin(len);
         if (dot < 0.0f) {
-            lastAng = PI - lastAng;
+            lastAng = M_PI - lastAng;
         }
         xVec3Copy(&lastAxis, &cross);
     }
@@ -2467,10 +2467,10 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
         F32 targYaw = xatan2(toTarget.x, toTarget.z);
 
         yaw = targYaw - yaw;
-        if (yaw < -PI)
-            yaw += 2.0f * PI;
-        else if (yaw > PI)
-            yaw -= 2.0f * PI;
+        if (yaw < -M_PI)
+            yaw += 2.0f * M_PI;
+        else if (yaw > M_PI)
+            yaw -= 2.0f * M_PI;
 
         if (yaw > 0.0f) {
             frame->drot.angle = THROW_TURN_SPEED * dt;
@@ -2494,10 +2494,10 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
             targYaw = xatan2(damageVec.x, damageVec.z);
         }
         yaw = targYaw - yaw;
-        if (yaw < -PI)
-            yaw += 2.0f * PI;
-        else if (yaw > PI)
-            yaw -= 2.0f * PI;
+        if (yaw < -M_PI)
+            yaw += 2.0f * M_PI;
+        else if (yaw > M_PI)
+            yaw -= 2.0f * M_PI;
         frame->drot.angle = yaw;
         frame->mode |= k_XENT_SET_DROT;
     }
@@ -2599,10 +2599,10 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
                 F32 targYaw = xatan2(toTarget.x, toTarget.z);
 
                 yaw = targYaw - yaw;
-                if (yaw < -PI)
-                    yaw += 2.0f * PI;
-                else if (yaw > PI)
-                    yaw -= 2.0f * PI;
+                if (yaw < -M_PI)
+                    yaw += 2.0f * M_PI;
+                else if (yaw > M_PI)
+                    yaw -= 2.0f * M_PI;
 
                 if (yaw > 0.0f) {
                     frame->drot.angle = THROW_TURN_SPEED * dt;

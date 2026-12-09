@@ -28,7 +28,7 @@ void zHangable_Init(zHangable* hangable, zHangableAsset* asset)
     else
         hangable->link = NULL;
 
-    asset->maxAngVel *= PI / 180.0f;
+    asset->maxAngVel *= M_PI / 180.0f;
 
     if (!(asset->hangFlags & 0x2) || !(asset->hangFlags & 0x4)) {
         asset->hangFlags &= ~0x8;
@@ -125,7 +125,7 @@ void zHangable_SceneInit(zScene* zsc)
         len = xVec3Normalize(&cross, &cross);
         ang = xasin(len);
         if (disp.y > 0.0f) {
-            ang = PI - ang;
+            ang = M_PI - ang;
         }
 
         xMat3x3Rot(&rotMat, &cross, ang);
@@ -267,7 +267,7 @@ void zHangable_Update(F32 dt)
         len /= xsqr(hangObj->radius);
         F32 ang = xasin(len);
         if (xVec3Dot(&actualDisp, &hangDisp) < 0.0f) {
-            ang = PI - ang;
+            ang = M_PI - ang;
         }
 
         xMat3x3Rot(&rotMat, &cross, ang);

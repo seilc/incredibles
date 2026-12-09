@@ -540,7 +540,7 @@ inline void zSurfaceUpdateTextureAnim(F32 dt, xSurface*, zSurfaceProps* moprops)
                     sfx.minmax_timer[0] -= 2.0f / sfx.minmax_spd.x;
                 uTime -= uTimeInt & ~1;
 
-                sfx.trans.x = sfx.min.x + (sfx.max.x - sfx.min.x) * isin(PI / 2 * uTime);
+                sfx.trans.x = sfx.min.x + (sfx.max.x - sfx.min.x) * isin(M_PI / 2 * uTime);
             } else {
                 sfx.trans.x = sfx.min.x;
             }
@@ -554,7 +554,7 @@ inline void zSurfaceUpdateTextureAnim(F32 dt, xSurface*, zSurfaceProps* moprops)
                     sfx.minmax_timer[1] -= 2.0f / sfx.minmax_spd.y;
                 vTime -= vTimeInt & ~1;
 
-                sfx.trans.y = sfx.min.y + (sfx.max.y - sfx.min.y) * isin(PI / 2 * vTime);
+                sfx.trans.y = sfx.min.y + (sfx.max.y - sfx.min.y) * isin(M_PI / 2 * vTime);
             } else {
                 sfx.trans.y = sfx.min.y;
             }

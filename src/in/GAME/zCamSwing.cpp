@@ -44,9 +44,9 @@ void zCamSwing::refresh_from_mat()
     }
 
     orient.euler.pitch = xatan2(coord.cylinder.height, coord.cylinder.dist) - get_pitchCorrect();
-    orient.euler.yaw = coord.cylinder.theta + PI;
-    if (orient.euler.yaw > PI) {
-        orient.euler.yaw -= 2.0f * PI;
+    orient.euler.yaw = coord.cylinder.theta + M_PI;
+    if (orient.euler.yaw > M_PI) {
+        orient.euler.yaw -= 2.0f * M_PI;
     }
 
     xVec3Copy(&coord.cylinder.origin, &target);
@@ -186,10 +186,10 @@ void zCamSwing::update(xScene&, F32 dt)
     xVec3Copy(&coord.cylinder.origin, &target);
 
     coord.cylinder.theta += yawSpeed * analog.offset.x * dt;
-    if (coord.cylinder.theta > PI) {
-        coord.cylinder.theta -= 2.0f * PI;
-    } else if (coord.cylinder.theta < -PI) {
-        coord.cylinder.theta += 2.0f * PI;
+    if (coord.cylinder.theta > M_PI) {
+        coord.cylinder.theta -= 2.0f * M_PI;
+    } else if (coord.cylinder.theta < -M_PI) {
+        coord.cylinder.theta += 2.0f * M_PI;
     }
 
     zCamSwingPrefs prefs;
@@ -238,9 +238,9 @@ void zCamSwing::update(xScene&, F32 dt)
         }
     }
 
-    orient.euler.yaw = coord.cylinder.theta + PI;
-    if (orient.euler.yaw > PI) {
-        orient.euler.yaw -= 2.0f * PI;
+    orient.euler.yaw = coord.cylinder.theta + M_PI;
+    if (orient.euler.yaw > M_PI) {
+        orient.euler.yaw -= 2.0f * M_PI;
     }
 
     refresh_mat();

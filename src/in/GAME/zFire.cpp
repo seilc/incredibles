@@ -379,8 +379,8 @@ namespace {
             p->size += p->dsize * dt;
             p->alpha += p->dalpha * dt;
             p->rot += p->drot * dt;
-            if (p->rot > PI) {
-                p->rot -= 2.0f * PI;
+            if (p->rot > M_PI) {
+                p->rot -= 2.0f * M_PI;
             }
 
             xIF_SPHERE_VISIBLE(p->loc.m_RwV3d, p->size) {
@@ -1068,7 +1068,7 @@ namespace zFire {
             totalr = radius;
             r = totalr / fit;
         }
-        F32 start_theta = 2.0f * PI * xurand();
+        F32 start_theta = 2.0f * M_PI * xurand();
 
         xVec3 origin = center;
         if (fit % 2 == 0) {
@@ -1087,7 +1087,7 @@ namespace zFire {
             F32 theta = start_theta;
             while (amount < total) {
                 xVec3 v = { origin.x + diam * isin(theta), origin.y, origin.z + diam * icos(theta) };
-                theta += PI / 3.0f;
+                theta += M_PI / 3.0f;
                 xVec3 endv = { origin.x + diam * isin(theta), origin.y, origin.z + diam * icos(theta) };
 
                 xVec3 dv;

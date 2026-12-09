@@ -46,7 +46,7 @@ void xEntMotionInit(xEntMotion* motion, xEnt* owner, xEntMotionAsset* asset)
             asset->orb.period = 1.0f;
         }
         motion->orb.p = asset->orb.period;
-        motion->orb.w = 2.0f * PI / asset->orb.period;
+        motion->orb.w = 2.0f * M_PI / asset->orb.period;
     }
     else if (motion->type == k_XENTMOTIONTYPE_MP) {
     } else if (motion->type == k_XENTMOTIONTYPE_SPLINE) {
@@ -54,7 +54,7 @@ void xEntMotionInit(xEntMotion* motion, xEnt* owner, xEntMotionAsset* asset)
         if (asset->pen.period <= EPSILON) {
             asset->pen.period = 1.0f;
         }
-        motion->pen.w = 2.0f * PI / asset->pen.period;
+        motion->pen.w = 2.0f * M_PI / asset->pen.period;
     }
     else if (motion->type == k_XENTMOTIONTYPE_MECH) {
         xEntMotionMechData* mkasst = &asset->mech;
@@ -513,7 +513,7 @@ static void xEntMPMove(xEntMotion* motion, xScene* sc, F32 dt, xEntFrame* frame)
             }
             if (qdot > 1.0f) qdot = 1.0f;
             qdot = 2.0f * xacos(qdot);
-            if (qdot <= PI * dt) {
+            if (qdot <= M_PI * dt) {
                 frame->mode |= k_XENT_SET_ROT;
                 *(xMat3x3*)&frame->mat = tmpmat;
 
@@ -521,7 +521,7 @@ static void xEntMPMove(xEntMotion* motion, xScene* sc, F32 dt, xEntFrame* frame)
                 xVec3SMulBy(&frame->mat.up, scale.y);
                 xVec3SMulBy(&frame->mat.at, scale.z);
             } else {
-                qdot = PI * dt / qdot;
+                qdot = M_PI * dt / qdot;
                 xQuatSlerp(&quat, &qold, &quat, qdot);
                 xQuatNormalize(&quat, &quat);
                 xQuatToMat(&quat, &frame->mat);

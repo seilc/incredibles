@@ -533,7 +533,7 @@ void zWaterhose::UpdateParticles(F32 dt)
             Particle& particle = particles[nextParticle];
 
             if (!particle.isActive) {
-                angle = 2.0f * PI * xurand();
+                angle = 2.0f * M_PI * xurand();
                 particle.vel.x = isin(angle);
                 particle.vel.y = icos(angle);
                 particle.vel.z = 1.0f / itan(DEG2RAD(spread * xurand()));
@@ -591,11 +591,11 @@ void zWaterhose::UpdateCrossCards(F32 dt)
     F32 angle = emitterAngle;
     F32 angleDiff = angleLast - angle;
     angleLast = angle;
-    if (angleDiff > PI) {
-        angleDiff -= 2.0f * PI;
+    if (angleDiff > M_PI) {
+        angleDiff -= 2.0f * M_PI;
     }
-    else if (angleDiff < -PI) {
-        angleDiff += 2.0f * PI;
+    else if (angleDiff < -M_PI) {
+        angleDiff += 2.0f * M_PI;
     }
 
     if (crossCardMesh.segmentLength != crossCardMesh.targetSegmentLength) {

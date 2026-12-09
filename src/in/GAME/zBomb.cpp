@@ -102,7 +102,7 @@ namespace z
 
         U32 nameHash = xStrHash("proj_ni_lobber");
         if (!zThrowableSystemModelAdded(nameHash)) {
-            zThrowableSystemRegister(nameHash, HASH_Small, 50.0f, 25.0f, 3.0f, 6.0f * PI, 25.0f, CollideCB, NULL,
+            zThrowableSystemRegister(nameHash, HASH_Small, 50.0f, 25.0f, 3.0f, 6.0f * M_PI, 25.0f, CollideCB, NULL,
                                      DestroyCB, NULL, NULL, default_physics_properties.splash_name, 0, NULL, NULL);
         }
     }

@@ -88,7 +88,7 @@ inline void xFXRingInit()
 DECOMP_FORCEBLOCK((const RwIm3DVertex* verts, U32 u, S32 s) {
     *(F32*)0 = 0.0f;
     *(F32*)0 = 1.0f;
-    *(F32*)0 = 2.0f * PI;
+    *(F32*)0 = 2.0f * M_PI;
     *(F32*)0 = u;
     *(F32*)0 = s;
     xIMRenderLegacy(verts, 0, NULL, rwPRIMTYPETRILIST);

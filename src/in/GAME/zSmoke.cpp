@@ -167,17 +167,17 @@ namespace {
 
     void update_wind(F32 dt)
     {
-        wind_magnitude_time += dt * (2.0f * PI * tweak::wind::magnitude_freq);
+        wind_magnitude_time += dt * (2.0f * M_PI * tweak::wind::magnitude_freq);
         wind_magnitude_time = xrmod(wind_magnitude_time);
         F32 magnitude_range = 0.5f * (tweak::wind::magnitude_max - tweak::wind::magnitude_min);
         F32 magnitude = tweak::wind::magnitude_min + magnitude_range * (1.0f + isin(wind_magnitude_time));
 
-        wind_yaw_time += dt * (2.0f * PI * tweak::wind::yaw_freq);
+        wind_yaw_time += dt * (2.0f * M_PI * tweak::wind::yaw_freq);
         wind_yaw_time = xrmod(wind_yaw_time);
         F32 yaw_range = 0.5f * (tweak::wind::yaw_max - tweak::wind::yaw_min);
         F32 yaw = tweak::wind::yaw_min + yaw_range * (1.0f + isin(wind_yaw_time));
 
-        wind_pitch_time += dt * (2.0f * PI * tweak::wind::pitch_freq);
+        wind_pitch_time += dt * (2.0f * M_PI * tweak::wind::pitch_freq);
         wind_pitch_time = xrmod(wind_pitch_time);
         F32 pitch_range = 0.5f * (tweak::wind::pitch_max - tweak::wind::pitch_min);
         F32 pitch = tweak::wind::pitch_min + pitch_range * (1.0f + isin(wind_pitch_time));

@@ -60,10 +60,10 @@ void zCamFP::update(xScene&, F32 dt)
     }
 
     orient.euler.yaw -= yawSpeed * analog.offset.x * dt;
-    if (orient.euler.yaw > PI) {
-        orient.euler.yaw -= 2.0f * PI;
-    } else if (orient.euler.yaw < -PI) {
-        orient.euler.yaw += 2.0f * PI;
+    if (orient.euler.yaw > M_PI) {
+        orient.euler.yaw -= 2.0f * M_PI;
+    } else if (orient.euler.yaw < -M_PI) {
+        orient.euler.yaw += 2.0f * M_PI;
     }
 
     orient.euler.pitch -= pitchSpeed * analog.offset.y * dt;
