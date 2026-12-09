@@ -1,6 +1,7 @@
 #ifndef XUTIL_H
 #define XUTIL_H
 
+#include "xMath.h"
 #include "xRand.h"
 
 #define IDTAG(a,b,c,d) (((U32)(a)<<24)|((U32)(b)<<16)|((U32)(c)<<8)|((U32)(d)))
@@ -16,7 +17,6 @@ U8 BCDtoi(U8 hex); // UNUSED
 U8 itoBCD(U8 dec); // UNUSED
 U8 itoBCD(U16 dec); // UNUSED
 S32 xUtil_yesno(F32 wt_yes);
-F32 xClampAngle0_2PI(F32 angle);
 void quicksort_int(void* base, size_t num, size_t width, size_t key_offset);
 void quicksort_uint(void* base, size_t num, size_t width, size_t key_offset);
 void quicksort_float(void* base, size_t num, size_t width, size_t key_offset);
@@ -188,6 +188,16 @@ void isort(void* base, size_t num, size_t width, T cmp)
             v -= width;
         }
     }
+}
+
+inline F32 xClampAngle0_2PI(F32 angle)
+{
+    return angle < 0.0f ? 2.0f * PI + angle : angle >= 2.0f * PI ? angle - 2.0f * PI : angle;
+}
+
+inline F32 xClampAnglePI_PI(F32 angle)
+{
+    return angle < -PI ? 2.0f * PI + angle : angle >= PI ? angle - 2.0f * PI : angle;
 }
 
 #endif

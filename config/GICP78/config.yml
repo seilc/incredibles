@@ -208,6 +208,14 @@ add_relocations:
   type: sda21
   target: "default_physics_properties__Q21z4bomb!.sdata2:0x803D6050"
   addend: -4
+- source: .text:0x800984E0
+  type: sda21
+  target: "@2402!.sdata2:0x803D32C8"
+  addend: -4
+- source: .text:0x80099D98
+  type: sda21
+  target: "@2856!.sdata2:0x803D3304"
+  addend: -4
 # Hardcoded linker-symbol and TRK addresses dtk leaves as numbers.
 - source: .init:0x8000381C
   type: hi

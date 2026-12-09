@@ -24,4 +24,8 @@ struct zTurret : xBase
     pointer_asset* finalPointer;
 };
 
+S32 zTurret_Update(zTurret* turret, F32 dt);
+void zTurret_RenderTarget(zTurret* turret);
+void zTurret_Dismount(zTurret* turret);
+
 #endif

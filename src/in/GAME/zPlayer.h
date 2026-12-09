@@ -113,7 +113,7 @@ struct zPlayer : zEnt
 {
     static TalkData playerTalkData;
 
-    bool Get_cutsceneReady() const;
+    bool Get_cutsceneReady() const { return (zPlayerFlags >> 15) & 0x1; }
 
     void Set_gravityDisabled() { zPlayerFlags |= (1 << 5); }
 
@@ -124,9 +124,11 @@ struct zPlayer : zEnt
 
     void Clear_gravityDisabled() { zPlayerFlags &= ~(1 << 5); }
 
+    bool Get_gravityDisabled() const { return (zPlayerFlags >> 5) & 0x1; }
+
     zPlayer();
     virtual void Init(xEntAsset* asset);
-    virtual void SceneSetup();
+    virtual void SceneSetup() {}
     virtual void BoundUpdate(xVec3* pos) = 0;
     virtual bool AllowInteraction(zInteraction*);
     virtual void AttackHit(bool) {}
@@ -135,7 +137,7 @@ struct zPlayer : zEnt
     virtual void EndUpdate(F32 dt);
     virtual void Move(xScene* s, F32 dt, xEntFrame* frame);
     virtual void Render();
-    virtual bool WasRendered() const;
+    virtual bool WasRendered() const { return Get_wasRendered(); }
     virtual void HandleEvent(xBase* from, U32 thisEvent, const F32* toParam,
                              xBase* toParamWidget, U32 toParamWidgetID);
     virtual void Reset();
@@ -143,38 +145,38 @@ struct zPlayer : zEnt
     virtual zTurret* GetTurret() const;
     virtual void Exit();
     virtual bool Damage(const zCombatDamageInfo& damageInfo);
-    virtual xEnt* GetCarriedEntity();
-    virtual S32* GetHeadBones();
+    virtual xEnt* GetCarriedEntity() { return NULL; }
+    virtual S32* GetHeadBones() { return NULL; }
     virtual void PostRenderCleanup();
     virtual void RenderCustomUI();
     virtual bool CanTakeDamage() const;
-    virtual void LoadCheckPoint();
-    virtual void StoreCheckPoint();
+    virtual void LoadCheckPoint() {}
+    virtual void StoreCheckPoint() {}
 
     virtual void SetCamera()
     {
     }
 
-    virtual void RenderEffects();
+    virtual void RenderEffects() {}
     virtual void SetJump(jump* new_jump);
     virtual void GiveHealth(S32, bool) {}
     virtual void ResetHealth();
     virtual bool NeedsHealth() const { return false; }
-    virtual xVec3& GetFloorNormal() const;
+    virtual const xVec3& GetFloorNormal() const { return floor_normal; }
 
     bool IsFloorColliding() const { return Get_floor_collision() && CollisionOn(); }
 
     virtual const xVec3* GetFloorPosition() const { return &floor_pos; }
-    virtual const char** GetBoneNames() const;
+    virtual const char** GetBoneNames() const { return NULL; }
     virtual bool IsVisible() const;
     virtual void RenderTransparent(F32 alpha);
     virtual bool NeedsIncrediPower() const;
     virtual void GiveIncrediPower(S16, bool) {}
     virtual void TakeIncrediPower(F32) {}
-    virtual bool IsSwimming() const;
+    virtual bool IsSwimming() const { return false; }
     virtual void ParseIni();
-    virtual void AddStates(xAnimTable* table);
-    virtual void AddTransitions(xAnimTable* table);
+    virtual void AddStates(xAnimTable*) {}
+    virtual void AddTransitions(xAnimTable*) {}
 
     bool CollisionOn() const { return Get_collisionOn(); }
 
@@ -189,19 +191,21 @@ struct zPlayer : zEnt
 
     virtual bool StayOnGround();
     virtual F32 InitialDepenetrationVelocity();
-    virtual void ReactiveAnimationCollided();
+    virtual void ReactiveAnimationCollided() {}
     virtual xEnt* get_floor_entity();
     virtual xVec3 get_target();
-    virtual F32 GetScreenFadeTime();
-    virtual F32 StartScreenFadeAt();
+    virtual F32 GetScreenFadeTime() { return 0.5f; }
+    virtual F32 StartScreenFadeAt() { return 0.0f; }
 
     S32 GetCollisionSpheres(const xSphere** sphereArray);
 
     virtual bool IsInteractioning();
 
     bool Get_floor_collision() const { return (zPlayerFlags >> 2) & 0x1; }
+    bool Get_floor_is_npc() const { return (zPlayerFlags >> 14) & 0x1; }
 
     bool Get_collisionOn() const { return (zPlayerFlags >> 4) & 0x1; }
+    bool Get_wasRendered() const { return (zPlayerFlags >> 10) & 0x1; }
 
     bool Get_started_death_screen_fade() const { return (zPlayerFlags >> 0) & 0x1; }
 
@@ -255,6 +259,7 @@ struct zPlayer : zEnt
     xModelInstance* GetLorezModel() const { return lorezModel; }
     xModelInstance* GetHirezModel() const { return hirezModel; }
     xEnt* GetFloorEntity() const { return floor_entity; }
+    U32* GetHitSoundsMap() const { return hitSoundsMap; }
 
     xSurface* GetFloorSurface() const
     {

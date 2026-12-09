@@ -72,10 +72,11 @@ namespace zHud
         bool m_bTwistOn;
         bool m_bBingOn;
         bool m_bFullMeterOn;
+
+    public:
         TextureFlasher m_DotFlasher;
         TextureFlasher m_HealthFlasher;
 
-    public:
         Incredimeter();
 
         void reset();

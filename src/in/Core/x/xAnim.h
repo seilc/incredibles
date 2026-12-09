@@ -52,7 +52,11 @@ enum exAnimStateFlags
 // xAnimTransition::Flags
 enum
 {
-    AnimTransition_Default = 0x10
+    AnimTransition_HoldSpeed = 0x8,
+    AnimTransition_Default = 0x10,
+    AnimTransition_TimeKeep = 0x20,
+    AnimTransition_TimeScale = 0x40,
+    AnimTransition_TimeReverse = 0x80
 };
 
 // xAnimSingle::SingleFlags

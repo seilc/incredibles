@@ -3,8 +3,13 @@
 
 #include "zPlayer.h"
 #include "zCombat.h"
+#include "zGlobals.h"
+#include "xSnd.h"
 
 struct pointer_asset;
+struct zParEmitter;
+struct xEnv;
+struct xHierarchyBoundInitData;
 struct zSurfAssetIN;
 class zKaboomMinigame;
 
@@ -48,6 +53,18 @@ struct zCommonPlayer : zPlayer
         F32 lastSurfaceTime;
         zFootstepDetect footsteps[2];
         zDecalEmitterList* decals;
+
+    public:
+        struct zDecalEmitterWithID;
+
+        void Init_StepFX();
+        void Update_StepFXLeaveCurrentSurface();
+        zSurfAssetIN* Update_StepFXGetNewSurface(zCommonPlayer* player);
+        void Update_StepFXUpdateLastSurface(F32 dt);
+        void Update_StepFXSurfaces(F32 dt, zCommonPlayer* player);
+        void Update_StepFX(F32 dt, U32 leftAnkleIndex, U32 leftToeIndex, U32 rightAnkleIndex, U32 rightToeIndex, zCommonPlayer* player);
+        bool Update_StepFXDetect(F32 dt, zFootstepDetect& footstep, const xVec3& anklePos, const xVec3& toePos, zCommonPlayer* player);
+        void Update_StepFXEmit(F32 dt, const xVec3& unprojAnklePos, const xVec3& unprojToePos, const xPlane& plane, xSndGroupHandle sound, zParEmitter* emitter, zDecalEmitterWithID* decal, zCommonPlayer* player);
     };
 
     struct Point
@@ -169,7 +186,8 @@ public:
 
 private:
     U8 speed;
-    xAnimState* triggeredAnims[4];
+    static const S32 numTriggeredAnims = 4;
+    xAnimState* triggeredAnims[numTriggeredAnims];
     U8 triggeredAnimIndex;
     xBase* triggeredAnimSender;
 
@@ -226,11 +244,212 @@ private:
 
 public:
     zCommonPlayer();
+    xModelInstance* GetAtomic(S32 atomic);
     void GetBonePos(xVec3* result, S32 index, const xVec3* offset, xMat4x3* matArray);
+    void GetBoneDir(xVec3* result, S32 index, const xVec3* dir, xMat4x3* matArray);
+    bool IsStaticCarry(xEnt* carried);
+    virtual void Init(xEntAsset* asset);
+    virtual void SceneSetup();
+    virtual void Reset();
+    void RumbleForDamage(S32 damage);
+    virtual void AttackHit(bool);
+    virtual void Update(F32 dt);
+    void SurfDamageCheck(F32 dt);
+    void Update_UpVector(F32 dt);
+    virtual void EndUpdate(F32 dt);
+    virtual void Render();
+    virtual void RenderCustomUI();
+    virtual void PostRenderCleanup();
+    virtual void Move(xScene* s, F32 dt, xEntFrame* frame);
     bool GotoInteraction(zInteraction* action, pointer_asset* pointer);
     void StopInteraction(zInteraction* action);
+    void FindAttackAimTarget();
+    virtual void HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
+    virtual void StoreCheckPoint();
+    virtual void LoadCheckPoint();
+    virtual F32 get_invincibility_time();
+    virtual S16 GetCurrentIncrediPower() const { return incrediPower; }
+    virtual S16 GetMaximumIncrediPower() const { return 100; }
+    virtual S32 EnvCollision(xSweptSphere* sphere, xEnv*);
+    virtual bool Damage(const zCombatDamageInfo& damageInfo);
+    virtual bool CanTakeDamage() const { return globals.player.g.TakeDamage != 0; }
+    bool IsBadlyHurt() const { return GetCombat()->currentHitPoints <= GetCombat()->maximumHitPoints / 4; }
+    virtual void GiveHealth(S32 hitPoints, bool from_pickup);
+    virtual void ResetHealth();
+    virtual bool NeedsHealth() const;
+    virtual bool NeedsIncrediPower() const;
+    F32 GetCurrentCharge();
+    virtual void GiveIncrediPower(S16 amount, bool from_pickup);
+    virtual void TakeIncrediPower(F32 points) { powerToTake -= points; }
+    virtual bool IsVisible() const { return true; }
+    virtual void BreakGrab() {}
+    virtual zTurret* GetTurret() const { return turret; }
+    S32 GetSpeed() const { return speed; }
     void DisableGravity(bool gravityDisabled) { if (gravityDisabled) Set_gravityDisabled(); else Clear_gravityDisabled(); }
+    virtual void ParseIni();
+    bool IsSneaking() const;
+    U32 MoveInfo() const;
+    void Update_Motion(F32 dt);
+    bool AdjustIncredimeter(F32 dt);
+    void Update_Combo(F32 dt);
+    void Update_CriticalCollisionCheck(F32 dt);
+    void Update_CommonTimers(F32);
+    void EGenUpdate(F32);
+    virtual void BeginUpdate(F32 dt);
+    void Update_Camera(F32);
+    void Update_TurretState(F32 dt);
+    virtual xVec3 get_target();
+    void ApplyAnimPhysics(F32 dt);
+    void RemoveEntryADEFs(zAttackTableEntry* entry, zAttackTableEntry* entryTable, xAnimState* fromState);
+    void RemoveSectionADEFs(zAttackTableSection* section, zAttackTableEntry* entryTable);
+    void Init_AttackTable();
+    void Init_Combat();
+    virtual bool DoCriticalCollisionCheck() const;
+    virtual const char* GetComboSection(S32 section) const;
+    virtual xHierarchyBoundInitData* GetHierarchyBoundInitData() const { return NULL; }
+    virtual F32 GetHierarchyMasterRadius() const { return 0.0f; }
+    bool TryDispatchAttack(zAttackTableInput input);
+    void RunAttack(zAttackTableEntry* entry, const zAttackTableTransition* transitionInfo);
+    void SetTurnToFace(F32 angle, F32 speed, bool allowAbort)
+    {
+        shouldTurnToFace = true;
+        turnToFaceAngle = angle;
+        turnToFaceSpeed = speed;
+        allowTurnToFaceAbort = allowAbort;
+    }
+    U16 GetAttackFlags() const;
+    void Update_Velocity(F32 dt);
+    virtual bool StayOnGround();
+    virtual void RegisterCollision(const SphereCollisionResults& scene_collide);
+    void Update_FlyCheatMode(F32);
+    F32 GetFacingAngle() const;
+    virtual void AbsControl(F32 x, F32 z, F32 dt);
+    virtual S32 SwingUpdate(F32, F32, F32);
+    F32 LerpTableEval(F32 phase, const F32* lerpTable, S32 numLerp);
+    void HandleArrive(xBase* sender);
+    virtual xEnt* get_floor_entity();
+    bool AutoDampenControls(F32* angle, F32* mag, F32);
+    bool DampenControls(F32* angle, F32* mag, F32 x, F32 y, F32);
+    void InitMoveSupression(U32 num_segments);
+    void InitMoveSupression(U32 point_num, F32 time, F32 value);
+    void Update_MoveSupression(F32 dt);
+    F32 ProcessMovementSupression(F32 unsupressed_magnitude);
+    void LeanUpdate(F32 diffAngle, F32 dt);
+    void Update_Control();
+    virtual void HandleFootstepCustom(zSurfAssetIN*) {}
+    virtual bool AcceptInput(zAttackTableInput) { return true; }
+    virtual void RunAttackFinish(zAttackTableEntry* entry);
+    virtual void AddStates(xAnimTable* table);
+    virtual void AddTransitions(xAnimTable* table);
+    virtual void SetJump(jump* new_jump);
+    virtual bool IsInteractioning() { return currAction != NULL; }
+    virtual bool AllowInteraction(zInteraction*) { return true; }
+    bool IsEnemyNear() const { return Get_nearEnemy(); }
+
+    U32 LandCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitFrontCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitBackCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LaunchFrontCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LaunchBackCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitEitherFrontCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitEitherBackCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 JumpFallCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitRunCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitDoneCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitLandCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 DeathCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 InfiniteFallDeathCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 DeathCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 ControlOffCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 TriggeredAnimCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 TriggeredAnimDoneCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 TurretStartCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 TurretEndCheck(xAnimTransition* tran, xAnimSingle* anim);
+    void IdleBeforeHandler12(xAnimPlay* play, xAnimState* state);
+    void IdleBeforeHandler3(xAnimPlay* play, xAnimState* state);
+    void IdleBeforeHandler4(xAnimPlay* play, xAnimState* state);
+    void IdleBeforeHandler(xAnimPlay* play, xAnimState* state, xAnimFile** extras, U32 extraCount);
+    U32 IdleAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 IdleNormalCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 IdleEnemyCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 IdleNormalStopCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 IdleEnemyStopCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 IdleCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 IdleStopCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 InactiveCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 InactiveCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 MoveAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 WalkAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 WalkNormalCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 WalkEnemyCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 RunAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 RunNormalCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 RunEnemyCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 SlipCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 AnyMoveCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 AnyStopCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 JumpCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 JumpCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LandWalkCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LandRunCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LandDeadCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LandCheck(xAnimTransition* tran, xAnimSingle* anim);
+    void LandBeforeEnter(xAnimPlay* play, xAnimState* state);
+    U32 FallCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 JumpSpringCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 AttackTableCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 AttackTableCB(xAnimTransition* tran, xAnimSingle* anim);
+
+    static U32 anAttackTableCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->AttackTableCB(tran, anim); }
+    static U32 anAttackTableCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->AttackTableCheck(tran, anim); }
+    static void anLandBeforeEnter(xAnimPlay* play, xAnimState* state, void* object) { ((zCommonPlayer*)object)->LandBeforeEnter(play, state); }
+    static void anIdleBeforeHandler4(xAnimPlay* play, xAnimState* state, void* object) { ((zCommonPlayer*)object)->IdleBeforeHandler4(play, state); }
+    static void anIdleBeforeHandler3(xAnimPlay* play, xAnimState* state, void* object) { ((zCommonPlayer*)object)->IdleBeforeHandler3(play, state); }
+    static void anIdleBeforeHandler12(xAnimPlay* play, xAnimState* state, void* object) { ((zCommonPlayer*)object)->IdleBeforeHandler12(play, state); }
+    static U32 anTurretEndCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->TurretEndCheck(tran, anim); }
+    static U32 anTurretStartCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->TurretStartCheck(tran, anim); }
+    static U32 anTriggeredAnimDoneCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->TriggeredAnimDoneCB(tran, anim); }
+    static U32 anTriggeredAnimCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->TriggeredAnimCheck(tran, anim); }
+    static U32 anRunEnemyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->RunEnemyCheck(tran, anim); }
+    static U32 anRunNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->RunNormalCheck(tran, anim); }
+    static U32 anSlipCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->SlipCheck(tran, anim); }
+    static U32 anWalkEnemyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->WalkEnemyCheck(tran, anim); }
+    static U32 anWalkNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->WalkNormalCheck(tran, anim); }
+    static U32 anIdleEnemyStopCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleEnemyStopCheck(tran, anim); }
+    static U32 anIdleStopCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleStopCB(tran, anim); }
+    static U32 anIdleNormalStopCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleNormalStopCheck(tran, anim); }
+    static U32 anIdleEnemyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleEnemyCheck(tran, anim); }
+    static U32 anIdleCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleCB(tran, anim); }
+    static U32 anIdleNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleNormalCheck(tran, anim); }
+    static U32 anInactiveCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->InactiveCB(tran, anim); }
+    static U32 anInactiveCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->InactiveCheck(tran, anim); }
+
+    void Set_upCloseAndPersonal() { uCommonPlayerFlags |= (1 << 0); }
+    void Set_turning() { uCommonPlayerFlags |= (1 << 1); }
+    void Set_comboFirst() { uCommonPlayerFlags |= (1 << 3); }
+    void Set_stopping() { uCommonPlayerFlags |= (1 << 4); }
+    void Set_stopAiming() { uCommonPlayerFlags |= (1 << 5); }
+    void Set_usingPower() { uCommonPlayerFlags |= (1 << 8); }
+
+    void Clear_upCloseAndPersonal() { uCommonPlayerFlags &= ~(1 << 0); }
+    void Clear_turning() { uCommonPlayerFlags &= ~(1 << 1); }
+    void Clear_comboDispatched() { uCommonPlayerFlags &= ~(1 << 2); }
+    void Clear_comboFirst() { uCommonPlayerFlags &= ~(1 << 3); }
+    void Clear_stopping() { uCommonPlayerFlags &= ~(1 << 4); }
+    void Clear_stopAiming() { uCommonPlayerFlags &= ~(1 << 5); }
+    void Clear_usingPower() { uCommonPlayerFlags &= ~(1 << 8); }
+    void Clear_ForceDeltaPos() { uCommonPlayerFlags &= ~(1 << 11); }
+
+    bool Get_upCloseAndPersonal() const { return (uCommonPlayerFlags >> 0) & 0x1; }
+    bool Get_turning() const { return (uCommonPlayerFlags >> 1) & 0x1; }
+    bool Get_comboFirst() const { return (uCommonPlayerFlags >> 3) & 0x1; }
+    bool Get_stopping() const { return (uCommonPlayerFlags >> 4) & 0x1; }
+    bool Get_stopAiming() const { return (uCommonPlayerFlags >> 5) & 0x1; }
     bool Get_usingPower() const { return (uCommonPlayerFlags >> 8) & 0x1; }
+    bool Get_turretTime() const { return (uCommonPlayerFlags >> 9) & 0x1; }
+    bool Get_ForceDeltaPos() const { return (uCommonPlayerFlags >> 11) & 0x1; }
 };
 
 extern F32 CENTER_OF_MASS_HEIGHT;

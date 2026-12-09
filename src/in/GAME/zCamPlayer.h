@@ -182,6 +182,7 @@ private:
     xMat4x3 snap_mat;
 
 public:
+    void set_rest_distance_offset(F32) {}
     void set_start_theta(F32 theta) { start_zone.theta = theta; start_zone.which |= 4; }
     void set_start_dist(F32 dist) { start_zone.dist = dist; start_zone.which |= 2; }
     void set_start_phi(F32 phi) { start_zone.phi = phi; start_zone.which |= 1; }

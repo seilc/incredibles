@@ -1,4 +1,88 @@
 #ifndef ZPICKUP_H
 #define ZPICKUP_H
 
+#include "xBase.h"
+#include "xDynAsset.h"
+#include "xVec3.h"
+#include "xModel.h"
+#include "xSnd.h"
+
+struct xShadowSimpleCache;
+
+class zPickup : public xBase
+{
+public:
+    enum eState
+    {
+        eOff,
+        eResting,
+        eFlyingToPlayer,
+        eFlyingToInterface
+    };
+
+    struct TableEntry
+    {
+        U32 typeHash;
+        U32 modelID;
+        U32 pulseModelID;
+        F32 pulseTime;
+        F32 pulseAddScale;
+        F32 pulseMoveDown;
+        F32 red;
+        F32 green;
+        F32 blue;
+        U32 color;
+        union
+        {
+            U32 flyingSoundGroupID;
+            xSndGroupHandle flyingSoundGroupHandle;
+        };
+        union
+        {
+            U32 usedSoundGroupID;
+            xSndGroupHandle usedSoundGroupHandle;
+        };
+        union
+        {
+            U32 cantUseSoundGroupID;
+            xSndGroupHandle cantUseSoundGroupHandle;
+        };
+        U8 healthGain;
+        U8 powerGain;
+        U8 saveFlag;
+        S8 bInitialized;
+    };
+
+    struct InstanceAsset : xDynAsset
+    {
+        U32 typeHash;
+        xVec3 pos;
+    };
+
+    static void TryBeGrabbedAll();
+
+    const xVec3& Pos() const
+    {
+        return !model ? xVec3::m_Null : (const xVec3&)model->Mat->pos;
+    }
+
+    xVec3& Pos()
+    {
+        static xVec3 null_xvec3 = { 0.0f, 0.0f, 0.0f };
+        return !model ? null_xvec3 : (xVec3&)model->Mat->pos;
+    }
+
+private:
+    TableEntry* tableEntry;
+    InstanceAsset* asset;
+    F32 glow_time;
+    eState state;
+    xModelInstance* model;
+    xModelInstance* effect_model;
+    void* fx;
+    xVec3 grabPos;
+    F32 timer;
+    xShadowSimpleCache* simpShadow;
+};
+
 #endif

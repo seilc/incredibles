@@ -56,4 +56,9 @@ inline void xBaseValidate(xBase* xb)
     xb->baseFlags |= k_XBASE_IS_VALID;
 }
 
+inline bool xBaseIsEntity(xBase* xb)
+{
+    return xb->baseFlags & k_XBASE_IS_ENTITY;
+}
+
 #endif

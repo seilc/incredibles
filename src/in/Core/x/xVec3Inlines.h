@@ -6,6 +6,13 @@ inline void xVec3Init(xVec3* v, F32 _x, F32 _y, F32 _z)
     v->x = _x, v->y = _y, v->z = _z;
 }
 
+inline void xVec3Init(xVec3& v, F32 _x, F32 _y, F32 _z)
+{
+    v.x = _x;
+    v.y = _y;
+    v.z = _z;
+}
+
 inline U32 xVec3Equals(const xVec3* a, const xVec3* b)
 {
     return xeq(a->x, b->x, 0.0f) && xeq(a->y, b->y, 0.0f) && xeq(a->z, b->z, 0.0f);
