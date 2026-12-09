@@ -404,6 +404,26 @@ public:
 
     static U32 anAttackTableCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->AttackTableCB(tran, anim); }
     static U32 anAttackTableCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->AttackTableCheck(tran, anim); }
+    static U32 anHitLandCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitLandCB(tran, anim); }
+    static U32 anLandDeadCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LandDeadCheck(tran, anim); }
+    static U32 anHitEitherBackCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitEitherBackCheck(tran, anim); }
+    static U32 anHitEitherFrontCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitEitherFrontCheck(tran, anim); }
+    static U32 anLaunchBackCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LaunchBackCheck(tran, anim); }
+    static U32 anLaunchFrontCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LaunchFrontCheck(tran, anim); }
+    static U32 anInfiniteFallDeathCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->InfiniteFallDeathCheck(tran, anim); }
+    static U32 anDeathCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->DeathCB(tran, anim); }
+    static U32 anDeathCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->DeathCheck(tran, anim); }
+    static U32 anHitBackCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitBackCheck(tran, anim); }
+    static U32 anHitFrontCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitFrontCheck(tran, anim); }
+    static U32 anHitCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitCB(tran, anim); }
+    static U32 anFallCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->FallCheck(tran, anim); }
+    static U32 anLandCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LandCheck(tran, anim); }
+    static U32 anLandRunCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LandRunCheck(tran, anim); }
+    static U32 anLandCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LandCB(tran, anim); }
+    static U32 anLandWalkCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LandWalkCheck(tran, anim); }
+    static U32 anControlOffCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->ControlOffCheck(tran, anim); }
+    static U32 anJumpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->JumpCB(tran, anim); }
+    static U32 anJumpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->JumpCheck(tran, anim); }
     static void anLandBeforeEnter(xAnimPlay* play, xAnimState* state, void* object) { ((zCommonPlayer*)object)->LandBeforeEnter(play, state); }
     static void anIdleBeforeHandler4(xAnimPlay* play, xAnimState* state, void* object) { ((zCommonPlayer*)object)->IdleBeforeHandler4(play, state); }
     static void anIdleBeforeHandler3(xAnimPlay* play, xAnimState* state, void* object) { ((zCommonPlayer*)object)->IdleBeforeHandler3(play, state); }
@@ -425,13 +445,6 @@ public:
     static U32 anIdleNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleNormalCheck(tran, anim); }
     static U32 anInactiveCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->InactiveCB(tran, anim); }
     static U32 anInactiveCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->InactiveCheck(tran, anim); }
-    static U32 anDeathCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->DeathCB(tran, anim); }
-    static U32 anDeathCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->DeathCheck(tran, anim); }
-    static U32 anFallCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->FallCheck(tran, anim); }
-    static U32 anLandRunCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LandRunCheck(tran, anim); }
-    static U32 anLandWalkCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LandWalkCheck(tran, anim); }
-    static U32 anJumpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->JumpCB(tran, anim); }
-    static U32 anJumpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->JumpCheck(tran, anim); }
 
     void Set_upCloseAndPersonal() { uCommonPlayerFlags |= (1 << 0); }
     void Set_turning() { uCommonPlayerFlags |= (1 << 1); }
@@ -440,6 +453,7 @@ public:
     void Set_stopAiming() { uCommonPlayerFlags |= (1 << 5); }
     void Set_usingPower() { uCommonPlayerFlags |= (1 << 8); }
     void Set_turretTime() { uCommonPlayerFlags |= (1 << 9); }
+    void Set_needStandUpSpeed() { uCommonPlayerFlags |= (1 << 10); }
 
     void Clear_upCloseAndPersonal() { uCommonPlayerFlags &= ~(1 << 0); }
     void Clear_turning() { uCommonPlayerFlags &= ~(1 << 1); }
@@ -449,6 +463,7 @@ public:
     void Clear_stopAiming() { uCommonPlayerFlags &= ~(1 << 5); }
     void Clear_usingPower() { uCommonPlayerFlags &= ~(1 << 8); }
     void Clear_turretTime() { uCommonPlayerFlags &= ~(1 << 9); }
+    void Clear_needStandUpSpeed() { uCommonPlayerFlags &= ~(1 << 10); }
     void Clear_ForceDeltaPos() { uCommonPlayerFlags &= ~(1 << 11); }
 
     bool Get_upCloseAndPersonal() const { return (uCommonPlayerFlags >> 0) & 0x1; }
@@ -458,6 +473,7 @@ public:
     bool Get_stopAiming() const { return (uCommonPlayerFlags >> 5) & 0x1; }
     bool Get_usingPower() const { return (uCommonPlayerFlags >> 8) & 0x1; }
     bool Get_turretTime() const { return (uCommonPlayerFlags >> 9) & 0x1; }
+    bool Get_needStandUpSpeed() const { return (uCommonPlayerFlags >> 10) & 0x1; }
     bool Get_ForceDeltaPos() const { return (uCommonPlayerFlags >> 11) & 0x1; }
 };
 
