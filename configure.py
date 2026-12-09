@@ -703,7 +703,7 @@ config.libs = [
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zNPC.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zNPCArmor.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zNPCBehavior.cpp"),
-            GameObject(NonMatching, "in/GAME/zNPCBehaviorFX.cpp"),
+            GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zNPCBehaviorFX.cpp"),
             GameObject(NonMatching, "in/GAME/zNPCBossOmnidroid.cpp"),
             GameObject(NonMatching, "in/GAME/zNPCCar.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zNPCCombat.cpp"),

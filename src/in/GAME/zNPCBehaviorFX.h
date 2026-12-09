@@ -2,8 +2,51 @@
 #define ZNPCBEHAVIORFX_H
 
 #include "zNPCCommon.h"
+#include "zEnergyStream.h"
+#include "zUberLaser.h"
+#include "xDecal.h"
 
 struct zShrapnelAsset;
+struct zDestructible;
+struct zLaserBeam;
+struct zFlameThrowerCfg;
+class zFlameThrower;
+struct ptank_pool;
+
+template <class T>
+class array
+{
+public:
+    S32 count;
+    T* data;
+
+    array()
+    {
+        count = 0;
+        data = NULL;
+    }
+
+    void create(S32 size)
+    {
+        allocate(size);
+    }
+
+    S32 size() const
+    {
+        return count;
+    }
+
+    T& operator[](S32 index)
+    {
+        return data[index];
+    }
+
+    void allocate(S32 size)
+    {
+        data = new (eMemStaticType_0, 0) T[size];
+        count = size;
+    }
+};
 
 namespace zNPC
 {
@@ -15,12 +58,76 @@ namespace zNPC
         zShrapnelAsset* shrapnel;
         xVec3 old_pos[2];
         F32 old_dt[2];
-        U8 destroyed_collidable;
+        bool destroyed_collidable;
 
+        virtual const char* getName() { return "shrapnel_death"; }
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual void setup();
         virtual void reset();
         virtual bool runnable(F32 dt);
+    };
+
+    // UNUSED: needed to match (speculative code)
+    class destructible_behavior : public behavior_implementation<common>
+    {
+    public:
+        U32 destID;
+        zDestructible* dest;
+
+        virtual const char* getName() { return "destructible_behavior"; }
+        virtual void setup();
+        virtual bool runnable(F32) { return true; }
+    };
+
+    class glare_bone : public behavior_implementation<common>
+    {
+    public:
+        S32 position_bone;
+        S32 aim_bone;
+        xVec3 position;
+        xModelTag tag;
+        U32 glareID;
+        S32 glareIdx;
+        F32 glareSize;
+
+        static void add_glare_bones(common* owner);
+
+        virtual const char* getName() { return "glare_bone"; }
+        virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
+                                  U32 toParamWidgetID);
+        virtual void update(F32 dt);
+        virtual void setup();
+        virtual void reset();
+        virtual bool exclusive() { return false; }
+        virtual bool runnable(F32) { return true; }
+    };
+
+    class flash_bone : public behavior_implementation<common>
+    {
+    public:
+        S32 position_bone;
+        S32 aim_bone;
+        union
+        {
+            xVec3 position;
+            xModelTag tag;
+        };
+        U32 glareID;
+        S32 glareIdx;
+        F32 glareSize;
+        F32 offset_size;
+
+        static void add_flash_bones(common* owner, array<flash_bone>& bones);
+
+        virtual const char* getName() { return "flash_bone"; }
+        virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
+                                  U32 toParamWidgetID);
+        virtual void update(F32 dt);
+        virtual void setup();
+        virtual void reset();
+        virtual bool exclusive() { return false; }
+        virtual bool runnable(F32) { return true; }
+        virtual void flash();
     };
 
     class bone_behavior : public behavior_implementation<common>
@@ -55,6 +162,25 @@ namespace zNPC
 
         void setup_base(const char* prefix);
         xVec3 get_position();
+        xVec3 get_direction();
+    };
+
+    class flame_bone : public firing_bone
+    {
+    public:
+        bool invert;
+        zFlameThrower* flamethrower;
+        zFlameThrowerCfg* cfg;
+
+        virtual const char* getName() { return "flame_bone"; }
+        virtual void setup();
+        virtual void reset();
+        virtual void render();
+        virtual bool exclusive() { return false; }
+        virtual bool runnable(F32 dt);
+
+        void turn_on();
+        void turn_off();
     };
 
     class muzzel_flash
@@ -76,7 +202,26 @@ namespace zNPC
             F32 fade_time;
         };
 
+        struct particle
+        {
+            xVec3 pos;
+            F32 size;
+            xVec3 vel;
+            F32 life;
+            F32 rot;
+            F32 rot_delta;
+            F32 pad2;
+            config* cfg;
+        };
+
+        static bool need_setup;
+        static config default_config;
+        static S32 system_id;
+
         static void setup();
+        static void static_setup();
+        static void emit(const xVec3& position, const xVec3& normal, F32& emit_remaining, F32 dt, config* cfg);
+        static S32 update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void* context);
     };
 
     class laser_bone : public firing_bone
@@ -102,15 +247,171 @@ namespace zNPC
         xColor color;
         muzzel_flash::config muzzel_flash_config;
 
+        virtual const char* getName() { return "laser_bone"; }
         virtual void update(F32 dt);
         virtual void setup();
         virtual void reset();
-        virtual bool runnable(F32 dt) { return true; }
+        virtual bool exclusive() { return false; }
+        virtual bool runnable(F32) { return true; }
+
+        void fire(F32 dt);
+        void fire(const xVec3& direction, F32 dt);
 
         static bool is_valid_bone(common* npc, S32 index)
         {
             return bone_behavior::is_valid_bone(npc, index, "FireAimBone");
         }
+    };
+
+    class auto_laser_bone : public laser_bone
+    {
+    public:
+        F32 round_delay;
+        F32 timer;
+        bool firing;
+
+        virtual void update(F32 dt);
+        virtual void setup();
+        virtual void reset()
+        {
+            timer = 0.0f;
+            firing = false;
+        }
+    };
+
+    class aim_bone : public bone_behavior
+    {
+    public:
+        S32 affect;
+        S32 aim_position_bone;
+        xModelTag tag;
+        xVec3 aim_direction;
+        xVec3 axis;
+        xQuat rotation;
+        F32 rotation_speed;
+        F32 max_rotation;
+        F32 min_rotation;
+        F32 current_rotation;
+        bool do_reset;
+
+        virtual const char* getName() { return "aim_bone"; }
+        virtual void update(F32 dt);
+        virtual void setup();
+        virtual void reset();
+        virtual void before_anim_matrices(xAnimPlay*, xQuat* pQuat, xVec3*, S32);
+        virtual bool exclusive() { return false; }
+        virtual bool runnable(F32) { return true; }
+
+        xVec3 bone_pos();
+        bool aim_reset(F32 dt);
+        void aim_at(const xVec3& target, F32 dt);
+        F32 aim(const xVec3& direction, F32 dt) { return aim(current_rotation + angle_diff(direction), dt); }
+        F32 angle_diff_model_space(xVec3 direction);
+        F32 angle_diff(xVec3 direction);
+        bool is_aimed(const xVec3& direction);
+        bool is_aimed(F32 angle);
+        bool is_aimed_model_space(const xVec3& direction);
+        F32 aim(F32 angle, F32 dt);
+    };
+
+    // UNUSED: needed to match (speculative code)
+    class translate_bone : public behavior_implementation<common>
+    {
+    public:
+        xVec3 max_translation;
+        F32 amount;
+        U8 bone;
+
+        virtual const char* getName() { return "translate_bone"; }
+        virtual bool runnable(F32) { return true; }
+    };
+
+    class flashing_light_bone : public bone_behavior
+    {
+    public:
+        xColor color;
+        F32 half_size;
+        xModelTag tag;
+        F32 period;
+        F32 timer;
+
+        virtual const char* getName() { return "flashing_light_bone"; }
+        virtual void update(F32 dt);
+        virtual void setup();
+        virtual void exit();
+        virtual void reset();
+        virtual void render_extra();
+        virtual bool exclusive() { return false; }
+        virtual bool runnable(F32) { return true; }
+    };
+
+    class energy_bone : public firing_bone
+    {
+    public:
+        xVec3 last_position;
+        bool last_frame_on;
+        bool on;
+        bool active_streams;
+        bool had_last_point;
+        S32 damage;
+        S32 energy_bone_id;
+        S32 energy_aim_bone;
+        xModelTag tag;
+        xVec3 last_decal_point;
+        xVec3 stream_end;
+        xVec3 stream_start;
+        U32 stream_handles[3];
+        F32 emit_remaining;
+        F32 burn_mark_size;
+
+        static EnergyStream::config energy_config;
+        static xDecal::emit_context context;
+
+        virtual const char* getName() { return "energy_bone"; }
+        virtual void update(F32 dt);
+        virtual void setup();
+        virtual void reset();
+        virtual void enter_state(const behavior_implementation<common>*);
+        virtual void exit_state();
+        virtual bool exclusive() { return false; }
+        virtual bool runnable(F32) { return true; }
+
+        static void static_scene_setup();
+        void recalculate_streams();
+        void emit_decal(const xVec3& point, const xVec3& direction);
+    };
+
+    class uber_laser_bone : public firing_bone
+    {
+    public:
+        F32 current_target_dist;
+        F32 timer;
+        U32 uber_laser_handle;
+        F32 max_laser_distance;
+        z::uber_laser::config cfg;
+
+        virtual const char* getName() { return "uber_laser_bone"; }
+        virtual void update(F32 dt);
+        virtual void setup();
+        virtual void reset() { uber_laser_handle = 0; }
+        virtual bool exclusive() { return false; }
+        virtual bool runnable(F32 dt) { return is_firing(); }
+
+        void fire();
+        void fire(const xVec3& dest);
+        void stop_firing();
+        bool is_firing() { return uber_laser_handle != 0; }
+    };
+
+    // UNUSED: needed to match (speculative code)
+    class laser_beam_bone : public bone_behavior
+    {
+    public:
+        zLaserBeam* laser_beam;
+        xModelTag tag;
+
+        virtual const char* getName() { return "laser_beam_bone"; }
+        virtual void setup();
     };
 
     template <class T>

@@ -150,6 +150,7 @@ public:
     void stop_firing() { xSndMgrStop(shoot_sound); state = FADE; time = 0.0f; }
     static bool state_change(F32 time) { return time < 0.0f; }
 
+    F32 get_time() { return time; }
     uber_state get_state() { return state; }
 };
 

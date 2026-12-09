@@ -51,6 +51,12 @@ namespace z
               S32 damage, F32 shake, F32 max_laser_distance, F32 knockback_speed, U32 markID, bool use_glare,
               const xColor& color);
         void destroy();
+
+        void make_explosive(S32 type)
+        {
+            explosion_id = type;
+        }
+
         void update(F32 dt);
         static void post_render_start();
         void post_render_2d() const;
