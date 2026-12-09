@@ -48,7 +48,7 @@ void xGroupSetup(xGroup* g)
             if (g->item[i]) {
                 g->flg_group |= XGRP_FLG_HASWIDGET;
             } else {
-                g->item[i] = (xBase*)xSTFindAsset(id, NULL);
+                g->item[i] = (xBase*)xSTFindAsset(id);
 
                 if (g->item[i]) {
                     g->flg_group |= XGRP_FLG_HASASSET;

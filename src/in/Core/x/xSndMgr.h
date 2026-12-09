@@ -84,7 +84,7 @@ void xSndMgrSceneExit();
 void xSndMgrExit();
 bool xSndMgrDoesEffects(S16 eSoundCategory);
 void xSndMgrStopSounds(S16 eSoundCategory, bool bSkipPaused);
-void xSndMgrPauseSounds(S16 eSoundCategory, bool bPaused, bool bPauseFutureSoundsOfThisType);
+void xSndMgrPauseSounds(S16 eSoundCategory, bool bPaused, bool bPauseFutureSoundsOfThisType = true);
 void xSndMgrCutscenePause(S16 eSoundCategory, bool bPaused, bool bPauseFutureSoundsOfThisType);
 void xSndMgrSetUserVolume(S16 eSoundCategory, F32 fVolume);
 F32 xSndMgrGetUserVolume(S16 eSoundCategory);

@@ -131,7 +131,7 @@ void xFXCameraTexture::begin_render(S32 clear_flags, U32 fbmsk_write, U32, F32 n
     }
 
     if (fbmsk_write != iDrawGetFBMSK())
-        iDrawSetFBMSK(fbmsk_write, 0xFFFFFFFF, true);
+        iDrawSetFBMSK(fbmsk_write);
 
     RwCameraClear(cam, (RwRGBA*)&bgcolor, clear_flags);
 

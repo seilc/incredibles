@@ -24,15 +24,15 @@ void zTrainPathJunction::InitDone()
 
     for (zTrainPathJunction* junct = all_junctions; junct != NULL; junct = junct->next) {
         if (junct->junct_asset->in_spline) {
-            junct->in_spline = (x::NURBS*)xSTFindAsset(junct->junct_asset->in_spline, NULL);
+            junct->in_spline = (x::NURBS*)xSTFindAsset(junct->junct_asset->in_spline);
         }
 
         if (junct->junct_asset->out1_spline) {
-            junct->out1_spline = (x::NURBS*)xSTFindAsset(junct->junct_asset->out1_spline, NULL);
+            junct->out1_spline = (x::NURBS*)xSTFindAsset(junct->junct_asset->out1_spline);
         }
 
         if (junct->junct_asset->out2_spline) {
-            junct->out2_spline = (x::NURBS*)xSTFindAsset(junct->junct_asset->out2_spline, NULL);
+            junct->out2_spline = (x::NURBS*)xSTFindAsset(junct->junct_asset->out2_spline);
         }
     }
 }

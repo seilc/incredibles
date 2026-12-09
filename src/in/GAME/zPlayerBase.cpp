@@ -68,7 +68,7 @@ void zPlayerLoadHIP(U32 sceneID)
 
     sMemDepthJustHIPStartPlayer = xMemPushBase();
 
-    zSceneLoadPackFile(tagPlayer, ZSCENE_LOAD_HIP, false, NULL);
+    zSceneLoadPackFile(tagPlayer, ZSCENE_LOAD_HIP, false);
 
     globals.playerLoaded = true;
 }
@@ -79,7 +79,7 @@ void zPlayerUnloadHIP()
 
     xSTUnLoadSceneMany(globals.playerTag, 0x1 | 0x4);
     iSndSceneExit();
-    xUtil_idtag2string(globals.playerTag, 0);
+    xUtil_idtag2string(globals.playerTag);
     xMemPopBase(sMemDepthJustHIPStartPlayer);
 
     sMemDepthJustHIPStartPlayer = -1;

@@ -1849,7 +1849,7 @@ void zCommonPlayer::Init_AttackTable()
             xVec3 tempPositions[64];
             xQuat tempQuats[64];
             xMat4x3 tempMats[64];
-            xAnimFileEval(animState->Data, attackState->climaxTime, NULL, 0, tempPositions, tempQuats, NULL);
+            xAnimFileEval(animState->Data, attackState->climaxTime, NULL, 0, tempPositions, tempQuats);
             iModelAnimMatrices(model->Data, tempQuats, tempPositions, (RwMatrix*)tempMats);
 
             U32 bone = attackState->hitBone[0].bone;
@@ -3411,13 +3411,13 @@ void zCommonPlayer::AddStates(xAnimTable* table)
 {
     zPlayer::AddStates(table);
 
-    xAnimTableNewStateMany(table, "Idle01", 2, AnimState_EndTranToSelf, 0x2004000, 1.0f, NULL, NULL, 0.0f, NULL, NULL, anIdleBeforeHandler12, NULL, NULL);
+    xAnimTableNewStateMany(table, "Idle01", 2, AnimState_EndTranToSelf, 0x2004000, 1.0f, NULL, NULL, 0.0f, NULL, NULL, anIdleBeforeHandler12);
     xAnimTableNewState(table, "Idle03", AnimState_EndTransition, 0x2004000, 1.0f, NULL, NULL, 0.0f, NULL, NULL, anIdleBeforeHandler3);
     xAnimTableNewState(table, "Idle04", AnimState_EndTransition, 0x2004000, 1.0f, NULL, NULL, 0.0f, NULL, NULL, anIdleBeforeHandler4);
-    xAnimTableNewStateMany(table, "Idle05", 2, AnimState_EndTransition, 0x400A, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter, NULL, NULL);
-    xAnimTableNewStateMany(table, "Walk01", 2, AnimState_EndLoop, 0x4022, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter, NULL, NULL);
+    xAnimTableNewStateMany(table, "Idle05", 2, AnimState_EndTransition, 0x400A, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter);
+    xAnimTableNewStateMany(table, "Walk01", 2, AnimState_EndLoop, 0x4022, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter);
     xAnimTableNewState(table, "Move01", AnimState_EndLoop, 0x4002, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter);
-    xAnimTableNewStateMany(table, "Run01", 2, AnimState_EndLoop, 0x8023, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter, NULL, NULL);
+    xAnimTableNewStateMany(table, "Run01", 2, AnimState_EndLoop, 0x8023, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter);
     xAnimTableNewState(table, "Cheat01", AnimState_EndLoop, 0x3, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter);
     xAnimTableNewState(table, "Menu01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter);
     xAnimTableNewState(table, "Turret01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter);

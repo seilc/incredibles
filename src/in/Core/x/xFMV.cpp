@@ -23,13 +23,13 @@ void xFMVPauseSound(bool doPause)
 static void DefaultFMVPauseSoundCB(bool doPause)
 {
     if (zGameIsPaused()) {
-        xSndMgrPauseSounds(xSndCat_UI, doPause, true);
+        xSndMgrPauseSounds(xSndCat_UI, doPause);
 
         if (zMenuRunning()) {
-            xSndMgrPauseSounds(xSndCat_MUSIC, doPause, true);
+            xSndMgrPauseSounds(xSndCat_MUSIC, doPause);
         }
     } else {
-        xSndMgrPauseSounds(xSndCat_ALL, doPause, true);
+        xSndMgrPauseSounds(xSndCat_ALL, doPause);
     }
 }
 

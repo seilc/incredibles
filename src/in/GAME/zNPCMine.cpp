@@ -27,8 +27,7 @@ namespace zNPC
 
     void initial_anim::add_states(xAnimTable* table)
     {
-        xAnimTableNewState(table, "IA_T_First01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL,
-                           NULL, NULL);
+        xAnimTableNewState(table, "IA_T_First01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     }
 
     void initial_anim::update(F32 dt)
@@ -52,15 +51,14 @@ namespace zNPC
     void mine_charge::add_states(xAnimTable* table)
     {
         xAnimTableNewState(table, "MC_T_AttackStart01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
-                           NULL, NULL, NULL);
-        xAnimTableNewState(table, "MC_L_AttackLoop01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
-                           NULL, NULL, NULL);
+                           NULL);
+        xAnimTableNewState(table, "MC_L_AttackLoop01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     }
 
     void mine_charge::add_transitions(xAnimTable* table)
     {
         xAnimTableNewTransition(table, "MC_T_AttackStart01", "MC_L_AttackLoop01", NULL, NULL,
-                                AnimTransition_Default, 0, 0.0f, 0.0f, 0, 0, 0.1f, NULL);
+                                AnimTransition_Default, 0, 0.0f, 0.0f, 0, 0, 0.1f);
     }
 
     void mine_charge::setup()
@@ -92,8 +90,7 @@ namespace zNPC
 
     void mine_home::add_states(xAnimTable* table)
     {
-        xAnimTableNewState(table, "MH_L_Return01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL,
-                           NULL, NULL);
+        xAnimTableNewState(table, "MH_L_Return01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     }
 
     void mine_home::update(F32 dt)

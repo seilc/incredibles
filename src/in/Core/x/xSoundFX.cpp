@@ -116,11 +116,10 @@ static void xSoundFXPlay(xSoundFX* sfx)
         xEnt* attachEnt = (xEnt*)zSceneFindObject(sfx->asset->attachID);
 
         if (attachEnt) {
-            sfx->sndHandle =
-                xSndMgrPlay(sfx->asset->soundAsset, xSnd_FOLLOW, xEntGetPos(attachEnt), NULL, attachEnt, NULL, NULL);
+            sfx->sndHandle = xSndMgrPlay(sfx->asset->soundAsset, xSnd_FOLLOW, xEntGetPos(attachEnt), NULL, attachEnt);
         }
     } else {
-        sfx->sndHandle = xSndMgrPlay(sfx->asset->soundAsset, 0, &sfx->asset->pos, NULL, NULL, NULL, NULL);
+        sfx->sndHandle = xSndMgrPlay(sfx->asset->soundAsset, 0, &sfx->asset->pos);
     }
 }
 

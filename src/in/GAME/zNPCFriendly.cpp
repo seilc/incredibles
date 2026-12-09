@@ -18,8 +18,7 @@ namespace zNPC
 
     void speak::add_states(xAnimTable* table)
     {
-        xAnimTableNewState(table, "SP_L_Talk01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL,
-                           NULL, NULL);
+        xAnimTableNewState(table, "SP_L_Talk01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     }
 
     DECOMP_FORCEACTIVE("Talkative", "MaxTalkDistance", "StartConversationDistance", "L1_BUTTON",
@@ -28,8 +27,7 @@ namespace zNPC
 
     void idle::add_states(xAnimTable* table)
     {
-        xAnimTableNewState(table, "ID_L_Idle01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL,
-                           NULL, NULL);
+        xAnimTableNewState(table, "ID_L_Idle01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     }
 
     void idle::enter_state(const behavior_implementation<common>*)
@@ -39,16 +37,14 @@ namespace zNPC
 
     void buddy_anim::add_states(xAnimTable* table)
     {
-        xAnimTableNewState(table, "BA_L_Cycle01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL,
-                           NULL, NULL);
-        xAnimTableNewState(table, "BA_T_Hit01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL,
-                           NULL, NULL);
+        xAnimTableNewState(table, "BA_L_Cycle01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+        xAnimTableNewState(table, "BA_T_Hit01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     }
 
     void buddy_anim::add_transitions(xAnimTable* table)
     {
         xAnimTableNewTransition(table, "BA_T_Hit01", "BA_L_Cycle01", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f,
-                                0, 0, 0.1f, NULL);
+                                0, 0, 0.1f);
     }
 
     void buddy_anim::enter_state(const behavior_implementation<common>*)

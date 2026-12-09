@@ -47,7 +47,7 @@ void zSystemMsgUIEnterScene(zUI* from, zUI* ui, U32 sceneID)
 
     ((zUICustomSysMessageManager*)pSysMessageManager_Custom)->ShowSystemMessage(
         ZDSP_elcb_event, eEventUISysMsgWaitResponse, eEventWarpGo, toParams, from, NULL, 0,
-        xTextFindString(xStrHash("UI TXT SYS MSG CHANGE MISSION"), NULL));
+        xTextFindString(xStrHash("UI TXT SYS MSG CHANGE MISSION")));
 
     from->Signal(ui, eEventUIFocusOff_Unselect);
 }
@@ -101,7 +101,7 @@ bool zUICustomBattleModeSelectPlayerManager::HandleEvent(xBase* from, U32 toEven
         if (texture_scene_loaded) {
             xSTUnLoadScene(IDTAG('U','T','_','T'), 1);
             xSTUnLoadScene(IDTAG('U','T','_','T'), 2);
-            imagePlayer->SetTexture(0, false);
+            imagePlayer->SetTexture(0);
             texture_scene_loaded = false;
         }
         break;
@@ -114,7 +114,7 @@ bool zUICustomBattleModeSelectPlayerManager::HandleEvent(xBase* from, U32 toEven
         if (texture_scene_loaded) {
             xSTUnLoadScene(IDTAG('U','T','_','T'), 1);
             xSTUnLoadScene(IDTAG('U','T','_','T'), 2);
-            imagePlayer->SetTexture(0, false);
+            imagePlayer->SetTexture(0);
             texture_scene_loaded = false;
         }
         break;
@@ -244,13 +244,13 @@ void zUICustomBattleModeSelectPlayerManager::UpdateImage()
     if (maxContents != 0) {
         playerDescription->SetText("");
         playerDescription->visible = false;
-        imagePlayer->SetTexture(0, false);
+        imagePlayer->SetTexture(0);
 
         if (battle_players[displayIndex].contentType == TYPE_LOCAL) {
             U32 id = xStrHash(battle_players[displayIndex].imagename);
-            imagePlayer->SetTexture(id, false);
+            imagePlayer->SetTexture(id);
         } else {
-            imagePlayer->SetTexture(0, false);
+            imagePlayer->SetTexture(0);
         }
     }
 }

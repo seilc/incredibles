@@ -20,15 +20,15 @@ namespace z
     RpAtomic* find_model(const char* model_name, U32& modelID)
     {
         modelID = xStrHashCat(xStrHash(model_name), ".minf");
-        if (xSTFindAsset(modelID, NULL)) {
+        if (xSTFindAsset(modelID)) {
             return NULL;
         }
 
         modelID = xStrHashCat(xStrHash(model_name), ".dff");
-        RpAtomic* model = (RpAtomic*)xSTFindAsset(modelID, NULL);
+        RpAtomic* model = (RpAtomic*)xSTFindAsset(modelID);
         if (!model) {
             modelID = xStrHash(model_name);
-            model = (RpAtomic*)xSTFindAsset(modelID, NULL);
+            model = (RpAtomic*)xSTFindAsset(modelID);
         }
 
         return model;
@@ -39,10 +39,10 @@ namespace z
         U32 modelID;
         RpAtomic* model = find_model(model_name, modelID);
         if (model) {
-            return xModelInstanceAlloc(model, NULL, 0, 0, NULL);
+            return xModelInstanceAlloc(model, NULL, 0);
         }
 
-        return zEntRecurseModelInfo(xSTFindAsset(modelID, NULL), NULL);
+        return zEntRecurseModelInfo(xSTFindAsset(modelID), NULL);
     }
 
     void free_model(xModelInstance* model)
@@ -65,7 +65,7 @@ namespace z
 
         const char* shrapnel_name = zParamGetString(parameters, parameters_size, "Shrapnel", NULL);
         if (shrapnel_name) {
-            type->shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnel_name), NULL);
+            type->shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnel_name));
         } else {
             type->shrapnel = NULL;
         }

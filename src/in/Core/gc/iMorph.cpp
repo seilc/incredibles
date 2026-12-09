@@ -99,7 +99,7 @@ static void MorphCommon(RpAtomic* model, RwMatrix* mat, S16** v_array, S16* weig
 
     if (!usr) {
         if (s_numV <= 0x4000 / sizeof(RwV3d)) {
-            temp_scratch = xMemScratchPush(0x4000, 0);
+            temp_scratch = xMemScratchPush(0x4000);
         }
 
         if (temp_scratch) {

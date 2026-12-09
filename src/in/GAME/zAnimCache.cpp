@@ -34,7 +34,7 @@ void fillInCache(zAnimCacheEntry* cacheEntry, RpAtomic* model, F32 startTime, F3
 
     xVec3* currentCachePos = cacheEntry->data;
     for (F32 time = startTime; time <= endTime; time += (1.0f / 240.0f)) {
-        xAnimFileEval(cacheEntry->animFile, time, NULL, 0, tempPositions, tempQuats, NULL);
+        xAnimFileEval(cacheEntry->animFile, time, NULL, 0, tempPositions, tempQuats);
         iModelAnimMatrices(model, tempQuats, tempPositions, (RwMatrix*)tempMats);
         *currentCachePos = tempMats[cacheEntry->bone + 1].pos;
         currentCachePos++;

@@ -109,7 +109,7 @@ S32 xMemGetBase();
 void xMemPoolSetup(xMemPool* pool, void* buffer, U32 nextOffset, U32 flags, xMemPoolInitCallback initCB, U32 size, U32 count, U32 numRealloc);
 void* xMemPoolAlloc(xMemPool* pool);
 void xMemPoolFree(xMemPool* pool, void* data);
-void* xMemScratchPush(U32 size, U32 align);
+void* xMemScratchPush(U32 size, U32 align = 0);
 void xMemScratchPop(void* mem);
 void* xMemGrowAlloc(U32 heapID, U32 size);
 void* xMemAlloc(U32 heapID, U32 size, S32 align);

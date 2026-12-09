@@ -155,7 +155,7 @@ void xFXHighDynamicRangeStartRender()
     HDR_brightening = false;
 
     U32 mask = iDrawGetFBMSK();
-    iDrawSetFBMSK(0xFFFFFF, 0xFFFFFFFF, true);
+    iDrawSetFBMSK(0xFFFFFF);
 
     RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, 0);
 
@@ -181,7 +181,7 @@ void xFXHighDynamicRangeStartRender()
     set_vert(verts[3], FB_XRES, FB_YRES, 0.0f, 0.0f, clearcolor, rcz, nsz);
     RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, verts, 4);
 
-    iDrawSetFBMSK(mask, 0xFFFFFFFF, true);
+    iDrawSetFBMSK(mask);
 
     zRenderState(SDRS_HDRBeginRender);
 }

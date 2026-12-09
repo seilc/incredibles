@@ -125,7 +125,7 @@ void xOneLinerManager::PlaySound(S32 index, F32 currentTime)
 
 void xOneLinerManager::play()
 {
-    xSndMgrPlay(m_currentSoundID, 0, NULL, NULL, NULL, NULL, NULL);
+    xSndMgrPlay(m_currentSoundID, 0, NULL);
     m_iNextSound = -1;
 }
 

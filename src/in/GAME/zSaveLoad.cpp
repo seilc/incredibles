@@ -292,7 +292,7 @@ void DisplayPrompt(S32 prompt, U32 textID, bool replace)
         }
     }
 
-    uiText->SetText(xTextFindString(zSaveLoadUITable[textID].nameID, NULL));
+    uiText->SetText(xTextFindString(zSaveLoadUITable[textID].nameID));
     zSaveLoad_UIEvent(prompt, eEventUISignalActivateScreen);
     if (prompt == SL_UI_LOADSAVE_PROMPT_CONTROLLER) {
         promptStartTime = iTimeGet();

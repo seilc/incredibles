@@ -76,14 +76,14 @@ void zProgressScript_WalkForward(zProgressScript* s, F32 percent)
             if (event->paramWidget) {
                 paramWidget = zSceneFindObject(event->paramWidget);
                 if (!paramWidget) {
-                    paramWidget = (xBase*)xSTFindAsset(event->paramWidget, NULL);
+                    paramWidget = (xBase*)xSTFindAsset(event->paramWidget);
                 }
             }
 
             S32 index = s->current >> 5;
             S32 bit = 1 << (s->current & 0x1f);
             if (!(event->flags & 0x1) || !(bit & s->flags[index])) {
-                zEntEvent(s, 0, b, event->paramEvent, event->param, paramWidget, event->paramWidget, FE_NO);
+                zEntEvent(s, 0, b, event->paramEvent, event->param, paramWidget, event->paramWidget);
                 s->flags[index] |= bit;
             }
         }
@@ -108,14 +108,14 @@ void zProgressScript_WalkBack(zProgressScript* s, F32 percent)
             if (event->paramWidget) {
                 paramWidget = zSceneFindObject(event->paramWidget);
                 if (!paramWidget) {
-                    paramWidget = (xBase*)xSTFindAsset(event->paramWidget, NULL);
+                    paramWidget = (xBase*)xSTFindAsset(event->paramWidget);
                 }
             }
 
             S32 index = (s->current - 1) >> 5;
             S32 bit = 1 << ((s->current - 1) & 0x1f);
             if (!(event->flags & 0x1) || !(bit & s->flags[index])) {
-                zEntEvent(s, 0, b, event->paramEvent, event->param, paramWidget, event->paramWidget, FE_NO);
+                zEntEvent(s, 0, b, event->paramEvent, event->param, paramWidget, event->paramWidget);
                 s->flags[index] |= bit;
             }
         }

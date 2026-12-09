@@ -753,7 +753,7 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                                         culled = xModelBoxCull(&worldbox);
                                         iModelSetWorldBoundFromBox(model, &worldbox);
                                     } else {
-                                        iModelWorldBoundSphere(model, animMat, NULL);
+                                        iModelWorldBoundSphere(model, animMat);
                                     }
 
                                     if (!culled) {
@@ -798,7 +798,7 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                                 culled = xModelBoxCull(&worldbox);
                                 iModelSetWorldBoundFromBox(model, &worldbox);
                             } else {
-                                iModelWorldBoundSphere(model, animMat, NULL);
+                                iModelWorldBoundSphere(model, animMat);
                             }
 
                             if (!culled) {
@@ -848,7 +848,7 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                     xLightKit_Enable(NULL, xglobals->currWorld);
 
                     static xVec3 shadVec = { 0.0f, -1.0f, 0.0f };
-                    xShadowSetLight(&center, &shadVec, 1.0f);
+                    xShadowSetLight(&center, &shadVec);
                     xShadowVertical_FillCache(&scache, &center, fillCacheRadius, 6.0f, 0.0871557f);
 
                     xShadowCameraUpdate(&smod, (void (*)(void*))CutsceneShadowRender, &center, fillCacheRadius, 0);

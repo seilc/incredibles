@@ -61,7 +61,7 @@ namespace zHud
 
     void DashMeter::setup()
     {
-        m_SpeedMeterText = xTextFindString("DASH_HUD_SPEEDMETER", NULL);
+        m_SpeedMeterText = xTextFindString("DASH_HUD_SPEEDMETER");
 
         U32 meterID = xStrHash("DashMeter"), countdownTimerID = xStrHash("countdown_timer"),
             levelpercentID = xStrHash("LEVELPERCENT"), speedmeterID = xStrHash("SPEEDMETER"),

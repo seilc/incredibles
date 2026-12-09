@@ -124,7 +124,7 @@ namespace {
     RwRaster* raster_pulse_glare(U32 id)
     {
         RwTexture* texture = NULL;
-        texture = (RwTexture*)xSTFindAsset(id, NULL);
+        texture = (RwTexture*)xSTFindAsset(id);
         if (texture) {
             return texture->raster;
         }

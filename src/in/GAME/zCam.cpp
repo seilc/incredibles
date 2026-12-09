@@ -65,7 +65,7 @@ void zCamSceneEnter(zScene& scene, const xMat4x3& mat)
 
 void zCamSceneExit()
 {
-    xDebugRemoveTweaks("Camera|Follow|", NULL, NULL);
+    xDebugRemoveTweaks("Camera|Follow|");
 
     globals.cam->destroy();
     globals.screen->destroy();

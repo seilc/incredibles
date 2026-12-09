@@ -21,7 +21,7 @@ namespace
 
 void zTurretSmokeSystem::setup()
 {
-    texture = (RwTexture*)xSTFindAsset(xStrHash("ExplosionFlash_Smoke_tan_64"), NULL);
+    texture = (RwTexture*)xSTFindAsset(xStrHash("ExplosionFlash_Smoke_tan_64"));
     if (!texture) {
         systemID = -1;
         return;

@@ -111,7 +111,7 @@ void xEntMotionSetup(xEntMotion* motion, xScene*)
     else if (motion->type == k_XENTMOTIONTYPE_ORBIT) {
     } else if (motion->type == k_XENTMOTIONTYPE_MP) {
     } else if (motion->type == k_XENTMOTIONTYPE_SPLINE) {
-        motion->spl.spline = (x::NURBS*)xSTFindAsset(motion->asset->spl.spline_id, NULL);
+        motion->spl.spline = (x::NURBS*)xSTFindAsset(motion->asset->spl.spline_id);
         motion->spl.u = motion->spl.spline->start();
     }
     else if (motion->type == k_XENTMOTIONTYPE_PEN) {

@@ -834,7 +834,7 @@ bool xCamSupportLOSBar::collide_pivot()
             xVec3 tohit0, tohit1;
             xDrawSetColor(g_YELLOW);
             xDrawSetColor(g_RED);
-            xDrawSphere(&impact, 0.05f, 0xC0006);
+            xDrawSphere(&impact, 0.05f);
             tohit0 = from_cap.start * (1.0f - from_t) + from_cap.end * from_t;
             tohit1 = tohit0 + from_tohit;
             xDrawLine(&tohit0, &tohit1);
@@ -884,7 +884,7 @@ bool xCamSupportLOSBar::collide_compress()
     coll.flags = 0x800;
     sphere_hits_scene(o, coll);
     if (losbar_tweak::render_coll_compress && (coll.flags & k_HIT_IT)) {
-        xDrawSphere(&o, 0xC0006);
+        xDrawSphere(&o);
     }
 
     start.assign(origin.x, origin.y + rail_yoffset, origin.z);

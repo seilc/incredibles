@@ -135,7 +135,7 @@ static RpAtomic* iModelStreamRead(RwStream* stream)
     RwBBox tmpbbox = { { 1000.0f, 1000.0f, 1000.0f }, { -1000.0f, -1000.0f, -1000.0f } };
     instance_world = RpWorldCreate(&tmpbbox);
 
-    instance_camera = iCameraCreate(FB_XRES, FB_YRES, 0);
+    instance_camera = iCameraCreate(FB_XRES, FB_YRES);
     RpWorldAddCamera(instance_world, instance_camera);
 
     gLastAtomicCount = 0;
@@ -408,7 +408,7 @@ static inline void SkinXform(xVec3* dest, const xVec3* vert, RwMatrix* mat, cons
                              const U32* idx, U32 count)
 {
     U32 catMatFlags[2] = { 0, 0 };
-    RwMatrix* catmat = (RwMatrix*)xMemScratchPush(IANIM_MAX_BONES * sizeof(RwMatrix), 0);
+    RwMatrix* catmat = (RwMatrix*)xMemScratchPush(IANIM_MAX_BONES * sizeof(RwMatrix));
 
     RwMatrix* rootmat = mat;
     mat++;

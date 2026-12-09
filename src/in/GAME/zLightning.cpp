@@ -740,7 +740,7 @@ bool zLightningCull(zLightning* l, F32& distanceFade)
 
 void zLightningRender()
 {
-    xFXHighDynamicRangeBrighten(true, false);
+    xFXHighDynamicRangeBrighten(true);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
 
@@ -783,7 +783,7 @@ void zLightningRender()
         }
     }
 
-    xFXHighDynamicRangeBrighten(false, false);
+    xFXHighDynamicRangeBrighten(false);
 }
 
 void zLightningKill(zLightning* l)

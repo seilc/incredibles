@@ -52,7 +52,7 @@ namespace zNPC
 
     void set_update_cull()
     {
-        zSceneForAllBase(update_cull_cb, eBaseTypeNPC, NULL);
+        zSceneForAllBase(update_cull_cb, eBaseTypeNPC);
     }
 
     namespace
@@ -80,7 +80,7 @@ namespace zNPC
 
                 if (npc->commonFlags.cast_shadow && !npc->commonFlags.complex_shadow &&
                     npc->simpShadow->alpha != 0) {
-                    xShadowSimple_Add(npc->simpShadow, npc, npc->shadow_radius, 1.0f);
+                    xShadowSimple_Add(npc->simpShadow, npc, npc->shadow_radius);
                 }
             }
 
@@ -442,8 +442,7 @@ namespace zNPC
     void common::deactivate()
     {
         if (model->Anim) {
-            xAnimPlaySetState(model->Anim->Single, xAnimTableGetState(model->Anim->Table, "ERROR"),
-                              0.0f);
+            xAnimPlaySetState(model->Anim->Single, xAnimTableGetState(model->Anim->Table, "ERROR"));
         }
 
         commonFlags.active = false;
@@ -745,7 +744,7 @@ namespace zNPC
         initialize_bounds(scale);
 
         if (commonFlags.cast_shadow) {
-            xShadowSimple_CacheInit(simpShadow, this, 80);
+            xShadowSimple_CacheInit(simpShadow, this);
 
             if (commonFlags.complex_shadow) {
                 shadow_strength = 0.3f;

@@ -16,13 +16,13 @@ S32 TexturesOpen()
     RwTextureSetAutoMipmapping(TRUE);
     RwTextureSetMipmapping(TRUE);
 
-    iWaterBumpTex = (RwTexture*)xSTFindAsset(iWaterBumpTexID, NULL);
+    iWaterBumpTex = (RwTexture*)xSTFindAsset(iWaterBumpTexID);
     if (iWaterBumpTex) {
         RwTextureSetFilterMode(iWaterBumpTex, rwFILTERLINEARMIPLINEAR);
         RwTextureSetAddressing(iWaterBumpTex, rwTEXTUREADDRESSWRAP);
     }
 
-    iWaterEnvTex = (RwTexture*)xSTFindAsset(iWaterEnvTexID, NULL);
+    iWaterEnvTex = (RwTexture*)xSTFindAsset(iWaterEnvTexID);
     if (iWaterEnvTex) {
         RwTextureSetFilterMode(iWaterEnvTex, rwFILTERLINEARMIPLINEAR);
         RwTextureSetAddressing(iWaterEnvTex, rwTEXTUREADDRESSCLAMP);

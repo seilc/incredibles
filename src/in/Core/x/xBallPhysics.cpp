@@ -74,7 +74,7 @@ void xBallPhysics::play_bounce(const xVec3& loc, const xVec3& normal)
     } else {
         volume = (speed - properties->bounce_min_speed) / (properties->bounce_max_speed - properties->bounce_min_speed);
     }
-    xSndMgrPlay(xSndMgrGetSoundGroup(properties->bounce_group), xSnd_RELATIVEVOLUME, &loc, NULL, NULL, &volume, NULL);
+    xSndMgrPlay(xSndMgrGetSoundGroup(properties->bounce_group), xSnd_RELATIVEVOLUME, &loc, NULL, NULL, &volume);
 }
 
 void xBallPhysics::play_roll(xEnt* ent)
@@ -106,7 +106,7 @@ void xBallPhysics::play_roll(xEnt* ent)
         volume *= fade;
         if (roll_sound == XSNDMGR_INVALID_SND_HANDLE) {
             roll_sound = xSndMgrPlay(xSndMgrGetSoundGroup(properties->roll_group), xSnd_RELATIVEVOLUME | xSnd_FOLLOW,
-                                     xEntGetCenter(ent), NULL, NULL, &volume, NULL);
+                                     xEntGetCenter(ent), NULL, NULL, &volume);
         } else {
             xSndMgrSetVolume(roll_sound, volume, true);
         }

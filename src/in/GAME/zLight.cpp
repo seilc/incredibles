@@ -263,7 +263,7 @@ void zLightAddLocal(xEnt* ent)
         ent->entShadow->vec = sDefaultShadowVec;
     }
 
-    xShadowSetLight(&ent->entShadow->pos, &ent->entShadow->vec, 1.0f);
+    xShadowSetLight(&ent->entShadow->pos, &ent->entShadow->vec);
 }
 
 void zLightRemoveLocalEnv()

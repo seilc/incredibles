@@ -346,9 +346,9 @@ void zUICustomSceneImage::UpdateTexture()
         SCENEIDSTR(xglobals->sceneCur->sceneID, sceneStr);
         sprintf(full, "%s %s", sceneBaseImage, sceneStr);
         U32 imageID = xStrHash(full);
-        ((zUIImage*)ui)->SetTexture(imageID, false);
+        ((zUIImage*)ui)->SetTexture(imageID);
     } else {
-        ((zUIImage*)ui)->SetTexture(scenes[scene].imageID, false);
+        ((zUIImage*)ui)->SetTexture(scenes[scene].imageID);
     }
 }
 
@@ -358,7 +358,7 @@ zUICustomCheckpoints::zUICustomCheckpoints(zUI* ui) : zUICustom(ui)
 
 void zUICustomCheckpoints::Reset()
 {
-    texture = (RwTexture*)xSTFindAsset(ui->asset->customWidget, NULL);
+    texture = (RwTexture*)xSTFindAsset(ui->asset->customWidget);
 }
 
 bool zUICustomCheckpoints::PreRender()
@@ -760,7 +760,7 @@ zUICustomSoundMode::zUICustomSoundMode(zUI* ui) : zUICustom(ui)
 void zUICustomSoundMode::Reset()
 {
     for (U32 i = 0; i < xSndMode_Count; i++) {
-        names[i] = xTextFindString(ui->GetAsset()->customWidget + i, NULL);
+        names[i] = xTextFindString(ui->GetAsset()->customWidget + i);
     }
 }
 

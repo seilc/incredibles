@@ -1297,7 +1297,7 @@ namespace
         decal->blend_mode[1] = rwmodes[ec.blend_mode][1];
 
         if (ec.blend_mode == BLEND_MODE_BRIGHT) {
-            xFXHighDynamicRangeTunePalette(RwTextureGetRaster(ec.texture), 1.0f, true);
+            xFXHighDynamicRangeTunePalette(RwTextureGetRaster(ec.texture), 1.0f);
         }
 
         refresh_decal(*decal);
@@ -1371,7 +1371,7 @@ namespace
     {
         xRenderStateResetZBias();
         zRenderState(old_zRenderState);
-        xFXHighDynamicRangeBrighten(false, false);
+        xFXHighDynamicRangeBrighten(false);
     }
 
     void flush_render_immediate(const xMat4x3* mat)
@@ -1411,7 +1411,7 @@ namespace
         }
 
         if (decal.driver) {
-            if (xModelSphereCull(iModelWorldBoundSphere(decal.data.atomic, (RwMatrix*)decal.driver, NULL))) {
+            if (xModelSphereCull(iModelWorldBoundSphere(decal.data.atomic, (RwMatrix*)decal.driver))) {
                 return;
             }
 
@@ -1432,7 +1432,7 @@ namespace
                 heir->pMatrixArray = oldheirmat;
             }
         } else {
-            if (xModelSphereCull(iModelWorldBoundSphere(decal.data.atomic, (RwMatrix*)&g_I3, NULL))) {
+            if (xModelSphereCull(iModelWorldBoundSphere(decal.data.atomic, (RwMatrix*)&g_I3))) {
                 return;
             }
 
@@ -1779,7 +1779,7 @@ void xDecal::render_all()
                 blend_mode = decal->blend_mode_id;
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)decal->blend_mode[0]);
                 RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)decal->blend_mode[1]);
-                xFXHighDynamicRangeBrighten(decal->ec.blend_mode == BLEND_MODE_BRIGHT, false);
+                xFXHighDynamicRangeBrighten(decal->ec.blend_mode == BLEND_MODE_BRIGHT);
             }
 
             render_decal_atomic(*decal);
@@ -1809,7 +1809,7 @@ void xDecal::render_all()
                     blend_mode = decal->blend_mode_id;
                     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)decal->blend_mode[0]);
                     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)decal->blend_mode[1]);
-                    xFXHighDynamicRangeBrighten(decal->ec.blend_mode == BLEND_MODE_BRIGHT, false);
+                    xFXHighDynamicRangeBrighten(decal->ec.blend_mode == BLEND_MODE_BRIGHT);
                 }
             }
 
@@ -1960,7 +1960,7 @@ void xDecal::emit(const emit_context& ec, const xMat4x3& mat, RpAtomic* model, c
     iModelVertEval(model, 0, vert_size, (RwMatrix*)model_mat, vert, decal_vert);
     mmat = oldmmat;
 
-    U8* temp_scratch = (U8*)xMemScratchPush(SCRATCH_SIZE, 0);
+    U8* temp_scratch = (U8*)xMemScratchPush(SCRATCH_SIZE);
     U8* mem = temp_scratch;
     clip_decal_indexed_params* arg = (clip_decal_indexed_params*)mem;
     mem += sizeof(clip_decal_indexed_params);
@@ -2078,7 +2078,7 @@ void xDecal::emit_env(const emit_context& ec, const xMat4x3& mat)
         return;
     }
 
-    U8* temp_scratch = (U8*)xMemScratchPush(SCRATCH_SIZE, 0);
+    U8* temp_scratch = (U8*)xMemScratchPush(SCRATCH_SIZE);
     U8* mem = temp_scratch;
     intersect_env_params* iarg = (intersect_env_params*)mem;
     mem += sizeof(intersect_env_params);
@@ -2253,7 +2253,7 @@ void xDecalEmitter::set_texture(const char* name) { set_texture(xStrHash(name));
 
 void xDecalEmitter::set_texture(U32 id)
 {
-    set_texture(!id ? (RwTexture*)NULL : (RwTexture*)xSTFindAsset(id, NULL));
+    set_texture(!id ? (RwTexture*)NULL : (RwTexture*)xSTFindAsset(id));
 }
 
 void xDecalEmitter::set_texture(RwTexture* texture)

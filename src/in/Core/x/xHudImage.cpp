@@ -38,7 +38,7 @@ image_widget::image_widget(const image_asset& a)
     , m_VertexMax(0)
     , m_IndexMax(0)
 {
-    RwTexture* pTexture = (RwTexture*)xSTFindAsset(a.image, NULL);
+    RwTexture* pTexture = (RwTexture*)xSTFindAsset(a.image);
 
     m_pRaster = RwTextureGetRaster(pTexture);
 }
@@ -153,23 +153,23 @@ void image_widget::render()
             if (uNewMode == BLEND) {
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
                 RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-                iDrawSetFBMSK(0xFF000000, 0xFFFFFFFF, true);
+                iDrawSetFBMSK(0xFF000000);
             }
             else if (uNewMode == ADDITIVE) {
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
                 RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
-                iDrawSetFBMSK(0xFF000000, 0xFFFFFFFF, true);
+                iDrawSetFBMSK(0xFF000000);
             }
             else if (uNewMode == SET_DEST_ALPHA) {
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
                 RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDZERO);
-                iDrawSetFBMSK(0x00FFFFFF, 0xFFFFFFFF, true);
+                iDrawSetFBMSK(0x00FFFFFF);
                 RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
             }
             else if (uNewMode == USE_DEST_ALPHA) {
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDDESTALPHA);
                 RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
-                iDrawSetFBMSK(0xFF000000, 0xFFFFFFFF, true);
+                iDrawSetFBMSK(0xFF000000);
             }
         }
 

@@ -86,7 +86,7 @@ zNPCSmokeSystem::zNPCSmokeSystem(F32 _scale, F32 _lifetime, F32 _gravity)
     lifetime = _lifetime;
     gravity = _gravity;
 
-    texture = (RwTexture*)xSTFindAsset(xStrHash("ExplosionFlash_Smoke_tan_64"), NULL);
+    texture = (RwTexture*)xSTFindAsset(xStrHash("ExplosionFlash_Smoke_tan_64"));
     if (!texture) {
         return;
     }

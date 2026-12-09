@@ -1372,7 +1372,7 @@ static void xShadowModelRender(xModelInstance* minst)
             if (minst->BoneCount) {
                 iModelSetWorldBoundFromBox(minst->Data, &minst->animBound);
             } else {
-                iModelWorldBoundSphere(minst->Data, minst->Mat, NULL);
+                iModelWorldBoundSphere(minst->Data, minst->Mat);
             }
 
             iModelRender(minst->Data, minst->Mat);
@@ -1506,7 +1506,7 @@ void xShadowManager_Render()
                 ent->entShadow->vec.x = 0.0f;
                 ent->entShadow->vec.y = -1.0f;
                 ent->entShadow->vec.z = 0.0f;
-                xShadowSetLight(&ent->entShadow->pos, &ent->entShadow->vec, 1.0f);
+                xShadowSetLight(&ent->entShadow->pos, &ent->entShadow->vec);
 
                 zEntGetShadowParams(ent, &center, &radius, &shadow_strength, xEntShadow::RADIUS_RASTER);
 
@@ -1582,7 +1582,7 @@ void xShadowManager_Render()
                     rad = 0.167f * (upper->x + upper->y + upper->z - lower->x - lower->y - lower->z);
                 }
 
-                xShadowSimple_Add(ent->simpShadow, ent, rad, 1.0f);
+                xShadowSimple_Add(ent->simpShadow, ent, rad);
             }
         }
     }

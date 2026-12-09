@@ -69,11 +69,10 @@ void zEntEvent(xBase* from, U32, xBase* to, U32 toEvent, const F32* toParam,
                             b = zSceneFindObject(idx->paramWidgetAssetID);
 
                             if (!b)
-                                b = (xBase*)xSTFindAsset(idx->paramWidgetAssetID, NULL);
+                                b = (xBase*)xSTFindAsset(idx->paramWidgetAssetID);
                         }
 
-                        zEntEvent(to, toEvent, sendTo, idx->dstEvent, idx->param, b,
-                                  idx->paramWidgetAssetID, FE_NO);
+                        zEntEvent(to, toEvent, sendTo, idx->dstEvent, idx->param, b, idx->paramWidgetAssetID);
                     }
                 }
             }

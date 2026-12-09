@@ -21,7 +21,7 @@ void iModelDeInit();
 RpAtomic* iModelFileNew(void* buffer, U32 size);
 U32 iModelNumBones(RpAtomic* model);
 void iModelRender(RpAtomic* model, RwMatrix* mat);
-xSphere* iModelWorldBoundSphere(RpAtomic* model, RwMatrix* mat, xSphere* sphere);
+xSphere* iModelWorldBoundSphere(RpAtomic* model, RwMatrix* mat, xSphere* sphere = NULL);
 void iModelSetWorldBoundFromBox(RpAtomic* model, xBox* box);
 U32 iModelVertCount(RpAtomic* model);
 void iModelQuatToMat(xQuat* quat, xVec3* tran, RwMatrix* mat);

@@ -457,7 +457,7 @@ void behavior::set_state(const char* new_state, F32 blend, xModelInstance* model
         model = owner->model;
     }
 
-    xAnimTransition* transition = xAnimTempTransitionAlloc(NULL);
+    xAnimTransition* transition = xAnimTempTransitionAlloc();
 
     transition->BlendRecip = 1.0f / blend;
     transition->Dest = xAnimTableGetState(model->Anim->Table, new_state);
@@ -474,7 +474,7 @@ void behavior::set_state(const char* new_state, F32 blend, F32 dest_time,
         model = owner->model;
     }
 
-    xAnimTransition* transition = xAnimTempTransitionAlloc(NULL);
+    xAnimTransition* transition = xAnimTempTransitionAlloc();
 
     transition->BlendRecip = 1.0f / blend;
     transition->Dest = xAnimTableGetState(model->Anim->Table, new_state);

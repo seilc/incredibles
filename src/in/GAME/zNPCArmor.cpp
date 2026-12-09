@@ -41,7 +41,7 @@ namespace zNPC
 
         zShrapnelAsset* shrapnelAsset = NULL;
         if (shrapnelName) {
-            shrapnelAsset = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnelName), NULL);
+            shrapnelAsset = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnelName));
         }
 
         Armor* armor = new (xMEMALLOC(sizeof(Armor), 0)) Armor;
@@ -59,12 +59,11 @@ namespace zNPC
 
             strcpy(modelBaseName, modelName);
             strtok(modelBaseName, ".");
-            RpAtomic* model = (RpAtomic*)xSTFindAsset(xStrHash(modelBaseName), NULL);
-            armor->armorInstance[bone].modelInstance = xModelInstanceAlloc(model, NULL, 0, 0, NULL);
+            RpAtomic* model = (RpAtomic*)xSTFindAsset(xStrHash(modelBaseName));
+            armor->armorInstance[bone].modelInstance = xModelInstanceAlloc(model, NULL, 0);
 
             if (globals.sceneCur->zen->easset->objectLightKit) {
-                xLightKit* objLightKit =
-                    (xLightKit*)xSTFindAsset(globals.sceneCur->zen->easset->objectLightKit, NULL);
+                xLightKit* objLightKit = (xLightKit*)xSTFindAsset(globals.sceneCur->zen->easset->objectLightKit);
                 xModelSetLightKit(armor->armorInstance[bone].modelInstance, objLightKit);
             }
 
@@ -92,7 +91,7 @@ namespace zNPC
         armor->reset();
 
         if (++numArmorNPC == 1) {
-            xAnimTable* table = (xAnimTable*)xSTFindAsset(xStrHash("hench_NI_club_bind"), NULL);
+            xAnimTable* table = (xAnimTable*)xSTFindAsset(xStrHash("hench_NI_club_bind"));
             armor->_add_states(table);
             armor->_add_transitions(table);
         }
@@ -176,7 +175,7 @@ namespace zNPC
             damageInfo.knockback /= 2.0f;
         }
 
-        xSndMgrPlay(breakingArmorSound, 0, &((xMat4x3*)owner->model->Mat)->pos, NULL, NULL, NULL, NULL);
+        xSndMgrPlay(breakingArmorSound, 0, &((xMat4x3*)owner->model->Mat)->pos);
 
         S32 numNow = numArmor * ((F32)armorHitPoints / armorHitPointsInitial) + 0.999999f;
         S32 numToRemove = numArmorRemaining - numNow;

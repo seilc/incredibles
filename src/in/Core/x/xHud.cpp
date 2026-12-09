@@ -480,7 +480,7 @@ xModelInstance* load_model(U32 id)
     if (!imodel)
         return NULL;
 
-    return xModelInstanceAlloc(imodel, NULL, 0, 0, NULL);
+    return xModelInstanceAlloc(imodel, NULL, 0);
 }
 
 namespace {

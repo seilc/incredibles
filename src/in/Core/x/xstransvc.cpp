@@ -497,7 +497,7 @@ static char* XST_translate_sid(U32 sid, char* exten, bool local)
         strcat(fname, "\\");
     }
 
-    strcat(fname, xUtil_idtag2string(sid, 0));
+    strcat(fname, xUtil_idtag2string(sid));
     if (local)
         strcat(fname, g_localCode);
     strcat(fname, exten);
@@ -518,12 +518,12 @@ static char* XST_translate_sid_path(U32 sid, char* exten, bool local)
         strcat(fname, "\\");
     }
 
-    subdir[0] = xUtil_idtag2string(sid, 0)[0];
-    subdir[1] = xUtil_idtag2string(sid, 0)[1];
+    subdir[0] = xUtil_idtag2string(sid)[0];
+    subdir[1] = xUtil_idtag2string(sid)[1];
     subdir[2] = '\0';
     strcat(fname, subdir);
     strcat(fname, path_delimiter);
-    strcat(fname, xUtil_idtag2string(sid, 0));
+    strcat(fname, xUtil_idtag2string(sid));
     if (local)
         strcat(fname, g_localCode);
     strcat(fname, exten);

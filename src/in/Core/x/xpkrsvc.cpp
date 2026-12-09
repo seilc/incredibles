@@ -294,13 +294,13 @@ static void PKR_ReadDone(st_PACKER_READ_DATA* pr)
         PKR_oldlaynode(laynode);
     }
 
-    XOrdDone(&pr->asstoc, FALSE);
-    XOrdDone(&pr->laytoc, FALSE);
+    XOrdDone(&pr->asstoc);
+    XOrdDone(&pr->laytoc);
 
     for (i = 0; i < PKR_MAX_TYPES+1; i++) {
         tmplist = &pr->typelist[i];
         if (tmplist->max)
-            XOrdDone(tmplist, FALSE);
+            XOrdDone(tmplist);
     }
 
     if (pr->pkg) {
@@ -345,7 +345,7 @@ static S32 PKR_SetActive(st_PACKER_READ_DATA* pr, en_LAYER_TYPE layer)
 
             if (!assnode->typeref) {
                 xOutWarn("PACKER", "PKR: Asset '%s' has unhandled type %s (default support: Retrieve asset by ID only!)\n",
-                         assnode->name, xUtil_idtag2string(assnode->asstype, 0));
+                         assnode->name, xUtil_idtag2string(assnode->asstype));
                 continue;
             }
 
@@ -381,10 +381,10 @@ static S32 PKR_parse_TOC(st_HIPLOADDATA* pkg, st_PACKER_READ_DATA* pr)
                 xOutWarn("PACKER", "PKR: No assets\n");
             if (is_ok) {
                 if (pr->asscnt > 0) {
-                    XOrdInit(&pr->asstoc, pr->asscnt, FALSE);
+                    XOrdInit(&pr->asstoc, pr->asscnt);
                     PKR_makepool_anode(pr, pr->asscnt);
                 }
-                if (pr->laycnt > 0) XOrdInit(&pr->laytoc, pr->laycnt, FALSE);
+                if (pr->laycnt > 0) XOrdInit(&pr->laytoc, pr->laycnt);
             }
             break;
         case 'DICT':
@@ -719,7 +719,7 @@ static void PKR_xform_asset(st_PACKER_ATOC_NODE* assnode, S32 dumpable_layer)
     if (!(assnode->infoflag & PKR_INFO_READ_TRANSFORM)) {
         if (assnode->typeref && assnode->typeref->readXForm) {
             xOutWarn("PACKER", "PKR: Asset '%s', (of type %s) supports read transformations but was not flagged for transform processing during loading - is this intentional?\n",
-                     assnode->name, xUtil_idtag2string(assnode->asstype, 0));
+                     assnode->name, xUtil_idtag2string(assnode->asstype));
         } else {
             return;
         }
@@ -736,7 +736,7 @@ static void PKR_xform_asset(st_PACKER_ATOC_NODE* assnode, S32 dumpable_layer)
 
     if (assnode->d_size == 0) {
         xOutWarn("PACKER", "PKR: Read XForm of %s (%s) has no data - processing anyway\n", assnode->name,
-                 xUtil_idtag2string(assnode->asstype, 0));
+                 xUtil_idtag2string(assnode->asstype));
         assnode->memloc = NULL;
     }
 
@@ -1013,21 +1013,21 @@ static S32 PKR_FRIEND_assetIsGameDup(U32 aid, const st_PACKER_READ_DATA* skippr,
         }
 
         xOutWarn("PACKER", "PKR: Dupe Game Asset 0x%08X '%s' (%s)\n\t(Orig: '%s' Dupe: '%s')\n", tmp_ass->aid, tmp_ass->name,
-                 xUtil_idtag2string(tmp_ass->asstype, 0), tmp_pr->packfile, !skippr ? "<unknown>" : skippr->packfile);
+                 xUtil_idtag2string(tmp_ass->asstype), tmp_pr->packfile, !skippr ? "<unknown>" : skippr->packfile);
 
         if (ourtype != 0 && ourtype != tmp_ass->asstype) {
             xOutCrit("PACKER", "---: ---- '%s' - inconsistent types (%s/%s)\n", tmp_ass->name,
-                     xUtil_idtag2string(tmp_ass->asstype, 0), xUtil_idtag2string(ourtype, 1));
+                     xUtil_idtag2string(tmp_ass->asstype), xUtil_idtag2string(ourtype, 1));
         }
 
         if (oursize >= 0 && oursize != tmp_ass->d_size) {
             xOutErr("PACKER", "---: ---- '%s' - inconsistent sizes (%d/%d) (%s)\n", tmp_ass->name, tmp_ass->d_size, oursize,
-                    xUtil_idtag2string(tmp_ass->asstype, 0));
+                    xUtil_idtag2string(tmp_ass->asstype));
         }
 
         if (chksum != 0 && chksum != tmp_ass->d_chksum) {
             xOutErr("PACKER", "---: ---- '%s' - inconsistent data (0x%08X/0x%08X) (%s)\n", tmp_ass->name, tmp_ass->d_chksum,
-                    chksum, xUtil_idtag2string(tmp_ass->asstype, 0));
+                    chksum, xUtil_idtag2string(tmp_ass->asstype));
         }
 
         is_dup = TRUE;
@@ -1088,14 +1088,14 @@ static st_PACKER_LTOC_NODE* PKR_newlaynode(en_LAYER_TYPE laytyp, S32 refcnt)
     memset(laynode, 0, sizeof(st_PACKER_LTOC_NODE));
 
     laynode->laytyp = laytyp;
-    XOrdInit(&laynode->assref, (refcnt > 1) ? refcnt : 2, FALSE);
+    XOrdInit(&laynode->assref, (refcnt > 1) ? refcnt : 2);
 
     return laynode;
 }
 
 static void PKR_oldlaynode(st_PACKER_LTOC_NODE* laynode)
 {
-    XOrdDone(&laynode->assref, FALSE);
+    XOrdDone(&laynode->assref);
     PKR_relmem('LNOD', sizeof(st_PACKER_LTOC_NODE), laynode, 0x8000 + laynode->laytyp, FALSE);
 }
 
@@ -1585,7 +1585,7 @@ static PKRAssetType* PKR_type2typeref(U32 type, PKRAssetType* typelist)
     }
 
     if (!da_type) {
-        xOutErr("PACKER", "PKR: Unknown asset type '%s'\n", xUtil_idtag2string(type, 0));
+        xOutErr("PACKER", "PKR: Unknown asset type '%s'\n", xUtil_idtag2string(type));
     }
 
     return da_type;
@@ -1627,7 +1627,7 @@ static void PKR_bld_typecnt(st_PACKER_READ_DATA* pr)
 
             if (idx < 0) {
                 xOutWarn("PACKER", "PKR: Unknown asset type '%s' for AID: 0x%08X (%s)\n",
-                         xUtil_idtag2string(assnode->asstype, 0), assnode->aid, assnode->name);
+                         xUtil_idtag2string(assnode->asstype), assnode->aid, assnode->name);
                 typcnt[PKR_MAX_TYPES]++;
             } else {
                 typcnt[idx]++;
@@ -1641,7 +1641,7 @@ static void PKR_bld_typecnt(st_PACKER_READ_DATA* pr)
         }
 
         tmplist = &pr->typelist[i];
-        XOrdInit(tmplist, (typcnt[i] > 1) ? typcnt[i] : 2, FALSE);
+        XOrdInit(tmplist, (typcnt[i] > 1) ? typcnt[i] : 2);
     }
 
     for (j = 0; j < pr->laytoc.cnt; j++) {
@@ -1722,10 +1722,10 @@ static void* PKR_getmem(U32 id, S32 amount, U32 aid, S32 align, S32 isTemp, char
     if (g_memalloc_runtot < 0) g_memalloc_runtot = amount;
 
     if (memptr) {
-        xOutInfo("PACKER", "PKR: MID:%s AID:0x%08X grab at 0x%08X size %8d (paired #%3d)\n", xUtil_idtag2string(id, 0), aid,
+        xOutInfo("PACKER", "PKR: MID:%s AID:0x%08X grab at 0x%08X size %8d (paired #%3d)\n", xUtil_idtag2string(id), aid,
                  memptr, amount, g_memalloc_pair);
     } else {
-        xOutWarn("PACKER", "PKR: Allocation for %s size %d failed\n", xUtil_idtag2string(id, 0), amount);
+        xOutWarn("PACKER", "PKR: Allocation for %s size %d failed\n", xUtil_idtag2string(id), amount);
     }
 
     return memptr;
@@ -1737,7 +1737,7 @@ static void PKR_relmem(U32 id, S32 blksize, void* memptr, U32 aid, S32 isTemp)
     g_memalloc_runfree += blksize;
     if (g_memalloc_runfree < 0) g_memalloc_runfree = blksize;
 
-    xOutInfo("PACKER", "PKR: MID:%s AID:0x%08X free at 0x%08X size %8d (paired #%3d)\n", xUtil_idtag2string(id, 0), aid,
+    xOutInfo("PACKER", "PKR: MID:%s AID:0x%08X free at 0x%08X size %8d (paired #%3d)\n", xUtil_idtag2string(id), aid,
              memptr, blksize, g_memalloc_pair);
 
     if (memptr) {

@@ -8,7 +8,7 @@
 extern RwCamera* globalCamera;
 
 void iCameraSetOrthoProjection(RwCamera* cam, bool ortho);
-RwCamera* iCameraCreate(S32 width, S32 height, S32 mainGameCamera);
+RwCamera* iCameraCreate(S32 width, S32 height, S32 mainGameCamera = FALSE);
 void iCameraDestroy(RwCamera* camera);
 void iCameraBegin(RwCamera* cam, S32);
 void iCameraEnd(RwCamera* cam);

@@ -101,7 +101,7 @@ void zInteraction_Render()
     zScene* zsc = globals.sceneCur;
 
     bool wasBright = xFXHighDynamicRangeIsBright();
-    xFXHighDynamicRangeBrighten(true, false);
+    xFXHighDynamicRangeBrighten(true);
 
     count = zsc->baseCount[eBaseTypeLaunch];
     zLaunch* launchList = (zLaunch*)zsc->baseList[eBaseTypeLaunch];
@@ -109,7 +109,7 @@ void zInteraction_Render()
         zLaunch_Render(&launchList[i]);
     }
 
-    xFXHighDynamicRangeBrighten(wasBright, false);
+    xFXHighDynamicRangeBrighten(wasBright);
 
     count = zsc->baseCount[eBaseTypeLift];
     zLift* liftList = (zLift*)zsc->baseList[eBaseTypeLift];

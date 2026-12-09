@@ -224,9 +224,9 @@ void zMainLanguageSelection()
 
     RwRaster* noController = NULL;
     if (xSTGetLocalizationEnum() == eRegionFR) {
-        texture = (RwTexture*)xSTFindAsset(xStrHash("nocontroller_FRNL"), NULL);
+        texture = (RwTexture*)xSTFindAsset(xStrHash("nocontroller_FRNL"));
     } else {
-        texture = (RwTexture*)xSTFindAsset(xStrHash("nocontroller"), NULL);
+        texture = (RwTexture*)xSTFindAsset(xStrHash("nocontroller"));
     }
     if (texture) {
         noController = RwTextureGetRaster(texture);

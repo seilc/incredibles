@@ -163,7 +163,7 @@ namespace zNPC
                 if (!started) {
                     started = true;
                     if (flying_noise == ISNDHANDLE_INVALID) {
-                        flying_noise = xSndMgrPlay(flying_noise_group, xSnd_FOLLOW, NULL, NULL, this, NULL, NULL);
+                        flying_noise = xSndMgrPlay(flying_noise_group, xSnd_FOLLOW, NULL, NULL, this);
                     }
                 } else if (get_current_behavior() == &death_state) {
                     stop_sound();

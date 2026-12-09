@@ -546,7 +546,7 @@ static S32 BFD_AsyncRead(st_FILELOADINFO* fli, S32 pos, void* data, S32 size, S3
     rc = iFileSeek(file, pos, 0);
 
     xFileSetUserData(file, fli);
-    rc = iFileReadAsync(file, data, size * n, BFD_cb_GCP2_readasync, 0);
+    rc = iFileReadAsync(file, data, size * n, BFD_cb_GCP2_readasync);
     if (rc < 0) result = FALSE;
     else {
         xtra->gcaskey = rc;

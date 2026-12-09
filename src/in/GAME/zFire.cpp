@@ -658,8 +658,8 @@ namespace zFire {
         zRenderState(SDRS_FireCards);
         S32 min_alpha = xFXHighDynamicRangeGetBackgroundGlow();
         if (tweak::brightness > min_alpha) {
-            xFXHighDynamicRangeBrighten(true, false);
-            xFXHighDynamicRangeSetGlowClamp(min_alpha + 1, false);
+            xFXHighDynamicRangeBrighten(true);
+            xFXHighDynamicRangeSetGlowClamp(min_alpha + 1);
         }
 
         const xMat4x3& cam_mat = globals.cam->mat;
@@ -837,7 +837,7 @@ namespace zFire {
         xIMUnlock(floor_lock);
 
         if (tweak::brightness > min_alpha) {
-            xFXHighDynamicRangeBrighten(false, false);
+            xFXHighDynamicRangeBrighten(false);
             xFXHighDynamicRangeResetGlowClamp();
         }
     }

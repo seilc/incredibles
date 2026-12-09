@@ -1239,9 +1239,9 @@ void zCombatEffects::PunchEffect::ProceduralUpdate(const zAttackTableState* runn
             }
 
             xVec3 pos;
-            pos.x = xFuncPiece_Eval(&x, param, NULL);
-            pos.y = xFuncPiece_Eval(&y, param, NULL);
-            pos.z = xFuncPiece_Eval(&z, param, NULL);
+            pos.x = xFuncPiece_Eval(&x, param);
+            pos.y = xFuncPiece_Eval(&y, param);
+            pos.z = xFuncPiece_Eval(&z, param);
 
             xVec3* prevWidth = &up[i]->begin()->norm;
 

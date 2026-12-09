@@ -578,7 +578,7 @@ void xModelBlur::render()
 
     GXEnd();
 
-    iDrawSetFBMSK(oldFBMSK, 0xFFFFFFFF, true);
+    iDrawSetFBMSK(oldFBMSK);
 
     if (tweak::render_texture) {
         xDrawCard(camtex.raster, tex_rect, scr_rect, true);

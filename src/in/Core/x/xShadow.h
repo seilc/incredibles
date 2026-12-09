@@ -38,7 +38,7 @@ void xShadowManager_Add(xEnt* ent);
 void xShadowManager_Remove(xEnt* ent); // UNUSED
 void xShadowManager_Render();
 void xShadowSetWorld(RpWorld* world);
-void xShadowSetLight(xVec3* target_pos, xVec3* in_vec, F32);
+void xShadowSetLight(xVec3* target_pos, xVec3* in_vec, F32 = 1.0f);
 S32 xShadowCameraCreate();
 void xShadowCameraUpdate(void* model, void (*renderCB)(void*), xVec3* center, F32 radius, S32 shadowMode);
 U32 xShadowReceiveShadowSetup(xEnt* ent);

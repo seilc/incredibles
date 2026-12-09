@@ -635,7 +635,7 @@ xSndGroupHandle xSndMgrGetSoundGroup(U32 uSoundGroupNameHash)
     if (!uSoundGroupNameHash) {
         return ISND_INVALID_SND_GROUP_HANDLE;
     }
-    xSndGroupHandle retHandle = (xSndGroupHandle)xSTFindAsset(uSoundGroupNameHash, NULL);
+    xSndGroupHandle retHandle = (xSndGroupHandle)xSTFindAsset(uSoundGroupNameHash);
     if (!retHandle) {
         return ISND_INVALID_SND_GROUP_HANDLE;
     }

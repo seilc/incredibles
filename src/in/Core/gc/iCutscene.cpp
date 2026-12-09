@@ -173,7 +173,7 @@ void iCSFileAsyncRead(xCutscene* csn, void* dest, U32 size)
 
     csn->Waiting = TRUE;
 
-    iFileReadAsync(&csn->File, dest, size, iCSAsyncReadCB, 0);
+    iFileReadAsync(&csn->File, dest, size, iCSAsyncReadCB);
 }
 
 void iCSFileAsyncSkip(xCutscene* csn, U32 size)
@@ -265,15 +265,15 @@ S32 iCSLoadStep(xCutscene* csn)
                     csn->SndChannelReq[0] = 0;
                     csn->SndChannelReq[1] = 0;
 
-                    csn->SndHandle[0] = xSndMgrPlay(leftSoundGroup, xSnd_CUTSCENE | xSnd_PANLEFT, NULL, NULL, NULL, NULL, NULL);
-                    csn->SndHandle[1] = xSndMgrPlay(rightSoundGroup, xSnd_CUTSCENE | xSnd_PANRIGHT, NULL, NULL, NULL, NULL, NULL);
+                    csn->SndHandle[0] = xSndMgrPlay(leftSoundGroup, xSnd_CUTSCENE | xSnd_PANLEFT, NULL);
+                    csn->SndHandle[1] = xSndMgrPlay(rightSoundGroup, xSnd_CUTSCENE | xSnd_PANRIGHT, NULL);
                 } else {
                     xSndGroup* pLeftGroup = xSndMgr_AllocGroup(1);
                     pLeftGroup->header.eSoundCategory = xSndCat_CUTSCENE;
                     pLeftGroup->header.uPriority = 254;
                     pLeftGroup->aSndGroupInfo[0].uSoundNameHash = csn->SndAssetID[0];
                     xSndGroupHandle leftSoundGroup = xSndMgr_GetHandle(pLeftGroup);
-                    csn->SndHandle[0] = xSndMgrPlay(leftSoundGroup, xSnd_CUTSCENE, NULL, NULL, NULL, NULL, NULL);
+                    csn->SndHandle[0] = xSndMgrPlay(leftSoundGroup, xSnd_CUTSCENE, NULL);
                     csn->SndHandle[1] = XSNDMGR_INVALID_SND_HANDLE;
                 }
             } else {

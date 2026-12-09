@@ -43,7 +43,7 @@ inline void xFXHighDynamicRangeBrighten(bool bright, bool force_change = false)
 {
     if (HDR_brightening != bright || force_change) {
         HDR_brightening = bright;
-        iDrawSetFBMSK(bright ? 0 : 0xFF000000, 0xFFFFFFFF, true);
+        iDrawSetFBMSK(bright ? 0 : 0xFF000000);
     }
 }
 

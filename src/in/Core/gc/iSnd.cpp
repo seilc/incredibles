@@ -873,7 +873,7 @@ void iSndSuspend()
         sOldPauseState[i] = xSndMgrIsPaused(i);
         sOldVolume[i] = xSndMgrGetUserVolume(i);
     }
-    xSndMgrPauseSounds(xSndCat_ALL, true, true);
+    xSndMgrPauseSounds(xSndCat_ALL, true);
     xSndMgrUpdate();
 }
 
@@ -881,7 +881,7 @@ void iSndResume()
 {
     for (S16 i = 0; i < xSndCat_LAST_CATEGORY + 1; i++) {
         if (!sOldPauseState[i]) {
-            xSndMgrPauseSounds(i, false, true);
+            xSndMgrPauseSounds(i, false);
         }
         xSndMgrSetUserVolume(i, sOldVolume[i]);
     }

@@ -1636,7 +1636,7 @@ void zPlayer::Render_Reticle(xEnt*)
         reticleMat.pos.y += reticleTarget->model->Data->boundingSphere.center.y;
         reticleMat.pos.y += reticleTarget->model->Data->boundingSphere.radius;
 
-        if (!xModelSphereCull(iModelWorldBoundSphere(reticleModel, (RwMatrix*)&reticleMat, NULL))) {
+        if (!xModelSphereCull(iModelWorldBoundSphere(reticleModel, (RwMatrix*)&reticleMat))) {
             reticleMat.pos.y += 0.25f * size;
             iModelRender(reticleModel, (RwMatrix*)&reticleMat);
             reticleMat.pos.y -= 0.25f * size;
@@ -1656,7 +1656,7 @@ void zPlayer::Render_Reticle(xEnt*)
         reticleMat.at.x = -reticleMat.at.x;
         reticleMat.pos.y -= 2.0f * reticleTarget->model->Data->boundingSphere.radius;
 
-        if (!xModelSphereCull(iModelWorldBoundSphere(reticleModel, (RwMatrix*)&reticleMat, NULL))) {
+        if (!xModelSphereCull(iModelWorldBoundSphere(reticleModel, (RwMatrix*)&reticleMat))) {
             reticleMat.pos.y -= 0.25f * size;
             iModelRender(reticleModel, (RwMatrix*)&reticleMat);
             reticleMat.pos.y += 0.25f * size;

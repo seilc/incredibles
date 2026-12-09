@@ -73,7 +73,7 @@ void xTextureHandle::dereference(bool clearPrev)
 void xTextureHandle::Reference(U32 assetID, bool clearPrev)
 {
     if (assetID) {
-        RwTexture* pTexture = (RwTexture*)xSTFindAsset(assetID, NULL);
+        RwTexture* pTexture = (RwTexture*)xSTFindAsset(assetID);
         if (!pTexture) {
             dereference(clearPrev);
 
@@ -301,7 +301,7 @@ void xTextureManager::reload(xTextureHandle* pHandle)
     iFileOpen(pHipFilename, IFILE_READ | 0x40, pFile);
     iFileSeek(pFile, pNode->info.sector * iFileGetSectorSize(XFILE_DRIVE_CDVD), 0);
 
-    S32 result = iFileReadAsync(pFile, pNode->pAssetMemory, size, fileCallback, 0);
+    S32 result = iFileReadAsync(pFile, pNode->pAssetMemory, size, fileCallback);
     if (result == -1) {
         pNode->state = xInternalTextureNode::UNLOADED;
         RwFree(pNode->pAssetMemory);

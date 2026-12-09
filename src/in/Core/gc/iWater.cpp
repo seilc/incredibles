@@ -262,7 +262,7 @@ static void iWaterObjectSetup(xEnt* ent)
     RpAtomic* atomic = ent->model->Data;
     RpGeometry* geom = RpAtomicGetGeometry(atomic);
 
-    RwTexture* newtex = (RwTexture*)xSTFindAsset(waterTexID, NULL);
+    RwTexture* newtex = (RwTexture*)xSTFindAsset(waterTexID);
     if (newtex) {
         for (S32 i = 0; i < geom->matList.numMaterials; i++) {
             RpMaterial* material = geom->matList.materials[i];
@@ -516,7 +516,7 @@ void iWaterReset()
         return;
     }
 
-    waterLightKit = (xLightKit*)xSTFindAsset(HASH_gc_water_lightkit, NULL);
+    waterLightKit = (xLightKit*)xSTFindAsset(HASH_gc_water_lightkit);
     if (!waterLightKit)
         return;
 

@@ -254,7 +254,7 @@ void xShadowSimple_Init()
 {
     memset(sCollQueue, 0, sizeof(sCollQueue));
 
-    RwTexture* tex = (RwTexture*)xSTFindAsset(HASH_shadow_round, NULL);
+    RwTexture* tex = (RwTexture*)xSTFindAsset(HASH_shadow_round);
     if (tex) {
         sShadRaster = RwTextureGetRaster(tex);
     } else
@@ -311,7 +311,7 @@ void xShadowSimple_CacheInit(xShadowSimpleCache* cache, xEnt* ent, U8 alpha)
         for (j = 0; j < sst->num; j++) {
             zSimpleShadow* table = (zSimpleShadow*)(sst + 1);
             if (table[j].modelID == ent->model->modelID) {
-                RwTexture* tex = (RwTexture*)xSTFindAsset(table[j].shadowID, NULL);
+                RwTexture* tex = (RwTexture*)xSTFindAsset(table[j].shadowID);
                 if (tex) {
                     raster = RwTextureGetRaster(tex);
                     flags = table[j].flags;

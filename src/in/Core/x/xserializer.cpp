@@ -360,7 +360,7 @@ static void xSER_init_buffers(S32 count, st_SERIAL_PERCID_SIZE* sizeinfo)
     st_SERIAL_PERCID_SIZE* sitmp = NULL;
     st_SERIAL_CLIENTINFO* tmp_clt = NULL;
 
-    XOrdInit(&g_xserdata.cltlist, count, FALSE);
+    XOrdInit(&g_xserdata.cltlist, count);
     xsd->cltbuf = (st_SERIAL_CLIENTINFO*)xMEMALLOC((U32)count * sizeof(st_SERIAL_CLIENTINFO), 0);
     memset(xsd->cltbuf, 0, count * sizeof(st_SERIAL_CLIENTINFO));
     xsd->cltnext = xsd->cltbuf;
@@ -507,7 +507,7 @@ static S32 xSER_xsgclt_svproc_ver(void*, st_XSAVEGAME_DATA* xsg, st_XSAVEGAME_WR
 {
     S32 ver = 1;
 
-    xSGWriteData(xsg, wctxt, &ver, 1);
+    xSGWriteData(xsg, wctxt, &ver);
 
     return TRUE;
 }
@@ -517,7 +517,7 @@ static S32 xSER_xsgclt_ldproc_ver(void*, st_XSAVEGAME_DATA* xsg, st_XSAVEGAME_RE
     st_XSERIAL_DATA_PRIV* xsd = &g_xserdata;
     S32 ver = 0;
 
-    xSGReadData(xsg, rctxt, &ver, 1);
+    xSGReadData(xsg, rctxt, &ver);
 
     if (ver != 1)
         xsd->flg_info |= 1;

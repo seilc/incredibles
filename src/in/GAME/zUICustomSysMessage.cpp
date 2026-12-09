@@ -64,18 +64,18 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
         fromUI->focus = false;
 
         if (toParamWidgetID) {
-            itemMsg->SetText(xTextFindString(toParamWidgetID, NULL));
+            itemMsg->SetText(xTextFindString(toParamWidgetID));
         }
 
         break;
     case eEventPadPressX:
         if ((itemOk->focus || itemYes->focus) && cb_function) {
-            fromUI->HandleEvent(ui, eEventUISysMessageActionConfirmed, NULL, NULL, 0);
+            fromUI->HandleEvent(ui, eEventUISysMessageActionConfirmed);
             cb_function(from, toCBto, toCBEvent, toCBParams, toCBParamWidget, toCBParamWidgetID);
         }
 
         if (!itemOk->focus && !itemYes->focus) {
-            fromUI->HandleEvent(ui, eEventUISysMessageActionDeclined, NULL, NULL, 0);
+            fromUI->HandleEvent(ui, eEventUISysMessageActionDeclined);
         }
     case eEventPadPressTriangle:
     case eEventUIMotionOutFinished:
@@ -83,7 +83,7 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
         globals.pad0->pressed = 0;
 
         if (toEvent == eEventPadPressTriangle) {
-            fromUI->HandleEvent(ui, eEventUISysMessageActionDeclined, NULL, NULL, 0);
+            fromUI->HandleEvent(ui, eEventUISysMessageActionDeclined);
         }
 
         fromUI->focus = true;

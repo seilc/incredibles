@@ -813,7 +813,7 @@ static void _xAnimTableAddTransition(xAnimTable* table, xAnimTransition* tran, c
     xAnimTransition* substTransitionList[MAX_SUBST_TRANSITION];
     U32 substTransitionCount = 0;
 
-    buffer = (U8*)xMemScratchPush(0x4000, 0);
+    buffer = (U8*)xMemScratchPush(0x4000);
 
     stateCount = 0;
     stateList = (xAnimState**)(buffer + 0x400);
@@ -954,7 +954,7 @@ xAnimTransition* xAnimTableNewTransition(xAnimTable* table, const char* source, 
 
 void xAnimTableAddFile(xAnimTable* table, xAnimFile* file, const char* states)
 {
-    U8* buffer = (U8*)xMemScratchPush(0x4000, 0);
+    U8* buffer = (U8*)xMemScratchPush(0x4000);
 
     const char* stateName = xStrTokBuffer(states, " ,\t\n\r", buffer);
     while (stateName) {
@@ -1576,12 +1576,12 @@ static void SingleEval(xAnimSingle* single, xVec3* tran, xQuat* quat)
             tran++;
             quat++;
 
-            xAnimFileEval(single->State->Data, single->Time, single->BilinearLerp, 0x2, tran, quat, NULL);
+            xAnimFileEval(single->State->Data, single->Time, single->BilinearLerp, 0x2, tran, quat);
 
             if (single->Blend && single->Blend->State) {
                 xQuat* blendquat = (xQuat*)(g_iAnim_workBuffer + 0xe40);
                 xVec3* blendtran = (xVec3*)(blendquat + IANIM_MAX_BONES + 1);
-                xAnimFileEval(single->Blend->State->Data, single->Blend->Time, single->Blend->BilinearLerp, 0x2, blendtran, blendquat, NULL);
+                xAnimFileEval(single->Blend->State->Data, single->Blend->Time, single->Blend->BilinearLerp, 0x2, blendtran, blendquat);
 
                 iAnimBlend(single->BlendFactor, single->Tran->BlendRecip, single->Tran->BlendOffset, NULL, single->Play->BoneCount - 1, blendtran, blendquat, tran, quat, tran, quat);
             }
@@ -1611,7 +1611,7 @@ void xAnimPlaySetup(xAnimPlay* play, void* object, xAnimTable* table, xModelInst
             SetState(play->Single[i].Blend->State, NULL);
     }
 
-    xAnimPlaySetState(play->Single, table->StateList, 0.0f);
+    xAnimPlaySetState(play->Single, table->StateList);
 }
 
 void xAnimPlayChooseTransition(xAnimPlay* play)

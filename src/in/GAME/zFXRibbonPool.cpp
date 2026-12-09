@@ -23,7 +23,7 @@ void zFXRibbonPoolInit(U32 maxNumRibbons)
     ribbonPool = (xFXRibbon*)xMEMALLOC(ribbonCount * sizeof(xFXRibbon), 0);
     ribbonInUse = (bool*)xMEMALLOC(ribbonCount, 0);
     for (U32 i = 0; i < ribbonCount; i++) {
-        ribbonPool[i].create(FALSE);
+        ribbonPool[i].create();
 
         xFXRibbon::config_type* cfg = new (eMemStaticType_0, 0) xFXRibbon::config_type;
         ribbonPool[i].load_default_config(*cfg);

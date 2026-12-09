@@ -9,8 +9,7 @@ namespace zNPC
 {
     void oracle_idle::add_states(xAnimTable* table)
     {
-        xAnimTableNewState(table, "OI_L_Idle01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL,
-                           NULL, NULL);
+        xAnimTableNewState(table, "OI_L_Idle01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     }
 
     void oracle_idle::enter_state(const behavior_implementation<common>*)
@@ -26,19 +25,16 @@ namespace zNPC
     void oracle_charge::add_transitions(xAnimTable* table)
     {
         xAnimTableNewTransition(table, "OC_L_Ball01", "OC_T_Open01", anfacing_player, NULL, 0, 0,
-                                0.0f, 0.0f, 1, 0, 0.1f, NULL);
+                                0.0f, 0.0f, 1, 0, 0.1f);
         xAnimTableNewTransition(table, "OC_T_Open01", "OC_L_Attack01", NULL, anopened, AnimTransition_Default, 0,
-                                0.0f, 0.0f, 1, 0, 0.1f, NULL);
+                                0.0f, 0.0f, 1, 0, 0.1f);
     }
 
     void oracle_charge::add_states(xAnimTable* table)
     {
-        xAnimTableNewState(table, "OC_L_Ball01", AnimState_EndLoop, 2, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL,
-                           NULL, NULL);
-        xAnimTableNewState(table, "OC_T_Open01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL,
-                           NULL, NULL);
-        xAnimTableNewState(table, "OC_L_Attack01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
-                           NULL, NULL, NULL);
+        xAnimTableNewState(table, "OC_L_Ball01", AnimState_EndLoop, 2, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+        xAnimTableNewState(table, "OC_T_Open01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+        xAnimTableNewState(table, "OC_L_Attack01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     }
 
     U32 oracle_charge::opened(xAnimTransition* tran, xAnimSingle* anim)
@@ -87,7 +83,7 @@ namespace zNPC
         if (timer < chargeTime) {
             timer += dt;
             xDrawSetColor(g_PIMP_GOLD);
-            xDrawSphere(&owner->frame->mat.pos, 2.0f * timer / chargeTime, 0xC0006);
+            xDrawSphere(&owner->frame->mat.pos, 2.0f * timer / chargeTime);
         }
         U8 prev_state = attacking;
         charge_attack::update(dt);

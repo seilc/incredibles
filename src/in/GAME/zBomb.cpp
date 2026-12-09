@@ -29,21 +29,21 @@ namespace
 {
     xModelInstance* get_model(const char* model_name)
     {
-        void* info = xSTFindAsset(xStrHashCat(xStrHash(model_name), ".minf"), NULL);
+        void* info = xSTFindAsset(xStrHashCat(xStrHash(model_name), ".minf"));
         if (info) {
             return zEntRecurseModelInfo(info, NULL);
         }
 
-        RpAtomic* model = (RpAtomic*)xSTFindAsset(xStrHash(model_name), NULL);
+        RpAtomic* model = (RpAtomic*)xSTFindAsset(xStrHash(model_name));
         if (!model) {
-            model = (RpAtomic*)xSTFindAsset(xStrHashCat(xStrHash(model_name), ".dff"), NULL);
+            model = (RpAtomic*)xSTFindAsset(xStrHashCat(xStrHash(model_name), ".dff"));
         }
 
         if (!model) {
             return NULL;
         }
 
-        return xModelInstanceAlloc(model, NULL, 0, 0, NULL);
+        return xModelInstanceAlloc(model, NULL, 0);
     }
 
     void free_model(xModelInstance* model)
@@ -98,7 +98,7 @@ namespace z
     void bomb::scene_setup()
     {
         weak_bombs = false;
-        shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash("proj_ni_lobber_shrapnel"), NULL);
+        shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash("proj_ni_lobber_shrapnel"));
 
         U32 nameHash = xStrHash("proj_ni_lobber");
         if (!zThrowableSystemModelAdded(nameHash)) {
@@ -169,7 +169,7 @@ namespace z
             dust_emit_time = 0.1f;
 
             if (velocity.dot(collide_normal) < -0.2f) {
-                xSndMgrPlay(bounce_group, xSnd_FOLLOW, &frame->mat.pos, NULL, this, NULL, NULL);
+                xSndMgrPlay(bounce_group, xSnd_FOLLOW, &frame->mat.pos, NULL, this);
             }
         }
 
@@ -191,13 +191,13 @@ namespace z
 
         if (time <= 0.15f && old_time > 0.15f) {
             alert_on = true;
-            warning_sound = xSndMgrPlay(warning_group, xSnd_FOLLOW, &frame->mat.pos, NULL, this, NULL, NULL);
+            warning_sound = xSndMgrPlay(warning_group, xSnd_FOLLOW, &frame->mat.pos, NULL, this);
         } else if (alert_time < 0.0f) {
             alert_on = !alert_on;
             alert_time = MAX(0.03f, 0.8f * (time / max_timer));
 
             if (alert_on) {
-                xSndMgrPlay(tick_group, xSnd_FOLLOW, &frame->mat.pos, NULL, this, NULL, NULL);
+                xSndMgrPlay(tick_group, xSnd_FOLLOW, &frame->mat.pos, NULL, this);
             }
         }
     }
@@ -414,8 +414,8 @@ namespace z
         model->Flags |= ModelInstance_ExternalColor;
 
         xEnvAsset* easset = globals.sceneCur->zen->easset;
-        xModelSetLightKit(model, (xLightKit*)xSTFindAsset(easset->objectLightKit, NULL));
-        xModelSetLightKit(glow, (xLightKit*)xSTFindAsset(easset->objectLightKit, NULL));
+        xModelSetLightKit(model, (xLightKit*)xSTFindAsset(easset->objectLightKit));
+        xModelSetLightKit(glow, (xLightKit*)xSTFindAsset(easset->objectLightKit));
     }
 } // namespace z
 

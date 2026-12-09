@@ -154,7 +154,7 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
         if (runningAttack->shrapID && runningAttackTimer < runningAttack->shrapStartTime &&
             runningAttackTimer + dt >= runningAttack->shrapStartTime) {
             if (!runningAttack->shrapAsset) {
-                ((zAttackTableState*)runningAttack)->shrapAsset = (zShrapnelAsset*)xSTFindAsset(runningAttack->shrapID, NULL);
+                ((zAttackTableState*)runningAttack)->shrapAsset = (zShrapnelAsset*)xSTFindAsset(runningAttack->shrapID);
             }
 
             if (runningAttack->shrapAsset && runningAttack->shrapAsset->initCB) {

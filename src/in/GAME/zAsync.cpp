@@ -25,7 +25,7 @@ void Init(Screen* scr)
 
 void Allocate()
 {
-    cam = iCameraCreate(FB_XRES, FB_YRES, FALSE);
+    cam = iCameraCreate(FB_XRES, FB_YRES);
 
     light = RpLightCreate(rpLIGHTPOINT);
     frame = RwFrameCreate();

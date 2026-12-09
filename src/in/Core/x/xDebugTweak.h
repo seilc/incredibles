@@ -89,7 +89,7 @@ inline void xDebugAddTweak(const char*, const U8*, U8, U8, const tweak_callback*
 inline void xDebugAddTweak(const char*, const F32*, F32, F32, const tweak_callback*, void*, U32) {}
 
 inline void xDebugRemoveTweak(const char*) {}
-inline void xDebugRemoveTweaks(const char*, xDebugRemoveTweaksCallback, void*) {}
+inline void xDebugRemoveTweaks(const char*, xDebugRemoveTweaksCallback = NULL, void* = NULL) {}
 
 #define xTWEAK(name, v, vmin, vmax, cb, context, flags) xDebugAddTweak(name, v, vmin, vmax, cb, context, flags)
 #define xTWEAK_REMOVE(name) xDebugRemoveTweak(name)

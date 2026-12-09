@@ -28,7 +28,7 @@ void zActionLineInit()
     }
 
     sActionLineRaster = NULL;
-    RwTexture* tex = (RwTexture*)xSTFindAsset(HASH_ACTIONLINES, NULL);
+    RwTexture* tex = (RwTexture*)xSTFindAsset(HASH_ACTIONLINES);
     if (tex) {
         sActionLineRaster = RwTextureGetRaster(tex);
     }
