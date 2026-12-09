@@ -1006,7 +1006,7 @@ void xEntDefaultTranslate(xEnt* ent, xVec3* dpos, xMat4x3* dmat)
 
 static void xEntRotationToMatrix(xEntFrame* frame)
 {
-    if (frame->mode & 0x20) {
+    if (frame->mode & k_XENT_SET_DROT) {
         if (frame->mode & 0x400) {
             xVec3AddTo(&frame->rot.axis, &frame->drot.axis);
             xMat3x3Euler(&frame->mat, frame->rot.axis.x, frame->rot.axis.y, frame->rot.axis.z);
@@ -1690,7 +1690,7 @@ bool xEntTurnToFace(xEnt* ent, const xVec3* target, F32 speedLimit, F32 dt)
 
         ent->frame->drot.axis.assign(0.0f, 0.0f, 0.0f);
         ent->frame->drot.angle = angle;
-        ent->frame->mode |= 0x20;
+        ent->frame->mode |= k_XENT_SET_DROT;
 
         return false;
     }
