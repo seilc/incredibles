@@ -3,7 +3,10 @@
 
 #include "zHud.h"
 #include "zHudTextureFlasher.h"
+#include "xHudImage.h"
 #include "xSnd.h"
+
+#define NUM_INCREDIPOINTS 6
 
 namespace zHud
 {
@@ -44,6 +47,7 @@ namespace zHud
         F32 m_fSpecialStrobeFreq;
         F32 m_fLastHealth;
         F32 m_fLastPower;
+        F32 m_fPowerPercent;
         F32 m_fBingAlphaInitial;
         F32 m_fBingAlphaInitialVel;
         F32 m_fBingAlphaVelocity;
@@ -59,7 +63,7 @@ namespace zHud
         F32 m_fTheIGleamOffsetY;
         F32 m_fTheIGleamVelocity;
         F32 m_fTheIGleamMaxScale;
-        F32 m_fIncredipointTime[8];
+        F32 m_fIncredipointTime[NUM_INCREDIPOINTS];
         F32 m_fIpointTimeGrowing;
         F32 m_fIpointTimeShrinking;
         F32 m_fIpointMaxScale;
@@ -67,6 +71,7 @@ namespace zHud
         F32 m_fIpointFinalAlpha;
         xSndGroupHandle full_incredimeter;
         xSndGroupHandle i_charge_up;
+        xSndGroupHandle i_charge_down;
         xSndGroupHandle i_charge_used;
         iSndHandle i_charge_up_sound;
         bool m_bTwistOn;
