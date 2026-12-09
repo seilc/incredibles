@@ -1,6 +1,8 @@
 #include "xCommon.h"
 #include "zSymbol.h"
 
+#include "xCam.h"
+
 namespace z
 {
     namespace symbol
