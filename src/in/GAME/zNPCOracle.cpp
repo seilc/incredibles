@@ -85,7 +85,7 @@ namespace zNPC
             xDrawSetColor(g_PIMP_GOLD);
             xDrawSphere(&owner->frame->mat.pos, 2.0f * timer / chargeTime);
         }
-        U8 prev_state = attacking;
+        bool prev_state = attacking;
         charge_attack::update(dt);
         if (prev_state && !attacking) {
             owner->get_combat()->currentHitPoints = 0;
