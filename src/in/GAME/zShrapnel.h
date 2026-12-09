@@ -8,6 +8,7 @@
 #include "zLightning.h"
 
 struct xCurveAsset;
+struct zScene;
 
 struct zFragBone
 {
@@ -39,6 +40,21 @@ struct zFragLocation
     zFragLocInfo info;
     F32 rand_radius;
 };
+
+// zFragProjectileAsset::flags
+#define k_ZFRAGPROJECTILEASSET_ENV_COLLISION ((U32)0x1)
+#define k_ZFRAGPROJECTILEASSET_SCALE_CURVE_PERCENT ((U32)0x4)
+#define k_ZFRAGPROJECTILEASSET_HAS_VELOCITY ((U32)0x8)
+#define k_ZFRAGPROJECTILEASSET_DEFER_PATH_SETUP ((U32)0x10)
+#define k_ZFRAGPROJECTILEASSET_ORIENT_TO_PATH ((U32)0x20)
+#define k_ZFRAGPROJECTILEASSET_IGNORE_SPAWN_VELOCITY ((U32)0x40)
+#define k_ZFRAGPROJECTILEASSET_FROZEN ((U32)0x80)
+#define k_ZFRAGPROJECTILEASSET_ROTATE_FROM_ASSET ((U32)0x100)
+#define k_ZFRAGPROJECTILEASSET_RANDOM_ROTATION ((U32)0x200)
+#define k_ZFRAGPROJECTILEASSET_RANDOM_VELOCITY ((U32)0x400)
+#define k_ZFRAGPROJECTILEASSET_HIDDEN ((U32)0x800)
+#define k_ZFRAGPROJECTILEASSET_MATRIX_SCALE ((U32)0x1000)
+#define k_ZFRAGPROJECTILEASSET_ADDITIVE_BLEND ((U32)0x2000)
 
 struct zFragProjectileAsset : zFragAsset
 {
@@ -243,8 +259,40 @@ struct zFrag
     zFrag* next;
 };
 
+zFrag* zFrag_Alloc(zFragType type);
+void zFrag_Free(zFrag* frag);
 void zShrapnel_GameInit();
-void zShrapnel_DefaultInit(zShrapnelAsset* shrap, xModelInstance* parent, xVec3* initOffset, zShrapnelFragCallback cb);
+void zShrapnel_FragShrapnelSceneInit(zFragShrapnelAsset* asset);
+void zShrapnel_ProjectileSceneInit(zFragProjectileAsset* asset);
+void zShrapnel_ParticleSceneInit(zFragParticleAsset* asset);
+void zShrapnel_SetShrapnelAssetInitCB(zShrapnelAsset* sasset);
+void zShrapnel_SceneInit(zScene*);
+void zShrapnel_Update(F32 dt);
+void zShrapnel_Reset();
+void zShrapnel_Render();
+void zShrapnel_DefaultInit(zShrapnelAsset* shrap, xModelInstance* parent, xVec3* initVel, zShrapnelFragCallback cb);
+void zShrapnel_GameInit_Cinematic();
+void zShrapnel_SceneInit_Cinematic();
+void zShrapnel_CinematicInit(zShrapnelAsset* shrap, RpAtomic* cinModel, RwMatrix* animMat, xVec3* initVel,
+                             zShrapnelFragCallback cb);
+void zFragLoc_Setup(zFragLocation* loc, xModelInstance* parent);
+void zFragLoc_InitMat(zFragLocation* loc, xMat4x3* mat, xModelInstance* parent);
+void zFragLoc_InitVec(zFragLocation* loc, xVec3* vec, xModelInstance* parent);
+void zFragLoc_InitDir(zFragLocation* loc, xVec3* vec, xModelInstance* parent);
+bool zFrag_DefaultInit(zFrag* frag, zFragAsset* fasset);
+void zFrag_DefaultParticleUpdate(zFrag* frag, F32 dt);
+void zFrag_ParticleManager(F32 dt);
+void zFrag_ProjectileCollData(zFrag* frag);
+void zFrag_ProjectileSetupPath(zFrag* frag, zFragProjectileAsset* passet);
+void zFrag_DefaultProjectileUpdate(zFrag* frag, F32 dt);
+void zFrag_DeleteProjectile(zFrag* frag);
+void zFrag_ProjectileManager(F32 dt);
+void zFrag_DefaultLightningUpdate(zFrag* frag, F32 dt);
+void zFrag_LightningManager(F32 dt);
+void zFrag_DefaultSoundUpdate(zFrag* frag, F32 dt);
+void zFrag_SoundManager(F32 dt);
+void zFrag_DefaultShrapnelUpdate(zFrag* frag, F32 dt);
+void zFrag_ProjectileRenderer();
 
 inline void zShrapnel_CalcBounceCoefficients(F32& c1, F32& c2, F32 bounce, F32 friction)
 {

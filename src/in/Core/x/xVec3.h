@@ -215,6 +215,7 @@ do {                                                                            
     *(outlen) = dx__ * dx__ + dy__ * dy__ + dz__ * dz__;                                          \
 } while (0)
 
+#define v3dot(a, b) (a##x * b##x + a##y * b##y + a##z * b##z)
 #define v3cross(o, a, b)                        \
     (o##x = a##y * b##z - b##y * a##z, o##y = a##z * b##x - b##z * a##x, o##z = a##x * b##y - b##x * a##y)
 
