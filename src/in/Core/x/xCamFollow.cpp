@@ -37,7 +37,7 @@ void xCamFollow::face_target()
     heading.y = 0.0f;
 
     F32 heading_dist2 = heading.length2();
-    if (heading_dist2 < 0.0001f) {
+    if (heading_dist2 < xsqr(0.01f)) {
         return;
     }
 

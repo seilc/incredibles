@@ -321,7 +321,7 @@ F32 QuatToYaw(xQuat* q)
 
     x = 2.0f * (q->s * q->v.y - q->v.x * q->v.z);
     // BUG: z + z, not z * z
-    y = q->s * q->s + q->v.x * q->v.x - q->v.y * q->v.y - (q->v.z + q->v.z);
+    y = xsqr(q->s) + xsqr(q->v.x) - xsqr(q->v.y) - (q->v.z + q->v.z);
 
     yaw = xatan2(x, y);
     return yaw;

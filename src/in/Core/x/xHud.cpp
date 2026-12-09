@@ -242,9 +242,9 @@ void widget::show(move_direction dir, bool clearmotives, bool bSkipShowMotive)
 
     F32 dx = start_rc.loc.x - rc.loc.x;
     F32 dy = start_rc.loc.y - rc.loc.y;
-    F32 d2 = dx * dx + dy * dy;
+    F32 d2 = xsqr(dx) + xsqr(dy);
 
-    if (d2 <= 0.0001f * 0.0001f || bSkipShowMotive) {
+    if (d2 <= xsqr(0.0001f) || bSkipShowMotive) {
         rc.loc = start_rc.loc;
         rc.a = start_rc.a;
         return;
@@ -253,7 +253,7 @@ void widget::show(move_direction dir, bool clearmotives, bool bSkipShowMotive)
     F32 d = xsqrt(d2);
     F32 vx = 10.0f * dx;
     F32 vy = 10.0f * dy;
-    F32 a = -(vx * vx + vy * vy) / (2.0f * d);
+    F32 a = -(xsqr(vx) + xsqr(vy)) / (2.0f * d);
     F32 ax = a * dx / d;
     F32 ay = a * dy / d;
 
@@ -308,7 +308,7 @@ void widget::hide(move_direction d, bool clearmotives, bool bSkipHideMotive)
 
     ex = 0.5f + tx - rc.loc.x;
     ey = 0.5f + ty - rc.loc.y;
-    dist = xsqrt(ex * ex + ey * ey);
+    dist = xsqrt(xsqr(ex) + xsqr(ey));
     vx = dist * (5.0f * ex);
     vy = dist * (5.0f * ey);
 
