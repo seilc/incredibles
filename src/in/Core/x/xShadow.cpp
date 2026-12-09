@@ -1021,7 +1021,7 @@ static S32 shadowCacheEntityCB(xEnt* ent, void* cbdata)
             ((xBox*)&cbparam->isx->t.box)->lower.x < ent->bound.box.box.upper.x &&
             ((xBox*)&cbparam->isx->t.box)->lower.y < ent->bound.box.box.upper.y &&
             ((xBox*)&cbparam->isx->t.box)->lower.z < ent->bound.box.box.upper.z) {
-            coll.flags |= 0x1;
+            coll.flags |= k_HIT_IT;
         }
     }
 

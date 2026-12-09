@@ -328,7 +328,7 @@ void zIncrediSlam::Start(const xMat4x3& _startMat, F32 _hitRadius, S16 _hitPoint
         ray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;
 
         xCollis coll;
-        coll.flags = 0x300;
+        coll.flags = k_HIT_CALC_DIST | k_HIT_CALC_NORM;
         xRayHitsSceneFlags(&scene, &ray, &coll, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV);
 
         if (coll.flags & k_HIT_IT) {

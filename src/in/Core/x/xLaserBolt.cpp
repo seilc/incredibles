@@ -316,7 +316,7 @@ void xLaserBoltEmitter::pre_collide(bolt& b)
     ray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;
 
     xCollis coll;
-    coll.flags = 0x300;
+    coll.flags = k_HIT_CALC_DIST | k_HIT_CALC_NORM;
     xRayHitsSceneFlags(&scene, &ray, &coll, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_ENV);
 
     if (coll.flags & k_HIT_IT) {
@@ -400,7 +400,7 @@ void xLaserBoltEmitter::collide_update(bolt& b)
     bool player_hit = ray_hits_player(ray, ray.max_t, player_hit_norm);
 
     xCollis scene_coll;
-    scene_coll.flags = 0x300;
+    scene_coll.flags = k_HIT_CALC_DIST | k_HIT_CALC_NORM;
     xRayHitsSceneFlags(&scene, &ray, &scene_coll, k_XENT_COLLTYPE_PC,
                        k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_NPC);
     if (scene_coll.flags & k_HIT_IT) {

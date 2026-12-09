@@ -488,7 +488,7 @@ S32 xEntBoulder_KilledBySurface(xEntBoulder* ent, xScene*, F32)
     xCollis* cend = coll + ent->collis->idx;
 
     for (; coll < cend; coll++) {
-        if (coll->flags & 0x1) {
+        if (coll->flags & k_HIT_IT) {
             xSurface* surf = zSurfaceGetSurface(coll);
             if (surf && surf->state == 0) {
                 zSurfaceProps* prop = (zSurfaceProps*)surf->moprops;

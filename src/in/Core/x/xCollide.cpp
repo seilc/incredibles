@@ -28,7 +28,7 @@ U32 xSphereHitsSphere(const xSphere* a, const xSphere* b, xCollis* coll)
 
     coll->dist = a->r + isx.penned;
 
-    if (coll->flags & 0x1600) {
+    if (coll->flags & (k_HIT_CALC_NORM | k_HIT_CALC_TOHIT | k_HIT_CALC_HDNG)) {
         if (isx.dist == 0.0f) {
             xVec3Copy(&coll->tohit, &g_O3);
         } else {
@@ -46,11 +46,11 @@ U32 xSphereHitsSphere(const xSphere* a, const xSphere* b, xCollis* coll)
         }
     }
 
-    if (coll->flags & 0x1200) {
+    if (coll->flags & (k_HIT_CALC_NORM | k_HIT_CALC_HDNG)) {
         xVec3Normalize(&coll->hdng, &coll->tohit);
     }
 
-    if (coll->flags & 0x200) {
+    if (coll->flags & k_HIT_CALC_NORM) {
         xVec3Inv(&coll->norm, &coll->hdng);
     }
 
@@ -87,11 +87,11 @@ U32 xSphereHitsBox(const xSphere* a, const xBox* b, xCollis* coll)
         }
     }
 
-    if (coll->flags & 0x1200) {
+    if (coll->flags & (k_HIT_CALC_NORM | k_HIT_CALC_HDNG)) {
         xVec3Normalize(&coll->hdng, &isx.norm);
     }
 
-    if (coll->flags & 0x200) {
+    if (coll->flags & k_HIT_CALC_NORM) {
         xVec3Inv(&coll->norm, &coll->hdng);
     }
 
@@ -111,7 +111,7 @@ U32 xSphereHitsOBB(const xSphere* a, const xBox* b, const xMat4x3* m, xCollis* c
         return FALSE;
     }
 
-    if (coll->flags & 0x200) {
+    if (coll->flags & k_HIT_CALC_NORM) {
         xMat3x3RMulVec(&coll->norm, &mnormal, &coll->norm);
     }
 
@@ -152,7 +152,7 @@ U32 xSphereHitsOBB_nu(const xSphere* s, const xBox* b, const xMat4x3* m, xCollis
         return FALSE;
     }
 
-    if (coll->flags & 0x200) {
+    if (coll->flags & k_HIT_CALC_NORM) {
         xMat3x3RMulVec(&coll->norm, &mnormal, &coll->norm);
     }
 
@@ -333,7 +333,7 @@ static RpCollisionTriangle* sphereHitsEnvCB(RpIntersection* isx, RpWorldSector* 
 
     coll->dist = dist;
 
-    if (coll->flags & 0x200) {
+    if (coll->flags & k_HIT_CALC_NORM) {
         xVec3Copy(&coll->norm, (xVec3*)&tri->normal);
     }
 
@@ -414,7 +414,7 @@ U32 xSphereHitsModel(const xSphere* b, const xModelInstance* m, xCollis* coll)
     if (coll->flags & k_HIT_CALC_HDNG)
         xMat3x3RMulVec(&coll->hdng, mat, &coll->hdng);
 
-    if (coll->flags & 0x200) {
+    if (coll->flags & k_HIT_CALC_NORM) {
         xMat3x3RMulVec(&coll->norm, mat, &coll->norm);
 
         F32 mag2 = coll->norm.length2();
@@ -936,11 +936,11 @@ U32 xBoxHitsSphere(const xBox* a, const xSphere* b, xCollis* coll)
         }
     }
 
-    if (coll->flags & 0x1200) {
+    if (coll->flags & (k_HIT_CALC_NORM | k_HIT_CALC_HDNG)) {
         xVec3Normalize(&coll->hdng, &isx.norm);
     }
 
-    if (coll->flags & 0x200) {
+    if (coll->flags & k_HIT_CALC_NORM) {
         xVec3Inv(&coll->norm, &coll->hdng);
     }
 
@@ -1492,13 +1492,13 @@ U32 xSphereHitsVCylinder(const xSphere* sph, const xCylinder* cyl, xCollis* coll
     F32 max_xzdist = sr + cyl->r;
     if (xzdist2 > xsqr(max_xzdist)) return FALSE;
 
-    if ((coll->flags & 0x200) || (coll->flags & k_HIT_CALC_TOHIT) || (coll->flags & 0x800)) {
+    if ((coll->flags & k_HIT_CALC_NORM) || (coll->flags & k_HIT_CALC_TOHIT) || (coll->flags & 0x800)) {
         coll->norm = sph->center - cyl->center;
         coll->norm.y = 0.0f;
         coll->norm.safe_normalize(xVec3::m_Null);
     }
 
-    if ((coll->flags & 0x100) || (coll->flags & k_HIT_CALC_TOHIT) || (coll->flags & 0x800)) {
+    if ((coll->flags & k_HIT_CALC_DIST) || (coll->flags & k_HIT_CALC_TOHIT) || (coll->flags & 0x800)) {
         F32 xzcenter_dist = xsqrt(xzdist2);
         coll->dist = max_xzdist - xzcenter_dist;
     }
@@ -1534,13 +1534,13 @@ U32 xCylinderHitsSphere(const xCylinder* cyl, const xSphere* sph, xCollis* coll)
     F32 max_xzdist = sr + cyl->r;
     if (xzdist2 > xsqr(max_xzdist)) return FALSE;
 
-    if ((coll->flags & 0x200) || (coll->flags & k_HIT_CALC_TOHIT) || (coll->flags & 0x800)) {
+    if ((coll->flags & k_HIT_CALC_NORM) || (coll->flags & k_HIT_CALC_TOHIT) || (coll->flags & 0x800)) {
         coll->norm = cyl->center - sph->center;
         coll->norm.y = 0.0f;
         coll->norm.safe_normalize(xVec3::m_Null);
     }
 
-    if ((coll->flags & 0x100) || (coll->flags & k_HIT_CALC_TOHIT) || (coll->flags & 0x800)) {
+    if ((coll->flags & k_HIT_CALC_DIST) || (coll->flags & k_HIT_CALC_TOHIT) || (coll->flags & 0x800)) {
         F32 xzcenter_dist = xsqrt(xzdist2);
         coll->dist = max_xzdist - xzcenter_dist;
     }
@@ -1835,7 +1835,7 @@ static RpCollisionTriangle* rayHitsEnvCB(RpIntersection*, RpWorldSector* sector,
         coll->oid = ((xClumpCollBSPTriangle*)tri->index)->matIndex;
 
         U8 flags = ((xClumpCollBSPTriangle*)tri->index)->flags;
-        if ((coll->flags & 0x4000) && !(flags & 0x8)) return tri;
+        if ((coll->flags & k_HIT_IGNORE_INVISIBLE) && !(flags & 0x8)) return tri;
         if (flags & 0x10) {
             coll->flags |= 0x20000;
         } else {
@@ -1849,7 +1849,7 @@ static RpCollisionTriangle* rayHitsEnvCB(RpIntersection*, RpWorldSector* sector,
     coll->flags |= k_HIT_IT;
     coll->tri.index = tri->index;
 
-    if (coll->flags & 0x200) {
+    if (coll->flags & k_HIT_CALC_NORM) {
         coll->norm = *(xVec3*)&tri->normal;
     }
 
@@ -2089,7 +2089,7 @@ static RpCollisionTriangle* sphereHitsEnv3CB(RpIntersection* isx, RpWorldSector*
     colls[idx].dist = dist;
     xVec3Copy(&colls[idx].hdng, &hdng);
 
-    if (colls->flags & 0x200) {
+    if (colls->flags & k_HIT_CALC_NORM) {
         xVec3Copy(&colls[idx].norm, (xVec3*)&tri->normal);
     }
 

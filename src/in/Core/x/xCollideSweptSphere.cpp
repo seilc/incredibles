@@ -261,7 +261,7 @@ S32 xSweptSphereToEnv(xSweptSphere* sws, xEnv* env)
         xCollis coll; xSphere s;
         coll.optr = NULL;
         coll.mptr = NULL;
-        coll.flags = 0x600;
+        coll.flags = k_HIT_CALC_NORM | k_HIT_CALC_TOHIT;
         s.center = sws->start;
         s.r = sws->radius;
         xSphereHitsEnv(&s, env, &coll);

@@ -68,6 +68,7 @@ inline void xParabolaEvalVel(const xParabola* p, xVec3* vel, F32 time)
 #define k_HIT_CALC_TOHIT ((U32)(1 << 10))
 #define k_HIT_CALC_HDNG ((U32)(1 << 12))
 #define k_HIT_CALC_TRI ((U32)(1 << 13))
+#define k_HIT_IGNORE_INVISIBLE ((U32)(1 << 14))
 #define k_HIT_CALC_ALL ((U32)0x1F00)
 
 enum xCollideSphereHitType

@@ -361,13 +361,13 @@ namespace
 
         xCollis coll;
         center.y = 1000.0f;
-        coll.flags = 0x100;
+        coll.flags = k_HIT_CALC_DIST;
         xRayHitsSceneFlags(&s, &ray, &coll, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV);
         ent.bound.type = old_bound_type;
         ent.bound.sph.r = old_bound_radius;
         center.y = ray.origin.y;
 
-        if (coll.flags & 0x1) {
+        if (coll.flags & k_HIT_IT) {
             loc = ((xMat4x3*)ent.model->Mat)->pos;
             loc.y -= coll.dist - lower_bound_extent;
             hit = (xEnt*)coll.optr;
@@ -381,7 +381,7 @@ namespace
             xBound b;
             xBoundFromSphere(b, *spheres[i]);
             xBoundHitsBound(&ent.bound, &b, &coll);
-            if (coll.flags & 0x1) {
+            if (coll.flags & k_HIT_IT) {
                 break;
             }
         }
@@ -1191,7 +1191,7 @@ void xEntCollide(xEnt* ent, xScene* sc, F32 dt)
         F32 sbr = (ent->bound.type == k_XBOUNDTYPE_SPHERE) ? ent->bound.sph.r : 0.7f;
         if (ent->pflags & 0x80) {
             xCollis* coll = &ent->collis->colls[0];
-            if (coll->flags & 0x1) {
+            if (coll->flags & k_HIT_IT) {
                 F32 h_dot_n = xVec3Dot(&coll->hdng, &coll->norm);
                 if (h_dot_n > 0.0f) {
                     xVec3Inv(&coll->norm, &coll->norm);
@@ -1407,7 +1407,7 @@ xEnt* xEntCollCheckOneEntNoDepen(xEnt* ent, xScene*, void* data)
 
     xBoundHitsBound(&p->bound, &ent->bound, coll);
 
-    if (coll->flags & 0x1) {
+    if (coll->flags & k_HIT_IT) {
         xBound tmp;
         xBound* bptr = &p->bound;
         if (modl_coll) {
@@ -1483,7 +1483,7 @@ void xEntCollideFloor(xEnt* p, xScene* sc, F32 dt)
     for (idx = 6; idx < p->collis->idx; idx++) {
         xCollis* mf = &p->collis->colls[idx];
 
-        if (!(mf->flags & 0x1)) {
+        if (!(mf->flags & k_HIT_IT)) {
             continue;
         }
 

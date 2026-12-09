@@ -1633,7 +1633,7 @@ namespace
 
             xCollis coll;
             coll.dist = HUGE;
-            coll.flags = 0x1100;
+            coll.flags = k_HIT_CALC_DIST | k_HIT_CALC_HDNG;
             xSphereHitsBound(&o, &ent.bound, &coll);
             if (!(coll.flags & k_HIT_IT)) {
                 return true;
@@ -1882,7 +1882,7 @@ void xDecal::sphere_emit(const emit_context& ec, const xVec3& center, F32 radius
 
     if (check_flags & k_XENT_COLLTYPE_PC) {
         coll.dist = HUGE;
-        coll.flags = 0x1100;
+        coll.flags = k_HIT_CALC_DIST | k_HIT_CALC_HDNG;
         xSphereHitsBound(&o, &ZPLAYER->bound, &coll);
         if ((coll.flags & k_HIT_IT) && coll.dist > 0.0f) {
             xMat3x3LookVec(&mat, &coll.hdng.negate());
@@ -1891,7 +1891,7 @@ void xDecal::sphere_emit(const emit_context& ec, const xVec3& center, F32 radius
     }
 
     if (check_flags & k_XENT_COLLTYPE_ENV) {
-        coll.flags = 0x1100;
+        coll.flags = k_HIT_CALC_DIST | k_HIT_CALC_HDNG;
         coll.dist = HUGE;
         if (xSphereHitsEnv(&o, xglobals->sceneCur->env, &coll) && coll.dist < o.r && coll.dist > 0.0f) {
             xMat3x3LookVec(&mat, &coll.hdng.negate());

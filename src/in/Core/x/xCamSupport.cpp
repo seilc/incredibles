@@ -571,7 +571,7 @@ bool swept_sphere_hits_scene(xSweptSphere& sws, const xVec3& start, const xVec3&
 bool sphere_hits_scene(const xSphere& o, xCollis& coll)
 {
     coll.dist = HUGE;
-    coll.flags |= 0x100;
+    coll.flags |= k_HIT_CALC_DIST;
     xSphereHitsEnv(&o, ((xScene*)xglobals->sceneCur)->env, &coll);
     if (coll.dist <= 0.0f) {
         return true;
