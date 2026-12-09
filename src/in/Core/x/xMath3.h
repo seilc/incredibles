@@ -181,7 +181,7 @@ void xQuatMul(xQuat* o, const xQuat* a, const xQuat* b);
 void xQuatDiff(xQuat* o, const xQuat* a, const xQuat* b);
 bool xVec3Rotate(xMat3x3* o, const xVec3* a, const xVec3* b, F32 l);
 bool xVec3Eq(const xVec3& a, const xVec3& b, F32 tol);
-U8 xMat4x3Eq(const xMat4x3& a, const xMat4x3& b, F32 tol); // UNUSED
+bool xMat4x3Eq(const xMat4x3& a, const xMat4x3& b, F32 tol); // UNUSED
 
 inline void xBoxUnion(xBox& box, const xBox& a, const xBox& b)
 {
