@@ -46,7 +46,7 @@ struct xInternalMovieNode
     PKRAssetTOCInfo info;
     MOVIE* pMovie;
     RwTexture* pTexture;
-    bool used;
+    U8 used;
     U8 m_looping;
     U16 m_freezeframed;
     U32 m_startframe;

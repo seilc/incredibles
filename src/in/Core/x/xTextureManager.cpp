@@ -260,7 +260,7 @@ void xTextureManager::AddMovie(xTextureHandle* handle, PKRAssetTOCInfo* pInfo)
         if (!m_movie_nodes[i].used) {
             pNode = &m_movie_nodes[i];
             memset(pNode, 0, sizeof(xInternalMovieNode));
-            pNode->used = true;
+            pNode->used = 1;
             break;
         }
     }
@@ -328,7 +328,7 @@ void xTextureManager::freeNode(xInternalMovieNode*& pNode)
         iFMVClose(pNode->pMovie);
     }
 
-    pNode->used = false;
+    pNode->used = 0;
     pNode = NULL;
 }
 
