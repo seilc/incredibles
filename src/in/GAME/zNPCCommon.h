@@ -133,7 +133,41 @@ namespace zNPC
         {
             return commonFlags.human;
         }
+
+        void attack()
+        {
+            if (group_data) {
+                group_data->attack();
+            }
+        }
+
+        void finished_attack()
+        {
+            if (group_data) {
+                group_data->finished_attack();
+            }
+        }
     };
+
+    inline void group_attack::attack(common* owner)
+    {
+        attacking = true;
+        owner->attack();
+    }
+
+    inline void group_attack::finished_attack(common* owner)
+    {
+        attacking = false;
+        owner->finished_attack();
+    }
+
+    inline void group_attack::exit_state(common* owner)
+    {
+        if (attacking) {
+            attacking = false;
+            owner->finished_attack();
+        }
+    }
 
     void set_update_cull();
     void init_system();

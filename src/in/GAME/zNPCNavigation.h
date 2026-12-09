@@ -68,6 +68,8 @@ namespace zNPC
         virtual void jump_update(F32 dt, bool face_jump_dir);
         virtual void step_move(const xVec3& direction, F32 distance, F32 dt);
         virtual bool have_arrived() const;
+
+        bool is_stuck(const xVec3& destination, bool move_away) const;
     };
 
 } // namespace zNPC

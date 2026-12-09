@@ -6,6 +6,8 @@
 
 namespace zNPC {
 
+struct common;
+
 struct group_asset : xDynAsset
 {
     S32 max_attackers;
@@ -21,8 +23,15 @@ public:
         return attacking_count < asset->max_attackers;
     }
 
-    inline void attack();
-    inline void finished_attack();
+    void attack()
+    {
+        attacking_count++;
+    }
+
+    void finished_attack()
+    {
+        attacking_count--;
+    }
 
 protected:
     const group_asset* asset;
@@ -42,6 +51,10 @@ struct group_attack
     {
         attacking = false;
     }
+
+    void attack(common* owner);
+    void finished_attack(common* owner);
+    void exit_state(common* owner);
 };
 
 }
