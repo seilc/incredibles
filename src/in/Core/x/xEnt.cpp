@@ -972,7 +972,7 @@ void xEntDefaultBoundUpdate(xEnt* ent, xVec3* pos)
         bound->sph.r = 0.7f;
     } else if (bound->type == k_XBOUNDTYPE_BOX) {
     } else if (bound->type == k_XBOUNDTYPE_OBB) {
-        (void)0;
+        DECOMP_FORCEVREGS(0);
     }
 
     xBoundUpdate(bound);
@@ -1382,7 +1382,7 @@ xEnt* xEntCollCheckOneEntNoDepen(xEnt* ent, xScene*, void* data)
 
     if (ent->id == p->id) {
         if (ent == p && ent->collType == k_XENT_COLLTYPE_NPC) {
-            (void)0;
+            DECOMP_FORCEVREGS(0);
         }
 
         if (ent->baseType != eBaseTypeBoulder && ent->baseType != eBaseTypeProjBomb) {
