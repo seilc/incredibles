@@ -515,7 +515,7 @@ S32 xEntBoulder_KilledBySurface(xEntBoulder* ent, xScene*, F32)
                     }
 
                     if (ent->basset->flags & 0x20) {
-                        if (prop->asset->phys_flags & 0x10) {
+                        if (prop->asset->phys_flags & k_ZSURFASSETBASE_OOB) {
                             zEntEvent(ent, eEventKill);
                             return TRUE;
                         }

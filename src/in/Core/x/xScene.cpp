@@ -865,7 +865,7 @@ static S32 gridNearestFloorCB(xEnt* ent, void* cbdata)
     }
 
     zSurfaceProps* props = (zSurfaceProps*)ent->model->Surf->moprops;
-    bool flag = (props->asset->phys_flags & 0x40) != 0;
+    bool flag = (props->asset->phys_flags & k_ZSURFASSETBASE_GRABBABLE) != 0;
 
     if (!flag) {
         return TRUE;
