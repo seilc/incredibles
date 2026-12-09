@@ -3,6 +3,8 @@
 
 #include "types.h"
 
+#define CINFX_FRAMES(n) ((n) * (1.0f / 30.0f))
+
 struct NCINEntry;
 struct xScene;
 struct zCutsceneMgr;

@@ -261,6 +261,7 @@
 #define HASH_None                               0x0A887D30 // xStrHash("None")
 #define HASH_NORMAL                             0x181B66F3 // xStrHash("NORMAL")
 #define HASH_NumberScroller                     0x07C88EA3 // xStrHash("NumberScroller")
+#define HASH_omni_eye                           0xE2A4298F // xStrHash("omni_eye")
 #define HASH_omni_shadow_big                    0x69DE1AD3 // xStrHash("omni_shadow_big")
 #define HASH_palm_clump_new_ft                  0xEC78B2F6 // xStrHash("palm_clump_new_ft")
 #define HASH_palmtree_a_new_ft                  0x2A2E82AE // xStrHash("palmtree_a_new_ft")
