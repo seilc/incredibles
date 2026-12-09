@@ -249,7 +249,7 @@ void xEntMotionReset(xEntMotion* motion, xScene* sc)
         }
         mech->original_rotation = *mech->entity_rotation_angle;
 
-        F32 drot = (PI / 180.0f) * mkasst->rot_dist;
+        F32 drot = DEG2RAD(mkasst->rot_dist);
 
         mech->destination_rotation = xAngleClamp(mech->original_rotation + drot);
 

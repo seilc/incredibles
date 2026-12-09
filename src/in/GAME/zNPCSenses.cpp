@@ -22,7 +22,7 @@ namespace zNPC
         owner->get_parameter("checkLOSMaxDelay", &checkLOSMaxDelay, 0.5f);
         owner->get_parameter("LOSDistance", &viewDist, 30.0f);
         owner->get_parameter("LOSAngle", &viewAngle, 45.0f);
-        viewAngle = (PI / 180.0f) * viewAngle;
+        viewAngle = DEG2RAD(viewAngle);
         cosViewAngle = icos(viewAngle);
         owner->get_parameter("eyeBone", &eyeBone, -1);
         owner->get_parameter("memoryDuration", &memoryDuration, HUGE);

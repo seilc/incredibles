@@ -169,7 +169,7 @@ F32 iCameraGetAspectRatio()
 
 void iCameraSetFOV(RwCamera* cam, F32 fov)
 {
-    F32 view_window = itan(0.5f * fov * (PI/180.0f));
+    F32 view_window = itan(DEG2RAD(0.5f * fov));
     F32 fAspectRatio = iCameraGetAspectRatio();
     RwV2d vw;
 

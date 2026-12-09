@@ -24,7 +24,7 @@ namespace zNPC
         {
             F32 angle;
             owner->get_parameter("FiringCone", &angle, 60.0f);
-            angle = (PI / 180.0f) * angle;
+            angle = DEG2RAD(angle);
             facing_cos = icos(angle / 2.0f);
             facing_player = 0;
             T::setup();

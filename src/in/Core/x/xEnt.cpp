@@ -822,8 +822,8 @@ void xEntSetupPipeline(xSurface* surf, RpAtomic* model)
         xFXanimUVSetScale(&pp->uvfx[0].scale);
         xFXanimUV2PSetScale(&pp->uvfx[1].scale);
 
-        xFXanimUVSetAngle((PI / 180.0f) * pp->uvfx[0].rot);
-        xFXanimUV2PSetAngle((PI / 180.0f) * pp->uvfx[1].rot);
+        xFXanimUVSetAngle(DEG2RAD(pp->uvfx[0].rot));
+        xFXanimUV2PSetAngle(DEG2RAD(pp->uvfx[1].rot));
     }
 
     if (setPipeline) {

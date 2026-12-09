@@ -576,7 +576,7 @@ void xCamDebug::update(xScene&, F32 dt)
 
     F32 dpitch = dt * (turn_mult * (cfg.stick_vel.y * analog_turn->offset.y));
     orient.euler.pitch += dpitch;
-    orient.euler.pitch = range_limit(orient.euler.pitch, -89.0f * (PI/180.0f), 89.0f * (PI/180.0f));
+    orient.euler.pitch = range_limit(orient.euler.pitch, DEG2RAD(-89.0f), DEG2RAD(89.0f));
 
     orient_to_world(mat, orient.euler);
 

@@ -744,7 +744,7 @@ void xBoulderGenerator_Init(xBoulderGenerator* bg, xBoulderGeneratorAsset* asset
     bg->initaxis.y = bg->bgasset->rotation.x;
     bg->initaxis.x = bg->bgasset->rotation.y;
     bg->initaxis.z = bg->bgasset->rotation.z;
-    bg->angvel = (PI/180.0f) * xVec3Normalize(&bg->initaxis, &bg->initaxis);
+    bg->angvel = DEG2RAD(xVec3Normalize(&bg->initaxis, &bg->initaxis));
     bg->lengthOfInitVel = xVec3Length(&bg->bgasset->initvel);
     if (bg->lengthOfInitVel > EPSILON) {
         bg->perp1.x = bg->bgasset->initvel.z - bg->bgasset->initvel.y;
@@ -991,7 +991,7 @@ void xBoulderGenerator_GenBoulder(xBoulderGenerator* bg)
         xVec3SMul(&perpRand, &bg->perp1, p1c);
         xVec3AddScaled(&perpRand, &bg->perp2, p2c);
         F32 randAng = bg->bgasset->velAngleRand * (xurand() - 0.5f);
-        randAng = (PI/180.0f) * randAng;
+        randAng = DEG2RAD(randAng);
         p1c = icos(randAng);
         p2c = isin(randAng);
         xVec3SMul(&b->vel, &bg->bgasset->initvel, p1c);

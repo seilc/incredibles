@@ -708,7 +708,7 @@ bool xCamSupportLOSBar::collide_pivot()
             xMATCH_SIGN(vrot, vcircle_mat.up.y);
 
             F32 oldpitch = xasin(vcircle_mat.right.y);
-            F32 newpitch = range_limit(oldpitch + vrot, -89.0f * (PI/180.0f), 89.0f * (PI/180.0f));
+            F32 newpitch = range_limit(oldpitch + vrot, DEG2RAD(-89.0f), DEG2RAD(89.0f));
 
             F32 dx = to_cap.start.x - to_cap.end.x, dz = to_cap.start.z - to_cap.end.z;
             F32 xzdist = xsqrt(dx * dx + dz * dz);
