@@ -425,6 +425,13 @@ public:
     static U32 anIdleNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleNormalCheck(tran, anim); }
     static U32 anInactiveCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->InactiveCB(tran, anim); }
     static U32 anInactiveCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->InactiveCheck(tran, anim); }
+    static U32 anDeathCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->DeathCB(tran, anim); }
+    static U32 anDeathCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->DeathCheck(tran, anim); }
+    static U32 anFallCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->FallCheck(tran, anim); }
+    static U32 anLandRunCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LandRunCheck(tran, anim); }
+    static U32 anLandWalkCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LandWalkCheck(tran, anim); }
+    static U32 anJumpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->JumpCB(tran, anim); }
+    static U32 anJumpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->JumpCheck(tran, anim); }
 
     void Set_upCloseAndPersonal() { uCommonPlayerFlags |= (1 << 0); }
     void Set_turning() { uCommonPlayerFlags |= (1 << 1); }
