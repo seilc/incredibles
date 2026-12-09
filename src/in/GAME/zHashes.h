@@ -98,6 +98,7 @@
 #define HASH_Impact                             0x0B22C27E // xStrHash("Impact")
 #define HASH_INCREDISLAM_ATTACK                 0xFEAFA608 // xStrHash("INCREDISLAM_ATTACK")
 #define HASH_Large                              0x3EDD71E3 // xStrHash("Large")
+#define HASH_leaf_palm_NJ                       0x62B75B88 // xStrHash("leaf_palm_NJ")
 #define HASH_leafclump_ft                       0x39166B00 // xStrHash("leafclump_ft")
 #define HASH_leafs_ground_nj                    0xA388625E // xStrHash("leafs_ground_nj")
 #define HASH_leaves_groundcover_ft              0x438202E4 // xStrHash("leaves_groundcover_ft")

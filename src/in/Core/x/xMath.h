@@ -32,6 +32,7 @@ do {                                            \
 #define M_PI_2 1.57079632679489661923f
 #define M_SQRT1_2 0.70710678118654752440f
 #define DEG2RAD(x) ((x) * (PI / 180.0f))
+#define RAD2DEG(x) ((x) * (180.0f / PI))
 #define HUGE 1e38f
 
 inline S32 log2ceil(S32 value)

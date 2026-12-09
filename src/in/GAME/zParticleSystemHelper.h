@@ -18,7 +18,7 @@ public:
     union padded_particle
     {
         P p;
-        char padding[64];
+        char padding[(sizeof(P) + 15) & ~15];
     };
 
     typedef typename P::EmitState EmitState;

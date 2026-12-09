@@ -227,6 +227,8 @@ private:
 public:
     zCommonPlayer();
     void GetBonePos(xVec3* result, S32 index, const xVec3* offset, xMat4x3* matArray);
+    bool GotoInteraction(zInteraction* action, pointer_asset* pointer);
+    void StopInteraction(zInteraction* action);
     void DisableGravity(bool gravityDisabled) { if (gravityDisabled) Set_gravityDisabled(); else Clear_gravityDisabled(); }
     bool Get_usingPower() const { return (uCommonPlayerFlags >> 8) & 0x1; }
 };

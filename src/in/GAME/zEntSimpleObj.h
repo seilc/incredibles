@@ -51,6 +51,7 @@ struct zEntSimpleObj : zEnt
 };
 
 void zEntSimpleObj_Init(zEntSimpleObj* ent, xEntAsset* asset, bool physparams, bool candestroy);
+void zEntSimpleObj_CustomMove(xEnt* ent, xScene*, F32, xEntFrame* frame);
 void zEntSimpleObj_Setup(zEntSimpleObj* ent);
 void zEntSimpleObj_MoveUpdate(zEntSimpleObj* object);
 
