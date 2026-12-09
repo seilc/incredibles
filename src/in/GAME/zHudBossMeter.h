@@ -8,6 +8,31 @@ namespace zHud
 {
     class BossMeter : public hud_element
     {
+    public:
+        enum eBossHealthMeterLayer
+        {
+            HEALTH_BASE,
+            HEALTH_DAMAGEHEALTH,
+            HEALTH_HEALTH,
+            HEALTH_OUTLINE,
+            HEALTH_STATIC_DEST,
+            HEALTH_STATIC,
+            HEALTH_NUM_LAYERS
+        };
+
+        enum eBossStageMeterLayer
+        {
+            STAGE_BASE,
+            STAGE_OUTLINE,
+            STAGE_PIE,
+            STAGE_PIE_CENTER,
+            STAGE_DAMAGE,
+            STAGE_STATIC_DEST,
+            STAGE_STATIC,
+            STAGE_NUM_LAYERS
+        };
+
+    private:
         xhud::image_widget* m_pHealthMeter;
         xhud::image_widget* m_pStageMeter;
         F32 m_fHealthCurrent;
