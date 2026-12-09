@@ -29,6 +29,7 @@ class zTimeHandlerMgr : public zQueue<zTimeHandlerStruct, 64>
 {
 public:
     void update(F32 dt);
+    void clear() { clear_queue(); }
 };
 
 extern zTimeHandlerMgr timehandler_mgr;

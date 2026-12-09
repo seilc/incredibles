@@ -59,7 +59,13 @@ public:
         xVec3 pos;
     };
 
+    static void SceneSetup();
+    static void ResetAll();
+    static void InitDynamic(xBase& obj, xDynAsset& asset, size_t asset_size);
     static void TryBeGrabbedAll();
+    static void RenderAll();
+    static void UpdateFlyToInterfaceAll(F32 dt);
+    static void UpdateAll(F32 dt);
 
     const xVec3& Pos() const
     {

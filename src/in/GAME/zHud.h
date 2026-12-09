@@ -46,6 +46,7 @@ public:
     void add(hud_element* element);
     void destroy();
     static hud_system& instance();
+    bool is_shown() { return hide_count == 0; }
 };
 
 } // namespace zHud

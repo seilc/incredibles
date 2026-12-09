@@ -307,6 +307,7 @@
 #define HASH_procedural_flame                   0x99BCC461 // xStrHash("procedural_flame")
 #define HASH_PROMO1_subtitle                    0xF5B911C5 // xStrHash("PROMO1_subtitle")
 #define HASH_PROMO2_subtitle                    0xC98FB328 // xStrHash("PROMO2_subtitle")
+#define HASH_Property_Scene                     0xFABDB3B3 // xStrHash("Property:Scene")
 #define HASH_RIPPLES_SURF                       0x7860786A // xStrHash("RIPPLES_SURF")
 #define HASH_rlii0006                           0xA43B805C // xStrHash("rlii0006")
 #define HASH_roadsign_speed35_hs010             0xCE347A08 // xStrHash("roadsign_speed35_hs010")

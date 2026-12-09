@@ -3,6 +3,7 @@
 
 #include "xBase.h"
 
+struct xDynAsset;
 struct xEnt;
 struct zTurretAsset;
 struct pointer_asset;
@@ -24,6 +25,8 @@ struct zTurret : xBase
     pointer_asset* finalPointer;
 };
 
+void zTurret_SceneEnter();
+void zTurret_Init(xBase& data, xDynAsset& asset, size_t);
 S32 zTurret_Update(zTurret* turret, F32 dt);
 void zTurret_RenderTarget(zTurret* turret);
 void zTurret_Dismount(zTurret* turret);

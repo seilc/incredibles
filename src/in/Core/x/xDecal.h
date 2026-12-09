@@ -95,6 +95,8 @@ namespace xDecal
 
 void xDecalInit();
 void xDecalUpdate(F32 dt);
+inline void xDecalDestroy() {}
+inline void xDecalRender() {}
 
 struct xDecalEmitter
 {

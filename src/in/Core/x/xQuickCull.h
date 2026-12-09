@@ -51,6 +51,11 @@ void xQuickCullForBox(xQCControl* ctrl, xQCData* q, const xBox* box);
 void xQuickCullForOBB(xQCControl* ctrl, xQCData* q, const xBox* b, const xMat4x3* m);
 void xQuickCullForEverything(xQCData* q);
 
+inline void xQuickCullInit(const xBox* box)
+{
+    xQuickCullInit(&xqc_def_ctrl, box);
+}
+
 inline void xQuickCullForBox(xQCData* q, const xBox* b)
 {
     xQuickCullForBox(&xqc_def_ctrl, q, b);

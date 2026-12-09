@@ -20,6 +20,11 @@ struct xModelBucket
     xModelPipe Pipe;
 };
 
+inline U32 xModelBucket_HackPipeFlags(RpAtomic* data, U32 pipeFlags, U32 aid)
+{
+    return pipeFlags;
+}
+
 void xModelBucket_PreCountReset();
 void xModelBucket_PreCountBucket(RpAtomic* data, xModelPipe& pipe, U32 subObjects);
 void xModelBucket_PreCountAlloc(S32 maxAlphaModels);
