@@ -439,6 +439,7 @@ public:
     void Set_stopping() { uCommonPlayerFlags |= (1 << 4); }
     void Set_stopAiming() { uCommonPlayerFlags |= (1 << 5); }
     void Set_usingPower() { uCommonPlayerFlags |= (1 << 8); }
+    void Set_turretTime() { uCommonPlayerFlags |= (1 << 9); }
 
     void Clear_upCloseAndPersonal() { uCommonPlayerFlags &= ~(1 << 0); }
     void Clear_turning() { uCommonPlayerFlags &= ~(1 << 1); }
@@ -447,6 +448,7 @@ public:
     void Clear_stopping() { uCommonPlayerFlags &= ~(1 << 4); }
     void Clear_stopAiming() { uCommonPlayerFlags &= ~(1 << 5); }
     void Clear_usingPower() { uCommonPlayerFlags &= ~(1 << 8); }
+    void Clear_turretTime() { uCommonPlayerFlags &= ~(1 << 9); }
     void Clear_ForceDeltaPos() { uCommonPlayerFlags &= ~(1 << 11); }
 
     bool Get_upCloseAndPersonal() const { return (uCommonPlayerFlags >> 0) & 0x1; }

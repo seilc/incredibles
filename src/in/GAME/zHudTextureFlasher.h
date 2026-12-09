@@ -15,6 +15,8 @@ namespace zHud
         void setCallback(Callback callback, void* context);
         void update(F32 dt);
         void setFlashingParams(F32 offTime, F32 onTime);
+        void* getContext() { return m_context; }
+        Callback getCallback() { return m_callback; }
 
     private:
         xhud::image_widget* m_pImageWidget;
