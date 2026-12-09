@@ -411,6 +411,8 @@
 #define HASH_SwimReach01                        0x8E4BCB94 // xStrHash("SwimReach01")
 #define HASH_SysMsgManager                      0x0DA3B859 // xStrHash("SysMsgManager")
 #define HASH_target_reticle                     0x830D6516 // xStrHash("target_reticle")
+#define HASH_teeter_totter_pat                  0x8A55676E // xStrHash("teeter_totter_pat")
+#define HASH_teeter_totter_pat_bind             0xE4E4A02E // xStrHash("teeter_totter_pat_bind")
 #define HASH_tree_banion_md_top_ft              0xB4BE599F // xStrHash("tree_banion_md_top_ft")
 #define HASH_tree_banion_md_vines_ft            0x211577DF // xStrHash("tree_banion_md_vines_ft")
 #define HASH_tree_greencard_hs010               0xA0CC7463 // xStrHash("tree_greencard_hs010")

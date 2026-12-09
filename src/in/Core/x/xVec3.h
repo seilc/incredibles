@@ -216,8 +216,29 @@ do {                                                                            
 } while (0)
 
 #define v3dot(a, b) (a##x * b##x + a##y * b##y + a##z * b##z)
+#define v3maddto(o, v, s) (o##x += v##x * (s), o##y += v##y * (s), o##z += v##z * (s))
 #define v3cross(o, a, b)                        \
     (o##x = a##y * b##z - b##y * a##z, o##y = a##z * b##x - b##z * a##x, o##z = a##x * b##y - b##x * a##y)
+
+#define v3quantize(o, v, t)                                                                       \
+{                                                                                                 \
+    F32 inv_t = 1.0f / (t);                                                                       \
+    if (v##x < 0.0f) {                                                                            \
+        o##x = (t) * (S32)(v##x * inv_t - 0.5f);                                                  \
+    } else {                                                                                      \
+        o##x = (t) * (S32)(v##x * inv_t + 0.5f);                                                  \
+    }                                                                                             \
+    if (v##y < 0.0f) {                                                                            \
+        o##y = (t) * (S32)(v##y * inv_t - 0.5f);                                                  \
+    } else {                                                                                      \
+        o##y = (t) * (S32)(v##y * inv_t + 0.5f);                                                  \
+    }                                                                                             \
+    if (v##z < 0.0f) {                                                                            \
+        o##z = (t) * (S32)(v##z * inv_t - 0.5f);                                                  \
+    } else {                                                                                      \
+        o##z = (t) * (S32)(v##z * inv_t + 0.5f);                                                  \
+    }                                                                                             \
+}
 
 inline void xVec3::Sub(const xVec3& a, const xVec3& b)
 {
