@@ -166,7 +166,7 @@ S32 xCutscene_Destroy(xCutscene* csn)
     }
 
     for (U32 i = 0; i < csn->Info->NumData; i++) {
-        if (csn->Data[i].DataType & 0x80000000) {
+        if (csn->Data[i].DataType & k_XCUTSCENEDATA_LOADED) {
             if (!csn->Data[i].DataPtr) {
                 continue;
             }
@@ -588,7 +588,7 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                 for (i = 0; i < csn->Info->NumData; i++) {
                     if ((csn->Data[i].DataType & k_XCUTSCENEDATA_TYPE_MASK) == 1 && data->AssetID == csn->Data[i].AssetID) {
                         model = (RpAtomic*)csn->Data[i].DataPtr;
-                        tworoot = csn->Data[i].DataType & 0x20000000;
+                        tworoot = csn->Data[i].DataType & k_XCUTSCENEDATA_TWOROOT;
                         noshadow = csn->Data[i].DataType & k_XCUTSCENEDATA_NOSHADOW;
                         pipeCurr = csn->ModelHack[i].pipe;
                         break;
