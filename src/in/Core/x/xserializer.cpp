@@ -455,7 +455,8 @@ static st_SERIAL_CLIENTINFO* XSER_get_client(U32 idtag)
 
     idx = XOrdLookup(&xsd->cltlist, (void*)idtag, xSER_ord_test);
     if (idx < 0) {
-        clt = xsd->cltnext; xsd->cltnext++;
+        clt = xsd->cltnext;
+        xsd->cltnext++;
 
         clt->idtag = idtag;
 
