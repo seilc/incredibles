@@ -353,9 +353,8 @@ namespace
 
         while (iv != end_iv) {
             if (tweak::debug::render_normals) {
-                xVec3 tv[3];
+                xVec3 tv[3], l1, l2, norm, norm_loc;
                 debug_transform(tv, iv, 3);
-                xVec3 l1, l2, norm, norm_loc;
                 l1.Sub(tv[1], tv[0]);
                 l2.Sub(tv[2], tv[1]);
                 norm.cross(l1, l2);
@@ -1538,12 +1537,12 @@ namespace
 
         RwLine line;
         F32 radius;
+        RwV3d delta;
+        xClumpCollV3dGradient grad;
         obb_to_capsule((xLine3&)line, radius, arg.box, *arg.mat);
 
-        RwV3d delta;
         RwV3dSub(&delta, &line.end, &line.start);
 
-        xClumpCollV3dGradient grad;
         xClumpCollV3dGradientMacro(&grad, &delta);
 
         for (S32 i = 0; i < env->geom->jsp_count && arg.v < arg.endv; i++) {

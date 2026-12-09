@@ -660,6 +660,7 @@ static RpCollisionTriangle* CapsuleEnvClosestToLineCB(RpIntersection*, RpWorldSe
     const xVec3* v0 = (const xVec3*)tri->vertices[0];
     const xVec3* v1 = (const xVec3*)tri->vertices[1];
     const xVec3* v2 = (const xVec3*)tri->vertices[2];
+    F32 t, u, v, ln_ptx, ln_pty, ln_ptz, tri_ptx, tri_pty, tri_ptz, tempx, tempy, tempz, tohitx, tohity, tohitz;
 
     if ((v0->x == v1->x && v0->y == v1->y && v0->z == v1->z) ||
         (v0->x == v2->x && v0->y == v2->y && v0->z == v2->z) ||
@@ -667,17 +668,12 @@ static RpCollisionTriangle* CapsuleEnvClosestToLineCB(RpIntersection*, RpWorldSe
         return tri;
     }
 
-    F32 t, u, v;
     xLine3TriMinDist(p1, p2, v0, v1, v2, t, u, v);
 
-    F32 ln_ptx, ln_pty, ln_ptz;
     ln_ptx = p1->x * (1.0f - t) + p2->x * t, ln_pty = p1->y * (1.0f - t) + p2->y * t, ln_ptz = p1->z * (1.0f - t) + p2->z * t;
-    F32 tri_ptx, tri_pty, tri_ptz;
     tri_ptx = v0->x * (1.0f - u) + v1->x * u, tri_pty = v0->y * (1.0f - u) + v1->y * u, tri_ptz = v0->z * (1.0f - u) + v1->z * u;
-    F32 tempx, tempy, tempz;
     tempx = v2->x - v0->x, tempy = v2->y - v0->y, tempz = v2->z - v0->z;
     tri_ptx += tempx * v, tri_pty += tempy * v, tri_ptz += tempz * v;
-    F32 tohitx, tohity, tohitz;
     tohitx = tri_ptx - ln_ptx, tohity = tri_pty - ln_pty, tohitz = tri_ptz - ln_ptz;
     F32 d2 = xsqr(tohitx) + xsqr(tohity) + xsqr(tohitz);
 
