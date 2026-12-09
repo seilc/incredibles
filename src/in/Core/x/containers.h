@@ -200,6 +200,8 @@ public:
         pool_list_base::reset(NODE_SIZE);
     }
 
+    node_type* get_buffer() const { return (node_type*)buffer; }
+    S32 get_buffer_index(node_type* it) const { return it - (node_type*)buffer; }
     node_type* begin() const { return (node_type*)head.next; }
     node_type* end() const { return (node_type*)&tail; }
     T& back() { return ((node_type*)tail.prev)->value; }
@@ -222,7 +224,7 @@ public:
 
     node_type* get_iterator(const T* value)
     {
-        U8* p = ((U8*)value - sizeof(node_base));
+        U8* p = ((U8*)value - offsetof(node_type, value));
         return (node_type*)p;
     }
 

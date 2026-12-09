@@ -46,6 +46,7 @@ public:
     void set_config(const config_type& cfg);
     void spawn(const xMat4x3& mat, S32 amount);
     void update(F32);
+    bool active() const { return act != NULL; }
 
     activity_data* act;
 

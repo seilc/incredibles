@@ -61,6 +61,12 @@ struct xBallPhysics
         reset_physics();
     }
 
+    xBallPhysics() : use_cheaper_collision(false) {}
+
+    bool get_splashed() const { return splashed; }
+    const xVec3& get_impact_location() const { return impact_loc; }
+    xSurface* get_collision_surface() const { return collision_surface; }
+
     void reset_physics();
     void die();
     bool hit_water(const xSweptSphere& sws);
@@ -72,6 +78,11 @@ struct xBallPhysics
     void update_position(xEnt* ent, xVec3& position, F32 dt);
     bool collide(xEnt* ent, xVec3& position, xVec3& collide_pos, const xVec3& dpos, F32);
     bool on_ground(xEnt* ent, const xVec3& position);
+
+    bool had_collision()
+    {
+        return collision;
+    }
 };
 
 #endif
