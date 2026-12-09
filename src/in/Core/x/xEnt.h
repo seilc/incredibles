@@ -82,9 +82,11 @@ typedef U32(*xEntCollisDepenQueryCallback)(xEnt*, xEnt*, xScene*, F32, xCollis*)
 
 // xEnt::moreFlags
 #define k_MORE_FLAGS_MODEL_COLL ((U8)1<<1)
+#define k_MORE_FLAGS_COLL_OFF ((U8)1<<2)
 #define k_MORE_FLAGS_THROWABLE ((U8)1<<3)
 #define k_MORE_FLAGS_HITTABLE ((U8)1<<4)
 #define k_MORE_FLAGS_ANIM_COLL ((U8)1<<5)
+#define k_MORE_FLAGS_LEDGE_GRAB ((U8)1<<7)
 
 #define k_XENT_MAX_COLL 18
 
