@@ -350,13 +350,7 @@ void xAccelStop(F32& x, F32& v, F32 a, F32 dt)
         return;
     }
 
-    if (v < 0.0f) {
-        if (a > 0.0f) {
-            a = -a;
-        }
-    } else if (a < 0.0f) {
-        a = -a;
-    }
+    xMATCH_SIGN(a, v);
 
     a = -a;
 
