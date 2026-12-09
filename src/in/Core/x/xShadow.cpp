@@ -1610,7 +1610,7 @@ static void xShadow_PickByRayCast(xShadowMgr* mgr)
         xEnt* ep = mgr->cache->ent[i];
 
         colrec.flags = 0;
-        colrec.flags |= 0x1F00;
+        colrec.flags |= k_HIT_CALC_ALL;
         ray.origin.x = ep->model->Mat->pos.x;
         ray.origin.y = ep->model->Mat->pos.y;
         ray.origin.z = ep->model->Mat->pos.z;

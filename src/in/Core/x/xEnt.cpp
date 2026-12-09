@@ -1227,7 +1227,7 @@ void xEntBeginCollide(xEnt* ent, xScene*, F32)
 
     for (U8 idx = 0; idx < k_XENT_MAX_COLL; idx++) {
         xCollis* coll = &ent->collis->colls[idx];
-        coll->flags = 0x1f00;
+        coll->flags = k_HIT_CALC_ALL;
         coll->optr = NULL;
         coll->mptr = NULL;
         coll->dist = HUGE;
@@ -1257,7 +1257,7 @@ void xEntCollCheckEnv(xEnt* p, xScene* sc)
     p->collis->env_sidx = p->collis->idx;
 
     xCollis* coll = &p->collis->colls[p->collis->idx];
-    coll->flags = 0x1f00;
+    coll->flags = k_HIT_CALC_ALL;
 
     U8 ncolls = xSphereHitsEnv3(&p->bound.sph, sc->env, coll, k_XENT_MAX_COLL - p->collis->idx, PI / 4.0f);
 
@@ -1402,7 +1402,7 @@ xEnt* xEntCollCheckOneEntNoDepen(xEnt* ent, xScene*, void* data)
     if (modl_coll) {
         coll->flags = 0;
     } else {
-        coll->flags = 0x1f00;
+        coll->flags = k_HIT_CALC_ALL;
     }
 
     xBoundHitsBound(&p->bound, &ent->bound, coll);
@@ -1411,7 +1411,7 @@ xEnt* xEntCollCheckOneEntNoDepen(xEnt* ent, xScene*, void* data)
         xBound tmp;
         xBound* bptr = &p->bound;
         if (modl_coll) {
-            coll->flags = 0x1f00;
+            coll->flags = k_HIT_CALC_ALL;
 
             U8 ncolls = 0;
             if (p->bound.type == k_XBOUNDTYPE_SPHERE) {
