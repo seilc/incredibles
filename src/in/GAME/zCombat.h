@@ -11,8 +11,10 @@
 #include "xSkyDome.h"
 
 struct xEnv;
+struct xSurface;
 struct xSweptSphere;
 
+#define MAX_HIT_BONES 4
 #define MAX_EFFECT_BONES 2
 
 enum zAttackTableInput
@@ -30,6 +32,26 @@ enum zAttackTableInput
     zATI_ADEF,
     zATI_COUNT
 };
+
+enum zAttackEffect
+{
+    zAE_NONE = 0x0,
+    zAE_SIMPLE_STREAK = 0x1,
+    zAE_BODY_SLAM_RINGS = 0x2,
+    zAE_BODY_SLAM_DROP = 0x4,
+    zAE_BODY_SLAM_LAND = 0x8,
+    zAE_FIST_CONE = 0x10,
+    zAE_TWO_BONE_STREAK = 0x20,
+    zAE_PARTICLE_TRAIL = 0x40,
+    zAE_COUNT = 0x41
+};
+
+// zAttackTableState::flags
+#define zASF_DAMAGE_FALLOFF 0x1
+#define zASF_STREAK_FOLLOWS_ATTACKER 0x2
+#define zASF_USE_ENV_COLLISION_CB 0x4
+#define zASF_MULTI_HIT 0x10
+#define zASF_DRAIN_POWER 0x20
 
 struct zAttackTableState
 {
@@ -53,7 +75,7 @@ struct zAttackTableState
     F32 attackStart;
     F32 attackEnd;
     F32 attackRadius;
-    hitBoneInfo hitBone[4];
+    hitBoneInfo hitBone[MAX_HIT_BONES];
     S16 damage;
     U16 source;
     U16 effect;
@@ -181,6 +203,23 @@ struct zCombat
         MS_SETVEL
     };
 
+    class CheckForCollisionWrapper
+    {
+    public:
+        CheckForCollisionWrapper(xEnt* _attacker, xSweptSphere* _sphere, zCombat* _combat, const xVec3* _move_dir)
+            : attacker(_attacker), sphere(_sphere), combat(_combat), move_dir(_move_dir)
+        {
+        }
+
+        bool operator()(xEnt& ent) const;
+
+    private:
+        xEnt* attacker;
+        xSweptSphere* sphere;
+        zCombat* combat;
+        const xVec3* move_dir;
+    };
+
     static const S32 MAX_HIT_OBJECTS = 24;
 
     xHierarchyBound bounds;
@@ -195,17 +234,18 @@ struct zCombat
     zAttackStateRunTimeData runningAttackData;
     xEnt* lastNPCDamaged;
     bool disableMovement;
-    U8 runningEffect;
-    U8 runningBlur;
-    U8 hitting;
-    U8 hitEnv;
+    bool runningEffect;
+    bool runningBlur;
+    bool hitting;
+    bool hitEnv;
+    bool hitObject;
     U8 hitObjectCount;
     xEnt* hitObjects[MAX_HIT_OBJECTS];
     S16 currentDamage;
     S16 lastHitDamage;
     zHitSource lastHitSource;
     zHitTarget lastHitTarget;
-    sphereInfo location[4];
+    sphereInfo location[MAX_HIT_BONES];
     S32 (*envCollisionCB)(xEnt*, xSweptSphere*, xEnv*);
     zCombatEffects::PunchEffect punchEffect;
     U32 effectParam;
@@ -215,11 +255,30 @@ struct zCombat
     void Init(const xHierarchyBoundInitData* initHierarchy, F32 masterRadius, const zAttackTableState* stateTable,
               U16 stateTableSize, S32 hitPoints, const char*, const char**, S32, F32 scale);
     void PreUpdate(xEnt* ent, F32);
+    bool ShouldRunEffect();
+    zAttackTableState* FindAttackState(U32 id);
     void PostUpdate(xEnt* ent, F32 dt);
+    void UpdateSphere(xSphere* sphere, S32 boneNumber, const xMat4x3* mats, const xVec3* boneOffset);
+    void UpdateBounds(xEnt* ent);
+    void SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHitTarget hitTarget, const xVec3* direction,
+                       const xVec3* hit_loc, const xVec3* hit_norm, const xVec3* move_dir, bool hitEffect);
+    void CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphere, const xVec3* hitDirection);
+    void CheckForCollisionEnv(xEnt* attacker, xEnv* env, xSweptSphere* sphere, const xVec3* hitDirection);
+    void SweepSphere(xEnt* attacker, xVec3* pos1, xVec3* pos2, F32 radius);
+    void CheckForHit(xEnt* attacker);
+    void StartEffect(xEnt* attacker);
+    void StopEffect(xEnt*);
     void RenderEffectModel(xEnt*);
     void RenderAfterEffect(xEnt*);
+    void UpdateEffect(xEnt* attacker, F32 dt);
+    void ContinueEffect();
+    void StartBlur(xEnt* attacker);
+    void StopBlur(xEnt* attacker);
+    void UpdateBlur(xEnt* attacker, F32);
 };
 
+void zCombatInit();
+zCombatDamageInfo* zCombatGetActiveDamageInfo();
 void zCombatDamage(xEnt* ent, const zCombatDamageInfo& damageInfo);
 
 inline zCombat* zCombatGetFrom(xEnt* ent)

@@ -227,6 +227,7 @@ private:
 public:
     zCommonPlayer();
     void DisableGravity(bool gravityDisabled) { if (gravityDisabled) Set_gravityDisabled(); else Clear_gravityDisabled(); }
+    bool Get_usingPower() const { return (uCommonPlayerFlags >> 8) & 0x1; }
 };
 
 extern F32 CENTER_OF_MASS_HEIGHT;

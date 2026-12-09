@@ -34,4 +34,14 @@ bool xHierarchyBoundTest(const xHierarchyBound* bound, const xRay3* testRay, U16
 bool xHierarchyBoundTest(const xHierarchyBound* bound, xSweptSphere* sphere, U16* boundUserData,
                          S8* subsphere);
 
+inline void xHierarchyBoundClear(xHierarchyBound* bound)
+{
+    memset(bound, 0, sizeof(xHierarchyBound));
+}
+
+inline bool xHierarchyBoundIsValid(const xHierarchyBound* bound)
+{
+    return bound->count != 0;
+}
+
 #endif

@@ -129,7 +129,7 @@ struct zPlayer : zEnt
     virtual void SceneSetup();
     virtual void BoundUpdate(xVec3* pos) = 0;
     virtual bool AllowInteraction(zInteraction*);
-    virtual void AttackHit(bool hitEnv);
+    virtual void AttackHit(bool) {}
     virtual void BeginUpdate(F32 dt);
     virtual void Update(F32 dt);
     virtual void EndUpdate(F32 dt);
@@ -169,8 +169,8 @@ struct zPlayer : zEnt
     virtual bool IsVisible() const;
     virtual void RenderTransparent(F32 alpha);
     virtual bool NeedsIncrediPower() const;
-    virtual void GiveIncrediPower(S16 amount, bool from_pickup);
-    virtual void TakeIncrediPower(F32 points);
+    virtual void GiveIncrediPower(S16, bool) {}
+    virtual void TakeIncrediPower(F32) {}
     virtual bool IsSwimming() const;
     virtual void ParseIni();
     virtual void AddStates(xAnimTable* table);
@@ -289,6 +289,16 @@ struct zPlayer : zEnt
         }
 
         return 0;
+    }
+
+    bool IsNearLedge() const
+    {
+        if (!currentIsNearLedgeValid) {
+            currentIsNearLedgeValid = true;
+            currentIsNearLedge = IsNearLedgeNow();
+        }
+
+        return currentIsNearLedge;
     }
 
     jump* GetJump() const;
