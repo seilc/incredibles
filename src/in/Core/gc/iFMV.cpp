@@ -334,7 +334,7 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
     iPadStopRumble(xglobals->pad0);
 
     if (skippable) {
-        buttons |= 0x20002;
+        buttons |= k_XPAD_B | k_XPAD_SELECT;
     }
 
     char fullFile[256];

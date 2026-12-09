@@ -100,37 +100,37 @@ S32 iPadUpdate(xPad* pad, U32* on)
     return FALSE;
 
 read:
-    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_LEFT, 0x80);
-    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_RIGHT, 0x20);
-    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_DOWN, 0x40);
-    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_UP, 0x10);
+    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_LEFT, k_XPAD_LEFT);
+    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_RIGHT, k_XPAD_RIGHT);
+    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_DOWN, k_XPAD_DOWN);
+    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_UP, k_XPAD_UP);
 
     if (sPadData[pad->port].button & PAD_TRIGGER_Z) {
-        read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_TRIGGER_R, 0x2000);
-        read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_TRIGGER_L, 0x200);
+        read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_TRIGGER_R, k_XPAD_R2);
+        read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_TRIGGER_L, k_XPAD_L2);
 
         if (sPadData[pad->port].triggerLeft >= 0x18)
-            read_on |= 0x200;
+            read_on |= k_XPAD_L2;
         if (sPadData[pad->port].triggerRight >= 0x18)
-            read_on |= 0x2000;
+            read_on |= k_XPAD_R2;
 
-        read_on |= 0x100000;
+        read_on |= k_XPAD_E;
     } else {
-        read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_TRIGGER_R, 0x1000);
-        read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_TRIGGER_L, 0x100);
+        read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_TRIGGER_R, k_XPAD_R1);
+        read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_TRIGGER_L, k_XPAD_L1);
 
         if (sPadData[pad->port].triggerLeft >= 0x18)
-            read_on |= 0x100;
+            read_on |= k_XPAD_L1;
         if (sPadData[pad->port].triggerRight >= 0x18)
-            read_on |= 0x1000;
+            read_on |= k_XPAD_R1;
     }
 
-    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_A, 0x10000);
-    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_B, 0x80000);
-    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_Y, 0x40000);
-    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_X, 0x20000);
+    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_A, k_XPAD_A);
+    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_B, k_XPAD_D);
+    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_Y, k_XPAD_C);
+    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_X, k_XPAD_B);
 
-    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_START, 0x1);
+    read_on |= iPadConvFromGCN(sPadData[pad->port].button, PAD_BUTTON_START, k_XPAD_START);
 
     *on = read_on;
 
@@ -148,7 +148,7 @@ read:
     static bool held_through_reset = true;
 
     if (pad->port == 0) {
-        bool held = (*on & 0xA0001) == 0xA0001;
+        bool held = (*on & (k_XPAD_B | k_XPAD_D | k_XPAD_START)) == (k_XPAD_B | k_XPAD_D | k_XPAD_START);
         if (held && !held_through_reset) {
             if (iTimeDiffSec(held_start, iTimeGet()) >= 0.5f)
                 ResetButton::ResetSystem();

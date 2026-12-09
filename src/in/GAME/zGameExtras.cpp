@@ -76,22 +76,22 @@ static S32 sCheatInputCount = 0;
 // clang-format off
 U32 sCheatTestCheats[CHEAT_COUNT] =
 {
-    0x40000,
-    0x20000,
-    0x40000,
-    0x20000,
-    0x20000,
-    0x40000,
-    0x20000,
-    0x20000,
-    0x20000,
-    0x40000,
-    0x40000,
-    0x40000,
-    0x40000,
-    0x20000,
-    0x20000,
-    0x40000
+    k_XPAD_C,
+    k_XPAD_B,
+    k_XPAD_C,
+    k_XPAD_B,
+    k_XPAD_B,
+    k_XPAD_C,
+    k_XPAD_B,
+    k_XPAD_B,
+    k_XPAD_B,
+    k_XPAD_C,
+    k_XPAD_C,
+    k_XPAD_C,
+    k_XPAD_C,
+    k_XPAD_B,
+    k_XPAD_B,
+    k_XPAD_C
 };
 
 U32 sCheatSwapCCLR[CHEAT_COUNT] =
@@ -104,14 +104,14 @@ U32 sCheatSwapCCLR[CHEAT_COUNT] =
     0x0,
     0x0,
     0x0,
-    0x40000,
-    0x40000,
-    0x20000,
-    0x20000,
-    0x20000,
-    0x20000,
-    0x40000,
-    0x40000
+    k_XPAD_C,
+    k_XPAD_C,
+    k_XPAD_B,
+    k_XPAD_B,
+    k_XPAD_B,
+    k_XPAD_B,
+    k_XPAD_C,
+    k_XPAD_C
 };
 
 U32 sCheatSwapCCUD[CHEAT_COUNT] =
@@ -124,14 +124,14 @@ U32 sCheatSwapCCUD[CHEAT_COUNT] =
     0x0,
     0x0,
     0x0,
-    0x40000,
-    0x20000,
-    0x20000,
-    0x20000,
-    0x20000,
-    0x20000,
-    0x20000,
-    0x40000
+    k_XPAD_C,
+    k_XPAD_B,
+    k_XPAD_B,
+    k_XPAD_B,
+    k_XPAD_B,
+    k_XPAD_B,
+    k_XPAD_B,
+    k_XPAD_C
 };
 
 static GECheat cheatList[] =
@@ -450,11 +450,11 @@ void zGameCheatsUpdate(F32 dt)
 
     S32 startover = FALSE;
 
-    if ((globals.pad0->pressed & ~0x61100) || (globals.pad0->on & ~0x61100)) {
+    if ((globals.pad0->pressed & ~(k_XPAD_B | k_XPAD_C | k_XPAD_L1 | k_XPAD_R1)) || (globals.pad0->on & ~(k_XPAD_B | k_XPAD_C | k_XPAD_L1 | k_XPAD_R1))) {
         startover = TRUE;
-    } else if ((globals.pad0->on & 0x1100) != 0x1100) {
+    } else if ((globals.pad0->on & (k_XPAD_L1 | k_XPAD_R1)) != (k_XPAD_L1 | k_XPAD_R1)) {
         startover = TRUE;
-    } else if (!(globals.pad0->pressed & 0x60000)) {
+    } else if (!(globals.pad0->pressed & (k_XPAD_B | k_XPAD_C))) {
         sCheatTimer -= dt;
 
         if (sCheatTimer <= 0.0f) {
@@ -481,7 +481,7 @@ void zGameCheatsUpdate(F32 dt)
         return;
     }
 
-    AddToCheatPressed(globals.pad0->pressed & 0x60000);
+    AddToCheatPressed(globals.pad0->pressed & (k_XPAD_B | k_XPAD_C));
 
     sCheatTimer = CHEAT_TIME;
 

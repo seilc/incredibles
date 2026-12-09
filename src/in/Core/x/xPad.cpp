@@ -85,16 +85,16 @@ S32 xPadUpdate(S32 idx, F32 time_passed)
         if (p->flags & 0x1) {
             U32 fake_dpad = 0;
             if (p->analog1.x >= 50) {
-                fake_dpad |= 0x20;
+                fake_dpad |= k_XPAD_RIGHT;
             }
             else if (p->analog1.x <= -50) {
-                fake_dpad |= 0x80;
+                fake_dpad |= k_XPAD_LEFT;
             }
             if (p->analog1.y >= 50) {
-                fake_dpad |= 0x40;
+                fake_dpad |= k_XPAD_DOWN;
             }
             else if (p->analog1.y <= -50) {
-                fake_dpad |= 0x10;
+                fake_dpad |= k_XPAD_UP;
             }
             if (fake_dpad == 0) {
                 p->al2d_timer = 0.0f;
@@ -126,23 +126,23 @@ S32 xPadUpdate(S32 idx, F32 time_passed)
     }
 
     if (p->flags & 0x10) {
-        if (!(p->on & 0x10) && !(p->on & 0x40) && !(p->on & 0x80) && !(p->on & 0x20)) {
+        if (!(p->on & k_XPAD_UP) && !(p->on & k_XPAD_DOWN) && !(p->on & k_XPAD_LEFT) && !(p->on & k_XPAD_RIGHT)) {
             p->d_timer = 0.0f;
         } else {
             p->d_timer -= time_passed;
             if (p->d_timer <= 0.0f) {
                 p->d_timer = 0.35f;
-                if (p->on & 0x10) {
-                    p->pressed |= 0x10;
+                if (p->on & k_XPAD_UP) {
+                    p->pressed |= k_XPAD_UP;
                 }
-                else if (p->on & 0x40) {
-                    p->pressed |= 0x40;
+                else if (p->on & k_XPAD_DOWN) {
+                    p->pressed |= k_XPAD_DOWN;
                 }
-                if (p->on & 0x80) {
-                    p->pressed |= 0x80;
+                if (p->on & k_XPAD_LEFT) {
+                    p->pressed |= k_XPAD_LEFT;
                 }
-                else if (p->on & 0x20) {
-                    p->pressed |= 0x20;
+                else if (p->on & k_XPAD_RIGHT) {
+                    p->pressed |= k_XPAD_RIGHT;
                 }
             }
         }
