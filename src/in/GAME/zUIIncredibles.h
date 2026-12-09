@@ -14,6 +14,7 @@ struct zWireframeAsset;
 
 namespace stats
 {
+    void reset();
     void add(const char* name, F32 value);
     void set(const char* name, F32 value);
     F32 get(const char* name);

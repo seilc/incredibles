@@ -713,6 +713,7 @@ RwFrame* RwFrameUpdateObjects(RwFrame* frame);
 void RwGameCubeCameraTextureFlush(RwRaster* raster, RwBool boxFilter);
 void RwGameCubeGetXFBs(void** xfbDisp, void** xfbCopy);
 void RwGameCubeSetAlphaCompare(RwInt32 comp0, RwUInt8 ref0, RwInt32 op, RwInt32 comp1, RwUInt8 ref1);
+void RwGameCubeSetMinRetraceCount(RwUInt8 minCount);
 RwBool RwIm3DEnd(void);
 RwBool RwIm3DRenderIndexedPrimitive(RwPrimitiveType primType, RwImVertexIndex* indices, RwInt32 numIndices);
 RwBool RwIm3DRenderPrimitive(RwPrimitiveType primType);

@@ -111,6 +111,7 @@
 #define HASH_ft02_dismount_monopod              0x9B34B5A5 // xStrHash("ft02_dismount_monopod")
 #define HASH_ft02_mount_monopod                 0xC4EC088D // xStrHash("ft02_mount_monopod")
 #define HASH_ft04_tower_fall                    0x6B09165A // xStrHash("ft04_tower_fall")
+#define HASH_fx_boomball_smoke_RW3              0x1D33B0BB // xStrHash("fx_boomball_smoke.RW3")
 #define HASH_fx_bot_dust                        0xDCDD4B8B // xStrHash("fx_bot_dust")
 #define HASH_fx_streak2                         0x9F681A2B // xStrHash("fx_streak2")
 #define HASH_gc_water_lightkit                  0x01092433 // xStrHash("gc_water_lightkit")

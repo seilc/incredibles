@@ -12,6 +12,10 @@ ldscript_template: config/GICJ78_20040913/ldscript.tpl
 # That symbol can be in another object, or in the same object's section (xsavegame's .sbss2).
 # Naming them after the real target lets objects compare per function.
 add_relocations:
+- source: .text:0x800CDBD4
+  type: sda21
+  target: "debugStr$1610!.sdata:0x803CE8B0"
+  addend: -4
 - source: .text:0x801559F8
   type: sda21
   target: "@2418!.sbss2:0x803DB948"

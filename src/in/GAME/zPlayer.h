@@ -145,6 +145,9 @@ struct zPlayer : zEnt
     virtual zTurret* GetTurret() const;
     virtual void Exit();
     virtual bool Damage(const zCombatDamageInfo& damageInfo);
+
+    void SetLorezModelID(U32 id) { lorezModelID = id; }
+
     virtual xEnt* GetCarriedEntity() { return NULL; }
     virtual S32* GetHeadBones() { return NULL; }
     virtual void PostRenderCleanup();

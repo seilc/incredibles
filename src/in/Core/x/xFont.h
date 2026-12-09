@@ -34,7 +34,7 @@ public:
         F32 width,
         F32 height,
         F32 space,
-        xColor color,
+        xColor color = g_WHITE,
         const basic_rect<F32>& clip = screen_bounds,
         xColor shadowColor = g_BLACK,
         F32 shadowOffsetX = 2.0f,

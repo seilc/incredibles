@@ -99,6 +99,44 @@ template <class T> static inline T xUtil_choose(const T* list, S32 cnt, const F3
     return list[idx];
 }
 
+template <class T>
+static inline T* xUtil_select(T** list, S32 cnt, const F32* wts)
+{
+    S32 idx = 0;
+    S32 i;
+    F32 lo, hi, pt;
+
+    if (!list) {
+        return NULL;
+    }
+    if (cnt < 1) {
+        return NULL;
+    }
+
+    pt = xurand();
+
+    if (!wts) idx = pt * cnt;
+    else {
+        hi = 0.0f;
+        for (i = 0; i < cnt; i++) {
+            lo = hi;
+            hi += wts[i];
+            if (pt >= lo && pt <= hi) {
+                idx = i;
+                break;
+            }
+        }
+    }
+
+    if (idx >= cnt) {
+        idx = cnt - 1;
+    }
+    if (idx < 0) {
+        idx = 0;
+    }
+    return list[idx];
+}
+
 #define XUTIL_SWAP(a, b, width)                 \
 do {                                            \
     U8* _b0 = (a);                              \
