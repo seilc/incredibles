@@ -59,7 +59,7 @@ void zAnimCacheCreateData(zAttackTableState* attackTableStates, U32 attackTableC
     for (U32 i = 0; i < attackTableCount; i++) {
         for (U32 j = 0; j < MAX_EFFECT_BONES; j++) {
             attackTableStates[i].bonePositions[j] = NULL;
-            if (attackTableStates[i].effect & 0x40) {
+            if (attackTableStates[i].effect & zAE_PARTICLE_TRAIL) {
                 continue;
             }
 
