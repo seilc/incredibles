@@ -117,6 +117,11 @@ namespace zNPC
             return asset->get_height(sub_mesh_index, tri_index, point_2d);
         }
 
+        F32 get_height(S32 sub_mesh_index, S32 tri_index, const xVec2& point) const
+        {
+            return asset->get_height(sub_mesh_index, tri_index, point);
+        }
+
         bool swept_circle_collide_mesh(S32 sub_mesh_index, S32 tri_index, const xVec2& position, const xVec2& dpos,
                                        F32 radius, xVec2& normal, F32& min_t, U32 check_number) const;
         bool point_circle_collision(const xVec3& point, const xVec3& center, F32 radius, xVec2& depenetration);

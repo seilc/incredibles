@@ -49,6 +49,16 @@ namespace zNPC
         void apply_dpos(F32 dt);
         void remove();
         void update_stuck(F32 dt);
+
+        S32 get_triangle()
+        {
+            return current_triangle;
+        }
+
+        navigation_mesh* get_mesh()
+        {
+            return full_mesh;
+        }
     };
 
     struct npc_move : move
@@ -70,6 +80,8 @@ namespace zNPC
         virtual bool have_arrived() const;
 
         bool is_stuck(const xVec3& destination, bool move_away) const;
+        jump* get_jump();
+        xVec3 pick_random_pos(const xVec3& center_pos, F32 radius) const;
     };
 
 } // namespace zNPC

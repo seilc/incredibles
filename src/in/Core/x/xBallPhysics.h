@@ -79,6 +79,11 @@ struct xBallPhysics
     bool collide(xEnt* ent, xVec3& position, xVec3& collide_pos, const xVec3& dpos, F32);
     bool on_ground(xEnt* ent, const xVec3& position);
 
+    xVec3 get_normal()
+    {
+        return ground_normal;
+    }
+
     bool had_collision()
     {
         return collision;

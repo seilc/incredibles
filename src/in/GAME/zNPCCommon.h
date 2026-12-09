@@ -147,6 +147,11 @@ namespace zNPC
                 group_data->finished_attack();
             }
         }
+
+        F32 get_mass()
+        {
+            return mass;
+        }
     };
 
     inline void group_attack::attack(common* owner)
