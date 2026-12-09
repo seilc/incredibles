@@ -89,6 +89,15 @@ namespace z
             return 0;
         }
 
+        T* get(U32 handle)
+        {
+            U32 i = handle % size;
+            if (object[i].is_handle(handle)) {
+                return &object[i];
+            }
+            return NULL;
+        }
+
         T* get_index(U32 index)
         {
             return &object[index];
@@ -183,7 +192,10 @@ namespace z
             return get_system()->add(new_object);
         }
 
-        static T* get(U32 handle);
+        static T* get(U32 handle)
+        {
+            return get_system()->get(handle);
+        }
 
         static T* get_index(U32 index)
         {
@@ -191,6 +203,11 @@ namespace z
         }
 
         bool is_used() const { return used; }
+
+        bool is_handle(U32 handle) const
+        {
+            return used && handle == id;
+        }
 
         void set_used(bool value)
         {
