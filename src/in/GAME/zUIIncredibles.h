@@ -57,6 +57,22 @@ private:
     RwTexture* texture;
 };
 
+class zUICustomLevelManager : public zUICustom
+{
+public:
+    zUICustomLevelManager(zUI* ui);
+
+private:
+    S32 numItems;
+    zUIText** items;
+    xCounter* counter;
+    S32* sceneList;
+    S32 sceneListCount;
+    S32 sceneListDisplay;
+    S32 activeItem;
+    char levelBuffer[384];
+};
+
 class zUICustomMapScroller : public zUICustom
 {
 public:
@@ -221,6 +237,24 @@ private:
     S8 currCol;
 };
 
+class zUICustomMovieManager : public zUICustom
+{
+public:
+    zUICustomMovieManager(zUI* ui);
+
+private:
+    S32 numItems;
+    zUIText** items;
+    char nameBuffer[384];
+    xBase* dispatcher;
+    zUIImage* control;
+    U32* movies;
+    S32 maxMovies;
+    S32 activeItem;
+    S32 selectedMovie;
+    S32 displayIndex;
+};
+
 class zUICustomArtworkManager : public zUICustom
 {
 public:
@@ -251,6 +285,7 @@ private:
 
 extern U32 loadSceneID;
 
+void zUIIncrediblesAdvanceStage();
 void zUIIncrediblesResetGame();
 U32 zUIIncrediblesGetTotalCheckpoints();
 U32 zUIIncrediblesGetHitCheckpoints();

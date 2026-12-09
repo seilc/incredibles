@@ -41,7 +41,20 @@ public:
     bool manager_available;
 };
 
+class zUICustomBattleModeDescriptionScroller : public zUICustom
+{
+public:
+    zUICustomBattleModeDescriptionScroller(zUI* ui);
+
+private:
+    const char* baseText;
+    char buffer[384];
+    F32 currentTime;
+    bool running;
+};
+
 extern U32 curr_content_sceneID;
+extern bool bBattleSceneAvailable;
 
 void zUIIncredibles_IsBattleScene(zUI*);
 

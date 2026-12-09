@@ -16,6 +16,7 @@ struct zSaveLoadGame
 
 extern S32 g_promptUserSelection;
 extern zSaveLoadGame zSaveLoadGameTable[];
+extern bool autosaveErrorHack;
 
 S32 zSaveLoad_getgame();
 S32 zSaveLoad_getcard();
@@ -28,5 +29,6 @@ U32 zSaveLoad_LoadLoop();
 U32 zSaveLoad_SaveLoop();
 void zSaveLoad_DispatchCB(U32 dispatchEvent, const F32* toParam);
 void zSaveLoad_TriggerAutoSave();
+void zSaveLoadPreAutoSave(bool onOff);
 
 #endif
