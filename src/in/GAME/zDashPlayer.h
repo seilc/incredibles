@@ -45,6 +45,7 @@ namespace zDash
         bool arrived;
         track_cast track_cast_clamp;
 
+        const F32& get_speed() const { return speed; }
         const xVec3& get_impulse() const { return impulse; }
     };
 } // namespace zDash

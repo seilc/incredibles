@@ -30,7 +30,7 @@ namespace zNPC
 
     struct follow_spline_path : move
     {
-        U8 freeze_;
+        bool freeze_;
         xVec3 last_spline_end;
         xVec3 last_direction;
         zAsset::spline_path* start_path;
@@ -67,6 +67,29 @@ namespace zNPC
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
 
         xVec3 get_future_position(F32 time) const;
+        void unfreeze(F32 speed);
+
+        void freeze()
+        {
+            freeze_ = true;
+        }
+
+        void set_speed(F32 new_speed)
+        {
+            speed = new_speed;
+        }
+
+        bool is_frozen()
+        {
+            return freeze_;
+        }
+    };
+
+    struct exclusive_spline_path : follow_spline_path
+    {
+        virtual void add_states(xAnimTable* table);
+        virtual bool exclusive() { return true; }
+        virtual void enter_state(const behavior_implementation<common>* prev_behavior);
     };
 
     struct hover_bob : behavior_implementation<common>
