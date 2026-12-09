@@ -136,7 +136,7 @@ S32 xModelCullGroupPlusShadow(xModelInstance* minst, F32 shadowDepth, S32* shado
 S32 xModelCullSingle(xModelInstance* minst);
 void xModelSetLightKit(xModelInstance* minst, xLightKit* lightKit);
 void xModelCloneAtomic(RpAtomic** out, S32 out_size, RpAtomic* in);
-RpAtomic* xModelFindAtomic(U32 id, U32* actual_id);
+RpAtomic* xModelFindAtomic(U32 id, U32* actual_id = NULL);
 
 inline xMat4x3* xModelGetFrame(xModelInstance* model)
 {

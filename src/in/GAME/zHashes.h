@@ -43,6 +43,7 @@
 #define HASH_effect_Lens_Flare_Source           0xA072A4DA // xStrHash("effect:Lens Flare Source")
 #define HASH_electricity                        0x81BF2AD1 // xStrHash("electricity")
 #define HASH_ExplosionFlash_Smoke_tan_64        0x453C0740 // xStrHash("ExplosionFlash_Smoke_tan_64")
+#define HASH_FIRE_SGRP                          0x2163A1BF // xStrHash("FIRE_SGRP")
 #define HASH_flame_glow_floor_ld                0x3DB46769 // xStrHash("flame_glow_floor_ld")
 #define HASH_FMVCI01a_subtitle                  0x66331700 // xStrHash("FMVCI01a_subtitle")
 #define HASH_FMVCI03_subtitle                   0xEB1C2DFF // xStrHash("FMVCI03_subtitle")
