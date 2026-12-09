@@ -218,6 +218,81 @@ inline void xBoxFromCircle(xBox& box, const xVec3& center, const xVec3& dir, F32
     xVec3Sub(&box.lower, &center, &offset);
 }
 
+#define xBoxCenter(o, b)                        \
+do {                                            \
+    xVec3Add((o), &(b)->lower, &(b)->upper);    \
+    xVec3SMul((o), (o), 0.5f);                  \
+} while (0)
+
+inline void xRay3Eval(xVec3* o, const xRay3* r, F32 t)
+{
+    xVec3Copy(o, &r->dir);
+    xVec3SMulBy(o, t);
+    xVec3AddTo(o, &r->origin);
+}
+
+#define xLine3FromRay(ln, r)                                                                                                                        \
+do {                                                                                                                                                \
+    if ((r)->flags & XRAY3_USE_MIN) {                                                                                                               \
+        xVec3 delta;                                                                                                                                \
+        delta.x = (r)->dir.x * (r)->min_t, delta.y = (r)->dir.y * (r)->min_t, delta.z = (r)->dir.z * (r)->min_t;                                    \
+        xVec3AddMacro(&(ln).p1, &(r)->origin, &delta);                                                                                              \
+    } else {                                                                                                                                        \
+        (ln).p1.x = (r)->origin.x, (ln).p1.y = (r)->origin.y, (ln).p1.z = (r)->origin.z;                                                            \
+    }                                                                                                                                               \
+    if ((r)->flags & XRAY3_USE_MAX) {                                                                                                               \
+        F32 len;                                                                                                                                    \
+        if ((r)->flags & XRAY3_USE_MIN) {                                                                                                           \
+            len = (r)->max_t - (r)->min_t;                                                                                                          \
+        } else {                                                                                                                                    \
+            len = (r)->max_t;                                                                                                                       \
+        }                                                                                                                                           \
+        (ln).p2.x = (r)->dir.x * len, (ln).p2.y = (r)->dir.y * len, (ln).p2.z = (r)->dir.z * len;                                                   \
+    } else {                                                                                                                                        \
+        (ln).p2.x = (r)->dir.x, (ln).p2.y = (r)->dir.y, (ln).p2.z = (r)->dir.z;                                                                     \
+    }                                                                                                                                               \
+    xVec3AddMacro(&(ln).p2, &(ln).p1, &(ln).p2);                                                                                                    \
+} while (0)
+
+inline void xBoxFromLine(xBox& box, const xLine3& line)
+{
+    box.upper.x = MAX(line.p1.x, line.p2.x);
+    box.upper.y = MAX(line.p1.y, line.p2.y);
+    box.upper.z = MAX(line.p1.z, line.p2.z);
+    box.lower.x = MIN(line.p1.x, line.p2.x);
+    box.lower.y = MIN(line.p1.y, line.p2.y);
+    box.lower.z = MIN(line.p1.z, line.p2.z);
+}
+
+inline void xBoxFromRay(xBox& box, const xRay3& ray)
+{
+    xLine3 line;
+
+    xLine3FromRay(line, &ray);
+
+    xBoxFromLine(box, line);
+}
+
+inline void xBoxFromCapsule(xBox& box, const xVec3& s, const xVec3& e, F32 r)
+{
+    xVec3& l = box.lower;
+    xVec3& u = box.upper;
+
+    if (s.x < e.x) { l.x = s.x; u.x = e.x; }
+    else { l.x = e.x; u.x = s.x; }
+    if (s.y < e.y) { l.y = s.y; u.y = e.y; }
+    else { l.y = e.y; u.y = s.y; }
+    if (s.z < e.z) { l.z = s.z; u.z = e.z; }
+    else { l.z = e.z; u.z = s.z; }
+    l -= r;
+    u += r;
+}
+
+inline void xBoxFromCapsule(xBox& box, const xCapsule& capsule)
+{
+    xBoxFromCapsule(box, capsule.start, capsule.end, capsule.r);
+}
+
 inline void xMat3x3Copy(xMat3x3* o, const xMat3x3* m)
 {
     *o = *m;
@@ -243,16 +318,6 @@ void xMat3x3RotZ(xMat3x3* m, F32 t);
 void xMat3x3LMulRotY(xMat3x3* o, const xMat3x3* m, F32 t);
 void xMat3x3RMulRotY(xMat3x3* o, const xMat3x3* m, F32 t);
 
-inline void xMat3x3Rot(xMat3x3* m, const xVec3* a, F32 t)
-{
-    xMat3x3RotC(m, a->x, a->y, a->z, t);
-}
-
-inline void xMat3x3Scale(xMat3x3* m, const xVec3* s)
-{
-    xMat3x3ScaleC(m, s->x, s->y, s->z);
-}
-
 inline F32 xMat3x3LookVec3(xMat3x3& mat, const xVec3& at)
 {
     F32 mag = at.length();
@@ -276,25 +341,17 @@ inline F32 xMat3x3LookAt4(xMat3x3& mat, const xVec3& from, const xVec3& to, cons
     return xMat3x3LookVec4(mat, to.x - from.x, to.y - from.y, to.z - from.z, hint_right);
 }
 
-inline void xMat4x3Copy(xMat4x3* o, const xMat4x3* m)
+inline void xMat3x3LookVec(const xVec3& at, xVec3& right, xVec3& up)
 {
-    *o = *m;
-}
+    if (at.x > 0.8f || at.x < -0.8f) {
+        right.cross_ypos(at);
+    } else {
+        right.cross_xpos(at);
+    }
 
-void xMat4x3Rot(xMat4x3* m, const xVec3* a, F32 t, const xVec3* p);
-void xMat4x3Mul(xMat4x3* o, const xMat4x3* a, const xMat4x3* b);
+    xVec3NormalizeSafe(right);
 
-inline void xMat4x3Identity(xMat4x3* m)
-{
-    xMat4x3Copy(m, &g_I3);
-}
-
-static inline void xMat3x3RMulVec(xVec3* o, const xMat3x3* m, const xVec3* v)
-{
-    F32 x = m->right.x * v->x + m->up.x * v->y + m->at.x * v->z;
-    F32 y = m->right.y * v->x + m->up.y * v->y + m->at.y * v->z;
-    F32 z = m->right.z * v->x + m->up.z * v->y + m->at.z * v->z;
-    o->x = x, o->y = y, o->z = z;
+    up.cross(at, right);
 }
 
 inline F32 xMat3x3LookAt(xMat3x3* m, const xVec3* from, const xVec3* to)
@@ -305,6 +362,24 @@ inline F32 xMat3x3LookAt(xMat3x3* m, const xVec3* from, const xVec3* to)
 }
 
 inline void xMat3x3RotC(xMat3x3* m, const xVec3* vec_axis, F32 t) { xMat3x3RotC(m, vec_axis->x, vec_axis->y, vec_axis->z, t); }
+
+inline void xMat3x3Rot(xMat3x3* m, const xVec3* a, F32 t)
+{
+    xMat3x3RotC(m, a->x, a->y, a->z, t);
+}
+
+inline void xMat3x3Scale(xMat3x3* m, const xVec3* s)
+{
+    xMat3x3ScaleC(m, s->x, s->y, s->z);
+}
+
+static inline void xMat3x3RMulVec(xVec3* o, const xMat3x3* m, const xVec3* v)
+{
+    F32 x = m->right.x * v->x + m->up.x * v->y + m->at.x * v->z;
+    F32 y = m->right.y * v->x + m->up.y * v->y + m->at.y * v->z;
+    F32 z = m->right.z * v->x + m->up.z * v->y + m->at.z * v->z;
+    o->x = x, o->y = y, o->z = z;
+}
 
 inline void xMat3x3MulScaleC(xMat3x3* o, const xMat3x3* m, F32 x, F32 y, F32 z)
 {
@@ -323,6 +398,19 @@ inline void xMat3x3MulScaleC(xMat3x3& m, F32 scale)
 inline void xMat3x3MulScale(xMat3x3* o, const xMat3x3* m, xVec3* s)
 {
     return xMat3x3MulScaleC(o, m, s->x, s->y, s->z);
+}
+
+inline void xMat4x3Copy(xMat4x3* o, const xMat4x3* m)
+{
+    *o = *m;
+}
+
+void xMat4x3Rot(xMat4x3* m, const xVec3* a, F32 t, const xVec3* p);
+void xMat4x3Mul(xMat4x3* o, const xMat4x3* a, const xMat4x3* b);
+
+inline void xMat4x3Identity(xMat4x3* m)
+{
+    xMat4x3Copy(m, &g_I3);
 }
 
 inline void xMat4x3RotY(xMat4x3* m, F32 t)
@@ -376,26 +464,6 @@ inline void xMat4x3Tolocal(xVec3* o, const xMat3x3* m, const xVec3* pos, const x
 {
     xVec3SubMacro(o, v, pos);
     xMat3x3Tolocal(o, m, o);
-}
-
-inline void xBoxFromCapsule(xBox& box, const xVec3& s, const xVec3& e, F32 r)
-{
-    xVec3& l = box.lower;
-    xVec3& u = box.upper;
-
-    if (s.x < e.x) { l.x = s.x; u.x = e.x; }
-    else { l.x = e.x; u.x = s.x; }
-    if (s.y < e.y) { l.y = s.y; u.y = e.y; }
-    else { l.y = e.y; u.y = s.y; }
-    if (s.z < e.z) { l.z = s.z; u.z = e.z; }
-    else { l.z = e.z; u.z = s.z; }
-    l -= r;
-    u += r;
-}
-
-inline void xBoxFromCapsule(xBox& box, const xCapsule& capsule)
-{
-    xBoxFromCapsule(box, capsule.start, capsule.end, capsule.r);
 }
 
 inline void xQuatCopy(xQuat* o, const xQuat* q)
@@ -469,74 +537,6 @@ inline void xQuatFlip(xQuat* o, const xQuat* q)
 {
     o->s = -q->s;
     xVec3Inv(&o->v, &q->v);
-}
-
-inline void xMat3x3LookVec(const xVec3& at, xVec3& right, xVec3& up)
-{
-    if (at.x > 0.8f || at.x < -0.8f) {
-        right.cross_ypos(at);
-    } else {
-        right.cross_xpos(at);
-    }
-
-    xVec3NormalizeSafe(right);
-
-    up.cross(at, right);
-}
-
-#define xBoxCenter(o, b)                        \
-do {                                            \
-    xVec3Add((o), &(b)->lower, &(b)->upper);    \
-    xVec3SMul((o), (o), 0.5f);                  \
-} while (0)
-
-inline void xRay3Eval(xVec3* o, const xRay3* r, F32 t)
-{
-    xVec3Copy(o, &r->dir);
-    xVec3SMulBy(o, t);
-    xVec3AddTo(o, &r->origin);
-}
-
-#define xLine3FromRay(ln, r)                                                                                                                        \
-do {                                                                                                                                                \
-    if ((r)->flags & XRAY3_USE_MIN) {                                                                                                               \
-        xVec3 delta;                                                                                                                                \
-        delta.x = (r)->dir.x * (r)->min_t, delta.y = (r)->dir.y * (r)->min_t, delta.z = (r)->dir.z * (r)->min_t;                                    \
-        xVec3AddMacro(&(ln).p1, &(r)->origin, &delta);                                                                                              \
-    } else {                                                                                                                                        \
-        (ln).p1.x = (r)->origin.x, (ln).p1.y = (r)->origin.y, (ln).p1.z = (r)->origin.z;                                                            \
-    }                                                                                                                                               \
-    if ((r)->flags & XRAY3_USE_MAX) {                                                                                                               \
-        F32 len;                                                                                                                                    \
-        if ((r)->flags & XRAY3_USE_MIN) {                                                                                                           \
-            len = (r)->max_t - (r)->min_t;                                                                                                          \
-        } else {                                                                                                                                    \
-            len = (r)->max_t;                                                                                                                       \
-        }                                                                                                                                           \
-        (ln).p2.x = (r)->dir.x * len, (ln).p2.y = (r)->dir.y * len, (ln).p2.z = (r)->dir.z * len;                                                   \
-    } else {                                                                                                                                        \
-        (ln).p2.x = (r)->dir.x, (ln).p2.y = (r)->dir.y, (ln).p2.z = (r)->dir.z;                                                                     \
-    }                                                                                                                                               \
-    xVec3AddMacro(&(ln).p2, &(ln).p1, &(ln).p2);                                                                                                    \
-} while (0)
-
-inline void xBoxFromLine(xBox& box, const xLine3& line)
-{
-    box.upper.x = MAX(line.p1.x, line.p2.x);
-    box.upper.y = MAX(line.p1.y, line.p2.y);
-    box.upper.z = MAX(line.p1.z, line.p2.z);
-    box.lower.x = MIN(line.p1.x, line.p2.x);
-    box.lower.y = MIN(line.p1.y, line.p2.y);
-    box.lower.z = MIN(line.p1.z, line.p2.z);
-}
-
-inline void xBoxFromRay(xBox& box, const xRay3& ray)
-{
-    xLine3 line;
-
-    xLine3FromRay(line, &ray);
-
-    xBoxFromLine(box, line);
 }
 
 inline void xRotCopy(xRot* o, const xRot* r)
