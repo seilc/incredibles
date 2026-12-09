@@ -46,6 +46,9 @@ public:
     virtual relative_ordering* get_ordering(S32& size, S32) { size = 0; return NULL; }
     virtual S32 get_asset_size() const = 0;
 
+    template <class T>
+    inline void update_generators(F32 dt);
+
     zParticleSystem(S32 type, S32 need) : type(type), need(need) {}
 };
 
@@ -71,6 +74,21 @@ struct zParticleGenerator : xBase
     static xEnt* get_attach_entity(const zParticleAsset& asset);
     static void perturb_dir(xVec3& dir, F32 angle);
 };
+
+template <class T>
+inline void zParticleSystem::update_generators(F32 dt)
+{
+    T** it = (T**)generators;
+    T** end_it = it + generators_size;
+    for (; it != end_it; it++) {
+        T& gen = **it;
+        if (!(gen.flags & gen.FLAG_ON)) {
+            continue;
+        }
+
+        gen.update(dt);
+    }
+}
 
 void zParticleSceneEnter();
 void zParticleSceneExit();
