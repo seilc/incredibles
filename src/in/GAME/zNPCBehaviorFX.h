@@ -4,13 +4,12 @@
 #include "zNPCCommon.h"
 #include "zEnergyStream.h"
 #include "zUberLaser.h"
+#include "zFlameThrower.h"
 #include "xDecal.h"
 
 struct zShrapnelAsset;
 struct zDestructible;
 struct zLaserBeam;
-struct zFlameThrowerCfg;
-class zFlameThrower;
 struct ptank_pool;
 
 template <class T>
@@ -170,7 +169,13 @@ namespace zNPC
     public:
         bool invert;
         zFlameThrower* flamethrower;
-        zFlameThrowerCfg* cfg;
+        const zFlameThrowerCfg* cfg;
+
+        flame_bone()
+        {
+            cfg = &FTCfgDefault;
+            flamethrower = NULL;
+        }
 
         virtual const char* getName() { return "flame_bone"; }
         virtual void setup();
@@ -181,6 +186,16 @@ namespace zNPC
 
         void turn_on();
         void turn_off();
+
+        void set_config(const zFlameThrowerCfg& new_cfg)
+        {
+            cfg = &new_cfg;
+        }
+
+        static bool is_valid_bone(common* npc, S32 index)
+        {
+            return bone_behavior::is_valid_bone(npc, index, "FlameAimBone");
+        }
     };
 
     class muzzel_flash
@@ -257,6 +272,11 @@ namespace zNPC
         void fire(F32 dt);
         void fire(const xVec3& direction, F32 dt);
 
+        S32 get_bone()
+        {
+            return aim_bone;
+        }
+
         static bool is_valid_bone(common* npc, S32 index)
         {
             return bone_behavior::is_valid_bone(npc, index, "FireAimBone");
@@ -276,6 +296,11 @@ namespace zNPC
         {
             timer = 0.0f;
             firing = false;
+        }
+
+        void set_firing(bool on)
+        {
+            firing = on;
         }
     };
 
@@ -312,6 +337,31 @@ namespace zNPC
         bool is_aimed(F32 angle);
         bool is_aimed_model_space(const xVec3& direction);
         F32 aim(F32 angle, F32 dt);
+
+        F32 aim_model_space(const xVec3& direction, F32 dt)
+        {
+            return aim(current_rotation + angle_diff_model_space(direction), dt);
+        }
+
+        void auto_reset()
+        {
+            do_reset = true;
+        }
+
+        S32 get_bone()
+        {
+            return affect;
+        }
+
+        F32 get_min_rotation()
+        {
+            return min_rotation;
+        }
+
+        F32 get_max_rotation()
+        {
+            return max_rotation;
+        }
 
         static bool is_valid_bone(common* npc, S32 index)
         {
@@ -395,6 +445,11 @@ namespace zNPC
         F32 max_laser_distance;
         z::uber_laser::config cfg;
 
+        uber_laser_bone()
+        {
+            cfg = z::uber_laser::default_config;
+        }
+
         virtual const char* getName() { return "uber_laser_bone"; }
         virtual void update(F32 dt);
         virtual void setup();
@@ -406,6 +461,11 @@ namespace zNPC
         void fire(const xVec3& dest);
         void stop_firing();
         bool is_firing() { return uber_laser_handle != 0; }
+
+        static bool is_valid_bone(common* npc, S32 index)
+        {
+            return bone_behavior::is_valid_bone(npc, index, "UberLaserAimBone");
+        }
     };
 
     // UNUSED: needed to match (speculative code)

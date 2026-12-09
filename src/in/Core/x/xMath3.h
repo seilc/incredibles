@@ -474,6 +474,11 @@ inline void xQuatCopy(xQuat* o, const xQuat* q)
     o->v.z = q->v.z;
 }
 
+inline void xQuatFromRot(xQuat* q, const xRot* r)
+{
+    xQuatFromAxisAngle(q, &r->axis, r->angle);
+}
+
 inline U32 xQuatEquals(const xQuat* a, const xQuat* b)
 {
     return a->s == b->s && xVec3Equals(&a->v, &b->v);
