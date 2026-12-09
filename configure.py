@@ -867,7 +867,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zShrapnelEmitter.cpp", sym="on"),
             GameObject(Matching, "in/GAME/zSmashRing.cpp", sym="on"),
             GameObject(Matching, "in/GAME/zTransientModel.cpp", sym="on"),
-            GameObject(NonMatching, "in/GAME/zIncrediBallEffect.cpp", sym="on"),
+            GameObject(Matching, "in/GAME/zIncrediBallEffect.cpp", sym="on"),
         ],
     },
     {

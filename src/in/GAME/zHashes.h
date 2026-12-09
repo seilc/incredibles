@@ -59,6 +59,7 @@
 #define HASH_effect_Lens_Flare_Params           0xB7BA72D5 // xStrHash("effect:Lens Flare Params")
 #define HASH_effect_Lens_Flare_Source           0xA072A4DA // xStrHash("effect:Lens Flare Source")
 #define HASH_electricity                        0x81BF2AD1 // xStrHash("electricity")
+#define HASH_energyCloud                        0x73D2DB8D // xStrHash("energyCloud")
 #define HASH_ExplosionFlash_Smoke_tan_64        0x453C0740 // xStrHash("ExplosionFlash_Smoke_tan_64")
 #define HASH_FIRE_SGRP                          0x2163A1BF // xStrHash("FIRE_SGRP")
 #define HASH_FIRE_SMOKE_EMITTER                 0x0E0896ED // xStrHash("FIRE_SMOKE_EMITTER")
