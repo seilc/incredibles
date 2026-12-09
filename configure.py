@@ -430,7 +430,6 @@ cflags_incredibles = [
     "-i src/PowerPC_EABI_Support/MSL/MSL_C++/MSL_Common/Include",
     "-i src/dolphin/include",
     "-i src/rwsdk/include",
-    "-DGAMECUBE",
     "-DDEBUG=0",
     "-DRELEASE=0",
     "-DMASTERDEBUG=0",
