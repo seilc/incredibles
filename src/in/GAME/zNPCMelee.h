@@ -19,6 +19,21 @@ namespace zNPC
 {
     struct Weapon;
 
+    struct bot_jump : npc_move
+    {
+        zShrapnelAsset* land_shrapnel;
+
+        virtual const char* getName() { return "bot_jump"; }
+        virtual void add_states(xAnimTable* table);
+        virtual void add_transitions(xAnimTable* table);
+        virtual void update(F32 dt);
+        virtual void setup();
+        virtual bool runnable(F32 dt);
+        virtual bool grabbable(GrabType grabType);
+        virtual bool punchable() { return false; }
+        virtual void enter_state(const behavior_implementation<common>* prev_behavior);
+    };
+
     struct human_throwable : common
     {
         human_throwable() {}

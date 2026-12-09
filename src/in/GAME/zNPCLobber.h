@@ -31,6 +31,16 @@ namespace zNPC
         }
 
         virtual void reset();
+
+        U32 not_facing_player(xAnimTransition* tran, xAnimSingle* anim)
+        {
+            return !facing_player;
+        }
+
+        U32 is_facing_player(xAnimTransition* tran, xAnimSingle* anim)
+        {
+            return facing_player;
+        }
     };
 
     template <class T>

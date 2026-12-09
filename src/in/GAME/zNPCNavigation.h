@@ -49,6 +49,7 @@ namespace zNPC
         void apply_dpos(F32 dt);
         void remove();
         void update_stuck(F32 dt);
+        void setup_jump(xVec3& target_position, xVec3& direction);
 
         S32 get_triangle()
         {

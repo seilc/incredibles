@@ -359,6 +359,11 @@ struct ptank_pool__pos_color_size_rot_uv2 : ptank_pool
         used++;
     }
 
+    void SetRot(F32 newRot)
+    {
+        *rot = newRot;
+    }
+
     void lock_block()
     {
         used = 0;
