@@ -5,6 +5,8 @@
 #include "zUIImage.h"
 #include "zUIText.h"
 
+#define BATTLE_SCENE_PREFIX "BM"
+
 enum enCONTENT_TYPE
 {
     TYPE_LOCAL,

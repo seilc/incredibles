@@ -300,6 +300,8 @@ enum UnlockFeature
     Unlock_Scenes
 };
 
+extern char sceneBaseName[32];
+extern char sceneBaseDescription[256];
 extern U32 loadSceneID;
 extern char* allsoaklevels[];
 

@@ -19,7 +19,25 @@ public:
 
     zUICustomBattleModeSelectSceneManager(zUI* ui);
 
+    void init_item(S32 i);
+    void Init();
+    void reset_items();
+    U32 get_items_focus_idx();
+    void lockUI();
     void getBattleScenes();
+    bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget,
+                     U32 toParamWidgetID);
+    void init_battle_scenes();
+    void get_default_scenes();
+    void ShowRemoveButton();
+    void ShowContent();
+    void PreUpdate(F32 dt);
+    void UpdateText();
+
+    bool IsForcePreUpdate()
+    {
+        return true;
+    }
 
     S32 numItems;
     zUIText** items;
@@ -45,6 +63,11 @@ class zUICustomBattleModeDescriptionScroller : public zUICustom
 {
 public:
     zUICustomBattleModeDescriptionScroller(zUI* ui);
+
+    void Reset();
+    void PreUpdate(F32 dt);
+    bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget,
+                     U32 toParamWidgetID);
 
 private:
     const char* baseText;
