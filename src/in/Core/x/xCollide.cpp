@@ -499,8 +499,8 @@ static S32 xParabolaEnvCB(xClumpCollBSPTriangle* triangles, void* data)
                     pdist = -xVec3Dot(&N, v0);
 
                     a = 0.5f * (-N.y * p->gravity);
-                    b = N.x * p->initVel.x + N.y * p->initVel.y + N.z * p->initVel.z;
-                    c = pdist + (N.x * p->initPos.x + N.y * p->initPos.y + N.z * p->initPos.z);
+                    b = v3dot(N., p->initVel.);
+                    c = pdist + v3dot(N., p->initPos.);
 
                     if (a < EPSILON && a > -EPSILON) {
                         if (b > EPSILON || b < -EPSILON) {
@@ -1003,10 +1003,10 @@ static U32 Mgc_BoxBoxTest(const xBox* a, const xMat4x3* matA, const xBox* b, con
 
     F32 aafC[3][3], aafAbsC[3][3], afAD[3];
     F32 fR0, fR1, fR, fR01;
-    aafC[0][0] = akA[0].x * akB[0].x + akA[0].y * akB[0].y + akA[0].z * akB[0].z;
-    aafC[0][1] = akA[0].x * akB[1].x + akA[0].y * akB[1].y + akA[0].z * akB[1].z;
-    aafC[0][2] = akA[0].x * akB[2].x + akA[0].y * akB[2].y + akA[0].z * akB[2].z;
-    afAD[0] = akA[0].x * kD.x + akA[0].y * kD.y + akA[0].z * kD.z;
+    aafC[0][0] = v3dot(akA[0]., akB[0].);
+    aafC[0][1] = v3dot(akA[0]., akB[1].);
+    aafC[0][2] = v3dot(akA[0]., akB[2].);
+    afAD[0] = v3dot(akA[0]., kD.);
     aafAbsC[0][0] = xabs(aafC[0][0]);
     aafAbsC[0][1] = xabs(aafC[0][1]);
     aafAbsC[0][2] = xabs(aafC[0][2]);
@@ -1017,10 +1017,10 @@ static U32 Mgc_BoxBoxTest(const xBox* a, const xMat4x3* matA, const xBox* b, con
         return FALSE;
     }
 
-    aafC[1][0] = akA[1].x * akB[0].x + akA[1].y * akB[0].y + akA[1].z * akB[0].z;
-    aafC[1][1] = akA[1].x * akB[1].x + akA[1].y * akB[1].y + akA[1].z * akB[1].z;
-    aafC[1][2] = akA[1].x * akB[2].x + akA[1].y * akB[2].y + akA[1].z * akB[2].z;
-    afAD[1] = akA[1].x * kD.x + akA[1].y * kD.y + akA[1].z * kD.z;
+    aafC[1][0] = v3dot(akA[1]., akB[0].);
+    aafC[1][1] = v3dot(akA[1]., akB[1].);
+    aafC[1][2] = v3dot(akA[1]., akB[2].);
+    afAD[1] = v3dot(akA[1]., kD.);
     aafAbsC[1][0] = xabs(aafC[1][0]);
     aafAbsC[1][1] = xabs(aafC[1][1]);
     aafAbsC[1][2] = xabs(aafC[1][2]);
@@ -1031,10 +1031,10 @@ static U32 Mgc_BoxBoxTest(const xBox* a, const xMat4x3* matA, const xBox* b, con
         return FALSE;
     }
 
-    aafC[2][0] = akA[2].x * akB[0].x + akA[2].y * akB[0].y + akA[2].z * akB[0].z;
-    aafC[2][1] = akA[2].x * akB[1].x + akA[2].y * akB[1].y + akA[2].z * akB[1].z;
-    aafC[2][2] = akA[2].x * akB[2].x + akA[2].y * akB[2].y + akA[2].z * akB[2].z;
-    afAD[2] = akA[2].x * kD.x + akA[2].y * kD.y + akA[2].z * kD.z;
+    aafC[2][0] = v3dot(akA[2]., akB[0].);
+    aafC[2][1] = v3dot(akA[2]., akB[1].);
+    aafC[2][2] = v3dot(akA[2]., akB[2].);
+    afAD[2] = v3dot(akA[2]., kD.);
     aafAbsC[2][0] = xabs(aafC[2][0]);
     aafAbsC[2][1] = xabs(aafC[2][1]);
     aafAbsC[2][2] = xabs(aafC[2][2]);
@@ -1045,21 +1045,21 @@ static U32 Mgc_BoxBoxTest(const xBox* a, const xMat4x3* matA, const xBox* b, con
         return FALSE;
     }
 
-    fR = xabs(akB[0].x * kD.x + akB[0].y * kD.y + akB[0].z * kD.z);
+    fR = xabs(v3dot(akB[0]., kD.));
     fR0 = afEA[0] * aafAbsC[0][0] + afEA[1] * aafAbsC[1][0] + afEA[2] * aafAbsC[2][0];
     fR01 = fR0 + afEB[0];
     if (fR > fR01) {
         return FALSE;
     }
 
-    fR = xabs(akB[1].x * kD.x + akB[1].y * kD.y + akB[1].z * kD.z);
+    fR = xabs(v3dot(akB[1]., kD.));
     fR0 = afEA[0] * aafAbsC[0][1] + afEA[1] * aafAbsC[1][1] + afEA[2] * aafAbsC[2][1];
     fR01 = fR0 + afEB[1];
     if (fR > fR01) {
         return FALSE;
     }
 
-    fR = xabs(akB[2].x * kD.x + akB[2].y * kD.y + akB[2].z * kD.z);
+    fR = xabs(v3dot(akB[2]., kD.));
     fR0 = afEA[0] * aafAbsC[0][2] + afEA[1] * aafAbsC[1][2] + afEA[2] * aafAbsC[2][2];
     fR01 = fR0 + afEB[2];
     if (fR > fR01) {

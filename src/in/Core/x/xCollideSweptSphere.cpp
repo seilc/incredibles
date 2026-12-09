@@ -187,7 +187,7 @@ void xSweptSphereGetResults(xSweptSphere* sws)
     }
     xVec3Cross(&sws->worldTangent, &tanplane, &sws->worldNormal);
     xVec3Normalize(&sws->worldTangent, &sws->worldTangent);
-    tandot = sws->worldTangent.x * sws->dir.x + sws->worldTangent.y * sws->dir.y + sws->worldTangent.z * sws->dir.z;
+    tandot = v3dot(sws->worldTangent., sws->dir.);
     if (tandot < 0.0f) {
         sws->worldTangent.x = -sws->worldTangent.x;
         sws->worldTangent.y = -sws->worldTangent.y;

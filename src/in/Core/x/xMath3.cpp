@@ -1497,17 +1497,17 @@ void xMat3x3Mul(xMat3x3* o, const xMat3x3* a, const xMat3x3* b)
 
 void xMat3x3LMulVec(xVec3* o, const xMat3x3* m, const xVec3* v)
 {
-    F32 x = m->right.x * v->x + m->right.y * v->y + m->right.z * v->z;
-    F32 y = m->up.x * v->x + m->up.y * v->y + m->up.z * v->z;
-    F32 z = m->at.x * v->x + m->at.y * v->y + m->at.z * v->z;
+    F32 x = v3dot(m->right., v->);
+    F32 y = v3dot(m->up., v->);
+    F32 z = v3dot(m->at., v->);
     o->x = x, o->y = y, o->z = z;
 }
 
 void xMat3x3Tolocal(xVec3* o, const xMat3x3* m, const xVec3* v)
 {
-    F32 sx2 = m->right.x * m->right.x + m->right.y * m->right.y + m->right.z * m->right.z;
-    F32 sy2 = m->up.x * m->up.x + m->up.y * m->up.y + m->up.z * m->up.z;
-    F32 sz2 = m->at.x * m->at.x + m->at.y * m->at.y + m->at.z * m->at.z;
+    F32 sx2 = v3dot(m->right., m->right.);
+    F32 sy2 = v3dot(m->up., m->up.);
+    F32 sz2 = v3dot(m->at., m->at.);
 
     xMat3x3LMulVec(o, m, v);
 
