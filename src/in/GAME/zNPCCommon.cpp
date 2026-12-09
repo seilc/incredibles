@@ -296,7 +296,7 @@ namespace zNPC
 
     bool common::valid_damage(const zCombatDamageInfo& damageInfo)
     {
-        if (commonFlags.take_no_damage) {
+        if (commonFlags.invincible) {
             return false;
         }
 
@@ -634,12 +634,12 @@ namespace zNPC
         }
         case eEventNPCTakeNoDamageOn:
         {
-            commonFlags.take_no_damage = true;
+            commonFlags.invincible = true;
             break;
         }
         case eEventNPCTakeNoDamageOff:
         {
-            commonFlags.take_no_damage = false;
+            commonFlags.invincible = false;
             break;
         }
         case eEventKill:
@@ -705,7 +705,7 @@ namespace zNPC
             stats::add("Created", 1.0f);
         }
 
-        commonFlags.take_no_damage = false;
+        commonFlags.invincible = false;
 
         if (commonFlags.cast_shadow) {
             simpShadow = (xShadowSimpleCache*)xMEMALLOC(sizeof(xShadowSimpleCache), 0);
@@ -875,7 +875,7 @@ namespace zNPC
         commonFlags.shouldGivePower = true;
         commonFlags.not_throw_target = false;
         commonFlags.carried = false;
-        commonFlags.take_no_damage = false;
+        commonFlags.invincible = false;
 
         if (!alive() || (npc_asset->npcFlags & 0x1)) {
             deactivate();

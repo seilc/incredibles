@@ -449,7 +449,7 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
 
             if (hitEffect) {
                 if (target->baseType == eBaseTypeNPC)
-                    connect = !((zNPC::common*)target)->commonFlags.take_no_damage;
+                    connect = !((zNPC::common*)target)->commonFlags.invincible;
                 else if (zDestructibleGetFromEntity(target))
                     connect = true;
                 else if (target->baseType == eBaseTypeRubbleChunk)

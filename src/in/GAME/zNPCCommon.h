@@ -36,7 +36,7 @@ namespace zNPC
             bool hurtByPlayer : 1;
 
             bool carried : 1;
-            bool take_no_damage : 1; // not present in dwarf
+            bool invincible : 1;
             bool pad2 : 6;
 
             bool pad3 : 8;
