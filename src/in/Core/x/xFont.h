@@ -208,7 +208,10 @@ struct xtextbox::jot
     const callback* cb;
     const tag_type* tag;
 
-    void reset_flags() { *(U16*)&flag = 0; }
+    void reset_flags()
+    {
+        *(U16*)&flag = 0;
+    }
     void intersect_flags(const jot& a)
     {
         *(U16*)&flag &= *(U16*)&a.flag;
