@@ -2471,7 +2471,7 @@ static void PrintWIPText()
         dropcolor.a = dropcolor.a * fadePer;
 
         basic_rect<F32> bounds = { 0, 1.0f - 2.0f * NSCREENY(30), 1.0f - NSCREENX(30), NSCREENY(30) };
-        static xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(20), NSCREENY(20), 0, g_WHITE), bounds, 0x1);
+        static xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(20), NSCREENY(20), 0), bounds, 0x1);
 
         tb.set_text(TXT_WIP);
         tb.font.shadowColor = dropcolor;
@@ -2486,7 +2486,7 @@ static void PrintWIPText()
 static void PrintWatermark()
 {
     basic_rect<F32> bounds = { 0, 0.05f, 0.95f, 1.5f * NSCREENY(xglobals->watermarkSize) };
-    xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(xglobals->watermarkSize), NSCREENY(xglobals->watermarkSize), 0, g_WHITE), bounds, 0x1);
+    xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(xglobals->watermarkSize), NSCREENY(xglobals->watermarkSize), 0), bounds, 0x1);
 
     tb.set_text(xglobals->watermark);
 

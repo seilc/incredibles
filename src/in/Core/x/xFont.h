@@ -53,7 +53,7 @@ public:
         return r;
     }
 
-    static xfont create() { return create(0, 0, 0, 0, g_WHITE); }
+    static xfont create() { return create(0, 0, 0, 0); }
 
     static void init();
     static void set_render_state(RwRaster* raster);
@@ -123,7 +123,7 @@ public:
 
     static void text_render(const jot& j, const xtextbox& tb, F32 x, F32 y);
 
-    static xtextbox create() { return create(xfont::create(), screen_bounds, 0, 0, 0, 0, 0); }
+    static xtextbox create() { return create(xfont::create(), screen_bounds, 0); }
 
     static xtextbox create(
         const xfont& font,

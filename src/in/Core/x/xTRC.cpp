@@ -52,7 +52,7 @@ static U32 pad_message_valid()
 
 static void render_message(const char* s)
 {
-    static xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(19.0f), NSCREENY(22.0f), 0.0f, yellow, screen_bounds), screen_bounds);
+    static xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(19.0f), NSCREENY(22.0f), 0.0f, yellow));
     tb.set_text(s);
     tb.bounds = screen_bounds;
     tb.bounds.contract(0.1f);
@@ -208,7 +208,7 @@ void render_mem_card_no_space(S32 needed, S32 available, S32 neededFiles, bool e
 void RenderText(const char* text, bool enabled)
 {
     xColor c1 = { 0xFF, 0xE6, 0x00, 0xFF };
-    static xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(19.0f), NSCREENY(22.0f), 0.0f, c1, screen_bounds), screen_bounds);
+    static xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(19.0f), NSCREENY(22.0f), 0.0f, c1));
     tb.set_text(enabled ? text : "");
     tb.bounds = screen_bounds;
     tb.bounds.contract(0.1f);

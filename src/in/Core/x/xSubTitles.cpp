@@ -107,9 +107,7 @@ bool xSubTitlesRender(U32 aid, F32 fTime)
     pszDisplay += m_pCurrentAsset->m_paSubtitleLines[m_uLastTimeKey].uStringOffset;
 
     xtextbox tbSubtitles = xtextbox::create(
-        xfont::create(0, NSCREENX(subtitleFontWidth), NSCREENY(subtitleFontHeight), 0.0f,
-                      (xColor){ 0xB8, 0xC4, 0xC8, 0xFF }, screen_bounds, g_BLACK, 2.0f, 2.0f),
-        screen_bounds, 0x2, 0.0f, 0.0f, 0.0f, 0.0f);
+        xfont::create(0, NSCREENX(subtitleFontWidth), NSCREENY(subtitleFontHeight), 0.0f, (xColor){ 0xB8, 0xC4, 0xC8, 0xFF }));
 
     tbSubtitles.set_text(pszDisplay);
     tbSubtitles.bounds.x = 0.05f;
