@@ -37,6 +37,7 @@ enum
     MAX_DYNAMICS = 64,
     MAX_CODEPAGES = 16,
     MAX_CACHED_MODELS = 8,
+    MAX_FORMAT_TAGS = 128,
     CHAR_VERT_SIZE = 6,
     CHAR_VERT_SIZE_SHADOWED = 12,
     vert_buffer_size = 240
@@ -2267,7 +2268,7 @@ void parse_tag_counter(xtextbox::jot& j, const xtextbox&, const xtextbox&, const
     j.context_size = strlen(buffer);
 }
 
-xtextbox::tag_type format_tags_buffer[2][128] = {
+xtextbox::tag_type format_tags_buffer[2][MAX_FORMAT_TAGS] = {
     {
         { { "", 0 }, parse_tag_open_curly, NULL, NULL },
         { { "a", 1 }, parse_tag_alpha, reset_tag_alpha, NULL },
