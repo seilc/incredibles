@@ -129,6 +129,16 @@ public:
     static xVec3& convert(xVec3& o, const xCamCoordCylinder& i);
     static xVec3& convert(xVec3& o, const xCamCoordSphere& i);
     static xVec3& convert(xVec3& o, const xCamCoordPolar& i);
+    static xCamCoordPolar& convert(xCamCoordPolar& o, const xVec3& i)
+    {
+        F32 dx = i.x - o.origin.x, dy = i.y - o.origin.y, dz = i.z - o.origin.z;
+        o.dist = xsqrt(dx * dx + dy * dy + dz * dz);
+        o.theta = xatan2(dx, dz);
+        if (o.dist > 0.001f) {
+            o.phi = xasin(dy / o.dist);
+        }
+        return o;
+    }
     static xCamCoordCylinder& convert(xCamCoordCylinder& o, const xCamCoordSphere& i);
     static xCamCoordSphere& convert(xCamCoordSphere& o, const xCamCoordCylinder& i);
     static xQuat& convert(xQuat& o, const xCamOrientEuler& i);
