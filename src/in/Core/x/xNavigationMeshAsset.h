@@ -64,6 +64,7 @@ namespace xAsset
             S32 lookup_next(S32 source, S32 destination) const;
 
             F32 get_height(S32 triangle, F32 x, F32 z) const;
+            F32 get_height(S32 triangle, const xVec2& A) const;
         };
 
         S32 num_sub_meshes;
