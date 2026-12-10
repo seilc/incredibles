@@ -26,7 +26,7 @@ public:
     ~meter_widget() {}
 
     void destruct();
-    
+
     virtual U32 type() const;
     virtual bool is(U32 id) const;
 

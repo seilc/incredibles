@@ -12,11 +12,11 @@
 #include <string.h>
 
 namespace xhud {
-    
+
 void text_widget::load(xBase& data, xDynAsset& asset, size_t asset_size)
 {
     init_base(data, asset, sizeof(widget_chunk));
-    
+
     widget_chunk& wc = (widget_chunk&)data;
     new (&wc.w) text_widget((text_asset&)asset);
 }
@@ -40,7 +40,7 @@ void text_widget::setup()
         tb = xtextbox::create();
         return;
     }
-    
+
     ztb->refresh();
     tb = ztb->tb;
     ztb->get_text(text, sizeof(text));

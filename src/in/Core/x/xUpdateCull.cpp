@@ -109,7 +109,7 @@ xUpdateCullMgr* xUpdateCull_Init(void** ent, U32 entCount, xGroup** group, U32 g
     }
     ent = tempEnt;
     entCount = tempCount;
-    
+
     U32 i, j, k, gcnt, entsInThisGroup, entsInGroups, nonEmptyGroups, x;
 
     entsInGroups = 0;
@@ -147,7 +147,7 @@ xUpdateCullMgr* xUpdateCull_Init(void** ent, U32 entCount, xGroup** group, U32 g
                   sizeof(xUpdateCullEnt*) * entCount +
                   sizeof(xUpdateCullEnt) * mgrCount +
                   sizeof(xUpdateCullGroup) * nonEmptyGroups;
-    
+
     xUpdateCullMgr* m = (xUpdateCullMgr*)xMEMALLOC(memsize, 0);
 
     m->ent = (void**)(m + 1);
@@ -163,7 +163,7 @@ xUpdateCullMgr* xUpdateCull_Init(void** ent, U32 entCount, xGroup** group, U32 g
     m->activateCB = NULL;
     m->deactivateCB = NULL;
     memcpy(m->ent, ent, sizeof(void*) * entCount);
-    
+
     U32 grpIndex = 0, mgrIndex = 0;
     for (i = 0; i < groupCount; i++) {
         U32 startIndex = mgrIndex;

@@ -157,7 +157,7 @@ void iCameraUpdatePos(RwCamera* cam, xMat4x3* pos)
 
     m = RwFrameGetLTM(f);
     xMat4x3Copy((xMat4x3*)m, pos);
-    
+
     RwFrameOrthoNormalize(f);
     RwFrameUpdateObjects(f);
 }
@@ -277,7 +277,7 @@ void iCameraUpdateFog(RwCamera*, iTime t)
 void iCameraSetFogRenderStates()
 {
     RwCamera* pCamera;
-    
+
     pCamera = RwCameraGetCurrentCamera();
     if (!pCamera) return;
 

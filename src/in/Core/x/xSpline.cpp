@@ -35,7 +35,7 @@ static void Tridiag_Solve(F32* a, F32* b, F32* c, xVec3* d, xVec3* x, S32 n)
     delta = (xVec3*)RwMalloc(n * sizeof(xVec3), rwMEMHINTDUR_NADURATION);
 
     gamma[0] = c[0] / b[0];
-    
+
     for (idx = 0; idx < 3; idx++) ((F32*)delta)[idx] = ((F32*)d)[idx] / b[0];
 
     for (j = 1; j < n; j++) {
@@ -60,7 +60,7 @@ static void Interpolate_Bspline(xVec3* data, xVec3* control, F32* knots, U32 nod
     U32 i;
     F32* alpha, *beta, *gamma;
     F32 t1, t2, t3, t4, t5;
-    
+
     alpha = (F32*)RwMalloc(nodata * sizeof(F32), rwMEMHINTDUR_NADURATION);
     beta = (F32*)RwMalloc(nodata * sizeof(F32), rwMEMHINTDUR_NADURATION);
     gamma = (F32*)RwMalloc(nodata * sizeof(F32), rwMEMHINTDUR_NADURATION);
@@ -192,10 +192,10 @@ static void BasisBspline(F32 N[7][4], F32* t)
 {
     U32 i, k, c;
     F32 d1, d2;
-    
+
     N[0][3] = 0.0f, N[1][3] = 0.0f, N[2][3] = 0.0f, N[3][3] = 1.0f,
         N[4][3] = 0.0f, N[5][3] = 0.0f, N[6][3] = 0.0f;
-    
+
     for (k = 2; k <= 4; k++)
         for (i = 0; i < 8 - k; i++) {
             F32 Ntemp[4] = {};
@@ -253,7 +253,7 @@ static void EvalBspline3(xSpline3* spl, F32 u, U32 deriv, xVec3* o)
         spl->bctrl + seg + 1,
         spl->bctrl + seg + 2,
         spl->bctrl + seg + 3);
-    
+
     EvalCoef3(&coef, u, deriv, o);
 }
 
@@ -291,7 +291,7 @@ static xCoef3* CoefSeg3(xSpline3* spl, U32 seg, xCoef3* tempCoef)
         CoefToUnity3(tempCoef, tempCoef, spl->knot[seg + 3], spl->knot[seg + 4]);
         break;
     }
-    
+
     return tempCoef;
 }
 

@@ -56,7 +56,7 @@ void xQuickCullForBound(xQCControl* ctrl, xQCData* q, const xBound* b)
         xQuickCullForBox(ctrl, q, &box);
     } else if (b->type == k_XBOUNDTYPE_OBB) {
         xQuickCullForOBB(ctrl, q, &b->box.box, b->mat);
-    }    
+    }
 }
 
 static void xQuickCullCellForVec(xQCControl* ctrl, xQCData* c, const xVec3* v)
@@ -118,14 +118,14 @@ void xQuickCullForSphere(xQCControl* ctrl, xQCData* q, const xSphere* s)
     v2.x = radius_adjusted,
         v2.y = radius_adjusted,
         v2.z = radius_adjusted;
-    
+
     v1.x += s->center.x,
         v1.y += s->center.y,
         v1.z += s->center.z;
     v2.x += s->center.x,
         v2.y += s->center.y,
         v2.z += s->center.z;
-    
+
     xQCData a, b;
     xQuickCullCellForVec(ctrl, &a, &v1);
 

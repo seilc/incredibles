@@ -41,7 +41,7 @@ S16 xFFXAddEffect(xEnt* ent, xFFX* f)
     f->flags |= 0x1;
 
     ent->ffx = f;
-    
+
     return ent->num_ffx++;
 }
 
