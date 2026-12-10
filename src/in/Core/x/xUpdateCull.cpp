@@ -22,7 +22,8 @@ static void xUpdateCull_Swap(xUpdateCullMgr* m, U32 a, U32 b)
     while (true) {
         curr->index = a;
         curr = curr->nextInGroup;
-        if (!curr || curr == cullB) break;
+        if (!curr || curr == cullB)
+            break;
     }
 
     void* tmpent = m->ent[a];

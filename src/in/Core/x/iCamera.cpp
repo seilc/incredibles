@@ -238,8 +238,10 @@ void iCameraUpdateFog(RwCamera*, iTime t)
     F32 a;
     RwRGBA ca, cb, color;
 
-    if (xglobals->fog.type == rwFOGTYPENAFOGTYPE) return;
-    if (xglobals->fog_t0 == 0) return;
+    if (xglobals->fog.type == rwFOGTYPENAFOGTYPE)
+        return;
+    if (xglobals->fog_t0 == 0)
+        return;
 
     t = iTimeGet();
 
@@ -279,7 +281,8 @@ void iCameraSetFogRenderStates()
     RwCamera* pCamera;
 
     pCamera = RwCameraGetCurrentCamera();
-    if (!pCamera) return;
+    if (!pCamera)
+        return;
 
     iFogParams* pFogParams = &xglobals->fog;
     if (pFogParams->type == rwFOGTYPENAFOGTYPE) {

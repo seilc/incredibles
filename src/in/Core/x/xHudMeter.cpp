@@ -58,7 +58,8 @@ void meter_widget::updater(F32 dt)
 
     ping_delay += dt;
 
-    if (inc_value == 0.0f) return;
+    if (inc_value == 0.0f)
+        return;
 
     F32 old_value = value;
 

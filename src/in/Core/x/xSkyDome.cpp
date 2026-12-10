@@ -82,7 +82,8 @@ void xSkyDome_Render()
         ent->render = xSkyDome_EmptyRender;
         ent->model->Flags &= (U16)~ModelInstance_Render;
 
-        if (!ent->model || !xEntIsVisible(ent)) continue;
+        if (!ent->model || !xEntIsVisible(ent))
+            continue;
 
         RwV3d oldpos;
         oldpos = ent->model->Mat->pos;
