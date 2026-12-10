@@ -1,6 +1,8 @@
 #include "xCommon.h"
 #include "xTransient.h"
 
+#define MAX_TRANSIENTS 500
+
 namespace xTransient
 {
     xSpacePartitionTree2D space_tree;
@@ -8,7 +10,7 @@ namespace xTransient
     void scene_enter(const xBox& world_box)
     {
         space_tree.create(world_box.lower.x - 5.0f, world_box.lower.z - 5.0f,
-                          5.0f + world_box.upper.x, 5.0f + world_box.upper.z, 0.5f, 5.0f, 500);
+                          5.0f + world_box.upper.x, 5.0f + world_box.upper.z, 0.5f, 5.0f, MAX_TRANSIENTS);
     }
 
     void scene_exit()
