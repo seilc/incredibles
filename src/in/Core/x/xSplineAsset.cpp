@@ -25,8 +25,9 @@ F32 NURBS::approximate_length(S32 divisions)
 
 S32 NURBS::find_span(F32 u)
 {
-    if (u == knot[n + 1])
+    if (u == knot[n + 1]) {
         return n;
+    }
 
     S32 low = p;
     S32 high = n + 1;

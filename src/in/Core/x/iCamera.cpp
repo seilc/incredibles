@@ -127,8 +127,9 @@ void iCameraBegin(RwCamera* cam, S32 clear)
     if (clear) {
         if (xglobals->fog.type != rwFOGTYPENAFOGTYPE) {
             RwCameraClear(cam, &xglobals->fog.bgcolor, rwCAMERACLEARIMAGE | rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
-        } else
+        } else {
             RwCameraClear(cam, NULL, rwCAMERACLEARZ);
+        }
     }
 
     RwCameraSetNearClipPlane(cam, sCameraNearClip);
@@ -238,10 +239,12 @@ void iCameraUpdateFog(RwCamera*, iTime t)
     F32 a;
     RwRGBA ca, cb, color;
 
-    if (xglobals->fog.type == rwFOGTYPENAFOGTYPE)
+    if (xglobals->fog.type == rwFOGTYPENAFOGTYPE) {
         return;
-    if (xglobals->fog_t0 == 0)
+    }
+    if (xglobals->fog_t0 == 0) {
         return;
+    }
 
     t = iTimeGet();
 

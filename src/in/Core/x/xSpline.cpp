@@ -41,8 +41,9 @@ static void Tridiag_Solve(F32* a, F32* b, F32* c, xVec3* d, xVec3* x, S32 n)
     for (j = 1; j < n; j++) {
         beta = b[j] - a[j] * gamma[j - 1];
         gamma[j] = c[j] / beta;
-        for (idx = 0; idx < 3; idx++)
+        for (idx = 0; idx < 3; idx++) {
             ((F32*)&delta[j])[idx] = (((F32*)&d[j])[idx] - a[j] * ((F32*)&delta[j - 1])[idx]) / beta;
+        }
     }
 
     for (idx = 0; idx < 3; idx++) ((F32*)&x[n - 1])[idx] = ((F32*)&delta[n - 1])[idx];

@@ -17,10 +17,11 @@ void xMemoryManagerGeneral::Init(void* start, U32 size, Dir dir, Strategy strate
 
 void* xMemoryManagerGeneral::GetCurrentEnd() const
 {
-    if (dir == Up)
+    if (dir == Up) {
         return freeEnd == NULL ? GetArenaEnd() : NextBlockOfMemory(freeEnd);
-    else
+    } else {
         return freeEnd == NULL ? GetArenaStart() : freeEnd + 1;
+    }
 }
 
 void* xMemoryManagerGeneral::DoAllocate(U32 size, U32 options)

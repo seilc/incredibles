@@ -127,8 +127,9 @@ static void Decrypt(void* buffer_, U32 size, const void* key_, U32 keySize)
 static void xCMprep(xCreditsData* data)
 {
     xCMheader* hdr = (xCMheader*)data;
-    if (hdr->magic != 0xBEEEEEEF)
+    if (hdr->magic != 0xBEEEEEEF) {
         return;
+    }
 
     xCMhunk* hp;
     char* dp;
@@ -274,8 +275,9 @@ static U32 xCMrender(F32 time, xCreditsData* data)
 
     xCMheader* hdr = (xCMheader*)data;
 
-    if (!hdr || hdr->magic != 0xBEEEEEEF)
+    if (!hdr || hdr->magic != 0xBEEEEEEF) {
         return FALSE;
+    }
 
     char* dp;
     xCMcredits* cp;
