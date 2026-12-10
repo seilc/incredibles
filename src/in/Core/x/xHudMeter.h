@@ -30,10 +30,7 @@ public:
     virtual U32 type() const;
     virtual bool is(U32 id) const;
 
-    virtual void update(F32 dt)
-    {
-        updater(dt);
-    }
+    virtual void update(F32 dt) { updater(dt); }
 
     void updater(F32 dt);
 
