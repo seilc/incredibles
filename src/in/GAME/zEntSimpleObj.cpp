@@ -119,7 +119,7 @@ void zEntSimpleObj_MgrInit(zEntSimpleObj** entList, U32 entCount)
                     entList[i]->frame->mat = *(xMat4x3*)entList[i]->model->Mat;
                 }
             } else {
-                entList[i]->baseFlags |= k_XBASE_UNK_0x80;
+                entList[i]->baseFlags |= k_XBASE_NO_UPDATE_CULL;
                 tempEntList[tempEntCount] = entList[i];
                 tempEntCount++;
 

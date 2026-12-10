@@ -77,7 +77,7 @@ U32 xUpdateCull_AlwaysTrueCB(void*, void*)
 
 U32 xUpdateCull_DistanceSquaredCB(void* ent, void* cbdata)
 {
-    if (((xEnt*)ent)->baseFlags & k_XBASE_UNK_0x80)
+    if (((xEnt*)ent)->baseFlags & k_XBASE_NO_UPDATE_CULL)
         return TRUE;
 
     FloatAndVoid fandv;
@@ -104,7 +104,7 @@ xUpdateCullMgr* xUpdateCull_Init(void** ent, U32 entCount, xGroup** group, U32 g
         tempEnt = (void**)RwMalloc(sizeof(void*) * entCount, rwMEMHINTDUR_NADURATION);
 
         for (U32 idx = 0; idx < entCount; idx++) {
-            if (!(((xEnt*)ent[idx])->baseFlags & k_XBASE_UNK_0x80)) {
+            if (!(((xEnt*)ent[idx])->baseFlags & k_XBASE_NO_UPDATE_CULL)) {
                 tempEnt[tempCount++] = ent[idx];
             }
         }
