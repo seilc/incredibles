@@ -136,7 +136,7 @@ namespace zNPC
 
     void common::apply_anim_physics()
     {
-        if (model->Anim && model->Anim->Single->SingleFlags & 0x4) {
+        if (model->Anim && model->Anim->Single->SingleFlags & AnimSingle_PhysDisp) {
             model->Anim->Single->State->Speed = move_speed_multiply;
             model->Anim->Single->CurrentSpeed = move_speed_multiply;
 

@@ -26,12 +26,27 @@ enum
 {
     AnimFile_Reverse = 0x1000,
     AnimFile_BackAndForth = 0x2000,
+    AnimFile_Bilinear = 0x4000,
+    AnimFile_Morph = 0x8000,
     AnimFile_PhysicsX = 0x10000,
     AnimFile_PhysicsY = 0x20000,
     AnimFile_PhysicsZ = 0x40000,
     AnimFile_PhysicsYaw = 0x80000,
     AnimFile_PhysicsKillVelY = 0x100000
 };
+
+// xAnimEffect::Flags
+#define AnimEffect_Enabled 0x1
+#define AnimEffect_Duration 0x2
+#define AnimEffect_StartMid 0x4
+#define AnimEffect_OnStop 0x8
+#define AnimEffect_NoLateStart 0x10
+#define AnimEffect_Persistent 0x20
+
+// xAnimEffectCallback cbenum
+#define AnimEffectCB_Start 1
+#define AnimEffectCB_Update 2
+#define AnimEffectCB_End 3
 
 // xAnimState::Flags
 enum exAnimStateFlags
@@ -52,15 +67,22 @@ enum exAnimStateFlags
 // xAnimTransition::Flags
 enum
 {
+    AnimTransition_Temp = 0x2,
+    AnimTransition_WaitBlend = 0x4,
     AnimTransition_HoldSpeed = 0x8,
     AnimTransition_Default = 0x10,
     AnimTransition_TimeKeep = 0x20,
     AnimTransition_TimeScale = 0x40,
-    AnimTransition_TimeReverse = 0x80
+    AnimTransition_TimeReverse = 0x80,
+    AnimTransition_TimeMask = 0xE0
 };
 
 // xAnimSingle::SingleFlags
+#define AnimSingle_Blend 0x1
+#define AnimSingle_Additive 0x2
+#define AnimSingle_BlendMask 0x3
 #define AnimSingle_PhysDisp 0x4
+#define AnimSingle_Morph 0x8000
 
 struct xAnimPhysicsData
 {
