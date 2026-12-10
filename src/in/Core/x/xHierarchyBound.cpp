@@ -79,7 +79,7 @@ bool xHierarchyBoundTest(const xHierarchyBound* bound, xSweptSphere* sphere, U16
 
     xSweptSphereResetCollision(sphere);
 
-    for (U32 i = 0; i < bound->count; i++) {
+    for (U32 i = 0; i < bound->count; i++)
         if (xSweptSphereToSphere(sphere, &bound->nodes[i].sphere)) {
             if (boundUserData)
                 *boundUserData = bound->nodes[i].userData;
@@ -88,7 +88,6 @@ bool xHierarchyBoundTest(const xHierarchyBound* bound, xSweptSphere* sphere, U16
 
             return true;
         }
-    }
 
     return false;
 }
