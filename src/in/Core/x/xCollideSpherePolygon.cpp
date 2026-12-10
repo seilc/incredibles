@@ -238,8 +238,7 @@ bool xSweptSphereToPolygon(const xSweptSphere& sphere, const xPlane& surface, co
 static bool PolygonTestSphereOnPlane(const xPlane& surface, const xCollideProcessedTri::xEdge* edges, S32 num_edges, const xSweptSphere& sphere, xCollideSphereToPolygonResults& results, F32 vertical_d0)
 {
     F32 above_edge_d0 = edges[0].edge.Dist(sphere.start);
-    F32 above_edge_vel;
-    F32 above_edge_de;
+    F32 above_edge_vel, above_edge_de;
     xCollideSphereToLineSegmentResults edge_collide;
     xCollideSphereToPointResults vertex_collide;
 

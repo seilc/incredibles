@@ -263,8 +263,7 @@ S32 xStrParseFloatList(F32* dest, const char* strbuf, S32 max)
             return index;
         }
 
-        S32 digits;
-        S32 negate;
+        S32 digits, negate;
         char tmpc;
         char* numstart;
 

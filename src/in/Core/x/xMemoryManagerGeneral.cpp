@@ -202,8 +202,7 @@ void* xMemoryManagerGeneral::DoReallocate(void* pointer, U32 size, U32 options)
     }
 
     FreeNode* beforeNode = afterNode ? afterNode->prev : freeEnd;
-    U32 sizeBeforeNode = 0;
-    U32 sizeAfterNode = 0;
+    U32 sizeBeforeNode = 0, sizeAfterNode = 0;
     if (dir == Up) {
         if (beforeNode && NextBlockOfMemory(beforeNode) == (FreeNode*)allocatedNode) {
             sizeBeforeNode = beforeNode->size;

@@ -60,8 +60,7 @@ void xMovePointSetup(xMovePoint* m, xScene* sc)
 void xMovePointSplineSetup(xMovePoint* m)
 {
     xMovePoint* w0, *w1, *w2, *w3;
-    xVec3 points[2];
-    xVec3 p1, p2;
+    xVec3 points[2], p1, p2;
 
     if (m->asset->bezIndex != 1) return; if (m->spl) return;
 

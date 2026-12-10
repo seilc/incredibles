@@ -249,10 +249,7 @@ static xColor xCMcolor_scale(xColor color, F32 scale)
     xColor tmp = color;
     xColorUnpack tmp2 = *(xColorUnpack*)&tmp;
 
-    F32 r = (F32)tmp2.r;
-    F32 g = (F32)tmp2.g;
-    F32 b = (F32)tmp2.b;
-    F32 a = (F32)tmp2.a;
+    F32 r = (F32)tmp2.r, g = (F32)tmp2.g, b = (F32)tmp2.b, a = (F32)tmp2.a;
 
     a *= scale;
 
