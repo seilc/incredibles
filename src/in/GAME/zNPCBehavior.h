@@ -102,6 +102,8 @@ public:
     xQuat calc_orientation(const xVec3& current, const xVec3& next, F32 force);
     xQuat calc_orientation(const xVec3& direction, F32 force);
     void set_speed(F32 new_speed);
+    void set_orient_to_path() { orient = true; }
+    void set_orient_to_player() { orient = false; }
 
     F32 get_speed() const
     {
