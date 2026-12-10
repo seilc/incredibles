@@ -273,11 +273,11 @@ void xUpdateCull_Update(xUpdateCullMgr* m, U32 percent_update)
                         cent = &m->mgrList[i];
                         for (xUpdateCullEnt* curr = cent->nextInGroup; curr && curr != cent; curr = curr->nextInGroup) {
                             if (m->grpList[curr->groupIndex].active) {
-                                goto loc_80101E10;
+                                goto next;
                             }
                         }
                         xUpdateCull_MakeInactive(m, &m->mgrList[i]);
-                        loc_80101E10:;
+                        next:;
                     }
                 }
                 m->mgrCurr++; numiters--;
