@@ -41,7 +41,7 @@ struct xSweptSphere
     xCollideSphereHitType type;
     xPlane tri_plane;
 
-    xSweptSphere();
+    xSweptSphere() {}
 
     xSweptSphere(const xVec3& start, const xVec3& end, F32 radius)
     {
@@ -87,7 +87,5 @@ inline S32 xSweptSphereToSphere(xSweptSphere* sws, const xSphere* sph)
 {
     return xSweptSphereToSphere(*sws, sph->center, sph->r);
 }
-
-inline xSweptSphere::xSweptSphere() {}
 
 #endif
