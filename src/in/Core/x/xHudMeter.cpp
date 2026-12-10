@@ -78,7 +78,7 @@ void meter_widget::updater(F32 dt)
     } else {
         if (value >= end_value) {
             value = end_value;
-            inc_value = 0;
+            inc_value = 0.0f;
         }
         if ((S32)value != (S32)old_value && res->sound.increment && ping_delay > tweak_min_ping_time) {
             F32 pitch = tweak_pitch_scale * inc_value;
