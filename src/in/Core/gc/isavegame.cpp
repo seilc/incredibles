@@ -519,6 +519,18 @@ S32 iSGTgtHaveRoomStartup(st_ISGSESSION* isgdata, S32, S32 fsize, const char*, c
 
     result = iSG_isSpaceForFile(mcdata, fsize, fname, needbyte, availbyte, needFile);
 
+#if IN_SEP12 || IN_SEP13
+    if (gameFileCount >= ISG_MAX_SAVEGAME) {
+        return 0;
+    }
+
+    if (gameFileCount != 0 && needFile != 0) {
+        *needFile = 0;
+        if (*needbyte <= *availbyte) {
+            return 1;
+        }
+    }
+#else
     if (gameFileCount > 0 && *needbyte > *availbyte) {
         if (needFile && *needbyte > *availbyte) {
             *needFile = 0;
@@ -555,6 +567,7 @@ S32 iSGTgtHaveRoomStartup(st_ISGSESSION* isgdata, S32, S32 fsize, const char*, c
     if (gameFileCount >= ISG_MAX_SAVEGAME) {
         return 0;
     }
+#endif
 
     return result;
 }
