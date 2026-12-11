@@ -50,6 +50,44 @@ void iScrFxEnd()
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDZERO);
 }
 
+#if IN_JUL19
+void iScrFxDrawBox(F32 x1, F32 y1, F32 x2, F32 y2, U8 red, U8 green, U8 blue, U8 alpha, bool clear_z_to_far)
+{
+    static RwIm2DVertex v[4];
+    static RwImVertexIndex indices[4] = { 0, 1, 2, 3 };
+
+    RwIm2DVertexSetScreenX(&v[0], x1);
+    RwIm2DVertexSetScreenY(&v[0], y1);
+    RwIm2DVertexSetScreenX(&v[1], x2);
+    RwIm2DVertexSetScreenY(&v[1], y1);
+    RwIm2DVertexSetScreenX(&v[2], x1);
+    RwIm2DVertexSetScreenY(&v[2], y2);
+    RwIm2DVertexSetScreenX(&v[3], x2);
+    RwIm2DVertexSetScreenY(&v[3], y2);
+
+    RwIm2DVertexSetIntRGBA(&v[0], red, green, blue, alpha);
+    RwIm2DVertexSetIntRGBA(&v[1], red, green, blue, alpha);
+    RwIm2DVertexSetIntRGBA(&v[2], red, green, blue, alpha);
+    RwIm2DVertexSetIntRGBA(&v[3], red, green, blue, alpha);
+
+    if (clear_z_to_far == true) {
+        F32 farz = RwIm2DGetFarScreenZ();
+        RwIm2DVertexSetScreenZ(&v[0], farz);
+        RwIm2DVertexSetScreenZ(&v[1], farz);
+        RwIm2DVertexSetScreenZ(&v[2], farz);
+        RwIm2DVertexSetScreenZ(&v[3], farz);
+
+        S32 old_z_write;
+        RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &old_z_write);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+        RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRISTRIP, v, 4, indices, 4);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)old_z_write);
+    } else {
+        RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRISTRIP, v, 4, indices, 4);
+    }
+}
+#endif
+
 static U32 sMotionBlurEnabled;
 static iMotionBlurData sMBD = { 0 };
 
