@@ -51,7 +51,11 @@ bool zUI::Blends() const
     return true;
 }
 
+#if IN_JUL19
+void zUI::Signal(zUI* from, U32 event)
+#else
 void zUI::Signal(xBase* from, U32 event)
+#endif
 {
     if (gSysMessageManager_active &&
         ((pSysMessageManager != this && !pSysMessageManager_Custom->IsSystem(this)) ||
@@ -563,16 +567,23 @@ void zUI::ApplyMotion()
             motionFiredEvent = true;
 
             bool in = motion->in != 0;
+#if !IN_JUL19
             xBase uiMotionBase;
             uiMotionBase.id = motion->id;
             uiMotionBase.baseType = eBaseTypeUIMotion;
             uiMotionBase.linkCount = 0;
             uiMotionBase.baseFlags = 0;
             uiMotionBase.link = NULL;
+#endif
             motion = NULL;
 
+#if IN_JUL19
+            Signal(eEventUIMotionFinished);
+            Signal(in ? eEventUIMotionInFinished : eEventUIMotionOutFinished);
+#else
             Signal(&uiMotionBase, eEventUIMotionFinished);
             Signal(&uiMotionBase, in ? eEventUIMotionInFinished : eEventUIMotionOutFinished);
+#endif
             return;
         } else if (motionLoop) {
             zUIMotionAsset* oldMotion = motion;

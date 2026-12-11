@@ -124,7 +124,11 @@ public:
         DoExit();
     }
 
+#if IN_JUL19
+    void Signal(zUI* from, U32 event);
+#else
     void Signal(xBase* from, U32 event);
+#endif
     void Signal(U32 event)
     {
         Signal(this, event);
