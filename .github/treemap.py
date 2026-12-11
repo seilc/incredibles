@@ -5,13 +5,28 @@ Usage:
     treemap.py CUR_DIR OUT.png [PREV_DIR]
 
 Each directory holds <VERSION>_report/report.json, as for progress.py.
-The map shows every Game unit of every version, including the units only later versions have.
-Each is taken from the first version with code for it.
-Units are grouped by folder and sized by code bytes, with tiny units raised to a minimum box.
-Green is complete, grey has nothing matched, and blue is partly matched, brighter the more is matched.
 
-With PREV_DIR, units whose match changed in any version get an outline, or a yellow fill when too small for one.
-The image is wide and short, with folder headings only, so it stays readable on a phone without filling the screen.
+There is one panel per version with a report, in VERSIONS order.
+The panels go in the fewest rows of at most MAX_ROW, split evenly, so 17 panels make rows of 5, 4, 4, and 4.
+Each is headed by the version's name and, smaller, its code's match as progress.py computes it.
+A panel holds its version's files, its folders in order of size overall, each under a label.
+With one row the folders are stacked.
+With more, the rows are shorter, so each top folder gets a column instead, its folders stacked, Core on the right.
+Files without code are left out, and so is a version without any.
+
+There is one box per file, sized by its code bytes.
+Each panel and column is as wide as its own code within its row, so a byte takes about the same area in all of them.
+Each row is laid out on its own, so the area can differ a little between rows.
+Tiny files are raised to a minimum box, and narrow panels to a minimum width.
+Every folder's height also gets FOLDER_MIN under its label.
+
+Green is complete, grey has nothing matched, and blue is partly matched, brighter the more is matched.
+With PREV_DIR, a file whose match changed in its panel's version gets an outline.
+A file too small for one gets a yellow fill instead.
+
+Every label is drawn. The headings share one font size, the largest down to MIN_FONT at which every heading fits.
+The folder labels share another.
+With one row the image is wide and short, to stay readable on a phone without filling the screen.
 
 This script needs Pillow and progress.py doesn't, so a failure here only costs the post its image.
 """
@@ -21,14 +36,23 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from progress import CATEGORY, VERSIONS
+import progress
+from progress import CATEGORY, VERSIONS, pct
 
-WIDTH, HEIGHT = 1000, 420
+WIDTH, HEIGHT = 1000, 420  # HEIGHT with one row of panels
+ROW_HEIGHT, ROWS_EXTRA = 200, 60  # the height with more rows: 460 for two, 860 for four
+MAX_ROW = 5  # the most panels in a row
 MARGIN = 4
 GAP = 2
-FOLDER_GAP = 8
-FOLDER_FONT = 26
-HEADING = FOLDER_FONT + 6
+PANEL_GAP = 10  # between panels, and between rows
+COLUMN_GAP = 5  # between a panel's folder columns
+TITLE_FONT = 18  # the headings' largest size
+PCT_SCALE = 0.7  # the match percentage's font size against its version name's
+HEADING = TITLE_FONT + 4
+LABEL_FONT = 11  # the folder labels' largest size
+LABEL = LABEL_FONT + 3
+MIN_FONT = 9
+FOLDER_MIN = 10  # the least height of a folder's boxes
 OUTLINE = 4
 MIN_BOX = 1  # the smallest unit box side, so that every unit shows as its own box
 PHI = (1 + 5 ** 0.5) / 2
@@ -57,15 +81,6 @@ def match_state(unit):
     if unit is None:
         return "0.00", False
     return f"{float(unit.get('measures', {}).get('fuzzy_match_percent', 0.0)):.2f}", bool(unit["metadata"].get("complete"))
-
-
-def changed_units(cur_dir, prev_dir):
-    changed = set()
-    for ver in VERSIONS if prev_dir else []:
-        cur, prev = load(cur_dir, ver), load(prev_dir, ver)
-        if cur and prev:
-            changed |= {key for key, unit in cur.items() if match_state(unit) != match_state(prev.get(key))}
-    return changed
 
 
 def squarify(values, x0, y0, x1, y1):
@@ -104,25 +119,6 @@ def squarify(values, x0, y0, x1, y1):
     return boxes
 
 
-def folder_boxes(sizes):
-    """{folder: rectangle}, a column per top folder with its folders stacked, so a byte takes the same area everywhere."""
-    columns = {}
-    for name, size in sizes.items():
-        columns.setdefault(name.split("/")[0], {})[name] = size
-    width, height = WIDTH - 2 * MARGIN, HEIGHT - 2 * MARGIN
-    weights = {top: sum(c.values()) / (height - len(c) * HEADING) for top, c in columns.items()}
-    boxes, x = {}, MARGIN
-    for top, column in columns.items():
-        right = x + width * weights[top] / sum(weights.values())
-        y, room = MARGIN, height - len(column) * HEADING
-        for name, size in column.items():
-            bottom = y + HEADING + room * size / sum(column.values())
-            boxes[name] = (x, y, right, bottom)
-            y = bottom
-        x = right
-    return boxes
-
-
 def unit_boxes(values, x0, y0, x1, y1):
     """Boxes for values sorted large to small, tiny values raised until every box is at least MIN_BOX on a side."""
     width, height = x1 - x0, y1 - y0
@@ -150,36 +146,136 @@ def color(unit):
     return tuple(round(u + (p - u) * share) for u, p in zip(UNMATCHED, PARTIAL))
 
 
+def split_width(weights, total):
+    """total split in proportion to weights, each share at least MIN_BOX + 1 so that its boxes still show."""
+    floor = MIN_BOX + 1
+    fixed = set()
+    while True:
+        free = total - floor * len(fixed)
+        rest = sum(w for i, w in enumerate(weights) if i not in fixed) or 1
+        widths = [floor if i in fixed else free * w / rest for i, w in enumerate(weights)]
+        small = {i for i, w in enumerate(widths) if w < floor} - fixed
+        if not small:
+            return widths
+        fixed |= small
+
+
+def split_rows(panels):
+    """panels in the fewest rows of at most MAX_ROW, as even as can be, the longer rows first."""
+    if not panels:
+        return []
+    count = -(-len(panels) // MAX_ROW)
+    sizes = [len(panels) // count + (i < len(panels) % count) for i in range(count)]
+    return [panels[sum(sizes[:i]):sum(sizes[:i + 1])] for i in range(count)]
+
+
+def columns(folders, side):
+    """A panel's columns as [{folder: bytes}], every folder in one, or with side, one per top folder, Core last."""
+    found = {}
+    for name, units in folders.items():
+        found.setdefault(name.split("/")[0] if side else "", {})[name] = sum(u[0] for u in units)
+    return [column for _, column in sorted(found.items(), key=lambda c: c[0] == "Core")]  # Core on the right
+
+
+def column_weight(column, height):
+    """A column's bytes over its boxes' height, the width at which a byte takes the same area in every column."""
+    return sum(column.values()) / (height - len(column) * (LABEL + FOLDER_MIN))
+
+
+def folder_boxes(panel_columns, x0, y0, x1, y1, after):
+    """{folder: (rectangle, its label's room)} of a panel, its columns left to right, each column's folders stacked.
+    A folder is LABEL and FOLDER_MIN tall plus its share of the rest. after is the room past the panel for labels."""
+    widths = split_width([column_weight(c, y1 - y0) for c in panel_columns],
+                         x1 - x0 - (len(panel_columns) - 1) * COLUMN_GAP)
+    boxes, x = {}, x0
+    for i, (column, width) in enumerate(zip(panel_columns, widths)):
+        room = width + (COLUMN_GAP if i < len(panel_columns) - 1 else after) - 2 * GAP
+        y, rest = y0, y1 - y0 - len(column) * (LABEL + FOLDER_MIN)
+        for name, size in column.items():
+            bottom = y + LABEL + FOLDER_MIN + rest * size / sum(column.values())
+            boxes[name] = ((x, y, x + width, bottom), room)
+            y = bottom
+        x += width + COLUMN_GAP
+    return boxes
+
+
+def font(size, scale=1.0):
+    return ImageFont.load_default(size=max(1, round(size * scale)))
+
+
+def fit_size(draw, size, lines):
+    """The largest font size from size down to MIN_FONT at which every line fits its width, else MIN_FONT.
+    Each line is a ([(text, font scale)], width) pair."""
+    while size > MIN_FONT and any(sum(draw.textlength(text, font=font(size, scale)) for text, scale in pieces) > width
+                                  for pieces, width in lines):
+        size -= 1
+    return size
+
+
 def main():
     cur_dir, out, prev_dir = sys.argv[1], sys.argv[2], (sys.argv[3] if len(sys.argv) > 3 else None)
-    changed = changed_units(cur_dir, prev_dir)
-    groups, seen = {}, set()
+    panels = []  # (version, its percentage, {folder: [(bytes, unit, changed)]})
+    size = {}
     for ver in VERSIONS:
-        for key, unit in (load(cur_dir, ver) or {}).items():
+        units = load(cur_dir, ver)
+        if units is None:
+            continue
+        prev = (load(prev_dir, ver) if prev_dir else None)
+        folders = {}
+        for key, unit in units.items():
             code = int(unit.get("measures", {}).get("total_code", 0))
-            if not code or key in seen:
+            if not code:
                 continue
-            seen.add(key)
             parts = key.split("/")[1:]  # without the game's source folder
             folder = "/".join([p for p in parts[:-1] if p != "Engine"][:2]) or "(top)"
-            groups.setdefault(folder, []).append((code, key, unit))
-    groups = sorted(groups.items(), key=lambda g: -sum(u[0] for u in g[1]))
+            changed = prev is not None and match_state(unit) != match_state(prev.get(key))
+            folders.setdefault(folder, []).append((code, unit, changed))
+            size[folder] = size.get(folder, 0) + code
+        if not folders:
+            continue
+        percent = f"{pct(progress.load(cur_dir, ver)[0], 'fuzzy_code', 'total_code'):.2f}%"
+        panels.append((ver, percent, folders))
+    order = sorted(size, key=lambda f: -size[f])
+    panels = [(ver, percent, {f: folders[f] for f in order if f in folders}) for ver, percent, folders in panels]
 
-    image = Image.new("RGB", (WIDTH, HEIGHT), SURFACE)
+    rows = split_rows(panels)
+    side = len(rows) > 1
+    image_height = HEIGHT if len(rows) <= 1 else ROWS_EXTRA + ROW_HEIGHT * len(rows)
+    row_height = (image_height - 2 * MARGIN - (len(rows) - 1) * PANEL_GAP) / max(1, len(rows))
+    titles = []  # (x, the names' baseline, version, percentage, the room up to the next panel's or the image's edge)
+    folder_rows = []  # [{folder: (rectangle, its label's room)}] of each panel
+    for r, row in enumerate(rows):
+        top = MARGIN + r * (row_height + PANEL_GAP)
+        height = row_height - HEADING
+        row_columns = [columns(folders, side) for _, _, folders in row]
+        widths = split_width([sum(column_weight(c, height) for c in panel_columns) for panel_columns in row_columns],
+                             WIDTH - 2 * MARGIN - (len(row) - 1) * PANEL_GAP)
+        x = MARGIN
+        for i, ((ver, percent, _), panel_columns, width) in enumerate(zip(row, row_columns, widths)):
+            after = PANEL_GAP if i < len(row) - 1 else MARGIN
+            titles.append((x, top + TITLE_FONT, ver, percent, width + after - 2 * GAP))
+            folder_rows.append(folder_boxes(panel_columns, x, top + HEADING, x + width, top + row_height, after))
+            x += width + PANEL_GAP
+
+    image = Image.new("RGB", (WIDTH, image_height), SURFACE)
     draw = ImageDraw.Draw(image)
-    font = ImageFont.load_default(size=FOLDER_FONT)
+    title_size = fit_size(draw, TITLE_FONT, [([(ver + " ", 1.0), (percent, PCT_SCALE)], room)
+                                             for _, _, ver, percent, room in titles])
+    label_size = fit_size(draw, LABEL_FONT, [([(folder, 1.0)], room)
+                                             for boxes in folder_rows for folder, (_, room) in boxes.items()])
 
     outlines = []
-    folders = folder_boxes({name: sum(u[0] for u in units) for name, units in groups})
-    for name, units in groups:
-        gx0, gy0, gx1, gy1 = folders[name]
-        draw.text((gx0, gy0), name, font=font, fill=INK)
-        top, right, bottom = gy0 + HEADING, gx1 - FOLDER_GAP, gy1 - FOLDER_GAP
-        units.sort(key=lambda u: -u[0])
-        for (_, key, unit), box in zip(units, unit_boxes([u[0] for u in units], gx0, top, right, bottom)):
-            draw.rectangle(box, fill=color(unit))
-            if key in changed:
-                outlines.append(box)
+    for (x, baseline, ver, percent, _), (_, _, folders), boxes in zip(titles, panels, folder_rows):
+        draw.text((x, baseline), ver + " ", font=font(title_size), fill=INK, anchor="ls")
+        draw.text((x + draw.textlength(ver + " ", font=font(title_size)), baseline), percent,
+                  font=font(title_size, PCT_SCALE), fill=INK, anchor="ls")
+        for folder, ((x0, y0, x1, y1), _) in boxes.items():
+            draw.text((x0, y0), folder, font=font(label_size), fill=INK)
+            units = sorted(folders[folder], key=lambda u: -u[0])
+            for (_, unit, changed), box in zip(units, unit_boxes([u[0] for u in units], x0, y0 + LABEL, x1 + GAP, y1)):
+                draw.rectangle(box, fill=color(unit))
+                if changed:
+                    outlines.append(box)
     for box in outlines:  # last, so that no neighbour covers one
         if min(box[2] - box[0], box[3] - box[1]) < 2 * OUTLINE + 1:  # too small for an outline around a 2 px hole
             draw.rectangle(box, fill=CHANGED)
