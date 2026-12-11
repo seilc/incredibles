@@ -232,9 +232,15 @@ S32 xSGTgtHaveRoomStartup(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32 fsize, S32 s
     char fname[256] = { 0 };
 
     if (slotidx < 0) {
+#if IN_SEP13
+        printf("calling iSGTgtHaveRoomStartup that it does on the dev kit\n");
+#endif
         isroom = iSGTgtHaveRoomStartup(xsgdata->isgsess, tidx, fsize, NULL, NULL, bytesNeeded, availOnDisk, needFile);
     } else {
         strcpy(fname, iSGMakeName(ISG_NGTYP_GAMEFILE, NULL, slotidx));
+#if IN_SEP13
+        printf("calling other iSGTgtHaveRoomStartup\n");
+#endif
         isroom = iSGTgtHaveRoomStartup(xsgdata->isgsess, tidx, fsize, NULL, fname, bytesNeeded, availOnDisk, needFile);
     }
 
