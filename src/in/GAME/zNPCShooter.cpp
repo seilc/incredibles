@@ -29,7 +29,11 @@ namespace
     void MuzzleFlash_LevelInit()
     {
         new (&muzzle_flash_system) MuzzleSystem;
+#if IN_JUL19
+        muzzle_flash_system.Reset();
+#else
         muzzle_flash_system.SceneInit();
+#endif
     }
 
     void MuzzleFlash_Emit(const xVec3& pos, const xVec3& dir)
