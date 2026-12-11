@@ -114,7 +114,7 @@ static void MyErrorHandler(OSError error, OSContext* context, u32 dsisr, u32 dar
     u32* p;
     S32 len = 0;
 
-    if (error == 15 && ((dsisr & 0x10) || dar > 0x1800000)) {
+    if (error == OS_ERROR_PROTECTION && ((dsisr & 0x10) || dar > 0x1800000)) {
         return;
     }
     OSProtectRange(OS_PROTECT_CHAN3, NULL, 0, OS_PROTECT_CONTROL_RDWR);
@@ -129,7 +129,7 @@ static void MyErrorHandler(OSError error, OSContext* context, u32 dsisr, u32 dar
     OSReport("DSISR= 0x%08X                   DAR  = 0x%08X\n", dsisr, dar);
     len += sprintf(sDebuggerBuf + len, "Exception %d\n", error);
     len += sprintf(sDebuggerBuf + len, "IP: 0x%8.8x  Mem: 0x%8.8x", context->srr0, dar);
-    if (error == 15) {
+    if (error == OS_ERROR_PROTECTION) {
         len += sprintf(sDebuggerBuf + len, " - %d", dsisr);
     }
     len += sprintf(sDebuggerBuf + len, "\n\n");
@@ -157,7 +157,7 @@ static void iSystemRegisterErrorHandlers()
     OSSetErrorHandler(OS_ERROR_DSI, (OSErrorHandler)MyErrorHandler);
     OSSetErrorHandler(OS_ERROR_ISI, (OSErrorHandler)MyErrorHandler);
     OSSetErrorHandler(OS_ERROR_ALIGNMENT, (OSErrorHandler)MyErrorHandler);
-    OSSetErrorHandler(15, (OSErrorHandler)MyErrorHandler);
+    OSSetErrorHandler(OS_ERROR_PROTECTION, (OSErrorHandler)MyErrorHandler);
 }
 
 static void TRCInit()
