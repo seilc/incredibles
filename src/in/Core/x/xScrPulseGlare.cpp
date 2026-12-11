@@ -245,7 +245,14 @@ namespace {
         vert++;
 
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)g->raster);
+#if IN_JUL19
+        if (RwIm3DTransform(sStripVert, 4, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
+            RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
+            RwIm3DEnd();
+        }
+#else
         xIMRenderLegacy(sStripVert, 4, NULL, rwPRIMTYPETRISTRIP);
+#endif
     }
 
 }
