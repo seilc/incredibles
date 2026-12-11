@@ -29,6 +29,8 @@ enum zCheatStatus
 };
 
 extern zCheats gCheats;
+extern bool gCheatBouncyHenchmen;
+extern bool gCheatExtraShrapnel;
 
 void zCheatInit();
 void zCheatRemoveAll();

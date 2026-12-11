@@ -313,6 +313,7 @@
 #define HASH_ni01_velocipodout                  0xA3273A3C // xStrHash("ni01_velocipodout")
 #define HASH_None                               0x0A887D30 // xStrHash("None")
 #define HASH_NORMAL                             0x181B66F3 // xStrHash("NORMAL")
+#define HASH_NPC                                0x001495F1 // xStrHash("NPC")
 #define HASH_NumberScroller                     0x07C88EA3 // xStrHash("NumberScroller")
 #define HASH_omni_bomb_wind_loop                0x79DB9394 // xStrHash("omni_bomb_wind_loop")
 #define HASH_omni_chunk_bounce                  0xA48D5684 // xStrHash("omni_chunk_bounce")

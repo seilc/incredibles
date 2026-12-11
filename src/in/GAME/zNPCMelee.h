@@ -25,6 +25,14 @@ namespace zNPC
     {
         zShrapnelAsset* land_shrapnel;
 
+        U32 land_cb(xAnimTransition* tran, xAnimSingle* anim);
+        U32 not_in_jump(xAnimTransition* tran, xAnimSingle* anim);
+        U32 past_jump_apex(xAnimTransition* tran, xAnimSingle* anim);
+
+        BEHAVIOR_ANIM_CALLBACK(bot_jump, common, land_cb)
+        BEHAVIOR_ANIM_CALLBACK(bot_jump, common, not_in_jump)
+        BEHAVIOR_ANIM_CALLBACK(bot_jump, common, past_jump_apex)
+
         virtual const char* getName() { return "bot_jump"; }
         virtual void add_states(xAnimTable* table);
         virtual void add_transitions(xAnimTable* table);
@@ -71,6 +79,20 @@ namespace zNPC
         DeathType deathType;
         xMat4x3 rootToDraw;
 
+        static S32 staticFlags;
+        static xVec3 rootOffset[2][2];
+        static xQuat rootQuat[2][2];
+
+        void localToWaist(xVec3* local, xVec3* world);
+        void reset_position(bool checkRay);
+        void reset_position(S32 b1, S32 b2, bool checkRay);
+        void ray_check_from_player();
+        void setHurtAndRewardFlags(zCombatDamageInfo& damageInfo);
+        void set_state_landing(const xVec3& world_contact_pos);
+        void initial_damage();
+
+        virtual const char* getName() { return "projectile"; }
+        virtual bool punchable() { return false; }
         virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
                                   xBase* toParamWidget, U32 toParamWidgetID);
         virtual bool damage(zCombatDamageInfo& damageInfo);
@@ -91,6 +113,7 @@ namespace zNPC
         F32 inner_radius_2;
         F32 outer_radius_2;
 
+        virtual const char* getName() { return "home"; }
         virtual void add_states(xAnimTable* table);
         virtual void setup();
         virtual void reset();
@@ -104,6 +127,7 @@ namespace zNPC
         bool alert;
         bool can_patrol;
         bool stop_on_detect;
+        bool entered;
         F32 delay;
         xMarkerAsset* marker;
         xMovePoint* movepoint;
@@ -128,6 +152,13 @@ namespace zNPC
         bool alert;
         U8 play_wait;
 
+        U32 set_anim_speed(xAnimTransition* tran, xAnimSingle* anim);
+        U32 is_player_detected(xAnimTransition* tran, xAnimSingle* anim);
+
+        BEHAVIOR_ANIM_CALLBACK(busy, common, set_anim_speed)
+        BEHAVIOR_ANIM_CALLBACK(busy, common, is_player_detected)
+
+        virtual const char* getName() { return "busy"; }
         virtual void add_states(xAnimTable* table);
         virtual void add_transitions(xAnimTable* table);
         virtual void exit_state();
@@ -149,6 +180,7 @@ namespace zNPC
         U8 play_anim;
         pointer_asset* pointer;
 
+        virtual const char* getName() { return "scramble"; }
         virtual void add_states(xAnimTable* table);
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual void exit_state();
@@ -161,6 +193,7 @@ namespace zNPC
 
     struct defend : npc_move
     {
+        virtual const char* getName() { return "defend"; }
         virtual void add_states(xAnimTable* table);
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual void update(F32 dt);
@@ -176,6 +209,7 @@ namespace zNPC
 
         carry() { entered = false; }
 
+        virtual const char* getName() { return "carry"; }
         virtual void add_states(xAnimTable* table);
         virtual void add_transitions(xAnimTable* table);
         virtual bool runnable(F32 dt);
@@ -199,6 +233,26 @@ namespace zNPC
         F32 above_attack_radius;
         F32 start_attack_delay;
 
+        U32 wait_cb(xAnimTransition* tran, xAnimSingle* anim);
+        void random_chooser(xAnimPlay* play, xAnimState* state);
+        U32 is_player_attackable(xAnimTransition* tran, xAnimSingle* anim);
+        U32 player_hit(xAnimTransition* tran, xAnimSingle* anim);
+        U32 player_attackable_above(xAnimTransition* tran, xAnimSingle* anim);
+        U32 set_dance(xAnimTransition* tran, xAnimSingle* anim);
+        U32 done_dance(xAnimTransition* tran, xAnimSingle* anim);
+
+        BEHAVIOR_ANIM_CALLBACK(run_attack, common, wait_cb)
+        BEHAVIOR_ANIM_CALLBACK(run_attack, common, is_player_attackable)
+        BEHAVIOR_ANIM_CALLBACK(run_attack, common, player_hit)
+        BEHAVIOR_ANIM_CALLBACK(run_attack, common, player_attackable_above)
+        BEHAVIOR_ANIM_CALLBACK(run_attack, common, set_dance)
+        BEHAVIOR_ANIM_CALLBACK(run_attack, common, done_dance)
+
+        static void anrandom_chooser(xAnimPlay* play, xAnimState* state, void* object)
+        {
+            ((run_attack*)object)->random_chooser(play, state);
+        }
+
         virtual const char* getName() { return "run_attack"; }
         virtual void add_states(xAnimTable* table);
         virtual void add_transitions(xAnimTable* table);
@@ -217,6 +271,16 @@ namespace zNPC
         F32 dust_emit_remaining;
         F32 dust_time;
 
+        U32 land_cb(xAnimTransition* tran, xAnimSingle* anim);
+        U32 not_in_jump(xAnimTransition* tran, xAnimSingle* anim);
+        U32 past_jump_apex(xAnimTransition* tran, xAnimSingle* anim);
+
+        BEHAVIOR_ANIM_CALLBACK(npc_jump, common, land_cb)
+        BEHAVIOR_ANIM_CALLBACK(npc_jump, common, not_in_jump)
+        BEHAVIOR_ANIM_CALLBACK(npc_jump, common, past_jump_apex)
+
+        virtual const char* getName() { return "npc_jump"; }
+        virtual bool punchable() { return false; }
         virtual void add_states(xAnimTable* table);
         virtual void add_transitions(xAnimTable* table);
         virtual void setup();
@@ -228,6 +292,7 @@ namespace zNPC
 
     struct stuck : npc_move
     {
+        virtual const char* getName() { return "stuck"; }
         virtual void add_states(xAnimTable* table);
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual bool runnable(F32 dt);
@@ -237,6 +302,7 @@ namespace zNPC
 
     struct on_edge : npc_move
     {
+        virtual const char* getName() { return "on_edge"; }
         virtual void add_states(xAnimTable* table);
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual bool runnable(F32 dt);
@@ -248,6 +314,7 @@ namespace zNPC
     {
         bool player_hit;
 
+        virtual const char* getName() { return "taunt"; }
         virtual void setup();
         virtual void reset();
         virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
@@ -281,12 +348,15 @@ namespace zNPC
         F32 detect_radius;
         F32 chase_radius;
 
+        virtual const char* getName() { return "chase_base"; }
         virtual void setup();
         virtual bool runnable(F32 dt);
     };
 
     struct chase : chase_base
     {
+        virtual const char* getName() { return "chase"; }
+        virtual F32 delay() { return 0.2f; }
         virtual void add_states(xAnimTable* table);
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual void update(F32 dt);
@@ -302,11 +372,22 @@ namespace zNPC
         virtual bool runnable(F32 dt);
     };
 
+    struct anim_chase : chase
+    {
+        bool go;
+
+        static U32 anstarted(xAnimTransition* tran, xAnimSingle* anim, void* object); // UNUSED
+
+        virtual const char* getName() { return "anim_chase"; }
+        virtual void add_states(xAnimTable* table); // UNUSED
+    };
+
     struct slow_approach : npc_move
     {
         F32 approach_radius;
         F32 too_close_radius;
 
+        virtual const char* getName() { return "slow_approach"; }
         virtual void add_states(xAnimTable* table);
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual void setup();
@@ -335,6 +416,7 @@ namespace zNPC
         Weapon* weapon;
 
         melee();
+        virtual const char* get_type_name() const { return "human|melee"; }
         virtual void update_npc(F32 dt);
         virtual void setup();
         virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam,

@@ -85,6 +85,9 @@ namespace zNPC
         static xAnimFile* animExpanding;
         static xAnimFile* animContracting;
 
+        void enable_electricity() { electricity_enabled = true; }
+        void disable_electricity() { electricity_enabled = false; }
+
         static void initial_scene_setup();
         static Weapon* AddWeapon(common* owner, projectile& projectile_state);
 

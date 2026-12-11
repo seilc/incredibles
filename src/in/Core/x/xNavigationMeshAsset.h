@@ -71,7 +71,10 @@ namespace xAsset
         sub_mesh* sub_meshes;
 
         void get_triangle(const xVec3& position, S32& sub_mesh_index, S32& tri_index);
-        F32 get_height(S32 sub_mesh_index, S32 tri_index, const xVec2& point) const;
+        F32 get_height(S32 sub_mesh_index, S32 tri_index, const xVec2& point) const
+        {
+            return sub_meshes[sub_mesh_index].get_height(tri_index, point);
+        }
     };
 
     inline S32 GET_GROUP_INDEX(U8 flags)

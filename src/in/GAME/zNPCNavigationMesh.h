@@ -5,6 +5,14 @@
 #include "xNavigationMeshAsset.h"
 #include "xEnt.h"
 
+namespace xAsset
+{
+    inline F32 navigation_mesh::sub_mesh::get_height(S32 triangle, const xVec2& A) const
+    {
+        return get_height(triangle, A.x, A.y);
+    }
+} // namespace xAsset
+
 namespace zNPC
 {
     struct common;

@@ -124,6 +124,11 @@ namespace zNPC
             manager.remove_behavior(which);
         }
 
+        behavior* get_behavior(U32 type)
+        {
+            return manager.get_behavior(type);
+        }
+
         behavior* get_current_behavior()
         {
             return manager.get_current_behavior();
