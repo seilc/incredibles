@@ -659,8 +659,12 @@ bool xCamSupportLOSBar::collide_pivot()
     to_cap.start.assign(origin.x, origin.y + rail_yoffset, origin.z);
     to_cap.end = stern_loc;
     to_cap.r = cfg.pivot_bar_radius;
-    if (losbar_tweak::render_coll_pivot)
+    if (losbar_tweak::render_coll_pivot) {
         xDrawSetColor(g_WHITE);
+#if IN_JUL19
+        xDrawCapsule(&to_cap.start, &to_cap.end, to_cap.r, 8);
+#endif
+    }
 
     if (!capsule_hits_scene(to_cap, coll)) {
         return false;
@@ -911,7 +915,11 @@ bool xCamSupportLOSBar::collide_compress()
         dist = 0.0f;
     }
 
+#if IN_JUL19
+    xVec3AddScaleMacro(&stern_loc, &start, &sws.basis.xm.at, dist);
+#else
     xVec3AddScaled(stern_loc, start, sws.dir, dist);
+#endif
 
     return true;
 }

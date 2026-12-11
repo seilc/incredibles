@@ -530,7 +530,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xBound.cpp"),
             GameObject(Matching, "in/Core/x/xCam.cpp"),
             GameObject(Matching, "in/Core/x/xCamFollow.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xCamSupport.cpp"),
+            GameObject(Matching, "in/Core/x/xCamSupport.cpp"),
             GameObject(Matching, "in/Core/x/xClimate.cpp"),
             GameObject(Matching, "in/Core/x/xClumpColl.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xCM.cpp"),
