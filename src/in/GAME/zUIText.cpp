@@ -2,6 +2,9 @@
 #include "zUIText.h"
 
 #include "containers.h"
+#if IN_JUL19
+#include "xDebugTweak.h"
+#endif
 #include "xEvent.h"
 #include "xFont.h"
 #include "xRegionSupport.h"
@@ -14,8 +17,13 @@
 namespace
 {
     bool isCJK;
+#if IN_JUL19
+    F32 CJK_HSCALE;
+    F32 CJK_VSCALE;
+#else
     F32 HSCALE;
     F32 VSCALE;
+#endif
 } // namespace
 
 void zUIText::DoInit()
@@ -34,6 +42,7 @@ void zUIText::DoReset()
     shadowColor = GetAsset()->shadowColor;
 }
 
+#if !IN_JUL19
 void zUIText::setup_textbox(xtextbox& tb, const zUITextAsset* asset) const
 {
     tb.line_space = 0.0f;
@@ -87,6 +96,7 @@ void zUIText::setup_textbox(xtextbox& tb, const zUITextAsset* asset) const
         break;
     }
 }
+#endif
 
 void zUIText::DoRender() const
 {
@@ -102,13 +112,76 @@ void zUIText::DoRender() const
     if (*text == '\0')
         return;
 
+#if IN_JUL19
+    xtextbox tb;
+    tb.line_space = 0.0f;
+    tb.tab_stop = 0.0f;
+    tb.left_indent = tb.right_indent = 0.0f;
+
+    const zUITextAsset* asset = GetAsset();
+
+    tb.font.id = asset->font;
+    tb.font.width = 1.0f / SCREEN_WIDTH * asset->fontSizeW;
+    tb.font.height = 1.0f / SCREEN_HEIGHT * asset->fontSizeH;
+    tb.font.space = 1.0f / SCREEN_WIDTH * asset->fontSpacingX - tb.font.width;
+    tb.font.color = current.color;
+    tb.font.shadowColor = shadowColor;
+    tb.font.shadowOffsetX = asset->shadowOffsetX;
+    tb.font.shadowOffsetY = asset->shadowOffsetY;
+
+    tb.font.clip.assign(
+        1.0f / SCREEN_WIDTH * current.x, 1.0f / SCREEN_HEIGHT * current.y,
+        1.0f / SCREEN_WIDTH * current.width, 1.0f / SCREEN_HEIGHT * current.height);
+
+    tb.bounds = tb.font.clip;
+
+    tb.bounds.contract(
+        1.0f / SCREEN_WIDTH * asset->textBoxInsetLeft, 1.0f / SCREEN_HEIGHT * asset->textBoxInsetTop,
+        1.0f / SCREEN_WIDTH * asset->textBoxInsetRight, 1.0f / SCREEN_HEIGHT * asset->textBoxInsetBottom);
+
+    tb.flags = 0;
+
+    switch (asset->justifyX) {
+    case 0:
+        tb.flags |= 0x0;
+        break;
+    case 2:
+        tb.flags |= 0x1;
+        break;
+    case 1:
+    default:
+        tb.flags |= 0x2;
+        break;
+    }
+
+    switch (asset->justifyY) {
+    case 0:
+        tb.flags |= 0x0;
+        break;
+    case 2:
+        tb.flags |= 0x4;
+        break;
+    case 1:
+    default:
+        tb.flags |= 0x8;
+        break;
+    }
+
+    if (isCJK && (asset->textFlags & 0x1)) {
+        tb.font.width *= CJK_HSCALE;
+        tb.font.height *= CJK_VSCALE;
+        tb.font.space = 1.0f / SCREEN_WIDTH * (asset->fontSpacingX * CJK_HSCALE) - tb.font.width;
+    }
+#else
     const zUITextAsset* asset = GetAsset();
 
     xtextbox tb;
     setup_textbox(tb, asset);
+#endif
 
     tb.set_text(text);
 
+#if !IN_JUL19
     F32 hscale = 1.0f, vscale = 1.0f;
     if (isCJK) {
         if (asset->textFlags & 0x1) {
@@ -153,6 +226,7 @@ void zUIText::DoRender() const
 
     if (tb.font.width <= 0.0f || tb.font.height <= 0.0f)
         return;
+#endif
 
     tb.render(false);
 }
@@ -187,6 +261,7 @@ void zUIText_Init(zUIText* text, zUITextAsset* asset)
 {
     new (text) zUIText();
 
+#if !IN_JUL19
     if (xSTGetLocalizationEnum() == eRegionKR)
         if (asset->color == 0xFFFFC55F)
 #if IN_SEP12 || IN_SEP13
@@ -194,35 +269,61 @@ void zUIText_Init(zUIText* text, zUITextAsset* asset)
 #else
             asset->color = 0xFFDFDFDF;
 #endif
+#endif
 
     zUI_Init(text, asset);
 }
 
 void zUITextInitSystem()
 {
+#if IN_JUL19
+    isCJK = false;
+#endif
     xRegion region = xSTGetLocalizationEnum();
     switch (region) {
     case eRegionCH:
     case eRegionTW:
         isCJK = true;
+#if IN_JUL19
+        CJK_HSCALE = 1.2f;
+        CJK_VSCALE = 1.2f;
+#else
         HSCALE = 1.2f;
         VSCALE = 1.2f;
+#endif
         break;
 
     case eRegionJP:
         isCJK = true;
+#if IN_JUL19
+        CJK_HSCALE = 1.1f;
+        CJK_VSCALE = 1.1f;
+#else
         HSCALE = 1.15f;
         VSCALE = 1.15f;
+#endif
         break;
 
     case eRegionKR:
         isCJK = true;
+#if IN_JUL19
+        CJK_HSCALE = 1.2f;
+        CJK_VSCALE = 1.2f;
+#else
         HSCALE = 1.2f;
         VSCALE = 1.2f;
+#endif
         break;
 
+#if !IN_JUL19
     default:
         isCJK = false;
         break;
+#endif
     }
+
+#if IN_JUL19
+    xTWEAK("Widgets|UI|CJK_HSCALE", &CJK_HSCALE, 0.0f, 100.0f, NULL, NULL, 0);
+    xTWEAK("Widgets|UI|CJK_VSCALE", &CJK_VSCALE, 0.0f, 100.0f, NULL, NULL, 0);
+#endif
 }

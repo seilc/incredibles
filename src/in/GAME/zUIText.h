@@ -21,7 +21,9 @@ public:
     virtual void DoRender() const;
     virtual void DoApplyMotionFrame(const zUIMotionFrame* frame);
 
+#if !IN_JUL19
     void setup_textbox(xtextbox& tb, const zUITextAsset* asset) const;
+#endif
     void SetText(const char* text) { this->text = text; }
     const char* GetText() const { return text; }
 

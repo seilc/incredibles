@@ -254,12 +254,14 @@ bool zUICustomStatBox::create_text_buffer(F32)
         char temp[128];
         sprintf(temp, "%s{n}{n}", stat_strings[i]);
 
+#if !IN_JUL19
         xtextbox tb;
         ((zUIText*)ui)->setup_textbox(tb, ((zUIText*)ui)->GetAsset());
         tb.set_text(temp);
         xtextbox::layout& temp_layout = tb.temp_layout(true);
         temp_layout.lines_size();
         line_size[i] = temp_layout.lines_size();
+#endif
         length += strlen(temp);
         strcat(buffer, temp);
     }
