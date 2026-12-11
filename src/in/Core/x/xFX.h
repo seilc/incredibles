@@ -25,14 +25,18 @@ struct xFXRing
     U8 u_repeat;
     U8 v_repeat;
     xFXRing** parent;
+#if !IN_JUL19
     RwRaster* rast_ring;
+#endif
 };
 
 extern RpAtomicCallBackRender gAtomicRenderCallBack;
 
 void xFXInit();
+#if !IN_JUL19
 void xFXRingInit();
 RwRaster* xFXRingFindRWRaster(U32 aid_texture);
+#endif
 xFXRing* xFXRingCreate(const xVec3* pos, const xFXRing* params);
 void xFX_SceneEnter(RpWorld* world);
 void xFX_SceneExit(RpWorld*);

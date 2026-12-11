@@ -58,12 +58,15 @@ void xFXInit()
 
         xFXanimUVCreate();
 
+#if !IN_JUL19
         xFXRingInit();
+#endif
     }
 }
 
 xFXRing ringlist[MAX_RINGS];
 
+#if !IN_JUL19
 inline RwRaster* xFXRingFindRWRaster(U32 aid_texture)
 {
     if (!aid_texture)
@@ -83,15 +86,21 @@ inline void xFXRingInit()
         ringdata->rast_ring = xFXRingFindRWRaster(ringdata->texture);
     }
 }
+#endif
 
-DECOMP_FORCEBLOCK((const RwIm3DVertex* verts, U32 u, S32 s) {
+DECOMP_FORCEBLOCK((U32 u, S32 s) {
     *(F32*)0 = 0.0f;
     *(F32*)0 = 1.0f;
     *(F32*)0 = 2.0f * M_PI;
     *(F32*)0 = u;
     *(F32*)0 = s;
+})
+
+#if !IN_JUL19
+DECOMP_FORCEBLOCK((const RwIm3DVertex* verts) {
     xIMRenderLegacy(verts, 0, NULL, rwPRIMTYPETRILIST);
 })
+#endif
 
 xFXRing* xFXRingCreate(const xVec3* pos, const xFXRing* params)
 {
@@ -104,7 +113,9 @@ xFXRing* xFXRingCreate(const xVec3* pos, const xFXRing* params)
     for (S32 i = 0; i < MAX_RINGS; i++, ring++) {
         if (ring->time <= 0.0f) {
             memcpy(ring, params, sizeof(xFXRing));
+#if !IN_JUL19
             ring->rast_ring = xFXRingFindRWRaster(ring->texture);
+#endif
             ring->time = 0.001f;
             ring->pos = *pos;
             ring->ring_radius_delta *= 1.0f / ring->lifetime;
@@ -412,9 +423,15 @@ void xFXanimUV2PSetTexture(RwTexture* texture)
 }
 
 static RwMatrix gFXUVs[2];
+#if IN_JUL19
+static RxPipeline* oldPipe;
+#endif
 
 RpAtomic* xFXanimUVAtomicSetup(RpAtomic* atomic, bool dualPass)
 {
+#if IN_JUL19
+    oldPipe = atomic->pipeline;
+#endif
     if (atomic) {
         RpGeometry* geom = RpAtomicGetGeometry(atomic);
         if (geom) {
@@ -847,7 +864,13 @@ void xFXRibbon::render_strip(RwIm3DVertex* verts, joint_iterator first, size_t s
     }
     }
 
+#if IN_JUL19
+    RwIm3DTransform(verts, v - verts, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+    RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
+    RwIm3DEnd();
+#else
     xIMRenderLegacy(verts, v - verts, NULL, rwPRIMTYPETRISTRIP);
+#endif
 }
 
 S32 xFXRibbon::compare_ribbons(const void* e1, const void* e2)
