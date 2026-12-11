@@ -202,6 +202,7 @@ namespace zHud
         m_pImageWidget->set_layer_offset(CHECKPOINT_NEXT, 0.0f, m_IconPos[CHECKPOINT_NEXT].fCur);
         m_pImageWidget->set_layer_offset(CHECKPOINT_PREV, 0.0f, m_IconPos[CHECKPOINT_PREV].fCur);
 
+#if !IN_JUL19
         if (m_last_time < m_countdown_flash_start_time &&
             globals.player.ControlOnTime > m_countdown_flash_start_time) {
             setCountdownFlashing(m_countdown_flash_stop_time);
@@ -218,6 +219,7 @@ namespace zHud
         } else {
             m_flashing = false;
         }
+#endif
 
         if (m_flashing) {
             m_pMissionTextWidget->enable();

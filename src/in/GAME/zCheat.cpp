@@ -262,6 +262,7 @@ zCheatStatus Cheat_ExtraShrapnel()
     return zCheatStatus_Ok;
 }
 
+#if !IN_JUL19
 zCheatStatus Cheat_FastMo()
 {
     if (globals.timeMultiplier == 2.0f) {
@@ -281,6 +282,7 @@ zCheatStatus Cheat_SlowMo()
     }
     return zCheatStatus_Ok;
 }
+#endif
 
 zCheatStatus Cheat_Gazerbeam()
 {
@@ -423,7 +425,9 @@ Cheat cheats[] = {
     { "AthletesFoot", Cheat_FlamingFeet },
     { "bHUD", Cheat_HUD },
     { "BoaPlace", Cheat_BoaPlace },
+#if !IN_JUL19
     { "BWTheMovie", Cheat_SlowMo },
+#endif
     { "Dandruff", Cheat_ExtraShrapnel },
     { "DanielTheFlash", Cheat_DanielTheFlash },
     { "DashLikes", Cheat_DashLikes },
@@ -443,7 +447,9 @@ Cheat cheats[] = {
     { "McTravis", Cheat_IncrediPower },
     { "PinkSlip", Cheat_FlamingPlants },
     { "RotAIDalg", Cheat_UnlockBattle },
+#if !IN_JUL19
     { "SassMode", Cheat_FastMo },
+#endif
     { "Showtime", Cheat_Showtime },
     { "SmartBomb", Cheat_Smartbomb },
     { "SpringBreak", Cheat_BouncyHenchmen },

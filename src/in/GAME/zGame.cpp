@@ -412,9 +412,11 @@ void zGameLoop()
 
         gRealTimeElapsed = sTimeElapsed;
 
+#if !IN_JUL19
         if (!globals.cmgr || !globals.cmgr->csn->Ready) {
             sTimeElapsed *= globals.timeMultiplier;
         }
+#endif
 
         sTimeElapsed = zBulletTime_Update(sTimeElapsed);
 

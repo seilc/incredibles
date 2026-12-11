@@ -318,7 +318,9 @@ const dynamic_type_data dynamic_types[] =
     { "game_object:train_junction", eBaseTypeTrainPathJunction, sizeof(zTrainPathJunction), false, zTrainPathJunction::Init },
     { "effect:Waterhose", eBaseTypeWaterhose, sizeof(zWaterhoseWidget), false, zWaterhoseWidget::Init },
     { "effect:Flamethrower", eBaseTypeFlamethrower, sizeof(zFlameThrowerWidget), false, zFlameThrowerWidget::Init },
+#if !IN_JUL19
     { "effect:Splash", eBaseTypeTimedSplash, sizeof(zTimedSplash), false, zTimedSplash::Init },
+#endif
     { "effect:uber_laser", eBaseTypeUberLaser, sizeof(zUberLaser), false, zUberLaser::load },
     { "game_object:laser_beam", eBaseTypeLaserBeam, sizeof(zLaserBeam), false, zLaserBeam::load },
     { "game_object:camera_param_asset", eBaseTypeStaticCameraAsset, sizeof(zStaticCameraObject), false, zStaticCameraAsset_Init },
@@ -1248,7 +1250,9 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     pDiskIndicator = new (eMemStaticType_0, 0) zHud::DiskIndicator;
     zHud::hud_system::instance().add(pDiskIndicator);
 
+#if !IN_JUL19
     globals.timeMultiplier = 1.0f;
+#endif
 
     for (i = 0; i < s->baseCount[eBaseTypePlatform]; i++) {
         zPlatform* pobj = (zPlatform*)s->baseList[eBaseTypePlatform];

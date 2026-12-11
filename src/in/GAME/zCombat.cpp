@@ -452,8 +452,10 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
                     connect = !((zNPC::common*)target)->commonFlags.invincible;
                 else if (zDestructibleGetFromEntity(target))
                     connect = true;
+#if !IN_JUL19
                 else if (target->baseType == eBaseTypeRubbleChunk)
                     connect = true;
+#endif
                 else if (target->baseType == eBaseTypeOmnidroidal)
                     connect = hack_omnidroid_check_hit_connect(*target, params);
                 else
@@ -584,8 +586,12 @@ void zCombat::CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphe
             lastNPCDamaged = target;
         } else if (!(target->penby & k_XENT_COLLTYPE_PC)) {
             hitEffect = false;
+#if IN_JUL19
+        } else if (!zDestructibleGetFromEntity(target) && target->baseType != eBaseTypeNPCAdditionalObj) {
+#else
         } else if (!zDestructibleGetFromEntity(target) && target->baseType != eBaseTypeNPCAdditionalObj &&
                    target->baseType != eBaseTypeRubbleChunk && target->baseType != eBaseTypeOmnidroidal) {
+#endif
             hitEnv = true;
             disableMovement = true;
         }

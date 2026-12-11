@@ -1004,7 +1004,9 @@ void zPlayer::Reset()
     globals.player.SlideTimer = 0.0f;
     globals.player.Stepping = 0;
     globals.player.ControlOffTimer = 0.0f;
+#if !IN_JUL19
     globals.player.ControlOnTime = 0.0f;
+#endif
     globals.player.bCheatMode = false;
     globals.player.bHasBeenHit = false;
     globals.player.Grapple = NULL;
@@ -1260,9 +1262,11 @@ void zPlayer::Update_BaseTimers(F32 dt)
             globals.player.ControlOffTimer = 0.0f;
     }
 
+#if !IN_JUL19
     if (!globals.player.ControlOff) {
         globals.player.ControlOnTime += dt;
     }
+#endif
 }
 
 void zPlayer::Update_PlaySoundInIdleAnim(F32 dt)

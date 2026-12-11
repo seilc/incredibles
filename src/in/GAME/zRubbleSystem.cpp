@@ -916,7 +916,11 @@ namespace z
         S32 index = rubsys->rubble_chunks.get_buffer_index(it);
         memset(&ent, 0, sizeof(xEnt));
         ent.id = index;
+#if IN_JUL19
+        ent.baseType = eBaseTypeOmnidroidal;
+#else
         ent.baseType = eBaseTypeRubbleChunk;
+#endif
         ent.collType = k_XENT_COLLTYPE_DYN;
         ent.chkby = k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC;
         ent.penby = k_XENT_COLLTYPE_PC;

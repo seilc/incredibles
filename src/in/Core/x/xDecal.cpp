@@ -1563,8 +1563,10 @@ namespace
             return ((zEntSimpleObj&)ent).destructible != NULL;
         case eBaseTypePlatform:
             return ((zPlatform&)ent).destructible != NULL;
+#if !IN_JUL19
         case eBaseTypeRubbleChunk:
             return true;
+#endif
         }
 
         return false;

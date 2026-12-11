@@ -142,8 +142,10 @@ enum en_ZBASETYPE
     eBaseTypeNPCShield,
     eBaseTypeCamPreset,
     eBaseTypeSparkEmitter,
+#if !IN_JUL19
     eBaseTypeTimedSplash,
     eBaseTypeRubbleChunk,
+#endif
     eBaseTypeCount
 };
 

@@ -41,7 +41,9 @@ struct zPlayerGlobals
     F32 JumpTimer;
     U32 LastProjectile;
     F32 ControlOffTimer;
+#if !IN_JUL19
     F32 ControlOnTime;
+#endif
     F32 ForceSlipperyTimer;
     F32 ForceSlipperyFriction;
     F32 ShockRadius;
@@ -73,7 +75,9 @@ struct zGlobals : xGlobals
     bool invertJoystick;
     bool invertCameraX;
     bool invertCameraY;
+#if !IN_JUL19
     F32 timeMultiplier;
+#endif
     zPlayerGlobals player;
     zAssetPickupTable* pickupTable;
     zCutsceneMgr* cmgr;
