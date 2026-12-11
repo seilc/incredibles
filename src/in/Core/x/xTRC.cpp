@@ -64,7 +64,9 @@ static void render_message(const char* s)
 }
 
 static char composed_message_text[256];
+#if !IN_JUL19
 static bool is_controller_message;
+#endif
 static const char* message_text;
 // UNUSED: needed to match (code from Incredibles PS2, TSSM GC)
 static U32 standalone;
@@ -75,6 +77,7 @@ void xTRCClearPadMsg()
     composed_message_text[0] = '\0';
 }
 
+#if !IN_JUL19
 static bool ShouldDisplayMessage()
 {
     if (!is_controller_message) {
@@ -88,10 +91,13 @@ static bool ShouldDisplayMessage()
     }
     return false;
 }
+#endif
 
 void xTRCRender()
 {
+#if !IN_JUL19
     if (ShouldDisplayMessage())
+#endif
         if (composed_message_text[0] != '\0')
             render_message(composed_message_text);
         else if (message_text)
@@ -136,22 +142,46 @@ static S32 DisplayMessage(TRCState state)
         message_text = k_CONTROLLER_INVALID_MESSAGE;
         break;
     case TRC_DiskNotIdentified:
+#if IN_JUL19
+        message_text = "Please wait... Checking for the 'The Incredibles' Game Disc.";
+#else
         message_text = "{i:k_disk_not_identified}";
+#endif
         break;
     case TRC_DiskTrayOpen:
+#if IN_JUL19
+        message_text = "The Disc Cover is open. If you want to continue the game, please close the Disc Cover.";
+#else
         message_text = "{i:k_disk_cover_open}";
+#endif
         break;
     case TRC_DiskNoDisk:
+#if IN_JUL19
+        message_text = "Please insert the 'The Incredibles' Game Disc.";
+#else
         message_text = "{i:k_disk_no_disk}";
+#endif
         break;
     case TRC_DiskInvalid:
+#if IN_JUL19
+        message_text = "This is not the 'The Incredibles' Game Disc. Please insert the 'The Incredibles' Game Disc.";
+#else
         message_text = "{i:k_disk_wrong_disk}";
+#endif
         break;
     case TRC_DiskRetry:
+#if IN_JUL19
+        message_text = "The Game Disc could not be read. Please read the Nintendo GameCube\x99 Instruction Booklet for more information.";
+#else
         message_text = "{i:k_disk_retry}";
+#endif
         break;
     case TRC_DiskFatal:
+#if IN_JUL19
+        message_text = "An error has occurred. Turn the power off and refer to the Nintendo GameCube\x99 Instruction Booklet for further instructions.";
+#else
         message_text = "{i:k_disk_fatal}";
+#endif
         break;
     default:
         return FALSE;
@@ -199,7 +229,9 @@ void render_mem_card_no_space(S32 needed, S32 available, S32 neededFiles, bool e
     if (neededFiles == 0 && needed > available) {
         error_text = "{i:text_mem_card_no_space_overwrite}";
     }
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19
+    else if (neededFiles > 0 && needed > available) {
+#elif IN_SEP12 || IN_SEP13
     else if (neededFiles > 0 || needed > available) {
 #else
     else if (neededFiles > 0 || needed > available || neededFiles == -1) {
