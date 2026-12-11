@@ -192,6 +192,9 @@ GXBlendFactor hdr_dst = GX_BL_ONE;
 GXBlendFactor hdr_down_src = GX_BL_SRCALPHA;
 GXBlendFactor hdr_down_dst = GX_BL_ZERO;
 void* texData[MAX_TEXDATA];
+#if IN_SEP12 || IN_SEP13
+void* texDataRaw[MAX_TEXDATA];
+#endif
 U16 sizes[9][2] = {
     { 256, 240 },
     { 128, 128 },
@@ -220,12 +223,19 @@ void xFXHighDynamicRangeRender(RwCamera*)
     U16 curSizeX = FB_XRES / 2, curSizeY = FB_YRES / 2;
     sizes[0][1] = FB_YRES / 2;
 
+#if !IN_SEP12 && !IN_SEP13
     iXFBreset();
+#endif
 
     for (i = 0; i < MAX_TEXDATA; i++) {
         sX = sizes[i][0];
         sY = sizes[i][1];
+#if IN_SEP12 || IN_SEP13
+        texDataRaw[i] = xMEMPUSHTEMP(sX * sY * 4 + 31);
+        texData[i] = (void*)(((U32)texDataRaw[i] + 31) & ~31);
+#else
         texData[i] = iXFBalloc(sX * sY * 4);
+#endif
     }
 
     GXSetTexCopySrc(0, 0, FB_XRES, FB_YRES);
@@ -233,7 +243,13 @@ void xFXHighDynamicRangeRender(RwCamera*)
     GXCopyTex(texData[0], GX_FALSE);
     GXPixModeSync();
 
+#if IN_SEP12 || IN_SEP13
+    void* frame;
+    void* unaligned_frame = xMEMPUSHTEMP(128 * 128 * 4 + 31);
+    frame = (void*)(((U32)unaligned_frame + 31) & ~31);
+#else
     void* frame = iXFBalloc(128 * 128 * 4);
+#endif
     GXSetTexCopySrc(0, 0, 128, 128);
     GXSetTexCopyDst(128, 128, GX_TF_RGBA8, GX_FALSE);
     GXCopyTex(frame, GX_FALSE);
@@ -438,6 +454,13 @@ void xFXHighDynamicRangeRender(RwCamera*)
     GXEnd();
 
     GXDrawDone();
+
+#if IN_SEP12 || IN_SEP13
+    xMEMPOPTEMP(unaligned_frame);
+    for (i = 0; i < MAX_TEXDATA; i++) {
+        xMEMPOPTEMP(texDataRaw[i]);
+    }
+#endif
 
     hdr_dump_efb = FALSE;
 }
