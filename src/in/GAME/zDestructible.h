@@ -51,7 +51,9 @@ struct zDestructible
     U32 behaviour;
     U32 base_modelID;
     xSndGroupHandle sg_handle_idle;
+#if !IN_JUL19
     iSndHandle sh_handle_idle;
+#endif
     xModelInstance* base_model;
     xModelInstance* base_collision;
     zDestructibleState* dstates;

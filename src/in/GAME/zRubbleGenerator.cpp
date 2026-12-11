@@ -227,11 +227,15 @@ void zRubble::Activate(const xVec3& source, const xVec3& target, F32 velocity, U
     xMat3x3Identity((xMat3x3*)model->Mat);
     xVec3Copy((xVec3*)&model->Mat->pos, &source);
 
+#if !IN_JUL19
     xEntEnable(this);
+#endif
 
     DestructibleInit(data.destructibleAsset);
+#if !IN_JUL19
     destructible->base_model = model;
     destructible->base_collision = collModel;
+#endif
 
     zEnv* zen = globals.sceneCur->zen;
     xEnvAsset* easset = zen->easset;

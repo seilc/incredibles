@@ -461,9 +461,11 @@ static void zDestructible_StopSounds(xEnt* ent, zDestructible* dest)
 
 static void zDestructible_StopAllIdleSounds(xEnt* ent, zDestructible* dest)
 {
+#if !IN_JUL19
     if (dest->sh_handle_idle != XSNDMGR_INVALID_SND_HANDLE) {
         xSndMgrStop(dest->sh_handle_idle);
     }
+#endif
 
     for (U32 i = 0; i < dest->nstates; i++) {
         if (dest->dstates[i].sh_handle_idle != XSNDMGR_INVALID_SND_HANDLE)
@@ -540,7 +542,9 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
 
     switch (toEvent) {
     case eEventSceneBegin:
+#if !IN_JUL19
         dest->sh_handle_idle = xSndMgrPlay(dest->sg_handle_idle, 0, &ent->frame->mat.pos, NULL, ent);
+#endif
         break;
     case eEventAnimPlayRandom:
     {
@@ -647,7 +651,9 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
         if ((dest->hit_filter & 0x2) || (dest->hit_filter & hit_source_flag)) {
             xVec3 kickback = { toParam[2], 3.0f, toParam[3] };
 
+#if !IN_JUL19
             xSndMgrStop(dest->sh_handle_idle);
+#endif
             zDestructible_StateProcess(ent, dest, damage, dest->curstateidx, toParam, kickback, false);
 
             zEntEvent(from, from, eEventHit);
@@ -657,16 +663,20 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
     case eEventVisible:
     case eEventCollision_Visible_On:
     case eEventFastVisible:
+#if !IN_JUL19
         if (dest->sh_handle_idle == XSNDMGR_INVALID_SND_HANDLE) {
             dest->sh_handle_idle = xSndMgrPlay(dest->sg_handle_idle, 0, &ent->frame->mat.pos, NULL, ent);
         }
+#endif
 
         zDestructible_StartSounds(ent, dest);
         break;
     case eEventInvisible:
     case eEventCollision_Visible_Off:
     case eEventFastInvisible:
+#if !IN_JUL19
         xSndMgrStop(dest->sh_handle_idle);
+#endif
         zDestructible_StopSounds(ent, dest);
         break;
     }
