@@ -228,6 +228,7 @@ public:
         return (node_type*)p;
     }
 
+    void push_front() { pool_list_base::push_front(); }
     void push_back() { pool_list_base::push_back(); }
 };
 

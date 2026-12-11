@@ -271,6 +271,10 @@ namespace zNPC
 
         void fire(F32 dt);
         void fire(const xVec3& direction, F32 dt);
+        F32 get_laser_speed()
+        {
+            return laser_speed;
+        }
 
         S32 get_bone()
         {
@@ -329,7 +333,7 @@ namespace zNPC
 
         xVec3 bone_pos();
         bool aim_reset(F32 dt);
-        void aim_at(const xVec3& target, F32 dt);
+        F32 aim_at(const xVec3& target, F32 dt);
         F32 aim(const xVec3& direction, F32 dt) { return aim(current_rotation + angle_diff(direction), dt); }
         F32 angle_diff_model_space(xVec3 direction);
         F32 angle_diff(xVec3 direction);
@@ -461,6 +465,10 @@ namespace zNPC
         void fire(const xVec3& dest);
         void stop_firing();
         bool is_firing() { return uber_laser_handle != 0; }
+        z::uber_laser::config& get_config()
+        {
+            return cfg;
+        }
 
         static bool is_valid_bone(common* npc, S32 index)
         {

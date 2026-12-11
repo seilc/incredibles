@@ -17,6 +17,14 @@ inline void xIm3DHelperSetVertex(RwIm3DVertex& vert, const xVec3& pos, F32 u, F3
     RwIm3DVertexSetRGBA(&vert, color.r, color.g, color.b, color.a);
 }
 
+inline void xIm3DHelperSetVertex(xIMLockContext& context, S32 index, const xVec3& pos, F32 u, F32 v,
+                                 xColor color)
+{
+    xVec3Copy(&context.pos[index], &pos);
+    context.color[index] = color;
+    context.uv[index].assign(u, v);
+}
+
 inline void xIm3DHelperMakeQuadList(RwIm3DVertex* verts, const xVec3& center, const xVec3& right, const xVec3& up,
                                     xColor color)
 {

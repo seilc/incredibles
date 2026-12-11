@@ -1131,13 +1131,13 @@ namespace zNPC
         return xfeq0(current_rotation);
     }
 
-    void aim_bone::aim_at(const xVec3& target, F32 dt)
+    F32 aim_bone::aim_at(const xVec3& target, F32 dt)
     {
         xVec3 direction;
         xVec3Sub(direction, target, bone_pos());
         xVec3 forward = { 0.0f, 0.0f, 1.0f };
         direction.safe_normalize(forward);
-        aim(direction, dt);
+        return aim(direction, dt);
     }
 
     F32 aim_bone::angle_diff_model_space(xVec3 direction)

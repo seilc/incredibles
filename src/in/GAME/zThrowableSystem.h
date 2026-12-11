@@ -45,6 +45,12 @@ void zThrowableSystemAddTarget(const xVec3* target, U8 priority, bool lobAtMe);
 void zThrowableSystemRemoveTarget(const xVec3* target);
 void zThrowableSystemClearAddedTargets();
 void zThrowableSystemAddAdditionalCollisionHandler(zThrowableSystemCollisionHandler* handler);
+
+inline void zThrowableSystemClearAdditionalCollisionHandler()
+{
+    zThrowableSystemAddAdditionalCollisionHandler(NULL);
+}
+
 S32 zThrowableSystemFindRunningThrow(const xEnt* object);
 F32 zThrowableSystemTimeToTarget(S32 index);
 void zThrowableSystemStartScenePrepare();

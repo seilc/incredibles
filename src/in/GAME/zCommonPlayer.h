@@ -454,6 +454,7 @@ public:
     void Set_usingPower() { uCommonPlayerFlags |= (1 << 8); }
     void Set_turretTime() { uCommonPlayerFlags |= (1 << 9); }
     void Set_needStandUpSpeed() { uCommonPlayerFlags |= (1 << 10); }
+    void Set_ForceDeltaPos() { uCommonPlayerFlags |= (1 << 11); }
 
     void Clear_upCloseAndPersonal() { uCommonPlayerFlags &= ~(1 << 0); }
     void Clear_turning() { uCommonPlayerFlags &= ~(1 << 1); }

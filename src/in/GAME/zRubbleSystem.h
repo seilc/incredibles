@@ -213,6 +213,7 @@ namespace z
         void spawn_chunks();
         void refresh_shadow();
         void render_shadow();
+        xModelInstance* get_model() { return model; }
     };
 
     class rubble_chunk
@@ -317,6 +318,7 @@ namespace z
             const chunk_list::node_type* end = buffer + rubble_chunks.max_size();
             return (const void*)&ent >= buffer && (const void*)&ent < end;
         }
+        void set_visible(bool visible) { this->visible = visible; }
 
         virtual void scene_setup();
         virtual void reset();

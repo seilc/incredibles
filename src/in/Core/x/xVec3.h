@@ -44,6 +44,7 @@ struct xVec3
     }
     F32 length2() const { return x * x + y * y + z * z; }
     F32 distance(const xVec3& c) const { return (c - *this).length(); }
+    F32 distance2(const xVec3& c) const { return (c - *this).length2(); }
 
     void assign(F32 x, F32 y, F32 z)
     {

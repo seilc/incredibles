@@ -34,6 +34,13 @@ namespace zNPC
         {
             return follow_state.get_future_position(time);
         }
+
+        xVec3 predict(F32 time) const
+        {
+            xVec3 pos = follow_state.get_future_position(time);
+            pos.y += bound.sph.r;
+            return pos;
+        }
     };
 
     struct health_hud : behavior_implementation<common>
