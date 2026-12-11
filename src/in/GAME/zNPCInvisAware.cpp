@@ -18,7 +18,9 @@ namespace
 {
     RwRaster* exclamation;
     RwRaster* question;
+#if !IN_JUL19
     xBase* alert_counter;
+#endif
 } // namespace
 
 namespace zNPC
@@ -55,6 +57,7 @@ namespace zNPC
         turn_to_face(&owner->senses.targetDir, dt);
     }
 
+#if !IN_JUL19
     void violet_enemy::set_state(eVioletEnemyState new_state)
     {
         if (new_state == eVioletEnemyState_SURPRISED) {
@@ -71,6 +74,7 @@ namespace zNPC
         }
         state = new_state;
     }
+#endif
 
     void violet_enemy::render_extra()
     {
@@ -98,7 +102,13 @@ namespace zNPC
 
             RwIm3DVertex vert[4];
             xIm3DHelperMakeQuadStrip(vert, pos, width, up, g_WHITE);
+#if IN_JUL19
+            RwIm3DTransform(vert, 4, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+            RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
+            RwIm3DEnd();
+#else
             xIMRenderLegacy(vert, 4, NULL, rwPRIMTYPETRISTRIP);
+#endif
 
             xIm3DHelperRestoreRenderState(old_cull, rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
             xIm3DHelperRestoreRenderState(old_src, rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
@@ -167,8 +177,13 @@ namespace zNPC
                                 0.0f, 0.0f, 0, 0, 0.1f);
         xAnimTableNewTransition(table, "VS_T_WhosThere01", "VS_T_Fire01", NULL, anfire, AnimTransition_Default, 0,
                                 0.0f, 0.0f, 0, 0, 0.1f);
+#if IN_JUL19
+        xAnimTableNewTransition(table, "VS_T_Fire01", "VS_L_FirePause01", anis_visible, NULL,
+                                AnimTransition_Default, 0, 0.0f, 0.0f, 1, 0, 0.1f);
+#else
         xAnimTableNewTransition(table, "VS_T_Fire01", "VS_L_FirePause01", anis_visible, NULL,
                                 AnimTransition_Default, 0, 0.0f, 0.0f, 1, 0, 0.0f);
+#endif
         xAnimTableNewTransition(table, "VS_T_Fire01", "VS_L_WaitWatch01", NULL, anwait, AnimTransition_Default, 0,
                                 0.0f, 0.0f, 0, 0, 0.1f);
         xAnimTableNewTransition(table, "VS_L_FirePause01", "VS_L_WaitWatch01", anis_invisible, anwait, 0, 0, 0.0f,
@@ -248,7 +263,11 @@ namespace zNPC
                 owner->senses.nextLOSCheckTime = 0.0f;
                 owner->senses.Update(owner, 0.0f);
                 facing_player = true;
+#if IN_JUL19
+                angle_diff_coeff *= accuracy_adjuster;
+#else
                 angle_diff_coeff = MAX(0.02f, accuracy_adjuster * angle_diff_coeff);
+#endif
             }
         } else if (xEntGetAnimFlags(owner) & 0x40) {
             shot_timer -= dt;
@@ -276,7 +295,9 @@ namespace zNPC
 
     void violet_shoot::setup()
     {
+#if !IN_JUL19
         angle_diff_coeff = 1.0f;
+#endif
         move::setup();
         owner->get_parameter("ShootFirstRadius", &shoot_first_radius, 10.0f);
         owner->get_parameter("AngleDiffForFacingSeen", &max_angle_diff_seen, 10.0f);
@@ -301,7 +322,9 @@ namespace zNPC
     void violet_shoot::reset()
     {
         shooting = false;
+#if !IN_JUL19
         angle_diff_coeff = 1.0f;
+#endif
         move::reset();
     }
 
@@ -324,10 +347,13 @@ namespace zNPC
         add_behavior(&search_state, -1);
         add_behavior(&shoot_state, -1);
         add_behavior(&attack_state, -1);
+#if !IN_JUL19
         add_behavior(&damage_state, -1);
+#endif
         senses.updateVarsAlways = false;
     }
 
+#if !IN_JUL19
     void violet_gun::setup()
     {
         violet_enemy::setup();
@@ -339,6 +365,7 @@ namespace zNPC
         violet_enemy::reset();
         patrol_state.set_state("PT_L_Patrol01", 0.15f, NULL);
     }
+#endif
 
     void violet_gun::static_scene_setup()
     {

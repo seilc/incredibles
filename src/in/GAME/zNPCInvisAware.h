@@ -20,19 +20,33 @@ namespace zNPC
 
         virtual void setup()
         {
-            common::setup();
+#if IN_JUL19
             state = eVioletEnemyState_NONE;
+#endif
+            common::setup();
+#if !IN_JUL19
+            state = eVioletEnemyState_NONE;
+#endif
         }
 
         virtual void render_extra();
 
         virtual void reset()
         {
-            common::reset();
+#if IN_JUL19
             state = eVioletEnemyState_NONE;
+#endif
+            common::reset();
+#if !IN_JUL19
+            state = eVioletEnemyState_NONE;
+#endif
         }
 
+#if IN_JUL19
+        void set_state(eVioletEnemyState new_state) { state = new_state; }
+#else
         void set_state(eVioletEnemyState new_state);
+#endif
     };
 
     struct violet_patrol : patrol_movepoints
@@ -121,12 +135,18 @@ namespace zNPC
         violet_shoot shoot_state;
         violet_attack attack_state;
         search search_state;
+#if !IN_JUL19
         take_damage damage_state;
+#endif
 
         violet_gun();
+#if !IN_JUL19
         virtual void setup();
+#endif
         virtual const char* get_type_name() const { return "violet|shooter"; }
+#if !IN_JUL19
         virtual void reset();
+#endif
 
         static void static_scene_setup();
     };
