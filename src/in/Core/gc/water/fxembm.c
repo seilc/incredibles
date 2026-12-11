@@ -96,7 +96,11 @@ static RpMTEffect* CreateEMBMEffect()
         rpGX_CC_CPREV, rpGX_CC_TEXC, rpGX_CC_KONST, rpGX_CC_ZERO,
         rpGX_CA_KONST, rpGX_CA_ZERO, rpGX_CA_ZERO, rpGX_CA_ZERO,
         rpGX_TEV_ADD, rpGX_TB_ZERO, rpGX_CS_SCALE_1, TRUE, rpGX_TEVPREV,
+#if IN_JUL19
+        rpGX_TEV_ADD, rpGX_TB_ZERO, rpGX_CS_SCALE_1, TRUE, rpGX_TEVPREV,
+#else
         rpGX_TEV_ADD, rpGX_TB_ADDHALF, rpGX_CS_DIVIDE_2, TRUE, rpGX_TEVPREV,
+#endif
         rpGX_TEV_KCSEL_K0_A, rpGX_TEV_KASEL_1
     };
 
@@ -150,9 +154,15 @@ static RpMTEffect* CreateEMBMEffect()
 }
 
 FxParam EMBM;
+#if IN_JUL19
+F32 BumpHeight = 0.07f;
+F32 BumpWidth = 1.0f;
+F32 Shininess = 0.5f;
+#else
 F32 BumpHeight = 0.05f;
 F32 BumpWidth = 2.0f;
 F32 Shininess = 0.08f;
+#endif
 S32 EnvMode;
 
 static void EffectSet()
@@ -169,7 +179,7 @@ static void EffectClose()
         RpMaterialDestroy(EMBM.material);
         EMBM.material = NULL;
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
         if (EMBM.effect) {
             RpMTEffectDestroy(EMBM.effect);
             EMBM.effect = NULL;
