@@ -157,16 +157,20 @@ void zPlatform_Init(zPlatform* plat, xEntAsset* asset)
         plat->destructible->has_animation = false;
     }
 
+#if !IN_JUL19
     xEntReset(plat);
+#endif
 }
 
 void zPlatform_Setup(zPlatform* plat, xScene* sc)
 {
     zEntSetup(plat);
 
+#if !IN_JUL19
     if (plat->destructible) {
         plat->destructible->base_collision = plat->collModel;
     }
+#endif
 
     xEntMotionSetup(&plat->motion, sc);
 
@@ -208,10 +212,12 @@ void zPlatform_Reset(zPlatform* plat, xScene* sc)
     if (plat->destructible) {
         RpAtomic* imodel = (RpAtomic*)xSTFindAsset(plat->destructible->base_modelID);
         if (imodel) {
+#if !IN_JUL19
             xSurface* surf = NULL;
             if (plat && plat->model) {
                 surf = plat->model->Surf;
             }
+#endif
 
             if (plat->model) {
                 xModelInstanceFree(plat->model);
@@ -220,15 +226,21 @@ void zPlatform_Reset(zPlatform* plat, xScene* sc)
 
             plat->model = xEntLoadModel(NULL, imodel, plat->destructible->base_model);
 
+#if !IN_JUL19
             if (surf && plat && plat->model) {
                 plat->model->Surf = surf;
             }
+#endif
 
             plat->model->Flags &= (U16)~ModelInstance_NoRender;
             plat->model->Pipe.Flags |= ePIPEFORCEOPAQUE_BLEND;
             plat->model->modelID = plat->destructible->base_modelID;
 
+#if IN_JUL19
+            xBoxForModelLocal(plat->bound.box.box, plat->model, false);
+#else
             xBoxForModelLocal(plat->bound.box.box, plat->model, true);
+#endif
             plat->bound.mat = (xMat4x3*)plat->model->Mat;
             xQuickCullForBound(&plat->bound.qcd, &plat->bound);
             xBoundUpdate(&plat->bound);
@@ -667,7 +679,9 @@ void zPlatformBreakaway_Update(zPlatform* plat, xScene* sc, F32 dt)
     case 2:
         plat->tmr -= dt;
         if (plat->tmr <= 0.0f) {
+#if !IN_JUL19
             xSndMgrPlay(xSndMgrGetSoundGroup("Collapse"), 0, &((xMat4x3*)plat->model->Mat)->pos);
+#endif
             zPlatform_BreakawayFallFX(plat, dt);
             plat->state = 3;
 
@@ -966,11 +980,11 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
             xVec3SMulBy((xVec3*)&plat->model->Mat->at, 1.0f / vecLen);
         }
     }
-#endif
 
     if (plat->model && plat->frame) {
         xMat4x3Copy(&plat->frame->mat, (xMat4x3*)plat->model->Mat);
     }
+#endif
 
     S32 moving;
     xVec3* opos = &plat->frame->oldmat.pos;
@@ -1543,7 +1557,11 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         break;
 
     case eEventSetOpacity:
+#if IN_JUL19
+        if (toParam[0] > 0.0f && plat->model) {
+#else
         if (toParam[0] >= 0.0f && plat->model) {
+#endif
             plat->model->Alpha = toParam[0];
         }
 
@@ -1551,20 +1569,18 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         plat->opacity.delta_opacity_2 = toParam[2];
         break;
 
-    case eEventDrivenbyOn:
 #if !IN_JUL19
+    case eEventDrivenbyOn:
         if (plat->driveInfo) {
             plat->driveInfo->flags |= 0x1;
         }
-#endif
         break;
 
     case eEventDrivenbyOff:
-#if !IN_JUL19
         if (plat->driveInfo) {
             plat->driveInfo->flags &= ~0x1;
         }
-#endif
         break;
+#endif
     }
 }

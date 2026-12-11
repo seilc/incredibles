@@ -728,7 +728,7 @@ config.libs = [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zNPCVelocipod.cpp"),
             GameObject(Matching, "in/GAME/zNPCWaterhose.cpp"),
             GameObject(Matching, "in/GAME/zPendulum.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zPlatform.cpp"),
+            GameObject(Matching, "in/GAME/zPlatform.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zPlayer.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zPlayerBase.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zPortal.cpp"),
