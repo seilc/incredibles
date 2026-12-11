@@ -540,7 +540,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xCurveAsset.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xCutscene.cpp"),
             GameObject(Matching, "in/Core/x/xDebug.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU"), "in/Core/x/xDecal.cpp"),
+            GameObject(MatchingFor("US", "FR", "EU", "SEP13"), "in/Core/x/xDecal.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xEnt.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xEntBoulder.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xEntDrive.cpp"),

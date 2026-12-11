@@ -537,6 +537,10 @@ namespace
         memset(used, 0xff, arg.in.vert_size * sizeof(U16));
 
         F32 su = arg.in.uv[0].x, sv = arg.in.uv[0].y;
+#if IN_SEP12 || IN_SEP13
+        F32 du = (arg.in.uv[1].x - su) / arg.in.size.x;
+        F32 dv = (arg.in.uv[1].y - sv) / arg.in.size.y;
+#else
         F32 du = 0.0f;
         if (arg.in.size.x != 0.0f) {
             du = (arg.in.uv[1].x - su) / arg.in.size.x;
@@ -545,6 +549,7 @@ namespace
         if (arg.in.size.y != 0.0f) {
             dv = (arg.in.uv[1].y - sv) / arg.in.size.y;
         }
+#endif
         F32 ux = arg.in.box.upper.x, uy = arg.in.box.upper.y;
 
         for (; it != end_it; it++) {
