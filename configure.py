@@ -437,6 +437,7 @@ cflags_incredibles = [
     "-DBUILDNUM=0",
     f"-DIN_SEP12={int(config.version == 'SEP12')}",
     f"-DIN_SEP13={int(config.version == 'SEP13')}",
+    f"-DIN_JUL19={int(config.version == 'JUL19')}",
     f"-DPAL={int(config.version in ('EU', 'FR'))}",
     f"-DFRENCH={int(config.version == 'FR')}",
     "-prefix prefix.mch",

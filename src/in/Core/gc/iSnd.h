@@ -4,6 +4,9 @@
 #include "xMath.h"
 
 #include <fmod.h>
+#if IN_JUL19
+#include <fmod_errors.h>
+#endif
 
 struct xSndVoiceInfo;
 
