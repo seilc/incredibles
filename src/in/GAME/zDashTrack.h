@@ -89,6 +89,11 @@ namespace zDash
         bool verify_track(const xVec3& point);
         bool swept_sphere_to_track(xSweptSphere& sws);
         void static_sphere_track(const xSphere& sphere, xEnt* ent);
+
+        inline bool unidirectional()
+        {
+            return current_track && current_track->asset && current_triangle < current_track->asset->leavable_start;
+        }
     } // namespace track_system
 } // namespace zDash
 

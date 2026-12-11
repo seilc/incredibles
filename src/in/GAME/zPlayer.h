@@ -108,6 +108,7 @@ struct TalkData
 static const U32 zPLAYER_COLLISION_ENV = 0x1;
 static const U32 zPLAYER_COLLISION_NPC = 0x2;
 static const U32 zPLAYER_COLLISION_STATDYN = 0x4;
+static const U32 zPLAYER_COLLISION_DASH_TRACK = 0x10;
 
 struct zPlayer : zEnt
 {
@@ -130,7 +131,7 @@ struct zPlayer : zEnt
     virtual void Init(xEntAsset* asset);
     virtual void SceneSetup() {}
     virtual void BoundUpdate(xVec3* pos) = 0;
-    virtual bool AllowInteraction(zInteraction*);
+    virtual bool AllowInteraction(zInteraction*) { return true; }
     virtual void AttackHit(bool) {}
     virtual void BeginUpdate(F32 dt);
     virtual void Update(F32 dt);
@@ -142,7 +143,7 @@ struct zPlayer : zEnt
                              xBase* toParamWidget, U32 toParamWidgetID);
     virtual void Reset();
     virtual bool IsDead() const;
-    virtual zTurret* GetTurret() const;
+    virtual zTurret* GetTurret() const { return NULL; }
     virtual void Exit();
     virtual bool Damage(const zCombatDamageInfo& damageInfo);
 
@@ -150,9 +151,9 @@ struct zPlayer : zEnt
 
     virtual xEnt* GetCarriedEntity() { return NULL; }
     virtual S32* GetHeadBones() { return NULL; }
-    virtual void PostRenderCleanup();
-    virtual void RenderCustomUI();
-    virtual bool CanTakeDamage() const;
+    virtual void PostRenderCleanup() {}
+    virtual void RenderCustomUI() {}
+    virtual bool CanTakeDamage() const { return false; }
     virtual void LoadCheckPoint() {}
     virtual void StoreCheckPoint() {}
 
@@ -163,7 +164,7 @@ struct zPlayer : zEnt
     virtual void RenderEffects() {}
     virtual void SetJump(jump* new_jump);
     virtual void GiveHealth(S32, bool) {}
-    virtual void ResetHealth();
+    virtual void ResetHealth() {}
     virtual bool NeedsHealth() const { return false; }
     virtual const xVec3& GetFloorNormal() const { return floor_normal; }
 
@@ -172,7 +173,7 @@ struct zPlayer : zEnt
 
     virtual const xVec3* GetFloorPosition() const { return &floor_pos; }
     virtual const char** GetBoneNames() const { return NULL; }
-    virtual bool IsVisible() const;
+    virtual bool IsVisible() const { return true; }
     virtual void RenderTransparent(F32 alpha);
     virtual bool NeedsIncrediPower() const { return false; }
     virtual void GiveIncrediPower(S16, bool) {}
@@ -196,16 +197,17 @@ struct zPlayer : zEnt
     virtual bool StayOnGround();
     virtual F32 InitialDepenetrationVelocity();
     virtual void ReactiveAnimationCollided() {}
-    virtual xEnt* get_floor_entity();
+    virtual xEnt* get_floor_entity() { return NULL; }
     virtual xVec3 get_target();
     virtual F32 GetScreenFadeTime() { return 0.5f; }
     virtual F32 StartScreenFadeAt() { return 0.0f; }
 
     S32 GetCollisionSpheres(const xSphere** sphereArray);
 
-    virtual bool IsInteractioning();
+    virtual bool IsInteractioning() { return false; }
 
     bool Get_floor_collision() const { return (zPlayerFlags >> 2) & 0x1; }
+    bool Get_floor_interior() const { return (zPlayerFlags >> 3) & 0x1; }
     bool Get_floor_is_npc() const { return (zPlayerFlags >> 14) & 0x1; }
 
     bool Get_collisionOn() const { return (zPlayerFlags >> 4) & 0x1; }

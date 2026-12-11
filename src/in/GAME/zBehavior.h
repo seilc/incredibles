@@ -84,12 +84,12 @@ public:
         behavior::set_owner(new_owner);
     }
 
+    virtual void enter_state(const behavior_implementation*) {}
+
     virtual void enter_state(const behavior* prev_behavior)
     {
         enter_state((const behavior_implementation*)prev_behavior);
     }
-
-    virtual void enter_state(const behavior_implementation*) {}
 };
 
 struct behavior_node
@@ -104,13 +104,13 @@ struct behavior_node
 
 class behavior_manager
 {
+public:
     behavior_node* behavior_list;
     behavior_node* removed_list;
     behavior* current_behavior;
     bool manual_update;
     bool killed;
 
-public:
     behavior_manager()
     {
         behavior_list = NULL;

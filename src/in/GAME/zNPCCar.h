@@ -144,6 +144,16 @@ namespace zNPC
         {
             return get_current_behavior() == &carDriveState || get_current_behavior() == &carFollowSplinePathState;
         }
+
+        F32 get_active_radius()
+        {
+            return active_radius;
+        }
+
+        bool started() const
+        {
+            return has_started;
+        }
     };
 } // namespace zNPC
 

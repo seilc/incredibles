@@ -141,6 +141,12 @@ namespace zDash
         void update_boost(F32 dt);
         virtual void update(xScene&, F32 dt);
         void update_path(F32 dt);
+
+        void enable_cheat() { cheating = true; }
+        void disable_cheat() { cheating = false; }
+        void enable_splines() { spline_enable = true; }
+        void disable_splines() { spline_enable = false; }
+        void freeze() { frozen = true; }
     };
 } // namespace zDash
 
