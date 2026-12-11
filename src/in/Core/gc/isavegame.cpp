@@ -5,6 +5,7 @@
 #include "xRegionSupport.h"
 #include "xstransvc.h"
 #include "xSndMgr.h"
+#include "xutil.h"
 #include "iFile.h"
 #include "iTRC.h"
 #include "zGlobals.h"
@@ -1223,7 +1224,24 @@ static S32 iSG_curKosher(CARDStat* stat, CARDFileInfo* finf)
                 isok = 0;
             }
 
+#if FRENCH
+            U8 game_name[32] = { 0 };
+            if (xSTGetLocalizationEnum() == eRegionFR)
+                strcpy((char*)game_name, "Les Indestructibles");
+            else if (xSTGetLocalizationEnum() == eRegionDE)
+                strcpy((char*)game_name, "Die Unglaublichen");
+            else if (xSTGetLocalizationEnum() == eRegionJP) {
+                U8 mister[32] = "Mr.";
+                U8 incredibles_sjis[32] = "\x83\x43\x83\x93\x83\x4E\x83\x8C\x83\x66\x83\x42\x83\x75\x83\x8B";
+                strtosjis(mister, game_name);
+                strcpy((char*)&game_name[6], (char*)incredibles_sjis);
+            } else
+                strcpy((char*)game_name, "The Incredibles");
+
+            ak = memcmp(blkmap->Title, game_name, strlen((char*)game_name) - 1);
+#else
             ak = memcmp(blkmap->Title, "The Incredibles", strlen("The Incredibles") - 1);
+#endif
             if (ak) {
                 isok = 0;
             }
@@ -1363,7 +1381,23 @@ static char* iSG_bfr_icondata(char* buffer, CARDStat*, char* label, S32 sectsize
 
     sprintf(block.integchk, "The Incredibles");
 
+#if FRENCH
+    U8 game_name[32] = { 0 };
+    if (xSTGetLocalizationEnum() == eRegionFR)
+        strcpy((char*)game_name, "Les Indestructibles");
+    else if (xSTGetLocalizationEnum() == eRegionDE)
+        strcpy((char*)game_name, "Die Unglaublichen");
+    else if (xSTGetLocalizationEnum() == eRegionJP) {
+        U8 mister[32] = "Mr.";
+        U8 incredibles_sjis[32] = "\x83\x43\x83\x93\x83\x4E\x83\x8C\x83\x66\x83\x42\x83\x75\x83\x8B";
+        strtosjis(mister, game_name);
+        strcpy((char*)&game_name[6], (char*)incredibles_sjis);
+    } else
+        strcpy((char*)game_name, "The Incredibles");
+    strncpy((char*)block.Title, (char*)game_name, sizeof(block.Title));
+#else
     strncpy((char*)block.Title, "The Incredibles", sizeof(block.Title));
+#endif
 
     block.Title[sizeof(block.Title) - 1] = '\0';
     if (label) strncpy((char*)block.Description, label, sizeof(block.Description));

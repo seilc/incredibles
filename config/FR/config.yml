@@ -240,6 +240,26 @@ add_relocations:
   type: sda21
   target: "@2856!.sdata2:0x803D38FC"
   addend: -4
+- source: .text:0x8007DCAC
+  type: sda21
+  target: "@1868!.sbss2:0x803D8DF8"
+  addend: -4
+- source: .text:0x8007DD48
+  type: sda21
+  target: "@1878!.sdata2:0x803D3308"
+  addend: -4
+- source: .text:0x8007E1E0
+  type: sda21
+  target: "@1996!.sbss2:0x803D8E40"
+  addend: -4
+- source: .text:0x8007E258
+  type: sda21
+  target: "@2005!.sdata2:0x803D3328"
+  addend: -4
+- source: .text:0x8007E27C
+  type: sda21
+  target: "@2006!.sdata2:0x803D3348"
+  addend: -4
 # Hardcoded linker-symbol and TRK addresses dtk leaves as numbers.
 - source: .init:0x8000381C
   type: hi
