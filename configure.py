@@ -594,7 +594,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xRumbleEmitter.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xRumbleManager.cpp"),
             GameObject(Matching, "in/Core/x/xsavegame.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xScene.cpp"),
+            GameObject(Matching, "in/Core/x/xScene.cpp"),
             GameObject(Matching, "in/Core/x/xScreenWarp.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xScrFx.cpp"),
             GameObject(Matching, "in/Core/x/xserializer.cpp"),

@@ -423,6 +423,9 @@ namespace {
             }
 
             if ((coll->flags & k_HIT_IGNORE_INVISIBLE) && !xEntIsVisible(&ent)) {
+#if IN_JUL19
+                return true;
+#else
                 if (ent.model && ent.model->Surf) {
                     zSurfaceProps* prop = (zSurfaceProps*)ent.model->Surf->moprops;
 
@@ -436,6 +439,7 @@ namespace {
                 } else {
                     return true;
                 }
+#endif
             }
 
             xCollis temp_coll;
