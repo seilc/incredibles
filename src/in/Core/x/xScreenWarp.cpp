@@ -234,11 +234,15 @@ namespace {
                 loc.y *= uvmap_yscale;
 
                 F32 s;
+#if IN_JUL19
+                s = warp->life * warp->iduration;
+#else
                 if (warp->flags & FLAG_8) {
                     s = 0.5f;
                 } else {
                     s = warp->life * warp->iduration;
                 }
+#endif
 
                 animate_cb(uvmap, *warp, loc, radius, intensity, iz, s);
             }
@@ -328,8 +332,10 @@ void xScreenWarp::render(RwCamera* cam)
         return;
 
     uvmap_buffer = (xVec2*)xMEMPUSHTEMP((17 * 17 + 1) * sizeof(xVec2));
+#if !IN_JUL19
     if (uvmap_buffer == NULL)
         return;
+#endif
 
     render_this_frame = animate_uvmap(uvmap_buffer, cam);
 
@@ -687,6 +693,7 @@ namespace {
 
     void render_uvmap(RwCamera*)
     {
+#if !IN_JUL19
 #if !IN_SEP12 && !IN_SEP13 && !(PAL && !FRENCH)
         void* junk_buffer = xMEMPUSHTEMP((FB_XRES * FB_YRES * 2 + 31) / 4);
 #endif
@@ -763,6 +770,7 @@ namespace {
         xMEMPOPTEMP(frame_buffer_raw);
 #if !IN_SEP12 && !IN_SEP13 && !(PAL && !FRENCH)
         xMEMPOPTEMP(junk_buffer);
+#endif
 #endif
     }
 

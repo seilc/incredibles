@@ -433,7 +433,7 @@ in/Core/x/xScrFx.cpp:
 	.rodata     start:0x802D5158 end:0x802D54A8
 	.bss        start:0x80360BF8 end:0x803629E8
 	.sdata      start:0x80426280 end:0x804262E0
-	.sbss       start:0x80429920 end:0x804299B0
+	.sbss       start:0x80429920 end:0x804299B0 align:16
 	.sdata2     start:0x8042D090 end:0x8042D0F8
 
 in/Core/x/xserializer.cpp:
