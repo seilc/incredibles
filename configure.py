@@ -565,7 +565,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xHudUnitMeter.cpp"),
             GameObject(Matching, "in/Core/x/xIni.cpp"),
             GameObject(Matching, "in/Core/x/xJaw.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xJSP.cpp"),
+            GameObject(Matching, "in/Core/x/xJSP.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xLaserBolt.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xLightKit.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xMath.cpp"),
