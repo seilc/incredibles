@@ -612,6 +612,7 @@ bool image_widget::render_offset_rotate_ccw(U32 uLayer)
     return true;
 }
 
+#if !IN_JUL19
 bool image_widget::render_offset_pie(U32 uLayer)
 {
     if (!m_pLayers || uLayer >= m_uLayerCount)
@@ -705,6 +706,7 @@ bool image_widget::render_offset_pie(U32 uLayer)
 
     return true;
 }
+#endif
 
 bool image_widget::render_strobe_effect(U32 uLayer)
 {
@@ -926,6 +928,19 @@ bool image_widget::set_layer_offset(U32 whichLayer, F32 fOffsetX, F32 fOffsetY)
     m_pLayers[whichLayer].fOffsetY = fOffsetY;
     return true;
 }
+
+#if IN_JUL19
+bool image_widget::get_layer_offset(U32 whichLayer, F32& fOffsetX, F32& fOffsetY)
+{
+    if (!m_pLayers || whichLayer >= m_uLayerCount) {
+        return false;
+    }
+
+    fOffsetX = m_pLayers[whichLayer].fOffsetX;
+    fOffsetY = m_pLayers[whichLayer].fOffsetY;
+    return true;
+}
+#endif
 
 bool image_widget::set_layer_alpha(U32 whichLayer, F32 fAlpha)
 {
