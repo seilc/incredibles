@@ -407,7 +407,7 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
 {
 #if IN_SEP12 || IN_SEP13
     S32 iHorizPad, iVertPad; // FAKEMATCH: declaration order
-    U32 iBinkMovieHalfHeight; // FAKEMATCH: declaration order
+    U32 iBinkMovieHalfHeight; // FAKEMATCH: declaration order, type
 #endif
     iPadStopRumble(xglobals->pad0);
 
