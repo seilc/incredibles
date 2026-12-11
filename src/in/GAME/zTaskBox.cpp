@@ -146,6 +146,15 @@ void ztaskbox::disable()
     set_state(STATE_INVALID);
 }
 
+#if IN_JUL19
+bool ztaskbox::enabled()
+{
+    if (!current) return false;
+    if (current == this && flag.enabled) return true;
+    return current->enabled();
+}
+#endif
+
 void ztaskbox::reset()
 {
     disable();
