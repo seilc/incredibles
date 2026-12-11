@@ -182,9 +182,11 @@ void image_widget::render()
         case OFFSET_CENTERPT:
             bRendered = render_one_to_one(uLayer, m_pLayers[uLayer].eType);
             break;
+#if !IN_JUL19
         case OFFSET_PIE:
             bRendered = render_offset_pie(uLayer);
             break;
+#endif
         case ROTATE_CCW:
             bRendered = render_rotate_ccw(uLayer);
             break;
@@ -998,7 +1000,9 @@ void image_widget::set_buffer_to_layer(RENDERTYPE eType)
         m_uVertexCount += 4;
         m_uIndexCount += 6;
         break;
+#if !IN_JUL19
     case OFFSET_PIE:
+#endif
     case COUNTER_CLOCKWISE:
         ADD_TRI(0, 1, 2);
         ADD_TRI(0, 2, 3);

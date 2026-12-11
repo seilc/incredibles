@@ -46,9 +46,14 @@ public:
         BOTTOMLEFT,
         BOTTOMRIGHT,
         TOPRIGHT,
+#if IN_JUL19
+        STROBE_EFFECT,
+        OFFSET_CENTERPT,
+#else
         OFFSET_CENTERPT,
         OFFSET_PIE,
         STROBE_EFFECT,
+#endif
         ROTATE_CCW,
         OFFSET_ROTATE_CCW,
         VARIABLE_TOP,

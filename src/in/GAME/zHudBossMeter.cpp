@@ -198,7 +198,9 @@ namespace zHud
                 lowerright.v = 0.5f;
 
                 m_pStageMeter->set_layer_uvs(STAGE_PIE, upperleft, lowerright);
+#if !IN_JUL19
                 m_pStageMeter->set_layer_type(STAGE_PIE, xhud::image_widget::OFFSET_PIE, xhud::image_widget::BLEND);
+#endif
                 m_pStageMeter->set_layer_value(STAGE_PIE, 0.0f);
                 m_pStageMeter->set_layer_alpha(STAGE_PIE, 0.0f);
             } else {
@@ -208,7 +210,9 @@ namespace zHud
                 lowerright.v = 0.5f;
 
                 m_pStageMeter->set_layer_uvs(STAGE_PIE, upperleft, lowerright);
+#if !IN_JUL19
                 m_pStageMeter->set_layer_type(STAGE_PIE, xhud::image_widget::OFFSET_PIE, xhud::image_widget::BLEND);
+#endif
                 m_pStageMeter->set_layer_value(STAGE_PIE, 1.0f);
                 m_pStageMeter->set_layer_alpha(STAGE_PIE, 1.0f);
                 m_pStageMeter->set_layer_offset(STAGE_PIE, 0.0f, 0.0f);
@@ -220,7 +224,9 @@ namespace zHud
             lowerright.v = 0.8359375f;
 
             m_pStageMeter->set_layer_uvs(STAGE_PIE, upperleft, lowerright);
+#if !IN_JUL19
             m_pStageMeter->set_layer_type(STAGE_PIE, xhud::image_widget::OFFSET_PIE, xhud::image_widget::BLEND);
+#endif
             m_pStageMeter->set_layer_value(STAGE_PIE, 1.0f);
             m_pStageMeter->set_layer_alpha(STAGE_PIE, 1.0f);
             m_pStageMeter->set_layer_offset(STAGE_PIE, -1.0f, -4.0f);
