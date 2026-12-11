@@ -121,7 +121,11 @@ inline void* xMemPushTemp(U32 amt)
 
 #define xMEMALLOC(size, align) xMemAlloc(gActiveHeap, (size), (align))
 #define xMEMGROWALLOC(size) xMemGrowAlloc(gActiveHeap, (size))
+#if IN_JUL19
+#define xMEMPUSHTEMP(amt) iMemPushTemp((amt))
+#else
 #define xMEMPUSHTEMP(amt) xMemPushTemp((amt))
+#endif
 #define xMEMPOPTEMP(pointer) iMemPopTemp((pointer))
 
 inline bool xMemScratchInUse()
