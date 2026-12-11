@@ -31,7 +31,11 @@ static st_STRAN_DATA g_xstdata = {};
 static PKRReadFuncs* g_pkrf;
 static PKRAssetType* g_typeHandlers;
 static char g_localCode[4] = "_US";
+#if IN_JUL19
+static xRegion g_localEnum;
+#else
 static xRegion g_localEnum = eRegionUnknown;
+#endif
 
 static S32 XST_PreLoadScene(st_STRAN_SCENE* sdata, const char* sfile, S32 fileflags);
 static char* XST_translate_sid(U32 sid, char* exten, bool local);
@@ -643,7 +647,16 @@ void xSTSetLocalizationCode(const char* code)
     g_localCode[0] = '_';
     strcpy(g_localCode + 1, code);
 
+#if IN_JUL19
+    for (xRegion iRegion = eRegionUS; iRegion < eRegionCount; iRegion = (xRegion)(iRegion + 1)) {
+        if (stricmp(apszRegionCode[iRegion], code) == 0) {
+            g_localEnum = iRegion;
+            break;
+        }
+    }
+#else
     g_localEnum = xRegionString(code);
+#endif
 }
 
 char* xSTGetLocalizationCode()

@@ -90,7 +90,11 @@ public:
     static void (*mMovieResetCallBack)();
 };
 
+#if IN_JUL19
+#define iTRC_CHECK() iTRCDisk::CheckDVDAndResetState()
+#else
 #define iTRC_CHECK() iTRCDisk::TRCCheck()
+#endif
 
 extern S32 gWasDiskError;
 
