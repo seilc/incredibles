@@ -38,7 +38,11 @@ S32 zParticleSystemWaterfall::get_asset_size() const
 
 S32 zParticleSystemWaterfall::update_particles(U8* mem, S32 count, ptank_pool& apool, F32 dt, void*)
 {
+#if IN_JUL19
+    ptank_pool__pos_color_size& pool = (ptank_pool__pos_color_size&)apool;
+#else
     FPTANK_BEGIN(pos_color_size, apool);
+#endif
     particle_instance* p = (particle_instance*)mem, *end = p + count;
 
     while (p != end) {
@@ -63,21 +67,41 @@ S32 zParticleSystemWaterfall::update_particles(U8* mem, S32 count, ptank_pool& a
         v.x = p->loc.x;
         v.y = p->loc.y;
         v.z = p->loc.z;
+#if IN_JUL19
+        v.w = MAX(p->width, p->height);
+#else
         v.w = p->height;
+#endif
 
         xIF_SPHERE_VISIBLE((RwV3d&)v, v.w) {
+#if IN_JUL19
+            pool.next();
+            if (!pool.valid()) {
+                end = p;
+                break;
+            }
+
+            *pool.pos = p->loc;
+            *pool.color = p->color;
+            pool.size->assign(p->width, p->height);
+#else
             FPTANK_NEXT(pos_color_size);
 
             *pool_pos = p->loc;
             *(U32*)pool_color = *(U32*)&p->color;
             pool_size->assign(p->width, p->height);
+#endif
         }
 
         p++;
     }
 
+#if IN_JUL19
+    return end - (particle_instance*)mem;
+#else
     FPTANK_END(pos_color_size);
     return p - (particle_instance*)mem;
+#endif
 }
 
 void zParticleGeneratorWaterfall::update(F32 dt)
@@ -258,9 +282,15 @@ S32 zParticleSystemWaterfallMist::update_particles(U8* mem, S32 count, ptank_poo
     particle_instance* p = (particle_instance*)mem, *end = p + count;
 
     while (p != end) {
+#if IN_JUL19
+        p->age += p->age_rate * dt;
+
+        F32 t = p->age;
+#else
         p->age += dt;
 
         F32 t = p->age * p->age_rate;
+#endif
         if (t >= 1.0f) {
             *p = *--end;
             continue;
@@ -466,9 +496,15 @@ S32 zParticleSystemWaterfallSplash::update_particles(U8* mem, S32 count, ptank_p
     particle_instance* p = (particle_instance*)mem, *end = p + count;
 
     while (p != end) {
+#if IN_JUL19
+        p->age += p->age_rate * dt;
+
+        F32 t = p->age;
+#else
         p->age += dt;
 
         F32 t = p->age * p->age_rate;
+#endif
         if (t >= 1.0f) {
             *p = *--end;
             continue;
