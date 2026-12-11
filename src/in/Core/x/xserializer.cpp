@@ -2,7 +2,6 @@
 #include "xserializer.h"
 
 #include "xordarray.h"
-#include "xMemMgr.h"
 
 #include <string.h>
 

@@ -15,8 +15,6 @@
 #include "xIM.h"
 #include "xJSP.h"
 #include "xMath.h"
-#include "xMath3.h"
-#include "xMemMgr.h"
 #include "xModel.h"
 #include "xPTankPool.h"
 #include "xQuickCull.h"

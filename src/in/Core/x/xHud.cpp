@@ -14,7 +14,6 @@
 #include "xGlobals.h"
 #include "xLightKit.h"
 #include "xMath.h"
-#include "xMemMgr.h"
 #include "xModelAsset.h"
 #include "xString.h"
 #include "xstransvc.h"

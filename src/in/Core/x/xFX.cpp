@@ -7,7 +7,6 @@
 #include "xGlobals.h"
 #include "xIM.h"
 #include "xMath.h"
-#include "xMemMgr.h"
 #include "xRenderBuffer.h"
 #include "xScene.h"
 #include "xString.h"

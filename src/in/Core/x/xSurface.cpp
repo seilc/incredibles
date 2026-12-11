@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "xSurface.h"
 
-#include "xMemMgr.h"
-
 #include "decomp.h"
 
 static xSurface* surfs = NULL;

@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "iModel.h"
 
-#include "xMath3.h"
-#include "xMemMgr.h"
 #include "xModel.h"
 #include "xVec3.h"
 #include "xGlobals.h"

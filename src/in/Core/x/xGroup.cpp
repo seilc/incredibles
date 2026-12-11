@@ -1,7 +1,6 @@
 #include "xCommon.h"
 #include "xGroup.h"
 
-#include "xMemMgr.h"
 #include "xstransvc.h"
 #include "xEvent.h"
 #include "xRand.h"

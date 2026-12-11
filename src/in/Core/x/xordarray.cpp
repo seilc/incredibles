@@ -1,9 +1,6 @@
 #include "xCommon.h"
 #include "xordarray.h"
 
-#include "xMemMgr.h"
-
-
 void XOrdInit(st_XORDEREDARRAY* array, S32 size, S32 tempAlloc)
 {
     size = (size<1) ? 1 : size;

@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "containers.h"
 
-#include "xMemMgr.h"
-
 void pool_list_base::push_front()
 {
     node_base* node = alloc();

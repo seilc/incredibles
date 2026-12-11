@@ -1,7 +1,6 @@
 #include "xCommon.h"
 #include "xMovePoint.h"
 
-#include "xMemMgr.h"
 #include "xScene.h"
 #include "xSpline.h"
 #include "xRand.h"

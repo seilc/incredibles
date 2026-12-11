@@ -4,7 +4,6 @@
 #include "xEnt.h"
 #include "xGroup.h"
 #include "xIM.h"
-#include "xMemMgr.h"
 #include "xRand.h"
 #include "xScrPulseGlare.h"
 #include "xString.h"

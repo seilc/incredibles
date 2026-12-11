@@ -2,7 +2,6 @@
 #include "xParticleBatch.h"
 
 #include "xGlobals.h"
-#include "xMemMgr.h"
 #include "xMemory.h"
 #include "xutil.h"
 #include "zMain.h"

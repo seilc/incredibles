@@ -1,7 +1,6 @@
 #include "xCommon.h"
 #include "iMemMgr.h"
 
-#include "xMemMgr.h"
 #include "xMemoryManagerFixed.h"
 #include "xMemoryManagerGeneral.h"
 #include "iException.h"

@@ -4,8 +4,6 @@
 #include "xCam.h"
 #include "xGlobals.h"
 #include "xMath.h"
-#include "xMath3.h"
-#include "xMemMgr.h"
 #include "xModel.h"
 #include "xModelBucket.h"
 #include "xMorph.h"

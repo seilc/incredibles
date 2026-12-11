@@ -1,7 +1,6 @@
 #include "xCommon.h"
 #include "xpkrsvc.h"
 #include "xhipio.h"
-#include "xMemMgr.h"
 #include "xOutputMgr.h"
 #include "xutil.h"
 #include "zHashes.h"

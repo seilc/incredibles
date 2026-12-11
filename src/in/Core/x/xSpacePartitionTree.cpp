@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "xSpacePartitionTree.h"
 
-#include "xMemMgr.h"
-
 namespace {
 
 namespace tweak {

@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "xFactory.h"
 
-#include "xMemMgr.h"
-
 #include <string.h>
 
 static S32 OrdTest_infotype(const void* vkey, void* vitem);

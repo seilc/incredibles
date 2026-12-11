@@ -3,7 +3,6 @@
 
 #include "iCamera.h"
 #include "xDebugTweak.h"
-#include "xMemMgr.h"
 #include "xScene.h"
 #include "xutil.h"
 

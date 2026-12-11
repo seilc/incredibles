@@ -1,7 +1,6 @@
 #include "xCommon.h"
 #include "xLightVolume.h"
 
-#include "xMemMgr.h"
 #include "iModel.h"
 
 #define MAX_ACTIVE 64

@@ -3,7 +3,6 @@
 
 #include "xBound.h"
 #include "xEnv.h"
-#include "xMemMgr.h"
 #include "xVolume.h"
 
 #include <string.h>

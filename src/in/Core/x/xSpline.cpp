@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "xSpline.h"
 
-#include "xMemMgr.h"
-
 #include "decomp.h"
 
 #include <cmath>

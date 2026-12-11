@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "xRMemData.h"
 
-#include "xMemMgr.h"
-
 #include <string.h>
 
 void* RyzMemData::operator new(size_t amt, S32, RyzMemGrow* growCtxt)

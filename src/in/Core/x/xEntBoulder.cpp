@@ -4,7 +4,6 @@
 #include "xCollideSweptSphere.h"
 #include "xEvent.h"
 #include "xGroup.h"
-#include "xMemMgr.h"
 #include "xRand.h"
 #include "xShadow.h"
 #include "xSurface.h"

@@ -2,7 +2,6 @@
 #include "zEntHangable.h"
 
 #include "xEvent.h"
-#include "xMath3.h"
 #include "xModel.h"
 #include "xUpdateCull.h"
 #include "zGlobals.h"

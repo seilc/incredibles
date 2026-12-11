@@ -1,7 +1,5 @@
 #include "xCommon.h"
 #include "xEnt.h"
-#include "xMemMgr.h"
-#include "xMath3.h"
 #include "xEvent.h"
 #include "xutil.h"
 #include "xGrid.h"

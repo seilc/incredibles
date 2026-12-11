@@ -4,7 +4,6 @@
 #include "xModel.h"
 #include "xGlobals.h"
 #include "xCam.h"
-#include "xMemMgr.h"
 #include "xMath.h"
 #include "xEnt.h"
 #include "xRenderState.h"

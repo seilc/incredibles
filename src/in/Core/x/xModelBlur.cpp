@@ -7,7 +7,6 @@
 #include "xLightKit.h"
 #include "xDraw.h"
 #include "xMath.h"
-#include "xMemMgr.h"
 #include "iDraw.h"
 #include "zMain.h"
 #include "zRenderState.h"

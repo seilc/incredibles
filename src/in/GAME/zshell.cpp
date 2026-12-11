@@ -3,7 +3,6 @@
 
 #include "xCollideSweptSphere.h"
 #include "xGlobals.h"
-#include "xMemMgr.h"
 #include "xModel.h"
 #include "xModelBucket.h"
 #include "xString.h"
