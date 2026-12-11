@@ -127,6 +127,9 @@ U32 iFileRead(xFile* file, void* buf, U32 size)
     iFileSeek(file, file->ps.real_pos, SEEK_SET);
     iFileSyncAsyncReadActive = TRUE;
 
+#if IN_JUL19
+    iFileReadAsync(file, buf, size, ifilereadCB);
+#else
     for (;;) {
         S32 result = iFileReadAsync(file, buf, size, ifilereadCB);
         if (result != -1) {
@@ -136,6 +139,7 @@ U32 iFileRead(xFile* file, void* buf, U32 size)
         iTRC_CHECK();
         iFileAsyncService();
     }
+#endif
 
     while (iFileSyncAsyncReadActive) {
         iTRC_CHECK();
