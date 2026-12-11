@@ -162,6 +162,11 @@ namespace zNPC
         {
             return mass;
         }
+
+        bool carried()
+        {
+            return commonFlags.carried;
+        }
     };
 
     inline void group_attack::attack(common* owner)

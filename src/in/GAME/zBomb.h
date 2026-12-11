@@ -90,6 +90,11 @@ namespace z
         void destroy();
         void reset();
         bool collided(const xSweptSphere& sws);
+
+        bool carried()
+        {
+            return is_carried;
+        }
     };
 } // namespace z
 

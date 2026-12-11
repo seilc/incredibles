@@ -158,6 +158,8 @@ private:
     F32 hangTimer;
     F32 last_dt;
     F32 comboRunDelayTimer;
+
+protected:
     F32 jumpAttackDelayTimer;
 
 public:
@@ -248,6 +250,15 @@ public:
     void GetBonePos(xVec3* result, S32 index, const xVec3* offset, xMat4x3* matArray);
     void GetBoneDir(xVec3* result, S32 index, const xVec3* dir, xMat4x3* matArray);
     bool IsStaticCarry(xEnt* carried);
+
+    void setThrowTarget(const xVec3* target)
+    {
+        useThrowTarget = (target != NULL);
+        if (useThrowTarget) {
+            throwTarget = *target;
+        }
+    }
+
     virtual void Init(xEntAsset* asset);
     virtual void SceneSetup();
     virtual void Reset();
@@ -323,6 +334,8 @@ public:
     virtual void RegisterCollision(const SphereCollisionResults& scene_collide);
     void Update_FlyCheatMode(F32);
     F32 GetFacingAngle() const;
+    F32 GetStickCameraAngle() const { return lastAngle; }
+    F32 GetStickMagnitude() const { return stickMagnitude; }
     virtual void AbsControl(F32 x, F32 z, F32 dt);
     virtual S32 SwingUpdate(F32, F32, F32);
     F32 LerpTableEval(F32 phase, const F32* lerpTable, S32 numLerp);
@@ -445,12 +458,22 @@ public:
     static U32 anIdleNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleNormalCheck(tran, anim); }
     static U32 anInactiveCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->InactiveCB(tran, anim); }
     static U32 anInactiveCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->InactiveCheck(tran, anim); }
+    static U32 anHitAnyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitAnyCheck(tran, anim); }
+    static U32 anIdleAnyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleAnyCheck(tran, anim); }
+    static U32 anMoveAnyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->MoveAnyCheck(tran, anim); }
+    static U32 anJumpFallCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->JumpFallCheck(tran, anim); }
+    static U32 anHitDoneCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitDoneCheck(tran, anim); }
+    static U32 anAnyStopCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->AnyStopCheck(tran, anim); }
+    static U32 anAnyMoveCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->AnyMoveCheck(tran, anim); }
+    static U32 anJumpSpringCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->JumpSpringCheck(tran, anim); }
 
     void Set_upCloseAndPersonal() { uCommonPlayerFlags |= (1 << 0); }
     void Set_turning() { uCommonPlayerFlags |= (1 << 1); }
     void Set_comboFirst() { uCommonPlayerFlags |= (1 << 3); }
     void Set_stopping() { uCommonPlayerFlags |= (1 << 4); }
     void Set_stopAiming() { uCommonPlayerFlags |= (1 << 5); }
+    void Set_buttonHolding() { uCommonPlayerFlags |= (1 << 6); }
+    void Set_chargeStarted() { uCommonPlayerFlags |= (1 << 7); }
     void Set_usingPower() { uCommonPlayerFlags |= (1 << 8); }
     void Set_turretTime() { uCommonPlayerFlags |= (1 << 9); }
     void Set_needStandUpSpeed() { uCommonPlayerFlags |= (1 << 10); }
@@ -462,6 +485,8 @@ public:
     void Clear_comboFirst() { uCommonPlayerFlags &= ~(1 << 3); }
     void Clear_stopping() { uCommonPlayerFlags &= ~(1 << 4); }
     void Clear_stopAiming() { uCommonPlayerFlags &= ~(1 << 5); }
+    void Clear_buttonHolding() { uCommonPlayerFlags &= ~(1 << 6); }
+    void Clear_chargeStarted() { uCommonPlayerFlags &= ~(1 << 7); }
     void Clear_usingPower() { uCommonPlayerFlags &= ~(1 << 8); }
     void Clear_turretTime() { uCommonPlayerFlags &= ~(1 << 9); }
     void Clear_needStandUpSpeed() { uCommonPlayerFlags &= ~(1 << 10); }
@@ -472,6 +497,8 @@ public:
     bool Get_comboFirst() const { return (uCommonPlayerFlags >> 3) & 0x1; }
     bool Get_stopping() const { return (uCommonPlayerFlags >> 4) & 0x1; }
     bool Get_stopAiming() const { return (uCommonPlayerFlags >> 5) & 0x1; }
+    bool Get_buttonHolding() const { return (uCommonPlayerFlags >> 6) & 0x1; }
+    bool Get_chargeStarted() const { return (uCommonPlayerFlags >> 7) & 0x1; }
     bool Get_usingPower() const { return (uCommonPlayerFlags >> 8) & 0x1; }
     bool Get_turretTime() const { return (uCommonPlayerFlags >> 9) & 0x1; }
     bool Get_needStandUpSpeed() const { return (uCommonPlayerFlags >> 10) & 0x1; }

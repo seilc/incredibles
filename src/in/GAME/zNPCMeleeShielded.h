@@ -36,6 +36,7 @@ namespace zNPC
                               U32 toParamWidgetID);
 
         bool isShielded() { return shielded; }
+        common* get_owner() { return owner; }
     };
 
     struct shield_protect : npc_move

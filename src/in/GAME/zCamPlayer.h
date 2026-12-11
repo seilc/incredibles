@@ -23,6 +23,15 @@ struct zCamPlayer : xCam
     void track_target() { flags |= 0x10000; }
     void track_ground() { flags &= ~0x10000; }
 
+    void set_strafe(bool strafe)
+    {
+        if (strafe) {
+            flags |= 0x80000;
+        } else {
+            flags &= ~0x80000;
+        }
+    }
+
     F32 get_rest_dist_default() const;
     void get_rest_default(rest_config& cfg) const;
     void set_rest(const rest_config& cfg, bool lazy, F32 blend_time);

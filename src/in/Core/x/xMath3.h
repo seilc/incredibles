@@ -466,6 +466,12 @@ inline void xMat4x3Tolocal(xVec3* o, const xMat3x3* m, const xVec3* pos, const x
     xMat3x3Tolocal(o, m, o);
 }
 
+inline void xQuatIdent(xQuat* q)
+{
+    q->v.x = q->v.y = q->v.z = 0.0f;
+    q->s = 1.0f;
+}
+
 inline void xQuatCopy(xQuat* o, const xQuat* q)
 {
     o->s = q->s;

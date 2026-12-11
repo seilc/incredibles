@@ -11,6 +11,7 @@
 #define xfeq0(x) (((x) >= -EPSILON) && ((x) <= EPSILON))
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
 #define MAX(a,b) ((a) > (b) ? (a) : (b))
+#define MIN3(a,b,c) (MIN(MIN((a), (b)), (c)))
 #define MAX3(a,b,c) (MAX(MAX((a), (b)), (c)))
 #define CLAMP(x,a,b) MAX((a), MIN((x), (b)))
 #define xsqr(x) ((x) * (x))

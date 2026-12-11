@@ -9,6 +9,8 @@ struct xFXRibbon;
 struct xMarkerAsset;
 struct pointer_asset;
 
+extern F32 sProjBoundShift;
+
 enum DeathType
 {
     eDeathType_Fade,

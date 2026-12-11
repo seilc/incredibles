@@ -171,7 +171,7 @@ public:
     virtual xCam* get_next() { return NULL; }
     virtual xCamConfigFollow* config_follow() { return NULL; }
 
-    void add_tweaks(const char*);
+    void add_tweaks(const char*) {}
 
     S32 group_index;
     S32 group_flags;
