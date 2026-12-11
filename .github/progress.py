@@ -14,7 +14,7 @@ The message starts with one line for all versions together. It shows:
 - the change in each since PREV_DIR, when it moved and every version has a PREV_DIR report
 - a 🎉 when the percentage passed a multiple of 10% since PREV_DIR
 The second line lists each version's percentage, the names in bold, with its change since PREV_DIR when it moved.
-It takes no 🎉, as the versions mostly pass a multiple of 10% together.
+A version takes a 🎉 only when it reached 100% since PREV_DIR, as the versions mostly pass the other multiples of 10% together.
 
 With PREV_DIR, the Game files whose match changed come next. A file not yet complete also lists its changed functions.
 Newly matched files come first, then rising ones, then falling ones, each group sorted by bytes changed, biggest first.
@@ -205,7 +205,10 @@ def main():
     versions = []
     for ver, (cur, _), prev in rows:
         cur_pct, moved, _, _ = pct_change(cur, prev and prev[0])
-        versions.append(f"**{ver}** {cur_pct:.2f}%" + (f" ({moved:+.2f}%)" if moved is not None else ""))
+        done = prev and 0 < cur.get("total_code", 0) == cur.get("matched_code") \
+            and prev[0].get("matched_code") != prev[0].get("total_code")
+        versions.append(f"**{ver}** {cur_pct:.2f}%" + (f" ({moved:+.2f}%)" if moved is not None else "")
+                        + (" 🎉" if done else ""))
     cur = summed([loaded for _, loaded, _ in rows])
     prev = summed([prev for _, _, prev in rows]) if all(prev for _, _, prev in rows) else None
     cur_pct, moved, gained, party = pct_change(cur, prev)
