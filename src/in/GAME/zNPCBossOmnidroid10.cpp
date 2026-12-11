@@ -3121,7 +3121,11 @@ namespace zNPC
         if (curStage < 5) {
             stageTable[curStage]->Begin(*this);
         } else {
+#if IN_JUL19
+            kill();
+#else
             kill(false);
+#endif
             xEntShow(this);
             for (S32 i = 0; i < 3; i++) {
                 rubbleSystems[i].set_visible(true);
@@ -3129,6 +3133,7 @@ namespace zNPC
         }
     }
 
+#if !IN_JUL19
     void Om10::kill(bool still_collide)
     {
         gOm10Defeated = true;
@@ -3140,6 +3145,7 @@ namespace zNPC
         zThrowableSystemClearAdditionalCollisionHandler();
         common::kill(still_collide);
     }
+#endif
 
     void Om10::SetYaw(F32 yaw)
     {

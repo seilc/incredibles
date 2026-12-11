@@ -436,7 +436,11 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
                 params.damage = 1000;
             }
 
+#if IN_JUL19
+            if (target->baseType == eBaseTypeNPC) {
+#else
             if (target->baseType == eBaseTypeNPC && ((zNPC::common*)target)->giveBonus()) {
+#endif
                 zCombo_Add(runningAttack->comboBonus, (zComboType)runningAttack->comboType);
                 S32 powerMult = zCombo_GetPowerMult();
                 ZPLAYER->GiveIncrediPower(runningAttack->powerBonus * powerMult, false);

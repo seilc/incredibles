@@ -299,7 +299,9 @@ namespace zNPC
         virtual void reset();
         virtual void render_npc();
         virtual void damage(const zCombatDamageInfo& damageInfo);
+#if !IN_JUL19
         virtual void kill(bool still_collide);
+#endif
         virtual S32 operator()(xSweptSphere& sws);
 
         void ResetArms();

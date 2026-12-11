@@ -55,7 +55,9 @@ namespace zNPC
             destroyed_model = xEntLoadModel(NULL, destroyed_model_file);
             *destroyed_model->Mat = *owner->model->Mat;
             destroyed_model->Flags &= (U16)~ModelInstance_NoRender;
+#if !IN_JUL19
             owner->get_parameter("DestroyedCollidable", &destroyed_collidable, false);
+#endif
         }
 
         owner->get_parameter("DeathShrapnel", &deathShrapnelName, NULL);
@@ -81,12 +83,20 @@ namespace zNPC
             zTurretSmokeSystem::add(turretSmoke);
         }
 
+#if IN_JUL19
+        owner->kill();
+#else
         owner->kill(destroyed_collidable);
+#endif
 
         if (destroyed_model) {
+#if IN_JUL19
+            xEntShow(owner);
+#else
             if (!destroyed_collidable) {
                 xEntShow(owner);
             }
+#endif
             swap_model(&owner->model, destroyed_model);
         }
 

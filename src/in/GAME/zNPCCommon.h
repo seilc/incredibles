@@ -14,10 +14,6 @@ namespace zNPC
 {
     struct common : base
     {
-        // simpShadow_embedded and entShadow_embedded seem to be removed
-        // (or moved to the end) in the final game. They're commented out for now,
-        // but feel free to uncomment and move them wherever if they are in fact used.
-
         F32 move_speed_multiply;
         bool invincible;
         F32 near_target_radius;
@@ -47,9 +43,13 @@ namespace zNPC
         navigate* navigation_behavior;
         behavior_manager manager;
         Senses senses;
-        //xShadowSimpleCache simpShadow_embedded;
+#if IN_JUL19
+        xShadowSimpleCache simpShadow_embedded;
+#endif
         F32 shadow_radius;
-        //xEntShadow entShadow_embedded;
+#if IN_JUL19
+        xEntShadow entShadow_embedded;
+#endif
         S16 incredi_power_points;
         S32 grab_bone;
         xVec3 grab_offset;
@@ -79,9 +79,15 @@ namespace zNPC
         virtual void damage(const zCombatDamageInfo& damageInfo);
         virtual void deliver_damage(const zCombatDamageInfo& damageInfo);
         virtual bool valid_damage(const zCombatDamageInfo& damageInfo);
+#if IN_JUL19
+        virtual void kill();
+#else
         virtual void kill(bool still_collide);
+#endif
         virtual bool grabbable(GrabType grabType);
+#if !IN_JUL19
         virtual bool giveBonus() { return true; }
+#endif
         virtual bool punchable();
         virtual void culling_changed() {}
         virtual xEnt* get_target_ent() const { return senses.targetEnt; }

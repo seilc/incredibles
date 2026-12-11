@@ -468,7 +468,11 @@ namespace zNPC
         commonFlags.dying = true;
     }
 
+#if IN_JUL19
+    void common::kill()
+#else
     void common::kill(bool still_collide)
+#endif
     {
         if (commonFlags.active && get_type() != NPC_TYPE_MINE) {
             stats::add("Killed", 1.0f);
@@ -476,11 +480,15 @@ namespace zNPC
 
         imminent_death();
 
+#if IN_JUL19
+        deactivate();
+#else
         if (!still_collide) {
             deactivate();
         } else {
             commonFlags.active = false;
         }
+#endif
 
         manager.exit_states();
         manager.kill();

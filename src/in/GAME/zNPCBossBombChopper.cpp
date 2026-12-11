@@ -898,6 +898,7 @@ namespace zNPC
         }
     }
 
+#if !IN_JUL19
     void boss_bomb_chopper::kill(bool still_collide)
     {
 #if IN_SEP12 || IN_SEP13
@@ -905,6 +906,7 @@ namespace zNPC
         xEntShow(this);
 #endif
     }
+#endif
 
     void boss_bomb_chopper::damage(const zCombatDamageInfo& damageInfo)
     {

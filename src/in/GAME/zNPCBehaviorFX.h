@@ -57,7 +57,9 @@ namespace zNPC
         zShrapnelAsset* shrapnel;
         xVec3 old_pos[2];
         F32 old_dt[2];
+#if !IN_JUL19
         bool destroyed_collidable;
+#endif
 
         virtual const char* getName() { return "shrapnel_death"; }
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);

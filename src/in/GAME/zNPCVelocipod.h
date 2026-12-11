@@ -340,9 +340,17 @@ namespace zNPC
             }
         }
 
+#if IN_JUL19
+        virtual void kill()
+#else
         virtual void kill(bool still_collide)
+#endif
         {
+#if IN_JUL19
+            T::kill();
+#else
             T::kill(still_collide);
+#endif
             stop_sound();
         }
 
@@ -475,7 +483,11 @@ namespace zNPC
         virtual const char* get_type_name() const { return "viper"; }
         virtual void reset();
         virtual void damage(const zCombatDamageInfo& damageInfo);
+#if IN_JUL19
+        virtual void kill();
+#else
         virtual void kill(bool still_collide);
+#endif
         virtual const xVec3& get_aim_dir() const;
     };
 

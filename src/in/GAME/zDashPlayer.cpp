@@ -1356,7 +1356,11 @@ namespace zDash
                     xVec3 direction = npc_car.frame->mat.pos - owner->frame->mat.pos;
                     if (direction.dot(owner->frame->mat.at) < 0.0f &&
                         (*xEntGetPos(&npc_car) - *xEntGetPos(owner)).length2() > xsqr(100.0f)) {
+#if IN_JUL19
+                        npc_car.kill();
+#else
                         npc_car.kill(false);
+#endif
                     }
                 }
             }
