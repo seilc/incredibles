@@ -189,7 +189,11 @@ struct xEnt : xBase
     xFFX* ffx;
     xEnt* driver;
     xEnt* driven;
+#if IN_JUL19
+    S32 driveMode;
+#else
     xEntDriveInfo* driveInfo;
+#endif
     xShadowSimpleCache* simpShadow;
     xEntShadow* entShadow;
     anim_coll_data* anim_coll;

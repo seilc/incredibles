@@ -955,6 +955,7 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
         }
     }
 
+#if !IN_JUL19
     if (plat->driveInfo && (plat->driveInfo->flags & 0x8)) {
         F32 vecLen = xVec3Length((xVec3*)&plat->model->Mat->right);
         if (vecLen > EPSILON) {
@@ -965,6 +966,7 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
             xVec3SMulBy((xVec3*)&plat->model->Mat->at, 1.0f / vecLen);
         }
     }
+#endif
 
     if (plat->model && plat->frame) {
         xMat4x3Copy(&plat->frame->mat, (xMat4x3*)plat->model->Mat);
@@ -1550,15 +1552,19 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         break;
 
     case eEventDrivenbyOn:
+#if !IN_JUL19
         if (plat->driveInfo) {
             plat->driveInfo->flags |= 0x1;
         }
+#endif
         break;
 
     case eEventDrivenbyOff:
+#if !IN_JUL19
         if (plat->driveInfo) {
             plat->driveInfo->flags &= ~0x1;
         }
+#endif
         break;
     }
 }

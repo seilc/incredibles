@@ -83,8 +83,13 @@ void zEntButton_Init(zEntButton* ent, xEntAsset* asset)
 void zEntButton_Move(zEntButton* ent, xScene* s, F32 dt, xEntFrame* frame)
 {
     if (ent->driver) {
+#if IN_JUL19
+        xEntFrame* dframe = ent->driver->frame;
+        if (ent->driveMode == 0) {
+#else
         if (ent->driveInfo == NULL) {
             xEntFrame* dframe = ent->driver->frame;
+#endif
             xVec3 dpos;
 
             xVec3Sub(&dpos, &dframe->mat.pos, &dframe->oldmat.pos);
@@ -213,7 +218,11 @@ void zEntButton_Update(zEntButton* ent, xScene* sc, F32 dt)
                 xEntMotionStop(&ent->motion);
             if (ent->basset->actMethod == 1) {
                 zEntEvent(ent, ent, eEventUnpress);
+#if IN_JUL19
+                xSndMgrPlay(xSndMgrGetSoundGroup("Button_up"), 0, NULL);
+#else
                 xSndMgrPlay(xSndMgrGetSoundGroup("Button_up"), 0, &((xMat4x3*)ent->model->Mat)->pos);
+#endif
             }
             break;
         }
@@ -228,7 +237,11 @@ void zEntButton_Update(zEntButton* ent, xScene* sc, F32 dt)
 
         if (ent->counter > ent->basset->resetDelay && ent->state == 3) {
             zEntEvent(ent, ent, eEventUnpress);
+#if IN_JUL19
+            xSndMgrPlay(xSndMgrGetSoundGroup("Button_up"), 0, NULL);
+#else
             xSndMgrPlay(xSndMgrGetSoundGroup("Button_up"), 0, &((xMat4x3*)ent->model->Mat)->pos);
+#endif
         }
     }
     else if (ent->basset->actMethod == 1) {
@@ -280,9 +293,17 @@ static void zEntButton_Press(zEntButton* ent)
     }
 }
 
+#if IN_JUL19
+static void _PressButtonSound(U32)
+#else
 static void _PressButtonSound(zEntButton* ent, U32)
+#endif
 {
+#if IN_JUL19
+    xSndMgrPlay(xSndMgrGetSoundGroup("Button_press"), 0, NULL);
+#else
     xSndMgrPlay(xSndMgrGetSoundGroup("Button_press"), 0, &((xMat4x3*)ent->model->Mat)->pos);
+#endif
 }
 
 void zEntButton_Press(zEntButton* ent, U32 mask)
@@ -290,7 +311,11 @@ void zEntButton_Press(zEntButton* ent, U32 mask)
     if (ent->basset->buttonActFlags & mask) {
         if (ent->state == 0) {
             zEntEvent(ent, eEventPress);
+#if IN_JUL19
+            _PressButtonSound(mask);
+#else
             _PressButtonSound(ent, mask);
+#endif
         }
     }
 }
@@ -326,7 +351,11 @@ void zEntButton_Hold(zEntButton* ent, U32 mask)
 
         if (ent->state == 0) {
             zEntEvent(ent, eEventPress);
+#if IN_JUL19
+            _PressButtonSound(0);
+#else
             _PressButtonSound(ent, 0);
+#endif
         } else {
             ent->hold = TRUE;
         }
@@ -377,10 +406,18 @@ void zEntButtonEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase
     case eEventToggle:
         if (s->state) {
             zEntEvent(s, s, eEventUnpress);
+#if IN_JUL19
+            xSndMgrPlay(xSndMgrGetSoundGroup("Button_up"), 0, NULL);
+#else
             xSndMgrPlay(xSndMgrGetSoundGroup("Button_up"), 0, &((xMat4x3*)s->model->Mat)->pos);
+#endif
         } else {
             zEntEvent(s, s, eEventPress);
+#if IN_JUL19
+            xSndMgrPlay(xSndMgrGetSoundGroup("Button_press"), 0, NULL);
+#else
             xSndMgrPlay(xSndMgrGetSoundGroup("Button_press"), 0, &((xMat4x3*)s->model->Mat)->pos);
+#endif
         }
         break;
 

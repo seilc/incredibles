@@ -529,6 +529,9 @@ void xEntSetup(xEnt* ent)
             xEnt* dent = (xEnt*)xSceneResolvID(g_xSceneCur, la->dstAssetID);
             if (dent) {
                 ent->driver = dent;
+#if IN_JUL19
+                ent->driveMode = (S32)la->param[0];
+#else
                 if ((S32)la->param[0]) {
                     ent->driveInfo = (xEntDriveInfo*)xMEMALLOC(sizeof(xEntDriveInfo), 0);
 
@@ -551,6 +554,7 @@ void xEntSetup(xEnt* ent)
                 } else {
                     ent->driveInfo = NULL;
                 }
+#endif
 
                 dent->driving_count++;
             }
@@ -621,7 +625,9 @@ void xEntReset(xEnt* ent)
     xEntAddShadowRecFlag(ent);
 
     xMat4x3 frame;
+#if !IN_JUL19
     if (!ent->driver || !ent->driver->frame || !ent->driveInfo || gInSceneResetOrInit) {
+#endif
         xMat3x3Euler(&frame, ent->asset->ang.x, ent->asset->ang.y, ent->asset->ang.z);
 
         xVec3SMulBy(&frame.right, ent->asset->scale.x);
@@ -629,12 +635,14 @@ void xEntReset(xEnt* ent)
         xVec3SMulBy(&frame.at, ent->asset->scale.z);
 
         xVec3Copy(&frame.pos, &ent->asset->pos);
+#if !IN_JUL19
     } else {
         xMat4x3Mul(&frame, &ent->driveInfo->driveMat, &ent->driver->frame->mat);
         if (ent->driver->driving_reset) {
             ent->driveInfo->flags |= 0x4;
         }
     }
+#endif
 
     frame.flags = 0;
 
@@ -1058,6 +1066,7 @@ void xEntMove(xEnt* ent, xScene* sc, F32 dt)
 
     xEntMotionToMatrix(ent, ent->frame);
 
+#if !IN_JUL19
     if (ent->driver && ent->driver->frame && (!ent->driveInfo || (ent->driveInfo->flags & 0x1))) {
         xEntFrame* dframe = ent->driver->frame;
         if (!ent->driveInfo) {
@@ -1113,6 +1122,7 @@ void xEntMove(xEnt* ent, xScene* sc, F32 dt)
             }
         }
     }
+#endif
 
     if (ent->moreFlags & k_MORE_FLAGS_ANIM_COLL)
         anim_coll::post_move(*ent);
