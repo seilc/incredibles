@@ -66,7 +66,7 @@ void meter_widget::updater(F32 dt)
     value += inc_value * dt;
     inc_value += inc_accel * dt;
 
-    if ((inc_value < 0.0f) ? 1 : 0) {
+    if (xsignbit(inc_value)) {
         if (value <= end_value) {
             value = end_value;
             inc_value = 0.0f;
