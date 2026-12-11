@@ -486,7 +486,7 @@ void zGameLoop()
 
         xPadNormalizeAnalog(*globals.pad[globals.currentActivePad], 40, 127);
 
-        *(volatile F32*)&globals.update_dt = sTimeElapsed;
+        *(volatile F32*)&globals.update_dt = sTimeElapsed; // FAKEMATCH: volatile
 
         zGameExtras_SceneUpdate(sTimeElapsed);
 
