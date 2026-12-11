@@ -136,8 +136,10 @@ void xEntMotionReset(xEntMotion* motion, xScene* sc)
 
     if (motion->type == k_XENTMOTIONTYPE_ER) {
         motion->er.state = 0;
+#if !IN_JUL19
         xVec3Copy(&motion->er.a, &motion->asset->er.ret_pos);
         xVec3Add(&motion->er.b, &motion->asset->er.ret_pos, &motion->asset->er.ext_dpos);
+#endif
     }
     else if (motion->type == k_XENTMOTIONTYPE_MP) {
         motion->mp.src = (xMovePoint*)xSceneResolvID(sc, motion->asset->mp.mp_id);
