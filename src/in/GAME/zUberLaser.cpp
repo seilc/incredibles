@@ -220,8 +220,13 @@ uber_laser::uber_laser(xEnt* owner, const xVec3& start, const xVec3& end, F32, x
         laser_render_type = CYLINDER;
     }
 
+#if IN_JUL19
+    charge.setup(&cfg->charge_config);
+    fire.setup(&cfg->fire_config);
+#else
     charge.setup(&cfg->charge_config, false);
     fire.setup(&cfg->fire_config, false);
+#endif
 }
 
 void uber_laser::start_ring()

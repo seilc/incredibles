@@ -8566,7 +8566,9 @@ void zNPCBossOmnidroid::beam_state_type::setup()
     RwTexture* laser_texture = (RwTexture*)xSTFindAsset(HASH_omni_laser);
     laser_raster = !laser_texture ? NULL : RwTextureGetRaster(laser_texture);
 
+#if !IN_JUL19
     ensys.setup(&tweak::state::beam::ensys_cfg, true);
+#endif
     ensys.add_tweaks("NPC|boss|omnidroid|state|beam|");
 
     static const flare_curve_node flare_nodes[3] = {

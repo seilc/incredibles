@@ -20,7 +20,11 @@ void energy_system::scene_setup()
     need_setup = true;
 }
 
+#if IN_JUL19
+void energy_system::setup(xTWEAKABLE config* new_config)
+#else
 void energy_system::setup(xTWEAKABLE config* new_config, bool additive)
+#endif
 {
     static config default_config;
 
@@ -77,6 +81,10 @@ void energy_system::setup(xTWEAKABLE config* new_config, bool additive)
         batch_system.order_group = 'HOBO';
         batch_system.order_index = 0;
         batch_system.pool_type = PGT_POS_COLOR_SIZE;
+#if IN_JUL19
+        batch_system.rs.src_blend = rwBLENDSRCALPHA;
+        batch_system.rs.dst_blend = rwBLENDINVSRCALPHA;
+#else
         if (additive) {
             batch_system.rs.src_blend = rwBLENDONE;
             batch_system.rs.dst_blend = rwBLENDONE;
@@ -84,6 +92,7 @@ void energy_system::setup(xTWEAKABLE config* new_config, bool additive)
             batch_system.rs.src_blend = rwBLENDSRCALPHA;
             batch_system.rs.dst_blend = rwBLENDINVSRCALPHA;
         }
+#endif
         batch_system.rs.flags = ptank_pool::FLAG_BRIGHT;
         batch_system.rs.texture = texture;
         batch_system.stride = sizeof(particle);

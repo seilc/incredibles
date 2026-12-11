@@ -69,7 +69,11 @@ public:
     };
 
     static void scene_setup();
+#if IN_JUL19
+    void setup(xTWEAKABLE config* new_config);
+#else
     void setup(xTWEAKABLE config* new_config, bool additive);
+#endif
     void add_tweaks(const char* prefix);
     static void add_tweaks(const char* prefix, xTWEAKABLE config* energy);
     void emit(const xVec3& pos, const xMat3x3& mat, F32 dt, xVec3* new_target);

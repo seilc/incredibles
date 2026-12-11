@@ -339,7 +339,9 @@ namespace zNPC
 
     void turret_alert::exit_state()
     {
+#if !IN_JUL19
         glow_hide();
+#endif
         attacker.exit_state(owner);
     }
 
@@ -524,7 +526,11 @@ namespace zNPC
             xModelTagSetup(&tag, owner->model, &pos);
         }
 
+#if IN_JUL19
+        energy.setup(NULL);
+#else
         energy.setup(NULL, false);
+#endif
         reset();
     }
 
