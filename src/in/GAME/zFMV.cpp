@@ -49,7 +49,11 @@ static zFMVFile zFMVFileTable[] = {
     { eFMVFile_FMVNJ01b, "FMV\\FMVNJ01b", HASH_FMVNJ01b_subtitle },
     { eFMVFile_FMVNJ01, "FMV\\FMVNJ01", HASH_FMVNJ01_subtitle },
     { eFMVFile_D3, "FMV\\D3", 0 },
+#if IN_SEP12
+    { eFMVFile_PROMO1, "FMV\\PROMO1", 0 },
+#else
     { eFMVFile_PROMO1, "FMV\\PROMO1", HASH_PROMO1_subtitle },
+#endif
 #if IN_SEP12 || IN_SEP13
     { eFMVFile_PROMO2, "FMV\\PROMO2", 0 }
 #else
