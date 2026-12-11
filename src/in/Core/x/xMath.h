@@ -100,6 +100,15 @@ struct xResponseCurve
 
     F32 end_t() const { return get_node(_nodes - 1)->t; }
 
+    // GUESSED NAMES: args
+    F32 clamp_t(F32 t) const
+    {
+        return range_limit(t, start_t(), end_t());
+    }
+
+    U32 nodes() const { return _nodes; }
+    const void* get_curve() const { return curve; }
+
 private:
     void find_active_node(F32 t, size_t stride) const
     {

@@ -128,8 +128,9 @@ struct xLaserBoltEmitter
     void update(F32 dt);
     void render();
     void attach_effects(fx_when_enum when, effect_data* fx, size_t fxsize);
-    bool visible() const;
-    void set_owner(xBase* owner);
+    bool visible() const { return !bolts.empty(); }
+    // GUESSED NAMES: args
+    void set_owner(xBase* owner) { this->owner = owner; }
 
     void perturb_dir(xVec3& dir, F32 rand_ang)
     {

@@ -197,6 +197,12 @@ namespace z
         void activate(const config_type* cfg, const zSmashRingEmitter::config_type* smash_ring_cfg,
                       const xDecal::emit_context* explode_decal, explode_notify_callback explode_notify,
                       void* explode_notify_context);
+        // GUESSED NAMES: args
+        void set_smash_ring_config(const zSmashRingEmitter::config_type* cfg)
+        {
+            smash_ring_cfg = cfg;
+        }
+
         void deactivate();
         void update(F32 dt);
         void render();
@@ -214,6 +220,7 @@ namespace z
         void refresh_shadow();
         void render_shadow();
         xModelInstance* get_model() { return model; }
+        const xMat4x3& get_matrix() const { return mat; }
     };
 
     class rubble_chunk

@@ -336,9 +336,19 @@ inline F32 xMat3x3LookVec3(xMat3x3& mat, const xVec3& at)
     return mag;
 }
 
+inline F32 xMat3x3LookVec4(xMat3x3& mat, const xVec3& at, const xVec3& hint_right)
+{
+    return xMat3x3LookVec4(mat, at.x, at.y, at.z, hint_right);
+}
+
 inline F32 xMat3x3LookAt4(xMat3x3& mat, const xVec3& from, const xVec3& to, const xVec3& hint_right)
 {
     return xMat3x3LookVec4(mat, to.x - from.x, to.y - from.y, to.z - from.z, hint_right);
+}
+
+inline F32 xMat3x3LookVec5(xMat3x3& mat, const xVec3& at, const xVec3& hint_up)
+{
+    return xMat3x3LookVec5(mat, at.x, at.y, at.z, hint_up);
 }
 
 inline void xMat3x3LookVec(const xVec3& at, xVec3& right, xVec3& up)
@@ -504,6 +514,19 @@ inline void xQuatToLookVec(const xQuat* q, xVec3* v)
     v->x = txz - tsy;
     v->y = tyz + tsx;
     v->z = 1.0f - txx - tyy;
+}
+
+inline F32 xQuatGetAngle(const xQuat* q)
+{
+    if (q->s > 0.99999f) {
+        return 0.0f;
+    }
+
+    if (q->s < -0.99999f) {
+        return 2.0f * M_PI;
+    }
+
+    return 2.0f * xacos(q->s);
 }
 
 inline F32 xQuatGetAngleDiff(const xQuat* q0, const xQuat* q1)

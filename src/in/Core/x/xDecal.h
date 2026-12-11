@@ -189,6 +189,7 @@ struct xDecalEmitter
     void debug_update(F32 dt);
     void debug_update_curve();
     bool debug_need_update() const;
+    void add_tweaks(const char*) {}
 };
 
 inline bool xDecalEmitter::debug_need_update() const { return false; }

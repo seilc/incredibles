@@ -185,6 +185,26 @@ inline F32 xMath2NearestPointOnLine(F32& Px, F32& Py, F32 Cx, F32 Cy, F32 Ax, F3
     return t;
 }
 
+inline F32 xMath2NearestPointOnLine(F32 Cx, F32 Cy, F32 Ax, F32 Ay, F32 Bx, F32 By)
+{
+    F32 ABx = Bx - Ax;
+    F32 ABy = By - Ay;
+    F32 ACx = Cx - Ax;
+    F32 ACy = Cy - Ay;
+
+    F32 AB_AC = ABx * ACx + ABy * ACy;
+    if (AB_AC <= 0.0f) {
+        return 0.0f;
+    }
+
+    F32 AB_AB = ABx * ABx + ABy * ABy;
+    if (AB_AC >= AB_AB) {
+        return 1.0f;
+    }
+
+    return AB_AC / AB_AB;
+}
+
 inline F32 xMath2DistancePointToLine(F32& Px, F32& Py, F32 Cx, F32 Cy, F32 Ax, F32 Ay, F32 Bx, F32 By)
 {
     xMath2NearestPointOnLine(Px, Py, Cx, Cy, Ax, Ay, Bx, By);

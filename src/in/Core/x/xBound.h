@@ -70,6 +70,19 @@ inline void xBoundFromBox(xBound& bound, const xVec3& lower, const xVec3& upper)
 
 inline void xBoundFromBox(xBound& bound, const xBox& box) { xBoundFromBox(bound, box.lower, box.upper); }
 
+inline void xBoundFromOBB(xBound& bound, const xVec3& lower, const xVec3& upper, xMat4x3* mat)
+{
+    bound.type = k_XBOUNDTYPE_OBB;
+    bound.box.box.lower = lower;
+    bound.box.box.upper = upper;
+    bound.box.center.x = 0.5f * (upper.x + lower.x);
+    bound.box.center.y = 0.5f * (upper.y + lower.y);
+    bound.box.center.z = 0.5f * (upper.z + lower.z);
+    bound.mat = mat;
+    xMat4x3Toworld(&bound.box.center, bound.mat, &bound.box.center);
+    xQuickCullForBound(&bound.qcd, &bound);
+}
+
 inline bool xSphereHitsBound(const xSphere& o, const xBound& b) { return xSphereHitsBound(o.center, o.r, b); }
 
 #endif
