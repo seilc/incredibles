@@ -55,7 +55,9 @@ char* diskNotIdentifiedMessage[eRegionCount] = {
     "",
     "",
     "",
-#if FRENCH
+#if IN_SEP12 || IN_SEP13
+    "Bitte waren... Die Unglaublichen-Disc wird gepr\374ft.",
+#elif FRENCH
     "Bitte warten... Die Die Unglaublichen-Disc wird gelesen.",
 #else
     "Bitte warten... Die Unglaublichen-Disc wird gepr\374ft.",
@@ -63,7 +65,7 @@ char* diskNotIdentifiedMessage[eRegionCount] = {
     "",
     "",
     "",
-#if PAL && !FRENCH
+#if IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
     "Merci de patienter... Recherche du disque Les\240Indestructibles en cours.",
 #else
     "Merci de patienter... Recherche du disque Les Indestructibles en cours.",
@@ -115,7 +117,9 @@ char* diskNoDiskMessage[eRegionCount] = {
     "",
     "Coloca el disco de Los Incre\355bles.",
     "",
-#if PAL && !FRENCH
+#if IN_SEP12 || IN_SEP13
+    "Veuillez ins\351rer le disque 'The Incredibles'.",
+#elif PAL && !FRENCH
     "Veuillez ins\351rer le disque Les\240Indestructibles.",
 #else
     "Veuillez ins\351rer le disque Les Indestructibles.",
@@ -139,7 +143,7 @@ char* diskWrongDiskMessage[eRegionCount] = {
     "",
     "",
     "",
-#if PAL
+#if IN_SEP12 || IN_SEP13 || PAL
     "Bitte legen Sie die Die Unglaublichen-Disc ein.",
 #else
     "Bitte legen Sie die \"Die Unglaublichen - The Incredibles\" Disc ein.",
@@ -147,7 +151,7 @@ char* diskWrongDiskMessage[eRegionCount] = {
     "",
     "Coloca el disco de Los Incre\355bles.",
     "",
-#if PAL && !FRENCH
+#if IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
     "Veuillez ins\351rer le disque Les\240Indestructibles.",
 #else
     "Veuillez ins\351rer le disque Les Indestructibles.",
@@ -177,7 +181,7 @@ char* diskRetryMessage[eRegionCount] = {
     "",
     "La lecture du disque a \351chou\351. Veuillez vous r\351f\351rer au manuel d'instructions Nintendo GameCube pour de plus amples informations.",
     "Impossibile leggere il disco di gioco. Per ulteriori indicazioni consulta il manuale di istruzioni del Nintendo GameCube.",
-#if PAL && !FRENCH
+#if IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
     "\203f\203B\203X\203N\202\360\223\307\202\337\202\334\202\271\202\361\202\305\202\265\202\275\201B \202\255\202\355\202\265\202\255\202\315\201A-{\221\314\202\314\216\346\210\265\220\340-\276\217\221\202\360 \202\250\223\307\202\335\202\255\202\276\202\263\202\242\201B",
 #else
     "\203f\203B\203X\203N\202\360\223\307\202\337\202\334\202\271\202\361\202\305\202\265\202\275\201B \202\255\202\355\202\265\202\255\202\315\201A\226{\221\314\202\314\216\346\210\265\220\340\226\276\217\221\202\360 \202\250\223\307\202\335\202\255\202\276\202\263\202\242\201B",
@@ -205,7 +209,7 @@ char* diskFatalMessage[eRegionCount] = {
     "",
     "Une erreur est survenue. Eteignez la console et r\351f\351rez-vous au manuel d'instructions Nintendo GameCube pour de plus amples informations.",
     "Si \350 verificato un errore. Spegni e consulta il manuale di istruzioni del Nintendo GameCube per ulteriori indicazioni.",
-#if PAL && !FRENCH
+#if IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
     "\203G\203\211\201[\202\252\224\255\220\266\202\265\202\334\202\265\202\275\201B -{\221\314\202\314\203p\203\217\201[\203{\203^\203\223\202\360\211\237\202\265\202\304\223d\214\271\202\360OFF\202\311\202\265\201A -{\221\314\202\314\216\346\210\265\220\340-\276\217\221\202\314\216w\216\246\202\311\217]\202\301\202\304\202\255\202\276\202\263\202\242\201B",
 #else
     "\203G\203\211\201[\202\252\224\255\220\266\202\265\202\334\202\265\202\275\201B \226{\221\314\202\314\203p\203\217\201[\203{\203^\203\223\202\360\211\237\202\265\202\304\223d\214\271\202\360OFF\202\311\202\265\201A \226{\221\314\202\314\216\346\210\265\220\340\226\276\217\221\202\314\216w\216\246\202\311\217]\202\301\202\304\202\255\202\276\202\263\202\242\201B",
