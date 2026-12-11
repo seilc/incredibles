@@ -87,8 +87,8 @@ static st_HIPLOADDATA* HIPLCreate(const char* filename, char* dblbuf, S32 bufsiz
 
     for (i = 0; i < MAX_LOADINST; i++)
         if (!(g_loadlock & (1 << i))) {
-            g_loadlock |= (1 << i);
             uselock = i;
+            g_loadlock |= 1 << i;
             lddata = &g_hiploadinst[i];
             break;
         }
