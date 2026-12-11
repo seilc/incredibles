@@ -1,12 +1,12 @@
 # See config.example.yml for documentation.
-object_base: orig/GICP78
+object_base: orig/EU
 object: sys/main.dol
 hash: c73f9b261a25c4109626757f1b992662b4df886d
-symbols: config/GICP78/symbols.txt
-splits: config/GICP78/splits.txt
+symbols: config/EU/symbols.txt
+splits: config/EU/splits.txt
 # Change this to match the linker version.
 # See config.example.yml for a list.
-ldscript_template: config/GICP78/ldscript.tpl
+ldscript_template: config/EU/ldscript.tpl
 
 # Pool references taken minus 4, which dtk gives to the previous symbol.
 # That symbol can be in another object, or in the same object's section (xsavegame's .sbss2).

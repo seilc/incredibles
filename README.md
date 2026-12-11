@@ -1,15 +1,15 @@
 # The Incredibles
 
-[![Build Status]][actions] [![GICE78 Progress]][treemap] [![GICF78 Progress]][treemap] [![GICP78 Progress]][treemap] [![GICJ78_20040913 Progress]][treemap] [![GICE78_20040912 Progress]][treemap] [![GICE78_20040719 Progress]][treemap] <!--[![Code Progress]][progress] [![Data Progress]][progress]--> [![Discord Badge]][discord]
+[![Build Status]][actions] [![US Progress]][treemap] [![FR Progress]][treemap] [![EU Progress]][treemap] [![SEP13 Progress]][treemap] [![SEP12 Progress]][treemap] [![JUL19 Progress]][treemap] <!--[![Code Progress]][progress] [![Data Progress]][progress]--> [![Discord Badge]][discord]
 
 [Build Status]: https://github.com/seilc/incredibles/actions/workflows/build.yml/badge.svg
 [actions]: https://github.com/seilc/incredibles/actions/workflows/build.yml
-[GICE78 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGICE78.json
-[GICF78 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGICF78.json
-[GICP78 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGICP78.json
-[GICJ78_20040913 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGICJ78_20040913.json
-[GICE78_20040912 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGICE78_20040912.json
-[GICE78_20040719 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGICE78_20040719.json
+[US Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FUS.json
+[FR Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FFR.json
+[EU Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FEU.json
+[SEP13 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FSEP13.json
+[SEP12 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FSEP12.json
+[JUL19 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FJUL19.json
 [treemap]: https://seilc.github.io/incredibles/treemap.png
 <!--
 decomp.dev progress badges (hidden until the project is registered on decomp.dev)
@@ -42,14 +42,14 @@ guesses where the binaries don't show them.
 
 ## Versions
 
-| Version | What it is |
-| --- | --- |
-| `GICE78` | Retail, USA |
-| `GICF78` | Retail, France (*Les Indestructibles*) |
-| `GICP78` | Retail, Europe |
-| `GICJ78_20040913` | [Japanese demo disc, Build 302 (Sep 13, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_13,_2004_TGS_demo)) |
-| `GICE78_20040912` | [Prototype, USA, Build 300 (Sep 12, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_12,_2004_prototype)) |
-| `GICE78_20040719` | [Prototype, USA (Jul 19, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Jul_19,_2004_prototype)) |
+| Version | Disc ID | What it is |
+| --- | --- | --- |
+| `US` | `GICE78` | Retail, USA |
+| `FR` | `GICF78` | Retail, France (*Les Indestructibles*) |
+| `EU` | `GICP78` | Retail, Europe |
+| `SEP13` | `GICJ78` | [Japanese demo disc, Build 302 (Sep 13, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_13,_2004_TGS_demo)) |
+| `SEP12` | `GICE78` | [Prototype, USA, Build 300 (Sep 12, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_12,_2004_prototype)) |
+| `JUL19` | `GICE78` | [Prototype, USA (Jul 19, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Jul_19,_2004_prototype)) |
 
 ## Dependencies
 
@@ -97,16 +97,16 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
   git clone https://github.com/seilc/incredibles.git
   ```
 
-- Using [Dolphin Emulator](https://dolphin-emu.org/), extract your game to `orig/<VERSION>`, such as `orig/GICE78`.
+- Using [Dolphin Emulator](https://dolphin-emu.org/), extract your game to `orig/<VERSION>`, such as `orig/US`.
   - To save space, the only necessary file is `sys/main.dol`. Any others can be deleted.
 - Configure:
 
   ```sh
-  python configure.py                       # USA
-  python configure.py -v GICE78_20040719    # Jul 19, 2004 prototype
+  python configure.py             # USA
+  python configure.py -v JUL19    # Jul 19, 2004 prototype
   ```
 
-  Leave out `-v` to get `GICE78`. Any version from the table above works.
+  Leave out `-v` to get `US`. Any version from the table above works.
 
 - Build:
 

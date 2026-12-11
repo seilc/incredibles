@@ -38,7 +38,7 @@ import sys
 from pathlib import Path
 
 GAME = "Incredibles"
-VERSIONS = ["GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912", "GICE78_20040719"]
+VERSIONS = ["US", "FR", "EU", "SEP13", "SEP12", "JUL19"]
 MAIN_VERSIONS = VERSIONS[:1]  # a line each, the other versions share one
 USERNAME = "Mr. Incredible"
 CATEGORY = "game"
