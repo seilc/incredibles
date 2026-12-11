@@ -87,6 +87,7 @@ namespace {
 
     xFXCameraTexture camtex;
 
+#if !IN_JUL19
     void render_model_now(xModelInstance* model)
     {
         if ((model->Flags & (ModelInstance_Render | ModelInstance_NoRender)) == ModelInstance_Render) {
@@ -134,6 +135,7 @@ namespace {
             }
         }
     }
+#endif
 
 }
 
@@ -436,11 +438,14 @@ void xModelBlur::free_activity(activity_data* activity)
     }
 }
 
+#if !IN_JUL19
 static U32* FBSaveMem;
 static U32* textureMem;
+#endif
 
 void xModelBlur::render()
 {
+#if !IN_JUL19
     if (!tweak::render_texture) {
         if (!tweak::render) return;
         if (activity->cards_size <= 0) {
@@ -610,8 +615,10 @@ void xModelBlur::render()
 #endif
 
     zRenderState(SDRS_AlphaModels);
+#endif
 }
 
+#if !IN_JUL19
 void xModelBlur::render_cards(const xFRect& src_rect, F32 xoff0, F32 yoff0, F32 xoff1, F32 yoff1)
 {
     RwRaster* draw_raster = RwCameraGetRaster(RwCameraGetCurrentCamera());
@@ -747,3 +754,4 @@ void xModelBlur::render_cards(const xFRect& src_rect, F32 xoff0, F32 yoff0, F32 
 
     fr.end_render();
 }
+#endif
