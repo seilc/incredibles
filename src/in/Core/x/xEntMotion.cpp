@@ -636,12 +636,12 @@ static void xEntPenMove(xEntMotion* motion, xScene*, F32 dt, xEntFrame* frame)
 
     if (rem < dt && rem > 0.0f) {
         xMat4x3Copy(&frame->mat, &motion->pen.omat);
-        frame->mode = 0x11;
+        frame->mode = k_XENT_SET_POS | k_XENT_SET_ROT;
     } else {
         xMat4x3 delta_mat;
         xMat4x3Rot(&delta_mat, &frame->mat.at, dangle, &pen->top);
         xMat4x3Mul(&frame->mat, &frame->mat, &delta_mat);
-        frame->mode = 0x41;
+        frame->mode = k_XENT_SET_POS | 0x40;
     }
 }
 

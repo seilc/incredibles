@@ -45,10 +45,16 @@ typedef void(*xEntCollisPostCallback)(xEnt*, xScene*, F32, xEntCollis*);
 typedef U32(*xEntCollisDepenQueryCallback)(xEnt*, xEnt*, xScene*, F32, xCollis*);
 
 // xEntFrame::mode
+#define k_XENT_SET_POS (1 << 0) // GUESSED NAME
 #define k_XENT_SET_DPOS (1 << 1)
 #define k_XENT_SET_VEL (1 << 2)
+#define k_XENT_SET_DVEL (1 << 3) // GUESSED NAME
 #define k_XENT_SET_ROT (1 << 4)
 #define k_XENT_SET_DROT (1 << 5)
+
+// GUESSED NAMES
+#define k_XENT_DROT_EULER (1 << 10)
+#define k_XENT_LOCAL_DPOS (1 << 11)
 
 // xEnt::flags
 #define k_XENT_IS_VISIBLE ((U8)(1 << 0))

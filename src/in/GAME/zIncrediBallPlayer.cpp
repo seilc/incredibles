@@ -1416,8 +1416,8 @@ namespace zIncrediBall
         xModelEval(da_ball_model);
 
         frame->mode = 0;
-        frame->mode &= ~0x400;
-        frame->mode &= ~0x800;
+        frame->mode &= ~k_XENT_DROT_EULER;
+        frame->mode &= ~k_XENT_LOCAL_DPOS;
         xVec3Init(frame->setDpos(), 0.0f, 0.0f, 0.0f);
 
         speed = velocity.length();

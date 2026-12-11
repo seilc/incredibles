@@ -1545,7 +1545,7 @@ namespace zNPC
         }
 
         owner->frame->mode &= ~(k_XENT_SET_DPOS | k_XENT_SET_VEL);
-        owner->frame->mode |= 0x1;
+        owner->frame->mode |= k_XENT_SET_POS;
 
         if ((flags & 0x18) == 0x10) {
             if (!(flags & 0x80)) {

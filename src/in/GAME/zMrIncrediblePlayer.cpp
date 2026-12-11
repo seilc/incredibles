@@ -521,7 +521,7 @@ bool zMrIncrediblePlayer::LedgeMove(F32 dt)
         }
     }
 
-    frame->mode |= 0x1;
+    frame->mode |= k_XENT_SET_POS;
 
     return len > EPSILON;
 }
@@ -688,8 +688,8 @@ void zMrIncrediblePlayer::Move(xScene* s, F32 dt, xEntFrame* frame)
     bool isHanging = ledge.state != LedgeState_None;
 
     frame->mode = 0;
-    frame->mode &= ~0x400;
-    frame->mode &= ~0x800;
+    frame->mode &= ~k_XENT_DROT_EULER;
+    frame->mode &= ~k_XENT_LOCAL_DPOS;
 
     if (!IsDead() && !isHanging) {
         F32 px = -globals.pad0->analog1.x, pz = -globals.pad0->analog1.y;
@@ -2190,7 +2190,7 @@ void zMrIncrediblePlayer::Update_ZipLineStateInitial(F32 dt)
         }
     }
 
-    frame->mode = 1;
+    frame->mode = k_XENT_SET_POS;
     collis->pen = 0;
     zip.switch_type = SWITCH_NONE;
     zip.switching = SWITCH_NONE;
@@ -2996,7 +2996,7 @@ bool zMrIncrediblePlayer::Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3
 
     bool moving = movingLeft || movingRight;
     if (moving) {
-        frame->mode |= 0x1;
+        frame->mode |= k_XENT_SET_POS;
         frame->mat.pos += horizontalDirection;
         ledge.flags.allowedToMove = 1;
         if (ledge_dirt_time <= 0.0f) {
