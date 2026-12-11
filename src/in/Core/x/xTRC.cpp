@@ -199,7 +199,11 @@ void render_mem_card_no_space(S32 needed, S32 available, S32 neededFiles, bool e
     if (neededFiles == 0 && needed > available) {
         error_text = "{i:text_mem_card_no_space_overwrite}";
     }
+#if IN_SEP12 || IN_SEP13
+    else if (neededFiles > 0 || needed > available) {
+#else
     else if (neededFiles > 0 || needed > available || neededFiles == -1) {
+#endif
         error_text = "{i:text_mem_card_no_space_no_save}";
     }
     RenderText(error_text, enabled);
