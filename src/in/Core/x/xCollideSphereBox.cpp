@@ -428,11 +428,11 @@ S32 xSweptSphereToOBB(xSweptSphere* sws, const xBox* box, const xMat4x3* mat)
         return FALSE;
     }
 
-    xVec3 old_start = sws->start, old_end = sws->end, old_dir = sws->dir;
+    xVec3 old_start = sws->start;
+    xVec3 old_end = sws->end;
+    xVec3 old_dir = sws->dir;
     F32 old_dist = sws->dist;
-
     F32 box_scale = mat->at.length();
-
     xMat4x3Tolocal(&sws->start, mat, &old_start);
     xMat4x3Tolocal(&sws->end, mat, &old_end);
 
@@ -447,8 +447,8 @@ S32 xSweptSphereToOBB(xSweptSphere* sws, const xBox* box, const xMat4x3* mat)
         return FALSE;
     }
 
-    F32 old_radius = sws->radius, old_curdist = sws->curdist;
-
+    F32 old_radius = sws->radius;
+    F32 old_curdist = sws->curdist;
     sws->radius /= box_scale;
     sws->curdist /= box_scale;
 

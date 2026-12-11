@@ -315,7 +315,8 @@ void module_type::render_rings()
     xVec2* uv;
     U32* color;
     S32 verts_size, last_raster_id = -1;
-    ring_type* ring = rings, *end_ring = ring + rings_used;
+    ring_type* ring = rings;
+    ring_type* end_ring = ring + rings_used;
     for (; ring != end_ring; ring++) {
         S32 raster_id = ring->sort_key >> 24;
         if (raster_id != last_raster_id) {

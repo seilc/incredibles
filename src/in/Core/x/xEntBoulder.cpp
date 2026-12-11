@@ -778,8 +778,8 @@ static S32 GetBoulderForGenerating(xBoulderGenerator* bg)
 {
     S32 i = 0;
     S32 j, oldestCulled = -1;
-    S32 minAge = bg->numBoulders >> 1, numList = bg->numBoulders;
-
+    S32 minAge = bg->numBoulders >> 1;
+    S32 numList = bg->numBoulders;
     for (j = 0; j < numList; j++) {
         i = j + bg->nextBoulder;
         if (i >= numList) i -= numList;

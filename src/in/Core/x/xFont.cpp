@@ -127,9 +127,10 @@ basic_rect<S32> find_bounds(const xColor* bits, const basic_rect<S32>& r, S32 pi
     const xColor* p = bits;
     S32 pmode = (p->r == p->g && p->g == p->b) && p->r >= 240;
 
-    S32 minx = r.x + r.w, maxx = r.x - 1;
-    S32 miny = r.y + r.h, maxy = r.y - 1;
-
+    S32 minx = r.x + r.w;
+    S32 maxx = r.x - 1;
+    S32 miny = r.y + r.h;
+    S32 maxy = r.y - 1;
     for (S32 y = r.y; p != endp; p += diff, ++y) {
         const xColor* endline = p + r.w;
         for (S32 x = r.x; p != endline; ++p, ++x) {
@@ -141,7 +142,6 @@ basic_rect<S32> find_bounds(const xColor* bits, const basic_rect<S32>& r, S32 pi
             }
         }
     }
-
     basic_rect<S32> b;
     b.x = minx;
     b.y = miny;
@@ -1505,9 +1505,9 @@ void xtextbox::layout::calc(const xtextbox& ctb, size_t start_text)
 
     size_t text_index = start_text;
     size_t text_size = !tb.text_sizes ? TEXT_SIZE_UNBOUNDED : tb.text_sizes[text_index];
-    const char *s = tb.texts[text_index], *end = s + text_size;
+    const char* s = tb.texts[text_index];
+    const char* end = s + text_size;
     text_index++;
-
     for (;;) {
         const char* next;
 
@@ -1701,12 +1701,12 @@ F32 xtextbox::layout::yextent(F32 max, S32& size, S32 begin_jot, S32 end_jot) co
 
 bool xtextbox::layout::changed(const xtextbox& ctb)
 {
-    U32 flags1 = tb.flags & 0x70, flags2 = ctb.flags & 0x70;
+    U32 flags1 = tb.flags & 0x70;
+    U32 flags2 = ctb.flags & 0x70;
     if (tb.text_hash != ctb.text_hash || tb.font.id != ctb.font.id || tb.font.width != ctb.font.width ||
         tb.font.height != ctb.font.height || tb.font.space != ctb.font.space || tb.bounds.w != ctb.bounds.w ||
         flags1 != flags2 || tb.line_space != ctb.line_space)
         return true;
-
     for (S32 i = dynamics_size; i > 0;) {
         i--;
         jot& j = _jots[dynamics[i]];
@@ -2031,8 +2031,8 @@ void render_tag_model(const xtextbox::jot& j, const xtextbox& tb, F32 x, F32 y)
     const model_tag_context& mtc = *(const model_tag_context*)j.context;
 
     basic_rect<F32> dst = mtc.dst; dst.move(x, y);
-    xVec3 from = { 0, 0, 1 }, to = { 0, 0, -0.001f };
-
+    xVec3 from = { 0, 0, 1 };
+    xVec3 to = { 0, 0, -0.001f };
     xMat4x3 frame;
     xMat3x3Euler(&frame, &mtc.rot);
     F32 ir = mtc.o.r <= 0 ? 1.0f : 0.5f / mtc.o.r;
@@ -2339,11 +2339,11 @@ size_t format_tags_size = 58;
 
 void xtextbox::register_tags(const tag_type* t, size_t size)
 {
-    const tag_type *s1 = format_tags, *s2 = t;
+    const tag_type* s1 = format_tags;
+    const tag_type* s2 = t;
     const tag_type *end1 = s1 + format_tags_size, *end2 = s2 + size;
     tag_type* d = s1 == format_tags_buffer[0] ? format_tags_buffer[1] : format_tags_buffer[0];
     format_tags = d;
-
     for (; s1 < end1 && s2 < end2; d++) {
         const tag_type &t1 = *s1, &t2 = *s2;
         S32 c = icompare(t1.name, t2.name);
@@ -2457,8 +2457,8 @@ static void PrintWIPText()
     }
 
     if (wipTimer < fadeInTime + onTime + fadeOutTime) {
-        xColor color = { 0xFF, 0xFF, 0xFF, 0x80 }, dropcolor = { 0x00, 0x00, 0x00, 0x80 };
-
+        xColor color = { 0xFF, 0xFF, 0xFF, 0x80 };
+        xColor dropcolor = { 0x00, 0x00, 0x00, 0x80 };
         F32 fadePer;
         if (wipTimer < fadeInTime)
             fadePer = wipTimer / fadeInTime;

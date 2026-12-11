@@ -576,15 +576,15 @@ S32 xSweptSphereToModel(xSweptSphere* sws, RpAtomic* model, const RwMatrix* mat)
     sSwsGlobal.hitFound = FALSE;
     sSwsGlobal.modelMat = (xMat4x3*)mat;
 
-    xVec3 old_start = sws->start, old_end = sws->end, old_dir = sws->dir;
+    xVec3 old_start = sws->start;
+    xVec3 old_end = sws->end;
+    xVec3 old_dir = sws->dir;
     F32 old_radius = sws->radius;
     xBox old_box = sws->box;
     F32 old_dist = sws->dist;
     F32 model_scale = ((const xMat4x3*)mat)->at.length();
-
     xMat4x3Tolocal(&sws->start, (const xMat4x3*)mat, &old_start);
     xMat4x3Tolocal(&sws->end, (const xMat4x3*)mat, &old_end);
-
     xVec3Sub(sws->dir, sws->end, sws->start);
     sws->dist = Normalize(sws->dir);
 

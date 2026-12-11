@@ -491,7 +491,8 @@ U32 iModelVertEval(RpAtomic* model, U32 index, U32 count, RwMatrix* mat, xVec3* 
 
 static U32 iModelTagUserData(xModelTag* tag, const RpAtomic* model, F32 x, F32 y, F32 z, S32 closeV)
 {
-    S32 i, count = RpGeometryGetUserDataArrayCount(model->geometry);
+    S32 i;
+    S32 count = RpGeometryGetUserDataArrayCount(model->geometry);
     RpUserDataArray* array = NULL;
     for (i = 0; i < count; i++) {
         RpUserDataArray* testarray = RpGeometryGetUserDataArray(model->geometry, i);
@@ -504,7 +505,6 @@ static U32 iModelTagUserData(xModelTag* tag, const RpAtomic* model, F32 x, F32 y
         memset(tag, 0, sizeof(xModelTag));
         return 0;
     }
-
     F32 distSqr, closeDistSqr = 1000000000.0f;
     S32 numTags, t;
     xModelTag* tagList;

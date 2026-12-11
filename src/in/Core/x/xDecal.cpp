@@ -842,13 +842,13 @@ namespace
             }
             else if (cv->count == 2) {
                 S32 i1 = cv->index[1];
-                F32 n = cv->n, o = 1.0f - n;
+                F32 n = cv->n;
+                F32 o = 1.0f - n;
                 const xVec3& s0 = ivert[i0];
                 const xVec3& s1 = ivert[i1];
                 vert->x = o * s0.x + n * s1.x;
                 vert->y = o * s0.y + n * s1.y;
                 vert->z = o * s0.z + n * s1.z;
-
                 U32 bi0 = iindices[i0];
                 const RwMatrixWeights& wt0 = iweights[i0];
                 weight_buffer[bi0 & 0xff] = wt0.w0 * o;
@@ -896,21 +896,21 @@ namespace
                 weight_buffer[(bi1 >> 24) & 0xff] = 0.0f;
             } else {
                 S32 i1 = cv->index[1], i2 = cv->index[2];
-                F32 m = cv->m, n = cv->n, o = 1.0f - n - m;
+                F32 m = cv->m;
+                F32 n = cv->n;
+                F32 o = 1.0f - n - m;
                 const xVec3& s0 = ivert[i0];
                 const xVec3& s1 = ivert[i1];
                 const xVec3& s2 = ivert[i2];
                 vert->x = o * s0.x + n * s1.x + m * s2.x;
                 vert->y = o * s0.y + n * s1.y + m * s2.y;
                 vert->z = o * s0.z + n * s1.z + m * s2.z;
-
                 U32 bi0 = iindices[i0];
                 const RwMatrixWeights& wt0 = iweights[i0];
                 weight_buffer[bi0 & 0xff] = wt0.w0 * o;
                 weight_buffer[(bi0 >> 8) & 0xff] = wt0.w1 * o;
                 weight_buffer[(bi0 >> 16) & 0xff] = wt0.w2 * o;
                 weight_buffer[(bi0 >> 24) & 0xff] = wt0.w3 * o;
-
                 U32 bi1 = iindices[i1];
                 const RwMatrixWeights& wt1 = iweights[i1];
                 weight_buffer[bi1 & 0xff] += wt1.w0 * n;

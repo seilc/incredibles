@@ -252,8 +252,8 @@ static void FindNearestPointOnLine(xVec3* result, xVec3* point, xVec3* start, xV
 static void properSphereIsectTri(const xVec3* center, F32 radius, xVec3* tohit, F32* dist_ptr, RpCollisionTriangle* tri)
 {
     xVec3 projPoint;
-    F32 dist2plane, dist = *dist_ptr;
-
+    F32 dist2plane;
+    F32 dist = *dist_ptr;
     dist2plane = xVec3Dot((xVec3*)&tri->normal, (xVec3*)&tri->point) - xVec3Dot((xVec3*)&tri->normal, center);
 
     xVec3SMul(&projPoint, (xVec3*)&tri->normal, dist2plane);

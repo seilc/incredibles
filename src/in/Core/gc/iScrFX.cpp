@@ -153,8 +153,8 @@ static void RenderRect(RwRect* srcRect, F32 cameraZ)
     RwIm2DVertex verts[4];
     RwImVertexIndex indices[4];
     RwCamera* camera = RwCameraGetCurrentCamera();
-    F32 recipCamZ = 1.0f / cameraZ, screenZ;
-
+    F32 recipCamZ = 1.0f / cameraZ;
+    F32 screenZ;
     if (RwCameraGetProjection(camera) == rwPERSPECTIVE) {
         screenZ = recipCamZ * camera->zScale + camera->zShift;
     } else {

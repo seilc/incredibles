@@ -7,8 +7,8 @@
 
 void* xJaw_FindData(U32 soundID)
 {
-    S32 i, numJawTables = xSTAssetCountByType('JAW ');
-
+    S32 i;
+    S32 numJawTables = xSTAssetCountByType('JAW ');
     for (i = 0; i < numJawTables; i++) {
         U32 j;
         void* data = xSTFindAssetByType('JAW ', i, NULL);

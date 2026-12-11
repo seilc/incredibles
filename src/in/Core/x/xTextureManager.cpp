@@ -345,12 +345,12 @@ bool xTextureManager::freeElement(xInternalTextureNode* pPrevNode)
         }
     }
 
-    S32 index = -1, lru = m_lru + 1;
+    S32 index = -1;
+    S32 lru = m_lru + 1;
     for (U32 i = 0; i < maxStreamingTextures; i++) {
         if (&m_texture_nodes[i] == pPrevNode) {
             continue;
         }
-
         if (m_texture_nodes[i].LRU < lru && m_texture_nodes[i].Ready()) {
             lru = m_texture_nodes[i].LRU;
             index = i;

@@ -167,11 +167,11 @@ inline F32 xDampSpringCoeff(F32 dt, F32 k)
 
 inline void xDampSpring(F32& s, F32& v, F32 dt, F32 k, F32 e)
 {
-    F32 c1 = s, c2 = v + k * s;
+    F32 c1 = s;
+    F32 c2 = v + k * s;
     s = e * (c1 + c2 * dt);
     v = c2 * e - k * s;
 }
-
 inline void xDampSpring(F32& s, F32& v, F32 dt, F32 k)
 {
     xDampSpring(s, v, dt, k, xDampSpringCoeff(dt, k));

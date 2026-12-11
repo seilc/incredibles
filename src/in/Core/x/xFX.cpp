@@ -766,13 +766,13 @@ void xFXRibbon::eval_joint(const joint_data& joint, xColor& color, F32& width)
         if (frac >= curve[act->curve_index].time && frac <= curve[act->curve_index + 1].time) break;
     }
 
-    const curve_node& node0 = curve[act->curve_index], & node1 = curve[act->curve_index + 1];
-    F32 ifrac = 1.0f / (node1.time - node0.time), subfrac = ifrac * (frac - node0.time);
-
+    const curve_node& node0 = curve[act->curve_index];
+    const curve_node& node1 = curve[act->curve_index + 1];
+    F32 ifrac = 1.0f / (node1.time - node0.time);
+    F32 subfrac = ifrac * (frac - node0.time);
     xFX::lerp(color.r, subfrac, node0.color.r, node1.color.r);
     xFX::lerp(color.g, subfrac, node0.color.g, node1.color.g);
     xFX::lerp(color.b, subfrac, node0.color.b, node1.color.b);
-
     F32 alpha = 0.0f;
     xFX::lerp(alpha, subfrac, node0.color.a, node1.color.a);
     color.a = (U8)(alpha * joint.alpha + 0.5f);
@@ -798,13 +798,13 @@ void xFXRibbon::render_strip(RwIm3DVertex* verts, joint_iterator first, size_t s
         F32 width = 0.0f;
         eval_joint(joint, color, width);
 
-        F32 off1 = cfg->pivot * width, off2 = (cfg->pivot - 1.0f) * width;
+        F32 off1 = cfg->pivot * width;
+        F32 off2 = (cfg->pivot - 1.0f) * width;
         F32 cx = joint.loc.x, cy = joint.loc.y, cz = joint.loc.z;
         F32 nx = joint.norm.x, ny = joint.norm.y, nz = joint.norm.z;
         set_vert(*v++, cx + off1 * nx, cy + off1 * ny, cz + off1 * nz, color);
         set_vert(*v++, cx + off2 * nx, cy + off2 * ny, cz + off2 * nz, color);
     }
-
     RwIm3DVertex* endv = v;
     v = verts;
     F32 ulookup[2] = { 0.0f, 1.0f };
@@ -914,7 +914,8 @@ void xFXRibbon::render_all()
 
     RwRaster* raster = (RwRaster*)-1;
     U32 blend_src = rwBLENDSRCALPHA, blend_dst = rwBLENDINVSRCALPHA;
-    activity_data** act = activities, ** end_act = act + activities_used;
+    activity_data** act = activities;
+    activity_data** end_act = act + activities_used;
     for (; act != end_act; act++) {
         xFXRibbon* ribbon = (*act)->owner;
         if (ribbon->cfg->blend_src != blend_src) {
@@ -926,7 +927,6 @@ void xFXRibbon::render_all()
             blend_dst = ribbon->cfg->blend_dst;
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)blend_dst);
         }
-
         if (ribbon->cfg->raster != raster) {
             raster = ribbon->cfg->raster;
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);

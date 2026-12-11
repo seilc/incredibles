@@ -42,23 +42,23 @@ struct ANMKey {
 
 void iAnimEvalSKB(iAnimSKBHeader* data, F32 time, U32 flags, xVec3* tran, xQuat* quat)
 {
-    U32 i, tidx, bcount = data->BoneCount, tcount = data->TimeCount;
+    U32 i;
+    U32 tidx;
+    U32 bcount = data->BoneCount;
+    U32 tcount = data->TimeCount;
     iAnimSKBKey* keys = (iAnimSKBKey*)(data + 1);
     F32* times = (F32*)(keys + data->KeyCount);
     U16* offsets = (U16*)(times + tcount);
-
     if (time < 0.0f) time = 0.0f;
 
     if (time > times[tcount - 1]) {
         time = times[tcount - 1];
     }
-
     tidx = (tcount - 1) & 3;
     while (times[tidx] < time)
         tidx += 4;
     while (tidx && time <= times[tidx])
         tidx--;
-
     offsets += tidx * bcount;
 
     if (flags & 0x1) {

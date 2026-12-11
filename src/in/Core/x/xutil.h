@@ -156,8 +156,8 @@ void quicksort(void* base, size_t num, size_t width, T cmp)
     size_t thresh = width * 7;
     U8* stack[40];
     U8** sp = stack;
-    U8 *pivot = (U8*)base, *tail = pivot + num * width;
-
+    U8* pivot = (U8*)base;
+    U8* tail = pivot + num * width;
     for (;;) {
         if (tail - pivot <= thresh) {
             U8 *v = pivot, *next = v + width;
