@@ -742,7 +742,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zSlideCamera.cpp"),
             GameObject(Matching, "in/GAME/zSlideTrack.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zSurface.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zSymbol.cpp"),
+            GameObject(Matching, "in/GAME/zSymbol.cpp"),
             GameObject(Matching, "in/GAME/zTalkBox.cpp"),
             GameObject(Matching, "in/GAME/zTaskBox.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zTextBox.cpp"),
