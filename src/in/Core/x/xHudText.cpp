@@ -64,6 +64,24 @@ void text_widget::setup()
     start_rc.g = rc.g;
     start_rc.b = rc.b;
     start_rc.a = rc.a;
+
+#if IN_SEP12
+    if (rc.size.x < 1.0f) {
+        rc.size.x *= SCREEN_WIDTH / (F32)FB_XRES;
+    }
+
+    if (rc.size.y < 1.0f) {
+        rc.size.y *= SCREEN_HEIGHT / (F32)FB_YRES;
+    }
+
+    if (start_rc.size.x < 1.0f) {
+        start_rc.size.x *= SCREEN_WIDTH / (F32)FB_XRES;
+    }
+
+    if (start_rc.size.y < 1.0f) {
+        start_rc.size.y *= SCREEN_HEIGHT / (F32)FB_YRES;
+    }
+#endif
 }
 
 void text_widget::destroy()
@@ -95,12 +113,14 @@ void text_widget::update(F32 dt)
     tb.bounds.w = rc.size.x;
     tb.bounds.h = rc.size.y;
 
+#if !IN_SEP12
     if (rc.size.x < 1.0f)
         tb.bounds.w = SCREEN_WIDTH * rc.size.x / FB_XRES;
 
     if (rc.size.y < 1.0f) {
         tb.bounds.h = SCREEN_HEIGHT * rc.size.y / FB_YRES;
     }
+#endif
 
     tb.font.clip = tb.bounds;
 }
