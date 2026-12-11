@@ -69,8 +69,21 @@ namespace zIncrediBall
 
         virtual void create();
         virtual void start();
+        void update_mount(F32 dt);
+        void update_velocity(F32 dt);
+        void apply_velocity(F32 dt);
+        void update_player_position(F32 dt);
+        void update_tilt(F32 dt);
+        void update_input(F32 dt);
+        void update_user_control(F32 dt);
+        void apply_user_control(xVec3& camera, const xVec3& target);
+        void update_losbar(F32);
         virtual void update(xScene& scene, F32 dt);
-
+        xVec3 get_user_direction();
+        void reset_user_control(const xVec3& desired_user_direction);
+        void calculate_camera(F32);
+        void set_camera(F32);
+        void update_path(F32 dt);
         void attach(player* p);
         void freeze() { frozen = true; }
     };
