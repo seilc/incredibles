@@ -40,7 +40,11 @@ F32 effectAsset::GetIntensity(F32 currentTime, F32 totalTime) const
         }
     }
     case 2:
+#if IN_JUL19
+        return (1.0f + isin(2.0f * M_PI * param1 * currentTime)) / 2.0f;
+#else
         return (1.0f - icos(2.0f * M_PI * param1 * currentTime)) / 2.0f;
+#endif
     case 3:
         if (totalTime - currentTime <= param1) {
             return (totalTime - currentTime) / param1;
