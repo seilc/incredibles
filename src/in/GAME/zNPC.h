@@ -103,6 +103,12 @@ namespace zNPC
         }
     };
 
+    template <class T>
+    xFactoryInst* create_npc(S32 who, RyzMemGrow* grow, void*)
+    {
+        return new (who, grow) T;
+    }
+
     void destroy_npc(xFactoryInst* inst);
 } // namespace zNPC
 

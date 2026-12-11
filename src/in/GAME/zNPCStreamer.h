@@ -2,7 +2,10 @@
 #define ZNPCSTREAMER_H
 
 #include "xSndMgr.h"
+#include "zNPCArmor.h"
+#include "zNPCBehaviorFX.h"
 #include "zNPCCommon.h"
+#include "zNPCMelee.h"
 
 namespace zNPC
 {
@@ -63,6 +66,76 @@ namespace zNPC
         BEHAVIOR_ANIM_CALLBACK(run_stream, common, attack_finished)
         BEHAVIOR_ANIM_CALLBACK(run_stream, common, attack_timer_done)
         BEHAVIOR_ANIM_CALLBACK(run_stream, common, can_attack)
+    };
+
+    template <class T>
+    struct stream : run_stream
+    {
+        bone_container<T> bones;
+
+        virtual void turn_on()
+        {
+            for (S32 i = 0; i < bones.size(); i++) {
+                bones[i].turn_on();
+            }
+        }
+
+        virtual void turn_off()
+        {
+            for (S32 i = 0; i < bones.size(); i++) {
+                bones[i].turn_off();
+            }
+        }
+
+        virtual void init()
+        {
+            owner->add_behavior(&bones, -1);
+            bones.init();
+            behavior::init();
+        }
+    };
+
+    template <class T>
+    struct streamer : human_throwable
+    {
+        patrol_movepoints patrol_movepoints_state;
+        busy busy_state;
+        scramble scramble_state;
+        defend defend_state;
+        carry carry_state;
+        take_damage take_damage_state;
+        projectile projectile_state;
+        npc_jump npc_jump_state;
+        taunt taunt_state;
+        on_edge on_edge_state;
+        stuck stuck_state;
+        chase chase_state;
+        home home_state;
+        stream<T> run_stream_state;
+
+        streamer()
+        {
+            add_behavior(&defend_state, -1);
+            add_behavior(&stuck_state, -1);
+            add_behavior(&on_edge_state, -1);
+            add_behavior(&chase_state, -1);
+            add_behavior(&run_stream_state, -1);
+            add_behavior(&home_state, -1);
+            add_behavior(&patrol_movepoints_state, -1);
+            add_behavior(&taunt_state, -1);
+            add_behavior(&scramble_state, -1);
+            add_behavior(&busy_state, -1);
+            add_behavior(&take_damage_state, -1);
+            add_behavior(&npc_jump_state, -1);
+            add_behavior(&carry_state, -1);
+            add_behavior(&projectile_state, -1);
+        }
+
+        virtual void setup()
+        {
+            common::setup();
+            Armor::AddArmor(this);
+        }
     };
 } // namespace zNPC
 

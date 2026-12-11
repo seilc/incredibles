@@ -11,6 +11,11 @@ namespace zNPC
     public:
         zWaterhose* waterhose;
 
+        water_bone()
+        {
+            waterhose = NULL;
+        }
+
         virtual const char* getName() { return "water_bone"; }
         virtual void update(F32 dt);
         virtual void setup();
@@ -21,6 +26,11 @@ namespace zNPC
 
         void turn_on();
         void turn_off();
+
+        static bool is_valid_bone(common* npc, S32 index)
+        {
+            return bone_behavior::is_valid_bone(npc, index, "WaterAimBone");
+        }
     };
 } // namespace zNPC
 
