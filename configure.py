@@ -551,7 +551,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xFFX.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xFMV.cpp"),
             GameObject(Matching, "in/Core/x/xFog.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13"), "in/Core/x/xFont.cpp"),
+            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xFont.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xFX.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xGrid.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xGroup.cpp"),
