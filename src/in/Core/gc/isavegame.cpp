@@ -410,7 +410,9 @@ S32 iSGTgtSetActive(st_ISGSESSION* isgdata, S32 tgtidx)
     st_ISG_MEMCARD_DATA* mcdata = NULL;
 
     rc = iSG_mcidx2slot(tgtidx, &slot);
+#if !IN_SEP12 && !IN_SEP13 && !(PAL && !FRENCH)
     if (!rc) return result;
+#endif
 
     mcdata = &isgdata->physcard[slot];
 
