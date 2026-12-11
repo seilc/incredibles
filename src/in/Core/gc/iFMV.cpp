@@ -137,8 +137,12 @@ static BINK* iFMVOpen(const char* fullFile, U32 uBinkFlags)
     } while (!hBinkMovie && numRetries < 3);
 
     xRegion reg = xSTGetLocalizationEnum();
+#if FRENCH
+    if ((reg == eRegionFR || reg == eRegionDE || reg == eRegionNL) && hBinkMovie->Frames == 0x512) {
+#else
     // BUG: always true, || instead of &&
     if (reg > eRegionUS && reg < eRegionUK && (reg != eRegionJP || reg != eRegionKR) && hBinkMovie->Frames == 0x511) {
+#endif
         if (strstr(fullFile, "FMVOM01.")) {
             hBinkMovie->Frames = 0x50E;
         }
