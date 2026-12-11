@@ -43,15 +43,26 @@ static bool ComputeEdge(xVec3& dir, F32& len, xPlane& plane, const xPlane& surfa
     return true;
 }
 
+#if !IN_JUL19
 static bool TriangleTestSphereToThreePoints(const xSweptSphere& sphere, xCollideSphereToPolygonResults& results, const xVec3& pt0, const xVec3& pt1, const xVec3& pt2);
 static bool TriangleTestSphereToTwoPoints(const xSweptSphere& sphere, xCollideSphereToPolygonResults& results, const xVec3& pt0, const xVec3& pt1);
+#endif
 
+#if IN_JUL19
+#define TEST_EDGE_PLANE(plane)                                                                    \
+    above_edge_vel = (plane).norm.dot(sphere.basis.xm.at);                                        \
+    above_edge_de = above_edge_vel * sphere.curdist + above_edge_d0;                              \
+    if (above_edge_de >= sphere.radius && above_edge_d0 >= sphere.radius) {                       \
+        return false;                                                                             \
+    }
+#else
 #define TEST_EDGE_PLANE(plane)                                                                    \
     above_edge_vel = (plane).norm.dot(sphere.dir);                                                \
     above_edge_de = above_edge_vel * sphere.curdist + above_edge_d0;                              \
     if (above_edge_de >= sphere.radius && above_edge_d0 >= sphere.radius) {                       \
         return false;                                                                             \
     }
+#endif
 
 #define TEST_EDGE_SEGMENT(pt, dir, len)                                                           \
     if (xSweptSphereToLineSement(sphere, (pt), (dir), (len), edge_collide) == true) {             \
@@ -169,7 +180,11 @@ bool xSweptSphereToTriangleDoubleSidedUnprocessed(const xSweptSphere& sphere, co
         return false;
     }
 
+#if IN_JUL19
+    F32 vertical_vel = sphere.basis.xm.at.dot(surface.norm);
+#else
     F32 vertical_vel = sphere.dir.dot(surface.norm);
+#endif
     if (vertical_vel < -0.005f) {
         F32 vertical_d0 = surface.Dist(sphere.start);
         if (vertical_d0 < 0.0f) {
@@ -189,9 +204,17 @@ bool xSweptSphereToTriangleDoubleSidedUnprocessed(const xSweptSphere& sphere, co
         F32 to_plane_move_dist = sphere.curdist * percent;
 
         xSweptSphere at_plane_sphere;
+#if IN_JUL19
+        xVec3AddScaled(at_plane_sphere.start, sphere.start, sphere.basis.xm.at, to_plane_move_dist);
+#else
         xVec3AddScaled(at_plane_sphere.start, sphere.start, sphere.dir, to_plane_move_dist);
+#endif
         at_plane_sphere.curdist = sphere.curdist - to_plane_move_dist;
+#if IN_JUL19
+        at_plane_sphere.basis.xm.at = sphere.basis.xm.at;
+#else
         at_plane_sphere.dir = sphere.dir;
+#endif
         at_plane_sphere.radius = sphere.radius;
         if (TriangleTestSphereOnPlaneUnprocessed(surface, pt0, pt1, pt2, at_plane_sphere, results, sphere.radius) == true) {
             results.dist += to_plane_move_dist;
@@ -218,9 +241,17 @@ bool xSweptSphereToTriangleDoubleSidedUnprocessed(const xSweptSphere& sphere, co
         F32 to_plane_move_dist = sphere.curdist * percent;
 
         xSweptSphere at_plane_sphere;
+#if IN_JUL19
+        xVec3AddScaled(at_plane_sphere.start, sphere.start, sphere.basis.xm.at, to_plane_move_dist);
+#else
         xVec3AddScaled(at_plane_sphere.start, sphere.start, sphere.dir, to_plane_move_dist);
+#endif
         at_plane_sphere.curdist = sphere.curdist - to_plane_move_dist;
+#if IN_JUL19
+        at_plane_sphere.basis.xm.at = sphere.basis.xm.at;
+#else
         at_plane_sphere.dir = sphere.dir;
+#endif
         at_plane_sphere.radius = sphere.radius;
         if (TriangleTestSphereOnPlaneUnprocessed(surface, pt0, pt1, pt2, at_plane_sphere, results, -sphere.radius) == true) {
             results.dist += to_plane_move_dist;
@@ -239,7 +270,11 @@ bool xSweptSphereToTriangleUnprocessed(const xSweptSphere& sphere, const xVec3& 
         return false;
     }
 
+#if IN_JUL19
+    F32 vertical_vel = sphere.basis.xm.at.dot(surface.norm);
+#else
     F32 vertical_vel = sphere.dir.dot(surface.norm);
+#endif
     if (vertical_vel >= -0.005f) {
         return false;
     }
@@ -259,9 +294,17 @@ bool xSweptSphereToTriangleUnprocessed(const xSweptSphere& sphere, const xVec3& 
         F32 to_plane_move_dist = sphere.curdist * percent;
 
         xSweptSphere at_plane_sphere;
+#if IN_JUL19
+        xVec3AddScaled(at_plane_sphere.start, sphere.start, sphere.basis.xm.at, to_plane_move_dist);
+#else
         xVec3AddScaled(at_plane_sphere.start, sphere.start, sphere.dir, to_plane_move_dist);
+#endif
         at_plane_sphere.curdist = sphere.curdist - to_plane_move_dist;
+#if IN_JUL19
+        at_plane_sphere.basis.xm.at = sphere.basis.xm.at;
+#else
         at_plane_sphere.dir = sphere.dir;
+#endif
         at_plane_sphere.radius = sphere.radius;
         if (TriangleTestSphereOnPlaneUnprocessed(surface, pt0, pt1, pt2, at_plane_sphere, results, sphere.radius) == true) {
             results.dist += to_plane_move_dist;
@@ -274,6 +317,7 @@ bool xSweptSphereToTriangleUnprocessed(const xSweptSphere& sphere, const xVec3& 
     return TriangleTestSphereOnPlaneUnprocessed(surface, pt0, pt1, pt2, sphere, results, vertical_d0);
 }
 
+#if !IN_JUL19
 #define SET_VERTEX_RESULT(collide, pt)          \
     results.dist = (collide).dist;              \
     results.contact = (pt);                     \
@@ -390,3 +434,4 @@ static bool TriangleTestSphereToTwoPoints(const xSweptSphere& sphere, xCollideSp
 
     return false;
 }
+#endif
