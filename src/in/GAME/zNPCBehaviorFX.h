@@ -402,6 +402,12 @@ namespace zNPC
         virtual void render_extra();
         virtual bool exclusive() { return false; }
         virtual bool runnable(F32) { return true; }
+
+        static bool is_valid_bone(common* npc, S32 index)
+        {
+            xVec3 position;
+            return npc->get_parameter("FlashingLightPosition", index, &position, xVec3::m_Null);
+        }
     };
 
     class energy_bone : public firing_bone

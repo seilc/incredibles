@@ -14,6 +14,7 @@
 #define HASH_BattleModeDescriptionScroller      0xBB6E71CB // xStrHash("BattleModeDescriptionScroller")
 #define HASH_BattleModeSelectPlayerManager      0x445F9855 // xStrHash("BattleModeSelectPlayerManager")
 #define HASH_BattleModeSelectSceneManager       0xC379C57C // xStrHash("BattleModeSelectSceneManager")
+#define HASH_boss_bombvoyage_BV_bind_MINF       0x5246FF4A // xStrHash("boss_bombvoyage_BV_bind.MINF")
 #define HASH_boT                                0x00117113 // xStrHash("boT")
 #define HASH_bunker_dirty_ft                    0xBB118ED1 // xStrHash("bunker_dirty_ft")
 #define HASH_Bunker_DirtyB_FT                   0xB61FCF6F // xStrHash("Bunker_DirtyB_FT")
