@@ -18,6 +18,7 @@ namespace stats
     void add(const char* name, F32 value);
     void set(const char* name, F32 value);
     F32 get(const char* name);
+    S32 get_index_by_name(const char* name);
 }
 
 class zUICustomNumberScroller : public zUICustom
@@ -65,7 +66,12 @@ class zUICustomLevelManager : public zUICustom
 public:
     zUICustomLevelManager(zUI* ui);
 
+    virtual void Init();
+    virtual bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
+
 private:
+    void UpdateText();
+
     S32 numItems;
     zUIText** items;
     xCounter* counter;
@@ -245,7 +251,13 @@ class zUICustomMovieManager : public zUICustom
 public:
     zUICustomMovieManager(zUI* ui);
 
+    virtual void Init();
+    virtual bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
+
 private:
+    void UpdateText();
+    void UpdateMovie();
+
     S32 numItems;
     zUIText** items;
     char nameBuffer[384];

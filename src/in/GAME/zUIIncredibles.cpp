@@ -21,6 +21,7 @@
 #include "xutil.h"
 #include "zBase.h"
 #include "zConfiguration.h"
+#include "zDispatcher.h"
 #include "zGame.h"
 #include "zGameState.h"
 #include "zGlobals.h"
@@ -37,6 +38,7 @@
 #include "zUIController.h"
 #include "zUICustomBattleModeSelectPlayer.h"
 #include "zUICustomBattleModeSelectScene.h"
+#include "zUICustomSysMessage.h"
 #include "zUIImage.h"
 #include "zUIText.h"
 #include "zWireFrameAsset.h"
@@ -52,6 +54,11 @@
 
 struct Scene
 {
+    enum
+    {
+        MAX_SCENES = 32
+    };
+
     char levelCode[5];
     U8 bonusCount;
     U8 mapX;
@@ -67,6 +74,65 @@ struct Scene
 S32 APPLE_DEMO;
 char sceneBaseName[32];
 char sceneBaseDescription[256];
+
+namespace stats
+{
+    struct entry
+    {
+        char name[128];
+        F32 value;
+    };
+
+    entry entries[20];
+    S32 entry_count;
+
+    void reset()
+    {
+        entry_count = 0;
+    }
+
+    // GUESSED NAMES: locals
+    void add(const char* name, F32 value)
+    {
+        S32 index = get_index_by_name(name);
+        strcpy(entries[index].name, name);
+        entries[index].value += value;
+    }
+
+    // GUESSED NAMES: locals
+    void set(const char* name, F32 value)
+    {
+        S32 index = get_index_by_name(name);
+        strcpy(entries[index].name, name);
+        entries[index].value = value;
+    }
+
+    F32 get(const char* name)
+    {
+        for (S32 i = 0; i < entry_count; i++) {
+            if (strcmp(name, entries[i].name) == 0) {
+                return entries[i].value;
+            }
+        }
+
+        return 0.0f;
+    }
+
+    // GUESSED NAMES: args, locals
+    S32 get_index_by_name(const char* name)
+    {
+        for (S32 i = 0; i < entry_count; i++) {
+            if (strcmp(name, entries[i].name) == 0) {
+                return i;
+            }
+        }
+
+        entry_count++;
+        entries[entry_count - 1].value = 0.0f;
+        return entry_count - 1;
+    }
+} // namespace stats
+
 U32 loadSceneID;
 
 namespace
@@ -77,7 +143,7 @@ namespace
     xTWEAKABLE F32 ARTWORK_SCROLL_TIMER = 0.5f;
 
     const char* SCENE_STATUS_BONUS;
-    Scene scenes[32];
+    Scene scenes[Scene::MAX_SCENES];
     S32 numScenes;
     S32 latestScene;
     bool unlockCheatOn;
@@ -86,6 +152,9 @@ namespace
     bool isBM01;
     U32 stageBeforeBattleMode;
     bool unlockedBonus[70];
+    U32 MOVIE_MANAGER_FMV_LIST[] = {
+        7, 8, 9, 34, 10, 39, 11, 12, 13, 29, 14, 30, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 31, 27, 28,
+    };
     U32 BONUS_FMV_LIST[] = { 8, 29, 31 };
     char sceneBaseImage[32];
     U32 sceneCurrent;
@@ -258,10 +327,87 @@ namespace
         { { "tls", 3 }, ParseTagSpace, NULL, NULL },
     };
 
-    void RenderQuadList(RwIm2DVertex* vertex, U32 count);
+    void RenderQuadList(RwIm2DVertex* vertex, U32 count)
+    {
+        RwReal z = RwIm2DGetNearScreenZ();
+        if (xabs(z) <= EPSILON) {
+            z = (z >= 0.0f) ? EPSILON : -EPSILON;
+        }
+
+        for (U32 i = 0; i < count * 4; i++) {
+            RwIm2DVertexSetScreenZ(&vertex[i], z);
+        }
+
+        for (U32 i = 0; i < count; i++) {
+            RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, &vertex[i * 4], 4);
+        }
+    }
+
+    char* BreakString(char*& dest, const char* baseString)
+    {
+        if (!baseString) {
+            return NULL;
+        }
+
+        S32 totalLength = strlen(baseString);
+        S32 breakPoint = -1, afterBreakPoint;
+        bool addHypen = false;
+
+        const char* tag = strstr(baseString, "{tl");
+        if (tag) {
+            breakPoint = tag - baseString;
+            addHypen = strncmp(tag, "{tlh}", 5) == 0;
+            while (*tag && *tag != '}') {
+                tag++;
+            }
+            if (*tag == '}') {
+                tag++;
+            }
+
+            if (*tag) {
+                afterBreakPoint = tag - baseString;
+            } else {
+                breakPoint = -1;
+            }
+        } else {
+            for (const char* it = baseString; *it; it++) {
+                if (*it == ' ') {
+                    breakPoint = it - baseString;
+                    afterBreakPoint = breakPoint + 1;
+                }
+
+                if (breakPoint >= totalLength * 2 / 5) {
+                    break;
+                }
+            }
+        }
+
+        char* ret = dest;
+        if (breakPoint == -1) {
+            strcpy(dest, baseString);
+            dest += totalLength;
+        } else {
+            memcpy(dest, baseString, breakPoint);
+            dest += breakPoint;
+            if (addHypen) {
+                *dest++ = '-';
+            }
+
+            baseString += afterBreakPoint;
+            if (*baseString) {
+                strcpy(dest, "{n}");
+                dest += 3;
+                strcpy(dest, baseString);
+                dest += strlen(baseString);
+            }
+        }
+
+        dest++;
+        return ret;
+    }
 }
 
-char* allsoaklevels[32];
+char* allsoaklevels[Scene::MAX_SCENES];
 
 xTWEAKABLE S32 NUMBER_SCROLLER_ELEMENTS_PER_LINE = 12;
 xTWEAKABLE F32 NUMBER_SCROLLER_SWITCH_TIME = 0.4f;
@@ -415,6 +561,163 @@ bool zUICustomCheckpoints::PreRender()
     RenderQuadList(vertex, effectiveCheckpoints);
 
     return false;
+}
+
+zUICustomLevelManager::zUICustomLevelManager(zUI* ui) : zUICustom(ui)
+{
+}
+
+void zUICustomLevelManager::Init()
+{
+    xGroup* group = (xGroup*)zSceneFindObject(ui->asset->customWidget);
+
+    items = NULL;
+    counter = NULL;
+
+    numItems = 0;
+    for (U32 i = 0; i < xGroupGetCount(group); i++) {
+        xBase* b = xGroupGetItemPtr(group, i);
+        if (b == NULL)
+            continue;
+
+        if (b->baseType == eBaseTypeCounter) {
+            counter = (xCounter*)b;
+            continue;
+        }
+
+        numItems++;
+    }
+
+    items = (zUIText**)zUIAllocStaticMemory(numItems * sizeof(zUIText*));
+
+    S32 itemIterator = 0; // GUESSED NAME
+    for (U32 i = 0; i < xGroupGetCount(group); i++) {
+        xBase* b = xGroupGetItemPtr(group, i);
+        if (b == NULL || b->baseType == eBaseTypeCounter)
+            continue;
+
+        items[itemIterator++] = (zUIText*)b;
+    }
+
+    counter->count = sceneCurrent;
+    sceneList = (S32*)zUIAllocStaticMemory(Scene::MAX_SCENES * sizeof(S32));
+}
+
+bool zUICustomLevelManager::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase*, U32)
+{
+    switch (toEvent) {
+    case eEventPadPressX:
+    {
+        pSysMessageManager->Signal(ui, eEventUISysMsgWaitResponse);
+
+        F32 toParams[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+        toParams[0] = sceneList[sceneListDisplay + activeItem];
+        if (APPLE_DEMO) {
+            toParams[0] = sceneList[sceneListDisplay + activeItem + 1];
+        }
+
+        ((zUICustomSysMessageManager*)pSysMessageManager_Custom)->ShowSystemMessage(
+            ZDSP_elcb_event, eEventUISysMsgWaitResponse, eEventWarpGo, toParams, from, NULL, 0,
+            xTextFindString(xStrHash("UI TXT SYS MSG CHANGE MISSION")));
+
+        ((zUI*)from)->Signal(ui, eEventUIFocusOff_Unselect);
+        break;
+    }
+    case eEventUISignalActivateScreen:
+        if (APPLE_DEMO) {
+            sceneList[1] = 1;
+            sceneList[2] = 2;
+            sceneListCount = 2;
+        } else {
+            sceneListCount = 0;
+            S32 lastScene = MIN(latestScene, numScenes - 1); // GUESSED NAME
+            for (S32 i = 1; i <= lastScene; i++) {
+                sceneList[sceneListCount] = i;
+                if (i == sceneCurrent) {
+                    sceneListDisplay = sceneListCount;
+                }
+                sceneListCount++;
+            }
+        }
+
+        if (sceneListCount == 0) {
+            sceneList[sceneListCount++] = 1;
+        }
+
+        activeItem = numItems / 2;
+        sceneListDisplay -= activeItem;
+        if (sceneListDisplay < 0) {
+            activeItem += sceneListDisplay;
+            sceneListDisplay = 0;
+        }
+
+        UpdateText();
+        break;
+
+    case eEventUISignalActivatedScreen:
+        items[activeItem]->HandleEvent(ui, eEventUIFocusOn_Select);
+        items[activeItem]->Signal(eEventUIFocusOn_Select);
+        break;
+
+    case eEventUISignalUp:
+        if (sceneListDisplay > 0) {
+            sceneListDisplay--;
+            UpdateText();
+            items[activeItem]->HandleEvent(ui, eEventUIFocusOn_Select);
+            items[activeItem]->Signal(eEventUIFocusOn_Select);
+            items[activeItem]->Signal(eEventSuccess);
+        } else {
+            items[activeItem]->Signal(eEventFailure);
+        }
+        break;
+
+    case eEventUISignalDown:
+        if (sceneListDisplay + numItems < sceneListCount) {
+            sceneListDisplay++;
+            UpdateText();
+            items[activeItem]->HandleEvent(ui, eEventUIFocusOn_Select);
+            items[activeItem]->Signal(eEventUIFocusOn_Select);
+            items[activeItem]->Signal(eEventSuccess);
+        } else {
+            items[activeItem]->Signal(eEventFailure);
+        }
+        break;
+
+    case eEventUISelect:
+        activeItem = toParam[0];
+        if (APPLE_DEMO) {
+            counter->count = sceneList[sceneListDisplay + activeItem + 1];
+        } else {
+            counter->count = sceneList[sceneListDisplay + activeItem];
+        }
+        break;
+
+    case eEventUISignalSyncToCurrent:
+        counter->count = sceneCurrent;
+        break;
+    }
+
+    return true;
+}
+
+void zUICustomLevelManager::UpdateText()
+{
+    char* dest = levelBuffer;
+    *dest = '\0';
+
+    for (S32 i = 0; i < numItems; i++) {
+        if (sceneListDisplay + i < sceneListCount) {
+            S32 realItem = sceneList[sceneListDisplay + i];
+            items[i]->SetText(BreakString(dest, scenes[APPLE_DEMO ? realItem + 1 : realItem].levelName));
+            items[i]->visible = true;
+        } else {
+            items[i]->SetText("");
+            items[i]->visible = false;
+        }
+    }
+
+    ui->Signal(sceneListDisplay > 0 ? eEventUISignalLess : eEventUISignalNoLess);
+    ui->Signal(sceneListDisplay + numItems < sceneListCount ? eEventUISignalMore : eEventUISignalNoMore);
 }
 
 zUICustomMapScroller::zUICustomMapScroller(zUI* ui) : zUICustom(ui), counter(NULL)
@@ -1567,6 +1870,171 @@ void zUIIncrediblesAdvanceStage()
             return;
         }
     }
+}
+
+zUICustomMovieManager::zUICustomMovieManager(zUI* ui) : zUICustom(ui)
+{
+}
+
+void zUICustomMovieManager::Init()
+{
+    xGroup* group = (xGroup*)zSceneFindObject(ui->asset->customWidget);
+
+    items = NULL;
+
+    numItems = 0;
+    for (U32 i = 0; i < xGroupGetCount(group); i++) {
+        xBase* b = xGroupGetItemPtr(group, i);
+        if (b == NULL)
+            continue;
+
+        if (b->baseType == eBaseTypeDispatcher) {
+            dispatcher = b;
+            continue;
+        }
+
+        zUI* ui = (zUI*)b;
+
+        if (ui->asset->type == xStrHash("ui:image")) {
+            control = (zUIImage*)ui;
+            continue;
+        }
+
+        numItems++;
+    }
+
+    items = (zUIText**)zUIAllocStaticMemory(numItems * sizeof(zUIText*));
+
+    S32 itemIterator = 0; // GUESSED NAME
+    for (U32 i = 0; i < xGroupGetCount(group); i++) {
+        xBase* b = xGroupGetItemPtr(group, i);
+        if (b == NULL || b->baseType == eBaseTypeDispatcher || b == control)
+            continue;
+
+        items[itemIterator++] = (zUIText*)b;
+    }
+
+    movies = (U32*)zUIAllocStaticMemory(sizeof(MOVIE_MANAGER_FMV_LIST));
+    maxMovies = 0;
+    selectedMovie = 0;
+    displayIndex = 0;
+    activeItem = 0;
+}
+
+bool zUICustomMovieManager::HandleEvent(xBase* from, U32 toEvent, const F32*, xBase*, U32)
+{
+    switch (toEvent) {
+    case eEventUISignalActivateScreen:
+        selectedMovie = 0;
+        maxMovies = 0;
+        for (U32 i = 0; i < ARRAY_LENGTH(MOVIE_MANAGER_FMV_LIST); i++) {
+            if (unlockedMovies[MOVIE_MANAGER_FMV_LIST[i]]) {
+                movies[maxMovies++] = MOVIE_MANAGER_FMV_LIST[i];
+            }
+        }
+
+        activeItem = 0;
+        displayIndex = 0;
+        break;
+
+    case eEventUISelect:
+        for (S32 i = 0; i < numItems; i++) {
+            if (from != items[i])
+                continue;
+
+            selectedMovie = displayIndex + i;
+            activeItem = i;
+            UpdateMovie();
+            return false;
+        }
+
+        UpdateText();
+
+        items[activeItem]->HandleEvent(ui, eEventUIFocusOn_Select);
+        items[activeItem]->Signal(eEventUIFocusOn_Select);
+        break;
+
+    case eEventUISignalUp:
+        if (displayIndex > 0) {
+            displayIndex--;
+            UpdateText();
+            items[activeItem]->HandleEvent(ui, eEventUIFocusOn_Select);
+            items[activeItem]->Signal(eEventUIFocusOn_Select);
+            items[activeItem]->Signal(eEventSuccess);
+        } else {
+            items[activeItem]->Signal(eEventFailure);
+        }
+        break;
+
+    case eEventUISignalDown:
+        if (displayIndex + numItems < maxMovies) {
+            displayIndex++;
+            UpdateText();
+            items[activeItem]->HandleEvent(ui, eEventUIFocusOn_Select);
+            items[activeItem]->Signal(eEventUIFocusOn_Select);
+            items[activeItem]->Signal(eEventSuccess);
+        } else {
+            items[activeItem]->Signal(eEventFailure);
+        }
+        break;
+
+    case eEventPadPressX:
+        for (S32 i = 0; i < numItems; i++) {
+            if (from != items[i])
+                continue;
+
+            activeItem = i;
+            control->StopMovie();
+
+            F32 params[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+            params[0] = movies[displayIndex + i];
+            zEntEvent(ui, dispatcher, eEventPlayMovie, params, NULL, 0);
+
+            UpdateMovie();
+            break;
+        }
+        break;
+    }
+
+    return true;
+}
+
+void zUICustomMovieManager::UpdateText()
+{
+    char* dest = nameBuffer;
+    *dest = '\0';
+
+    for (S32 i = 0; i < numItems; i++) {
+        if (displayIndex + i < maxMovies) {
+            S32 realItem = movies[displayIndex + i];
+
+            char buffer[32];
+            sprintf(buffer, "UI TXT BONUS VIDEO %d", realItem);
+
+            const char* str = xTextFindString(xStrHash(buffer));
+            if (!str) {
+                str = "";
+            }
+
+            items[i]->SetText(BreakString(dest, str));
+            items[i]->visible = true;
+        } else {
+            items[i]->SetText("");
+            items[i]->visible = false;
+        }
+    }
+
+    ui->Signal(displayIndex > 0 ? eEventUISignalLess : eEventUISignalNoLess);
+    ui->Signal(displayIndex + numItems < maxMovies ? eEventUISignalMore : eEventUISignalNoMore);
+}
+
+// GUESSED NAMES: locals
+void zUICustomMovieManager::UpdateMovie()
+{
+    char buffer[32];
+    sprintf(buffer, "UI IMAGE BONUS VIDEO %d", movies[selectedMovie]);
+    U32 id = xStrHash(buffer);
+    control->SetTexture(id);
 }
 
 zUICustomArtworkManager::zUICustomArtworkManager(zUI* ui) : zUICustom(ui)
