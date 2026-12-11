@@ -14,8 +14,10 @@ namespace {
     enum { MAX_SYSTEMS = 128, MAX_SYSTEMS_PER_GROUP = 16 };
 #define MAX_BLOCKS 32
 
+#if !IN_JUL19
     S32 BATCH_BLOCK_SIZE = 0x500;
     S32 BUFFER_SIZE = MAX_BLOCKS * BATCH_BLOCK_SIZE;
+#endif
 
     namespace tweak {
 
@@ -85,7 +87,11 @@ namespace {
         isys.block_list = 0;
         isys.blocks_used = 0;
         isys.units_used = 0;
+#if IN_JUL19
+        isys.units_per_block = 0x1400 / isys.stride;
+#else
         isys.units_per_block = BATCH_BLOCK_SIZE / isys.stride;
+#endif
         isys.best_block = 0;
 
         if (!(isys.rs.flags & ptank_pool::FLAG_ORDERED)) {
@@ -310,6 +316,7 @@ namespace {
 
     inline void validate_system(const internal_system&) {}
 
+#if !IN_JUL19
     void adjust_batch_size()
     {
         switch (globals.sceneCur->sceneID) {
@@ -332,14 +339,19 @@ namespace {
 
         BUFFER_SIZE = MAX_BLOCKS * BATCH_BLOCK_SIZE;
     }
+#endif
 
 }
 
 void xParticleBatchSceneEnter()
 {
+#if IN_JUL19
+    block_buffer = (U8*)xMEMALLOC(MAX_BLOCKS * 0x1400, 0);
+#else
     adjust_batch_size();
 
     block_buffer = (U8*)xMEMALLOC(BUFFER_SIZE, 0);
+#endif
 
     systems_size = 0;
 
@@ -367,7 +379,11 @@ void xParticleBatchReset()
     head_free_block = block_info_buffer;
     block_info *b = block_info_buffer, *endb = b + MAX_BLOCKS - 1;
     U8* mem = block_buffer;
+#if IN_JUL19
+    for (; b != endb; b++, mem += 0x1400) {
+#else
     for (; b != endb; b++, mem += BATCH_BLOCK_SIZE) {
+#endif
         b->mem = mem;
         b->next = b + 1;
     }
@@ -403,7 +419,11 @@ void xParticleBatchReplaceSystem(S32 system_id, const xParticleBatchSystem& syst
     internal_system& isys = systems[system_id];
     if (system.stride != isys.stride) {
         clear_system(isys);
+#if IN_JUL19
+        isys.units_per_block = 0x1400 / isys.stride;
+#else
         isys.units_per_block = BATCH_BLOCK_SIZE / isys.stride;
+#endif
     }
 
     remove_from_bucket(isys);
