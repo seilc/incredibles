@@ -55,6 +55,11 @@ struct group_attack
     void attack(common* owner);
     void finished_attack(common* owner);
     void exit_state(common* owner);
+
+    bool is_attacking()
+    {
+        return attacking;
+    }
 };
 
 }

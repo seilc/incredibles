@@ -76,7 +76,7 @@ namespace z
                     object[i] = new_object;
 
                     U32 id = current_id + i;
-                    object[i].id = id;
+                    object[i].lightweight<T, size>::id = id;
 
                     U32 old_id = current_id;
                     current_id += size;

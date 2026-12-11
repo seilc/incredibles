@@ -1,24 +1,32 @@
 #ifndef ZNPCLOBBER_H
 #define ZNPCLOBBER_H
 
+#include "xEvent.h"
 #include "zNPCCommon.h"
 #include "zNPCBehavior.h"
-
-template <class T>
-class array;
+#include "zNPCMelee.h"
+#include "zNPCBehaviorFX.h"
 
 namespace zNPC
 {
-    class flash_bone;
+    xVec3 get_lob_velocity(const xVec3& bomb_position, const xVec3& target_position, const xVec3& target_velocity,
+                           F32 bomb_speed, F32 bomb_gravity);
 
     template <class T>
     struct firing_attack_generic : T
     {
         group_attack attacker;
         F32 facing_cos;
-        U8 facing_player;
+        bool facing_player;
 
-        virtual void update(F32 dt);
+        virtual void update(F32 dt)
+        {
+            xVec2 at = { 0.0f, 0.0f };
+            at.x = owner->frame->mat.at.x;
+            at.y = owner->frame->mat.at.z;
+            at.normalize();
+            facing_player = at.dot(owner->get_target_dir_2d()) >= facing_cos;
+        }
 
         virtual void setup()
         {
@@ -26,11 +34,15 @@ namespace zNPC
             owner->get_parameter("FiringCone", &angle, 60.0f);
             angle = DEG2RAD(angle);
             facing_cos = icos(angle / 2.0f);
-            facing_player = 0;
+            facing_player = false;
             T::setup();
         }
 
-        virtual void reset();
+        virtual void reset()
+        {
+            facing_player = false;
+            T::reset();
+        }
 
         U32 not_facing_player(xAnimTransition* tran, xAnimSingle* anim)
         {
@@ -40,6 +52,11 @@ namespace zNPC
         U32 is_facing_player(xAnimTransition* tran, xAnimSingle* anim)
         {
             return facing_player;
+        }
+
+        U32 can_shoot_player(xAnimTransition*, xAnimSingle*)
+        {
+            return facing_player && owner->senses.CanSeeTarget() && owner->can_attack();
         }
     };
 
@@ -65,9 +82,22 @@ namespace zNPC
         }
 
         virtual const char* getName() { return "lob"; }
+        virtual void exit_state()
+        {
+            attacker.exit_state(owner);
+        }
+
         virtual bool system_event(xBase* from, xBase* to, U32 to_event, const F32* to_param,
-                                  xBase* to_param_widget, U32 to_param_widget_id);
-        virtual void exit_state();
+                                  xBase* to_param_widget, U32 to_param_widget_id)
+        {
+            switch (to_event) {
+            case eEventSetShotDelay:
+                delay = *to_param;
+                break;
+            }
+
+            return false;
+        }
 
         virtual void setup()
         {
@@ -90,6 +120,12 @@ namespace zNPC
         {
             owner->get_parameter("LobDelayTime", &delay, 6.0f);
         }
+
+        U32 start_attack(xAnimTransition*, xAnimSingle*)
+        {
+            attacker.attack(owner);
+            return 0;
+        }
     };
 
     struct human_lob : lob_generic<move>
@@ -110,6 +146,12 @@ namespace zNPC
         {
         }
 
+        U32 lob_bomb(xAnimTransition*, xAnimSingle*);
+
+        BEHAVIOR_ANIM_CALLBACK(human_lob, common, lob_bomb)
+        BEHAVIOR_ANIM_CALLBACK(human_lob, common, start_attack)
+        BEHAVIOR_ANIM_CALLBACK(human_lob, common, can_shoot_player)
+
         virtual const char* getName() { return "human_lob"; }
         virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
                                   xBase* toParamWidget, U32 toParamWidgetID);
@@ -122,6 +164,30 @@ namespace zNPC
         virtual bool grabbable(GrabType grabType);
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual void launch();
+    };
+
+    struct lobber : human_throwable
+    {
+        patrol_movepoints patrol_movepoints_state;
+        defend defend_state;
+        carry carry_state;
+        human_lob lob_state;
+        run_attack run_attack_state;
+        take_damage take_damage_state;
+        projectile projectile_state;
+        taunt taunt_state;
+        on_edge on_edge_state;
+        stuck stuck_state;
+        home home_state;
+        scramble scramble_state;
+        npc_jump npc_jump_state;
+        chase chase_state;
+        busy busy_state;
+        back_away back_away_state;
+
+        lobber();
+        virtual void setup();
+        virtual const char* get_type_name() const { return "human|lobber"; }
     };
 } // namespace zNPC
 

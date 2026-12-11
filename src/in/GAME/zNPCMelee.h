@@ -255,6 +255,23 @@ namespace zNPC
         virtual bool grabbable(GrabType grabType);
     };
 
+    struct back_away : npc_move
+    {
+        bool ran;
+        F32 too_close_radius;
+        F32 too_far_radius;
+
+        virtual const char* getName() { return "back_away"; }
+        virtual F32 delay() { return 0.2f; }
+        virtual void add_states(xAnimTable* table);
+        virtual void reset();
+        virtual void setup();
+        virtual void enter_state(const behavior_implementation<common>* prev_behavior);
+        virtual bool runnable(F32 dt);
+        virtual bool grabbable(GrabType grabType);
+        virtual void update(F32 dt);
+    };
+
     struct chase_base : npc_move
     {
         F32 detect_radius;
