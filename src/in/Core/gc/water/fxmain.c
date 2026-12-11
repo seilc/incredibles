@@ -73,7 +73,7 @@ S32 FxOpen()
         return 0;
     }
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
     TexCacheInit();
 #endif
 
