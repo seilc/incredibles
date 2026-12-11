@@ -208,8 +208,8 @@ void zMainLanguageSelection()
     const char* defaultRegion = xRegionCode(xSTGetLocalizationEnum());
     for (S32 i = 0; i < gCountryCodeCount; i++) {
         U32 countryHash = xStrHash(gCountryCodes[i]);
-        textures[i][0] = (RwTexture*)xSTFindAsset(countryHash, NULL);
-        textures[i][1] = (RwTexture*)xSTFindAsset(xStrHashCat(countryHash, "_active"), NULL);
+        textures[i][0] = (RwTexture*)xSTFindAsset(countryHash);
+        textures[i][1] = (RwTexture*)xSTFindAsset(xStrHashCat(countryHash, "_active"));
         if (stricmp(defaultRegion, gCountryCodes[i]) == 0) {
             highlighted = i;
         }
@@ -217,7 +217,7 @@ void zMainLanguageSelection()
 
     RwTexture* texture;
     RwRaster* background = NULL;
-    texture = (RwTexture*)xSTFindAsset(xStrHash("background"), NULL);
+    texture = (RwTexture*)xSTFindAsset(xStrHash("background"));
     if (texture) {
         background = RwTextureGetRaster(texture);
     }
@@ -236,7 +236,7 @@ void zMainLanguageSelection()
     F32 dt = 0.0f, flashTimer = -0.258f;
     xPadUpdate(0, dt);
 
-    RwCamera* cam = iCameraCreate(FB_XRES, FB_YRES, 0);
+    RwCamera* cam = iCameraCreate(FB_XRES, FB_YRES);
     RwRGBA bg = { 0, 0, 0, 0 };
     do {
         RwCameraClear(cam, &bg, rwCAMERACLEARIMAGE | rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
@@ -834,7 +834,7 @@ static void zMainReadINI(const char* iniName)
 
 void zMainFirstScreen(S32 mode)
 {
-    RwCamera* cam = iCameraCreate(FB_XRES, FB_YRES, 0);
+    RwCamera* cam = iCameraCreate(FB_XRES, FB_YRES);
     RwRGBA bg = { 0, 0, 0, 0 };
 
     for (S32 i = 0; i < 3; i++) {
@@ -843,9 +843,9 @@ void zMainFirstScreen(S32 mode)
 
         if (mode) {
             const char* str = NULL;
-            if (globals.demoType) str = xTextFindString("LEGAL TEXT DEMO", NULL);
+            if (globals.demoType) str = xTextFindString("LEGAL TEXT DEMO");
             if (!str) {
-                str = xTextFindString("LEGAL TEXT", NULL);
+                str = xTextFindString("LEGAL TEXT");
             }
 
             xColor yellow = { 0xFF, 0xE6, 0x00, 0xC8 };
@@ -1105,7 +1105,7 @@ static void zMainMemCardQueryPost(S32 bytesNeeded, S32 availOnDisk, S32 neededFi
 {
     RwCamera* cam;
     RwRGBA bg = { 0, 0, 0, 0 };
-    cam = iCameraCreate(FB_XRES, FB_YRES, 0);
+    cam = iCameraCreate(FB_XRES, FB_YRES);
     RwCameraClear(cam, &bg, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
     RwCameraBeginUpdateWrapper(cam);
     render_mem_card_no_space(bytesNeeded, availOnDisk, neededFiles, showMsg != 0);
@@ -1118,7 +1118,7 @@ void zMainMemCardRenderText(const char* text, bool enabled)
 {
     RwCamera* cam;
     RwRGBA bg = { 0, 0, 0, 0 };
-    cam = iCameraCreate(FB_XRES, FB_YRES, 0);
+    cam = iCameraCreate(FB_XRES, FB_YRES);
     RwCameraClear(cam, &bg, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
     RwCameraBeginUpdateWrapper(cam);
     RenderText(text, enabled);
@@ -1184,7 +1184,7 @@ void zMainShowProgressBar(S32 percentage)
         percentageDone = 100;
     }
 
-    const char* loadingText = xTextFindString("UI TXT LOADING", NULL);
+    const char* loadingText = xTextFindString("UI TXT LOADING");
     if (!loadingText || !*loadingText) {
         loadingText = "Loading";
     }
@@ -1209,14 +1209,14 @@ void zMainShowProgressBar(S32 percentage)
 
     RwCamera* cam = NULL;
     RwRGBA bg = { 0, 0, 0, 0 };
-    cam = iCameraCreate(FB_XRES, FB_YRES, 0);
+    cam = iCameraCreate(FB_XRES, FB_YRES);
     RwCameraClear(cam, &bg, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
     RwCameraBeginUpdateWrapper(cam);
 
     xColor c1 = { 0xFF, 0xE6, 0x00, 0xFF };
     static xtextbox backGroundTexture = xtextbox::create(xfont::create(0, NSCREENX(19.0f), NSCREENY(22.0f), 0.0f, c1));
 
-    const char* str = xTextFindString("startup_loading_background", NULL);
+    const char* str = xTextFindString("startup_loading_background");
     if (!str) {
         backGroundTexture.set_text("");
     } else {

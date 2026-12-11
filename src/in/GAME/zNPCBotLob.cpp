@@ -220,7 +220,7 @@ namespace zNPC
         const char* shrapnel_name;
         owner->get_parameter("DeathShrapnel", &shrapnel_name, NULL);
         if (shrapnel_name != NULL) {
-            shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnel_name), NULL);
+            shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnel_name));
         }
 
         const char* splash;

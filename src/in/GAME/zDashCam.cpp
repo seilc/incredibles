@@ -12,7 +12,7 @@ namespace zDash
     {
         camera_spline_asset* spline_asset = (camera_spline_asset*)&asset;
         xBaseInit(&data, &asset);
-        ((camera_spline&)data).nurbs = (x::NURBS*)xSTFindAsset(spline_asset->spline_id, NULL);
+        ((camera_spline&)data).nurbs = (x::NURBS*)xSTFindAsset(spline_asset->spline_id);
     }
 
     void camera::create()

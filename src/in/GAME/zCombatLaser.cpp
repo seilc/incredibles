@@ -52,7 +52,7 @@ namespace z
         laser_soundgroup = ISND_INVALID_SND_GROUP_HANDLE;
         vert = gRenderBuffer.m_vertex;
 
-        RwTexture* laser_texture = (RwTexture*)xSTFindAsset(HASH_laser_beam_white_blue, NULL);
+        RwTexture* laser_texture = (RwTexture*)xSTFindAsset(HASH_laser_beam_white_blue);
         if (laser_texture == NULL) {
             laser_raster = NULL;
             return;
@@ -88,7 +88,7 @@ namespace z
         context.max_dist = 1.0f;
         context.size.assign(0.4f, 0.4f);
 
-        RwTexture* burn_mark_texture = (RwTexture*)xSTFindAsset(xStrHash("fx_scortch_laser_mr_I"), NULL);
+        RwTexture* burn_mark_texture = (RwTexture*)xSTFindAsset(xStrHash("fx_scortch_laser_mr_I"));
         context.texture = burn_mark_texture;
         context.uv[0].x = 0.0f;
         context.uv[0].y = 0.0f;

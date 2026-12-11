@@ -603,13 +603,13 @@ namespace zIncrediBall
     void hit::add_transitions(xAnimTable* table)
     {
         xAnimTableNewTransition(table, "HT_T_Medium*", "HT_T_MediumCycle01", NULL, NULL, AnimTransition_Default, 0,
-                                0.0f, 0.0f, 0, 0, 0.0f, NULL);
+                                0.0f, 0.0f, 0, 0, 0.0f);
         xAnimTableNewTransition(table, "HT_T_MediumCycle#", "HT_T_MediumRecover", antime_done, NULL,
-                                AnimTransition_Default, 0, 0.0f, 0.0f, 1, 0, 0.0f, NULL);
+                                AnimTransition_Default, 0, 0.0f, 0.0f, 1, 0, 0.0f);
         xAnimTableNewTransition(table, "HT_T_MediumCycle01", "HT_T_MediumCycle02", NULL, NULL,
-                                AnimTransition_Default, 0, 0.0f, 0.0f, 0, 0, 0.0f, NULL);
+                                AnimTransition_Default, 0, 0.0f, 0.0f, 0, 0, 0.0f);
         xAnimTableNewTransition(table, "HT_T_MediumCycle02", "HT_T_MediumCycle01", NULL, NULL,
-                                AnimTransition_Default, 0, 0.0f, 0.0f, 0, 0, 0.0f, NULL);
+                                AnimTransition_Default, 0, 0.0f, 0.0f, 0, 0, 0.0f);
     }
 
     void hit::enter_state(const behavior_implementation<player>*)
@@ -836,7 +836,7 @@ namespace zIncrediBall
                     xSndMgrStop(roll_sound);
 
                     xSndGroupHandle roll_soundgroup = xSndMgrGetSoundGroup(xStrHashCat(roll_soundgroup_id, "LOOP"));
-                    roll_sound = xSndMgrPlay(roll_soundgroup, 0, NULL, NULL, NULL, NULL, NULL);
+                    roll_sound = xSndMgrPlay(roll_soundgroup, 0, NULL);
                 }
             }
         }
@@ -992,7 +992,7 @@ namespace zIncrediBall
 
                     if (prop && prop->asset) {
                         xSndMgrPlay(xSndMgrGetSoundGroup(xStrHashCat(prop->asset->on_surface.sound, "BOUNCE")), 0,
-                                    NULL, NULL, NULL, NULL, NULL);
+                                    NULL);
                     }
                 }
 
@@ -1099,7 +1099,7 @@ namespace zIncrediBall
 
                 if (owner->CanTakeDamage()) {
                     zSplashEmit(death_splash, scene_collide.contact);
-                    xSndMgrPlay(xSndMgrGetSoundGroup("INCREDIBALL_SPLASH_SGRP"), 0, NULL, NULL, NULL, NULL, NULL);
+                    xSndMgrPlay(xSndMgrGetSoundGroup("INCREDIBALL_SPLASH_SGRP"), 0, NULL);
                     owner->kill();
                     return false;
                 }
@@ -1834,7 +1834,7 @@ namespace zIncrediBall
     void player::StepFX::zDecalEmitterWithID::Set(const zFootstepsData& foot)
     {
         textureID = foot.texture;
-        ec.texture = (RwTexture*)xSTFindAsset(foot.texture, NULL);
+        ec.texture = (RwTexture*)xSTFindAsset(foot.texture);
         ec.life = foot.duration;
     }
 

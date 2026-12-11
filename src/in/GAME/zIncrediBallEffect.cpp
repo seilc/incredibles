@@ -209,7 +209,7 @@ namespace {
 
     void load_energy_raster()
     {
-        RwTexture* texture = (RwTexture*)xSTFindAsset(HASH_energyCloud, NULL);
+        RwTexture* texture = (RwTexture*)xSTFindAsset(HASH_energyCloud);
         energy_raster = !texture ? NULL : RwTextureGetRaster(texture);
     }
 

@@ -32,12 +32,12 @@ namespace
 {
     xModelInstance* load_model(U32 id, F32 scale)
     {
-        RpAtomic* atomic = xModelFindAtomic(id, NULL);
+        RpAtomic* atomic = xModelFindAtomic(id);
         if (!atomic) {
             return NULL;
         }
 
-        xModelInstance* model = xModelInstanceAlloc(atomic, NULL, 0, 0, NULL);
+        xModelInstance* model = xModelInstanceAlloc(atomic, NULL, 0);
         if (scale == 1.0f) {
             scale = 0.0f;
         }
@@ -1195,7 +1195,7 @@ namespace z
             hellspawn.driver = NULL;
             hellspawn.props = &tweak::rubble_chunk::burn::props;
             ((zFire::property_set*)hellspawn.props)->sound_group = xSndMgrGetSoundGroup(xStrHash("FIRE_SGRP"));
-            zFire::emit(hellspawn, NULL);
+            zFire::emit(hellspawn);
 
             if (rubsys->burn_sound != ISND_INVALID_SND_GROUP_HANDLE) {
                 xSndMgrPlay(rubsys->burn_sound, 0, &model_mat.pos);

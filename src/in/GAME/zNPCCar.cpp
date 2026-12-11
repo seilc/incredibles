@@ -209,7 +209,7 @@ namespace zNPC
 
         const char* tireTextureName;
         owner->get_parameter("StreakTexture", &tireTextureName, "tire_streak");
-        streakTexture = (RwTexture*)xSTFindAsset(xStrHash(tireTextureName), NULL);
+        streakTexture = (RwTexture*)xSTFindAsset(xStrHash(tireTextureName));
 
         const char* soundGroupName;
         owner->get_parameter("SlamBrakesSoundGroup", &soundGroupName, "SLABRAKES");

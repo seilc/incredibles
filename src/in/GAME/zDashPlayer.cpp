@@ -354,7 +354,7 @@ namespace zDash
         find_floor_position(dt);
         add_friction(-0.05f * dt);
         zPlayer::Update(dt);
-        xEntDriveUpdate(GetDrive(), sc, dt, NULL);
+        xEntDriveUpdate(GetDrive(), sc, dt);
         UpdatePlayerDrive(dt);
         xEntMove(this, sc, dt);
         xEntApplyPhysics(this, sc, dt);
@@ -2375,7 +2375,7 @@ namespace zDash
         residual_cool_time = 0.0f;
         water_run_soundgroup = xSndMgrGetSoundGroup(xStrHash("DASH_WATERRUN_SGRP"));
 
-        RpAtomic* model = (RpAtomic*)xSTFindAsset(xStrHash("fx_dash_water_feet"), NULL);
+        RpAtomic* model = (RpAtomic*)xSTFindAsset(xStrHash("fx_dash_water_feet"));
         if (model) {
             feet_uv.init(model);
             feet_uv.offset_vel.assign(0.0f, -15.0f);
@@ -2384,7 +2384,7 @@ namespace zDash
             feet_model = NULL;
         }
 
-        model = (RpAtomic*)xSTFindAsset(xStrHash("fx_dash_water_hand"), NULL);
+        model = (RpAtomic*)xSTFindAsset(xStrHash("fx_dash_water_hand"));
         if (model) {
             hand_uv.init(model);
             hand_uv.offset_vel.assign(0.0f, -15.0f);

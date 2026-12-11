@@ -741,7 +741,7 @@ bool zCommonPlayer::GotoInteraction(zInteraction* action, pointer_asset* pointer
     currAction = action;
 
     F32 toParam[4] = { 2.0f, 0.5f, 0.0f, 0.0f };
-    zEntEvent(NULL, 0, this, eEventMoveToTarget, toParam, (xBase*)pointer, 0, FE_NO);
+    zEntEvent(NULL, 0, this, eEventMoveToTarget, toParam, (xBase*)pointer);
 
     walkToActionTimer = 3.0f;
 
@@ -1584,7 +1584,7 @@ void zCommonPlayer::BeginUpdate(F32 dt)
     Update_FlyCheatMode(dt);
     zPlayer::BeginUpdate(dt);
 
-    xEntDriveUpdate(GetDrive(), sc, dt, NULL);
+    xEntDriveUpdate(GetDrive(), sc, dt);
 
     BoundUpdate((xVec3*)&model->Mat->pos);
 
@@ -3150,7 +3150,7 @@ void zCommonPlayer::StepFX::Init_StepFX()
 void zCommonPlayer::StepFX::zDecalEmitterWithID::Set(const zFootstepsData& foot)
 {
     textureID = foot.texture;
-    ec.texture = (RwTexture*)xSTFindAsset(foot.texture, NULL);
+    ec.texture = (RwTexture*)xSTFindAsset(foot.texture);
     ec.life = foot.duration;
 }
 

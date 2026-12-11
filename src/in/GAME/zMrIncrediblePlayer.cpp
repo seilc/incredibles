@@ -4823,7 +4823,7 @@ U32 zMrIncrediblePlayer::GroundTossCB(xAnimTransition* tran, xAnimSingle* anim)
     xVec3Init(&dir, 0.0f, 10.0f, 0.0f);
     zCombatDamage(tossObject, zCombatDamageInfo(this, groundThrowDamage, zHS_THROW, zHT_GENERAL, dir,
                                                 xVec3::m_Null, xVec3::m_Null, 0));
-    zEntEvent(this, 0, tossObject, eEventControlOff, NULL, tossObject, tossObject->id, FE_NO);
+    zEntEvent(this, 0, tossObject, eEventControlOff, NULL, tossObject, tossObject->id);
     zCombo_Add(1.5f, eComboType_Throw);
     S32 mult = zCombo_GetPowerMult();
     ZPLAYER->GiveIncrediPower(mult * 2, false);
@@ -4840,7 +4840,7 @@ U32 zMrIncrediblePlayer::GroundTossEndCB(xAnimTransition* tran, xAnimSingle* ani
     xVec3AddScaled(&vel, (xVec3*)&model->Mat->up, 7.5f);
     xVec3AddScaled(&vel, (xVec3*)&model->Mat->right, 3.0f);
     F32 toParam[6] = { vel.x, vel.y, vel.z };
-    zEntEvent(this, 0, tossObject, eEventControlOn, toParam, tossObject, tossObject->id, FE_NO);
+    zEntEvent(this, 0, tossObject, eEventControlOn, toParam, tossObject, tossObject->id);
 
     grabHolding = false;
     tossObject = NULL;
@@ -4991,7 +4991,7 @@ U32 zMrIncrediblePlayer::LedgeThrowGrabCB(xAnimTransition* tran, xAnimSingle* an
     tossObject = ledge_grab_entity;
     zCombatDamage(tossObject, zCombatDamageInfo(this, groundThrowDamage, zHS_THROW, zHT_GENERAL, dir,
                                                 xVec3::m_Null, xVec3::m_Null, 0));
-    zEntEvent(this, 0, tossObject, eEventControlOff, NULL, tossObject, tossObject->id, FE_NO);
+    zEntEvent(this, 0, tossObject, eEventControlOff, NULL, tossObject, tossObject->id);
     zCombo_Add(1.5f, eComboType_Throw);
     S32 mult = zCombo_GetPowerMult();
     ZPLAYER->GiveIncrediPower(mult * 2, false);
@@ -5010,7 +5010,7 @@ U32 zMrIncrediblePlayer::LedgeThrowDoneCB(xAnimTransition* tran, xAnimSingle* an
     xVec3AddScaled(&vel, (xVec3*)&model->Mat->up, LEDGE_NPC_TOSS_UP);
     xVec3AddScaled(&vel, (xVec3*)&model->Mat->right, LEDGE_NPC_TOSS_LEFT);
     F32 toParam[6] = { vel.x, vel.y, vel.z };
-    zEntEvent(this, 0, tossObject, eEventControlOn, toParam, tossObject, tossObject->id, FE_NO);
+    zEntEvent(this, 0, tossObject, eEventControlOn, toParam, tossObject, tossObject->id);
 
     grabHolding = false;
     tossObject = NULL;

@@ -204,7 +204,7 @@ namespace zNPC
             delay -= dt;
             if (marker) {
                 xVec3 direction = marker->pos - *xEntGetPos(owner);
-                turn_to_face(&direction, dt, -1.0f);
+                turn_to_face(&direction, dt);
             }
             return;
         }
@@ -323,7 +323,7 @@ namespace zNPC
         sprintf(state, "BU_T_Alert%02d", play_wait);
         if (in_state(state, dt, NULL)) {
             xVec3 direction_to_player = ZPLAYER->frame->mat.pos - owner->frame->mat.pos;
-            turn_to_face(&direction_to_player, dt, -1.0f);
+            turn_to_face(&direction_to_player, dt);
         }
     }
 
@@ -428,7 +428,7 @@ namespace zNPC
                 set_state("SC_L_Turn", 0.15f, NULL);
             }
             xVec3 direction = { isin(DEG2RAD(pointer->yaw)), 0.0f, icos(DEG2RAD(pointer->yaw)) };
-            turn_to_face(&direction, dt, -1.0f);
+            turn_to_face(&direction, dt);
             if (direction.dot(owner->frame->mat.at) > icos(DEG2RAD(1.0f)) && !performed_action) {
                 zEntEvent(owner, eEventNPCScrambleActionBegin);
                 performed_action = true;
@@ -448,7 +448,7 @@ namespace zNPC
         owner->get_parameter("ScramblePointer", &pointer_name, "");
         U32 pointer_id = xStrHash(pointer_name);
         if (pointer_id) {
-            pointer = (pointer_asset*)xSTFindAsset(pointer_id, NULL);
+            pointer = (pointer_asset*)xSTFindAsset(pointer_id);
         }
         enabled = pointer && play_anim;
     }
@@ -605,7 +605,7 @@ namespace zNPC
         const char* name;
         owner->get_parameter("LandShrapnel", &name, NULL);
         if (name) {
-            land_shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(name), NULL);
+            land_shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(name));
         } else {
             land_shrapnel = NULL;
         }
@@ -1641,7 +1641,7 @@ namespace zNPC
                     previousFlags = xClumpColl_SetFilterFlags(0, 12, 12);
                 }
 
-                rc = xSweptSphereToNPC(&sws, xglobals->sceneCur, owner, k_XENT_COLLTYPE_NPC, 0) |
+                rc = xSweptSphereToNPC(&sws, xglobals->sceneCur, owner, k_XENT_COLLTYPE_NPC) |
                      (xSweptSphereToStatDyn(&sws, xglobals->sceneCur, owner, k_XENT_COLLTYPE_NPC, 0) |
                       xSweptSphereToEnv(&sws, xglobals->sceneCur->env));
 
@@ -1911,14 +1911,14 @@ namespace zNPC
         const char* shrapnelName;
         owner->get_parameter("DeathShrapnel", &shrapnelName, "");
         if (strcmp(shrapnelName, "") != 0) {
-            deathFrag = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnelName), NULL);
+            deathFrag = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnelName));
         } else {
             deathFrag = NULL;
         }
 
         owner->get_parameter("ProjectileHitShrapnel", &shrapnelName, "");
         if (strcmp(shrapnelName, "") != 0) {
-            hitFrag = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnelName), NULL);
+            hitFrag = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnelName));
         } else {
             hitFrag = NULL;
         }
@@ -1957,7 +1957,7 @@ namespace zNPC
         const char* pointer_name;
         owner->get_parameter("InitialDirection", &pointer_name, "");
         U32 pointer_id = xStrHash(pointer_name);
-        pointer_asset* pointer = pointer_id ? (pointer_asset*)xSTFindAsset(pointer_id, NULL) : NULL;
+        pointer_asset* pointer = pointer_id ? (pointer_asset*)xSTFindAsset(pointer_id) : NULL;
         if (pointer && pointer->valid()) {
             xMat3x3 mat;
             xMat3x3Euler(&mat, DEG2RAD(pointer->yaw), DEG2RAD(pointer->pitch), DEG2RAD(pointer->roll));

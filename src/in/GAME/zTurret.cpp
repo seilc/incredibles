@@ -527,7 +527,7 @@ static U32 AnimGunIdleCB(xAnimTransition*, xAnimSingle*, void* object)
 
 xAnimTable* zTurret::create_anim_table()
 {
-    xAnimTable* table = xAnimTableNew("Turret", 0);
+    xAnimTable* table = xAnimTableNew("Turret");
 
     shootingStateAnims[0] = xAnimTableNewState(table, "Shoot01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f,
                                                NULL, NULL, xAnimDefaultBeforeEnter);

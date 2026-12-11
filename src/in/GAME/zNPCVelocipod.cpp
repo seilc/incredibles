@@ -225,7 +225,7 @@ namespace zNPC
         xVec3 start = *xEntGetCenter(owner);
         xVec3 end = start + dpos;
         xSweptSpherePrepare(&sws, &start, &end, owner->bound.sph.r);
-        if (xSweptSphereToNPC(&sws, xglobals->sceneCur, owner, k_XENT_COLLTYPE_NPC, 0)) {
+        if (xSweptSphereToNPC(&sws, xglobals->sceneCur, owner, k_XENT_COLLTYPE_NPC)) {
             xSweptSphereGetResults(&sws);
             xBase* other = owner;
             if (sws.optr) {
@@ -483,7 +483,7 @@ namespace zNPC
         owner->get_parameter("OffsetBlendK", &offset_blend_k, 10.0f);
         owner->get_parameter("AllowOffset_distance", &allow_offset_distance, 15.0f);
         if (spline_name && *spline_name) {
-            start_path = (zAsset::spline_path*)xSTFindAsset(xStrHash(spline_name), NULL);
+            start_path = (zAsset::spline_path*)xSTFindAsset(xStrHash(spline_name));
             reset();
         }
         move::setup();
@@ -743,7 +743,7 @@ namespace zNPC
         const char* model_name;
         get_parameter("BladeModel", &model_name, "");
         RpAtomic* model = (RpAtomic*)xSTFindAsset(xStrHash(model_name));
-        rotor = xModelInstanceAlloc(model, this, 0, 0, NULL);
+        rotor = xModelInstanceAlloc(model, this, 0);
 
         if (globals.sceneCur->zen->easset->objectLightKit) {
             xLightKit* objLightKit = (xLightKit*)xSTFindAsset(globals.sceneCur->zen->easset->objectLightKit);
@@ -898,7 +898,7 @@ namespace zNPC
         const char* model_name;
         get_parameter("BladeModel", &model_name, "");
         RpAtomic* model = (RpAtomic*)xSTFindAsset(xStrHash(model_name));
-        rotor = xModelInstanceAlloc(model, this, 0, 0, NULL);
+        rotor = xModelInstanceAlloc(model, this, 0);
 
         if (globals.sceneCur->zen->easset->objectLightKit) {
             xLightKit* objLightKit = (xLightKit*)xSTFindAsset(globals.sceneCur->zen->easset->objectLightKit);
@@ -987,7 +987,7 @@ namespace zNPC
         const char* model_name;
         owner->get_parameter("BladeModel", index, &model_name, "");
         RpAtomic* model = (RpAtomic*)xSTFindAsset(xStrHash(model_name));
-        rotor = xModelInstanceAlloc(model, owner, 0, 0, NULL);
+        rotor = xModelInstanceAlloc(model, owner, 0);
 
         if (globals.sceneCur->zen->easset->objectLightKit) {
             xLightKit* objLightKit = (xLightKit*)xSTFindAsset(globals.sceneCur->zen->easset->objectLightKit);

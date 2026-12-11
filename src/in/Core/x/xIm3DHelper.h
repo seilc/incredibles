@@ -78,7 +78,7 @@ public:
         count = 0;
         raster = NULL;
 
-        RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash(texture_name), NULL);
+        RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash(texture_name));
         if (texture) {
             raster = texture->raster;
         }

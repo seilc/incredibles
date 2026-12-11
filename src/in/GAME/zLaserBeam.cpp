@@ -609,7 +609,7 @@ void zLaserBeam::load_beam_raster()
     beam_raster = NULL;
     if (!asset->beam.texture) return;
 
-    RwTexture* texture = (RwTexture*)xSTFindAsset(asset->beam.texture, NULL);
+    RwTexture* texture = (RwTexture*)xSTFindAsset(asset->beam.texture);
     if (!texture) return;
     beam_raster = RwTextureGetRaster(texture);
     xFXHighDynamicRangeTunePalette(beam_raster, 1.0f);
@@ -619,7 +619,7 @@ void zLaserBeam::load_ribbon()
 {
     ribbon = NULL;
     if (!asset->ribbon.texture) return;
-    RwTexture* texture = (RwTexture*)xSTFindAsset(asset->ribbon.texture, NULL);
+    RwTexture* texture = (RwTexture*)xSTFindAsset(asset->ribbon.texture);
     if (!texture) return;
 
     if (asset->ribbon.life_time <= 0.0f) return;

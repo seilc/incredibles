@@ -175,7 +175,7 @@ namespace zNPC
         context.life = 2.0f;
         context.max_dist = 1.0f;
         context.size.assign(2.0f, 2.0f);
-        context.texture = (RwTexture*)xSTFindAsset(xStrHash("WallCrackDecal"), NULL);
+        context.texture = (RwTexture*)xSTFindAsset(xStrHash("WallCrackDecal"));
         context.uv[0].x = 0.0f;
         context.uv[0].y = 0.0f;
         context.uv[1].x = 1.0f;
@@ -383,13 +383,13 @@ namespace zNPC
         sprintf(buffer, "HitShrapnel%02i", file_number);
         owner->get_parameter(buffer, &shrapnelName, NULL);
         if (shrapnelName) {
-            hit_shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnelName), NULL);
+            hit_shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnelName));
         }
 
         sprintf(buffer, "LandShrapnel%02i", file_number);
         owner->get_parameter(buffer, &shrapnelName, NULL);
         if (shrapnelName) {
-            land_shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnelName), NULL);
+            land_shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnelName));
         }
     }
 
@@ -416,12 +416,12 @@ namespace zNPC
         const char* shrapnelName;
         owner->get_parameter("HitShrapnel", &shrapnelName, NULL);
         if (shrapnelName) {
-            hit_shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnelName), NULL);
+            hit_shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnelName));
         }
 
         owner->get_parameter("LandShrapnel", &shrapnelName, NULL);
         if (shrapnelName) {
-            land_shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnelName), NULL);
+            land_shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnelName));
         }
     }
 
@@ -636,7 +636,7 @@ namespace zNPC
 
         owner->get_parameter("ExhaustModel", &name, NULL);
         if (name) {
-            imodel = (RpAtomic*)xSTFindAsset(xStrHash(name), NULL);
+            imodel = (RpAtomic*)xSTFindAsset(xStrHash(name));
         }
 
         owner->get_parameter("ExhaustSurface", &name, NULL);
@@ -658,7 +658,7 @@ namespace zNPC
                     break;
                 }
                 bones[i] = bone_id;
-                model[i] = xModelInstanceAlloc(imodel, NULL, 0, 0, NULL);
+                model[i] = xModelInstanceAlloc(imodel, NULL, 0);
                 model[i]->Surf = surface;
                 xEntSetupPipeline(model[i]);
             }

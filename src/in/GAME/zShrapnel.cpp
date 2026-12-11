@@ -159,14 +159,14 @@ void zShrapnel_GameInit()
 void zShrapnel_FragShrapnelSceneInit(zFragShrapnelAsset* asset)
 {
     if (asset->shrapnelID) {
-        asset->shrapAsset = (zShrapnelAsset*)xSTFindAsset(asset->shrapnelID, NULL);
+        asset->shrapAsset = (zShrapnelAsset*)xSTFindAsset(asset->shrapnelID);
     }
 }
 
 void zShrapnel_ProjectileSceneInit(zFragProjectileAsset* asset)
 {
     if (asset->modelInfoID) {
-        asset->modelFile = (RpAtomic*)xSTFindAsset(asset->modelInfoID, NULL);
+        asset->modelFile = (RpAtomic*)xSTFindAsset(asset->modelInfoID);
     }
 
     if (asset->scaleCurveID) {
@@ -174,7 +174,7 @@ void zShrapnel_ProjectileSceneInit(zFragProjectileAsset* asset)
     }
 
     if (asset->childID) {
-        asset->child = (zShrapnelAsset*)xSTFindAsset(asset->childID, NULL);
+        asset->child = (zShrapnelAsset*)xSTFindAsset(asset->childID);
     }
 }
 
@@ -507,7 +507,7 @@ inline void zShrapnel_GameInit_Cinematic()
 inline void zShrapnel_SceneInit_Cinematic()
 {
     const char* dummyModel = "target_reticle";
-    sCinModel = (RpAtomic*)xSTFindAsset(xStrHash(dummyModel), NULL);
+    sCinModel = (RpAtomic*)xSTFindAsset(xStrHash(dummyModel));
 }
 
 static void CinFragCB(zFrag* frag, zFragAsset* asset)

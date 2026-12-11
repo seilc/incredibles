@@ -63,7 +63,7 @@ namespace zNPC
 
         static void setup()
         {
-            RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash("combat_hit_rocks"), NULL);
+            RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash("combat_hit_rocks"));
             if (texture) {
                 xParticleBatchSystem batch_system;
                 batch_system.context = NULL;
@@ -353,9 +353,9 @@ namespace zNPC
 
         U32 slamParticleTextureID = xStrHash("rocket_smoke");
         U32 slamWaveTextureID = xStrHash("fx_bot_slam");
-        cfg.particleTex = (RwTexture*)xSTFindAsset(slamParticleTextureID, NULL);
+        cfg.particleTex = (RwTexture*)xSTFindAsset(slamParticleTextureID);
 
-        RwTexture* tex = (RwTexture*)xSTFindAsset(slamWaveTextureID, NULL);
+        RwTexture* tex = (RwTexture*)xSTFindAsset(slamWaveTextureID);
         if (tex) {
             cfg.textureRaster = tex->raster;
         }

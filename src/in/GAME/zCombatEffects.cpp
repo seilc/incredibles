@@ -176,7 +176,7 @@ class RockParticleSystem : public zCombatEffects::ParticleSystem
 
     virtual void setup()
     {
-        texture = (RwTexture*)xSTFindAsset(xStrHash("combat_hit_rocks"), NULL);
+        texture = (RwTexture*)xSTFindAsset(xStrHash("combat_hit_rocks"));
 
         if (!texture) {
             return;
@@ -326,7 +326,7 @@ class RockParticleSystem : public zCombatEffects::ParticleSystem
 
 void zCombatEffects::SparkParticleSystem::setup()
 {
-    texture = (RwTexture*)xSTFindAsset(xStrHash("spark_single"), NULL);
+    texture = (RwTexture*)xSTFindAsset(xStrHash("spark_single"));
 
     if (!texture) {
         return;
@@ -501,7 +501,7 @@ class BitsParticleSystem : public zCombatEffects::ParticleSystem
 
     virtual void setup()
     {
-        texture = (RwTexture*)xSTFindAsset(xStrHash("combat_hit_bits"), NULL);
+        texture = (RwTexture*)xSTFindAsset(xStrHash("combat_hit_bits"));
 
         if (!texture) {
             return;
@@ -724,7 +724,7 @@ void emit_surface_decal(const xVec3& loc, const xVec3& dir, const zHitDecalData&
     ec.max_dist = 2.0f;
     ec.size.x = data.x_size;
     ec.size.y = data.y_size;
-    ec.texture = (RwTexture*)xSTFindAsset(data.texture, NULL);
+    ec.texture = (RwTexture*)xSTFindAsset(data.texture);
     ec.uv[0].x = 0.0f;
     ec.uv[0].y = 0.0f;
     ec.uv[1].x = 1.0f;

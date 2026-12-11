@@ -104,7 +104,7 @@ namespace
         system.rs.flags = flags | ptank_pool::FLAG_ORDERED;
         system.rs.src_blend = src_blend;
         system.rs.dst_blend = dst_blend;
-        system.rs.texture = texture_id == 0 ? NULL : (RwTexture*)xSTFindAsset(texture_id, NULL);
+        system.rs.texture = texture_id == 0 ? NULL : (RwTexture*)xSTFindAsset(texture_id);
         system.order_group = 'HOBO';
         system.order_index = order_index;
         system.stride = stride;

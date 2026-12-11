@@ -94,7 +94,7 @@ namespace zNPC
 
         const char* name;
         owner->get_parameter("ShieldShrapnel", &name, "ShieldShrapnelFile");
-        shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(name), NULL);
+        shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(name));
         shielded = true;
         emit_remaining = 0.0f;
         offset = 1.2f;

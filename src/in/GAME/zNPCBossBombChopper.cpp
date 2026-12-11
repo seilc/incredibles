@@ -26,7 +26,7 @@ namespace
     xLightKit* get_default_light_kit()
     {
         U32 id = globals.sceneCur->zen->easset->objectLightKit;
-        return id ? (xLightKit*)xSTFindAsset(id, NULL) : NULL;
+        return id ? (xLightKit*)xSTFindAsset(id) : NULL;
     }
 
     void set_default_light_kit(xModelInstance* model)
@@ -254,7 +254,7 @@ namespace zNPC
         timer -= dt;
         target_dir.assign(owner->get_target_dir_2d().x, 0.0f, owner->get_target_dir_2d().y);
         target_dir = target_dir.cross(xVec3::m_UnitAxisY);
-        turn_to_face(&target_dir, dt, -1.0f);
+        turn_to_face(&target_dir, dt);
 
         flash_time -= dt;
         if (flash_time > 0.0f) {

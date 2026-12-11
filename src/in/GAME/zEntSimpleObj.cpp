@@ -621,7 +621,7 @@ void zEntSimpleObj_Reset(zEntSimpleObj* ent, xScene*)
 
     U32 size = 0;
     if (ent->destructible && ent->model) {
-        RpAtomic* imodel = (RpAtomic*)xSTFindAsset(ent->destructible->base_modelID, NULL);
+        RpAtomic* imodel = (RpAtomic*)xSTFindAsset(ent->destructible->base_modelID);
         if (imodel) {
             xLightKit* pLightKit = ent->model->LightKit;
             xSurface* surface;

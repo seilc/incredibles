@@ -456,7 +456,7 @@ namespace zFire {
     {
         char buffer[128];
         sprintf(buffer, short_card_info.format, short_card_info.start_index);
-        _enabled = xSTFindAsset(xStrHash(buffer), NULL) != NULL;
+        _enabled = xSTFindAsset(xStrHash(buffer)) != NULL;
 
         if (!_enabled) {
             return;
@@ -471,8 +471,8 @@ namespace zFire {
 
         anim_frame_time = 0.0f;
         anim_frame = 0;
-        face_texture = (RwTexture*)xSTFindAsset(xStrHash(tall_card_info.format), NULL);
-        floor_texture = (RwTexture*)xSTFindAsset(xStrHash(short_card_info.format), NULL);
+        face_texture = (RwTexture*)xSTFindAsset(xStrHash(tall_card_info.format));
+        floor_texture = (RwTexture*)xSTFindAsset(xStrHash(short_card_info.format));
 
         last_brightness = last_background_glow = -1;
 

@@ -25,7 +25,7 @@ void xSBRender(xSB* sb)
     xtextbox::log_layout_stats(false);
     static xtextbox tb = xtextbox::create(
         xfont::create(2, NSCREENX(12.0f), NSCREENY(12.0f), NSCREENX(2.0f), g_GRAY80),
-        screen_bounds, 0, NSCREENY(2.0f), 0.0f, 0.0f, 0.0f);
+        screen_bounds, 0, NSCREENY(2.0f));
     tb.font.width = NSCREENX(12.0f);
     tb.font.height = NSCREENY(12.0f);
     tb.bounds = screen_bounds;

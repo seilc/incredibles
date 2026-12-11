@@ -464,7 +464,7 @@ namespace zNPC
     shadow:
         if (!(flags & k_XENT_NO_SHADOW)) {
             zLightAddLocal(this);
-            xShadowSimple_Add(simpShadow, this, bound.sph.r, 1.0f);
+            xShadowSimple_Add(simpShadow, this, bound.sph.r);
         }
     }
 

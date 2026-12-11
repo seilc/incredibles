@@ -1265,7 +1265,7 @@ void zElastiGirlPlayer::StopGrabbing()
             zThrowableSystemLaunchWithVelocity(grabTarget, &grabTargetVel);
         } else {
             F32 params[6] = { grabTargetVel.x, grabTargetVel.y, grabTargetVel.z };
-            zEntEvent(this, 0, grabTarget, eEventControlOn, params, grabTarget, grabTarget->id, FE_NO);
+            zEntEvent(this, 0, grabTarget, eEventControlOn, params, grabTarget, grabTarget->id);
         }
 
         egirlFlags.grabbing = 0;
@@ -2354,7 +2354,7 @@ U32 zElastiGirlPlayer::GrabRetractCB(xAnimTransition*, xAnimSingle* anim)
         xVec3Init(&hitVel, 0.0f, 10.0f, 0.0f);
         zCombatDamage(grabTarget, zCombatDamageInfo(this, throwDamage, zHS_THROW, zHT_GENERAL, hitVel, xVec3::m_Null,
                                                     xVec3::m_Null, 0));
-        zEntEvent(this, 0, grabTarget, eEventControlOff, NULL, grabTarget, grabTarget->id, FE_NO);
+        zEntEvent(this, 0, grabTarget, eEventControlOff, NULL, grabTarget, grabTarget->id);
     }
     return 0;
 }
@@ -2398,7 +2398,7 @@ U32 zElastiGirlPlayer::GrabDoneForwardCB(xAnimTransition*, xAnimSingle*)
         zThrowableSystemLaunchWithVelocity(grabTarget, &hitVel);
     } else {
         F32 params[6] = { hitVel.x, hitVel.y, hitVel.z };
-        zEntEvent(this, 0, grabTarget, eEventControlOn, params, grabTarget, grabTarget->id, FE_NO);
+        zEntEvent(this, 0, grabTarget, eEventControlOn, params, grabTarget, grabTarget->id);
     }
 
     grabTarget = NULL;

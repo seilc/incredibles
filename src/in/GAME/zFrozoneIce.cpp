@@ -227,7 +227,7 @@ RwRaster* load_raster(U32 id)
     if (!id)
         return NULL;
 
-    RwTexture* texture = (RwTexture*)xSTFindAsset(id, NULL);
+    RwTexture* texture = (RwTexture*)xSTFindAsset(id);
     return !texture ? NULL : RwTextureGetRaster(texture);
 }
 
@@ -236,7 +236,7 @@ S32 create_particle_system(S32 old_system_id, U32 texture, U32 src_blend, U32 ds
 {
     xParticleBatchSystem system;
     system.pool_type = PGT_POS_COLOR_SIZE;
-    system.rs.texture = !texture ? NULL : (RwTexture*)xSTFindAsset(texture, NULL);
+    system.rs.texture = !texture ? NULL : (RwTexture*)xSTFindAsset(texture);
     system.rs.src_blend = src_blend;
     system.rs.dst_blend = dst_blend;
     system.rs.flags = ptank_pool::FLAG_ORDERED;

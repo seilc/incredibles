@@ -62,7 +62,7 @@ namespace z
         U16 parameters_size;
         xModelAssetParam* parameters = zEntGetModelParams(modelID, &parameters_size);
 
-        const char* shrapnel_name = zParamGetString(parameters, parameters_size, "Shrapnel", NULL);
+        const char* shrapnel_name = zParamGetString(parameters, parameters_size, "Shrapnel");
         if (shrapnel_name) {
             type->shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(shrapnel_name));
         } else {

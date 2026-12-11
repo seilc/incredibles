@@ -48,7 +48,7 @@ namespace zNPC
 
         owner->get_parameter("DestroyedModel", &name, NULL);
         if (name) {
-            destroyed_model_file = (RpAtomic*)xSTFindAsset(xStrHash(name), NULL);
+            destroyed_model_file = (RpAtomic*)xSTFindAsset(xStrHash(name));
         }
 
         if (destroyed_model_file) {
@@ -60,7 +60,7 @@ namespace zNPC
 
         owner->get_parameter("DeathShrapnel", &deathShrapnelName, NULL);
         if (deathShrapnelName) {
-            shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(deathShrapnelName), NULL);
+            shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(deathShrapnelName));
         }
     }
 
@@ -425,7 +425,7 @@ namespace zNPC
     {
         need_setup = false;
 
-        RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash("ExplosionFlash_Tan_64"), NULL);
+        RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash("ExplosionFlash_Tan_64"));
 
         xParticleBatchSystem batch_system;
         batch_system.context = NULL;
@@ -776,7 +776,7 @@ namespace {
 
         static void setup()
         {
-            RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash("spark_single"), NULL);
+            RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash("spark_single"));
             if (texture) {
                 xParticleBatchSystem batch_system;
                 batch_system.context = NULL;
@@ -930,7 +930,7 @@ namespace zNPC
         context.max_dist = 1.0f;
         context.size.assign(0.4f, 1.0f);
 
-        RwTexture* burn_mark_texture = (RwTexture*)xSTFindAsset(xStrHash("fx_bot_burn"), NULL);
+        RwTexture* burn_mark_texture = (RwTexture*)xSTFindAsset(xStrHash("fx_bot_burn"));
         context.texture = burn_mark_texture;
         context.uv[0].x = 0.0f;
         context.uv[0].y = 0.0f;

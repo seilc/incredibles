@@ -284,11 +284,11 @@ namespace zNPC
         const char* text = NULL;
 
         if (local_parameters) {
-            text = zParamGetString(local_parameters, local_parameters_size, name, NULL);
+            text = zParamGetString(local_parameters, local_parameters_size, name);
         }
 
         if (!text) {
-            text = zParamGetString(global_parameters, global_parameters_size, name, NULL);
+            text = zParamGetString(global_parameters, global_parameters_size, name);
         }
 
         if (!text) {

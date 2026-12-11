@@ -322,64 +322,64 @@ static S32 ZDSP_doCommand(st_ZDISPATCH_DATA*, st_ZDISPATCH_CONTEXT* cmdCtxt)
         globals.option_subtitles = iv = *(S32*)indata;
         break;
     case ZDSP_CMD_SNDMOD_GET:
-        *(S32*)result = zVarEntryCB_SndMode(NULL);
+        *(S32*)result = zVarEntryCB_SndMode();
         break;
     case ZDSP_CMD_SNDMOD_SET:
         iv = *(S32*)indata;
         if (iv == 0) xSndSetMode(xSndMode_Mono);
         else if (iv == 1) xSndSetMode(xSndMode_Dolby);
 
-        if (result) *(S32*)result = zVarEntryCB_SndMode(NULL);
+        if (result) *(S32*)result = zVarEntryCB_SndMode();
         break;
     case ZDSP_CMD_MUSVOL_GET:
-        *(S32*)result = zVarEntryCB_SndMusicVol(NULL);
+        *(S32*)result = zVarEntryCB_SndMusicVol();
         break;
     case ZDSP_CMD_MUSVOL_SET:
         WRAP_xsnd_setMusicVolume(*(S32*)indata);
-        if (result) *(S32*)result = zVarEntryCB_SndMusicVol(NULL);
+        if (result) *(S32*)result = zVarEntryCB_SndMusicVol();
         break;
     case ZDSP_CMD_MUSVOL_INCR:
-        iv = zVarEntryCB_SndMusicVol(NULL);
+        iv = zVarEntryCB_SndMusicVol();
         if (indata) iv += *(S32*)indata;
         else iv++;
 
         WRAP_xsnd_setMusicVolume(iv);
 
-        if (result) *(S32*)result = zVarEntryCB_SndMusicVol(NULL);
+        if (result) *(S32*)result = zVarEntryCB_SndMusicVol();
         break;
     case ZDSP_CMD_MUSVOL_DECR:
-        iv = zVarEntryCB_SndMusicVol(NULL);
+        iv = zVarEntryCB_SndMusicVol();
         if (indata) iv -= *(S32*)indata;
         else iv--;
 
         WRAP_xsnd_setMusicVolume(iv);
 
-        if (result) *(S32*)result = zVarEntryCB_SndMusicVol(NULL);
+        if (result) *(S32*)result = zVarEntryCB_SndMusicVol();
         break;
     case ZDSP_CMD_SFXVOL_GET:
-        *(S32*)result = zVarEntryCB_SndFXVol(NULL);
+        *(S32*)result = zVarEntryCB_SndFXVol();
         break;
     case ZDSP_CMD_SFXVOL_SET:
         WRAP_xsnd_setSFXVolume(*(S32*)indata);
-        if (result) *(S32*)result = zVarEntryCB_SndFXVol(NULL);
+        if (result) *(S32*)result = zVarEntryCB_SndFXVol();
         break;
     case ZDSP_CMD_SFXVOL_INCR:
-        iv = zVarEntryCB_SndFXVol(NULL);
+        iv = zVarEntryCB_SndFXVol();
         if (indata) iv += *(S32*)indata;
         else iv++;
 
         WRAP_xsnd_setSFXVolume(iv);
 
-        if (result) *(S32*)result = zVarEntryCB_SndFXVol(NULL);
+        if (result) *(S32*)result = zVarEntryCB_SndFXVol();
         break;
     case ZDSP_CMD_SFXVOL_DECR:
-        iv = zVarEntryCB_SndFXVol(NULL);
+        iv = zVarEntryCB_SndFXVol();
         if (indata) iv -= *(S32*)indata;
         else iv--;
 
         WRAP_xsnd_setSFXVolume(iv);
 
-        if (result) *(S32*)result = zVarEntryCB_SndFXVol(NULL);
+        if (result) *(S32*)result = zVarEntryCB_SndFXVol();
         break;
     case ZDSP_CMD_GSTATE_GET:
         *(S32*)result = zGameStateGet();
@@ -603,7 +603,7 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
 
                 const char* pMovieFileName = file->fileName;
 
-                zFMVPlay(pMovieFileName, buttons, 0.1f, file->subtitleID, true, true, false);
+                zFMVPlay(pMovieFileName, buttons, 0.1f, file->subtitleID, true, true);
             }
         }
         break;
