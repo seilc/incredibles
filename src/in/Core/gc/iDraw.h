@@ -18,5 +18,8 @@ inline U32 iDrawGetFBMSK()
 
 void iDrawSetDisplayOffset(F32 x, F32 y);
 void iXFBinit();
+#if IN_JUL19
+void iXFBflip();
+#endif
 
 #endif

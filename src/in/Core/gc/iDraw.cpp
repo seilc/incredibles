@@ -28,7 +28,11 @@ void iDrawSetFBMSK(U32 abgr, U32 setMask, bool)
     }
 }
 
+#if IN_JUL19
+xTWEAKABLE F32 PAL_OFFX = 104.0f;
+#else
 xTWEAKABLE F32 PAL_OFFX = 40.0f;
+#endif
 xTWEAKABLE F32 PAL_OFFY = 23.0f;
 
 void iDrawSetDisplayOffset(F32 x, F32 y)
@@ -65,6 +69,15 @@ void iXFBinit()
 {
     RwGameCubeGetXFBs(&xfbDisp, &xfbCopy);
 }
+
+#if IN_JUL19
+void iXFBflip()
+{
+    void* temp = xfbDisp;
+    xfbDisp = xfbCopy;
+    xfbCopy = temp;
+}
+#endif
 
 void iXFBreset()
 {
