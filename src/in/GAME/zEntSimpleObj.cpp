@@ -46,9 +46,11 @@ static xEnt** sSimpleCustomList;
 
 static void zEntSimpleObj_Move(xEnt*, xScene*, F32, xEntFrame*);
 
+#if !IN_JUL19
 namespace {
 void hack_run_at_60();
 } // namespace
+#endif
 
 static S32 CmpSimpleMgr(const void* a, const void* b)
 {
@@ -82,7 +84,9 @@ void zEntSimpleObj_MgrInit(zEntSimpleObj** entList, U32 entCount)
 {
     U32 i;
 
+#if !IN_JUL19
     hack_run_at_60();
+#endif
 
     sMgrCount = 0;
     sMgrList = NULL;
@@ -196,9 +200,13 @@ void zEntSimpleObj_MgrInit(zEntSimpleObj** entList, U32 entCount)
 
         if (lod) {
             F32 distscale;
+#if IN_JUL19
+            {
+#else
             if (lod->flags & k_ZLODTABLE_IGNORE_SCALE)
                 distscale = 1.0f;
             else {
+#endif
                 distscale = xsqr(entList[i]->model->Mat->right.x) + xsqr(entList[i]->model->Mat->right.y) +
                             xsqr(entList[i]->model->Mat->right.z);
                 if (distscale < xsqr(0.01f)) {
@@ -590,9 +598,11 @@ void zEntSimpleObj_Setup(zEntSimpleObj* ent)
         zEntSetup(ent);
     }
 
+#if !IN_JUL19
     if (ent->destructible && !ent->destructible->base_collision && ent->collModel) {
         ent->destructible->base_collision = ent->collModel;
     }
+#endif
 }
 
 void zEntSimpleObj_Save(zEntSimpleObj* ent, xSerial* s)
@@ -623,7 +633,9 @@ void zEntSimpleObj_Reset(zEntSimpleObj* ent, xScene*)
     if (ent->destructible && ent->model) {
         RpAtomic* imodel = (RpAtomic*)xSTFindAsset(ent->destructible->base_modelID);
         if (imodel) {
+#if !IN_JUL19
             xLightKit* pLightKit = ent->model->LightKit;
+#endif
             xSurface* surface;
 
             if (ent->model) {
@@ -635,12 +647,21 @@ void zEntSimpleObj_Reset(zEntSimpleObj* ent, xScene*)
             ent->model = xEntLoadModel(NULL, imodel, ent->destructible->base_model);
             ent->model->Surf = surface;
 
+#if !IN_JUL19
             xModelSetLightKit(ent->model, pLightKit);
+#endif
 
             ent->model->Flags &= (U16)~ModelInstance_NoRender;
+#if IN_JUL19
+            ent->model->Pipe.Flags |= ePIPEFORCEOPAQUE_BLEND;
+#endif
             ent->model->modelID = ent->destructible->base_modelID;
 
+#if IN_JUL19
+            xBoxForModelLocal(ent->bound.box.box, ent->model, false);
+#else
             xBoxForModelLocal(ent->bound.box.box, ent->model, true);
+#endif
             ent->bound.mat = (xMat4x3*)ent->model->Mat;
             xQuickCullForBound(&ent->bound.qcd, &ent->bound);
             xBoundUpdate(&ent->bound);
@@ -832,7 +853,11 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
         break;
 
     case eEventSetOpacity:
+#if IN_JUL19
+        if (toParam[0] > 0.0f && s->model) {
+#else
         if (toParam[0] >= 0.0f && s->model) {
+#endif
             s->model->Alpha = toParam[0];
         }
 
@@ -881,6 +906,7 @@ void zEntSimpleObj_MoveUpdate(zEntSimpleObj* object)
         iModelWorldBoundSphere(object->model->Data, object->model->Mat, &object->smgr->worldBound);
 }
 
+#if !IN_JUL19
 namespace {
 void stay_hidden_dammit(xEnt* ent);
 
@@ -1210,3 +1236,4 @@ void hack_run_at_60()
     }
 }
 } // namespace
+#endif

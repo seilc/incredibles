@@ -673,7 +673,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zEnt.cpp"),
             GameObject(Matching, "in/GAME/zEntButton.cpp"),
             GameObject(Matching, "in/GAME/zEntHangable.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zEntSimpleObj.cpp"),
+            GameObject(Matching, "in/GAME/zEntSimpleObj.cpp"),
             GameObject(Matching, "in/GAME/zEntTrigger.cpp"),
             GameObject(Matching, "in/GAME/zEnv.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zExplosion.cpp"),

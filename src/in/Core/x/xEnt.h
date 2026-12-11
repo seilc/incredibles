@@ -165,8 +165,12 @@ struct xEnt : xBase
     U16 moreFlags;
     U8 _isCulled : 2;
     U8 collisionEventReceived : 2;
+#if IN_JUL19
+    U8 driving_count;
+#else
     U8 driving_count : 7;
     U8 driving_reset : 1;
+#endif
     U8 num_ffx;
     U8 collType;
     U8 collLev;

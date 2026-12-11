@@ -692,11 +692,15 @@ void xEntReset(xEnt* ent)
     if (ent->frame) {
         xMat4x3Copy(&ent->frame->mat, &frame);
 
+#if IN_JUL19
+        ent->frame->oldmat = ent->frame->mat;
+#else
         if (!ent->driving_count || gInSceneResetOrInit) {
             ent->frame->oldmat = ent->frame->mat;
         } else {
             ent->driving_reset = 1;
         }
+#endif
 
         xVec3Copy(&ent->frame->setDpos(), &g_O3);
         xVec3Copy(&ent->frame->dvel, &g_O3);
@@ -964,7 +968,9 @@ void xEntBeginUpdate(xEnt* ent, xScene*, F32 dt)
         return;
     xVec3Copy(&ent->frame->oldvel, &ent->frame->vel);
     ent->frame->oldmat = ent->frame->mat;
+#if !IN_JUL19
     ent->driving_reset = 0;
+#endif
     xRotCopy(&ent->frame->oldrot, &ent->frame->rot);
     xMat4x3Copy(&ent->frame->mat, xModelGetFrame(ent->model));
     ent->frame->mode = 0;
