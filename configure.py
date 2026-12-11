@@ -522,7 +522,7 @@ config.libs = [
         "objects": [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/iCamera.cpp"),
             GameObject(Matching, "in/Core/x/xAnim.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xBallPhysics.cpp"),
+            GameObject(Matching, "in/Core/x/xBallPhysics.cpp"),
             GameObject(Matching, "in/Core/x/xBase.cpp"),
             GameObject(Matching, "in/Core/x/xBehaveGoalSimple.cpp"),
             GameObject(Matching, "in/Core/x/xBehaveMgr.cpp"),
