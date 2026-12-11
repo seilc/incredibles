@@ -636,7 +636,7 @@ config.libs = [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/isavegame.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iScrFX.cpp"),
             GameObject(MatchingFor("US", "FR", "EU"), "in/Core/gc/iSnd.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU"), "in/Core/gc/iSystem.cpp"),
+            GameObject(MatchingFor("US", "FR", "EU", "SEP13"), "in/Core/gc/iSystem.cpp"),
             GameObject(Matching, "in/Core/gc/iTime.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iTRC.cpp"),
             GameObject(Matching, "in/Core/gc/iAnim.cpp"),

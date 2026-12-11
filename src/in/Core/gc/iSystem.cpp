@@ -101,15 +101,64 @@ DECOMP_FORCEACTIVE("FPE: Invalid operation: ", "SNaN\n", "Infinity - Infinity\n"
                    "Invalid integer convert\n", "FPE: Overflow\n", "FPE: Underflow\n", "FPE: Zero division\n",
                    "FPE: Inexact result\n")
 
-DECOMP_FORCEACTIVE("Unhandled exception %d\n",
-                   "------------------------- Context 0x%08X -------------------------\n",
-                   "r%-2d  = 0x%08X (%14d)  r%-2d  = 0x%08X (%14d)\n",
-                   "LR   = 0x%08X                   CR   = 0x%08X\n",
-                   "SRR0 = 0x%08X                   SRR1 = 0x%08X\n",
-                   "DSISR= 0x%08X                   DAR  = 0x%08X\n", "Exception %d\n", "IP: 0x%8.8x  Mem: 0x%8.8x",
-                   " - %d", "\n\n", "\nAddress:      Back Chain    LR Save\n", "0x%08X:   0x%08X    0x%08X\n",
-                   "0x%08X: 0x%08X 0x%08X\n", "0x%08X:   BAD PTR\n", "0x%08X: BAD PTR\n",
-                   "\nInstruction at 0x%X (read from SRR0) attempted to access invalid address 0x%X (read from DAR)\n")
+static U32 sNoOnscreenError;
+static const GXColor skFatalBg = { 0x80, 0, 0, 0 };
+static const GXColor skFatalFg = { 0xFF, 0xFF, 0xFF, 0 };
+static char sDebuggerBuf[4096];
+
+#pragma global_optimizer off
+// GUESSED NAMES: locals
+static void MyErrorHandler(OSError error, OSContext* context, u32 dsisr, u32 dar)
+{
+    u32 i;
+    u32* p;
+    S32 len = 0;
+
+    if (error == 15 && ((dsisr & 0x10) || dar > 0x1800000)) {
+        return;
+    }
+    OSProtectRange(OS_PROTECT_CHAN3, NULL, 0, OS_PROTECT_CONTROL_RDWR);
+    OSReport("Unhandled exception %d\n", error);
+    OSReport("------------------------- Context 0x%08X -------------------------\n", context);
+    for (i = 0; i < 16; i++) {
+        OSReport("r%-2d  = 0x%08X (%14d)  r%-2d  = 0x%08X (%14d)\n", i, context->gpr[i], context->gpr[i], i + 16,
+                 context->gpr[i + 16], context->gpr[i + 16]);
+    }
+    OSReport("LR   = 0x%08X                   CR   = 0x%08X\n", context->lr, context->cr);
+    OSReport("SRR0 = 0x%08X                   SRR1 = 0x%08X\n", context->srr0, context->srr1);
+    OSReport("DSISR= 0x%08X                   DAR  = 0x%08X\n", dsisr, dar);
+    len += sprintf(sDebuggerBuf + len, "Exception %d\n", error);
+    len += sprintf(sDebuggerBuf + len, "IP: 0x%8.8x  Mem: 0x%8.8x", context->srr0, dar);
+    if (error == 15) {
+        len += sprintf(sDebuggerBuf + len, " - %d", dsisr);
+    }
+    len += sprintf(sDebuggerBuf + len, "\n\n");
+    OSReport("\nAddress:      Back Chain    LR Save\n");
+    for (i = 0, p = (u32*)context->gpr[1]; p && (u32)p != 0xFFFFFFFF && i++ < 16; p = (u32*)*p) {
+        if (p > (u32*)0x80000400 && p < (u32*)0x81800000) {
+            OSReport("0x%08X:   0x%08X    0x%08X\n", p, p[0], p[1]);
+            len += sprintf(sDebuggerBuf + len, "0x%08X: 0x%08X 0x%08X\n", p, p[0], p[1]);
+        } else {
+            OSReport("0x%08X:   BAD PTR\n", p);
+            len += sprintf(sDebuggerBuf + len, "0x%08X: BAD PTR\n", p);
+            break;
+        }
+    }
+    OSReport("\nInstruction at 0x%X (read from SRR0) attempted to access invalid address 0x%X (read from DAR)\n",
+             context->srr0, dar);
+    if (!sNoOnscreenError) {
+        OSFatal(skFatalFg, skFatalBg, sDebuggerBuf);
+    }
+}
+#pragma global_optimizer reset
+
+static void iSystemRegisterErrorHandlers()
+{
+    OSSetErrorHandler(OS_ERROR_DSI, (OSErrorHandler)MyErrorHandler);
+    OSSetErrorHandler(OS_ERROR_ISI, (OSErrorHandler)MyErrorHandler);
+    OSSetErrorHandler(OS_ERROR_ALIGNMENT, (OSErrorHandler)MyErrorHandler);
+    OSSetErrorHandler(15, (OSErrorHandler)MyErrorHandler);
+}
 
 static void TRCInit()
 {
@@ -142,6 +191,9 @@ void iSystemInit(U32)
     OSInit();
     DVDInit();
     VIInit();
+#if IN_SEP12 || IN_SEP13
+    iSystemRegisterErrorHandlers();
+#endif
     xDebugInit();
     xMemInit();
     iFileInit();
@@ -157,7 +209,9 @@ void iSystemInit(U32)
 void iSystemInitGraphics()
 {
     iRenderWareInit2();
+#if !IN_SEP12 && !IN_SEP13
     TexCacheInit();
+#endif
     xShadowInit();
     xFXInit();
     old_dsc = GXSetDrawSyncCallback(my_dsc);
@@ -173,7 +227,7 @@ void iSystemExit()
     iFileExit();
     iTimeExit();
     xMemExit();
-    OSHalt_L("bye", 705);
+    OSHalt_L("bye", (IN_SEP12 || IN_SEP13) ? 702 : 705);
 }
 
 static U32 RWAttachPlugins()
