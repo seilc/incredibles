@@ -20,7 +20,8 @@ Newly matched files come first, then rising ones, then falling ones, each group 
 More than COLLAPSE functions of one file now at 100.00% become one count line.
 
 The message stops after the last whole file that fits in MAX_CONTENT, with a count of the files left out.
-Nothing is printed when nothing changed since PREV_DIR.
+Nothing is printed when nothing changed since PREV_DIR, or when no version has a PREV_DIR report to compare with.
+That keeps a repo's first push and a push renaming its versions silent.
 
 The line naming who pushed what reads these optional environment variables:
 - PUSHER, the GitHub login
@@ -178,6 +179,8 @@ def main():
                 if change:
                     changes.setdefault(key, []).append((ver, change))
         rows.append((ver, cur, prev))
+    if not any(prev for _, _, prev in rows):
+        return
     if not changed and not changes:
         return
 
