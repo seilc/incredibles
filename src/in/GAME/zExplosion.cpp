@@ -769,7 +769,7 @@ namespace {
             }
 
             F32 dirdot = m->dir.x * dx + m->dir.y * dy + m->dir.z * dz;
-            om->dirsign = (dirdot < 0.0f) ? 1 : 0;
+            om->dirsign = xsignbit(dirdot);
             om->type = m->type;
             om->material_index = m->material_index;
 
