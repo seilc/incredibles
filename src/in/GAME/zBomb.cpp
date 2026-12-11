@@ -53,7 +53,11 @@ namespace
         }
     }
 
+#if IN_JUL19
+    U32 DestroyCB(xEnt* object, void*)
+#else
     U32 DestroyCB(xEnt* object, void*, bool)
+#endif
     {
         ((z::bomb*)object)->detonate();
         return 0;
@@ -107,7 +111,11 @@ namespace z
         U32 nameHash = xStrHash("proj_ni_lobber");
         if (!zThrowableSystemModelAdded(nameHash)) {
             zThrowableSystemRegister(nameHash, HASH_Small, 50.0f, 25.0f, 3.0f, 6.0f * M_PI, 25.0f, CollideCB, NULL,
+#if IN_JUL19
+                                     DestroyCB, NULL, NULL, default_physics_properties.splash_name);
+#else
                                      DestroyCB, NULL, NULL, default_physics_properties.splash_name, 0, NULL, NULL);
+#endif
         }
     }
 

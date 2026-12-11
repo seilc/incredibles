@@ -11,7 +11,11 @@ struct zShrapnelAsset;
 
 namespace zNPC
 {
+#if IN_JUL19
+    U32 RobotDestroyCB(xEnt* object, void*);
+#else
     U32 RobotDestroyCB(xEnt* object, void*, bool);
+#endif
 
     struct static_jump : npc_move
     {

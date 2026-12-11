@@ -436,14 +436,23 @@ bool SafeCalcTrajectoryLob(const xVec3* entCenter, const xVec3* point, F32 launc
     return false;
 }
 
+#if IN_JUL19
+void DestroyThrow(RunningThrow& thr)
+#else
 void DestroyThrow(RunningThrow& thr, bool impact)
+#endif
 {
     xEnt* ent = thr.object;
     thr.object = NULL;
 
     if (thr.useDestroyCB) {
+#if IN_JUL19
+        U32 result = thr.property->destroyCB(ent, thr.property->destroyCBData);
+        if ((result & 1) && thr.property->shrapnel) {
+#else
         U32 result = thr.property->destroyCB(ent, thr.property->destroyCBData, impact);
         if (impact && (result & 1) && thr.property->shrapnel) {
+#endif
             thr.property->shrapnel->initCB(thr.property->shrapnel, ent->model, NULL, NULL);
         }
     } else {
@@ -654,12 +663,32 @@ void zThrowableSystemAddBasicTypes()
 void zThrowableSystemRegister(U32 baseModel, U32 animCode, F32 strongVelocity, F32 weakVelocity, F32 dropVelocity,
                               F32 rotationRate, F32 gravity, zThrowableCollideCallback collide, void* collideData,
                               zThrowableDestroyCallback destroy, void* destroyData, zShrapnelAsset* shrapnel,
+#if IN_JUL19
+                              const char* splashName)
+#else
                               const char* splashName, U32 flags, const xVec3* preferOffset, const xVec3* preferUp)
+#endif
 {
     if (!throwModelMap) {
         return;
     }
 
+#if IN_JUL19
+    if (sUseStrongVel) {
+        throwProperties[throwPropertiesCount].velocity = strongVelocity;
+    } else {
+        throwProperties[throwPropertiesCount].velocity = weakVelocity;
+    }
+    throwProperties[throwPropertiesCount].dropVelocity = dropVelocity;
+    throwProperties[throwPropertiesCount].rotationRate = rotationRate;
+    throwProperties[throwPropertiesCount].gravity = gravity;
+    throwProperties[throwPropertiesCount].collideCB = collide;
+    throwProperties[throwPropertiesCount].collideCBData = collideData;
+    throwProperties[throwPropertiesCount].destroyCB = destroy;
+    throwProperties[throwPropertiesCount].destroyCBData = destroyData;
+    throwProperties[throwPropertiesCount].shrapnel = shrapnel;
+    throwProperties[throwPropertiesCount].splashID = splashName ? zSplashFindType(splashName) : -1;
+#else
     zThrowableProperty& props = throwProperties[throwPropertiesCount];
     if (sUseStrongVel) {
         props.velocity = strongVelocity;
@@ -678,6 +707,7 @@ void zThrowableSystemRegister(U32 baseModel, U32 animCode, F32 strongVelocity, F
     props.flags = flags;
     props.preferOffset = !preferOffset ? g_O3 : *preferOffset;
     props.preferUp = !preferUp ? g_Y3 : *preferUp;
+#endif
 
     InsertModelMap(baseModel, throwPropertiesCount, animCode);
     InsertModelMap(xStrHashCat(baseModel, ".DFF"), throwPropertiesCount, animCode);
@@ -821,7 +851,11 @@ void zThrowableSystemDrop(xEnt* ent, const xVec3* direction)
     thr->useDestroyCB = true;
 }
 
+#if IN_JUL19
+void zThrowableSystemDestroy(xEnt* ent)
+#else
 void zThrowableSystemDestroy(xEnt* ent, bool impact)
+#endif
 {
     if (!runningThrows) {
         return;
@@ -834,7 +868,11 @@ void zThrowableSystemDestroy(xEnt* ent, bool impact)
 
     const zThrowableProperty* property = GetThrowableProperty(ent->asset->modelInfoID);
     if (property) {
+#if IN_JUL19
+        U32 result = property->destroyCB(ent, property->destroyCBData);
+#else
         U32 result = property->destroyCB(ent, property->destroyCBData, impact);
+#endif
         if ((result & 1) && property->shrapnel) {
             property->shrapnel->initCB(property->shrapnel, ent->model, NULL, NULL);
         }
@@ -855,7 +893,11 @@ void zThrowableSystemUpdate(F32 dt)
 
         thr.time += dt;
         if (thr.time > 10.0f) {
+#if IN_JUL19
+            DestroyThrow(thr);
+#else
             DestroyThrow(thr, false);
+#endif
             continue;
         }
 
@@ -929,7 +971,11 @@ void zThrowableSystemUpdate(F32 dt)
                     if (sws.optr == lastTarget) {
                         stats::add("Throws Hit", 1.0f);
                     }
+#if IN_JUL19
+                    DestroyThrow(thr);
+#else
                     DestroyThrow(thr, true);
+#endif
                     continue;
                 }
             }
@@ -949,12 +995,14 @@ void zThrowableSystemUpdate(F32 dt)
             zEntSimpleObj_MoveUpdate((zEntSimpleObj*)thr.object);
         }
 
+#if !IN_JUL19
         if (thr.splashed) {
             F32 ymin = thr.splashLoc.y - thr.radius;
             if (xEntGetCenter(thr.object)->y < ymin) {
                 DestroyThrow(thr, false);
             }
         }
+#endif
     }
 }
 
@@ -1144,7 +1192,11 @@ U32 zThrowableSystemLongmediumCollideCB(xEnt* thrown, xEnt* hit, const xVec3* po
     return zThrowableSystemGeneralCollideCB(thrown, hit, pos, velocity, userData, 0.3f, 25);
 }
 
+#if IN_JUL19
+U32 zThrowableSystemDefaultDestroyCB(xEnt* ent, void*)
+#else
 U32 zThrowableSystemDefaultDestroyCB(xEnt* ent, void*, bool)
+#endif
 {
     if (ent->baseType == eBaseTypeStatic && ((zEntSimpleObj*)ent)->destructible) {
         F32 params[4] = { 10000000.0f };

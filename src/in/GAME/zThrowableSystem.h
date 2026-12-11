@@ -17,7 +17,11 @@ struct zThrowableSystemTarget
 };
 
 typedef U32 (*zThrowableCollideCallback)(xEnt*, xEnt*, const xVec3*, const xVec3*, void*);
+#if IN_JUL19
+typedef U32 (*zThrowableDestroyCallback)(xEnt*, void*);
+#else
 typedef U32 (*zThrowableDestroyCallback)(xEnt*, void*, bool);
+#endif
 
 struct zThrowableProperty
 {
@@ -59,7 +63,11 @@ void zThrowableSystemAddBasicTypes();
 void zThrowableSystemRegister(U32 baseModel, U32 animCode, F32 strongVelocity, F32 weakVelocity, F32 dropVelocity,
                               F32 rotationRate, F32 gravity, zThrowableCollideCallback collide, void* collideData,
                               zThrowableDestroyCallback destroy, void* destroyData, zShrapnelAsset* shrapnel,
+#if IN_JUL19
+                              const char* splashName);
+#else
                               const char* splashName, U32 flags, const xVec3* preferOffset, const xVec3* preferUp);
+#endif
 void zThrowableSystemFinishScenePrepare();
 void zThrowableSystemReset();
 U32 zThrowableSystemGetAnimCode(U32 model);
@@ -76,7 +84,11 @@ F32 zThrowableSystemGetLaunchVelocity(xEnt* ent);
 void zThrowableSystemLaunchDirection(xEnt* ent, const xVec3* directionXZ);
 void zThrowableSystemLaunchWithVelocity(xEnt* ent, const xVec3* velocity);
 void zThrowableSystemDrop(xEnt* ent, const xVec3* direction);
+#if IN_JUL19
+void zThrowableSystemDestroy(xEnt* ent);
+#else
 void zThrowableSystemDestroy(xEnt* ent, bool impact);
+#endif
 void zThrowableSystemUpdate(F32 dt);
 S32 zThrowableSystemFindTargets(const xEnt* thrown, const xVec3* direction, zThrowableSystemTarget* targets,
                                 const xEnt* currentTarget, S32 targetSize);
@@ -86,6 +98,10 @@ U32 zThrowableSystemLargeCollideCB(xEnt* thrown, xEnt* hit, const xVec3* pos, co
 U32 zThrowableSystemBotCollideCB(xEnt* thrown, xEnt* hit, const xVec3* pos, const xVec3* velocity, void* userData);
 U32 zThrowableSystemLongmediumCollideCB(xEnt* thrown, xEnt* hit, const xVec3* pos, const xVec3* velocity,
                                         void* userData);
+#if IN_JUL19
+U32 zThrowableSystemDefaultDestroyCB(xEnt* ent, void*);
+#else
 U32 zThrowableSystemDefaultDestroyCB(xEnt* ent, void*, bool);
+#endif
 
 #endif

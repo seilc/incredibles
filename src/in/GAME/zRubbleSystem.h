@@ -251,7 +251,11 @@ namespace z
         }
 
         static void bound_update_callback(xEnt* ent, xVec3* pos);
+#if IN_JUL19
+        static U32 throw_destroy_callback(xEnt* ent, void* context);
+#else
         static U32 throw_destroy_callback(xEnt* ent, void* context, bool impact);
+#endif
         static void event_handler_callback(xBase* from, xBase* to, U32 event, const F32* param, xBase* param_widget,
                                            U32 param_widget_id);
 

@@ -2308,7 +2308,11 @@ namespace zNPC
         asset->moreFlags |= k_MORE_FLAGS_THROWABLE;
         if (!zThrowableSystemModelAdded(asset->modelInfoID)) {
             zThrowableSystemRegister(asset->modelInfoID, get_throw_anim_code(), 35.0f, 25.0f, 0.0f, 0.0f,
+#if IN_JUL19
+                                     sProjNPCGravity, NULL, NULL, NULL, NULL, NULL, NULL);
+#else
                                      sProjNPCGravity, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL);
+#endif
         }
         common::scene_setup();
     }

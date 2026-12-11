@@ -20,7 +20,11 @@
 
 namespace zNPC
 {
+#if IN_JUL19
+    U32 RobotDestroyCB(xEnt* object, void*)
+#else
     U32 RobotDestroyCB(xEnt* object, void*, bool)
+#endif
     {
         zEntEvent(object, eEventExplode);
         return 0;

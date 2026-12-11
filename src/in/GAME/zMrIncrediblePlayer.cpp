@@ -1835,9 +1835,11 @@ void zMrIncrediblePlayer::Update_GrabObject(F32 dt)
                         xVec3 vel;
                         xVec3Sub(vel, sws.end, sws.start);
                         xVec3ScaleC(vel, 1.0f / dt);
+#if !IN_JUL19
                         if (prop->collideCB(ent, (xEnt*)sws.optr, &sws.worldContact, &vel, prop->collideCBData) & 1) {
                             prop->destroyCB(ent, prop->destroyCBData, true);
                         }
+#endif
                         carry.destroyed = true;
                         return;
                     }
@@ -3310,7 +3312,11 @@ void zMrIncrediblePlayer::DoDestroyGrab()
     xEnt* grabbed = carry.grabbed;
     RemoveCarriedObject();
     if (grabbed && xEntIsVisible(grabbed)) {
+#if IN_JUL19
+        zThrowableSystemDestroy(grabbed);
+#else
         zThrowableSystemDestroy(grabbed, true);
+#endif
     }
 }
 

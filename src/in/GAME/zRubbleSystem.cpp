@@ -370,12 +370,18 @@ namespace z
     {
         for (S32 i = 0; i < config.chunk_type_count; i++) {
             const rubble_chunk_config& cfg = config.chunk_types[i];
+#if IN_JUL19
+            zThrowableSystemRegister(cfg.model, HASH_Medium, 50.0f, 50.0f, 3.0f, 4.0f * M_PI, 25.0f,
+                                     zThrowableSystemLongmediumCollideCB, NULL, rubble_chunk::throw_destroy_callback,
+                                     NULL, NULL, cfg.physics.splash_name);
+#else
             xVec3 prefer_offset = { cfg.prefer_offset.x * cfg.scale, cfg.prefer_offset.y * cfg.scale,
                                     cfg.prefer_offset.z * cfg.scale };
             zThrowableSystemRegister(cfg.model, HASH_Medium, 50.0f, 50.0f, 3.0f, 4.0f * M_PI, 25.0f,
                                      zThrowableSystemLongmediumCollideCB, NULL, rubble_chunk::throw_destroy_callback,
                                      NULL, NULL, cfg.physics.splash_name, cfg.throwFlags, &prefer_offset,
                                      &cfg.prefer_up);
+#endif
         }
     }
 
@@ -1225,15 +1231,21 @@ namespace z
         zGridUpdateEnt(ent);
     }
 
+#if IN_JUL19
+    U32 rubble_chunk::throw_destroy_callback(xEnt* ent, void*)
+#else
     U32 rubble_chunk::throw_destroy_callback(xEnt* ent, void*, bool impact)
+#endif
     {
         rubble_chunk* chunk = get_chunk(ent);
         chunk->flags &= ~0x1;
+#if !IN_JUL19
         if (impact) {
             chunk->smash(false);
         } else {
             chunk->vanish();
         }
+#endif
         return 0;
     }
 
@@ -1243,7 +1255,11 @@ namespace z
         switch (event) {
         case eEventHit:
             if (chunk->flags & 0x1) {
+#if IN_JUL19
+                zThrowableSystemDestroy(&chunk->ent);
+#else
                 zThrowableSystemDestroy(&chunk->ent, true);
+#endif
             } else {
                 chunk->hitby(from);
             }

@@ -388,7 +388,11 @@ namespace zNPC
         if (!zThrowableSystemModelAdded(asset->modelInfoID)) {
             zThrowableSystemRegister(asset->modelInfoID, HASH_boT, 30.0f, 30.0f, 3.0f, 6.0f * M_PI, 25.0f,
                                      zThrowableSystemSmallCollideCB, NULL, RobotDestroyCB, NULL, NULL,
+#if IN_JUL19
+                                     physics_properties.splash_name);
+#else
                                      physics_properties.splash_name, 0, NULL, NULL);
+#endif
         }
         common::scene_setup();
     }
