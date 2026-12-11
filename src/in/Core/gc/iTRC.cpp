@@ -63,7 +63,11 @@ char* diskNotIdentifiedMessage[eRegionCount] = {
     "",
     "",
     "",
+#if PAL && !FRENCH
+    "Merci de patienter... Recherche du disque Les\240Indestructibles en cours.",
+#else
     "Merci de patienter... Recherche du disque Les Indestructibles en cours.",
+#endif
     "",
     "\202\250\221\322\202\277\202\255\202\276\202\263\202\242\201B Mr.\203C\203\223\203N\203\214\203f\203B\203u\203\213\202\314\203Q\201[\203\200\203f\203B\203X\203N\202\360 \203`\203F\203b\203N\202\265\202\304\202\242\202\334\202\267\201B",
     "",
@@ -111,7 +115,11 @@ char* diskNoDiskMessage[eRegionCount] = {
     "",
     "Coloca el disco de Los Incre\355bles.",
     "",
+#if PAL && !FRENCH
+    "Veuillez ins\351rer le disque Les\240Indestructibles.",
+#else
     "Veuillez ins\351rer le disque Les Indestructibles.",
+#endif
     "nserisci il disco di gioco Gli Incredibili.",
     "Mr. \203C\203\223\203N\203\214\203f\203B\203u\203\213\202\314\203f\203B\203X\203N\202\360 \203Z\203b\203g\202\265\202\304\202\255\202\276\202\263\202\242\201B",
     "",
@@ -131,7 +139,7 @@ char* diskWrongDiskMessage[eRegionCount] = {
     "",
     "",
     "",
-#if FRENCH
+#if PAL
     "Bitte legen Sie die Die Unglaublichen-Disc ein.",
 #else
     "Bitte legen Sie die \"Die Unglaublichen - The Incredibles\" Disc ein.",
@@ -139,7 +147,11 @@ char* diskWrongDiskMessage[eRegionCount] = {
     "",
     "Coloca el disco de Los Incre\355bles.",
     "",
+#if PAL && !FRENCH
+    "Veuillez ins\351rer le disque Les\240Indestructibles.",
+#else
     "Veuillez ins\351rer le disque Les Indestructibles.",
+#endif
     "Inserisci il disco di gioco Gli Incredibili.",
     "Mr. \203C\203\223\203N\203\214\203f\203B\203u\203\213\202\314\203f\203B\203X\203N\202\360 \203Z\203b\203g\202\265\202\304\202\255\202\276\202\263\202\242\201B",
     "",
@@ -165,7 +177,11 @@ char* diskRetryMessage[eRegionCount] = {
     "",
     "La lecture du disque a \351chou\351. Veuillez vous r\351f\351rer au manuel d'instructions Nintendo GameCube pour de plus amples informations.",
     "Impossibile leggere il disco di gioco. Per ulteriori indicazioni consulta il manuale di istruzioni del Nintendo GameCube.",
+#if PAL && !FRENCH
+    "\203f\203B\203X\203N\202\360\223\307\202\337\202\334\202\271\202\361\202\305\202\265\202\275\201B \202\255\202\355\202\265\202\255\202\315\201A-{\221\314\202\314\216\346\210\265\220\340-\276\217\221\202\360 \202\250\223\307\202\335\202\255\202\276\202\263\202\242\201B",
+#else
     "\203f\203B\203X\203N\202\360\223\307\202\337\202\334\202\271\202\361\202\305\202\265\202\275\201B \202\255\202\355\202\265\202\255\202\315\201A\226{\221\314\202\314\216\346\210\265\220\340\226\276\217\221\202\360 \202\250\223\307\202\335\202\255\202\276\202\263\202\242\201B",
+#endif
     "",
     "De spel-disc kon niet worden gelezen. Lees de handleiding van de Nintendo GameCube voor meer informatie.",
     "",
@@ -189,7 +205,11 @@ char* diskFatalMessage[eRegionCount] = {
     "",
     "Une erreur est survenue. Eteignez la console et r\351f\351rez-vous au manuel d'instructions Nintendo GameCube pour de plus amples informations.",
     "Si \350 verificato un errore. Spegni e consulta il manuale di istruzioni del Nintendo GameCube per ulteriori indicazioni.",
+#if PAL && !FRENCH
+    "\203G\203\211\201[\202\252\224\255\220\266\202\265\202\334\202\265\202\275\201B -{\221\314\202\314\203p\203\217\201[\203{\203^\203\223\202\360\211\237\202\265\202\304\223d\214\271\202\360OFF\202\311\202\265\201A -{\221\314\202\314\216\346\210\265\220\340-\276\217\221\202\314\216w\216\246\202\311\217]\202\301\202\304\202\255\202\276\202\263\202\242\201B",
+#else
     "\203G\203\211\201[\202\252\224\255\220\266\202\265\202\334\202\265\202\275\201B \226{\221\314\202\314\203p\203\217\201[\203{\203^\203\223\202\360\211\237\202\265\202\304\223d\214\271\202\360OFF\202\311\202\265\201A \226{\221\314\202\314\216\346\210\265\220\340\226\276\217\221\202\314\216w\216\246\202\311\217]\202\301\202\304\202\255\202\276\202\263\202\242\201B",
+#endif
     "",
     "Er is een fout opgetreden. Zet de Nintendo GameCube uit en raadpleeg de handleiding van de Nintendo GameCube voor nadere instructies.",
     "",
