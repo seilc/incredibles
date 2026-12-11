@@ -62,7 +62,9 @@ struct xHeapState
     U16 pad;
     U32 used;
     U32 wasted;
+#if !IN_JUL19
     xMemFreeLink* free_funcs;
+#endif
 };
 
 struct xMemBlock

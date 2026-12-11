@@ -81,7 +81,9 @@ void xMemInitHeap(xMemHeap* heap, U32 base, U32 size, U32 flags)
     xHeapState* sp = &heap->state[heap->state_idx];
     sp->curr = base;
     sp->blk_ct = 0;
+#if !IN_JUL19
     sp->free_funcs = NULL;
+#endif
 
     if (flags & eMemHeapBlockList) {
         heap->max_blks = 1 << ((flags >> 14) & 1);
@@ -232,7 +234,9 @@ S32 xMemPushBase(U32 heapID)
     heap->state_idx++;
     xHeapState* sp = &heap->state[heap->state_idx];
     *sp = sp[-1];
+#if !IN_JUL19
     sp->free_funcs = NULL;
+#endif
 
     if (sMemBaseNotifyFunc) {
         sMemBaseNotifyFunc();
@@ -246,6 +250,7 @@ S32 xMemPushBase()
     return xMemPushBase(gActiveHeap);
 }
 
+#if !IN_JUL19
 void* xMemAllocFreeable(void* alloced_memory, S32 asked_for_size, xMemFreeFunc func, void* param)
 {
     xMemFreeLink* link = (xMemFreeLink*)((U8*)alloced_memory + asked_for_size);
@@ -258,6 +263,7 @@ void* xMemAllocFreeable(void* alloced_memory, S32 asked_for_size, xMemFreeFunc f
 
     return alloced_memory;
 }
+#endif
 
 S32 xMemPopBase(U32 heapID, S32 depth)
 {
@@ -273,6 +279,7 @@ S32 xMemPopBase(U32 heapID, S32 depth)
         new_idx = depth;
     }
 
+#if !IN_JUL19
     for (S32 popped = heap->state_idx; popped > new_idx; popped--) {
         xMemFreeLink* list = heap->state[popped].free_funcs;
         while (list) {
@@ -280,6 +287,7 @@ S32 xMemPopBase(U32 heapID, S32 depth)
             list = list->next;
         }
     }
+#endif
 
     heap->state_idx = new_idx;
     sp = &heap->state[heap->state_idx];

@@ -5,6 +5,10 @@
 #include "xMemoryManagerGeneral.h"
 #include "iException.h"
 
+#if IN_JUL19
+#include "decomp.h"
+#endif
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,8 +24,10 @@ struct
 } tempStack[MAX_TEMP];
 
 U32 tempCurrent;
+#if !IN_JUL19
 U32 StackBase;
 U32 StackSize;
+#endif
 
 }
 
@@ -37,6 +43,7 @@ inline void* GetHeapTop()
     return tempCurrent == 0 ? (void*)sp->curr : xMEMADVANCE(tempStack[tempCurrent - 1].data, tempStack[tempCurrent - 1].size);
 }
 
+#if !IN_JUL19
 void iMemClearStack()
 {
     U32 sp = GetStackPointer();
@@ -46,6 +53,7 @@ void iMemClearStack()
     OSRestoreInterrupts(ei);
     OSCheckActiveThreads();
 }
+#endif
 
 class MemoryManagerMulti : public xMemoryManager
 {
@@ -278,10 +286,12 @@ void iMemInit()
     HeapBase = (U32)memoryManager.GetHeapArenaStart();
     HeapSize = (U32)memoryManager.GetHeapArenaEnd() - (U32)memoryManager.GetHeapArenaStart();
 
+#if !IN_JUL19
     StackBase = (U32)_stack_end;
     StackSize = (U32)_stack_addr - (U32)_stack_end;
 
     iMemClearStack();
+#endif
 
     gMemInfo.system.addr = 0;
     gMemInfo.system.size = 1024 * 1024;
@@ -368,7 +378,11 @@ void* iMemPushTemp(U32 size)
 
     if (tempCurrent) {
         if (tempCurrent >= MAX_TEMP) {
+#if IN_JUL19
+            iExceptionMemCrash("iMemPushTemp", size, "Out of temporary allocations!\n");
+#else
             return NULL;
+#endif
         }
 
         tempStack[tempCurrent].data = xMEMADVANCE(tempStack[tempCurrent - 1].data, tempStack[tempCurrent - 1].size);
@@ -383,12 +397,21 @@ void* iMemPushTemp(U32 size)
     void* end = xMEMADVANCE(tempStack[tempCurrent].data, tempStack[tempCurrent].size);
 
     if (end > memoryManager.GetHeapCurrentEnd()) {
+#if IN_JUL19
+        iExceptionMemCrash("iMemPushTemp", size, "Out of memory allocating temporary memory!\n");
+#else
         tempStack[tempCurrent].size = 0;
         return NULL;
+#endif
     }
 
     return tempStack[tempCurrent++].data;
 }
+
+#if IN_JUL19
+DECOMP_FORCEACTIVE("it %d\n", "ALLOC(%d) => %08X\n", "eek - corruption!\n", "FREE(%08X)\n", "REALLOC(%08X) -> %d (from %d)\n",
+                   "eek - BIG corruption!\n", "eek - realloc corruption!\n", " ... now is %08X\n")
+#endif
 
 void iMemPopTemp(void* pointer)
 {
