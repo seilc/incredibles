@@ -494,7 +494,7 @@ namespace
 
 void zPlayer::Update_MiscDamage(F32)
 {
-    xSphere* spheres[6];
+    xSphere* spheres[MAX_EXTRA_SPHERES + 1];
     S32 spheres_size = GetCollisionSpheres((const xSphere**)spheres);
 
     xBox box;
@@ -1757,7 +1757,7 @@ void zPlayer::Collide(xScene*, F32 dt, F32 settle_rate, F32 max_settle_amount, F
     floor_oid = 0;
     floor_surface = &zSurfaceGetDefault();
 
-    xSphere* player_spheres[6];
+    xSphere* player_spheres[MAX_EXTRA_SPHERES + 1];
     S32 numCollisionSpheres = GetCollisionSpheres((const xSphere**)player_spheres);
 
     xVec3 initial_disp = { 0.0f, 0.0f, 0.0f };

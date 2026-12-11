@@ -252,7 +252,7 @@ namespace zNPC
             }
         }
 
-        xSphere* extra_spheres[6];
+        xSphere* extra_spheres[zPlayer::MAX_EXTRA_SPHERES + 1];
         S32 num_spheres = ZPLAYER->GetCollisionSpheres((const xSphere**)extra_spheres);
         bool player_collision = false;
         for (S32 i = 0; i < num_spheres; i++) {

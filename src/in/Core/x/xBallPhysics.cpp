@@ -243,7 +243,7 @@ bool xBallPhysics::collide(xEnt* ent, xVec3& position, xVec3& collide_pos, const
         S32 env = xSweptSphereToEnv(&sws, xglobals->sceneCur->env);
         rc = stat | env;
 
-        const xSphere* extra_spheres[6];
+        const xSphere* extra_spheres[zPlayer::MAX_EXTRA_SPHERES + 1];
         S32 num_spheres = ZPLAYER->GetCollisionSpheres(extra_spheres);
         for (S32 i = 0; i < num_spheres; i++) {
             if (xSweptSphereToSphere(&sws, extra_spheres[i])) {
