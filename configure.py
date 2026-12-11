@@ -1184,7 +1184,7 @@ config.libs = [
             Object(Matching, "dolphin/src/gx/GXInit.c"),
             Object(Matching, "dolphin/src/gx/GXFifo.c"),
             Object(Matching, "dolphin/src/gx/GXAttr.c"),
-            Object(MatchingFor("US", "FR", "EU", "SEP13", "JUL19"), "dolphin/src/gx/GXMisc.c"),
+            Object(Matching, "dolphin/src/gx/GXMisc.c"),
             Object(Matching, "dolphin/src/gx/GXGeometry.c"),
             Object(Matching, "dolphin/src/gx/GXFrameBuf.c"),
             Object(Matching, "dolphin/src/gx/GXLight.c"),
