@@ -3,10 +3,12 @@
 
 #include "xMath.h"
 
+#if !IN_JUL19
 RwReal old_near_plane = -HUGE;
 RwReal old_far_plane = -HUGE;
 static RwUInt32 old_alpha_discard_value_gc = 0;
 static bool alphaDiscardCurrentlySet = false;
+#endif
 
 void xRenderSceneEnter()
 {
@@ -18,6 +20,7 @@ void xRenderSceneExit()
     return;
 }
 
+#if !IN_JUL19
 void xRenderStateSetZBias(F32 zbias)
 {
     RwCamera* camera = RwCameraGetCurrentCamera();
@@ -82,6 +85,7 @@ void xRenderStateResetAlphaDiscard()
         GXSetZCompLoc(GX_TRUE);
     }
 }
+#endif
 
 void xRenderFixUntexturedBegin(RpAtomic*)
 {

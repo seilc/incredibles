@@ -589,7 +589,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xQuickCull.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xRand.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xRegionSupport.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xRenderState.cpp"),
+            GameObject(Matching, "in/Core/x/xRenderState.cpp"),
             GameObject(Matching, "in/Core/x/xRMemData.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xRumbleEmitter.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xRumbleManager.cpp"),
