@@ -50,7 +50,11 @@ static void* BigMovieAlloc(U32 uNumBytes)
 
     if (sARAMtmp) {
         if (uNumBytes <= amt) {
+#if IN_JUL19
+            addr = iARAMTmpMalloc(uNumBytes);
+#else
             addr = iARAMTmpMalloc('ANIM', uNumBytes);
+#endif
             if ((U32)addr == 0xBEEEEEEF)
                 addr = RwMalloc(uNumBytes, rwMEMHINTDUR_NADURATION);
             else
@@ -70,8 +74,13 @@ static void _MovieFree(void* pMemToFree)
 static void BigMovieFree(void* pMemToFree)
 #endif
 {
+#if IN_JUL19
+    if (sARAMtmp) {
+        iARAMTmpFree(pMemToFree);
+#else
     if (iARAMTmpInARAMTemp('ANIM', pMemToFree)) {
         iARAMTmpFree('ANIM', pMemToFree);
+#endif
     } else {
         RwFree(pMemToFree);
     }
@@ -121,7 +130,14 @@ static BINK* iFMVOpen(const char* fullFile, U32 uBinkFlags)
         if (iTRCDisk::IsDiskIDed()) {
             if ((gGameMode == eGameMode_Game || gGameMode == eGameMode_Pause) && !sARAMtmp) {
                 sARAMtmp = true;
+#if IN_JUL19
+                if (iARAMTmpBegin('ANIM', 0x280000) < 0x280000) {
+                    sARAMtmp = false;
+                    iARAMTmpEnd();
+                }
+#else
                 amt = iARAMTmpBegin('ANIM', 0x280000, true);
+#endif
             }
 
             hBinkMovie = BinkOpen(fullFile, uBinkFlags);
@@ -180,7 +196,11 @@ static void iFMVClose(BINK* hMovie)
 
     if (sARAMtmp) {
         sARAMtmp = false;
+#if IN_JUL19
+        iARAMTmpEnd();
+#else
         iARAMTmpEnd('ANIM', true);
+#endif
     }
 }
 
@@ -435,7 +455,9 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
 
         if (sARAMtmp) {
             sARAMtmp = false;
+#if !IN_JUL19
             iARAMTmpEnd('ANIM', true);
+#endif
         }
 
         return 1;
@@ -691,7 +713,9 @@ void iFMVKill()
 
     if (sARAMtmp) {
         sARAMtmp = false;
+#if !IN_JUL19
         iARAMTmpEnd('ANIM', false);
+#endif
     }
 #endif
 }
