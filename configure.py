@@ -587,7 +587,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xpkrsvc.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xPtankPool.cpp"),
             GameObject(Matching, "in/Core/x/xQuickCull.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xRand.cpp"),
+            GameObject(Matching, "in/Core/x/xRand.cpp"),
             GameObject(Matching, "in/Core/x/xRegionSupport.cpp"),
             GameObject(Matching, "in/Core/x/xRenderState.cpp"),
             GameObject(Matching, "in/Core/x/xRMemData.cpp"),

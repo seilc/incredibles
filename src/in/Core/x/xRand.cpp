@@ -148,7 +148,9 @@ U32 xrand_RandomChoice(U32& chosenMask, U8& setBits, U32 maxCount, xRandomChoice
                 setBits = 1;
                 chosenMask = 1 << choice;
             } else {
+#if !IN_JUL19
                 setBits = 0;
+#endif
                 chosenMask = 0;
             }
         }
