@@ -587,7 +587,7 @@ xVec3* xJSP_GetTriangleVertData(xJSPHeader* jsp, xClumpCollBSPTriangle* tri, xCo
         return (xVec3*)tri->v.p;
     }
 
-    S32 vertDataStride = jsp->vertDataStride;
+    S32 vertDataStride = jsp->vertDataStride; // FAKEMATCH: declaration order
     S32 index = tri->v.p - jsp->stripVecList;
     S8* dataStart = (S8*)(jsp->stripVecList + jsp->stripVecCount);
     S32 vertDataFlags = jsp->vertDataFlags;
