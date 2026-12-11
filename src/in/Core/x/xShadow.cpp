@@ -1253,20 +1253,36 @@ struct xShadowMgr
     S32 cacheReady;
 };
 
+#if IN_SEP12 || IN_SEP13
+#define SHADOW_CACHE_MAX 3
+#else
 static S32 SHADOW_CACHE_MAX = 6;
+#endif
 static xShadowMgr* sMgrList;
 static S32 sMgrCount;
 static S32 sMgrTotal;
+#if IN_SEP12 || IN_SEP13
+static xShadowCache sCacheList[SHADOW_CACHE_MAX];
+#else
 static xShadowCache* sCacheList;
+#endif
 
+#if IN_SEP12 || IN_SEP13
+void xShadowManager_Init(S32 numEnts, S32 maxPolys)
+#else
 void xShadowManager_Init(S32 numEnts, S32 maxPolys, S32 maxCaches)
+#endif
 {
+#if !IN_SEP12 && !IN_SEP13
     SHADOW_CACHE_MAX = maxCaches;
+#endif
     sMgrList = (xShadowMgr*)xMEMALLOC(numEnts * sizeof(xShadowMgr), 0);
     sMgrTotal = numEnts;
     sMgrCount = 0;
 
+#if !IN_SEP12 && !IN_SEP13
     sCacheList = new (eMemStaticType_0, 0) xShadowCache[SHADOW_CACHE_MAX];
+#endif
 
     SHADOW_CACHE_POLY_MAX = maxPolys;
 
@@ -1396,7 +1412,11 @@ static void xShadow_PickEntForNPC(xShadowMgr* mgr);
 void xShadowManager_Render()
 {
     S32 i;
+#if IN_SEP12 || IN_SEP13
+    S32 cacheUsed[SHADOW_CACHE_MAX];
+#else
     S32 cacheUsed[10];
+#endif
     S32 j;
     F32 shadow_strength;
     U8 old_xClumpColl_FilterFlags;
