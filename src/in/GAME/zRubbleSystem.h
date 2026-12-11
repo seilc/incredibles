@@ -270,7 +270,9 @@ namespace z
         void motivate();
         F32 time_to_target() const;
         void motivate_above();
+#if !IN_JUL19
         bool check_surface_damage();
+#endif
 
         bool throw_locked() const { return flags & 0x1; }
         F32 get_radius() const { return cfg->radius; }

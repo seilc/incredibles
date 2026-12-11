@@ -952,9 +952,11 @@ namespace z
         if (physics->live) {
             physics->update_rotation(mat, *xBoundCenter(&ent.bound), dt);
             physics->update_position(&ent, mat.pos, dt);
+#if !IN_JUL19
             if (check_surface_damage()) {
                 return;
             }
+#endif
 
             xMat4x3& model_mat = *(xMat4x3*)ent.model->Mat;
             xMat3x3MulScaleC(&model_mat, &mat, cfg->scale, cfg->scale, cfg->scale);
@@ -969,7 +971,11 @@ namespace z
                 if (xsqr(dx) + xsqr(dy) + xsqr(dz) < xsqr(0.2f)) {
                     settle_time += dt;
                     if (settle_time > 0.3f) {
+#if IN_JUL19
+                        physics->live = false;
+#else
                         physics->die();
+#endif
                     }
                 } else {
                     settle_loc = mat.pos;
@@ -1167,6 +1173,7 @@ namespace z
         xGridCheckBound(colls_grid, bound, bound.qcd, cb);
     }
 
+#if !IN_JUL19
     bool rubble_chunk::check_surface_damage()
     {
         if (!physics->had_collision()) {
@@ -1209,6 +1216,7 @@ namespace z
         remove();
         return true;
     }
+#endif
 
     void rubble_chunk::bound_update_callback(xEnt* ent, xVec3*)
     {

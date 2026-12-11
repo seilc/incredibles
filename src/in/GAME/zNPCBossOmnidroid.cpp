@@ -438,31 +438,49 @@ namespace
             xTWEAKABLE z::rubble_chunk_config type0[3] = {
                 { HASH_prop_rock_throw_NI_b, 1.4f, 0.5f, 6, { 0.0f, 0.35f, 0.0f }, { 0.0f, 1.0f, 0.0f },
                   { 5, 10, 2.0f, 4.0f, 0.2f, 0.8f, 0.75f, 1.0f, 0.5f, 0.7f, 0.3f },
+#if !IN_JUL19
                   { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, 1.0f, "Melee Bot Splash", HASH_omni_chunk_bounce,
-                    HASH_omni_chunk_roll_loop, 1.0f, 5.0f } },
+                    HASH_omni_chunk_roll_loop, 1.0f, 5.0f }
+#endif
+                },
                 { HASH_prop_rock_throw_NI_c, 1.6f, 0.5f, 6, { 0.0f, 0.23f, 0.0f }, { 0.86603f, 0.5f, 0.0f },
                   { 5, 10, 2.0f, 4.0f, 0.2f, 0.8f, 0.75f, 1.0f, 0.5f, 0.7f, 0.3f },
+#if !IN_JUL19
                   { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, 1.0f, "Melee Bot Splash", HASH_omni_chunk_bounce,
-                    HASH_omni_chunk_roll_loop, 1.0f, 5.0f } },
+                    HASH_omni_chunk_roll_loop, 1.0f, 5.0f }
+#endif
+                },
                 { HASH_prop_rock_throw_NI_d, 1.4f, 0.5f, 6, { 0.0f, 0.3f, 0.0f }, { 0.0f, 0.0f, 1.0f },
                   { 5, 10, 2.0f, 4.0f, 0.2f, 0.8f, 0.75f, 1.0f, 0.5f, 0.7f, 0.3f },
+#if !IN_JUL19
                   { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, 1.0f, "Melee Bot Splash", HASH_omni_chunk_bounce,
-                    HASH_omni_chunk_roll_loop, 1.0f, 5.0f } }
+                    HASH_omni_chunk_roll_loop, 1.0f, 5.0f }
+#endif
+                }
             };
 
             xTWEAKABLE z::rubble_chunk_config type1[3] = {
                 { HASH_prop_rock_throw_NI_b, 1.4f, 0.5f, 6, { 0.0f, 0.35f, 0.0f }, { 0.0f, 1.0f, 0.0f },
                   { 5, 10, 2.0f, 4.0f, 0.2f, 0.8f, 0.75f, 1.0f, 0.5f, 0.7f, 0.3f },
+#if !IN_JUL19
                   { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, 1.0f, "Melee Bot Splash", HASH_omni_chunk_bounce,
-                    HASH_omni_chunk_roll_loop, 1.0f, 5.0f } },
+                    HASH_omni_chunk_roll_loop, 1.0f, 5.0f }
+#endif
+                },
                 { HASH_prop_rock_throw_NI_c, 1.6f, 0.5f, 6, { 0.0f, 0.23f, 0.0f }, { 0.86603f, 0.5f, 0.0f },
                   { 5, 10, 2.0f, 4.0f, 0.2f, 0.8f, 0.75f, 1.0f, 0.5f, 0.7f, 0.3f },
+#if !IN_JUL19
                   { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, 1.0f, "Melee Bot Splash", HASH_omni_chunk_bounce,
-                    HASH_omni_chunk_roll_loop, 1.0f, 5.0f } },
+                    HASH_omni_chunk_roll_loop, 1.0f, 5.0f }
+#endif
+                },
                 { HASH_prop_rock_throw_NI_d, 1.4f, 0.5f, 6, { 0.0f, 0.3f, 0.0f }, { 0.0f, 0.0f, 1.0f },
                   { 5, 10, 2.0f, 4.0f, 0.2f, 0.8f, 0.75f, 1.0f, 0.5f, 0.7f, 0.3f },
+#if !IN_JUL19
                   { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, 1.0f, "Melee Bot Splash", HASH_omni_chunk_bounce,
-                    HASH_omni_chunk_roll_loop, 1.0f, 5.0f } }
+                    HASH_omni_chunk_roll_loop, 1.0f, 5.0f }
+#endif
+                }
             };
         } // namespace rubble_system
     } // namespace tweak

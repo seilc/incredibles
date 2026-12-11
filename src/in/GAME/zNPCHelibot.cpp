@@ -415,7 +415,11 @@ namespace zNPC
     }
 
     const xBallPhysicsProperties helibot::physics_properties = {
+#if IN_JUL19
+        0.5f, 0.0f, 10.0f, 0.85f, 25.0f, "Helibot Splash"
+#else
         0.5f, 0.0f, 10.0f, 0.85f, 25.0f, 1.0f, "Helibot Splash", 0, 0, 0.0f, 0.0f
+#endif
     };
 
     helibot::helibot()

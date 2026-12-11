@@ -75,7 +75,11 @@ namespace
 namespace z
 {
     const xBallPhysicsProperties bomb::default_physics_properties = {
+#if IN_JUL19
+        0.7f, 1.0f, 10.0f, 0.85f, 35.0f, "Small Thrown Object Splash"
+#else
         0.7f, 1.0f, 10.0f, 0.85f, 35.0f, 1.0f, "Small Thrown Object Splash", 0, 0, 0.0f, 0.0f
+#endif
     };
     zNPC::light_dust::config bomb::dust_config;
     xModelBlur::config_data bomb::blur_config;

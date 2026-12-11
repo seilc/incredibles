@@ -274,7 +274,11 @@ namespace zNPC
     }
 
     const xBallPhysicsProperties melee_bot::physics_properties = {
+#if IN_JUL19
+        0.5f, 0.4f, 10.0f, 0.85f, 25.0f, "Melee Bot Splash"
+#else
         0.5f, 0.4f, 10.0f, 0.85f, 25.0f, 1.0f, "Melee Bot Splash", 0, 0, 0.0f, 0.0f
+#endif
     };
 
     melee_bot::fx_context* melee_bot::fx_buffer;
