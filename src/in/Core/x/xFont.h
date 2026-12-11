@@ -60,6 +60,9 @@ public:
     static void restore_render_state();
     basic_rect<F32> bounds(U32 c) const;
     basic_rect<F32> bounds(char c) const;
+#if IN_JUL19
+    basic_rect<F32> bounds(const char* text) const;
+#endif
     basic_rect<F32> bounds(const char* text, size_t text_size) const;
     basic_rect<F32> bounds(const char* text, size_t text_size, F32 max_width, size_t& size) const;
     void start_render() const;
@@ -109,7 +112,9 @@ public:
     };
 
     static callback text_cb;
+#if !IN_JUL19
     static bool japanese_word_breaking;
+#endif
 
     xfont font;
     basic_rect<F32> bounds;
@@ -168,8 +173,10 @@ public:
     static void register_tags(const tag_type* t, size_t size);
     static tag_type* find_format_tag(const substr& s, S32& index);
     static tag_type* find_format_tag(const substr& s) { S32 index; return find_format_tag(s, index); }
+#if !IN_JUL19
     static void set_japanese_word_breaking(bool enabled) { japanese_word_breaking = enabled; }
     static bool get_japanese_word_breaking() { return japanese_word_breaking; }
+#endif
 
     static void log_layout_stats(bool) {}
 
@@ -198,8 +205,12 @@ struct xtextbox::jot
         bool dynamic : 1;
         bool page_break : 1;
         bool stateful : 1;
+#if IN_JUL19
+        U16 dummy : 4;
+#else
         bool japanese_break : 1;
         U16 dummy : 3;
+#endif
     } flag;
     U16 context_size;
     void* context;

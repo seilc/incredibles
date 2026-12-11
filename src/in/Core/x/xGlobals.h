@@ -88,7 +88,9 @@ struct xGlobals
     S8 currentActivePad;
     bool firstStartPressed;
     bool fromLauncher;
+#if !IN_JUL19
     bool skipAssertWithController;
+#endif
     bool FlashWIP;
     bool inLoadingScreen;
     bool LoadingScene;

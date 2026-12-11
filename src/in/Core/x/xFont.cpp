@@ -45,7 +45,11 @@ struct font_asset
 {
     enum
     {
+#if IN_JUL19
+        MAX_SET_SIZE = 127
+#else
         MAX_SET_SIZE = 160
+#endif
     };
 
     U32 tex_id;
@@ -88,14 +92,22 @@ struct font_data
 char* default_font_texture[2] = { "font_in", "Font_IN_Futura" };
 
 font_asset default_font_assets[] = {
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19
+    { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 0.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6" },
+#elif IN_SEP12 || IN_SEP13
     { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 0.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6\xD8\x9C\xBF\xCD\xCC\xA1\xB7\xC3\xD5\xB0\xC1\xD3\xDA\x01\xCF\xCB" },
 #else
     { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 0.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6\xD8\x9C\xBF\xCD\xCC\xA1\xB7\xC3\xD5\xB0\xC1\xD3\xDA\x01\xCF\xCB\xD2" },
 #endif
+#if IN_JUL19
+    { 0, 0, 0, 18, 22, 14, 0, { 1, 0 }, 0x0, 0.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789?!.,;:+-=/&()%\"'_<>*[]@#{}\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xFC\xFB\xF9\xE2\xE4\xE0\xEA\xE8\xE9\xEE\xF6\xF4\xE7\xF1\xA9\xAE\xD1\xC5\xC6\xE5\xE6" },
+#else
     { 0, 0, 0, 18, 22, 14, 0, { 1, 0 }, 0x0, 0.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789?!.,;:+-=/&()%\"'_<>*[]@#{}\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xFC\xFB\xF9\xE2\xE4\xE0\xEA\xE8\xE9\xEE\xF6\xF4\xE7\xF1\xA9\xAE\xD1\xC5\xC6\xE5\xE6\xD8\xF8\xED" },
+#endif
     { 1, 148, 232, 6, 8, 18, 0, { 0, 0 }, 0x9, 0.0f, "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ,./*+-=:;%<>[]|()_" },
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19
+    { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 3.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6" }
+#elif IN_SEP12 || IN_SEP13
     { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 3.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6\xD8\x9C\xBF\xCD\xCC\xA1\xB7\xC3\xD5\xB0\xC1\xD3\xDA\x01\xCF\xCB" }
 #else
     { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 3.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6\xD8\x9C\xBF\xCD\xCC\xA1\xB7\xC3\xD5\xB0\xC1\xD3\xDA\x01\xCF\xCB\xD2" }
@@ -261,6 +273,12 @@ bool init_font_data(font_data& fd)
         U8 c = a.char_set[i];
         fd.char_index[c] = i;
 
+#if IN_JUL19
+        if ((a.flags & 0x1) && c >= 'A' && c <= 'Z')
+            fd.char_index[c - 'A' + 'a'] = i;
+        else if ((a.flags & 0x2) && c >= 'a' && c <= 'z')
+            fd.char_index[c - 'a' + 'A'] = i;
+#else
         if (a.flags & 0x1) {
             if (c >= 'A' && c <= 'Z')
                 fd.char_index[c - 'A' + 'a'] = i;
@@ -272,6 +290,7 @@ bool init_font_data(font_data& fd)
             else if (c >= 0xE0 && c <= 0xFE)
                 fd.char_index[c - 0x20] = i;
         }
+#endif
 
         fd.tex_bounds[i] = get_tex_bounds(fd, i);
         fd.bounds[i] = get_bounds(fd, i);
@@ -288,12 +307,14 @@ bool init_font_data(font_data& fd)
         tail_index++;
     }
 
+#if !IN_JUL19
     if (fd.char_index[0xA0] == 0xFF) {
         fd.char_index[0xA0] = tail_index;
         fd.tex_bounds[tail_index].assign(0, 0, 0, 0);
         fd.bounds[tail_index].assign(0, -a.baseline / (F32)a.dv, (a.flags & 0x8) ? 1.0f : 0.5f, 1);
         tail_index++;
     }
+#endif
 
     if (fd.char_index['\n'] == 0xFF) {
         fd.char_index['\n'] = tail_index;
@@ -302,9 +323,16 @@ bool init_font_data(font_data& fd)
         tail_index++;
     }
 
+#if IN_JUL19
+    if (fd.char_index[0xFF] != 0xFF)
+        fd.fixed_width_character = fd.char_index[0xFF];
+    else
+        fd.fixed_width_character = 0;
+#else
     fd.fixed_width_character = tail_index;
     fd.tex_bounds[fd.fixed_width_character].assign(0, 0, 0, 0);
     fd.bounds[fd.fixed_width_character].assign(0, -a.baseline / (F32)a.dv, 1, 1);
+#endif
     return true;
 }
 
@@ -547,7 +575,7 @@ struct
     RwBool vertexalphaenable;
     RwBool zwriteenable;
     RwBool ztestenable;
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     RwInt32 cullmode;
 #endif
     RwUInt32 srcblend;
@@ -603,7 +631,7 @@ void xfont::set_render_state(RwRaster* raster)
     RwRenderStateGet(rwRENDERSTATESHADEMODE, &oldrs.shademode);
     RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &oldrs.zwriteenable);
     RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &oldrs.ztestenable);
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     RwRenderStateGet(rwRENDERSTATECULLMODE, &oldrs.cullmode);
 #endif
     RwRenderStateGet(rwRENDERSTATETEXTUREFILTER, &oldrs.filter);
@@ -615,7 +643,7 @@ void xfont::set_render_state(RwRaster* raster)
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
 #endif
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
@@ -631,7 +659,7 @@ void xfont::restore_render_state()
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)oldrs.zwriteenable);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)oldrs.ztestenable);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)oldrs.filter);
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)oldrs.cullmode);
 #endif
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
@@ -650,7 +678,9 @@ basic_rect<F32> xfont::bounds(U32 c) const
     const font_data& fd = active_fonts[id];
     basic_rect<F32> r = fd.bounds[fd.fixed_width_character];
     r.scale(width, height);
+#if !IN_JUL19
     r.w += space;
+#endif
     return r;
 }
 
@@ -661,10 +691,22 @@ basic_rect<F32> xfont::bounds(char c) const
     if (i == 0xFF) return basic_rect<F32>::m_Null;
     basic_rect<F32> r = fd.bounds[i];
     r.scale(width, height);
+#if IN_JUL19
+    r.w += space;
+#else
     if (r.w > 0)
         r.w += space;
+#endif
     return r;
 }
+
+#if IN_JUL19
+basic_rect<F32> xfont::bounds(const char* text) const
+{
+    size_t size;
+    return bounds(text, TEXT_SIZE_UNBOUNDED, HUGE, size);
+}
+#endif
 
 basic_rect<F32> xfont::bounds(const char* text, size_t text_size) const
 {
@@ -686,7 +728,9 @@ basic_rect<F32> xfont::bounds(const char* text, size_t text_size, F32 max_width,
     const char* s = text;
     while (s - text < text_size && *s) {
         U32 c = nextCharacter(s);
+#if !IN_JUL19
         if (c == 0x3FFF) continue;
+#endif
 
         F32 dx;
         if (c < 0x100) {
@@ -771,7 +815,11 @@ void xfont::irender(const char* text, size_t text_size, F32 x, F32 y) const
                     mchar_render(c, id, bounds, clip, color, shadowColor, shadowOffsetX, shadowOffsetY);
                 }
 
+#if IN_JUL19
+                bounds.x += width + space;
+#else
                 bounds.x += fd.bounds[fd.fixed_width_character].w * width + space;
+#endif
             } else {
                 U32 charIndex = fd.char_index[c];
                 if (charIndex != 0xFF)
@@ -790,12 +838,21 @@ void xfont::irender(const char* text, size_t text_size, F32 x, F32 y) const
     const char* s = text;
     while (s - text < text_size && *s) {
         U32 c = nextCharacter(s);
+#if !IN_JUL19
         if (c == 0x3FFF) {
             continue;
         }
+#endif
 
         if (c >= 0x100) {
+#if IN_JUL19
+            if (c == 0x3FFF) {
+                continue;
+            }
+            bounds.x += width + space;
+#else
             bounds.x += fd.bounds[fd.fixed_width_character].w * width + space;
+#endif
         } else {
             char_render(c, id, bounds, clip, color, shadowColor, shadowOffsetX, shadowOffsetY);
             U32 charIndex = fd.char_index[c];
@@ -889,6 +946,7 @@ const char* parse_next_tag_jot(xtextbox::jot& a, const xtextbox& tb, const xtext
 const char* parse_next_text_jot(xtextbox::jot& a, const xtextbox& tb, const xtextbox&, const char* text, size_t text_size)
 {
     U32 c = getCharacter(text);
+#if !IN_JUL19
     bool hasSpaceChar = false;
 
     if (xtextbox::get_japanese_word_breaking() && c >= 0x100) {
@@ -897,6 +955,7 @@ const char* parse_next_text_jot(xtextbox::jot& a, const xtextbox& tb, const xtex
         else
             a.flag.japanese_break = true;
     }
+#endif
 
     a.s.text = text;
     a.flag.merge = true;
@@ -904,6 +963,10 @@ const char* parse_next_text_jot(xtextbox::jot& a, const xtextbox& tb, const xtex
     a.context = NULL;
     a.context_size = 0;
 
+#if IN_JUL19
+    a.s.size = c < 0x80 ? 1 : 2;
+    a.bounds = tb.font.bounds(c);
+#else
     if (hasSpaceChar) {
         a.s.size = getCharacter(a.s.text + 4) >= 0x80 ? 6 : 5;
         a.bounds = tb.font.bounds(a.s.text, a.s.size);
@@ -911,6 +974,7 @@ const char* parse_next_text_jot(xtextbox::jot& a, const xtextbox& tb, const xtex
         a.s.size = c < 0x80 ? 1 : 2;
         a.bounds = tb.font.bounds(c);
     }
+#endif
 
     switch (c) {
     case '\n':
@@ -1132,7 +1196,9 @@ tl_cache_entry tl_cache[MAX_LAYOUTS];
 } // namespace
 
 xtextbox::callback xtextbox::text_cb = { xtextbox::text_render, NULL, NULL };
+#if !IN_JUL19
 bool xtextbox::japanese_word_breaking;
+#endif
 
 void xtextbox::text_render(const jot& j, const xtextbox& tb, F32 x, F32 y)
 {
@@ -1467,9 +1533,23 @@ bool xtextbox::layout::fit_line(bool isLastLine)
                     { line.last = i + 1; break; }
                 if (_jots[i - 1].flag.word_end)
                     { line.last = i; break; }
+#if !IN_JUL19
                 if (_jots[i].flag.japanese_break)
                     { line.last = i; break; }
+#endif
             }
+
+#if IN_JUL19
+            for (i = line.last - 2; i >= (S32)line.first; i -= 2) {
+                jot& current = _jots[i];
+                if (current.s.size < 2 || getCharacter(current.s.text + current.s.size - 2) != 0x3FFF) {
+                    i++;
+                    break;
+                }
+            }
+
+            if (i > (S32)line.first && i != line.last - 1) line.last = i;
+#endif
 
             if (line.last <= line.first) line.last = line.first + 1;
             trim_line(line);
@@ -2484,7 +2564,11 @@ static void PrintWIPText()
         color.a = dropcolor.a * fadePer;
         dropcolor.a = dropcolor.a * fadePer;
 
+#if IN_JUL19
+        basic_rect<F32> bounds = { 0, 1.0f - NSCREENY(30), 1.0f - NSCREENX(30), NSCREENY(30) };
+#else
         basic_rect<F32> bounds = { 0, 1.0f - 2.0f * NSCREENY(30), 1.0f - NSCREENX(30), NSCREENY(30) };
+#endif
         static xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(20), NSCREENY(20), 0), bounds, 0x1);
 
         tb.set_text(TXT_WIP);

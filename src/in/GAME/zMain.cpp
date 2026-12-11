@@ -559,7 +559,9 @@ static void zMainParseINIGlobals(xIniFile* ini)
 
     xSTSetLocalizationCode(defaultregion);
 
+#if !IN_JUL19
     xtextbox::set_japanese_word_breaking(xSTGetLocalizationEnum() == eRegionJP);
+#endif
 
 #if IN_SEP12 || IN_SEP13
     if (xSTGetLocalizationEnum() == eRegionKR || xSTGetLocalizationEnum() == eRegionNL || xSTGetLocalizationEnum() == eRegionJP) {
