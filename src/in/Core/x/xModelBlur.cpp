@@ -490,9 +490,14 @@ void xModelBlur::render()
 
     zRenderState(SDRS_BlurAlpha);
 
+#if IN_SEP12 || IN_SEP13
+    void* FBSaveMemPopAddr = xMEMPUSHTEMP(0x10040);
+    void* textureMemPopAddr = xMEMPUSHTEMP(0x10040);
+#else
     iXFBreset();
     void* FBSaveMemPopAddr = iXFBalloc(0x10040);
     void* textureMemPopAddr = iXFBalloc(0x10040);
+#endif
 
     FBSaveMem = (U32*)(((U32)FBSaveMemPopAddr + 31) & ~31);
     textureMem = (U32*)(((U32)textureMemPopAddr + 31) & ~31);
@@ -598,6 +603,11 @@ void xModelBlur::render()
     GXSetProjectionv(old_projection);
 
     GXDrawDone();
+
+#if IN_SEP12 || IN_SEP13
+    xMEMPOPTEMP(FBSaveMemPopAddr);
+    xMEMPOPTEMP(textureMemPopAddr);
+#endif
 
     zRenderState(SDRS_AlphaModels);
 }
