@@ -537,7 +537,7 @@ config.libs = [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xCollide.cpp"),
             GameObject(Matching, "in/Core/x/xCollideFast.cpp"),
             GameObject(Matching, "in/Core/x/xColor.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xCounter.cpp"),
+            GameObject(Matching, "in/Core/x/xCounter.cpp"),
             GameObject(Matching, "in/Core/x/xCurveAsset.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xCutscene.cpp"),
             GameObject(Matching, "in/Core/x/xDebug.cpp"),

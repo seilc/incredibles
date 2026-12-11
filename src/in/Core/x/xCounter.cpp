@@ -4,6 +4,7 @@
 #include "xDebugTweak.h"
 #include "xEvent.h"
 #include "xFont.h"
+#include "xScene.h"
 #include "zBase.h"
 
 namespace
