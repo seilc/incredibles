@@ -1053,11 +1053,17 @@ void xBoxInitBoundCapsule(xBox* b, const xCapsule* c)
 void xBoxFromCone(xBox& box, const xVec3& center, const xVec3& dir, F32 dist, F32 r1, F32 r2)
 {
     xBox temp;
+#if !IN_JUL19
     xVec3 circleCenter;
+#endif
 
     xBoxFromCircle(box, center, dir, r1);
+#if IN_JUL19
+    xBoxFromCircle(temp, center + dir * dist, dir, r2);
+#else
     xVec3AddScaled(circleCenter, center, dir, dist);
     xBoxFromCircle(temp, circleCenter, dir, r2);
+#endif
     xBoxUnion(box, box, temp);
 }
 
