@@ -122,7 +122,11 @@ private:
     void free_children(cell* c);
 
     template <class T>
+#if IN_JUL19
+    void intersect_rect(cell* c, F32 x0, F32 y0, F32 x1, F32 y1, T& cb);
+#else
     bool intersect_rect(cell* c, F32 x0, F32 y0, F32 x1, F32 y1, T& cb);
+#endif
 
     xVec2 origin;
     xVec2 size;
@@ -236,8 +240,12 @@ void xSpacePartitionTree2D::intersect_rect(F32 x0, F32 y0, F32 x1, F32 y1, T& cb
 
     for (S32 gy = gy0; gy <= gy1; ++gy) {
         for (S32 gx = gx0; gx <= gx1; ++gx) {
+#if IN_JUL19
+            intersect_rect(&grid_cell(gx, gy), x0 - gx, y0 - gy, x1 - gx, y1 - gy, cb);
+#else
             if (!intersect_rect(&grid_cell(gx, gy), x0 - gx, y0 - gy, x1 - gx, y1 - gy, cb))
                 break;
+#endif
         }
     }
 }
@@ -302,7 +310,11 @@ inline void xSpacePartitionTree2D::free_children(cell* c)
 }
 
 template <class T>
+#if IN_JUL19
+void xSpacePartitionTree2D::intersect_rect(cell* c, F32 x0, F32 y0, F32 x1, F32 y1, T& cb)
+#else
 bool xSpacePartitionTree2D::intersect_rect(cell* c, F32 x0, F32 y0, F32 x1, F32 y1, T& cb)
+#endif
 {
     F32 code_scale = (F32)(1 << max_depth);
     S32 xcode0 = (S32)(code_scale * x0);
@@ -324,10 +336,17 @@ bool xSpacePartitionTree2D::intersect_rect(cell* c, F32 x0, F32 y0, F32 x1, F32 
         if (diff & bit)
             break;
 
+#if IN_JUL19
+        SPT_VISIT_CELL(c, node_list, entry_list, cb, return);
+
+        if (c->children == INVALID_INDEX)
+            return;
+#else
         SPT_VISIT_CELL(c, node_list, entry_list, cb, return false);
 
         if (c->children == INVALID_INDEX)
             return true;
+#endif
 
         S32 index = ((xcode0 & bit) >> level) | (((ycode0 & bit) >> level) << 1);
         c = cell_list + c->children + index;
@@ -338,7 +357,11 @@ bool xSpacePartitionTree2D::intersect_rect(cell* c, F32 x0, F32 y0, F32 x1, F32 
     S32 index = 0;
 
 descend:
+#if IN_JUL19
+    SPT_VISIT_CELL_ONCE(c, node_list, entry_list, searchid, cb, return);
+#else
     SPT_VISIT_CELL_ONCE(c, node_list, entry_list, searchid, cb, return false);
+#endif
 
     for (;;) {
         if (c->children != INVALID_INDEX) {
@@ -359,7 +382,11 @@ descend:
             }
         }
 
+#if IN_JUL19
+        if (c == topc) return;
+#else
         if (c == topc) return true;
+#endif
 
         index = c->cid + 1;
         c = cell_list + c->parent;
