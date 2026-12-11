@@ -874,7 +874,11 @@ xtextbox::tag_type new_tags[] = {
 
 size_t new_tags_size = ARRAY_LENGTH(new_tags);
 
+#if IN_JUL19
+F32 music_fade = 0.3f;
+#else
 F32 music_fade = gDialogueMusicLevel;
+#endif
 F32 music_fade_delay = 0.5f;
 
 void start_audio_effect(ztalkbox& e)
@@ -1363,7 +1367,11 @@ void ztalkbox::start_talk(const char* s, callback* cb, zNPC::base* npc)
     this->npc = npc;
 
     stop_talk();
+#if IN_JUL19
+    xSndMgrStopSounds(2);
+#else
     xSndMgrStopSounds(2, false);
+#endif
     activate(*this);
 
     shared.cb = cb;
