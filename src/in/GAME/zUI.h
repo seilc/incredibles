@@ -43,8 +43,10 @@ public:
 
     virtual U32 GetSortKey() const = 0;
     virtual bool Blends() const;
+#if !IN_JUL19
     virtual bool IsUIText() { return false; }
     virtual bool IsForcePreUpdate() { return forcepreupdate; }
+#endif
     virtual void DoInit();
     virtual void DoSetup();
     virtual void DoReset();

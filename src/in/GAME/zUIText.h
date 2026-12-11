@@ -12,7 +12,9 @@ public:
     zUITextAsset* GetAsset() const { return (zUITextAsset*)zUI::GetAsset(); }
 
     virtual U32 GetSortKey() const { return GetAsset()->textID; }
+#if !IN_JUL19
     virtual bool IsUIText() { return true; }
+#endif
     virtual void DoInit();
     virtual void DoReset();
     virtual void DoHandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);

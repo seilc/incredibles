@@ -148,8 +148,10 @@ void zUIMgrUpdate(F32 dt)
             uiElements[i]->Update(dt);
             uiAnyActive = true;
         } else {
+#if !IN_JUL19
             if (uiElements[i]->IsForcePreUpdate() && uiElements[i]->custom)
                 uiElements[i]->custom->PreUpdate(dt);
+#endif
         }
 }
 
