@@ -257,7 +257,9 @@ void xCamGroup::set_primary(S32 index)
 
     if (primary && primary->started() && !(primary->group_flags & 0x10)) {
         primary->stop();
+#if !IN_JUL19
         mat = primary->mat;
+#endif
     }
 
     if (index == -1) {
@@ -357,6 +359,18 @@ void xCamScreen::set_fov(F32 fov)
     this->fov = fov;
     iCameraSetFOV(icam, (180.0f/M_PI) * fov);
 }
+
+#if IN_JUL19
+F32 xCamScreen::world_to_screen(xVec3& screen_loc, const xVec3& world_loc) const
+{
+    const xMat4x3& view_mat = *(const xMat4x3*)RwCameraGetViewMatrix(icam);
+    xVec3 view_loc;
+    xMat4x3Toworld(&view_loc, &view_mat, &world_loc);
+    F32 rz = 1.0f / view_loc.z;
+    screen_loc.assign(view_loc.x * rz, view_loc.y * rz, 1.0f);
+    return rz;
+}
+#endif
 
 // UNUSED: needed to match (code from Incredibles PS2)
 struct plane_type
@@ -458,7 +472,9 @@ void xCamBlend::start()
     orient_type = orient_table[src->orient_type][dst->orient_type];
 
     time = 0.0f;
+#if !IN_JUL19
     xCam::start();
+#endif
 }
 
 void xCamBlend::stop()
@@ -471,7 +487,9 @@ void xCamBlend::stop()
     group->notify_released(*src);
     group->notify_released(*dst);
 
+#if !IN_JUL19
     xCam::stop();
+#endif
 }
 
 void xCamBlend::update(xScene& scene, F32 dt)
