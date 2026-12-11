@@ -96,6 +96,11 @@ void __GXAbort(void) {
     __GXAbortWait(20);
 }
 
+void GXAbortFrame(void) {
+    __GXAbort();
+    __GXCleanGPFifo();
+}
+
 void GXSetDrawSync(u16 token) {
     BOOL enabled;
     u32 reg;
