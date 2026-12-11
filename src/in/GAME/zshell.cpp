@@ -105,7 +105,11 @@ namespace z
             xSweptSphereGetResults(&sws);
 
             if (!xfeq0(type->blast_radius)) {
+#if IN_JUL19
+                sphere_damage(owner, sws.worldSpaceContact, type->blast_radius, type->damage, type->away_knockback, type->up_knockback);
+#else
                 sphere_damage(owner, sws.worldContact, type->blast_radius, type->damage, type->away_knockback, type->up_knockback);
+#endif
             }
 
             if (type->shrapnel) {

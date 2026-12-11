@@ -14,7 +14,19 @@ struct xSweptSphere;
 typedef RwBool (*RpCollTreeLeafCB)(RwInt32 numTriangles, RwInt32 triOffset, void* data);
 
 void xSweptSpherePrepare(xSweptSphere& sws, const xVec3& start, const xVec3& dir, F32 dist, F32 radius);
+#if IN_JUL19
+void xSweptSpherePrepare(xSweptSphere* sws, const xVec3* start, const xVec3* end, F32 radius, bool detect_initial_penetration = false);
+#else
 void xSweptSpherePrepare(xSweptSphere* sws, const xVec3* start, const xVec3* end, F32 radius);
+#endif
+
+#if IN_JUL19
+union xiMat4x3Union
+{
+    xMat4x3 xm;
+    RwMatrix im;
+};
+#endif
 
 struct xSweptSphere
 {
@@ -25,15 +37,33 @@ struct xSweptSphere
     F32 radius;
     F32 dist;
     xVec3 dir;
+#if IN_JUL19
+    xiMat4x3Union basis;
+    xiMat4x3Union invbasis;
+#endif
     xBox box;
     xQCData qcd;
+#if IN_JUL19
+    F32 boxsize;
+#endif
     F32 curdist;
+#if IN_JUL19
+    xVec3 contact;
+    bool contactInSphereSpace; // GUESSED NAME
+    xVec3 worldSpaceContact; // GUESSED NAME
+    bool contactInWorldSpace; // GUESSED NAME
+#endif
     U32 oid;
     void* optr;
     xModelInstance* mptr;
+#if !IN_JUL19
     xVec3 worldContact;
+#endif
     S32 hitIt;
     xVec3 worldPos;
+#if IN_JUL19
+    xVec3 worldContact;
+#endif
     xVec3 worldNormal;
     xVec3 worldTangent;
     xJSPHeader* jsp;
