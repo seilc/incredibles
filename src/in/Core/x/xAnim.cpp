@@ -604,8 +604,8 @@ xAnimFile* xAnimFileNewBilinear(void** rawData, const char* name, U32 hashed_nam
 
 xAnimFile* xAnimFileNew(void* rawData, const char* name, U32 flags, xAnimFile** linkedList)
 {
-    void* temp = &rawData;
-    return xAnimFileNewBilinear((void**)temp, name, xStrHash(name), flags, linkedList, 1, 1);
+    void** temp = &rawData;
+    return xAnimFileNewBilinear(temp, name, xStrHash(name), flags, linkedList, 1, 1);
 }
 
 void xAnimFileSetTime(xAnimFile* data, F32 duration, F32 timeOffset)
