@@ -108,7 +108,11 @@ void xCamGroup::update(xScene& scene, F32 dt)
     if (primary) {
         primary->flags &= child_flags_mask;
         primary->flags |= child_flags;
+#if IN_JUL19
+        primary->analog = *analog;
+#else
         primary->analog = analog;
+#endif
         primary->update(scene, dt);
 
         mat = primary->mat;

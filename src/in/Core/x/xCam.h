@@ -536,7 +536,11 @@ public:
     F32 fov_default;
     S32 flags;
     xCam* primary;
+#if IN_JUL19
+    xPad::analog_data* analog;
+#else
     xPad::analog_data analog;
+#endif
     xCam* owned[MAX_OWNED_CAMS];
     S32 size;
     S32 primary_index;

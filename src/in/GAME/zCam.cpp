@@ -91,11 +91,20 @@ void zCamReset(const xMat4x3& mat)
 
     reset_debug_cam();
 
+#if !IN_JUL19
     ZPLAYER->SetCamera();
+#endif
 }
 
 void zCamUpdate(F32 dt)
 {
+#if IN_JUL19
+    if (globals.pad0->on & k_XPAD_R2) {
+        globals.cam->analog = &globals.pad0->analog[0];
+    } else {
+        globals.cam->analog = &globals.pad0->analog[1];
+    }
+#else
     if (globals.player.ControlOff) {
         globals.cam->analog.ang = 0.0f;
         globals.cam->analog.dir.assign(1.0f, 0.0f);
@@ -121,6 +130,7 @@ void zCamUpdate(F32 dt)
             globals.cam->analog.ang = M_PI - globals.cam->analog.ang;
         }
     }
+#endif
 
     globals.cam->update(*globals.sceneCur, dt);
 
