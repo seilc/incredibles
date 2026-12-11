@@ -88,10 +88,18 @@ struct font_data
 char* default_font_texture[2] = { "font_in", "Font_IN_Futura" };
 
 font_asset default_font_assets[] = {
+#if IN_SEP12 || IN_SEP13
+    { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 0.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6\xD8\x9C\xBF\xCD\xCC\xA1\xB7\xC3\xD5\xB0\xC1\xD3\xDA\x01\xCF\xCB" },
+#else
     { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 0.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6\xD8\x9C\xBF\xCD\xCC\xA1\xB7\xC3\xD5\xB0\xC1\xD3\xDA\x01\xCF\xCB\xD2" },
+#endif
     { 0, 0, 0, 18, 22, 14, 0, { 1, 0 }, 0x0, 0.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789?!.,;:+-=/&()%\"'_<>*[]@#{}\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xFC\xFB\xF9\xE2\xE4\xE0\xEA\xE8\xE9\xEE\xF6\xF4\xE7\xF1\xA9\xAE\xD1\xC5\xC6\xE5\xE6\xD8\xF8\xED" },
     { 1, 148, 232, 6, 8, 18, 0, { 0, 0 }, 0x9, 0.0f, "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ,./*+-=:;%<>[]|()_" },
+#if IN_SEP12 || IN_SEP13
+    { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 3.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6\xD8\x9C\xBF\xCD\xCC\xA1\xB7\xC3\xD5\xB0\xC1\xD3\xDA\x01\xCF\xCB" }
+#else
     { 1, 0, 0, 18, 22, 14, 0, { 0, 0 }, 0x1, 3.0f, "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!.,:;'\"+\xFF=/\\_()*&^%#@[]<>-\xDC\xDB\xD9\xC2\xC4\xC0\xCA\xC8\xC9\xCE\xD6\xD4\xC7\xDF\xA9\xAE\xD1\xC5\xC6\xD8\x9C\xBF\xCD\xCC\xA1\xB7\xC3\xD5\xB0\xC1\xD3\xDA\x01\xCF\xCB\xD2" }
+#endif
 };
 
 font_data active_fonts[MAX_FONTS];
@@ -539,7 +547,9 @@ struct
     RwBool vertexalphaenable;
     RwBool zwriteenable;
     RwBool ztestenable;
+#if !IN_SEP12 && !IN_SEP13
     RwInt32 cullmode;
+#endif
     RwUInt32 srcblend;
     RwUInt32 destblend;
     RwUInt32 shademode;
@@ -593,7 +603,9 @@ void xfont::set_render_state(RwRaster* raster)
     RwRenderStateGet(rwRENDERSTATESHADEMODE, &oldrs.shademode);
     RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &oldrs.zwriteenable);
     RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &oldrs.ztestenable);
+#if !IN_SEP12 && !IN_SEP13
     RwRenderStateGet(rwRENDERSTATECULLMODE, &oldrs.cullmode);
+#endif
     RwRenderStateGet(rwRENDERSTATETEXTUREFILTER, &oldrs.filter);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
@@ -603,7 +615,9 @@ void xfont::set_render_state(RwRaster* raster)
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+#if !IN_SEP12 && !IN_SEP13
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+#endif
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
 }
 
@@ -617,7 +631,9 @@ void xfont::restore_render_state()
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)oldrs.zwriteenable);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)oldrs.ztestenable);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)oldrs.filter);
+#if !IN_SEP12 && !IN_SEP13
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)oldrs.cullmode);
+#endif
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
 }
 
