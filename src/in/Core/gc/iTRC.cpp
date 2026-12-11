@@ -4,7 +4,9 @@
 #include "xPad.h"
 #include "xstransvc.h"
 #include "iSystem.h"
+#if !IN_JUL19
 #include "zMain.h"
+#endif
 
 #include <rwcore.h>
 #include <dolphin.h>
@@ -15,29 +17,44 @@ class ROMFont
 {
 public:
     static void Init();
+#if !IN_JUL19
     static void InitFont();
     static void DestroyFont();
+#endif
     static void InitDisplay(GXRenderModeObj* mode);
+#if !IN_JUL19
     static void DestroyDisplay();
+#endif
     static void InitGX();
     static void InitVI();
     static void RenderBegin();
     static void RenderEnd();
     static void SwapBuffers();
+#if IN_JUL19
+    static void DrawCell(S32 x, S32 y, S32 tx, S32 ty);
+    static void LoadSheet(void* image);
+#else
     static void DrawCell(S32 x, S32 y);
     static void LoadTex(void* image);
+#endif
     static s32 DrawString(S32 x, S32 y, char* string);
     static s32 GetWidth(char* string);
     static void DrawTextBox(S32 x, S32 y, S32 width, S32 height, char* string);
+#if !IN_JUL19
     static void DrawBlackScreen();
+#endif
 
     static void* mXFBs[2];
+#if !IN_JUL19
     static bool mFontMalloced;
+#endif
     static OSFontHeader* mFontData;
     static bool mFirstFrame;
     static void* mCurrentFrameBuffer;
     static GXRenderModeObj* mRenderMode;
+#if !IN_JUL19
     static F32 mRomFontScale;
+#endif
 };
 
 bool ROMFont::mFirstFrame = true;
@@ -45,6 +62,7 @@ OSFontHeader* ROMFont::mFontData;
 void* ROMFont::mXFBs[2];
 void* ROMFont::mCurrentFrameBuffer;
 GXRenderModeObj* ROMFont::mRenderMode;
+#if !IN_JUL19
 bool ROMFont::mFontMalloced;
 F32 ROMFont::mRomFontScale = 1.0f;
 
@@ -257,12 +275,23 @@ static xRegion GetRegion()
         return region;
     }
 }
+#endif
 
 void ROMFont::Init()
 {
+#if IN_JUL19
+    if (OSGetFontEncode() == OS_FONT_ENCODE_SJIS) {
+        mFontData = (OSFontHeader*)OSAlloc(OS_FONT_SIZE_SJIS);
+    } else {
+        mFontData = (OSFontHeader*)OSAlloc(OS_FONT_SIZE_ANSI);
+    }
+    OSInitFont(mFontData);
+#else
     mFontData = NULL;
+#endif
 }
 
+#if !IN_JUL19
 void ROMFont::InitFont()
 {
     mFontMalloced = false;
@@ -308,10 +337,13 @@ void ROMFont::DestroyFont()
     }
     mFontData = NULL;
 }
+#endif
 
 void ROMFont::InitDisplay(GXRenderModeObj* mode)
 {
+#if !IN_JUL19
     InitFont();
+#endif
     Mtx44 projection;
     Mtx modelview;
     GXColor Bkcolor = { 0, 0, 0, 0 };
@@ -339,10 +371,12 @@ void ROMFont::InitDisplay(GXRenderModeObj* mode)
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 0);
 }
 
+#if !IN_JUL19
 void ROMFont::DestroyDisplay()
 {
     DestroyFont();
 }
+#endif
 
 void ROMFont::InitGX()
 {
@@ -359,7 +393,11 @@ void ROMFont::InitGX()
     if (mRenderMode->aa)
         GXSetPixelFmt(GX_PF_RGB565_Z16, GX_ZC_LINEAR);
     else
+#if IN_JUL19
+        GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
+#else
         GXSetPixelFmt(GX_PF_RGBA6_Z24, GX_ZC_LINEAR);
+#endif
     GXCopyDisp(mCurrentFrameBuffer, GX_TRUE);
     GXSetDispCopyGamma(GX_GM_1_0);
     GXSetCullMode(GX_CULL_NONE);
@@ -411,6 +449,31 @@ void ROMFont::SwapBuffers()
     mCurrentFrameBuffer = (mCurrentFrameBuffer == mXFBs[0]) ? mXFBs[1] : mXFBs[0];
 }
 
+#if IN_JUL19
+// GUESSED NAMES: args
+void ROMFont::DrawCell(S32 x, S32 y, S32 tx, S32 ty)
+{
+    S16 posLeft = x;
+    S16 posRight = posLeft + mFontData->cellWidth;
+    S16 posTop = y;
+    S16 posBottom = posTop + mFontData->cellHeight;
+    S16 texLeft = tx;
+    S16 texRight = tx + mFontData->cellWidth;
+    S16 texTop = ty;
+    S16 texBottom = ty + mFontData->cellHeight;
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3s16(posLeft, posTop, 0);
+    GXTexCoord2s16(texLeft, texTop);
+    GXPosition3s16(posRight, posTop, 0);
+    GXTexCoord2s16(texRight, texTop);
+    GXPosition3s16(posRight, posBottom, 0);
+    GXTexCoord2s16(texRight, texBottom);
+    GXPosition3s16(posLeft, posBottom, 0);
+    GXTexCoord2s16(texLeft, texBottom);
+    GXEnd();
+}
+#else
 void ROMFont::DrawCell(S32 x, S32 y)
 {
     S16 posLeft = x;
@@ -434,7 +497,25 @@ void ROMFont::DrawCell(S32 x, S32 y)
     GXEnd();
     GXDrawDone();
 }
+#endif
 
+#if IN_JUL19
+void ROMFont::LoadSheet(void* image)
+{
+    Mtx mtx;
+    GXTexObj texObj;
+
+    GXInitTexObj(
+        &texObj, image, mFontData->sheetWidth, mFontData->sheetHeight, (GXTexFmt)mFontData->sheetFormat, GX_CLAMP, GX_CLAMP,
+        GX_FALSE);
+    GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXLoadTexObj(&texObj, GX_TEXMAP0);
+    MTXScale(mtx, 1.0f / mFontData->sheetWidth, 1.0f / mFontData->sheetHeight, 1.0f);
+    GXLoadTexMtxImm(mtx, GX_TEXMTX0, GX_MTX2x4);
+    GXSetNumTexGens(1);
+    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
+}
+#else
 void ROMFont::LoadTex(void* image)
 {
     Mtx mtx;
@@ -449,19 +530,33 @@ void ROMFont::LoadTex(void* image)
     GXSetNumTexGens(1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
 }
+#endif
 
 s32 ROMFont::DrawString(S32 x, S32 y, char* string)
 {
+#if IN_JUL19
+    s32 xLetter = 0;
+    void* image; // GUESSED NAME
+    s32 cellX, cellY; // GUESSED NAMES
+#else
     s32 xLetter = x;
+#endif
     s32 width;
 
     while (*string) {
+#if IN_JUL19
+        string = OSGetFontTexture(string, &image, &cellX, &cellY, &width);
+        width *= 0.8f;
+        LoadSheet(image);
+        DrawCell(x + xLetter, y, cellX, cellY);
+#else
         memset(textureBuffer, 0, sizeof(textureBuffer));
         string = OSGetFontTexel(string, textureBuffer, 0, 6, &width);
         DCStoreRange(textureBuffer, sizeof(textureBuffer));
         width = width * mRomFontScale;
         LoadTex(textureBuffer);
         DrawCell(xLetter, y);
+#endif
         xLetter += width;
     }
     return xLetter;
@@ -470,11 +565,20 @@ s32 ROMFont::DrawString(S32 x, S32 y, char* string)
 s32 ROMFont::GetWidth(char* string)
 {
     s32 cx = 0;
+#if IN_JUL19
+    void* image; // GUESSED NAME
+    s32 cellX, cellY; // GUESSED NAMES
+#endif
     s32 width;
 
     while (*string) {
+#if IN_JUL19
+        string = OSGetFontTexture(string, &image, &cellX, &cellY, &width);
+        width *= 0.8f;
+#else
         string = OSGetFontTexel(string, textureBuffer, 0, 6, &width);
         width = width * mRomFontScale;
+#endif
         cx += width;
     }
     return cx;
@@ -509,6 +613,7 @@ void ROMFont::DrawTextBox(S32 x, S32 y, S32 width, S32 height, char* string)
     RenderEnd();
 }
 
+#if !IN_JUL19
 void ROMFont::DrawBlackScreen()
 {
     RenderBegin();
@@ -522,12 +627,17 @@ void ROMFont::DrawBlackScreen()
     VIWaitForRetrace();
     mCurrentFrameBuffer = (mCurrentFrameBuffer == mXFBs[0]) ? mXFBs[1] : mXFBs[0];
 }
+#endif
 
 S32 ResetButton::mWasResetButtonPressed;
 bool ResetButton::mResetEnabled = true;
+#if !IN_JUL19
 bool ResetButton::mDiscIded;
+#endif
 void (*ResetButton::mSndKill)();
+#if !IN_JUL19
 void (*ResetButton::mMovieKillFunction)();
+#endif
 
 void ResetButton::EnableReset()
 {
@@ -539,20 +649,24 @@ void ResetButton::DisableReset()
     mResetEnabled = false;
 }
 
+#if !IN_JUL19
 void ResetButton::SetDiscIded(bool value)
 {
     mDiscIded = value;
 }
+#endif
 
 void ResetButton::SetSndKillFunction(ResetButtonCallback sndKillFunction)
 {
     mSndKill = sndKillFunction;
 }
 
+#if !IN_JUL19
 void ResetButton::SetMovieKillFunction(ResetButtonCallback movieKillFunction)
 {
     mMovieKillFunction = movieKillFunction;
 }
+#endif
 
 void ResetButton::CheckResetButton()
 {
@@ -560,15 +674,22 @@ void ResetButton::CheckResetButton()
     if (!currentResetState && mWasResetButtonPressed) {
         ResetSystem();
     }
+#if IN_JUL19
+    mWasResetButtonPressed = currentResetState;
+#else
     mWasResetButtonPressed |= currentResetState;
+#endif
 }
 
 void ResetButton::ResetSystem()
 {
+#if !IN_JUL19
     OSThread* curThread = OSGetCurrentThread();
+#endif
     if (!mResetEnabled) {
         return;
     }
+#if !IN_JUL19
     S32 dvdStatus = DVDGetDriveStatus();
     bool discIDed = DVDCheckDisk();
     bool notIded = !mDiscIded || !discIDed;
@@ -577,13 +698,27 @@ void ResetButton::ResetSystem()
             mMovieKillFunction();
         }
     }
+#endif
     OSDisableInterrupts();
+#if IN_JUL19
+    if (mSndKill) {
+        mSndKill();
+    }
+#else
     iTRCDisk::Shutdown();
+#endif
     PADRecalibrate(PAD_CHAN0_BIT | PAD_CHAN1_BIT | PAD_CHAN2_BIT | PAD_CHAN3_BIT);
     VISetBlack(TRUE);
     VIFlush();
     VIWaitForRetrace();
     OSEnableInterrupts();
+#if IN_JUL19
+    if (DVDGetDriveStatus() == DVD_STATE_WRONG_DISK || DVDGetDriveStatus() == DVD_STATE_COVER_OPEN || (!DVDCheckDisk() && DVDGetDriveStatus() == DVD_STATE_END)) {
+        OSResetSystem(OS_RESET_HOTRESET, 0, FALSE);
+    } else {
+        OSResetSystem(OS_RESET_RESTART, 0, FALSE);
+    }
+#else
     if (dvdStatus == DVD_STATE_WRONG_DISK || dvdStatus == DVD_STATE_COVER_OPEN || !mDiscIded || !discIDed) {
         if (GCN_DEMO_PARAM) {
             OSResetSystem(OS_RESET_RESTART, 0, FALSE);
@@ -596,16 +731,23 @@ void ResetButton::ResetSystem()
         mSndKill();
     }
     OSResetSystem(OS_RESET_RESTART, 0, FALSE);
+#endif
 }
 
 char iTRCDisk::mMessage[256];
 void (*iTRCDisk::mSndSuspend)();
 void (*iTRCDisk::mSndResume)();
+#if !IN_JUL19
 void (*iTRCDisk::mAsyncLoadSuspend)();
 void (*iTRCDisk::mAsyncLoadResume)();
+#endif
 void (*iTRCDisk::mPadStopRumbling)();
+#if IN_JUL19
+void (*iTRCDisk::mSndKill)();
+#endif
 void (*iTRCDisk::mMovieSuspendFunction)();
 void (*iTRCDisk::mMovieResumeFunction)();
+#if !IN_JUL19
 void (*iTRCDisk::mMovieResetCallBack)();
 S32 gWasDiskError;
 bool iTRCDisk::mInCriticalSection;
@@ -616,10 +758,12 @@ s32 iTRCDisk::mMainPriority;
 OSThread* iTRCDisk::mFModThread;
 s32 iTRCDisk::mFModPriority;
 bool iTRCDisk::mDiskErrorInHigherPriorityThread;
+#endif
 
 void iTRCDisk::Init()
 {
     ROMFont::Init();
+#if !IN_JUL19
     gWasDiskError = FALSE;
     mInCriticalSection = false;
     mFModError = false;
@@ -628,6 +772,7 @@ void iTRCDisk::Init()
     FSOUND_GC_SetUpdateDvdStatusCallback(FMODUpdateDiskError);
     mMainThread = OSGetCurrentThread();
     mMainPriority = OSGetThreadPriority(mMainThread);
+#endif
 }
 
 void iTRCDisk::SetErrorMessage(const char* errorMessage)
@@ -645,6 +790,13 @@ void iTRCDisk::SetPadStopRumblingFunction(iTRCDiskCallback padStopRumbing)
     mPadStopRumbling = padStopRumbing;
 }
 
+#if IN_JUL19
+void iTRCDisk::SetSndKillFunction(iTRCDiskCallback sndKillFunction)
+{
+    mSndKill = sndKillFunction;
+}
+#endif
+
 void iTRCDisk::SetSndSuspendFunction(iTRCDiskCallback sndSuspendFunction)
 {
     mSndSuspend = sndSuspendFunction;
@@ -655,6 +807,7 @@ void iTRCDisk::SetSndResumeFunction(iTRCDiskCallback sndResumeFunction)
     mSndResume = sndResumeFunction;
 }
 
+#if !IN_JUL19
 void iTRCDisk::SetAsyncLoadSuspendFunction(iTRCDiskCallback asyncLoadSuspendFunction)
 {
     mAsyncLoadSuspend = asyncLoadSuspendFunction;
@@ -664,6 +817,7 @@ void iTRCDisk::SetAsyncLoadResumeFunction(iTRCDiskCallback asyncLoadResumeFuncti
 {
     mAsyncLoadResume = asyncLoadResumeFunction;
 }
+#endif
 
 void iTRCDisk::SetMovieSuspendFunction(iTRCDiskCallback movieSuspendFunction)
 {
@@ -675,16 +829,23 @@ void iTRCDisk::SetMovieResumeFunction(iTRCDiskCallback movieResumeFunction)
     mMovieResumeFunction = movieResumeFunction;
 }
 
+#if !IN_JUL19
 void iTRCDisk::SetMovieResetCallBack(iTRCDiskCallback movieResetCallBack)
 {
     mMovieResetCallBack = movieResetCallBack;
 }
+#endif
 
 bool iTRCDisk::IsDiskIDed()
 {
+#if IN_JUL19
+    return DVDCheckDisk() && DVDGetDriveStatus() == DVD_STATE_END;
+#else
     return DVDCheckDisk();
+#endif
 }
 
+#if !IN_JUL19
 void iTRCDisk::SetInFModLockingCode(bool value)
 {
     mInFModLockingCode = value;
@@ -696,6 +857,7 @@ void iTRCDisk::Shutdown()
     mFModError = false;
     mDiskErrorInHigherPriorityThread = false;
 }
+#endif
 
 void iTRCDisk::DisplayErrorMessage()
 {
@@ -704,33 +866,46 @@ void iTRCDisk::DisplayErrorMessage()
     }
     GXCullMode oldCullMode;
     GXGetCullMode(&oldCullMode);
+#if !IN_JUL19
     bool exitRW = false;
     if (!_RwDlRenderMode) {
         iSystemInitRWFailSafe();
         exitRW = true;
     }
+#endif
     ROMFont::InitDisplay(_RwDlRenderMode);
     S32 dvdStatus = SetDVDState();
+#if IN_JUL19
+    while (dvdStatus != DVD_STATE_END) {
+        ROMFont::DrawTextBox(50, 170, 452, 100, mMessage);
+#else
     while (dvdStatus != DVD_STATE_END && dvdStatus != DVD_STATE_BUSY) {
         ROMFont::DrawTextBox(25, 170, 452, 100, mMessage);
+#endif
         if (dvdStatus != DVD_STATE_FATAL_ERROR) {
             ResetButton::CheckResetButton();
         }
+#if !IN_JUL19
         xPadUpdate(0, 0.0f);
+#endif
         dvdStatus = SetDVDState();
     }
     ResetMessage();
+#if !IN_JUL19
     if (exitRW) {
         iSystemExitRWFailSafe();
         ROMFont::DrawBlackScreen();
         ROMFont::DrawBlackScreen();
     }
+#endif
     GXSetCullMode(oldCullMode);
+#if !IN_JUL19
     VISetBlack(TRUE);
     VIFlush();
     VIWaitForRetrace();
     gWasDiskError = TRUE;
     ROMFont::DestroyDisplay();
+#endif
 }
 
 S32 iTRCDisk::SetDVDState()
@@ -738,27 +913,53 @@ S32 iTRCDisk::SetDVDState()
     S32 dvdDriveStatus = DVDGetDriveStatus();
     switch (dvdDriveStatus) {
     case DVD_STATE_NO_DISK:
+#if IN_JUL19
+        SetErrorMessage("Please insert the 'The Incredibles' Game Disc.");
+#else
         SetErrorMessage(diskNoDiskMessage[GetRegion()]);
         ResetButton::SetDiscIded(false);
+#endif
         break;
     case DVD_STATE_WRONG_DISK:
+#if IN_JUL19
+        SetErrorMessage("This is not the 'The Incredibles' Game Disc. Please insert the 'The Incredibles' Game Disc.");
+#else
         SetErrorMessage(diskWrongDiskMessage[GetRegion()]);
         ResetButton::SetDiscIded(false);
+#endif
         break;
     case DVD_STATE_COVER_OPEN:
+#if IN_JUL19
+        SetErrorMessage("The Disc Cover is open. If you want to continue the game, please close the Disc Cover.");
+#else
         SetErrorMessage(diskCoverOpenMessage[GetRegion()]);
         ResetButton::SetDiscIded(false);
+#endif
         break;
     case DVD_STATE_RETRY:
+#if IN_JUL19
+        SetErrorMessage("The Game Disc could not be read. Please read the Nintendo GameCube\231 Instruction Booklet for more information.");
+#else
         SetErrorMessage(diskRetryMessage[GetRegion()]);
         ResetButton::SetDiscIded(false);
+#endif
         break;
     case DVD_STATE_END:
         break;
     case DVD_STATE_FATAL_ERROR:
+#if IN_JUL19
+        SetErrorMessage("An error has occurred. Turn the power off and refer to the Nintendo GameCube\231 Instruction Booklet for further instructions.");
+#else
         SetErrorMessage(diskFatalMessage[GetRegion()]);
+#endif
         break;
     default:
+#if IN_JUL19
+        if (!DVDCheckDisk()) {
+            SetErrorMessage("Please wait... Checking for the 'The Incredibles' Game Disc.");
+            dvdDriveStatus = DVD_STATE_COVER_OPEN;
+        }
+#else
         if (DVDCheckDisk()) {
             ResetButton::SetDiscIded(true);
             ResetMessage();
@@ -768,6 +969,7 @@ S32 iTRCDisk::SetDVDState()
             dvdDriveStatus = DVD_STATE_COVER_OPEN;
             ResetButton::SetDiscIded(false);
         }
+#endif
         break;
     }
     return dvdDriveStatus;
@@ -775,14 +977,44 @@ S32 iTRCDisk::SetDVDState()
 
 bool iTRCDisk::CheckDVDAndResetState()
 {
+#if IN_JUL19
+    S32 dvdDriveStatus = SetDVDState();
+    S32 checkDVD = DVDCheckDisk();
+    bool wasThereAnError = false;
+    if (dvdDriveStatus != DVD_STATE_FATAL_ERROR) {
+        ResetButton::CheckResetButton();
+    }
+    if (dvdDriveStatus != DVD_STATE_END && dvdDriveStatus != DVD_STATE_BUSY) {
+        if (mSndSuspend) {
+            mSndSuspend();
+        }
+        if (mPadStopRumbling) {
+            mPadStopRumbling();
+        }
+        if (mMovieSuspendFunction) {
+            mMovieSuspendFunction();
+        }
+        DisplayErrorMessage();
+        if (mMovieResumeFunction) {
+            mMovieResumeFunction();
+        }
+        if (mSndResume) {
+            mSndResume();
+        }
+        wasThereAnError = true;
+    }
+    return wasThereAnError;
+#else
     S32 dvdDriveStatus = DVDGetDriveStatus();
     S32 checkDVD = DVDCheckDisk();
     if ((dvdDriveStatus != DVD_STATE_END && dvdDriveStatus != DVD_STATE_BUSY) || mFModError || mDiskErrorInHigherPriorityThread) {
         return true;
     }
     return false;
+#endif
 }
 
+#if !IN_JUL19
 bool iTRCDisk::TRCCheck()
 {
     OSCheckActiveThreads();
@@ -875,3 +1107,4 @@ void iTRCDisk::EnableMovieResetCallBack(bool enable)
         OSSetResetCallback(NULL);
     }
 }
+#endif

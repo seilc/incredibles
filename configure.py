@@ -639,7 +639,7 @@ config.libs = [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iSnd.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iSystem.cpp"),
             GameObject(Matching, "in/Core/gc/iTime.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iTRC.cpp"),
+            GameObject(Matching, "in/Core/gc/iTRC.cpp"),
             GameObject(Matching, "in/Core/gc/iAnim.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zZipLine.cpp"),
             GameObject(Matching, "in/GAME/zAnimCache.cpp"),

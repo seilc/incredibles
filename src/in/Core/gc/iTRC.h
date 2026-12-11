@@ -52,6 +52,9 @@ public:
     static void SetErrorMessage(const char* errorMessage);
     static void ResetMessage();
     static void SetPadStopRumblingFunction(iTRCDiskCallback padStopRumbing);
+#if IN_JUL19
+    static void SetSndKillFunction(iTRCDiskCallback sndKillFunction);
+#endif
     static void SetSndSuspendFunction(iTRCDiskCallback sndSuspendFunction);
     static void SetSndResumeFunction(iTRCDiskCallback sndResumeFunction);
     static void SetAsyncLoadSuspendFunction(iTRCDiskCallback asyncLoadSuspendFunction);
@@ -65,7 +68,9 @@ public:
     static void DisplayErrorMessage();
     static S32 SetDVDState();
     static bool CheckDVDAndResetState();
+#if !IN_JUL19
     static bool TRCCheck();
+#endif
     static void FMODCallBack(S32 status);
     static bool CheckDiskErrorInHigherPriorityThread();
     static void FMODUpdateDiskError(S32);
@@ -85,6 +90,9 @@ public:
     static void (*mAsyncLoadSuspend)();
     static void (*mAsyncLoadResume)();
     static void (*mPadStopRumbling)();
+#if IN_JUL19
+    static void (*mSndKill)();
+#endif
     static void (*mMovieSuspendFunction)();
     static void (*mMovieResumeFunction)();
     static void (*mMovieResetCallBack)();
