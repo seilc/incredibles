@@ -15,6 +15,7 @@
 #define HASH_bush_clump_ft                      0x55BA8A21 // xStrHash("bush_clump_ft")
 #define HASH_bush_clump_new_ft                  0xE3FC3B74 // xStrHash("bush_clump_new_ft")
 #define HASH_bush_clump_NJ                      0x55BA8E2F // xStrHash("bush_clump_NJ")
+#define HASH_CA_T_Scan01                        0x68FB3C96 // xStrHash("CA_T_Scan01")
 #define HASH_card_edgeburnb_ld                  0xCA8A6CAC // xStrHash("card_edgeburnb_ld")
 #define HASH_checkpoint_bind                    0x8D398D0C // xStrHash("checkpoint_bind")
 #define HASH_Checkpoints                        0x7D8CCF1B // xStrHash("Checkpoints")

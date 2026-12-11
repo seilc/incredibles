@@ -43,6 +43,11 @@ namespace zNPC
         xModelInstance* eye_model;
         xVec3 bone_offset;
 
+        timebomb_death(explode* e)
+        {
+            explode_state = e;
+        }
+
         virtual const char* getName() { return "timebomb_death"; }
         virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
                                   xBase* toParamWidget, U32 toParamWidgetID);
@@ -86,6 +91,11 @@ namespace zNPC
 
         static xDecal::emit_context context;
 
+        physics_death(ball_physics* p)
+        {
+            physics = p;
+        }
+
         virtual const char* getName() { return "physics_death"; }
         virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
                                   xBase* toParamWidget, U32 toParamWidgetID);
@@ -103,6 +113,8 @@ namespace zNPC
 
     struct launch_death : physics_death
     {
+        launch_death(ball_physics* p) : physics_death(p) {}
+
         virtual const char* getName() { return "physics_death"; }
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual void add_states(xAnimTable* table);
@@ -145,6 +157,8 @@ namespace zNPC
         bool run;
         bool bounce;
 
+        ball_physics(const xBallPhysicsProperties& properties) : xBallPhysics(properties) {}
+
         virtual const char* getName() { return "ball_physics"; }
         virtual void update(F32 dt);
         virtual void setup();
@@ -174,6 +188,8 @@ namespace zNPC
         F32 final_spin_speed;
         F32 timer;
         S32 settle_bounce_count;
+
+        auto_orient_physics(const xBallPhysicsProperties& properties) : ball_physics(properties) {}
 
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual void update(F32 dt);
@@ -241,6 +257,11 @@ namespace zNPC
         F32 max_outside_timer;
         xSndGroupHandle sleep_noise_group;
 
+        bot_sleep(U32 flag)
+        {
+            anim_flag = flag;
+        }
+
         virtual const char* getName() { return "bot_sleep"; }
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual void add_states(xAnimTable* table);
@@ -278,6 +299,11 @@ namespace zNPC
         F32 max_defend;
         F32 sleep_after_defend_time;
 
+        patrol_return(bot_sleep* sleep)
+        {
+            sleep_state = sleep;
+        }
+
         virtual const char* getName() { return "patrol_return"; }
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual void add_states(xAnimTable* table);
@@ -308,10 +334,10 @@ namespace zNPC
         bool run;
         bool entered;
         xVec3 target_pos;
-        char* anim_name;
+        const char* anim_name;
         union
         {
-            char* dist_param_name;
+            const char* dist_param_name;
             F32 dist;
         };
         F32 old_speed;
@@ -347,7 +373,16 @@ namespace zNPC
     struct player_hit_react : react
     {
         U32 anim_flag;
-        behavior_implementation<common>& attack;
+        const behavior_implementation<common>& attack;
+
+        player_hit_react(const char* anim, const char* dist_param, U32 flag,
+                         const behavior_implementation<common>& attack_behavior)
+            : attack(attack_behavior)
+        {
+            anim_name = anim;
+            dist_param_name = dist_param;
+            anim_flag = flag;
+        }
 
         virtual const char* getName() { return "player_hit_react"; }
         virtual void add_states(xAnimTable* table);
