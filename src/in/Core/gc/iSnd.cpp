@@ -370,8 +370,10 @@ S8 iSndExternalCB(FSOUND_STREAM* stream, void* buff, S32 len, void* userdata)
     S32 bytesToConsume = getBytesToConsume(stream);
     S32 frontbuffer = getFrontBuffer(stream);
     void* pData = getDataPtr(stream);
+#if !IN_SEP12 && !IN_SEP13
     if (bytesToConsume == -1)
         return FALSE;
+#endif
     if (bytesToConsume == 0) {
         U32 datasize = 0;
         U32 assetID = (U32)userdata;
@@ -885,5 +887,7 @@ void iSndResume()
         }
         xSndMgrSetUserVolume(i, sOldVolume[i]);
     }
+#if !IN_SEP12 && !IN_SEP13
     xSndMgrUpdate();
+#endif
 }
