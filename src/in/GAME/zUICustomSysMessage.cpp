@@ -95,10 +95,12 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
         itemMsg->visible = false;
         itemOk->visible = false;
 
+#if !IN_SEP12 && !IN_SEP13
         itemYes->focus = false;
         itemNo->focus = false;
         itemMsg->focus = false;
         itemOk->focus = false;
+#endif
 
         break;
     case eEventUISetMotion:
