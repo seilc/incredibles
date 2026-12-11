@@ -9,14 +9,21 @@ struct BINK;
 
 struct MOVIE
 {
+#if !IN_SEP12 && !IN_SEP13
     U32 aid;
+#endif
     BINK* hBink;
     DVDFileInfo file;
+#if IN_SEP12 || IN_SEP13
+    RwRaster* pBinkRaster;
+#endif
     RwTexture* pBinkTexture;
+#if !IN_SEP12 && !IN_SEP13
     U32 uMovieOffsetBytes;
     U32 movie_is_suspended : 1;
     U32 other_movie_flags : 7;
     U32 disk_open_frame : 24;
+#endif
 };
 
 bool iFMVSystemInit();

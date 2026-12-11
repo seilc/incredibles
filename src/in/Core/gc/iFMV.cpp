@@ -24,7 +24,7 @@
 #include <bink.h>
 #include <rwcore.h>
 #include <dolphin.h>
-#include <string.h>
+#include <cstring>
 
 static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, bool skippable, bool lockController, bool displayDemoBlink, S32 uAudioTrack);
 
@@ -40,7 +40,11 @@ BINK* hBinkCurrMovie;
 static bool sARAMtmp;
 static U32 amt;
 
+#if IN_SEP12 || IN_SEP13
+static void* _MovieAlloc(U32 uNumBytes)
+#else
 static void* BigMovieAlloc(U32 uNumBytes)
+#endif
 {
     void* addr;
 
@@ -60,7 +64,11 @@ static void* BigMovieAlloc(U32 uNumBytes)
     return addr;
 }
 
+#if IN_SEP12 || IN_SEP13
+static void _MovieFree(void* pMemToFree)
+#else
 static void BigMovieFree(void* pMemToFree)
+#endif
 {
     if (iARAMTmpInARAMTemp('ANIM', pMemToFree)) {
         iARAMTmpFree('ANIM', pMemToFree);
@@ -69,6 +77,7 @@ static void BigMovieFree(void* pMemToFree)
     }
 }
 
+#if !IN_SEP12 && !IN_SEP13
 static void* LilMovieAlloc(U32 uNumBytes)
 {
     void* addr = RwMalloc(uNumBytes, rwMEMHINTDUR_NADURATION);
@@ -79,6 +88,7 @@ static void LilMovieFree(void* pMemToFree)
 {
     RwFree(pMemToFree);
 }
+#endif
 
 bool iFMVSystemInit()
 {
@@ -95,7 +105,11 @@ static BINK* iFMVOpen(const char* fullFile, U32 uBinkFlags)
     iTRCDisk::SetMovieResetCallBack(iFMVResetCallback);
     iTRCDisk::EnableMovieResetCallBack(true);
 
+#if IN_SEP12 || IN_SEP13
+    BinkSetMemory(_MovieAlloc, _MovieFree);
+#else
     BinkSetMemory(BigMovieAlloc, BigMovieFree);
+#endif
 
     BINK* hBinkMovie = NULL;
     if (!iFileExists(fullFile, 0)) {
@@ -136,6 +150,7 @@ static BINK* iFMVOpen(const char* fullFile, U32 uBinkFlags)
         }
     } while (!hBinkMovie && numRetries < 3);
 
+#if !IN_SEP12 && !IN_SEP13
     xRegion reg = xSTGetLocalizationEnum();
 #if FRENCH
     if ((reg == eRegionFR || reg == eRegionDE || reg == eRegionNL) && hBinkMovie->Frames == 0x512) {
@@ -151,6 +166,7 @@ static BINK* iFMVOpen(const char* fullFile, U32 uBinkFlags)
     if (strstr(fullFile, "PROMO2.") && reg == eRegionJP) {
         BinkGoto(hBinkMovie, 60, 0);
     }
+#endif
 
     return hBinkMovie;
 }
@@ -168,6 +184,7 @@ static void iFMVClose(BINK* hMovie)
     }
 }
 
+#if !IN_SEP12 && !IN_SEP13
 static MOVIE* movie_array;
 static S32 movie_asset_count;
 
@@ -200,6 +217,7 @@ void iFMVSceneExit()
     movie_asset_count = 0;
     movie_array = NULL;
 }
+#endif
 
 MOVIE* iFMVOpen(PKRAssetTOCInfo& rAssetInfo)
 {
@@ -211,6 +229,21 @@ MOVIE* iFMVOpen(PKRAssetTOCInfo& rAssetInfo)
     iTRCDisk::SetMovieResetCallBack(iFMVResetCallback);
     iTRCDisk::EnableMovieResetCallBack(true);
 
+#if IN_SEP12 || IN_SEP13
+    BinkSetMemory(_MovieAlloc, _MovieFree);
+
+    MOVIE* pMovie = (MOVIE*)_MovieAlloc(sizeof(MOVIE));
+    const char* pFilename = xST_xAssetID_HIPFullPath(rAssetInfo.aid);
+    char fullname[255];
+    iFileFullPath(pFilename, fullname);
+
+    S32 file_ok = DVDFastOpen(DVDConvertPathToEntrynum(fullname), &pMovie->file);
+    if (!file_ok) {
+        iFMVClose(pMovie);
+    }
+
+    pMovie->file.cb.userData = (void*)(rAssetInfo.sector * iFileGetSectorSize(XFILE_DRIVE_CDVD) + rAssetInfo.plus_offset);
+#else
     BinkSetMemory(LilMovieAlloc, LilMovieFree);
 
     MOVIE* pMovie = NULL;
@@ -228,26 +261,48 @@ MOVIE* iFMVOpen(PKRAssetTOCInfo& rAssetInfo)
     pMovie->uMovieOffsetBytes = rAssetInfo.sector * iFileGetSectorSize(XFILE_DRIVE_CDVD) + rAssetInfo.plus_offset;
     pMovie->file.cb.userData = (void*)pMovie->uMovieOffsetBytes;
     pMovie->pBinkTexture = NULL;
+#endif
     pMovie->hBink = BinkOpen((const char*)&pMovie->file, BINKFILEHANDLE | BINKNOFILLIOBUF);
     if (!pMovie->hBink) {
         iFMVClose(pMovie);
     } else {
         S32 width = NextPow2(pMovie->hBink->Width);
         S32 height = NextPow2(pMovie->hBink->Height);
+#if IN_SEP12 || IN_SEP13
+        pMovie->pBinkRaster = RwRasterCreate(width, height, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
+        if (!pMovie->pBinkRaster) {
+#else
         RwRaster* pBinkRaster = RwRasterCreate(width, height, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
         if (!pBinkRaster) {
+#endif
             iFMVClose(pMovie);
         } else {
+#if IN_SEP12 || IN_SEP13
+            RwRasterPushContext(pMovie->pBinkRaster);
+#else
             RwRasterPushContext(pBinkRaster);
+#endif
             RwRasterClear(*(RwInt32*)&g_BLACK);
             RwRasterPopContext();
 
+#if IN_SEP12 || IN_SEP13
+            pMovie->pBinkTexture = RwTextureCreate(pMovie->pBinkRaster);
+#else
             pMovie->pBinkTexture = RwTextureCreate(pBinkRaster);
+#endif
             if (!pMovie->pBinkTexture) {
                 iFMVClose(pMovie);
             }
         }
     }
+
+#if IN_SEP12 || IN_SEP13
+    xRegion reg = xSTGetLocalizationEnum();
+    // BUG: always true, || instead of &&
+    if (pMovie && std::strstr(fullname, "FMVOM01.") && reg > eRegionUS && reg < eRegionUK && (reg != eRegionJP || reg != eRegionKR) && pMovie->hBink->Frames == 0x511) {
+        pMovie->hBink->Frames = 0x50E;
+    }
+#endif
 
     return pMovie;
 }
@@ -259,11 +314,18 @@ void iFMVClose(MOVIE*& pMovie)
 
     if (pMovie->pBinkTexture) {
         RwTextureDestroy(pMovie->pBinkTexture);
+#if !IN_SEP12 && !IN_SEP13
         pMovie->pBinkTexture = NULL;
+#endif
     }
 
     BinkClose(pMovie->hBink);
+#if IN_SEP12 || IN_SEP13
+    DVDClose(&pMovie->file);
+    _MovieFree(pMovie);
+#else
     pMovie->hBink = NULL;
+#endif
     pMovie = NULL;
 }
 
@@ -306,6 +368,7 @@ void iFMVSuspend()
         BinkPause(hBinkCurrMovie, 1);
     }
 
+#if !IN_SEP12 && !IN_SEP13
     for (S32 i = 0; i < movie_asset_count; i++) {
         if (movie_array[i].hBink && !movie_array[i].movie_is_suspended) {
             movie_array[i].disk_open_frame = movie_array[i].hBink->LastFrameNum;
@@ -313,10 +376,16 @@ void iFMVSuspend()
             movie_array[i].movie_is_suspended = 1;
         }
     }
+#endif
 }
 
 void iFMVResume()
 {
+#if IN_SEP12 || IN_SEP13
+    if (hBinkCurrMovie) {
+        BinkPause(hBinkCurrMovie, 0);
+    }
+#else
     for (S32 i = 0; i < movie_asset_count; i++) {
         if (movie_array[i].movie_is_suspended) {
             movie_array[i].file.cb.userData = (void*)movie_array[i].uMovieOffsetBytes;
@@ -331,10 +400,15 @@ void iFMVResume()
             }
         }
     }
+#endif
 }
 
 static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, bool skippable, bool lockController, bool displayDemoBlink, S32 uAudioTrack)
 {
+#if IN_SEP12 || IN_SEP13
+    S32 iHorizPad, iVertPad; // FAKEMATCH: declaration order
+    U32 iBinkMovieHalfHeight; // FAKEMATCH: declaration order
+#endif
     iPadStopRumble(xglobals->pad0);
 
     if (skippable) {
@@ -387,11 +461,24 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
     RwRaster* pCamRaster = RwCameraGetRaster(xglobals->screen->icam);
     RwInt32 iBackBufWidth = RwRasterGetWidth(pCamRaster);
     RwInt32 iBackBufHeight = RwRasterGetHeight(pCamRaster);
+#if IN_SEP12 || IN_SEP13
+    S32 iSafeWidth = iBackBufWidth;
+    S32 iSafeHeight = iBackBufHeight;
+#else
     S32 iSafeWidth = iBackBufWidth * 1.0f;
     S32 iSafeHeight = iBackBufHeight * 1.0f;
+#endif
     iSafeWidth = (iSafeWidth + 3) & ~3;
     iSafeHeight = (iSafeHeight + 3) & ~3;
 
+#if IN_SEP12 || IN_SEP13
+    if ((S32)hBinkMovie->Width > iSafeWidth || (S32)hBinkMovie->Height > iSafeHeight) {
+        return 1;
+    }
+
+    iHorizPad = (iBackBufWidth - (S32)hBinkMovie->Width) / 2;
+    iVertPad = (iBackBufHeight - (S32)hBinkMovie->Height) / 2;
+#else
     RwRect MovieRect = { 0, 0, hBinkMovie->Width, hBinkMovie->Height };
     F32 aspect_ratio_mult = 1.0f;
 #if PAL && !FRENCH
@@ -429,6 +516,7 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
         MovieRect.y = 0;
     }
 #endif
+#endif
 
     S32 controllerStart = lockController ? xglobals->currentActivePad : 0;
     S32 controllerEnd = xglobals->currentActivePad + 1;
@@ -442,8 +530,12 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
     void* xfbDisp, *xfbCopy;
     RwGameCubeGetXFBs(&xfbDisp, &xfbCopy);
 
+#if IN_SEP12 || IN_SEP13
+    iBinkMovieHalfHeight = (S32)hBinkMovie->Height / 2;
+#else
     S32 iBinkMovieHalfHeight = (S32)hBinkMovie->Height / 2;
-#if !(PAL && !FRENCH)
+#endif
+#if !IN_SEP12 && !IN_SEP13 && !(PAL && !FRENCH)
     if (iBinkMovieHalfHeight & 1) {
         iBinkMovieHalfHeight++;
     }
@@ -457,6 +549,7 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
 
     while (hBinkMovie->FrameNum != hBinkMovie->Frames && !aborted) {
         if (iTRC_CHECK()) {
+#if !IN_SEP12 && !IN_SEP13
             RwGameCubeGetXFBs(&xfbDisp, &xfbCopy);
             VISetBlack(TRUE);
 
@@ -464,6 +557,7 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
 
             VIFlush();
             VISetBlack(FALSE);
+#endif
 
             break;
         }
@@ -504,18 +598,26 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
 
             if (oneIfSkip == 0) {
                 RwRasterClear(0xFF000000);
+#if IN_SEP12 || IN_SEP13
+                RwRasterRenderFast(pBinkRaster, iHorizPad, iVertPad);
+#else
                 RwRasterRenderFast(pBinkRaster, MovieRect.x, MovieRect.y);
+#endif
 
                 pBits = RwRasterLock(pBinkRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
 
-#if PAL && !FRENCH
+#if IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
                 BinkCopyToBufferRect(hBinkMovie, pBits, RwRasterGetStride(pBinkRaster), iBinkMovieHalfHeight, 0, 0, 0, iBinkMovieHalfHeight, RwRasterGetWidth(pBinkRaster), iBinkMovieHalfHeight, BINKCOPYALL | BINKNOSKIP | BINKSURFACE32);
 #else
                 BinkCopyToBufferRect(hBinkMovie, pBits, RwRasterGetStride(pBinkRaster), iBinkMovieHalfHeight, 0, 0, 0, hBinkMovie->Height - iBinkMovieHalfHeight, RwRasterGetWidth(pBinkRaster), iBinkMovieHalfHeight, BINKCOPYALL | BINKNOSKIP | BINKSURFACE32);
 #endif
 
                 RwRasterUnlock(pBinkRaster);
+#if IN_SEP12 || IN_SEP13
+                RwRasterRenderFast(pBinkRaster, iHorizPad, iVertPad + iBinkMovieHalfHeight);
+#else
                 RwRasterRenderFast(pBinkRaster, MovieRect.x, MovieRect.y + iBinkMovieHalfHeight);
+#endif
             }
 
             RwRasterPopContext();
@@ -557,6 +659,21 @@ void iFMVResetCallback()
 
 void iFMVKill()
 {
+#if IN_SEP12 || IN_SEP13
+    if (hBinkCurrMovie) {
+        BinkClose(hBinkCurrMovie);
+
+        iTRCDisk::SetMovieResetCallBack(NULL);
+        iTRCDisk::EnableMovieResetCallBack(false);
+
+        if (sARAMtmp) {
+            sARAMtmp = false;
+            iARAMTmpEnd('ANIM', false);
+        }
+
+        hBinkCurrMovie = NULL;
+    }
+#else
     for (S32 i = 0; i < movie_asset_count; i++) {
         if (movie_array[i].hBink) {
             BinkClose(movie_array[i].hBink);
@@ -576,4 +693,5 @@ void iFMVKill()
         sARAMtmp = false;
         iARAMTmpEnd('ANIM', false);
     }
+#endif
 }
