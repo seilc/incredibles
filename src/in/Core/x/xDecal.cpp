@@ -1029,8 +1029,9 @@ namespace
 
     void obb_to_capsule(xLine3& line, F32& radius, const xBox& box, const xMat4x3& mat)
     {
-        F32 dx = box.upper.x - box.lower.x, dy = box.upper.y - box.lower.y, dz = box.upper.z - box.lower.z;
-
+        F32 dx = box.upper.x - box.lower.x;
+        F32 dy = box.upper.y - box.lower.y;
+        F32 dz = box.upper.z - box.lower.z;
         line.p1.x = box.lower.x + 0.5f * dx;
         line.p1.y = box.lower.y + 0.5f * dy;
         line.p1.z = box.lower.z;
@@ -1038,7 +1039,6 @@ namespace
         line.p2.x = line.p1.x + mat.at.x * dz;
         line.p2.y = line.p1.y + mat.at.y * dz;
         line.p2.z = line.p1.z + mat.at.z * dz;
-
         xVec3 diag;
         xMat4x3Toworld(&diag, &mat, &box.lower);
         diag -= line.p1;

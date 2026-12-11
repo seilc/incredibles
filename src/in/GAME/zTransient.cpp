@@ -21,8 +21,8 @@ void get_world_box(xBox& world_box)
     zScene& scene = *globals.sceneCur;
     xBox box;
 
-    const zFlameEmitter* flame = (const zFlameEmitter*)scene.baseList[eBaseTypeFlameEmitter], *end_flame = flame + scene.baseCount[eBaseTypeFlameEmitter];
-
+    const zFlameEmitter* flame = (const zFlameEmitter*)scene.baseList[eBaseTypeFlameEmitter];
+    const zFlameEmitter* end_flame = flame + scene.baseCount[eBaseTypeFlameEmitter];
     for (; flame != end_flame; ++flame) {
         flame->get_bounding_box(box);
         xBoxUnion(world_box, world_box, box);

@@ -281,8 +281,8 @@ static void iWaterObjectSetup(xEnt* ent)
 void iWaterSceneEnter(RpWorld*)
 {
     zScene& scene = *globals.sceneCur;
-    zWaterBody* it = (zWaterBody*)scene.baseList[eBaseTypeWaterBody], *end = it + scene.baseCount[eBaseTypeWaterBody];
-
+    zWaterBody* it = (zWaterBody*)scene.baseList[eBaseTypeWaterBody];
+    zWaterBody* end = it + scene.baseCount[eBaseTypeWaterBody];
     numWaterObjects = 0;
     for (; it < end; ++it) {
         U32 body = it->get_bodyID();

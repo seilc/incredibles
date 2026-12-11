@@ -926,7 +926,6 @@ bool zLaunch_Update(zLaunch* launch, F32 dt)
         } else {
             reelInBegin = sLaunchReelInBeginBounce;
         }
-
         if (playerSingle->Time > reelInBegin) {
             launch->launchState = eLaunchStateWindupReelIn;
         }
