@@ -947,8 +947,8 @@ namespace zNPC
         }
 
         zRenderState(SDRS_LaserBeam);
-        xFXHighDynamicRangeBrighten(true, false);
-        xFXHighDynamicRangeSetGlowClamp(xFXHighDynamicRangeGetBackgroundGlow(), false);
+        xFXHighDynamicRangeBrighten(true);
+        xFXHighDynamicRangeSetGlowClamp(xFXHighDynamicRangeGetBackgroundGlow());
 
         fx->laser_model->Flags |= ModelInstance_Render | ModelInstance_Eval;
         uvanim_set_matrix(fx->laser_model->Data, &fx->laser_uvmat);
@@ -956,7 +956,7 @@ namespace zNPC
         fx->laser_model->Flags &= (U16)~(ModelInstance_Render | ModelInstance_Eval);
 
         xFXHighDynamicRangeResetGlowClamp();
-        xFXHighDynamicRangeBrighten(false, false);
+        xFXHighDynamicRangeBrighten(false);
     }
 
     void melee_bot::render_blur()

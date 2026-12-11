@@ -95,7 +95,7 @@ public:
     {
         if (count) {
             bool old_bright = xFXHighDynamicRangeIsBright();
-            xFXHighDynamicRangeBrighten(brighten, false);
+            xFXHighDynamicRangeBrighten(brighten);
 
             U32 old_cull = xIm3DHelperSetRenderState(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
             U32 old_src = xIm3DHelperSetRenderState(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
@@ -109,7 +109,7 @@ public:
             xIm3DHelperRestoreRenderState(old_dst, rwRENDERSTATEDESTBLEND, rwBLENDONE);
 
             count = 0;
-            xFXHighDynamicRangeBrighten(old_bright, false);
+            xFXHighDynamicRangeBrighten(old_bright);
         }
     }
 
