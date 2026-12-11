@@ -96,6 +96,7 @@ namespace
         return length;
     }
 
+#if !IN_JUL19
     void ScaleHeadAnimMatrices(xAnimPlay*, xQuat*, xVec3* tran, S32)
     {
         const S32* bones = ZPLAYER->GetHeadBones();
@@ -107,6 +108,7 @@ namespace
             }
         }
     }
+#endif
 } // namespace
 
 struct xEntPlayerAsset
@@ -247,7 +249,9 @@ void zPlayer::Init(xEntAsset* asset)
     }
 
     mblur_setup();
+#if !IN_JUL19
     model->Anim->BeforeAnimMatrices = ScaleHeadAnimMatrices;
+#endif
 }
 
 void zPlayer::SpeakStart(xSndGroupHandle hSoundGroup, S32 anim)
@@ -262,10 +266,12 @@ void zPlayer::SpeakStart(xSndGroupHandle hSoundGroup, S32 anim)
     }
 }
 
+#if !IN_JUL19
 void zPlayer::SetEnemyIsNear(bool isit)
 {
     Set_nearEnemy(isit);
 }
+#endif
 
 void zPlayer::SpeakStop()
 {
@@ -882,6 +888,7 @@ void zPlayer::GetParameterList(const char* name, F32* value, S32 count, const F3
         xStrParseFloatList(value, strValue, count);
 }
 
+#if !IN_JUL19
 void zPlayer::HeadScaleBeforeRender()
 {
     const S32* bones = GetHeadBones();
@@ -897,6 +904,7 @@ void zPlayer::HeadScaleBeforeRender()
         }
     }
 }
+#endif
 
 void zPlayer::Render()
 {
@@ -1247,9 +1255,11 @@ void zPlayer::EndUpdate(F32 dt)
     xEntEndUpdate(ent, sc, dt);
 
     xVec3Sub(&lastDeltaPos, &frame->mat.pos, &ent->frame->oldmat.pos);
+#if !IN_JUL19
     if (gCheats.scaleHead) {
         HeadScaleBeforeRender();
     }
+#endif
 
     mblur_update(dt);
 }
@@ -1382,6 +1392,29 @@ void zPlayer::Update_PlayerDeathState(F32 dt)
         return;
     }
 
+#if IN_JUL19
+    xAnimSingle* single = model->Anim->Single;
+    if (deathTimer <= 0.0f && !(single->State->UserFlags & 0x200)) {
+        return;
+    }
+
+    deathTimer += dt;
+    F32 duration = single->State->Data->Duration; // GUESSED NAME
+    F32 remaining = duration - deathTimer; // GUESSED NAME
+    if (remaining < 0.0f) {
+        remaining = 0.0f;
+    }
+
+    if (!Get_started_death_screen_fade() && deathTimer > 0.0f) {
+        xScrFxFade(&g_CLEAR, &g_BLACK, 0.5f * duration, 1);
+        globals.draw_player_after_fx = true;
+        Set_started_death_screen_fade();
+    }
+
+    if (remaining <= 0.0f) {
+        zGameStateSwitch(eGameState_LoseChance);
+    }
+#else
     if (model->Anim->Single->Time > ZPLAYER->StartScreenFadeAt() && !Get_started_death_screen_fade()) {
         xScrFxFade(&g_CLEAR, &g_BLACK, ZPLAYER->GetScreenFadeTime(), 1);
         globals.draw_player_after_fx = true;
@@ -1404,6 +1437,7 @@ void zPlayer::Update_PlayerDeathState(F32 dt)
     } else if (deathTimer > 3.0f) {
         zGameStateSwitch(eGameState_LoseChance);
     }
+#endif
 }
 
 void zPlayer::Move(xScene*, F32 dt, xEntFrame*)

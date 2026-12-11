@@ -601,7 +601,11 @@ void zCombat::CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphe
         }
 
         if (hitEffect && isPlayer) {
+#if IN_JUL19
+            ZPLAYER->AttackHit();
+#else
             ZPLAYER->AttackHit(false);
+#endif
         }
 
         hitObject = true;
@@ -619,7 +623,11 @@ void zCombat::CheckForCollisionEnv(xEnt* attacker, xEnv* env, xSweptSphere* sphe
         xVec3Sub(hdng, sphere->worldContact, sphere->worldPos);
         xVec3Normalize(&hdng, &hdng);
         if (attacker == ZPLAYER) {
+#if IN_JUL19
+            ZPLAYER->AttackHit();
+#else
             ZPLAYER->AttackHit(true);
+#endif
         }
 
         bool oldHitEnv = hitEnv;

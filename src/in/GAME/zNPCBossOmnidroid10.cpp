@@ -1470,7 +1470,9 @@ namespace zNPC
                     return true;
                 }
 
+#if !IN_JUL19
                 return !ZPLAYER->GetCarriedEntity() || boss.get_target_dist_2d() > 60.0f;
+#endif
             }
             virtual void Begin(Om10& boss)
             {

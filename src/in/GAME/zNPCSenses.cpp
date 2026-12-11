@@ -236,8 +236,13 @@ namespace zNPC
                 return true;
             }
 
+#if IN_JUL19
+            xEnt* grabbed = ZPLAYER->GetGrabbed();
+            if (collisionRecord.optr == grabbed) {
+#else
             xEnt* grabbed = ZPLAYER->GetCarriedEntity();
             if (grabbed && collisionRecord.optr == grabbed) {
+#endif
                 return true;
             }
         }

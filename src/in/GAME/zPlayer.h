@@ -114,6 +114,14 @@ struct zPlayer : zEnt
 {
     static TalkData playerTalkData;
 
+#if IN_JUL19
+    // GUESSED NAMES
+    bool refract;
+    bool reflect;
+    bool wasRendered;
+    bool wasUpdated;
+#endif
+
     bool Get_cutsceneReady() const { return (zPlayerFlags >> 15) & 0x1; }
 
     void Set_gravityDisabled() { zPlayerFlags |= (1 << 5); }
@@ -132,13 +140,22 @@ struct zPlayer : zEnt
     virtual void SceneSetup() {}
     virtual void BoundUpdate(xVec3* pos) = 0;
     virtual bool AllowInteraction(zInteraction*) { return true; }
+#if IN_JUL19
+    virtual void AttackHit() {}
+    virtual xEnt* GetGrabbed() { return NULL; }
+#else
     virtual void AttackHit(bool) {}
+#endif
     virtual void BeginUpdate(F32 dt);
     virtual void Update(F32 dt);
     virtual void EndUpdate(F32 dt);
     virtual void Move(xScene* s, F32 dt, xEntFrame* frame);
     virtual void Render();
+#if IN_JUL19
+    virtual bool WasRendered() const { return wasRendered; }
+#else
     virtual bool WasRendered() const { return Get_wasRendered(); }
+#endif
     virtual void HandleEvent(xBase* from, U32 thisEvent, const F32* toParam,
                              xBase* toParamWidget, U32 toParamWidgetID);
     virtual void Reset();
@@ -149,8 +166,10 @@ struct zPlayer : zEnt
 
     void SetLorezModelID(U32 id) { lorezModelID = id; }
 
+#if !IN_JUL19
     virtual xEnt* GetCarriedEntity() { return NULL; }
     virtual S32* GetHeadBones() { return NULL; }
+#endif
     virtual void PostRenderCleanup() {}
     virtual void RenderCustomUI() {}
     virtual bool CanTakeDamage() const { return false; }
@@ -163,7 +182,11 @@ struct zPlayer : zEnt
 
     virtual void RenderEffects() {}
     virtual void SetJump(jump* new_jump);
+#if IN_JUL19
+    virtual bool GiveHealth(S32) { return false; }
+#else
     virtual void GiveHealth(S32, bool) {}
+#endif
     virtual void ResetHealth() {}
     virtual bool NeedsHealth() const { return false; }
     virtual const xVec3& GetFloorNormal() const { return floor_normal; }
@@ -173,6 +196,9 @@ struct zPlayer : zEnt
 
     virtual const xVec3* GetFloorPosition() const { return &floor_pos; }
     virtual const char** GetBoneNames() const { return NULL; }
+#if IN_JUL19
+    virtual void SetEnemyIsNear(bool) {}
+#endif
     virtual bool IsVisible() const { return true; }
     virtual void RenderTransparent(F32 alpha);
     virtual bool NeedsIncrediPower() const { return false; }
@@ -199,12 +225,16 @@ struct zPlayer : zEnt
     virtual void ReactiveAnimationCollided() {}
     virtual xEnt* get_floor_entity() { return NULL; }
     virtual xVec3 get_target();
+#if !IN_JUL19
     virtual F32 GetScreenFadeTime() { return 0.5f; }
     virtual F32 StartScreenFadeAt() { return 0.0f; }
+#endif
 
     S32 GetCollisionSpheres(const xSphere** sphereArray);
 
+#if !IN_JUL19
     virtual bool IsInteractioning() { return false; }
+#endif
 
     bool Get_floor_collision() const { return (zPlayerFlags >> 2) & 0x1; }
     bool Get_floor_interior() const { return (zPlayerFlags >> 3) & 0x1; }
@@ -215,7 +245,9 @@ struct zPlayer : zEnt
 
     bool Get_started_death_screen_fade() const { return (zPlayerFlags >> 0) & 0x1; }
 
+#if !IN_JUL19
     virtual void SetEnemyIsNear(bool isit);
+#endif
 
     xEntDrive* GetDrive()
     {
@@ -375,6 +407,10 @@ struct zPlayer : zEnt
 
     xVec3 trigLastFramePos;
     xOneLinerManager* pOneLinerSys;
+#if IN_JUL19
+    F32 idleAnimationTimer;
+    U8 unkF8[4];
+#endif
     zHud::Incredimeter* pIncredimeter;
     zHud::BossMeter* pBossMeter;
     zHud::FamilyMeter* pFamilyMeter;
@@ -382,6 +418,9 @@ struct zPlayer : zEnt
     xLightKit* lightKit;
     xMat4x3 lastmat;
     S32 brain_id;
+#if IN_JUL19
+    U32 visible; // GUESSED NAME
+#endif
     xVec3 lastDeltaPos;
     F32 update_dt;
     F32 last_update_dt;
@@ -412,7 +451,9 @@ struct zPlayer : zEnt
     mutable bool currentIsNearLedgeValid;
     F32 depenetration_velocity;
     F32 fallingTime;
+#if !IN_JUL19
     F32 idleAnimationTimer;
+#endif
     xEntShadow entShadow_embedded;
     xShadowSimpleCache simpShadow_embedded;
     U32 loaded_assetid;
@@ -427,8 +468,13 @@ struct zPlayer : zEnt
     F32 reticleRot;
     F32 reticleAlpha;
     xMat4x3 reticleMat;
+#if IN_JUL19
+    U8 unk4B0[4];
+#endif
     F32 deathTimer;
+#if !IN_JUL19
     bool deathStartedAnim;
+#endif
     F32 idleSoundTimer;
     U32 oldSlidePen;
     S32 zPlayerFlags;

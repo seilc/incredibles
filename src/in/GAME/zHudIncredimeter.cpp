@@ -276,6 +276,7 @@ namespace zHud
                 blur_strobe_on();
             }
 
+#if !IN_JUL19
             if (ZPLAYER->brain_id != PLAYER_TYPE_VIOLET && ZPLAYER->brain_id != PLAYER_TYPE_DASH_COSTUMED &&
                 ZPLAYER->brain_id != PLAYER_TYPE_DASH_REGULAR && !ZPLAYER->IsInteractioning()) {
                 if (iScroller > m_fLastI) {
@@ -305,6 +306,7 @@ namespace zHud
 
                 m_fLastI = iScroller;
             }
+#endif
 
             if (iScroller >= 0.99f) {
                 meter_full_on();

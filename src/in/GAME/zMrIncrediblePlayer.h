@@ -278,6 +278,9 @@ struct zMrIncrediblePlayer : zCommonPlayer
     virtual void HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
     virtual void Reset();
     virtual xEnt* GetCarriedEntity() { return carry.grabbed; }
+#if IN_JUL19
+    xEnt* GetGrabbedObject() const { return carry.grabbed; }
+#endif
     virtual S32* GetHeadBones();
     virtual void RenderEffects();
     virtual bool IsSwimming() const;

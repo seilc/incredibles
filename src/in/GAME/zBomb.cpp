@@ -283,6 +283,7 @@ namespace z
             playerDamage = 1;
         }
 
+#if !IN_JUL19
         if (!globals.player.ControlOff && ZPLAYER->GetCarriedEntity() == this) {
             xVec3 knockback;
             xVec3Sub(&knockback, xEntGetPos(ZPLAYER), &frame->mat.pos);
@@ -294,6 +295,7 @@ namespace z
                                                      frame->mat.pos, xVec3::m_Null, 0));
             playerDamage = 0;
         }
+#endif
 
         sphere_damage(this, frame->mat.pos, 2.0f, playerDamage, 20, 7.0f, 15.0f);
 

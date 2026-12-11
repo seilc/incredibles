@@ -814,7 +814,11 @@ namespace zNPC
 
     bool stuck::runnable(F32)
     {
+#if IN_JUL19
+        if (((zMrIncrediblePlayer*)ZPLAYER)->GetGrabbedObject() == owner) {
+#else
         if (ZPLAYER->GetCarriedEntity() == owner) {
+#endif
             return false;
         }
         return is_stuck();
@@ -2137,7 +2141,11 @@ namespace zNPC
             player->brain_id != PLAYER_TYPE_MR_INCREDIBLE_OLD_FIT) {
             return false;
         }
+#if IN_JUL19
+        return ((zMrIncrediblePlayer*)player)->GetGrabbedObject() == owner || entered;
+#else
         return player->GetCarriedEntity() == owner || entered;
+#endif
     }
 
     void carry::enter_state(const behavior_implementation<common>*)

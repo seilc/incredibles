@@ -197,7 +197,11 @@ bool zPickup::CanBeUsed() const
 
 void zPickup::BeUsed()
 {
+#if IN_JUL19
+    ZPLAYER->GiveHealth(tableEntry->healthGain);
+#else
     ZPLAYER->GiveHealth(tableEntry->healthGain, true);
+#endif
     if (ZPLAYER->GetCombat()) {
         stats::add("Health", MIN(tableEntry->healthGain, ZPLAYER->GetCombat()->maximumHitPoints - tableEntry->healthGain));
     }
