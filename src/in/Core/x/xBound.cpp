@@ -246,10 +246,20 @@ bool xRayHitsBound(const xRay3& r, const xBound& b)
         iSphereIsectRay(&b.sph, &r, &isect);
         break;
     case k_XBOUNDTYPE_BOX:
+#if IN_JUL19
+        // BUG: OBB test, not box test
+        xBoundOBBIsectRay(&b.box.box, b.mat, &r, &isect);
+#else
         iBoxIsectRay(&b.box.box, &r, &isect);
+#endif
         break;
     case k_XBOUNDTYPE_OBB:
+#if IN_JUL19
+        // BUG: box test, not OBB test
+        iBoxIsectRay(&b.box.box, &r, &isect);
+#else
         xBoundOBBIsectRay(&b.box.box, b.mat, &r, &isect);
+#endif
         break;
     }
 
