@@ -579,7 +579,7 @@ config.libs = [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xNavigationMeshAsset.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xOneLinerManager.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xOneLinerPlayer.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xordarray.cpp"),
+            GameObject(Matching, "in/Core/x/xordarray.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xPad.cpp"),
             GameObject(Matching, "in/Core/x/xParEmitter.cpp"),
             GameObject(Matching, "in/Core/x/xParSys.cpp"),
