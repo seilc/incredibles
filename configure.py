@@ -498,6 +498,10 @@ Equivalent = config.non_matching  # Object should be linked when configured with
 
 # Object is only matching for specific versions
 def MatchingFor(*versions):
+    # A misspelled or renamed version would leave the object unmatched with no error
+    unknown = [v for v in versions if v not in VERSIONS]
+    if unknown:
+        sys.exit(f"MatchingFor: unknown version {', '.join(unknown)} (versions: {', '.join(VERSIONS)})")
     return config.version in versions
 
 
