@@ -130,7 +130,7 @@ static void xCMprep(xCreditsData* data)
         return;
     }
 
-    xCMhunk* hp;
+    xCMhunk* hp; // FAKEMATCH: declaration order
     char* dp;
     xCMcredits* cp;
     xCMpreset* pp;
@@ -267,7 +267,7 @@ static const char* preset_names[] = {
 
 static U32 xCMrender(F32 time, xCreditsData* data)
 {
-    xCMhunk* hp;
+    xCMhunk* hp; // FAKEMATCH: declaration order
 
     xCMheader* hdr = (xCMheader*)data;
 

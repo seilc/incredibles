@@ -363,7 +363,7 @@ void zLaserBeam::update_motion(F32 dt)
     }
 
     ddist = path.target_dist; motion_flags = 0;
-    const F32 old_segment_dist = path.segment_dist; path.segment_dist += ddist;
+    const F32 old_segment_dist = path.segment_dist; path.segment_dist += ddist; // FAKEMATCH: const, declaration order
     subdist = 0.0f;
     if (asset->flags & asset_type::FLAG_ONE_PER_FRAME) {
         path.segment_dist = 0.0f;
