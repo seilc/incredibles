@@ -49,6 +49,7 @@ namespace zNPC
         void apply_dpos(F32 dt);
         bool on_mesh();
         void remove();
+        bool pos_on_mesh(const xVec3& pos);
         void update_stuck(F32 dt);
         void setup_jump(xVec3& target_position, xVec3& direction);
 

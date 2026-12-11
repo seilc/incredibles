@@ -454,6 +454,11 @@ namespace zNPC
         {
             return size_;
         }
+
+        T& operator[](S32 index)
+        {
+            return array[index];
+        }
     };
 } // namespace zNPC
 

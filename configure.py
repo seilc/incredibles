@@ -716,7 +716,7 @@ config.libs = [
             GameObject(NonMatching, "in/GAME/zNPCNavigation.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zNPCNavigationMesh.cpp"),
             GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zNPCOracle.cpp"),
-            GameObject(NonMatching, "in/GAME/zNPCShooter.cpp"),
+            GameObject(MatchingFor("GICE78", "GICF78", "GICP78", "GICJ78_20040913", "GICE78_20040912"), "in/GAME/zNPCShooter.cpp"),
             GameObject(NonMatching, "in/GAME/zNPCTank.cpp"),
             GameObject(NonMatching, "in/GAME/zNPCTurret.cpp"),
             GameObject(NonMatching, "in/GAME/zNPCTypes.cpp"),

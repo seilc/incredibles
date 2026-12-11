@@ -171,6 +171,8 @@ namespace zNPC
         xVec3 prevCenter;
         xEnt* throwTarget;
 
+        carry() { entered = false; }
+
         virtual void add_states(xAnimTable* table);
         virtual void add_transitions(xAnimTable* table);
         virtual bool runnable(F32 dt);
@@ -268,6 +270,15 @@ namespace zNPC
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual void update(F32 dt);
         virtual bool grabbable(GrabType grabType);
+    };
+
+    struct double_chase : chase
+    {
+        F32 detect_radius2;
+        F32 chase_radius2;
+
+        virtual void setup();
+        virtual bool runnable(F32 dt);
     };
 
     struct slow_approach : npc_move

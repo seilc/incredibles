@@ -36,6 +36,11 @@ protected:
 class take_damage : public behavior_implementation<common>
 {
 public:
+    take_damage()
+    {
+        hasBeenDamaged = false;
+    }
+
     virtual void add_states(xAnimTable* table);
     virtual const char* getName() { return "take_damage"; }
     virtual void enter_state(const behavior_implementation<common>*);
