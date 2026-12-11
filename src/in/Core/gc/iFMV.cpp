@@ -394,6 +394,11 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
 
     RwRect MovieRect = { 0, 0, hBinkMovie->Width, hBinkMovie->Height };
     F32 aspect_ratio_mult = 1.0f;
+#if PAL && !FRENCH
+    if (xStristr(filename, "PROMO2.")) {
+        aspect_ratio_mult = 0.75f;
+    }
+#endif
 
     if (MovieRect.w > iSafeWidth) {
         MovieRect.h = (F32)MovieRect.h * iSafeWidth / MovieRect.w;
@@ -419,6 +424,11 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
         iVertPad = 0;
     MovieRect.x = iHorizPad / 2;
     MovieRect.y = iVertPad / 2;
+#if PAL && !FRENCH
+    if (strstr(filename, "PROMO2")) {
+        MovieRect.y = 0;
+    }
+#endif
 
     S32 controllerStart = lockController ? xglobals->currentActivePad : 0;
     S32 controllerEnd = xglobals->currentActivePad + 1;
@@ -433,9 +443,11 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
     RwGameCubeGetXFBs(&xfbDisp, &xfbCopy);
 
     S32 iBinkMovieHalfHeight = (S32)hBinkMovie->Height / 2;
+#if !(PAL && !FRENCH)
     if (iBinkMovieHalfHeight & 1) {
         iBinkMovieHalfHeight++;
     }
+#endif
 
     RwRaster* pBinkRaster = RwRasterCreate(hBinkMovie->Width, iBinkMovieHalfHeight, 32, rwRASTERTYPENORMAL | rwRASTERFORMAT888 | rwRASTERDONTALLOCATE);
     RwGameCubeRasterExtension* pRasterExt = RwGameCubeRasterGetExtension(pBinkRaster);
@@ -496,7 +508,11 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
 
                 pBits = RwRasterLock(pBinkRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
 
+#if PAL && !FRENCH
+                BinkCopyToBufferRect(hBinkMovie, pBits, RwRasterGetStride(pBinkRaster), iBinkMovieHalfHeight, 0, 0, 0, iBinkMovieHalfHeight, RwRasterGetWidth(pBinkRaster), iBinkMovieHalfHeight, BINKCOPYALL | BINKNOSKIP | BINKSURFACE32);
+#else
                 BinkCopyToBufferRect(hBinkMovie, pBits, RwRasterGetStride(pBinkRaster), iBinkMovieHalfHeight, 0, 0, 0, hBinkMovie->Height - iBinkMovieHalfHeight, RwRasterGetWidth(pBinkRaster), iBinkMovieHalfHeight, BINKCOPYALL | BINKNOSKIP | BINKSURFACE32);
+#endif
 
                 RwRasterUnlock(pBinkRaster);
                 RwRasterRenderFast(pBinkRaster, MovieRect.x, MovieRect.y + iBinkMovieHalfHeight);
