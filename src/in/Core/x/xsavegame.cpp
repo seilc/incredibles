@@ -225,6 +225,7 @@ S32 xSGTgtHaveRoom(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32 fsize, S32 slotidx,
     return isroom;
 }
 
+#if !IN_JUL19
 S32 xSGTgtHaveRoomStartup(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32 fsize, S32 slotidx, S32* bytesNeeded,
                           S32* availOnDisk, S32* needFile)
 {
@@ -246,6 +247,7 @@ S32 xSGTgtHaveRoomStartup(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32 fsize, S32 s
 
     return isroom;
 }
+#endif
 
 bool xSGCheckMemoryCard(st_XSAVEGAME_DATA* xsgdata, S32 index)
 {
@@ -260,12 +262,20 @@ void xSGGameSet(st_XSAVEGAME_DATA* xsgdata, S32 gidx)
 S32 xSGGameIsEmpty(st_XSAVEGAME_DATA* xsgdata, S32 gidx)
 {
     S32 exists = xSGGameSize(xsgdata, gidx);
+#if IN_JUL19
+    return exists <= 0;
+#else
     return exists < 0;
+#endif
 }
 
 S32 xSGGameSize(st_XSAVEGAME_DATA* xsgdata, S32 gidx)
 {
+#if IN_JUL19
+    S32 size = 0;
+#else
     S32 size = -1;
+#endif
     const char* da_name = NULL;
 
     if (xSG_chdir_gamedir(xsgdata)) {
@@ -524,7 +534,11 @@ S32 xSGWrapup(st_XSAVEGAME_DATA* xsgdata)
 
     if (rc < 0) {
         xsgdata->stage |= XSG_STG_ABORT;
+#if IN_JUL19
+        return FALSE;
+#else
         return rc;
+#endif
     }
 
     if (rc == 0) {
@@ -537,7 +551,11 @@ S32 xSGWrapup(st_XSAVEGAME_DATA* xsgdata)
 
     if (rc < 0) {
         xsgdata->stage |= XSG_STG_ABORT;
+#if IN_JUL19
+        return FALSE;
+#else
         return rc;
+#endif
     }
 
     if (rc == 0) {

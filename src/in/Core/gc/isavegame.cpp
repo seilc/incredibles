@@ -2037,7 +2037,11 @@ S32 iSGCheckForWrongDevice()
     return badCard;
 }
 
+#if IN_JUL19
+bool iSGCheckForCorruptFiles(st_ISGSESSION* isgdata, char (*fileName)[64])
+#else
 S32 iSGCheckForCorruptFiles(st_ISGSESSION* isgdata, char (*fileName)[64])
+#endif
 {
     S32 result = 1, i = 0, rc = 0;
     const char* fname = NULL;
@@ -2062,7 +2066,11 @@ S32 iSGCheckForCorruptFiles(st_ISGSESSION* isgdata, char (*fileName)[64])
         }
     }
 
+#if IN_JUL19
+    return fileCount > 0;
+#else
     return fileCount;
+#endif
 }
 
 bool iSGIsGameCorrupt(st_ISGSESSION* sess, S32 gidx)
