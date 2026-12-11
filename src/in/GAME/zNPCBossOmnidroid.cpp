@@ -7527,9 +7527,11 @@ void zNPCBossOmnidroid::ball_state_type::begin_roll()
     roll_axis.assign(goal.zdir, 0.0f, -goal.xdir);
     xMat3x3LMulVec(&roll_axis, &boss->mat, &roll_axis);
 
+#if !IN_JUL19
     static const F32 zero = 0.0f;
     roll_sound =
         xSndMgrPlay(xSndMgrGetSoundGroup(HASH_omni_roll_loop), xSnd_FOLLOW, xEntGetCenter(boss), NULL, NULL, &zero);
+#endif
 }
 
 // GUESSED NAMES: args, locals

@@ -560,7 +560,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xhipio.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xHud.cpp"),
             GameObject(Matching, "in/Core/x/xHudFontMeter.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xHudMeter.cpp"),
+            GameObject(Matching, "in/Core/x/xHudMeter.cpp"),
             GameObject(Matching, "in/Core/x/xHudModel.cpp"),
             GameObject(Matching, "in/Core/x/xHudUnitMeter.cpp"),
             GameObject(Matching, "in/Core/x/xIni.cpp"),

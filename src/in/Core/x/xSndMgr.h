@@ -103,7 +103,11 @@ inline xSndGroupHandle xSndMgrGetSoundGroup(char* pszSoundGroupName)
 bool xSndMgrIsPlaying(xSndGroupHandle hSoundGroup);
 U8 xSndMgrGetPriority(xSndGroupHandle hSound, bool bStreaming, bool bLooping);
 xSndVoiceInfo* xSndGetFreeVoiceInfo(const xSndGroupHeader* pSnd, U32 iFlags);
+#if IN_JUL19
+iSndHandle xSndMgrPlay(xSndGroupHandle hSoundToPlay, U32 uFlags, const xVec3* pPos_WS, const xVec3* pVel = NULL, xEnt* pParentEnt = NULL, F32* pfOverrideVolume = NULL, F32* pfOverridePitch = NULL);
+#else
 iSndHandle xSndMgrPlay(xSndGroupHandle hSoundToPlay, U32 uFlags, const xVec3* pPos_WS, const xVec3* pVel = NULL, xEnt* pParentEnt = NULL, const F32* pfOverrideVolume = NULL, const F32* pfOverridePitch = NULL);
+#endif
 U32 xSndMgrGetSoundId(iSndHandle hSound);
 bool xSndMgrIsPlaying(iSndHandle hSound);
 bool xSndMgrIsLooping(iSndHandle hSound);
