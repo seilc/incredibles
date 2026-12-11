@@ -112,18 +112,24 @@ struct xResponseCurve
 private:
     void find_active_node(F32 t, size_t stride) const
     {
+#if !IN_JUL19
         U32 max_active_node = _nodes - 2;
+#endif
         const U8* it = (const U8*)curve + stride * active_node;
         while (true) {
             inode& n = *(inode*)it;
             inode& next = *(inode*)(it + stride);
             if (t < n.t) {
+#if !IN_JUL19
                 if (active_node == 0) break;
+#endif
                 it -= stride;
                 active_node--;
             }
             else if (t > next.t) {
+#if !IN_JUL19
                 if (active_node >= max_active_node) break;
+#endif
                 it += stride;
                 active_node++;
             } else {

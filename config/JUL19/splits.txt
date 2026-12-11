@@ -295,7 +295,7 @@ in/Core/x/xMath3.cpp:
 in/Core/x/xMemMgr.cpp:
 	.text       start:0x80046FF8 end:0x80047960
 	.rodata     start:0x802D3FC8 end:0x802D4020
-	.bss        start:0x80359F00 end:0x8035E2A0
+	.bss        start:0x80359F00 end:0x8035E2A0 align:16
 	.sbss       start:0x804296C0 end:0x804296F8
 
 in/Core/x/xModel.cpp:
