@@ -1039,7 +1039,9 @@ namespace zNPC
             hit_pos.z = clawPos.z;
             xVec3AddScaled(hit_pos, dir, 1.5f);
             xVec3Sub(ZPLAYER->frame->dpos, hit_pos, ZPLAYER->frame->mat.pos);
+#if !IN_JUL19
             ((zCommonPlayer*)ZPLAYER)->Set_ForceDeltaPos();
+#endif
         } else {
             xVec3Sub(dir, ZPLAYER->frame->mat.pos, clawPos);
             dir.y = 0.0f;

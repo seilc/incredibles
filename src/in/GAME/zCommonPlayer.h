@@ -18,6 +18,20 @@ namespace xRumble
     struct effect;
 } // namespace xRumble
 
+#if IN_JUL19
+struct zCommonPlayer;
+
+struct jump_ledge : jump
+{
+    virtual bool Check();
+    virtual void Init(zCommonPlayer* p, const char* n);
+
+    bool ShouldCheckLedge();
+
+    F32 check_delay; // GUESSED NAME
+};
+#endif
+
 struct zCommonPlayer : zPlayer
 {
     enum HitType
@@ -105,6 +119,15 @@ struct zCommonPlayer : zPlayer
     F32 stickFlickMaxTimer;
     F32 stickFlickAngle;
     F32 stickFlickUnit[2];
+#if IN_JUL19
+    F32 ledge_dirt_wait_time;
+    F32 ledge_dirt_wait;
+    F32 ledge_dirt_time;
+    F32 ledge_dirt_drop_time;
+    F32 ledge_dirt_emit_remaining1;
+    F32 ledge_dirt_emit_remaining2;
+    F32 ledge_dirt_offset;
+#endif
 
 protected:
     F32 collisionMasterRadius;
@@ -113,6 +136,11 @@ public:
     jump normal_jump;
     jump slide_jump;
     jump swing_jump;
+#if IN_JUL19
+    // GUESSED NAMES
+    jump_ledge ledge_up_jump;
+    jump_ledge ledge_away_jump;
+#endif
 
 protected:
     F32 surfAccelWalk;
@@ -150,6 +178,10 @@ public:
     U16 comboSectionStart;
     U16 comboSectionCount;
     U16 attackTableStateCount;
+#if IN_JUL19
+    F32 comboRunDelayTimer;
+    F32 jumpAttackDelayTimer;
+#endif
     zAttackTableState* attackTableStates;
     zAttackTableSection* comboSections[8];
     S32 comboCount;
@@ -157,23 +189,30 @@ public:
 private:
     F32 hangTimer;
     F32 last_dt;
+#if !IN_JUL19
     F32 comboRunDelayTimer;
 
 protected:
     F32 jumpAttackDelayTimer;
+#endif
 
 public:
     HitType currentHitType;
     xVec3 damageVec;
     F32 hitTimer;
     S32 hitJuggleCount;
+#if IN_JUL19
+    U8 unk8F4[0x638];
+#endif
 
 private:
     MoveSupressParams move_supress;
 
 public:
     zInteraction* currAction;
+#if !IN_JUL19
     F32 walkToActionTimer;
+#endif
     F32 autoMoveSpeed;
     AutoMoveMode autoMoveMode;
     F32 autoMoveDist;
@@ -183,6 +222,9 @@ public:
     xEnt* attackAimTarget;
     F32 extraAttackVel;
     F32 extraIdleTimer;
+#if IN_JUL19
+    U8 unkF7C[4];
+#endif
     F32 walkLerp;
     S16 defaultMaxHitpoints;
 
@@ -243,6 +285,9 @@ private:
     F32 skidStopDeceleration;
     F32 skidStopDecelTime;
     F32 skidStopLerpTime;
+#if IN_JUL19
+    U8 unk1148[8];
+#endif
 
 public:
     xModelInstance* GetAtomic(S32 atomic);
@@ -262,7 +307,11 @@ public:
     virtual void SceneSetup();
     virtual void Reset();
     void RumbleForDamage(S32 damage);
+#if IN_JUL19
+    virtual void AttackHit();
+#else
     virtual void AttackHit(bool);
+#endif
     virtual void Update(F32 dt);
     void SurfDamageCheck(F32 dt);
     void Update_UpVector(F32 dt);
@@ -277,14 +326,22 @@ public:
     virtual void HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
     virtual void StoreCheckPoint();
     virtual void LoadCheckPoint();
+#if IN_JUL19
+    virtual void SetTakeDamage(bool takeDamage);
+#else
     virtual F32 get_invincibility_time();
+#endif
     virtual S16 GetCurrentIncrediPower() const { return incrediPower; }
     virtual S16 GetMaximumIncrediPower() const { return 100; }
     virtual S32 EnvCollision(xSweptSphere* sphere, xEnv*);
     virtual bool Damage(const zCombatDamageInfo& damageInfo);
     virtual bool CanTakeDamage() const { return globals.player.g.TakeDamage != 0; }
     bool IsBadlyHurt() const { return GetCombat()->currentHitPoints <= GetCombat()->maximumHitPoints / 4; }
+#if IN_JUL19
+    virtual bool GiveHealth(S32 hitPoints);
+#else
     virtual void GiveHealth(S32 hitPoints, bool from_pickup);
+#endif
     virtual void ResetHealth();
     virtual bool NeedsHealth() const;
     virtual bool NeedsIncrediPower() const;
@@ -293,6 +350,9 @@ public:
     virtual void TakeIncrediPower(F32 points) { powerToTake -= points; }
     virtual bool IsVisible() const { return true; }
     virtual void BreakGrab() {}
+#if IN_JUL19
+    virtual xEnt* Carrying() { return NULL; }
+#endif
     virtual zTurret* GetTurret() const { return turret; }
     S32 GetSpeed() const { return speed; }
     void DisableGravity(bool gravityDisabled) { if (gravityDisabled) Set_gravityDisabled(); else Clear_gravityDisabled(); }
@@ -350,11 +410,19 @@ public:
     void Update_Control();
     virtual void HandleFootstepCustom(zSurfAssetIN*) {}
     virtual bool AcceptInput(zAttackTableInput) { return true; }
+#if IN_JUL19
+    void RunAttackFinish(zAttackTableEntry* entry);
+#else
     virtual void RunAttackFinish(zAttackTableEntry* entry);
+#endif
     virtual void AddStates(xAnimTable* table);
     virtual void AddTransitions(xAnimTable* table);
     virtual void SetJump(jump* new_jump);
+#if IN_JUL19
+    virtual void SetEnemyIsNear(bool isNear);
+#else
     virtual bool IsInteractioning() { return currAction != NULL; }
+#endif
     virtual bool AllowInteraction(zInteraction*) { return true; }
     bool IsEnemyNear() const { return Get_nearEnemy(); }
 
@@ -476,7 +544,9 @@ public:
     void Set_usingPower() { uCommonPlayerFlags |= (1 << 8); }
     void Set_turretTime() { uCommonPlayerFlags |= (1 << 9); }
     void Set_needStandUpSpeed() { uCommonPlayerFlags |= (1 << 10); }
+#if !IN_JUL19
     void Set_ForceDeltaPos() { uCommonPlayerFlags |= (1 << 11); }
+#endif
 
     void Clear_upCloseAndPersonal() { uCommonPlayerFlags &= ~(1 << 0); }
     void Clear_turning() { uCommonPlayerFlags &= ~(1 << 1); }
@@ -489,10 +559,24 @@ public:
     void Clear_usingPower() { uCommonPlayerFlags &= ~(1 << 8); }
     void Clear_turretTime() { uCommonPlayerFlags &= ~(1 << 9); }
     void Clear_needStandUpSpeed() { uCommonPlayerFlags &= ~(1 << 10); }
+#if !IN_JUL19
     void Clear_ForceDeltaPos() { uCommonPlayerFlags &= ~(1 << 11); }
+#endif
 
     bool Get_upCloseAndPersonal() const { return (uCommonPlayerFlags >> 0) & 0x1; }
     bool Get_turning() const { return (uCommonPlayerFlags >> 1) & 0x1; }
+#if IN_JUL19
+    bool Get_nearEnemy() const { return (uCommonPlayerFlags >> 2) & 0x1; }
+    bool Get_nearEnemyPrevious() const { return (uCommonPlayerFlags >> 3) & 0x1; }
+    bool Get_comboFirst() const { return (uCommonPlayerFlags >> 5) & 0x1; }
+    bool Get_stopping() const { return (uCommonPlayerFlags >> 6) & 0x1; }
+    bool Get_stopAiming() const { return (uCommonPlayerFlags >> 7) & 0x1; }
+    bool Get_buttonHolding() const { return (uCommonPlayerFlags >> 8) & 0x1; }
+    bool Get_chargeStarted() const { return (uCommonPlayerFlags >> 9) & 0x1; }
+    bool Get_usingPower() const { return (uCommonPlayerFlags >> 10) & 0x1; }
+    bool Get_turretTime() const { return (uCommonPlayerFlags >> 11) & 0x1; }
+    bool Get_needStandUpSpeed() const { return (uCommonPlayerFlags >> 12) & 0x1; }
+#else
     bool Get_comboFirst() const { return (uCommonPlayerFlags >> 3) & 0x1; }
     bool Get_stopping() const { return (uCommonPlayerFlags >> 4) & 0x1; }
     bool Get_stopAiming() const { return (uCommonPlayerFlags >> 5) & 0x1; }
@@ -502,6 +586,7 @@ public:
     bool Get_turretTime() const { return (uCommonPlayerFlags >> 9) & 0x1; }
     bool Get_needStandUpSpeed() const { return (uCommonPlayerFlags >> 10) & 0x1; }
     bool Get_ForceDeltaPos() const { return (uCommonPlayerFlags >> 11) & 0x1; }
+#endif
 };
 
 extern F32 CENTER_OF_MASS_HEIGHT;

@@ -350,7 +350,11 @@ void zCommonPlayer::RumbleForDamage(S32 damage)
     }
 }
 
+#if IN_JUL19
+void zCommonPlayer::AttackHit()
+#else
 void zCommonPlayer::AttackHit(bool)
+#endif
 {
     RumbleForDamage(GetCombat()->runningAttack->damage);
 }
@@ -743,7 +747,9 @@ bool zCommonPlayer::GotoInteraction(zInteraction* action, pointer_asset* pointer
     F32 toParam[4] = { 2.0f, 0.5f, 0.0f, 0.0f };
     zEntEvent(NULL, 0, this, eEventMoveToTarget, toParam, (xBase*)pointer);
 
+#if !IN_JUL19
     walkToActionTimer = 3.0f;
+#endif
 
     return true;
 }
@@ -932,7 +938,9 @@ void zCommonPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xB
 
             autoMoveMode = eAutoMoveMoving;
 
+#if !IN_JUL19
             walkToActionTimer = -1.0f;
+#endif
         }
         return;
 
@@ -1068,7 +1076,11 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
         SetJump(NULL);
     }
 
+#if IN_JUL19
+    hitTimer = globals.player.g.DamageInvincibility;
+#else
     hitTimer = get_invincibility_time();
+#endif
 
     zCombat* combat = GetCombat();
     combat->lastHitDamage = damage;
@@ -1151,23 +1163,41 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
     return zPlayer::Damage(damageInfo);
 }
 
+#if IN_JUL19
+bool zCommonPlayer::GiveHealth(S32 hitPoints)
+#else
 void zCommonPlayer::GiveHealth(S32 hitPoints, bool from_pickup)
+#endif
 {
     if (IsDead()) {
+#if IN_JUL19
+        return false;
+#else
         return;
+#endif
     }
 
     zCombat* combat = GetCombat();
     if (combat->currentHitPoints + hitPoints < combat->maximumHitPoints) {
         combat->currentHitPoints = combat->currentHitPoints + (S16)hitPoints;
+#if IN_JUL19
+        return true;
+#endif
     }
     else if (combat->currentHitPoints < combat->maximumHitPoints) {
         combat->currentHitPoints = combat->maximumHitPoints;
+#if IN_JUL19
+        return true;
+#endif
     }
 
+#if IN_JUL19
+    return false;
+#else
     if (from_pickup == true && !has_picked_up_health && hitPoints > 0) {
         zEntEvent(this, eEventFirstHealthPickup);
     }
+#endif
 }
 
 void zCommonPlayer::ResetHealth()
@@ -2254,10 +2284,12 @@ F32 zCommonPlayer::GetFacingAngle() const
 
 void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
 {
+#if !IN_JUL19
     if (Get_ForceDeltaPos()) {
         Clear_ForceDeltaPos();
         return;
     }
+#endif
 
     F32 autodist2d = 0.0f, scalemag = 0.0f, dir_dp = 0.0f;
     facingAngleValid = false;
@@ -2319,6 +2351,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
         autoMoveMode = eAutoMoveOff;
     }
 
+#if !IN_JUL19
     if (autoMoveMode != eAutoMoveOff && currAction && walkToActionTimer > 0.0f) {
         walkToActionTimer -= dt;
         if (walkToActionTimer <= 0.0f) {
@@ -2327,6 +2360,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
             walkToActionTimer = -1.0f;
         }
     }
+#endif
 
     if (autoMoveMode != eAutoMoveOff) {
         move = AutoDampenControls(&angle, &mag, dt);
@@ -3394,10 +3428,12 @@ void zCommonPlayer::StepFX::Update_StepFXEmit(F32, const xVec3& unprojAnklePos, 
     }
 }
 
+#if !IN_JUL19
 F32 zCommonPlayer::get_invincibility_time()
 {
     return globals.player.g.DamageInvincibility;
 }
+#endif
 
 void zCommonPlayer::Update_Control()
 {
@@ -3541,7 +3577,11 @@ U32 zCommonPlayer::HitLandCB(xAnimTransition*, xAnimSingle*)
 U32 zCommonPlayer::HitCB(xAnimTransition*, xAnimSingle*)
 {
     currentHitType = eHitType_None;
+#if IN_JUL19
+    hitTimer = globals.player.g.DamageInvincibility;
+#else
     hitTimer = get_invincibility_time();
+#endif
     return 0;
 }
 
