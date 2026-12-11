@@ -91,9 +91,11 @@ S32 iSGReadLeader(st_ISGSESSION* isgdata, const char* fname, char* databuf, S32 
 en_ASYNC_OPSTAT iSGPollStatus(st_ISGSESSION* isgdata, en_ASYNC_OPCODE* curop, S32 block);
 en_ASYNC_OPERR iSGOpError(st_ISGSESSION* isgdata, char* errbuf);
 S32 iSG_mcidx2slot(S32 mcidx, S32* slot, S32* concnt = NULL);
+#if !IN_JUL19
 void CheckExCallback(s32, s32 result);
 void CardCreateCallback(s32, s32 result);
 void CardDeleteCallback(s32, s32 result);
+#endif
 S32 iSGCheckForWrongDevice();
 #if IN_JUL19
 bool iSGCheckForCorruptFiles(st_ISGSESSION* isgdata, char (*fileName)[64]);

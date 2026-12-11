@@ -1,6 +1,10 @@
 #include "xCommon.h"
 #include "isavegame.h"
 
+#if IN_JUL19
+static char* ISG_GC_GAMENAME = "GICE";
+#endif
+
 #include "xMath.h"
 #include "xRegionSupport.h"
 #include "xstransvc.h"
@@ -127,7 +131,9 @@ enum en_ISG_IOMODE
     ISG_IOMODE_APPEND
 };
 
+#if !IN_JUL19
 static char* ISG_GC_GAMENAME = "GICE";
+#endif
 static S32 g_isginit;
 static st_ISGSESSION g_isgdata_MAIN = { 0 };
 static char cardwork[ISG_MAX_TARGET][CARD_WORKAREA_SIZE] ATTRIBUTE_ALIGN(32);
@@ -209,8 +215,13 @@ char* iSGMakeName(en_NAMEGEN_TYPE type, const char* base, S32 idx)
 
     switch (type) {
     case ISG_NGTYP_GAMEFILE:
+#if IN_JUL19
+        if (base) sprintf(use_buf, fmt_sd, base, idx);
+        else sprintf(use_buf, fmt_sd, "Incredibles", idx);
+#else
         if (base) sprintf(use_buf, fmt_sd, base, idx + 1);
         else sprintf(use_buf, fmt_sd, "Incredibles", idx + 1);
+#endif
         break;
     case ISG_NGTYP_GAMEDIR:
     case ISG_NGTYP_CONFIG:
@@ -410,7 +421,7 @@ S32 iSGTgtSetActive(st_ISGSESSION* isgdata, S32 tgtidx)
     st_ISG_MEMCARD_DATA* mcdata = NULL;
 
     rc = iSG_mcidx2slot(tgtidx, &slot);
-#if !IN_SEP12 && !IN_SEP13 && !(PAL && !FRENCH)
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13 && !(PAL && !FRENCH)
     if (!rc) return result;
 #endif
 
@@ -1016,6 +1027,7 @@ static S32 iSG_mc_exists(S32 cardslot)
     return result;
 }
 
+#if !IN_JUL19
 static S32 callbackResult;
 static bool checkExInProgress;
 
@@ -1038,6 +1050,7 @@ inline S32 iSG_CARDCheckEx(S32 chan, s32* xferBytes)
         iTRC_CHECK();
     return callbackResult;
 }
+#endif
 
 static S32 iSG_mc_tryRepair(st_ISG_MEMCARD_DATA* mcdata)
 {
@@ -1050,7 +1063,11 @@ static S32 iSG_mc_tryRepair(st_ISG_MEMCARD_DATA* mcdata)
     if (mcdata->cardIsIll) return result;
 
     do {
+#if IN_JUL19
+        rc = CARDCheckEx(mcdata->myphys, &repaired);
+#else
         rc = iSG_CARDCheckEx(mcdata->myphys, &repaired);
+#endif
     } while (rc == CARD_RESULT_BUSY);
 
     if (rc == CARD_RESULT_READY) result = 1;
@@ -1131,12 +1148,16 @@ static S32 iSG_mc_isGCcard(st_ISG_MEMCARD_DATA* mcdata, S32* badencode, S32* wor
             rc = CARDGetEncoding(mcdata->myphys, &typ_enc);
         } while (rc == CARD_RESULT_BUSY);
         if (rc == CARD_RESULT_READY) {
+#if IN_JUL19
+            if (typ_enc != CARD_ENCODE_ANSI) {
+#else
             u16 target_enc = CARD_ENCODE_ANSI;
             if (xSTGetLocalizationEnum() == eRegionJP) {
                 target_enc = CARD_ENCODE_SJIS;
             }
 
             if (typ_enc != target_enc) {
+#endif
                 if (badencode) *badencode = 1;
             }
         }
@@ -1413,9 +1434,15 @@ static S32 iSG_chk_icondata()
 
 static S32 iSG_load_icondata()
 {
+#if IN_JUL19
+    g_rawicon = (char*)iFileLoad("/INGCIcon.tpl", NULL, (U32*)&g_iconsize);
+
+    g_rawbanr = (char*)iFileLoad("/INGCBanner.tpl", NULL, (U32*)&g_banrsize);
+#else
     g_rawicon = (char*)iFileLoad("/ICON.TPL", NULL, (U32*)&g_iconsize);
 
     g_rawbanr = (char*)iFileLoad("/BANNER.TPL", NULL, (U32*)&g_banrsize);
+#endif
 
     iSG_tpl_unpack((st_ISG_TPL_TEXPALETTE*)g_rawicon);
 
@@ -1649,6 +1676,7 @@ static S32 iSG_mc_format(st_ISG_MEMCARD_DATA* mcdata, S32 force, S32* canRecover
     return result;
 }
 
+#if !IN_JUL19
 static bool cardCreateInProgress;
 
 void CardCreateCallback(s32, s32 result)
@@ -1670,6 +1698,7 @@ inline S32 iSG_CARDCreate(s32 chan, const char* fileName, u32 size, CARDFileInfo
         iTRC_CHECK();
     return callbackResult;
 }
+#endif
 
 static S32 iSG_mc_fopen(st_ISG_MEMCARD_DATA* mcdata, const char* fname, S32 fsize, en_ISG_IOMODE mode,
                         en_ASYNC_OPERR* whyFail)
@@ -1703,7 +1732,11 @@ static S32 iSG_mc_fopen(st_ISG_MEMCARD_DATA* mcdata, const char* fname, S32 fsiz
 
         if (!mcdata->cardIsIll && rc > 0) {
             do {
+#if IN_JUL19
+                rc = CARDCreate(mcdata->myphys, fname, fsize, finf);
+#else
                 rc = iSG_CARDCreate(mcdata->myphys, fname, fsize, finf);
+#endif
             } while (rc == CARD_RESULT_BUSY);
 
             if (rc == CARD_RESULT_READY) {
@@ -1752,10 +1785,17 @@ static S32 iSG_mc_fopen(st_ISG_MEMCARD_DATA* mcdata, const char* fname, S32 fsiz
         }
     }
 
+#if IN_JUL19
+    if (zMainIsNTSC() == true)
+        ISG_GC_GAMENAME = "GICE";
+    else if (zMainIsPAL() == true)
+        ISG_GC_GAMENAME = "GICE";
+#else
     if (zMainIsNTSC())
         ISG_GC_GAMENAME = "GICE";
     else if (zMainIsPAL())
         ISG_GC_GAMENAME = "GICE";
+#endif
 
     // FAKEMATCH: dead store
     finf = &mcdata->cur_finf;
@@ -1789,6 +1829,7 @@ static S32 iSG_mc_fclose(st_ISG_MEMCARD_DATA* mcdata, CARDStat* statcopy)
     return result;
 }
 
+#if !IN_JUL19
 static bool cardDeleteInProgress;
 
 void CardDeleteCallback(s32, s32 result)
@@ -1810,6 +1851,7 @@ inline S32 iSG_CARDDelete(s32 chan, const char* fileName)
         iTRC_CHECK();
     return callbackResult;
 }
+#endif
 
 static S32 iSG_mc_fdel(st_ISG_MEMCARD_DATA* mcdata, const char* fname)
 {
@@ -1827,7 +1869,11 @@ static S32 iSG_mc_fdel(st_ISG_MEMCARD_DATA* mcdata, const char* fname)
     }
 
     do {
+#if IN_JUL19
+        rc = CARDDelete(mcdata->myphys, fname);
+#else
         rc = iSG_CARDDelete(mcdata->myphys, fname);
+#endif
     } while (rc == CARD_RESULT_BUSY);
 
     if (rc == CARD_RESULT_NOFILE) result = 1;
