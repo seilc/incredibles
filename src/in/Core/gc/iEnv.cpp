@@ -204,7 +204,11 @@ static void Jsp_ClumpRender(RpClump* clump, xJSPNodeInfo* nodeInfo)
                 U8 alphaDiscard;
                 switch (flagValue) {
                 case 0:
+#if IN_JUL19
+                    alphaDiscard = 0;
+#else
                     alphaDiscard = 1;
+#endif
                     break;
                 case 1:
                     alphaDiscard = 100;
@@ -218,13 +222,23 @@ static void Jsp_ClumpRender(RpClump* clump, xJSPNodeInfo* nodeInfo)
                 }
 
                 if (alphaDiscard) {
+#if IN_JUL19
+                    RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, alphaDiscard);
+                    _rwDlRenderStateSetZCompLoc(FALSE);
+#else
                     xRenderStateSetAlphaDiscard(alphaDiscard);
+#endif
                 }
 
                 RpAtomicRender(apAtom);
 
                 if (alphaDiscard) {
+#if IN_JUL19
+                    RwGameCubeSetAlphaCompare(GX_GEQUAL, 0, GX_AOP_AND, GX_ALWAYS, 0);
+                    _rwDlRenderStateSetZCompLoc(TRUE);
+#else
                     xRenderStateResetAlphaDiscard();
+#endif
                 }
             }
         }

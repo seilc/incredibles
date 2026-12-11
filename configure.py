@@ -623,7 +623,7 @@ config.libs = [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iAsync.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iCutscene.cpp"),
             GameObject(Matching, "in/Core/gc/iDraw.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iEnv.cpp"),
+            GameObject(Matching, "in/Core/gc/iEnv.cpp"),
             GameObject(Matching, "in/Core/gc/iFile.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iFMV.cpp"),
             GameObject(Matching, "in/Core/gc/iFX.cpp"),
