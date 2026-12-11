@@ -619,7 +619,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xutil.cpp"),
             GameObject(Matching, "in/Core/x/xVec3.cpp"),
             GameObject(Matching, "in/Core/x/xVolume.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iAnimSKB.cpp"),
+            GameObject(Matching, "in/Core/gc/iAnimSKB.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iAsync.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iCutscene.cpp"),
             GameObject(Matching, "in/Core/gc/iDraw.cpp"),

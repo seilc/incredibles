@@ -254,6 +254,17 @@ S32 _iAnimSKBNumExtract(iAnimSKBHeader* data, U32 bone)
     return tranFound;
 }
 
+#if IN_JUL19
+S32 _iAnimSKBExtractTranslate(iAnimSKBHeader* data, U32 bone, xVec3* tranArray, S32 tranCount)
+{
+    U8 axis[3];
+    axis[0] = 1;
+    axis[1] = 1;
+    axis[2] = 1;
+    return _iAnimSKBExtractTranslateAxis(data, bone, tranArray, tranCount, axis);
+}
+#endif
+
 S32 _iAnimSKBExtractTranslateAxis(iAnimSKBHeader* data, U32 bone, xVec3* tranArray, S32, U8* axis)
 {
     U32 i, j, keyfirst, keylast, kcount = data->KeyCount, bcount = data->BoneCount, tcount = data->TimeCount;
