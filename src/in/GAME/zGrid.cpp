@@ -18,6 +18,7 @@ xGrid npcs_grid;
 xGrid grabbable_grid;
 static S32 zGridInitted;
 
+#if !IN_JUL19
 static U32 special_models[] = {
     HASH_console_boomerang_monitor_glowcard_rs,
     0x0FD1D253,
@@ -78,7 +79,13 @@ static U32 special_models[] = {
     HASH_debris_floorjunk_ld,
     HASH_rooftop_ventfloor_om,
 };
+#endif
 
+#if IN_JUL19
+inline void hack_flag_shadows(zScene*)
+{
+}
+#else
 static void hack_flag_shadows(zScene* s)
 {
     const U32* end_special_models = special_models + ARRAY_LENGTH(special_models);
@@ -99,6 +106,7 @@ static void hack_flag_shadows(zScene* s)
         }
     }
 }
+#endif
 
 void zGridReset(zScene* s)
 {
