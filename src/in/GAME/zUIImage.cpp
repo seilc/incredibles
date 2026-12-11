@@ -14,11 +14,15 @@ void zUIImage::SetTexture(U32 id, bool clearPrev)
 {
     if (!id) {
         texture = xTextureHandle();
+#if !IN_JUL19
         currentID = 0;
+#endif
         return;
     }
 
+#if !IN_JUL19
     if (currentID != id) {
+#endif
         PKRAssetTOCInfo info;
         bool isMovie = xSTGetAssetInfo(id, &info) && info.typeref->typetag == 'BINK';
         if (isMovie) {
@@ -27,8 +31,10 @@ void zUIImage::SetTexture(U32 id, bool clearPrev)
             texture.Reference(id, clearPrev);
         }
 
+#if !IN_JUL19
         currentID = id;
     }
+#endif
 }
 
 void zUIImage::DoInit()
@@ -40,7 +46,9 @@ void zUIImage::DoInit()
 void zUIImage::DoReset()
 {
     zUI::DoReset();
+#if !IN_JUL19
     currentID = 0;
+#endif
     SetTexture(GetAsset()->image);
 }
 
@@ -95,17 +103,21 @@ void zUIImage::PlayMovie(U32 id, bool loop, bool stopFrame, U32 startFrame, U32 
     if (globals.demoType == zDT_PUBLICITY)
         return;
 
+#if !IN_JUL19
     if (currentID == id)
         return;
 
     currentID = id;
+#endif
     texture.PlayMovie(id, loop, stopFrame, startFrame, endFrame);
 }
 
 void zUIImage::StopMovie()
 {
     texture.StopMovie();
+#if !IN_JUL19
     currentID = 0;
+#endif
 }
 
 void zUIImage::DoRender() const
@@ -354,7 +366,9 @@ void zUIImage::Invisible()
 {
     if (texture.IsMoviePlaying()) {
         texture.Reference((RwTexture*)NULL);
+#if !IN_JUL19
         currentID = 0;
+#endif
     }
 
     zUI::Invisible();

@@ -39,7 +39,9 @@ public:
 
 private:
     mutable xTextureHandle texture;
+#if !IN_JUL19
     U32 currentID;
+#endif
 };
 
 void zUIImage_Init(xBase& data, xDynAsset& asset, size_t);
