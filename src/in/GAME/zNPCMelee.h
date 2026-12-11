@@ -106,6 +106,7 @@ namespace zNPC
         xMarkerAsset* marker;
         xMovePoint* movepoint;
 
+        virtual const char* getName() { return "patrol_movepoints"; }
         virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
                                   xBase* toParamWidget, U32 toParamWidgetID);
         virtual void add_states(xAnimTable* table);
@@ -196,6 +197,7 @@ namespace zNPC
         F32 above_attack_radius;
         F32 start_attack_delay;
 
+        virtual const char* getName() { return "run_attack"; }
         virtual void add_states(xAnimTable* table);
         virtual void add_transitions(xAnimTable* table);
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);

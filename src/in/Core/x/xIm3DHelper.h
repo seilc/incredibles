@@ -28,6 +28,15 @@ inline void xIm3DHelperMakeQuadList(RwIm3DVertex* verts, const xVec3& center, co
     xIm3DHelperSetVertex(verts[5], center + (-right + up), 0.0f, 1.0f, color);
 }
 
+inline void xIm3DHelperMakeQuadStrip(RwIm3DVertex* verts, const xVec3& center, const xVec3& right, const xVec3& up,
+                                     xColor color)
+{
+    xIm3DHelperSetVertex(verts[0], center + (-right - up), 0.0f, 0.0f, color);
+    xIm3DHelperSetVertex(verts[1], center + (right - up), 1.0f, 0.0f, color);
+    xIm3DHelperSetVertex(verts[2], center + (-right + up), 0.0f, 1.0f, color);
+    xIm3DHelperSetVertex(verts[3], center + (right + up), 1.0f, 1.0f, color);
+}
+
 inline U32 xIm3DHelperSetRenderState(RwRenderState state, U32 value)
 {
     U32 old_value;

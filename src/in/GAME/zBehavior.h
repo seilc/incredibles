@@ -159,6 +159,11 @@ public:
     {
         return current_behavior;
     }
+
+    void set_manual_update(bool manual)
+    {
+        manual_update = manual;
+    }
 };
 
 #define BEHAVIOR_ANIM_CALLBACK(type, owner_type, method)                                          \

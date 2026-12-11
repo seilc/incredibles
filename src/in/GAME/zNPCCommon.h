@@ -129,6 +129,11 @@ namespace zNPC
             return manager.get_current_behavior();
         }
 
+        void set_behavior(behavior* new_behavior)
+        {
+            manager.set_behavior(new_behavior);
+        }
+
         bool is_human()
         {
             return commonFlags.human;
