@@ -31,22 +31,38 @@ enum xRegion
     eRegionMaxCount = 32
 };
 
+#if IN_JUL19
+extern char* apszRegionCode[eRegionCount];
+#else
 extern char* region_array[eRegionCount];
+#endif
 
 bool xRegionCodeIsValid(const char* pszRegionCode);
 
 inline char* xRegionCode(xRegion region)
 {
     if (region < eRegionUS || region >= eRegionCount) {
+#if IN_JUL19
+        return apszRegionCode[eRegionUS];
+#else
         return region_array[eRegionUS];
+#endif
     }
+#if IN_JUL19
+    return apszRegionCode[region];
+#else
     return region_array[region];
+#endif
 }
 
 inline xRegion xRegionString(const char* pszRegion)
 {
     for (xRegion iRegion = eRegionUS; iRegion < eRegionCount; iRegion = (xRegion)(iRegion + 1)) {
+#if IN_JUL19
+        if (stricmp(apszRegionCode[iRegion], pszRegion) == 0) {
+#else
         if (stricmp(region_array[iRegion], pszRegion) == 0) {
+#endif
             return iRegion;
         }
     }

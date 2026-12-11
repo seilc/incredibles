@@ -3,7 +3,11 @@
 
 #include <string.h>
 
+#if IN_JUL19
+char* apszRegionCode[eRegionCount] = {
+#else
 char* region_array[eRegionCount] = {
+#endif
     "US",
     "BE",
     "CH",
@@ -32,7 +36,11 @@ bool xRegionCodeIsValid(const char* pszRegionCode)
     bool bRegionOk = false;
 
     for (xRegion iRegion = eRegionUS; iRegion < eRegionCount; iRegion = (xRegion)(iRegion + 1)) {
+#if IN_JUL19
+        if (stricmp(apszRegionCode[iRegion], pszRegionCode) == 0) {
+#else
         if (stricmp(region_array[iRegion], pszRegionCode) == 0) {
+#endif
             bRegionOk = true;
             break;
         }
