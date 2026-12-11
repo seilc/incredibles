@@ -240,7 +240,7 @@ S32 iFileReadAsync(xFile* file, void* buf, U32 asize, iFileReadAsyncCallback dcb
             file->ps.file.cb.userData = (void*)i;
             DVDReadAsync(&file->ps.file, buf, read_size, file->ps.real_pos, async_cb);
             file->ps.akey = key + i;
-            return (S32)key + i;
+            return (S32)key + i; // FAKEMATCH: cast
         }
     }
     return -1;

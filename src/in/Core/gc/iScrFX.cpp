@@ -227,7 +227,7 @@ static S32 DetermineFlareOcclusion(RwCamera* camera, RwTexture*, RwFrame* frame)
 
     srcRect.w = size;
     srcRect.x = FlarePositionPixel.x - srcRect.w / 2;
-    srcRect.h = size * ((F32)vw->x / (F32)vw->y) * ((F32)vidInfo.height / (F32)vidInfo.width);
+    srcRect.h = size * ((F32)vw->x / (F32)vw->y) * ((F32)vidInfo.height / (F32)vidInfo.width); // FAKEMATCH: cast
     srcRect.y = FlarePositionPixel.y - srcRect.h / 2;
 
     area = srcRect.w * srcRect.h;

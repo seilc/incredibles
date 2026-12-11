@@ -100,7 +100,7 @@ namespace {
         {
             const system_bucket& b1 = *(const system_bucket*)e1;
             const system_bucket& b2 = *(const system_bucket*)e2;
-            return (*this)(*(const system_bucket*)e1, *(const system_bucket*)e2);
+            return (*this)(*(const system_bucket*)e1, *(const system_bucket*)e2); // FAKEMATCH: cast
         }
 
         S32 operator()(const system_bucket& b1, const system_bucket& b2) const

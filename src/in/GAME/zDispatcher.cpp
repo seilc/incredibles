@@ -182,7 +182,7 @@ st_ZDISPATCH_DATA* zDispatcher_memPool(S32 cnt)
 
     if (cnt < 1) return pool;
 
-    pool = (st_ZDISPATCH_DATA*)xMEMALLOC(cnt * (S32)sizeof(st_ZDISPATCH_DATA), 0);
+    pool = (st_ZDISPATCH_DATA*)xMEMALLOC(cnt * (S32)sizeof(st_ZDISPATCH_DATA), 0); // FAKEMATCH: cast
     memset(pool, 0, cnt * sizeof(st_ZDISPATCH_DATA));
 
     depot->raw_pool = pool;

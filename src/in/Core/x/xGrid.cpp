@@ -48,7 +48,7 @@ void xGridInit(xGrid* grid, const xBox* bounds, U16 nx, U16 nz, U8 ingrid_id)
 
     grid->iter_active = 0;
     grid->maxr = 0.25f * MIN(grid->csizex, grid->csizez);
-    grid->cells = (xGridBound**)xMEMALLOC((U32)nx * nz * sizeof(xGridBound*), 0);
+    grid->cells = (xGridBound**)xMEMALLOC((U32)nx * nz * sizeof(xGridBound*), 0); // FAKEMATCH: cast
     memset(grid->cells, 0, nx * nz * sizeof(xGridBound*));
 }
 

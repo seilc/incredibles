@@ -360,7 +360,7 @@ static void xSER_init_buffers(S32 count, st_SERIAL_PERCID_SIZE* sizeinfo)
     st_SERIAL_CLIENTINFO* tmp_clt = NULL;
 
     XOrdInit(&g_xserdata.cltlist, count);
-    xsd->cltbuf = (st_SERIAL_CLIENTINFO*)xMEMALLOC((U32)count * sizeof(st_SERIAL_CLIENTINFO), 0);
+    xsd->cltbuf = (st_SERIAL_CLIENTINFO*)xMEMALLOC((U32)count * sizeof(st_SERIAL_CLIENTINFO), 0); // FAKEMATCH: cast
     memset(xsd->cltbuf, 0, count * sizeof(st_SERIAL_CLIENTINFO));
     xsd->cltnext = xsd->cltbuf;
 
