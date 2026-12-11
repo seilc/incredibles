@@ -55,7 +55,11 @@ char* diskNotIdentifiedMessage[eRegionCount] = {
     "",
     "",
     "",
+#if FRENCH
+    "Bitte warten... Die Die Unglaublichen-Disc wird gelesen.",
+#else
     "Bitte warten... Die Unglaublichen-Disc wird gepr\374ft.",
+#endif
     "",
     "",
     "",
@@ -127,7 +131,11 @@ char* diskWrongDiskMessage[eRegionCount] = {
     "",
     "",
     "",
+#if FRENCH
+    "Bitte legen Sie die Die Unglaublichen-Disc ein.",
+#else
     "Bitte legen Sie die \"Die Unglaublichen - The Incredibles\" Disc ein.",
+#endif
     "",
     "Coloca el disco de Los Incre\355bles.",
     "",
