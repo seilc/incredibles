@@ -138,7 +138,9 @@ void zHangable_SceneInit(zScene* zsc)
         xVec3Normalize(&hangObj->rotAxis, &hangObj->rotAxis);
     }
 
+#if !IN_JUL19
     zHangable_Reset();
+#endif
 }
 
 void zHangable_Reset()
@@ -311,11 +313,13 @@ void zHangable_Update(F32 dt)
         xMat3x3RMulVec(&pivot, &newMat, &asset->pivot);
         xVec3SubFrom((xVec3*)&hangObj->object->model->Mat->pos, &pivot);
 
+#if !IN_JUL19
         xModelInstance* atomic = hangObj->object->model->Next;
         while (atomic) {
             xMat4x3Copy((xMat4x3*)atomic->Mat, (xMat4x3*)hangObj->object->model->Mat);
             atomic = atomic->Next;
         }
+#endif
 
         xVec3Copy(&hangObj->lastDisp, &hangDisp);
 
