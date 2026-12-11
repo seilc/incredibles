@@ -223,13 +223,17 @@ void zEntReset(zEnt* ent)
     if (ent->asset->animListID && ent->atbl) {
         xAnimState* ast = xAnimTableGetState(ent->atbl, "idle");
         if (ast) {
+#if !IN_JUL19
             if (ent->model->Anim) {
+#endif
                 xAnimSingle* single = ent->model->Anim->Single;
                 single->State = ast;
                 single->Time = 0.0f;
                 single->CurrentSpeed = 1.0f;
                 xModelEval(ent->model);
+#if !IN_JUL19
             }
+#endif
         }
     }
 
@@ -682,8 +686,10 @@ void zEntGetShadowParams(xEnt* ent, xVec3* center, F32* radius, F32* strength, x
     if (ent->baseType == eBaseTypeNPC) {
         zNPC::base* npc = (zNPC::base*)ent;
         *strength = npc->shadow_strength;
+#if !IN_JUL19
     } else if (ent == ZPLAYER && ZPLAYER->brain_id == PLAYER_TYPE_VIOLET) {
         *strength = 0.3f * ZPLAYER->model->Alpha;
+#endif
     } else {
         *strength = 0.3f;
     }
@@ -699,19 +705,23 @@ void zEntGetShadowParams(xEnt* ent, xVec3* center, F32* radius, F32* strength, x
 
         F32 cacheFudgeFactor = 1.5f;
 
+#if !IN_JUL19
         if (ent->baseType == eBaseTypeNPC) {
             zNPC::base* npc = (zNPC::base*)ent;
             cacheFudgeFactor = npc->shadow_cache_fudge_factor;
         }
+#endif
 
         if (ent->model->modelID == HASH_dash_norm_bind_dff) {
             *radius *= 1.9f;
         }
 
+#if !IN_JUL19
         if (ent->model->modelID == HASH_vi_ball_bind_dff) {
             *radius *= 1.5f;
             *strength *= 0.5f;
         }
+#endif
 
         if (rtype == xEntShadow::RADIUS_CACHE) {
             *radius *= cacheFudgeFactor;
