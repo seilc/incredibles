@@ -534,7 +534,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xClimate.cpp"),
             GameObject(Matching, "in/Core/x/xClumpColl.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xCM.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xCollide.cpp"),
+            GameObject(Matching, "in/Core/x/xCollide.cpp"),
             GameObject(Matching, "in/Core/x/xCollideFast.cpp"),
             GameObject(Matching, "in/Core/x/xColor.cpp"),
             GameObject(Matching, "in/Core/x/xCounter.cpp"),

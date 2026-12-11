@@ -107,7 +107,9 @@ void xBoxForTriangle(xBox& box, const xVec3& p0, const xVec3& p1, const xVec3& p
 void xBoxForModel(xBox& o, const xModelInstance* m, bool childModels);
 void xBoxForModelLocal(xBox& o, const xModelInstance* m, bool childModels);
 void xSphereForModel(xSphere& o, const xModelInstance* model, bool childModels);
+#if !IN_JUL19
 U32 xRayHitsModelSingle(const xRay3* r, const xModelInstance* m, xCollis* coll);
+#endif
 U32 xRayHitsModel(const xRay3* r, const xModelInstance* m, xCollis* coll);
 U32 xRayHitsEnv(const xRay3* r, const xEnv* env, xCollis* coll);
 S32 xSphereHitsModel3(const xSphere* b, const xModelInstance* m, xCollis* colls, U8 ncolls, F32 sth = M_PI / 4.0f);

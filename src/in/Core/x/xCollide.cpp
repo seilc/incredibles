@@ -105,9 +105,10 @@ U32 xSphereHitsOBB(const xSphere* a, const xBox* b, const xMat4x3* m, xCollis* c
     F32 mscale = xVec3Length(&m->right);
     xMat3x3 mnormal;
     xMat3x3Normalize(&mnormal, m);
-    xMat4x3Tolocal(&mxa.center, m, &m->pos, &a->center);
+    xMat4x3Tolocal(&mxa.center, m, &a->center);
     mxa.r = a->r / mscale;
-    if (!xSphereHitsBox(&mxa, b, coll)) {
+    xSphereHitsBox(&mxa, b, coll);
+    if (!(coll->flags & k_HIT_IT)) {
         return FALSE;
     }
 
@@ -1831,7 +1832,9 @@ static RpCollisionTriangle* rayHitsEnvCB(RpIntersection*, RpWorldSector* sector,
         coll->oid = ((xClumpCollBSPTriangle*)tri->index)->matIndex;
 
         U8 flags = ((xClumpCollBSPTriangle*)tri->index)->flags;
+#if !IN_JUL19
         if ((coll->flags & k_HIT_IGNORE_INVISIBLE) && !(flags & 0x8)) return tri;
+#endif
         if (flags & 0x10) {
             coll->flags |= 0x20000;
         } else {
@@ -1857,7 +1860,11 @@ static RpCollisionTriangle* rayHitsModelCB(RpIntersection* isx, RpCollisionTrian
     return rayHitsEnvCB(isx, NULL, tri, dist, data);
 }
 
+#if IN_JUL19
+U32 xRayHitsModel(const xRay3* r, const xModelInstance* m, xCollis* coll)
+#else
 U32 xRayHitsModelSingle(const xRay3* r, const xModelInstance* m, xCollis* coll)
+#endif
 {
     RpIntersection isx;
 
@@ -1915,6 +1922,7 @@ U32 xRayHitsModelSingle(const xRay3* r, const xModelInstance* m, xCollis* coll)
     return coll->flags & k_HIT_IT;
 }
 
+#if !IN_JUL19
 U32 xRayHitsModel(const xRay3* r, const xModelInstance* m, xCollis* coll)
 {
     xRayHitsModelSingle(r, m, coll);
@@ -1930,6 +1938,7 @@ U32 xRayHitsModel(const xRay3* r, const xModelInstance* m, xCollis* coll)
 
     return coll->flags & k_HIT_IT;
 }
+#endif
 
 U32 xRayHitsEnv(const xRay3* r, const xEnv* env, xCollis* coll)
 {
@@ -1978,9 +1987,11 @@ static RpCollisionTriangle* sphereHitsEnv3CB(RpIntersection* isx, RpWorldSector*
 {
     xCollis* colls;
 
+#if !IN_JUL19
     if (cbnumcs == cbmaxcs) {
         return NULL;
     }
+#endif
 
     F32 radius = isx->t.sphere.radius;
     xVec3* center = (xVec3*)&isx->t.sphere.center;
