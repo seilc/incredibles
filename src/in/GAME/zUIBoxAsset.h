@@ -34,7 +34,9 @@ struct zUIBoxAsset : zUIAsset
     bool scaleVSide;
     bool scaleCenter;
     bool stretchUVsOnMotionScale;
+#if !IN_JUL19
     bool forceAlphaWrite;
+#endif
 };
 
 #endif
