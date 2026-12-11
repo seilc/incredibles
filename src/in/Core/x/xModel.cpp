@@ -10,7 +10,9 @@
 #include "xString.h"
 #include "xstransvc.h"
 #include "iCamera.h"
+#if !IN_JUL19
 #include "iAsync.h"
+#endif
 #include "iModel.h"
 
 RpMorphTarget anim_coll_old_mt;
@@ -24,16 +26,26 @@ xModelPipeLookup* xModelLookupList;
 S32 xModelInstStaticAlloc;
 S32 xModelBucketEnabled;
 
+#if !IN_JUL19
 xModelPipe modelDefaultPipe = { 0, 0, 0x80 };
+#endif
 
 xModelPipe xModelGetPipe(RpAtomic* model)
 {
+#if IN_JUL19
+    static xModelPipe zeroPipe = { 0 };
+#endif
+
     for (S32 i = 0; i < xModelLookupCount; i++) {
         if (xModelLookupList[i].model == model) {
             return xModelLookupList[i].Pipe;
         }
     }
+#if IN_JUL19
+    return zeroPipe;
+#else
     return modelDefaultPipe;
+#endif
 }
 
 static RwCamera* CameraCreate(S32 width, S32 height, S32 zBuffer);
@@ -552,7 +564,9 @@ void xModel_SceneExit(RpWorld* world)
 {
     RpWorldRemoveCamera(world, subcamera);
 
+#if !IN_JUL19
     iModelDeInit();
+#endif
 }
 
 void xModelAnimCollStart(xModelInstance& m)
@@ -645,9 +659,11 @@ void xModelGetBoneMatScaled(xMat4x3& mat, const xModelInstance& model, size_t in
 
 S32 xModelSphereCull(xSphere* sphere)
 {
+#if !IN_JUL19
     if (sphere == NULL) {
         return TRUE;
     }
+#endif
 
     return RwCameraFrustumTestSphere(RwCameraGetCurrentCamera(), (RwSphere*)sphere) == rwSPHEREOUTSIDE;
 }
@@ -809,7 +825,11 @@ outside:
     return TRUE;
 }
 
+#if IN_JUL19
+S32 BoxEnable = TRUE;
+#else
 xTWEAKABLE S32 BoxEnable = TRUE;
+#endif
 
 S32 xModelCullGroup(xModelInstance* minst)
 {
@@ -867,7 +887,9 @@ void xModelSetLightKit(xModelInstance* minst, xLightKit* lightKit)
 
 void xModelCloneAtomic(RpAtomic** out, S32 out_size, RpAtomic* in)
 {
+#if !IN_JUL19
     iAsyncLockRWSentry rw_sentry;
+#endif
 
     RwMemory rwmem = { NULL, 0 };
     RwStream* ostream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMWRITE, &rwmem);
