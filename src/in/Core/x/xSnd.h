@@ -26,7 +26,11 @@ enum
     xSnd_STREAMED = 0x40,
     xSnd_PAUSED = 0x200,
     xSnd_CUTSCENE = 0x400,
+#if IN_JUL19
+    xSnd_FOLLOW = 0x2,
+#else
     xSnd_FOLLOW = 0x800,
+#endif
     xSnd_NOEFFECTS = 0x2000,
     xSnd_PANLEFT = 0x4000,
     xSnd_PANRIGHT = 0x8000,
