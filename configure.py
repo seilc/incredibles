@@ -584,7 +584,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xParEmitter.cpp"),
             GameObject(Matching, "in/Core/x/xParSys.cpp"),
             GameObject(Matching, "in/Core/x/xPartition.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xpkrsvc.cpp"),
+            GameObject(Matching, "in/Core/x/xpkrsvc.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xPtankPool.cpp"),
             GameObject(Matching, "in/Core/x/xQuickCull.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xRand.cpp"),
