@@ -24,6 +24,11 @@ void iAsyncStart(void* (*func)(void*))
     OSCreateThread(&asyncThread, func, NULL, ThreadStack + sizeof(ThreadStack), sizeof(ThreadStack), 10,
                    OS_THREAD_ATTR_DETACH);
 
+#if IN_SEP12 || IN_SEP13
+    OSReport("THREAD iAsyncStart: func=0x%x stack=0x%x to 0x%x\n", func, ThreadStack,
+             ThreadStack + sizeof(ThreadStack));
+#endif
+
     OSResumeThread(&asyncThread);
     OSCheckActiveThreads();
 }
