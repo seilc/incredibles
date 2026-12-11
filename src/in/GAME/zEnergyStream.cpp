@@ -56,6 +56,9 @@ EnergyStream::EnergyStream() : z::lightweight<EnergyStream, MAX_ENERGY_STREAMS>(
     }
     knots[6] = 1.0f;
     knots[7] = 1.0f;
+#if IN_JUL19
+    ribbon = initRibbon(zFXRibbonPoolNew());
+#endif
 }
 
 EnergyStream::EnergyStream(const xVec3* start, const xVec3* end, config* use_config)
@@ -75,7 +78,9 @@ EnergyStream& EnergyStream::operator=(const EnergyStream& new_stream)
     direction = *end - *start;
     create_matrix();
     recalculate();
+#if !IN_JUL19
     ribbon = initRibbon(zFXRibbonPoolNew());
+#endif
 
     ribbon_size_start = 0;
     for (S32 i = 0; i < cfg->ribbon_segments; i++) {
@@ -88,11 +93,13 @@ EnergyStream& EnergyStream::operator=(const EnergyStream& new_stream)
     return *this;
 }
 
+#if !IN_JUL19
 void EnergyStream::destroy()
 {
     zFXRibbonPoolDelete(ribbon);
     ribbon = NULL;
 }
+#endif
 
 void EnergyStream::setup()
 {
@@ -172,9 +179,13 @@ void EnergyStream::update(F32 dt)
 
 void EnergyStream::reset()
 {
+#if IN_JUL19
+    ribbon->clear();
+#else
     if (ribbon != NULL) {
         ribbon->clear();
     }
+#endif
 }
 
 void EnergyStream::recalculate()
@@ -236,7 +247,9 @@ void EnergyStream::update_ribbon(F32 dt)
 void EnergyStream::remove()
 {
     ribbon->clear();
+#if !IN_JUL19
     zFXRibbonPoolDelete(ribbon);
     ribbon = NULL;
+#endif
     set_used(false);
 }

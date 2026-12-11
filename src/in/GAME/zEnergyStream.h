@@ -72,7 +72,9 @@ public:
     void create_matrix();
     xVec3 get_random_point(S32 i);
     void update(F32 dt);
+#if !IN_JUL19
     void destroy();
+#endif
     void reset();
     void recalculate();
     void add_dpos(const xVec3& dpos);
