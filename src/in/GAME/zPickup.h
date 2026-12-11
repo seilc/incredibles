@@ -3,6 +3,7 @@
 
 #include "xBase.h"
 #include "xDynAsset.h"
+#include "xTableAsset.h"
 #include "xVec3.h"
 #include "xModel.h"
 #include "xSnd.h"
@@ -53,8 +54,19 @@ public:
         S8 bInitialized;
     };
 
+    struct Table : xTableAsset
+    {
+        enum { VERSION = 3 };
+
+        TableEntry entries[];
+    };
+
     struct InstanceAsset : xDynAsset
     {
+        enum { VERSION = 1 };
+
+        static const char* type_name() { return "game_object:IN_Pickup"; }
+
         U32 typeHash;
         xVec3 pos;
     };
@@ -66,7 +78,27 @@ public:
     static void RenderAll();
     static void UpdateFlyToInterfaceAll(F32 dt);
     static void UpdateAll(F32 dt);
+    static TableEntry* FindTableEntry(U32 typeHash);
     static bool SpawnExtra(U32 type, const xVec3& loc);
+    static void SetupExtras();
+    static void ResetExtras();
+    static void UpdateExtras(F32);
+    static bool DistanceCull(xVec3& pos, F32& distanceFadeAlpha);
+    static zPickup* PickupsBegin();
+    static zPickup* PickupsEnd();
+
+    void Init(InstanceAsset& asset_);
+    void Reset();
+    void EventCB(xBase*, U32 toEvent, const F32*, xBase*, U32);
+    bool IsNearPlayer(F32 range) const;
+    bool CanBeUsed() const;
+    void BeUsed();
+    void BeGrabbed();
+    void Update(F32 dt);
+    void UpdateFX(F32);
+    void Render();
+    void FlyToInterface(F32 dt);
+    void DestroyExtra();
 
     const xVec3& Pos() const
     {
@@ -89,8 +121,11 @@ public:
     static S32 ExtrasUsed() { return extras_used; }
 
 private:
+    static Table* table;
     static zPickup* extras;
+    static InstanceAsset* extra_assets;
     static S32 extras_used;
+    static S32 extras_max;
 
     TableEntry* tableEntry;
     InstanceAsset* asset;
@@ -103,5 +138,7 @@ private:
     F32 timer;
     xShadowSimpleCache* simpShadow;
 };
+
+void zPickupEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
 
 #endif
