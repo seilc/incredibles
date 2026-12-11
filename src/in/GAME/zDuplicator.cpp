@@ -240,9 +240,11 @@ void zDuplicator::spawn()
                 npc_pool[i]->system_event(this, npc_pool[i], eEventJumpTo, NULL, movepoint, movepoint->id);
             }
 
+#if !IN_JUL19
             if (npc_pool[i]->get_type() != NPC_TYPE_MINE) {
                 stats::add("Created", 1.0f);
             }
+#endif
 
             zEntEvent(this, this, eEventNPCSpawn);
             npcs_spawned++;
