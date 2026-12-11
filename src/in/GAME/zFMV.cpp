@@ -50,7 +50,11 @@ static zFMVFile zFMVFileTable[] = {
     { eFMVFile_FMVNJ01, "FMV\\FMVNJ01", HASH_FMVNJ01_subtitle },
     { eFMVFile_D3, "FMV\\D3", 0 },
     { eFMVFile_PROMO1, "FMV\\PROMO1", HASH_PROMO1_subtitle },
+#if IN_SEP12 || IN_SEP13
+    { eFMVFile_PROMO2, "FMV\\PROMO2", 0 }
+#else
     { eFMVFile_PROMO2, "FMV\\PROMO2", HASH_PROMO2_subtitle }
+#endif
 };
 
 const zFMVFile* zFMVFileGetFile(eFMVFile fmvId)

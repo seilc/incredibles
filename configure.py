@@ -678,7 +678,7 @@ config.libs = [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zExplosion.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zFire.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zFlameEmitter.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU"), "in/GAME/zFMV.cpp"),
+            GameObject(MatchingFor("US", "FR", "EU", "SEP13"), "in/GAME/zFMV.cpp"),
             GameObject(Matching, "in/GAME/zFX.cpp"),
             GameObject(Matching, "in/GAME/zFXRibbonPool.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zGame.cpp"),
