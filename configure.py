@@ -642,7 +642,7 @@ config.libs = [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iTRC.cpp"),
             GameObject(Matching, "in/Core/gc/iAnim.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zZipLine.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zAnimCache.cpp"),
+            GameObject(Matching, "in/GAME/zAnimCache.cpp"),
             GameObject(Matching, "in/GAME/zAnimList.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zAssetTypes.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zBulletTime.cpp"),

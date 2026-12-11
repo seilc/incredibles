@@ -10,7 +10,11 @@
 
 #include <cmath>
 
+#if IN_JUL19
+#define kMaxSamples 5120
+#else
 #define kMaxSamples 2560
+#endif
 #define kMaxCachedAnimations 32
 
 namespace {
