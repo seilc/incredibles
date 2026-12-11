@@ -21,7 +21,9 @@ struct zSurfacePropTexAnim
     U32 group;
     U32 group_idx;
     xBase* group_ptr;
+#if !IN_JUL19
     RwTexture** txtr_animList;
+#endif
 };
 
 struct zSurfacePropUVFX
@@ -54,7 +56,9 @@ struct zSurfaceProps
     zSurfacePropTexAnim texanim[2];
     U32 uvfx_flags;
     zSurfacePropUVFX uvfx[2];
+#if !IN_JUL19
     RwTexture* txtr_matFXDualMap;
+#endif
 };
 
 #define zSurfaceGetProps(surf) ((zSurfaceProps*)((surf)->moprops))

@@ -764,6 +764,7 @@ static void xEntAddToPos(xEnt* ent, const xVec3* dpos)
 
 static S32 setMaterialTextureRestore;
 
+#if !IN_JUL19
 inline RwTexture* LocateSurfTexture_TexAnim(zSurfaceProps* surfProp, S32 idx_pass)
 {
     RwTexture* txtr = NULL;
@@ -775,6 +776,7 @@ inline RwTexture* LocateSurfTexture_TexAnim(zSurfaceProps* surfProp, S32 idx_pas
 
     return txtr;
 }
+#endif
 
 void xEntSetupPipeline(xModelInstance* model)
 {
@@ -795,6 +797,41 @@ void xEntSetupPipeline(xSurface* surf, RpAtomic* model)
 
     zSurfaceProps* pp = (zSurfaceProps*)surf->moprops;
 
+#if IN_JUL19
+    if (pp->texanim_flags & SURF_TEXANIM_ON) {
+        xGroup* g = (xGroup*)zSceneFindObject(pp->texanim[0].group);
+        if (g) {
+            U32 texid = xGroupGetItem(g, pp->texanim[0].group_idx);
+            RwTexture* texptr = (RwTexture*)xSTFindAsset(texid);
+            if (texptr) {
+                iModelSetMaterialTexture(model, texptr);
+                setMaterialTextureRestore = TRUE;
+            }
+        }
+    }
+
+    if (pp->texanim_flags & SURF_TEXANIM_ON2) {
+        xGroup* g = (xGroup*)zSceneFindObject(pp->texanim[1].group);
+        if (g) {
+            U32 texid = xGroupGetItem(g, pp->texanim[1].group_idx);
+            RwTexture* texptr = (RwTexture*)xSTFindAsset(texid);
+            if (texptr) {
+                xFXanimUV2PSetTexture(texptr);
+                setPipeline = TRUE;
+            }
+        }
+    }
+    else if (pp->uvfx_flags & UVANIM_FLAG_ON2) {
+        RwTexture* texptr = (RwTexture*)xSTFindAsset(pp->asset->matfx.dualmapID);
+        if (texptr) {
+            xFXanimUV2PSetTexture(texptr);
+            setPipeline = TRUE;
+        }
+    }
+    else {
+        xFXanimUV2PSetTexture(NULL);
+    }
+#else
     if (pp->texanim_flags & SURF_TEXANIM_ON) {
         S32 tdx = 0;
         RwTexture* texptr = LocateSurfTexture_TexAnim(pp, tdx);
@@ -819,6 +856,7 @@ void xEntSetupPipeline(xSurface* surf, RpAtomic* model)
             setPipeline = TRUE;
         }
     }
+#endif
 
     if (pp->uvfx_flags & (UVANIM_FLAG_ON | UVANIM_FLAG_ON2)) {
         setPipeline = TRUE;
