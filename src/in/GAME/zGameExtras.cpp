@@ -440,9 +440,11 @@ inline void GEC_CheatFlagToggle(S32 flg)
 
 void zGameCheatsUpdate(F32 dt)
 {
+#if !IN_JUL19
     if (GCN_DEMO_PARAM) {
         return;
     }
+#endif
 
     if (zGameModeGet() != eGameMode_Pause) {
         return;
