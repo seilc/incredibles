@@ -499,14 +499,27 @@ S32 iSGTgtHaveRoomStartup(st_ISGSESSION* isgdata, S32, S32 fsize, const char*, c
     st_ISG_MEMCARD_DATA* mcdata = NULL;
     S32 i = 0;
 
-    if (isgdata->idx_actvcard < 0) return result;
+    if (isgdata->idx_actvcard < 0) {
+#if IN_SEP13
+        printf("Early out: if ( isgdata->idx_actvcard < 0\n");
+#endif
+        return result;
+    }
 
     mcdata = &isgdata->physcard[isgdata->idx_actvcard];
 
-    if (!mcdata->ismounted) return result;
+    if (!mcdata->ismounted) {
+#if IN_SEP13
+        printf("Early out: if ( !mcdata->ismounted\n");
+#endif
+        return result;
+    }
 
     S32 gameFileCount = 0;
     if (!fname) {
+#if IN_SEP13
+        printf("fname is NULL this is correct\n");
+#endif
         for (i = 0; i < ISG_MAX_SAVEGAME; i++) {
             iTRC_CHECK();
 
@@ -517,7 +530,13 @@ S32 iSGTgtHaveRoomStartup(st_ISGSESSION* isgdata, S32, S32 fsize, const char*, c
         }
     }
 
+#if IN_SEP13
+    printf("calling iSG_isSpaceForFile\n");
+#endif
     result = iSG_isSpaceForFile(mcdata, fsize, fname, needbyte, availbyte, needFile);
+#if IN_SEP13
+    printf("Result is %i\n", result);
+#endif
 
 #if IN_SEP12 || IN_SEP13
     if (gameFileCount >= ISG_MAX_SAVEGAME) {
@@ -525,10 +544,20 @@ S32 iSGTgtHaveRoomStartup(st_ISGSESSION* isgdata, S32, S32 fsize, const char*, c
     }
 
     if (gameFileCount != 0 && needFile != 0) {
+#if IN_SEP13
+        printf("GameFileCount != 0 && needFile != 0\n");
+#endif
         *needFile = 0;
+#if IN_SEP13
+        if (*needbyte <= *availbyte) {
+            printf("*needbyte %i <= *availbyte %i", *needbyte, *availbyte);
+        }
+        return 1;
+#else
         if (*needbyte <= *availbyte) {
             return 1;
         }
+#endif
     }
 #else
     if (gameFileCount > 0 && *needbyte > *availbyte) {
@@ -1126,6 +1155,9 @@ static S32 iSG_isSpaceForFile(st_ISG_MEMCARD_DATA* mcdata, S32 fsize, const char
     s32 freefile = 0;
 
     if (!mcdata->ismounted) {
+#if IN_SEP13
+        printf("returning early because it's not mounted\n");
+#endif
         return haveroom;
     }
 
@@ -1137,6 +1169,9 @@ static S32 iSG_isSpaceForFile(st_ISG_MEMCARD_DATA* mcdata, S32 fsize, const char
     do {
         rc = CARDFreeBlocks(mcdata->myphys, &freebyte, &freefile);
     } while (rc == CARD_RESULT_BUSY);
+#if IN_SEP13
+    printf("CARDFreeBlocks result=%i, freebytes =%i freefile=%i\n", rc, freebyte, freefile);
+#endif
 
     if (rc == CARD_RESULT_READY) {
         if (amtfree) {
@@ -1146,6 +1181,9 @@ static S32 iSG_isSpaceForFile(st_ISG_MEMCARD_DATA* mcdata, S32 fsize, const char
             *amtneed = needamt / mcdata->sectsize;
         }
     } else {
+#if IN_SEP13
+        printf("Failing early because the card isn't ready\n");
+#endif
         return haveroom;
     }
 
@@ -1153,13 +1191,22 @@ static S32 iSG_isSpaceForFile(st_ISG_MEMCARD_DATA* mcdata, S32 fsize, const char
 
     rc = iSG_get_finfo(mcdata, fname);
     if (rc) {
+#if IN_SEP13
+        printf("File exists that we can reuse\n");
+#endif
         if (needFiles) *needFiles = MAX(0, *needFiles - 1);
 
         if (needamt <= mcdata->statcache.length + freebyte) {
             haveroom = 1;
         }
     } else {
+#if IN_SEP13
+        printf("File does NOT exist\n");
+#endif
         if (needamt <= freebyte && freefile > 0) {
+#if IN_SEP13
+            printf("WE HAVE ROOM!! needamnt (%i) <= freebyte (%i) && freefile (%i) > 0\n", needamt, freebyte, freefile);
+#endif
             haveroom = 1;
         }
     }
@@ -1632,14 +1679,23 @@ static S32 iSG_mc_fopen(st_ISG_MEMCARD_DATA* mcdata, const char* fname, S32 fsiz
     CARDFileInfo* finf = &mcdata->cur_finf;
     CARDStat* stat = &mcdata->cur_stat;
 
+#if IN_SEP13
+    printf("Trying to open \"%s\" (%i) mode %i\n", fname, fsize, mode);
+#endif
     if (whyFail) *whyFail = ISG_OPERR_NONE;
 
     if (mode == ISG_IOMODE_READ) {
         do {
             rc = CARDOpen(mcdata->myphys, fname, finf);
         } while (rc == CARD_RESULT_BUSY);
+#if IN_SEP13
+        printf("CardOpen returned %i\n", rc);
+#endif
 
         if (rc == CARD_RESULT_READY) {
+#if IN_SEP13
+            printf("Open is successful\n");
+#endif
             result = 1;
         }
     } else {
@@ -1687,6 +1743,9 @@ static S32 iSG_mc_fopen(st_ISG_MEMCARD_DATA* mcdata, const char* fname, S32 fsiz
         do {
             rc = CARDGetStatus(mcdata->myphys, finf->fileNo, stat);
         } while (rc == CARD_RESULT_BUSY);
+#if IN_SEP13
+        printf("CardGetStatus returned %i\n", rc);
+#endif
 
         if (rc == CARD_RESULT_READY) {
             result = 1;
