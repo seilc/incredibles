@@ -2318,18 +2318,16 @@ namespace zNPC
         return HASH_NPC;
     }
 
+#if !IN_JUL19
     void human_throwable::culling_changed()
     {
         if (baseFlags & k_XBASE_IS_UPDATE_CULLED) {
             U32 type = xStrHash("projectile");
             behavior* current = get_current_behavior();
             if (current && current->type == type) {
-#if IN_JUL19
-                kill();
-#else
                 kill(false);
-#endif
             }
         }
     }
+#endif
 } // namespace zNPC

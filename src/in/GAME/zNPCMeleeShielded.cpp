@@ -164,7 +164,11 @@ namespace zNPC
         start = mat.pos + mat.at * shift;
         end = mat.pos + mat.up * offset + mat.at * shift;
         right = mat.right;
+#if IN_JUL19
+        ElectricitySystem::emit(&start, &end, emit_remaining, dt, &electricity_config, &right);
+#else
         ElectricitySystem::emit(&start, &end, emit_remaining, dt, 0x74, 0xFF, 0xFF, &electricity_config, &right);
+#endif
     }
 
     void shield_protect::add_states(xAnimTable* table)

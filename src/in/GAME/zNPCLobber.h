@@ -163,8 +163,10 @@ namespace zNPC
         BEHAVIOR_ANIM_CALLBACK(human_lob, common, can_shoot_player)
 
         virtual const char* getName() { return "human_lob"; }
+#if !IN_JUL19
         virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
                                   xBase* toParamWidget, U32 toParamWidgetID);
+#endif
         virtual void add_states(xAnimTable* table);
         virtual void add_transitions(xAnimTable* table);
         virtual void update(F32 dt);
@@ -190,6 +192,9 @@ namespace zNPC
         stuck stuck_state;
         home home_state;
         scramble scramble_state;
+#if IN_JUL19
+        ledge_thrown ledge_thrown_state; // GUESSED NAME
+#endif
         npc_jump npc_jump_state;
         chase chase_state;
         busy busy_state;

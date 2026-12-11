@@ -50,7 +50,9 @@ namespace zNPC
         virtual ~human_throwable() {}
         virtual void scene_setup();
         virtual U32 get_throw_anim_code();
+#if !IN_JUL19
         virtual void culling_changed();
+#endif
     };
 
     struct projectile : move
@@ -193,6 +195,12 @@ namespace zNPC
 
     struct defend : npc_move
     {
+#if IN_JUL19
+        bool move_to_set;
+        U8 wait_count;
+        xVec3 position;
+        F32 detect_radius;
+#endif
         virtual const char* getName() { return "defend"; }
         virtual void add_states(xAnimTable* table);
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
@@ -219,6 +227,30 @@ namespace zNPC
         virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
                                   xBase* toParamWidget, U32 toParamWidgetID);
     };
+
+#if IN_JUL19
+    struct ledge_thrown : behavior_implementation<common>
+    {
+        // GUESSED NAMES
+        xVec3 direction;
+        xVec3 start_position;
+        bool below_hand;
+        bool falling;
+
+        ledge_thrown();
+
+        virtual const char* getName() { return "ledge_thrown"; }
+        virtual void add_states(xAnimTable* table);
+        virtual void update(F32 dt);
+        virtual bool runnable(F32 dt);
+        virtual void before_anim_matrices(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 boneCount);
+        virtual void enter_state(const behavior_implementation<common>* prev_behavior);
+
+        void UpdatePosition(F32 dt);
+        void UpdatePositionFalling(F32 dt);
+        void UpdateRotation(F32 dt);
+    };
+#endif
 
     struct run_attack : move
     {

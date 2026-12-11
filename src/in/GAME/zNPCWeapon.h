@@ -47,8 +47,13 @@ namespace zNPC
         static void setup();
         static void scene_setup();
         static void add_tweaks(const char* prefix, config* cfg);
+#if IN_JUL19
+        static void emit(const xVec3* start_pos, const xVec3* end_pos, F32& emit_remaining, F32 dt, const config* cfg,
+                         const xVec3* right);
+#else
         static void emit(const xVec3* start_pos, const xVec3* end_pos, F32& emit_remaining, F32 dt, U8 r, U8 g,
                          U8 b, const config* cfg, const xVec3* right);
+#endif
         static S32 update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*);
     };
 

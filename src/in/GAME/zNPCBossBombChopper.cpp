@@ -261,8 +261,12 @@ namespace zNPC
             xModelTagEval(owner->model, &tag, &bomb_pos_start);
             bomb_pos_end = bomb_pos_start;
             bomb_pos_end.y += 0.1f;
+#if IN_JUL19
+            ElectricitySystem::emit(&bomb_pos_start, &bomb_pos_end, flash_emit_remaining, dt, &flash_config, &g_O3);
+#else
             ElectricitySystem::emit(&bomb_pos_start, &bomb_pos_end, flash_emit_remaining, dt, 0xFF, 0xFF, 0xFF,
                                     &flash_config, &g_O3);
+#endif
         }
     }
 

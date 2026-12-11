@@ -93,8 +93,13 @@ namespace zNPC
     {
     }
 
+#if IN_JUL19
+    void ElectricitySystem::emit(const xVec3* start_pos, const xVec3* end_pos, F32& emit_remaining, F32 dt,
+                                 const config* cfg, const xVec3* right)
+#else
     void ElectricitySystem::emit(const xVec3* start_pos, const xVec3* end_pos, F32& emit_remaining, F32 dt, U8 r,
                                  U8 g, U8 b, const config* cfg, const xVec3* right)
+#endif
     {
         if (need_setup) {
             scene_setup();
@@ -131,7 +136,9 @@ namespace zNPC
                 p->width_delta = xurand() * (cfg->size_width_delta_max - cfg->size_width_delta_min) +
                                  cfg->size_width_delta_min;
                 p->width = p->width_delta * time_passed + cfg->width;
+#if !IN_JUL19
                 p->color = (b << 8) + (g << 16) + (r << 24);
+#endif
                 p->alpha_scale = 255.9f / cfg->lifetime;
 
                 U32 rnd = xrand_RandomInt32();
@@ -388,8 +395,13 @@ namespace zNPC
                     weaponInstance[i].mat.pos + weaponInstance[i].mat.at * ElectricitySystem::default_config.end_offset;
 
                 if (electricity_enabled) {
+#if IN_JUL19
+                    ElectricitySystem::emit(&weaponInstance[i].start, &weaponInstance[i].end, emit_remaining, dt,
+                                            &ElectricitySystem::default_config, &g_O3);
+#else
                     ElectricitySystem::emit(&weaponInstance[i].start, &weaponInstance[i].end, emit_remaining, dt,
                                             glow_r, glow_g, glow_b, &ElectricitySystem::default_config, &g_O3);
+#endif
                 }
             }
 

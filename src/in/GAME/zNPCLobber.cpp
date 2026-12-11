@@ -69,6 +69,7 @@ namespace zNPC
         flash_time = 0.0f;
     }
 
+#if !IN_JUL19
     bool human_lob::system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
                                  U32 toParamWidgetID)
     {
@@ -80,6 +81,7 @@ namespace zNPC
 
         return lob_generic<move>::system_event(from, to, toEvent, toParam, toParamWidget, toParamWidgetID);
     }
+#endif
 
     void human_lob::enter_state(const behavior_implementation<common>* prev_behavior)
     {
@@ -139,8 +141,12 @@ namespace zNPC
             }
             bomb_pos_end = bomb_pos_start;
             bomb_pos_end.y += 0.1f;
+#if IN_JUL19
+            ElectricitySystem::emit(&bomb_pos_start, &bomb_pos_end, emit_remaining, dt, &flash_config, &g_O3);
+#else
             ElectricitySystem::emit(&bomb_pos_start, &bomb_pos_end, emit_remaining, dt, 0, 0x96, 0xFF,
                                     &flash_config, &g_O3);
+#endif
         }
     }
 
@@ -213,6 +219,9 @@ namespace zNPC
         add_behavior(&npc_jump_state, -1);
         add_behavior(&carry_state, -1);
         add_behavior(&projectile_state, -1);
+#if IN_JUL19
+        add_behavior(&ledge_thrown_state, -1);
+#endif
     }
 
     void lobber::setup()
