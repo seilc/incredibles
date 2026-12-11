@@ -57,10 +57,17 @@ xTWEAKABLE U8 dff_alpha = 128;
 xTWEAKABLE S32 override_width = TRUE;
 xTWEAKABLE F32 yscale = 1.0f;
 xTWEAKABLE bump_layer bump_layers[4] = {
+#if IN_SEP12 || IN_SEP13
+    { 0.0f, 0.0f, 1.0f, 0.0f, 0.25f, 0x60 },
+    { 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0x40 },
+    { 0.25f, 0.1f, 1.0f, -1.0f, 1.5f, 0x20 },
+    { 0.69f, 0.47f, 1.0f, 1.0f, 3.0f, 0x40 },
+#else
     { 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0x60 },
     { 0.0f, 0.0f, 0.0f, 1.0f, 2.0f, 0x40 },
     { 0.25f, 0.1f, 1.0f, -1.0f, 3.0f, 0x20 },
     { 0.69f, 0.47f, 1.0f, 1.0f, 4.0f, 0x40 },
+#endif
 };
 xTWEAKABLE S32 num_bump_layers = 4;
 static RwTexture* bumpTex;
@@ -112,7 +119,11 @@ static void iWaterBumpGenRenderLayer(RwCamera* camera, RwTexture* texture, F32 u
     RwIm2DVertexSetScreenY(&vx[0], 0.0f);
     RwIm2DVertexSetScreenZ(&vx[0], RwIm2DGetNearScreenZ());
     RwIm2DVertexSetRecipCameraZ(&vx[0], recipZ);
+#if IN_SEP12 || IN_SEP13
+    RwIm2DVertexSetIntRGBA(&vx[0], 255, 255, 255, alpha);
+#else
     RwIm2DVertexSetIntRGBA(&vx[0], alpha, alpha, alpha, 255);
+#endif
     RwIm2DVertexSetU(&vx[0], u, recipZ);
     RwIm2DVertexSetV(&vx[0], v, recipZ);
 
@@ -120,7 +131,11 @@ static void iWaterBumpGenRenderLayer(RwCamera* camera, RwTexture* texture, F32 u
     RwIm2DVertexSetScreenY(&vx[1], crh);
     RwIm2DVertexSetScreenZ(&vx[1], RwIm2DGetNearScreenZ());
     RwIm2DVertexSetRecipCameraZ(&vx[1], recipZ);
+#if IN_SEP12 || IN_SEP13
+    RwIm2DVertexSetIntRGBA(&vx[1], 255, 255, 255, alpha);
+#else
     RwIm2DVertexSetIntRGBA(&vx[1], alpha, alpha, alpha, 255);
+#endif
     RwIm2DVertexSetU(&vx[1], u, recipZ);
     RwIm2DVertexSetV(&vx[1], v + scale, recipZ);
 
@@ -128,7 +143,11 @@ static void iWaterBumpGenRenderLayer(RwCamera* camera, RwTexture* texture, F32 u
     RwIm2DVertexSetScreenY(&vx[2], 0.0f);
     RwIm2DVertexSetScreenZ(&vx[2], RwIm2DGetNearScreenZ());
     RwIm2DVertexSetRecipCameraZ(&vx[2], recipZ);
+#if IN_SEP12 || IN_SEP13
+    RwIm2DVertexSetIntRGBA(&vx[2], 255, 255, 255, alpha);
+#else
     RwIm2DVertexSetIntRGBA(&vx[2], alpha, alpha, alpha, 255);
+#endif
     RwIm2DVertexSetU(&vx[2], u + scale, recipZ);
     RwIm2DVertexSetV(&vx[2], v, recipZ);
 
@@ -136,7 +155,11 @@ static void iWaterBumpGenRenderLayer(RwCamera* camera, RwTexture* texture, F32 u
     RwIm2DVertexSetScreenY(&vx[3], crh);
     RwIm2DVertexSetScreenZ(&vx[3], RwIm2DGetNearScreenZ());
     RwIm2DVertexSetRecipCameraZ(&vx[3], recipZ);
+#if IN_SEP12 || IN_SEP13
+    RwIm2DVertexSetIntRGBA(&vx[3], 255, 255, 255, alpha);
+#else
     RwIm2DVertexSetIntRGBA(&vx[3], alpha, alpha, alpha, 255);
+#endif
     RwIm2DVertexSetU(&vx[3], u + scale, recipZ);
     RwIm2DVertexSetV(&vx[3], v + scale, recipZ);
 
@@ -158,7 +181,9 @@ static S32 iWaterBumpGenBegin(RwCamera* bumpCamera, RwRGBA* bgColor)
         return FALSE;
     }
 
+#if !IN_SEP12 && !IN_SEP13
     GXSetDither(GX_FALSE);
+#endif
 
     return TRUE;
 }
@@ -167,18 +192,29 @@ static S32 iWaterUpdateEMBM(F32, S32 check);
 
 static void iWaterBumpGenEnd()
 {
+#if !IN_SEP12 && !IN_SEP13
     GXSetDither(GX_TRUE);
+#endif
 
     RwCameraEndUpdate(bumpCamera);
 
     RwGameCubeCameraTextureFlush(RwCameraGetRaster(bumpCamera), FALSE);
+#if !IN_SEP12 && !IN_SEP13
     GXPixModeSync();
+#endif
 
     if (saveCamera) {
         RwCameraBeginUpdateWrapper(saveCamera);
     }
 
+#if IN_SEP12 || IN_SEP13
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    TextureDiffBumpRGBA8(bumpTex);
+#else
     iWaterUpdateEMBM(xglobals->update_dt, FALSE);
+#endif
 }
 
 static RwTexture* iWaterBumpGen(RwTexture* bump, RwTexture* src)
@@ -245,6 +281,9 @@ static void iWaterObjectRender(xEnt* ent)
 
 xEnt* waterObjects[8];
 U32 numWaterObjects;
+#if IN_SEP12 || IN_SEP13
+F32 bw_factor = 0.001f;
+#endif
 static RpAtomicCallBackRender defaultRenderCB;
 
 static RpAtomic* iWaterAtomicRender(RpAtomic* atomic)
@@ -331,19 +370,33 @@ void iWaterSceneEnter(RpWorld*)
 
     switch (globals.sceneCur->sceneID) {
     case IDTAG('N','J','0','1'):
+#if IN_SEP12 || IN_SEP13
+        WATER_PRESET(0.07f, 0.2f, 1.0f);
+#else
         WATER_PRESET(0.105f, 0.2f, 1.0f);
+#endif
         break;
     case IDTAG('N','J','0','2'):
+#if IN_SEP12 || IN_SEP13
+        WATER_PRESET(0.2f, 0.12f, 1.0f);
+#else
         WATER_PRESET(0.3f, 0.12f, 1.0f);
+#endif
         break;
     case IDTAG('H','S','0','1'):
     case IDTAG('F','T','0','4'):
     default:
+#if !IN_SEP12 && !IN_SEP13
         WATER_PRESET(0.045f, 0.4f, 1.0f);
         break;
+#endif
     case IDTAG('F','T','0','1'):
     case IDTAG('N','I','0','3'):
+#if IN_SEP12 || IN_SEP13
+        WATER_PRESET(0.03f, 0.4f, 1.0f);
+#else
         WATER_PRESET(0.045f, 0.15f, 1.0f);
+#endif
         break;
     }
 }
@@ -369,6 +422,7 @@ void iWaterSceneExit()
         bumpTex = NULL;
     }
 
+#if !IN_SEP12 && !IN_SEP13
     if (iWaterDirectionalLight) {
         RwFrame* frame = RpLightGetFrame(iWaterDirectionalLight);
 
@@ -379,11 +433,15 @@ void iWaterSceneExit()
         RpLightDestroy(iWaterDirectionalLight);
         iWaterDirectionalLight = NULL;
     }
+#endif
 }
 
+#if !IN_SEP12 && !IN_SEP13
 xTWEAKABLE xVec3 camscale = { 0.0f, 0.0f, 0.0f };
+#endif
 
-static S32 iWaterUpdateEMBM(F32, S32 check)
+// GUESSED NAMES: dt
+static S32 iWaterUpdateEMBM(F32 dt, S32 check)
 {
     if (!check) {
         RpMultiTexture* mt;
@@ -400,6 +458,7 @@ static S32 iWaterUpdateEMBM(F32, S32 check)
         static xTWEAKABLE F32 uvscale = 1280.0f;
         static xTWEAKABLE F32 range_scale = 1.0f;
 
+#if !IN_SEP12 && !IN_SEP13
         if (bump == bumpTex) {
             TextureDiffBumpRGBA8(bumpTex, range_scale);
         } else {
@@ -409,6 +468,7 @@ static S32 iWaterUpdateEMBM(F32, S32 check)
 
         if (!env || !bump)
             return FALSE;
+#endif
         RwTextureSetFilterMode(bump, rwFILTERLINEARMIPLINEAR);
         RwTextureSetAddressing(bump, rwTEXTUREADDRESSWRAP);
         RwTextureSetFilterMode(env, rwFILTERLINEARMIPLINEAR);
@@ -420,7 +480,17 @@ static S32 iWaterUpdateEMBM(F32, S32 check)
         RpMultiTextureSetTexture(mt, 2, env);
         rasSize = RwRasterGetWidth(RwTextureGetRaster(bump));
 
+#if IN_SEP12 || IN_SEP13
+        static F32 bw_angle = 0.0f;
+        bw_angle += dt;
+        if (bw_angle > M_PI) {
+            bw_angle -= 2.0f * M_PI;
+        }
+
+        scale = (uvscale / rasSize) * (BumpWidth * (1.0f - bw_factor) + bw_factor * (BumpWidth * icos(bw_angle)));
+#else
         scale = BumpWidth * (uvscale / rasSize);
+#endif
 
         config->texMtx[0].data[0][0] = scale;
         config->texMtx[0].data[1][1] = scale;
@@ -428,6 +498,7 @@ static S32 iWaterUpdateEMBM(F32, S32 check)
         config->texMtx[1].data[1][1] = 0.5f * -BumpHeight;
         config->kreg[0].alpha = 255.0f * Shininess;
 
+#if !IN_SEP12 && !IN_SEP13
         RwFrame* frame = RpLightGetFrame(iWaterDirectionalLight);
 
         xVec3 at;
@@ -444,6 +515,7 @@ static S32 iWaterUpdateEMBM(F32, S32 check)
 
         FxFrameArray[1] = NULL;
         RpGameCubeMTSetMiscFrameArray(FxFrameArray, NUM_FX_FRAMES);
+#endif
 
         if (EnvMode == 0) {
             config->tevStages[3].op.colorA = rpGX_CC_CPREV;
@@ -482,14 +554,20 @@ void iWaterEnable(RpAtomic* atomic)
     }
 }
 
+#if !IN_SEP12 && !IN_SEP13
 xTWEAKABLE xVec3 NJ02start = { -269.0f, 6.8f, -162.0f };
+#endif
 
-void iWaterUpdate(F32)
+// GUESSED NAMES: args
+void iWaterUpdate(F32 dt)
 {
     if (gGCwaterDisable) {
         return;
     }
 
+#if IN_SEP12 || IN_SEP13
+    iWaterUpdateEMBM(dt, FALSE);
+#else
     if (override_width) {
         switch (globals.sceneCur->sceneID) {
         case IDTAG('N','J','0','2'):
@@ -501,6 +579,7 @@ void iWaterUpdate(F32)
             break;
         }
     }
+#endif
 
     for (S32 i = 0; i < numWaterObjects; i++) {
         iModelSetMaterialAlpha(waterObjects[i]->model->Data, dff_alpha);
