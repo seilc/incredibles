@@ -56,7 +56,11 @@ namespace zNPC
             xVec2 vertex_a = { vertex_a_3d.x, vertex_a_3d.z };
             xVec2 vertex_b = { vertex_b_3d.x, vertex_b_3d.z };
             xVec2 contact;
+#if IN_JUL19
+            F32 d = distance(position, vertex_a, vertex_b, &contact);
+#else
             F32 d = xMath2DistancePointToLine(contact, position, vertex_a, vertex_b);
+#endif
 
             if (d < check_radius) {
                 F32 r, s;
@@ -187,7 +191,11 @@ namespace zNPC
             xVec2 vertex_b = { vertex_b_3d.x, vertex_b_3d.z };
             xVec2 position_2d = { position.x, position.z };
             xVec2 contact;
+#if IN_JUL19
+            F32 d = distance(position_2d, vertex_a, vertex_b, &contact);
+#else
             F32 d = xMath2DistancePointToLine(contact, position_2d, vertex_a, vertex_b);
+#endif
             U8 portal_triangle = sub_mesh->portal[tri_index * 3 + i];
 
             if (d >= radius) {
@@ -328,7 +336,11 @@ namespace zNPC
             xVec2 vertex_a = { vertex_a_3d.x, vertex_a_3d.z };
             xVec2 vertex_b = { vertex_b_3d.x, vertex_b_3d.z };
             xVec2 test_point;
+#if IN_JUL19
+            F32 test_distance = distance(point, vertex_a, vertex_b, &test_point);
+#else
             F32 test_distance = xMath2DistancePointToLine(test_point, point, vertex_a, vertex_b);
+#endif
 
             if (test_distance < closest_distance) {
                 closest_distance = test_distance;
@@ -353,6 +365,49 @@ namespace zNPC
 
     xVec2 navigation_mesh::get_closest_point(const xVec3& point, S32& closest_sub_mesh, S32& closest_triangle) const
     {
+#if IN_JUL19
+        xVec2 closest_point;
+        F32 smallest_distance = HUGE;
+        if (!asset) {
+            closest_point.x = point.x;
+            closest_point.y = point.z;
+            return closest_point;
+        }
+
+        for (S32 m = 0; m < asset->num_sub_meshes; m++) {
+            const xAsset::navigation_mesh::sub_mesh* sub_mesh = &asset->sub_meshes[m];
+
+            for (S32 i = 0; i < sub_mesh->num_triangles; i++) {
+                for (S32 j = 0; j < 3; j++) {
+                    U8 flags = sub_mesh->portal[i * 3 + j];
+                    if (flags == NO_TRIANGLE) {
+                        S32 next_vertex = j < 2 ? j + 1 : 0; // GUESSED NAME
+                        xVec3 vertex_a = sub_mesh->vertices[sub_mesh->triangles[i][j]];
+                        xVec3 vertex_b = sub_mesh->vertices[sub_mesh->triangles[i][next_vertex]];
+                        xVec2 portal_point;
+                        xVec2 pointXZ;
+                        pointXZ.assign(point.x, point.z);
+                        xVec2 vertex_aXZ;
+                        vertex_aXZ.assign(vertex_a.x, vertex_a.z);
+                        xVec2 vertex_bXZ;
+                        vertex_bXZ.assign(vertex_b.x, vertex_b.z);
+                        F32 portal_distance = distance(pointXZ, vertex_aXZ, vertex_bXZ, &portal_point);
+                        F32 y_diff = point.y - sub_mesh->get_height(i, portal_point);
+                        portal_distance = xsqrt(xsqr(portal_distance) + xsqr(y_diff));
+
+                        if (smallest_distance > portal_distance) {
+                            smallest_distance = portal_distance;
+                            closest_point = portal_point;
+                            closest_triangle = i;
+                            closest_sub_mesh = m;
+                        }
+                    }
+                }
+            }
+        }
+
+        return closest_point;
+#else
         if (!asset) {
             xVec2 pointXZ = { point.x, point.z };
             return pointXZ;
@@ -403,6 +458,7 @@ namespace zNPC
 
         xVec2 closest_point = { closest_point_x, closest_point_y };
         return closest_point;
+#endif
     }
 
     xVec3 navigation_mesh::get_closest_point(const xVec3& point) const
@@ -679,7 +735,11 @@ namespace zNPC
             return (P - A).length();
         }
 
+#if IN_JUL19
+        F32 projected_distance = P.dot(D) - A.dot(D);
+#else
         F32 projected_distance = (P - A).dot(D);
+#endif
         if (projected_distance < 0.0f) {
             if (point) {
                 *point = A;
@@ -694,6 +754,17 @@ namespace zNPC
             return (P - B).length();
         }
 
+#if IN_JUL19
+        if (point) {
+            *point = A + D * projected_distance;
+        }
+
+        F32 _math = (P - A).length2() - xsqr(projected_distance);
+        if (_math < 0.0f) {
+            _math = 0.0f;
+        }
+        return xsqrt(_math);
+#else
         if (!point) {
             static xVec2 our_point;
             point = &our_point;
@@ -701,5 +772,6 @@ namespace zNPC
 
         *point = A + D * projected_distance;
         return (P - *point).length();
+#endif
     }
 } // namespace zNPC
