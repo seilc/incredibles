@@ -4,6 +4,7 @@
 #include "zBehavior.h"
 
 struct zShrapnelAsset;
+struct ptank_pool;
 
 namespace zNPC
 {
@@ -36,11 +37,19 @@ namespace zNPC
             F32 radius;
         };
 
+        struct Particle;
+
         static config default_config;
+        static bool need_setup;
+        static S32 system_id;
+        static RwTexture* texture;
 
         static void setup();
+        static void scene_setup();
+        static void add_tweaks(const char* prefix, config* cfg);
         static void emit(const xVec3* start_pos, const xVec3* end_pos, F32& emit_remaining, F32 dt, U8 r, U8 g,
                          U8 b, const config* cfg, const xVec3* right);
+        static S32 update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*);
     };
 
     struct Weapon : behavior_implementation<common>
@@ -73,9 +82,30 @@ namespace zNPC
         bool electricity_enabled;
         F32 time;
 
-        virtual void enable(bool enabled) { isEnabled = enabled; }
+        static xAnimFile* animExpanding;
+        static xAnimFile* animContracting;
 
         static void initial_scene_setup();
+        static Weapon* AddWeapon(common* owner, projectile& projectile_state);
+
+        virtual const char* getName() { return "Weapon"; }
+        virtual void add_states(xAnimTable* table);
+        virtual void add_transitions(xAnimTable* table);
+        virtual void setup();
+        virtual void exit();
+        virtual void init();
+        virtual void reset();
+        virtual void exit_state();
+        virtual void before_anim_matrices(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 boneCount);
+        virtual void update(F32 dt);
+        virtual void render();
+        virtual void render_extra();
+        virtual bool exclusive() { return isExclusive; }
+        virtual bool runnable(F32 dt);
+        virtual void enable(bool enabled) { isEnabled = enabled; }
+
+        void SetAnim(xAnimFile* anim);
+        void Animate(F32 dt);
     };
 } // namespace zNPC
 
