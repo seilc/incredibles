@@ -110,7 +110,9 @@ public:
     behavior_node* removed_list;
     behavior* current_behavior;
     bool manual_update;
+#if !IN_JUL19
     bool killed;
+#endif
 
     behavior_manager()
     {

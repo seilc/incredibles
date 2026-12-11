@@ -100,7 +100,9 @@ void behavior_manager::init()
 
 void behavior_manager::damage(zCombatDamageInfo& damageInfo)
 {
+#if !IN_JUL19
     killed = false;
+#endif
 
     if (current_behavior && current_behavior->damage(damageInfo)) {
         return;
@@ -108,7 +110,11 @@ void behavior_manager::damage(zCombatDamageInfo& damageInfo)
 
     set_iteration_pointers();
 
+#if IN_JUL19
+    for (behavior_node* i = behavior_list; i != NULL; i = i->iteration_next) {
+#else
     for (behavior_node* i = behavior_list; i != NULL && !killed; i = i->iteration_next) {
+#endif
         if (i->data != current_behavior && i->data->damage(damageInfo)) {
             break;
         }
@@ -146,19 +152,27 @@ void behavior_manager::select_current(F32 dt)
 
 void behavior_manager::update(F32 dt)
 {
+#if !IN_JUL19
     killed = false;
+#endif
 
     if (!manual_update) {
         select_current(dt);
     }
 
+#if !IN_JUL19
     if (killed) {
         return;
     }
+#endif
 
     set_iteration_pointers();
 
+#if IN_JUL19
+    for (behavior_node* i = behavior_list; i != NULL; i = i->iteration_next) {
+#else
     for (behavior_node* i = behavior_list; i != NULL && !killed; i = i->iteration_next) {
+#endif
         if (i->data->exclusive()) {
             i->prev_ran = (current_behavior == i->data);
 
@@ -339,7 +353,9 @@ void behavior_manager::reset()
 {
     exit_states();
 
+#if !IN_JUL19
     killed = false;
+#endif
     current_behavior = NULL;
 
     set_iteration_pointers();
@@ -352,7 +368,9 @@ void behavior_manager::reset()
 
 void behavior_manager::setup()
 {
+#if !IN_JUL19
     killed = false;
+#endif
 
     set_iteration_pointers();
 
@@ -410,7 +428,9 @@ void behavior_manager::exit_states()
 
 void behavior_manager::kill()
 {
+#if !IN_JUL19
     killed = true;
+#endif
 
     set_iteration_pointers();
 
