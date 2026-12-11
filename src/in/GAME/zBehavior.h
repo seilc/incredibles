@@ -2,6 +2,7 @@
 #define ZBEHAVIOR_H
 
 #include "xEnt.h"
+#include "zBase.h"
 #include "zCombat.h"
 #include "xJSP.h"
 
@@ -175,5 +176,19 @@ public:
     }
 
 U32 ErrorCB(xAnimTransition*, xAnimSingle*, void*);
+
+template <class T>
+xAnimTable* create_anim_table(T* manager, en_ZBASETYPE type)
+{
+    xAnimTable* table = xAnimTableNew("AnimTable", type);
+
+    xAnimTableNewState(table, "ERROR", AnimState_EndStop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+    manager->add_states(table);
+
+    xAnimTableNewTransition(table, "*", "ERROR", NULL, ErrorCB, AnimTransition_Default, 0, 0.0f, 0.0f, 0, 0, 0.1f);
+    manager->add_transitions(table);
+
+    return table;
+}
 
 #endif

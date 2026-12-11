@@ -9,6 +9,8 @@
 namespace x
 {
     struct NURBS;
+
+    void* Spline_Read(void*, U32, void* indata, U32 insize, U32* outsize);
 } // namespace x
 
 namespace zAsset
@@ -38,6 +40,8 @@ namespace zAsset
                 spline_path** backward_paths;
             };
         };
+
+        static void* init(void*, U32, void* indata, U32 insize, U32* outsize);
     };
 } // namespace zAsset
 

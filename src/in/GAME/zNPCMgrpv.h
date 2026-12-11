@@ -41,6 +41,10 @@ struct zNPCMgr : RyzMemData
     zNPC::base* FirstAllocFetch(en_npctyp ntyp);
     xEnt* EarlyNPCInst(en_npctyp ntyp);
     xEnt* CreateNPC(xEntAsset* asset);
+
+    // GUESSED NAMES: args
+    xEnt* EarlyNPCInst(U32 ntyp) { return EarlyNPCInst((en_npctyp)ntyp); }
+    void FirstAllocMode(S32 mode) { flg_createForAnim = mode; }
 };
 
 #endif
