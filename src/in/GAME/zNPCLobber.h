@@ -126,6 +126,16 @@ namespace zNPC
             attacker.attack(owner);
             return 0;
         }
+
+        xVec3 get_gun_pos()
+        {
+            if (use_tag) {
+                xVec3 pos;
+                xModelTagEval(owner->model, &gun_tag, &pos);
+                return pos;
+            }
+            return owner->get_bone_world_position_offset(gun, gun_offset);
+        }
     };
 
     struct human_lob : lob_generic<move>

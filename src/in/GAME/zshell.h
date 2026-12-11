@@ -46,6 +46,7 @@ namespace z
         void update(F32 dt);
         void set_mat(xMat4x3* mat) const;
         void render() const;
+        shell() : lightweight<shell, 15>(false) {}
         shell(const xVec3& position, const xVec3& velocity, xEnt* owner, F32 gravity_speed, shell_type* type);
     };
 } // namespace z
