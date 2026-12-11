@@ -45,9 +45,11 @@ RwTexture* xFMVGetTexture(MOVIE* pMovie, U16 looping, U16 freezeframed, U32 star
         return NULL;
     }
 
+#if !IN_SEP12 && !IN_SEP13
     if (!pMovie->hBink) {
         return NULL;
     }
+#endif
 
     if (endframe == 0) {
         endframe = pMovie->hBink->Frames;
@@ -62,16 +64,30 @@ RwTexture* xFMVGetTexture(MOVIE* pMovie, U16 looping, U16 freezeframed, U32 star
     if (!BinkWait(pMovie->hBink)) {
         BinkDoFrame(pMovie->hBink);
 
+#if IN_SEP12 || IN_SEP13
+        RwUInt8* pBits = RwRasterLock(pMovie->pBinkRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
+
+        RwInt32 format = RwRasterGetFormat(pMovie->pBinkRaster);
+#else
         RwUInt8* pBits = RwRasterLock(pBinkRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
 
         RwInt32 format = RwRasterGetFormat(pBinkRaster);
+#endif
         RwInt32 pixformat = format & rwRASTERFORMATPIXELFORMATMASK;
 
+#if IN_SEP12 || IN_SEP13
+        RwInt32 nDestPitch = RwRasterGetStride(pMovie->pBinkRaster);
+
+        BinkCopyToBuffer(pMovie->hBink, pBits, nDestPitch, RwRasterGetHeight(pMovie->pBinkRaster), 0, 0, BINKCOPYALL | BINKSURFACE32);
+
+        RwRasterUnlock(pMovie->pBinkRaster);
+#else
         RwInt32 nDestPitch = RwRasterGetStride(pBinkRaster);
 
         BinkCopyToBuffer(pMovie->hBink, pBits, nDestPitch, RwRasterGetHeight(pBinkRaster), 0, 0, BINKCOPYALL | BINKSURFACE32);
 
         RwRasterUnlock(pBinkRaster);
+#endif
 
         if (pMovie->hBink->Paused != freezeframed) {
             BinkPause(pMovie->hBink, freezeframed);
