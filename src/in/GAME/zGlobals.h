@@ -51,6 +51,9 @@ struct zPlayerGlobals
     U32 ControlOff;
     U32 ControlOnEvent;
     zCheckPoint checkpoint;
+#if IN_JUL19
+    U32 SlideTrackSliding;
+#endif
     xVec3 turnToFace;
     zGrapplePoint* Grapple;
     U8 bCheatMode;
