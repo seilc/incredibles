@@ -187,7 +187,9 @@ private:
     F32 last_mount_offset;
     bool grounded;
     bool was_colliding;
+#if !IN_JUL19
     bool first_frame;
+#endif
     xMat4x3 snap_mat;
 
 public:

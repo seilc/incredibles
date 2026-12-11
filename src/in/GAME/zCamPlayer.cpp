@@ -148,14 +148,18 @@ void zCamPlayer::update(xScene&, F32 dt)
     update_input_theta(dt);
     update_aggression(dt);
     collide_compress();
+#if !IN_JUL19
     if (first_frame) {
         last_basis = basis;
     }
+#endif
     update_path(dt);
     update_result(dt);
     update_pitch(dt);
     apply_basis();
+#if !IN_JUL19
     first_frame = false;
+#endif
     debug_update(dt);
 }
 
@@ -290,7 +294,9 @@ void zCamPlayer::reset()
     reset_pitch();
 
     start_zone.which = 0;
+#if !IN_JUL19
     first_frame = true;
+#endif
 }
 
 void zCamPlayer::reset_zone()
@@ -399,7 +405,9 @@ void zCamPlayer::update_target(F32 dt)
     target_goal.vel = target_goal.motion;
     target_goal.vel /= dt;
 
+#if !IN_JUL19
     if (!globals.player.bCheatMode) {
+#endif
         if (xabs(target_goal.vel.y) > tweak::target::max_vel_y) {
             target_goal.vel.y = tweak::target::max_vel_y;
             xMATCH_SIGN(target_goal.vel.y, target_goal.motion.y);
@@ -422,7 +430,9 @@ void zCamPlayer::update_target(F32 dt)
             target_goal.motion.z = target_goal.vel.z * dt;
             target_goal.extra_motion.z -= target_goal.motion.z;
         }
+#if !IN_JUL19
     }
+#endif
 
     target.loc += target_goal.extra_motion;
     target.extra_motion = target_goal.extra_motion;
@@ -641,9 +651,11 @@ void zCamPlayer::update_input_theta(F32 dt)
 
 void zCamPlayer::update_secondary_clamping(F32 dt)
 {
+#if !IN_JUL19
     if (globals.player.bCheatMode) {
         return;
     }
+#endif
 
     bool have_secondary = (flags & 0x20000) != 0;
     const xEnt* ent = secondary.ent;
@@ -670,7 +682,11 @@ void zCamPlayer::update_secondary_clamping(F32 dt)
     F32 Vscale = 1.0f / CAmag;
     F32 Vx = CAx * Vscale;
     F32 Vz = CAz * Vscale;
+#if IN_JUL19
+    F32 yaw_start = M_PI + basis.theta;
+#else
     F32 yaw_start = M_PI + basis.theta + zone.cur.yaw_offset;
+#endif
     F32 yaw_end;
     if (CAmag > radius) {
         F32 Px, Pz, Qx, Qz;
@@ -681,10 +697,18 @@ void zCamPlayer::update_secondary_clamping(F32 dt)
         F32 dyaw2 = xrmod(M_PI + (yaw_Q - yaw_start)) - M_PI;
         F32 max_dyaw = range_limit(0.5f * fov + margin_angle, 0.0f, M_PI);
         if (0.5f * xabs(dyaw2 - dyaw1) > max_dyaw) {
+#if IN_JUL19
+            yaw_end = xatan2(Cx - Bx, Cz - Bz);
+#else
             yaw_end = zone.cur.yaw_offset + xatan2(Cx - Bx, Cz - Bz);
+#endif
         }
         else if (dyaw1 >= dyaw2) {
+#if IN_JUL19
+            yaw_end = xatan2(Cx - Bx, Cz - Bz);
+#else
             yaw_end = zone.cur.yaw_offset + xatan2(Cx - Bx, Cz - Bz);
+#endif
         }
         else if (dyaw1 >= -max_dyaw) {
             if (dyaw2 <= max_dyaw)
@@ -695,7 +719,11 @@ void zCamPlayer::update_secondary_clamping(F32 dt)
             yaw_end = yaw_start + (dyaw1 + max_dyaw);
         }
     } else {
+#if IN_JUL19
+        yaw_end = xatan2(Cx - Bx, Cz - Bz);
+#else
         yaw_end = zone.cur.yaw_offset + xatan2(Cx - Bx, Cz - Bz);
+#endif
     }
 
     if (yaw_start == yaw_end) return;
