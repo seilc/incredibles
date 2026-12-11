@@ -161,6 +161,11 @@ public:
         return current_behavior;
     }
 
+    const behavior* get_current_behavior() const
+    {
+        return current_behavior;
+    }
+
     void set_manual_update(bool manual)
     {
         manual_update = manual;

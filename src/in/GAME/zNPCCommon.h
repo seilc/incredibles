@@ -134,6 +134,11 @@ namespace zNPC
             return manager.get_current_behavior();
         }
 
+        const behavior* get_current_behavior() const
+        {
+            return manager.get_current_behavior();
+        }
+
         void set_behavior(behavior* new_behavior)
         {
             manager.set_behavior(new_behavior);

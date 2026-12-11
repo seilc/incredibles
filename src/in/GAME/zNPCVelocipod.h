@@ -260,6 +260,11 @@ namespace zNPC
         virtual void before_anim_matrices(xAnimPlay* play, xQuat* quat, xVec3* tran,
                                           S32 boneCount);
 
+        void disable()
+        {
+            enabled = false;
+        }
+
         static bool is_valid_bone(common* npc, S32 index)
         {
             return bone_behavior::is_valid_bone(npc, index, "BladeBone");

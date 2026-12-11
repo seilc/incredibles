@@ -442,6 +442,19 @@ namespace zNPC
         virtual bool runnable(F32) { return true; }
 
         static void static_scene_setup();
+
+        // GUESSED NAMES: args
+        static bool is_valid_bone(common* npc, S32 index)
+        {
+            return bone_behavior::is_valid_bone(npc, index, "EnergyAimBone");
+        }
+
+        // GUESSED NAMES: args
+        void fire(bool firing)
+        {
+            on = firing;
+        }
+
         void recalculate_streams();
         void emit_decal(const xVec3& point, const xVec3& direction);
     };

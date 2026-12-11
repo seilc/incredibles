@@ -129,6 +129,12 @@ namespace zNPC
         zShrapnelAsset* hit_shrapnel;
         zShrapnelAsset* land_shrapnel;
 
+        // GUESSED NAMES: args
+        fall_death(ball_physics* p, S32 pieces) : physics_death(p)
+        {
+            num_pieces = pieces;
+        }
+
         virtual const char* getName() { return "fall_death"; }
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual void add_states(xAnimTable* table);
@@ -148,6 +154,8 @@ namespace zNPC
 
     struct fall_swap_death : fall_death
     {
+        fall_swap_death(ball_physics* p) : fall_death(p, 1) {} // GUESSED NAME
+
         virtual void reset_effects();
         virtual void enter_effects();
     };
