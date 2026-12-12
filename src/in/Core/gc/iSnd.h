@@ -11,7 +11,11 @@
 struct xSndVoiceInfo;
 
 #define ISND_MAX_VOICES (48)
+#if IN_JUL19
+#define ISND_STATIC_BUFFER_SIZE (512 * 1024)
+#else
 #define ISND_STATIC_BUFFER_SIZE (640 * 1024)
+#endif
 
 enum iSndHandle
 {
@@ -50,6 +54,7 @@ void iSndInitSceneLoaded();
 void iSndSceneExit();
 void iSndExit();
 iSndFileInfo* iSndLookup(U32 id);
+#if !IN_JUL19
 bool initBytesToConsume(FSOUND_STREAM* stream);
 bool releaseBytesToConsume(FSOUND_STREAM* stream);
 S32 getBytesToConsume(FSOUND_STREAM* stream);
@@ -58,6 +63,7 @@ void* getDataPtr(FSOUND_STREAM* stream);
 bool setBytesToConsume(FSOUND_STREAM* stream, S32 bytesToConsume);
 bool setFrontBuffer(FSOUND_STREAM* stream, S32 frontBuffer);
 bool setDataPtr(FSOUND_STREAM* stream, void* pData);
+#endif
 S8 iSndExternalCB(FSOUND_STREAM* stream, void* buff, S32 len, void* userdata);
 bool iSndPlay(xSndVoiceInfo* vp);
 void iSndStartStereo(iSndHandle, iSndHandle);
@@ -70,13 +76,16 @@ void iSndStop(xSndVoiceInfo* vp);
 void iSndPause(xSndVoiceInfo* vp, U32 paused);
 void iSndSetVol(xSndVoiceInfo* vp, F32 xVolume);
 void iSndSetPitch(xSndVoiceInfo* pVoice, F32 xpitch);
-void iSndKill();
-void iSndSetExternalCallback(void*);
-void iSndSuspendCD(U32);
-void iSndSuspend();
-void iSndResume();
 #if IN_JUL19
 void iSndDIEDIEDIE();
+#else
+void iSndKill();
+#endif
+void iSndSetExternalCallback(void*);
+void iSndSuspendCD(U32);
+#if !IN_JUL19
+void iSndSuspend();
+void iSndResume();
 #endif
 
 inline U8 iSndVolFromX(F32 fVolume)

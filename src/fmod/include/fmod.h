@@ -1,7 +1,11 @@
 #ifndef _FMOD_H_
 #define _FMOD_H_
 
+#if IN_JUL19
+#define FMOD_VERSION 3.72f
+#else
 #define FMOD_VERSION 3.73f
+#endif
 
 typedef struct FSOUND_SAMPLE FSOUND_SAMPLE;
 typedef struct FSOUND_STREAM FSOUND_STREAM;
@@ -95,6 +99,7 @@ void FSOUND_Update();
 
 void FSOUND_SetSpeakerMode(unsigned int speakermode);
 
+int FSOUND_GetError();
 float FSOUND_GetVersion();
 void FSOUND_GetMemoryStats(unsigned int* currentalloced, unsigned int* maxalloced);
 

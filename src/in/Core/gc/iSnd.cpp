@@ -16,6 +16,7 @@
 
 #define MAX_SND_TABLES (12)
 #define MAX_TEMP_STREAMS (8)
+#if !IN_JUL19
 #define MAX_EXTERNAL_STREAMS (2)
 
 struct ExternalStreamInfo
@@ -25,6 +26,7 @@ struct ExternalStreamInfo
     S32 frontBuffer;
     void* pData;
 };
+#endif
 
 struct sDSPADPCM : FSOUND_GCADPCM_HDR
 {
@@ -51,12 +53,16 @@ struct gcSoundInfoAsset
 };
 
 static void* sSndStaticBuffer;
+#if !IN_JUL19
 ExternalStreamInfo externStreamInfo[MAX_EXTERNAL_STREAMS];
+#endif
 gcSoundInfoAsset sinfoArray[MAX_SND_TABLES];
 U32 sinfoArrayLoaded;
 static xSndVoiceInfo* pTempStreams[MAX_TEMP_STREAMS];
+#if !IN_JUL19
 static bool sOldPauseState[xSndCat_LAST_CATEGORY + 1];
 static F32 sOldVolume[xSndCat_LAST_CATEGORY + 1];
+#endif
 
 static bool loadSoundInfoAsset(U32 uInfoArrayIndex, PKRAssetTOCInfo& rAssetInfo);
 static bool unloadSoundInfoAsset(U32 uInfoArrayIndex);
@@ -80,6 +86,9 @@ void iSndInit()
     }
 
     if (!FSOUND_SetAramBlock(iSystemARAMBasePtrForFMOD(), iSystemARAMSizeForFMOD())) {
+#if IN_JUL19
+        iprintf("%s\n", FMOD_ErrorString(FSOUND_GetError())); // GUESSED TEXT
+#endif
         return;
     }
 
@@ -91,15 +100,22 @@ void iSndInit()
     FSOUND_SetMaxHardwareChannels(ISND_MAX_VOICES);
 
     if (!FSOUND_Init(32000, 0, FSOUND_INIT_GC_INITLIBS)) {
+#if IN_JUL19
+        iprintf("%s\n", FMOD_ErrorString(FSOUND_GetError())); // GUESSED TEXT
+#endif
         return;
     }
 
     FSOUND_3D_SetRolloffFactor(0.0f);
 
+#if IN_JUL19
+    xSndSetMode(xSndMode_Dolby);
+#else
     if (OSGetSoundMode() == OS_SOUND_MODE_MONO)
         xSndSetMode(xSndMode_Mono);
     else
         xSndSetMode(xSndMode_Stereo);
+#endif
 }
 
 void iSndInitSceneLoaded()
@@ -161,6 +177,9 @@ static bool loadSoundInfoAsset(U32 uInfoArrayIndex, PKRAssetTOCInfo& rAssetInfo)
     for (S32 i = 0; i < rSoundAsset.nFSBFiles; i++) {
         rSoundAsset.pFSBFileArray[i] += uSoundInfoOffsetBytes + sizeof(gcSoundInfoAsset);
     }
+#if IN_JUL19
+    rSoundAsset.nOffsetFinalFSBEnd += uSoundInfoOffsetBytes + sizeof(gcSoundInfoAsset);
+#endif
 
     for (S32 i = 0; i < rSoundAsset.nWavFiles; i++) {
         rSoundAsset.pWavInfoArray[i].uSoundInfoIndex = uInfoArrayIndex;
@@ -173,18 +192,29 @@ static bool loadSoundInfoAsset(U32 uInfoArrayIndex, PKRAssetTOCInfo& rAssetInfo)
         else
             uStaticBufferLength = rSoundAsset.uSumFSBSize;
 
+#if IN_JUL19
+        rSoundAsset.pFMusicMod = FMUSIC_LoadSongEx(hipname, rSoundAsset.pFSBFileArray[0], uStaticBufferLength,
+                                                   FSOUND_GCADPCM, NULL, 0);
+#else
         rSoundAsset.pFMusicMod = FMUSIC_LoadSongEx(hipname, rSoundAsset.pFSBFileArray[0], uStaticBufferLength,
                                                    FSOUND_NONBLOCKING | FSOUND_GCADPCM, NULL, 0);
+#endif
 
+#if IN_JUL19
+        S32 nOpenState = FMUSIC_GetOpenState(rSoundAsset.pFMusicMod);
+#else
         volatile S32 nOpenState = FMUSIC_GetOpenState(rSoundAsset.pFMusicMod);
+#endif
 
         while (nOpenState == -2) {
             nOpenState = FMUSIC_GetOpenState(rSoundAsset.pFMusicMod);
+#if !IN_JUL19
             if (iTRC_CHECK()) {
                 zMainShowProgressBar(-1);
                 zMainShowProgressBar(-1);
             }
             iVSync();
+#endif
         }
 
         switch (nOpenState) {
@@ -202,7 +232,9 @@ static bool loadSoundInfoAsset(U32 uInfoArrayIndex, PKRAssetTOCInfo& rAssetInfo)
         }
     }
 
+#if !IN_JUL19
     rSoundAsset.nOffsetFinalFSBEnd += uSoundInfoOffsetBytes + sizeof(gcSoundInfoAsset);
+#endif
 
     if (rSoundAsset.nStreams) {
         FSOUND_Stream_SetBufferSize(500);
@@ -277,6 +309,7 @@ static sDSPADPCM* iSndFindCutsceneHeader(U32 id)
     return NULL;
 }
 
+#if !IN_JUL19
 bool initBytesToConsume(FSOUND_STREAM* stream)
 {
     for (S32 i = 0; i < MAX_EXTERNAL_STREAMS; i++) {
@@ -364,9 +397,14 @@ bool setDataPtr(FSOUND_STREAM* stream, void* pData)
     }
     return false;
 }
+#endif
 
 S8 iSndExternalCB(FSOUND_STREAM* stream, void* buff, S32 len, void* userdata)
 {
+#if IN_JUL19
+    static U32 bytesToConsume = 0;
+    static void* pData = NULL;
+#else
     S32 bytesToConsume = getBytesToConsume(stream);
     S32 frontbuffer = getFrontBuffer(stream);
     void* pData = getDataPtr(stream);
@@ -374,52 +412,78 @@ S8 iSndExternalCB(FSOUND_STREAM* stream, void* buff, S32 len, void* userdata)
     if (bytesToConsume == -1)
         return FALSE;
 #endif
+#endif
     if (bytesToConsume == 0) {
         U32 datasize = 0;
         U32 assetID = (U32)userdata;
         pData = iCSSoundGetData(assetID, &datasize);
         bytesToConsume += datasize;
     }
+#if IN_JUL19
+    static U8 frontbuffer = 1;
+#endif
 
     if (bytesToConsume < len) {
+#if !IN_JUL19
         if (bytesToConsume == 0)
             return FALSE;
+#endif
         memcpy(buff, pData, bytesToConsume);
         U8* pEndOfCpy = (U8*)buff + bytesToConsume;
         memset(pEndOfCpy, 0, len - bytesToConsume);
+#if !IN_JUL19
         bytesToConsume = 0;
+#endif
     } else {
         memcpy(buff, pData, len);
         bytesToConsume -= len;
         pData = (U8*)pData + len;
     }
 
+#if !IN_JUL19
     setBytesToConsume(stream, bytesToConsume);
+#endif
 
     if (frontbuffer) {
         FSOUND_GC_Stream_SetGCADPCMLoopContext(stream);
     }
     frontbuffer ^= 1;
+#if !IN_JUL19
     setFrontBuffer(stream, frontbuffer);
     setDataPtr(stream, pData);
+#endif
 
     return TRUE;
 }
 
 static void iSndCloseStream(S32 idx)
 {
+#if !IN_JUL19
     if (gSnd.voice[idx].flags & xSnd_CUTSCENE) {
         releaseBytesToConsume(gSnd.voice[idx].ps.pStream);
     }
+#endif
 
     S32 nOpenState = FSOUND_Stream_GetOpenState(gSnd.voice[idx].ps.pStream);
     if (nOpenState == -2) {
         return;
     }
+#if IN_JUL19
+    if (nOpenState < 0) {
+        gSnd.voice[idx].ps.pStream = NULL;
+        gSnd.voice[idx].ps.nChannel = -1;
+        gSnd.voice[idx].flags = 0;
+        return;
+    }
+#endif
 
+#if !IN_JUL19
     iTRCDisk::SetInFModLockingCode(true);
+#endif
     FSOUND_Stream_Close(gSnd.voice[idx].ps.pStream);
+#if !IN_JUL19
     iTRCDisk::SetInFModLockingCode(false);
+#endif
 
     gSnd.voice[idx].ps.pStream = NULL;
     gSnd.voice[idx].ps.nChannel = -1;
@@ -428,6 +492,9 @@ static void iSndCloseStream(S32 idx)
 
 bool iSndPlay(xSndVoiceInfo* vp)
 {
+#if IN_JUL19
+    FSOUND_GetMemoryStats(&gCurrSoundMemoryUsed, &gHighwaterSoundMemoryUsed);
+#endif
     gcSoundInfoAsset* pSoundBankInfo = NULL;
     iSndFileInfo* pSndInfo = vp->pSndFileInfo;
     FSOUND_SAMPLE* pSample;
@@ -447,7 +514,11 @@ bool iSndPlay(xSndVoiceInfo* vp)
         else
             uOpenMode |= FSOUND_HW2D;
 
+#if IN_JUL19
+        if (pSndInfo->isLooping() || (vp->flags & xSnd_LOOP))
+#else
         if ((pSndInfo && pSndInfo->isLooping()) || (vp->flags & xSnd_LOOP))
+#endif
             uOpenMode |= FSOUND_LOOP_NORMAL;
         else
             uOpenMode |= FSOUND_LOOP_OFF;
@@ -464,7 +535,9 @@ bool iSndPlay(xSndVoiceInfo* vp)
                 goto failed;
             }
 
+#if !IN_JUL19
             initBytesToConsume(vp->ps.pStream);
+#endif
 
             FSOUND_GCADPCMINFO* info = (FSOUND_GCADPCMINFO*)pHeader->coef;
             pSample = FSOUND_Stream_GetSample(vp->ps.pStream);
@@ -480,7 +553,11 @@ bool iSndPlay(xSndVoiceInfo* vp)
             }
             vp->ps.nChannel = nChannel;
         } else {
+#if IN_JUL19
+            xSndVoiceInfo* pVoice = xSndMgr_GetFreeVirtualVoiceInfo();
+#else
             xSndVoiceInfo* pVoice = xSndMgr_GetFreeVirtualVoiceInfo(vp->priority, vp->flags);
+#endif
             if (pVoice) {
                 uOpenMode |= FSOUND_NONBLOCKING;
 
@@ -514,7 +591,9 @@ bool iSndPlay(xSndVoiceInfo* vp)
                 goto failed;
             }
 
+#if !IN_JUL19
             iSndSetVol(pVoice, pVoice->vol);
+#endif
             return true;
         }
     } else {
@@ -546,11 +625,16 @@ bool iSndPlay(xSndVoiceInfo* vp)
 
     if (vp != &gSnd.voice[nRawChanZero]) {
         if (gSnd.voice[nRawChanZero].flags & xSnd_ACTIVE) {
+#if !IN_JUL19
             if (!gSnd.voice[nRawChanZero].pSndFileInfo) {
                 iSndCloseStream(nRawChanZero);
             }
-            else if (gSnd.voice[nRawChanZero].pSndFileInfo->isStreamed()) {
+            else
+#endif
+            if (gSnd.voice[nRawChanZero].pSndFileInfo->isStreamed()) {
+#if !IN_JUL19
                 iSndCloseStream(nRawChanZero);
+#endif
             }
             else if (gSnd.voice[nRawChanZero].pSndFileInfo->isLooping()) {
                 xSndMgr_SetInaudible(&gSnd.voice[nRawChanZero]);
@@ -562,7 +646,9 @@ bool iSndPlay(xSndVoiceInfo* vp)
         vp->flags = 0;
         vp->ps.nChannel = -1;
     }
+#if !IN_JUL19
     iSndSetVol(&gSnd.voice[nRawChanZero], gSnd.voice[nRawChanZero].vol);
+#endif
     return iSndPlayDone(&gSnd.voice[nRawChanZero]);
 
 failed:
@@ -598,17 +684,29 @@ static bool iSndPlayDone(xSndVoiceInfo* vp)
             S8 ret;
             switch (gSnd.sndMode) {
             case xSndMode_Dolby:
+#if IN_JUL19
+                ret = FSOUND_AUXFX_SetReverbHiDpl2(1.5f, 0.008f, 0.0f, 1.0f, 0.04f);
+#else
                 ret = FSOUND_AUXFX_SetReverbHiDpl2(1.5f, 0.008f, 0.0f, 1.0f, 0.5f);
+#endif
                 break;
             default:
+#if IN_JUL19
+                ret = FSOUND_AUXFX_SetReverbHi(0, 1.5f, 0.008f, 0.0f, 1.0f, 0.0f, 0.04f);
+#else
                 ret = FSOUND_AUXFX_SetReverbHi(0, 1.5f, 0.008f, 0.0f, 1.0f, 0.0f, 0.5f);
+#endif
             }
         }
     }
 
+#if IN_JUL19
+    FSOUND_SetPaused(gSnd.voice[nRawChanZero].ps.nChannel, FALSE);
+#else
     if (!xSndMgrIsPaused(gSnd.voice[nRawChanZero].category) && !(gSnd.voice[nRawChanZero].flags & xSnd_PAUSED)) {
         FSOUND_SetPaused(gSnd.voice[nRawChanZero].ps.nChannel, FALSE);
     }
+#endif
 
     return true;
 }
@@ -662,16 +760,24 @@ xSndVoiceInfo* iSndGetFreeVoiceInfo(U32 priority, U32 flags)
 
     if (priority >= lo_priority) {
         if (gSnd.voice[lo_voice].ps.nChannel != -1) {
+#if !IN_JUL19
             U32 loopMode = FSOUND_GetLoopMode(gSnd.voice[lo_voice].ps.nChannel);
             bool islooped = loopMode && loopMode != FSOUND_LOOP_OFF;
             bool isstreaming = (gSnd.voice[lo_voice].flags & xSnd_CUTSCENE) || gSnd.voice[lo_voice].pSndFileInfo->isStreamed();
             if (islooped || isstreaming) {
+#endif
                 iprintf("Emergency stop on voice %d (%s)\n", lo_voice, xSTAssetName(gSnd.voice[lo_voice].assetID));
                 iSndStop(&gSnd.voice[lo_voice]);
+#if !IN_JUL19
             }
+#endif
         }
 
+#if IN_JUL19
+        gSnd.voice[lo_voice].ps.nChannel = -1;
+#else
         iSndStop(&gSnd.voice[lo_voice]);
+#endif
         return &gSnd.voice[lo_voice];
     }
 
@@ -687,12 +793,28 @@ void iSndUpdate()
             if (nOpenState == -2) continue;
 
             if (nOpenState < 0) {
+#if !IN_JUL19
                 if (nOpenState != -1)
+#endif
                     iSndCloseStream(pTempStreams[i] - gSnd.voice);
                 pTempStreams[i] = NULL;
                 continue;
             }
 
+#if IN_JUL19
+            if (pTempStreams[i]->flags & xSnd_ACTIVE) {
+                S32 nChannel = FSOUND_Stream_PlayEx(FSOUND_FREE, pTempStreams[i]->ps.pStream, NULL, TRUE);
+                S32 nRawChanZero = FSOUND_GetSubChannel(nChannel, 0);
+
+                gSnd.voice[nRawChanZero] = *pTempStreams[i];
+                gSnd.voice[nRawChanZero].ps.nChannel = nChannel;
+
+                iSndPlayDone(&gSnd.voice[nRawChanZero]);
+            } else {
+                FSOUND_Stream_Close(pTempStreams[i]->ps.pStream);
+                pTempStreams[i]->ps.pStream = NULL;
+            }
+#else
             bool bCloseStream = false;
             if (pTempStreams[i]->flags & xSnd_ACTIVE) {
                 S32 nChannel = FSOUND_Stream_PlayEx(FSOUND_FREE, pTempStreams[i]->ps.pStream, NULL, TRUE);
@@ -715,6 +837,7 @@ void iSndUpdate()
                 pTempStreams[i]->ps.pStream = NULL;
                 pTempStreams[i]->ps.nChannel = -1;
             }
+#endif
 
             pTempStreams[i]->flags = 0;
             pTempStreams[i] = NULL;
@@ -775,7 +898,9 @@ void iSndUpdate()
                                      gSnd.up.y, gSnd.up.z);
     FSOUND_Update();
 
+#if !IN_JUL19
     FSOUND_GetMemoryStats(&gCurrSoundMemoryUsed, &gHighwaterSoundMemoryUsed);
+#endif
 }
 
 bool iSndIsReady(iSndHandle)
@@ -788,7 +913,9 @@ void iSndStop(xSndVoiceInfo* vp)
     S32 nRawChanZeroCheck = vp - gSnd.voice;
 
     if (vp->ps.nChannel == -1) {
+#if !IN_JUL19
         vp->flags = 0;
+#endif
     }
     else if ((vp->flags & xSnd_CUTSCENE) || vp->pSndFileInfo->isStreamed()) {
         iSndCloseStream(vp - gSnd.voice);
@@ -818,14 +945,20 @@ void iSndPause(xSndVoiceInfo* vp, U32 paused)
 
 void iSndSetVol(xSndVoiceInfo* vp, F32 xVolume)
 {
+#if IN_JUL19
+    F32 fVolume = xVolume * xSndMgrGetVolume(vp->category);
+#else
     F32 fVolume = xVolume * xSndMgrGetDampedVolume(vp->category);
+#endif
 
     U8 iVolume = iSndVolFromX(fVolume);
 
+#if !IN_JUL19
     if (vp->flags & xSnd_PANRIGHT)
         FSOUND_SetPan(vp->ps.nChannel, 255);
     else if (vp->flags & xSnd_PANLEFT)
         FSOUND_SetPan(vp->ps.nChannel, 0);
+#endif
 
     FSOUND_SetVolume(vp->ps.nChannel, iVolume);
 }
@@ -840,6 +973,11 @@ void iSndSetPitch(xSndVoiceInfo* pVoice, F32 xpitch)
     FSOUND_SetFrequency(pVoice->ps.nChannel, iDoppleredFreq);
 }
 
+#if IN_JUL19
+void iSndDIEDIEDIE()
+{
+}
+#else
 void iSndKill()
 {
     bool oneOpen;
@@ -860,6 +998,7 @@ void iSndKill()
 
     FSOUND_Close();
 }
+#endif
 
 void iSndSetExternalCallback(void*)
 {
@@ -869,6 +1008,7 @@ void iSndSuspendCD(U32)
 {
 }
 
+#if !IN_JUL19
 void iSndSuspend()
 {
     for (S16 i = 0; i < xSndCat_LAST_CATEGORY + 1; i++) {
@@ -891,3 +1031,4 @@ void iSndResume()
     xSndMgrUpdate();
 #endif
 }
+#endif
