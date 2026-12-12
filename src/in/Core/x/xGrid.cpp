@@ -440,12 +440,19 @@ void xGridIterClose(xGridIterator& it)
 
 static inline void get_grid_index(S32& ox, S32& oz, const xGrid& grid, F32 x, F32 z)
 {
+#if IN_JUL19
+    x = grid.inv_csizex * (x - grid.minx);
+    z = grid.inv_csizez * (z - grid.minz);
+    ox = range_limit<F32>(x, 0.0f, grid.nx - 1);
+    oz = range_limit<F32>(z, 0.0f, grid.nz - 1);
+#else
     S32 ix = grid.inv_csizex * (x - grid.minx);
     S32 iz = grid.inv_csizez * (z - grid.minz);
     S32 xmax = grid.nx - 1;
     S32 zmax = grid.nz - 1;
     ox = CLAMP(ix, 0, xmax);
     oz = CLAMP(iz, 0, zmax);
+#endif
 }
 
 void xGridCheckBoundSetup(xBox& box, S32& lower_x, S32& lower_z, S32& upper_x, S32& upper_z, xGrid& grid,
