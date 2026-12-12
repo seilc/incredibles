@@ -259,28 +259,16 @@ void widget::show(move_direction dir, bool clearmotives, bool bSkipShowMotive)
     switch (dir) {
     case LEFT:
     case RIGHT:
-#if IN_JUL19
         add_motive(motive(&rc.loc.x, vx, dx, ax, accelerate_motive_update, NULL, 1.0f, false, false));
-#else
-        add_motive(motive(&rc.loc.x, vx, dx, ax, accelerate_motive_update, NULL, 1.0f, false, false, NULL));
-#endif
         break;
     case TOP:
     case BOTTOM:
-#if IN_JUL19
         add_motive(motive(&rc.loc.y, vy, dy, ay, accelerate_motive_update, NULL, 1.0f, true, false));
-#else
-        add_motive(motive(&rc.loc.y, vy, dy, ay, accelerate_motive_update, NULL, 1.0f, true, false, NULL));
-#endif
         break;
     }
 
     F32 da = start_rc.a - rc.a;
-#if IN_JUL19
     add_motive(motive(&rc.a, 3.0f * da, da, 0.0f, linear_motive_update, NULL, 1.0f, false, false));
-#else
-    add_motive(motive(&rc.a, 3.0f * da, da, 0.0f, linear_motive_update, NULL, 1.0f, false, false, NULL));
-#endif
 }
 
 void widget::hide(move_direction d, bool clearmotives, bool bSkipHideMotive)
@@ -329,22 +317,14 @@ void widget::hide(move_direction d, bool clearmotives, bool bSkipHideMotive)
         if (bSkipHideMotive)
             rc.loc.x = ex;
         else
-#if IN_JUL19
             add_motive(motive(&rc.loc.x, 0.0f, ex, 5.0f * vx, accelerate_motive_update, NULL, 2.0f, false, false));
-#else
-            add_motive(motive(&rc.loc.x, 0.0f, ex, 5.0f * vx, accelerate_motive_update, NULL, 2.0f, false, false, NULL));
-#endif
         break;
     case TOP:
     case BOTTOM:
         if (bSkipHideMotive)
             rc.loc.y = ey;
         else
-#if IN_JUL19
             add_motive(motive(&rc.loc.y, 0.0f, ey, 5.0f * vy, accelerate_motive_update, NULL, 2.0f, false, false));
-#else
-            add_motive(motive(&rc.loc.y, 0.0f, ey, 5.0f * vy, accelerate_motive_update, NULL, 2.0f, false, false, NULL));
-#endif
         break;
     }
 
@@ -352,11 +332,7 @@ void widget::hide(move_direction d, bool clearmotives, bool bSkipHideMotive)
         rc.a = 0.0f;
         update(0.0f);
     } else
-#if IN_JUL19
         add_motive(motive(&rc.a, -rc.a, -rc.a, 0.0f, linear_motive_update, NULL, 2.0f, false, false));
-#else
-        add_motive(motive(&rc.a, -rc.a, -rc.a, 0.0f, linear_motive_update, NULL, 2.0f, false, false, NULL));
-#endif
 }
 
 namespace {

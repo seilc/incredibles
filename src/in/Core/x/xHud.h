@@ -167,7 +167,7 @@ struct motive
     bool inverse;
 
     motive(F32* value, F32 delta, F32 max_offset, F32 accel, motive_update_callback fp_update, void* context,
-           F32 _period, bool _hold, bool _inverse, motive_finish_callback finish)
+           F32 _period, bool _hold, bool _inverse, motive_finish_callback finish = NULL)
         : value(value)
         , delta(delta)
         , max_offset(max_offset)
