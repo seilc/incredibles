@@ -717,7 +717,7 @@ config.libs = [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zNPCMelee.cpp"),
             GameObject(Matching, "in/GAME/zNPCMeleeShielded.cpp"),
             GameObject(Matching, "in/GAME/zNPCMgr.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zNPCMine.cpp"),
+            GameObject(Matching, "in/GAME/zNPCMine.cpp"),
             GameObject(Matching, "in/GAME/zNPCNavigation.cpp"),
             GameObject(Matching, "in/GAME/zNPCNavigationMesh.cpp"),
             GameObject(Matching, "in/GAME/zNPCOracle.cpp"),

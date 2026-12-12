@@ -115,7 +115,11 @@ const zNPCTypeInfo* zNPCTypesGetInfo()
         { NPC_TYPE_TURRET, NULL, zNPC::turret::static_scene_setup, NULL, NULL },
         { NPC_TYPE_SPIN_TURRET, NULL, zNPC::spin_turret::static_scene_setup, NULL, NULL },
         { NPC_TYPE_MISSILE, NULL, zNPC::missile::static_scene_setup, NULL, NULL },
+#if IN_JUL19
+        { NPC_TYPE_MINE, NULL, NULL, NULL, NULL },
+#else
         { NPC_TYPE_MINE, NULL, NULL, zNPC::mine::type_setup, NULL },
+#endif
         { NPC_TYPE_ORACLE, NULL, NULL, NULL, NULL },
         { NPC_TYPE_SHOOTER, NULL, zNPC::shooter::static_scene_setup, NULL, NULL },
         { NPC_TYPE_VIOLET_GUN, NULL, zNPC::violet_gun::static_scene_setup, NULL, NULL },

@@ -5,9 +5,162 @@
 #include "zGlobals.h"
 #include "zMain.h"
 #include "zPlayer.h"
+#if !IN_JUL19
 #include "zSplash.h"
+#endif
 #include "zNPCBossOmnidroid.h"
+#if IN_JUL19
+#include "xDraw.h"
+#include "xEvent.h"
+#endif
 
+#if IN_JUL19
+namespace zNPC
+{
+    const char* mine::m_apszAnimName[] = { "Attack01", "Attack02", "Destroy01" };
+    bool mine::m_bDebugDrawActivateSphere;
+
+    bool mine_idle::runnable(F32)
+    {
+        return true;
+    }
+
+    bool mine_alert::static_setup(common*)
+    {
+        return true;
+    }
+
+    void mine_alert::setup()
+    {
+        npc_move::setup();
+        static bool __bSetStatics = static_setup(owner);
+    }
+
+    void mine_alert::enter_state(const behavior_implementation<common>*)
+    {
+        set_state(mine::m_apszAnimName[0], 0.15f, NULL);
+    }
+
+    void mine_alert::exit_state()
+    {
+    }
+
+    bool mine_alert::runnable(F32)
+    {
+        mine* m = (mine*)owner; // GUESSED NAME
+        if (m->get_target_dist() < m->getAlertRadius() && ZPLAYER->IsSwimming()) {
+            return true;
+        }
+        return false;
+    }
+
+    void mine_alert::update(F32 dt)
+    {
+        move_to(*xEntGetCenter(ZPLAYER), dt, false, true, true);
+    }
+
+    void mine_explode::setup()
+    {
+        m_bReady = false;
+    }
+
+    void mine_explode::reset()
+    {
+        m_bReady = false;
+    }
+
+    bool mine_explode::runnable(F32)
+    {
+        if (in_state(mine::m_apszAnimName[2], 0.0f, NULL)) {
+            owner->kill();
+            return false;
+        }
+        mine* m = (mine*)owner; // GUESSED NAME
+        if (m->get_target_dist() < m->getAttackRadius() && m_bReady) {
+            return true;
+        }
+        return false;
+    }
+
+    void mine_explode::update(F32)
+    {
+    }
+
+    void mine_explode::enter_state(const behavior_implementation<common>*)
+    {
+        mine* m = (mine*)owner; // GUESSED NAME
+        ZPLAYER->Damage(zCombatDamageInfo(m, m->m_nAttackDamagePoints, zHS_GENERAL, zHT_GENERAL,
+                                          m->get_target_dir() * 10.0f, xVec3::m_Null, xVec3::m_Null));
+        set_state(mine::m_apszAnimName[2], 0.15f, NULL);
+    }
+
+    mine::mine()
+    {
+        add_behavior(&mine_idle_state, -1);
+        add_behavior(&mine_alert_state, -1);
+        add_behavior(&mine_explode_state, -1);
+        add_behavior(&shrapnel_death_state, -1);
+    }
+
+    bool mine::static_setup()
+    {
+        xTWEAK_BOOL("NPC|Mine|Activate Spheres", &m_bDebugDrawActivateSphere, NULL, NULL, 0);
+        return true;
+    }
+
+    void mine::setup()
+    {
+        static bool __bSetStatics = static_setup();
+        get_parameter("AlertRadius", &m_fAlertRadius, 10.0f);
+        get_parameter("AttackRadius", &m_fAttackRadius, 4.0f);
+        get_parameter("AttackDamagePoints", &m_nAttackDamagePoints, 1);
+        common::setup();
+    }
+
+    void mine::add_states(xAnimTable* table)
+    {
+        xAnimTableNewState(table, m_apszAnimName[0], AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
+                           NULL);
+        xAnimTableNewState(table, m_apszAnimName[1], AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+        xAnimTableNewState(table, m_apszAnimName[2], AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+    }
+
+    void mine::add_transitions(xAnimTable* table)
+    {
+        xAnimTableNewTransition(table, "Attack01", "Attack02", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 0,
+                                0, 0.1f);
+    }
+
+    void mine::update_npc(F32 dt)
+    {
+        mine_explode_state.m_bReady = true;
+        common::update_npc(dt);
+    }
+
+    void mine::debug_render()
+    {
+        common::debug_render();
+        if (m_bDebugDrawActivateSphere) {
+            xDrawSetColor(g_RED);
+            xSphere sphere = bound.sph; // GUESSED NAME
+            sphere.r = m_fAlertRadius;
+            xDrawSphere(&sphere);
+        }
+    }
+
+    bool mine::system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
+                            U32 toParamWidgetID)
+    {
+        common::system_event(from, to, toEvent, toParam, toParamWidget, toParamWidgetID);
+        switch (toEvent) {
+        case eEventHit_Throw:
+            get_combat()->currentHitPoints = 0;
+            break;
+        }
+        return false;
+    }
+} // namespace zNPC
+#else
 namespace
 {
     S32 splash_type = -1;
@@ -181,3 +334,4 @@ namespace zNPC
         rings_emitted = 0.0f;
     }
 } // namespace zNPC
+#endif
