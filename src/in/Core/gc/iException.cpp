@@ -7,6 +7,6 @@ void iExceptionMemCrash(const char* location, U32 size, const char* optionalStri
 {
     OSReport("Out of memory crash, Loc=%s   Size=%d\n", location, size);
 #if !IN_JUL19
-    OSPanic(__FILE__, 24, "Bye"); // OSHalt("Bye"); on line 24
+    OSHalt_L("Bye", 24);
 #endif
 }
