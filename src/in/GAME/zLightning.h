@@ -45,6 +45,26 @@ typedef enum _tagLightningType
 #define f_LIGHTNING_TAPER_MASK 0x3
 #define f_LIGHTNING_BRANCH (1u<<13)
 
+#if IN_JUL19
+struct zLightningParticle
+{
+    union
+    {
+        struct
+        {
+            xVec3 pos;
+            xVec3 vel;
+            xColor col;
+            F32 life;
+            F32 w;
+            F32 h;
+            bool isActive;
+        };
+        U8 pad[48];
+    };
+};
+#endif
+
 struct zLightning
 {
     U32 type;
@@ -61,7 +81,9 @@ struct zLightning
         F32 endVel[2];
         F32 paramSpan[2];
     } func;
+#if !IN_JUL19
     zLightningWidget* widget;
+#endif
     U32 numStrips;
     F32 alphaRamp;
     xColor color;
@@ -77,6 +99,10 @@ struct zLightning
     F32 knockBackSpeed;
     RwRaster* mainTexture;
     RwRaster* branchTexture;
+#if IN_JUL19
+    zLightningParticle* particle;
+    S32 nextParticle;
+#endif
     F32 sparkTimer;
     xVec3 collisionPoint;
     F32 genTime;

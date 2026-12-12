@@ -697,7 +697,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zLaserBeam.cpp"),
             GameObject(Matching, "in/GAME/zLight.cpp"),
             GameObject(Matching, "in/GAME/zLightEffect.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zLightning.cpp"),
+            GameObject(Matching, "in/GAME/zLightning.cpp"),
             GameObject(Matching, "in/GAME/zLightWeight.cpp"),
             GameObject(Matching, "in/GAME/zLOD.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zMain.cpp"),

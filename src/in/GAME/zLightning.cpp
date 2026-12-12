@@ -29,6 +29,9 @@
 #define MAX_LIGHTNING 80
 #define MAX_LIGHTNING_POINTS 100
 #define LFUNC_PERIOD 10
+#if IN_JUL19
+#define MAX_LIGHTNING_PARTICLES 80 // GUESSED NAME
+#endif
 
 #define LIGHTNING_FDIFF_INIT(name, idx, scale)                                                                                                      \
     F32 name, name##B, name##C, name##D, name##End;                                                                                                 \
@@ -64,7 +67,11 @@ struct CollisionInfo
     xSndGroupHandle soundHit2;
 };
 
+#if IN_JUL19
+static zLightning* sLightning[MAX_LIGHTNING];
+#else
 static zLightning* sLightning;
+#endif
 static RwRaster* sLightningRaster;
 static RwRaster* sLightningRasterBranch;
 static RwTexture* sLightningParticleRaster;
@@ -96,6 +103,10 @@ static xVec3 sTweakStart;
 static xVec3 sTweakEnd;
 static tweak_callback sLightningStartCB;
 CollisionInfo collisionInfo;
+
+#if IN_JUL19
+static void LightningIm3DRenderStrip(RwIm3DVertex* verts, U32 numVerts);
+#endif
 
 void zLightningWidget::Init(xBase& data, xDynAsset& asset, size_t asset_size)
 {
@@ -129,8 +140,10 @@ void zLightningWidget::EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase
         }
 
         lightningWidget.l = lightningStart(lightningWidget.asset);
+#if !IN_JUL19
         if (lightningWidget.l)
             lightningWidget.l->widget = &lightningWidget;
+#endif
         break;
 
     case eEventOff:
@@ -221,10 +234,16 @@ void zLightningInit()
     LIGHTNING_FADE_DIST_SQR = xsqr(LIGHTNING_FADE_DIST);
     LIGHTNING_CULL_DIST_SQR = xsqr(LIGHTNING_CULL_DIST);
 
+#if !IN_JUL19
     sLightning = new (eMemStaticType_0, 0) zLightning[MAX_LIGHTNING];
+#endif
 
     for (i = 0; i < MAX_LIGHTNING; i++) {
+#if IN_JUL19
+        sLightning[i] = NULL;
+#else
         sLightning[i].sndHandle = XSNDMGR_INVALID_SND_HANDLE;
+#endif
     }
 
     sLightningParticleRaster = (RwTexture*)xSTFindAsset(HASH_lightning);
@@ -293,12 +312,20 @@ void zLightningInit()
 void zLightningReset()
 {
     for (S32 i = 0; i < MAX_LIGHTNING; i++) {
+#if IN_JUL19
+        if (sLightning[i]) {
+            sLightning[i]->flags &= ~f_LIGHTNING_ACTIVE;
+            xSndMgrStop(sLightning[i]->sndHandle);
+            sLightning[i]->sndHandle = XSNDMGR_INVALID_SND_HANDLE;
+        }
+#else
         sLightning[i].flags &= ~f_LIGHTNING_ACTIVE;
         xSndMgrStop(sLightning[i].sndHandle);
         sLightning[i].sndHandle = XSNDMGR_INVALID_SND_HANDLE;
         if (sLightning[i].widget) {
             sLightning[i].widget->l = NULL;
         }
+#endif
     }
 }
 
@@ -315,13 +342,29 @@ static zLightning* FindFreeLightning(U32 flags)
     }
 
     for (S32 i = start; i < end; i++) {
+#if IN_JUL19
+        if (sLightning[i]) {
+            if (!(sLightning[i]->flags & f_LIGHTNING_ACTIVE)) {
+                return sLightning[i];
+            }
+        } else {
+            sLightning[i] = (zLightning*)xMEMALLOC(sizeof(zLightning), 0);
+            sLightning[i]->particle = (zLightningParticle*)xMEMALLOC(MAX_LIGHTNING_PARTICLES * sizeof(zLightningParticle), 16);
+            return sLightning[i];
+        }
+#else
         if (!(sLightning[i].flags & f_LIGHTNING_ACTIVE)) {
             return &sLightning[i];
         }
+#endif
     }
 
     return NULL;
 }
+
+#if IN_JUL19
+DECOMP_FORCEFLOAT(4.0f)
+#endif
 
 zLightning* zLightningAdd(LightningAdd* add)
 {
@@ -336,7 +379,9 @@ zLightning* _zLightningAdd(LightningAdd* add)
         return NULL;
     }
 
+#if !IN_JUL19
     l->widget = NULL;
+#endif
 
     if (add->isMain) {
         RwTexture* tex = (RwTexture*)xSTFindAsset(add->mainTexture);
@@ -473,6 +518,9 @@ static void UpdateLightning(zLightning* l, F32 dt)
     }
 
     if (!(l->flags & f_LIGHTNING_BRANCH)) {
+#if IN_JUL19
+        zLightningUpdateParticles(l, dt);
+#endif
         zLightningCollision(l, l->func.endPoint[0], l->func.endPoint[1]);
     }
 }
@@ -482,9 +530,15 @@ void zLightningUpdate(F32 dt)
     S32 i;
 
     for (i = 0; i < MAX_LIGHTNING; i++) {
+#if IN_JUL19
+        if (sLightning[i] && (sLightning[i]->flags & f_LIGHTNING_ACTIVE)) {
+            UpdateLightning(sLightning[i], dt);
+        }
+#else
         if (sLightning[i].flags & f_LIGHTNING_ACTIVE) {
             UpdateLightning(&sLightning[i], dt);
         }
+#endif
     }
 
     sLFuncUVOffset += sLFuncUVSpeed * dt;
@@ -538,7 +592,12 @@ void zLightningUpdate(F32 dt)
     sLFuncNew[0] = sLFuncNew[1];
 }
 
-DECOMP_FORCEACTIVE("X to test lightning\n", "               ", "1", "0", "\n");
+DECOMP_FORCEACTIVE("X to test lightning\n", "               ", "1", "0");
+#if IN_JUL19
+DECOMP_FORCEACTIVE("-");
+DECOMP_FORCEFLOAT(5.0f)
+#endif
+DECOMP_FORCEACTIVE("\n");
 
 static void zLightningFunc_Render(zLightning* l)
 {
@@ -692,7 +751,11 @@ static void zLightningFunc_Render(zLightning* l)
     if (l->renderCB) {
         l->renderCB(l, verts0, NULL, numVerts);
     } else {
+#if IN_JUL19
+        LightningIm3DRenderStrip(verts0, numVerts);
+#else
         xIMRenderLegacy(verts0, numVerts, NULL, rwPRIMTYPETRISTRIP);
+#endif
     }
 
     for (U32 vidx = 0; vidx < numVerts; vidx++) {
@@ -702,9 +765,23 @@ static void zLightningFunc_Render(zLightning* l)
     if (l->renderCB) {
         l->renderCB(l, NULL, verts0, numVerts);
     } else {
+#if IN_JUL19
+        LightningIm3DRenderStrip(verts0, numVerts);
+#else
         xIMRenderLegacy(verts0, numVerts, NULL, rwPRIMTYPETRISTRIP);
+#endif
     }
 }
+
+#if IN_JUL19
+// GUESSED NAMES: args
+static void LightningIm3DRenderStrip(RwIm3DVertex* verts, U32 numVerts)
+{
+    RwIm3DTransform(verts, numVerts, (RwMatrix*)&g_I3, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+    RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
+    RwIm3DEnd();
+}
+#endif
 
 bool zLightningCull(zLightning* l, F32& distanceFade)
 {
@@ -745,20 +822,37 @@ void zLightningRender()
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
 
     for (S32 i = 0; i < MAX_LIGHTNING; i++) {
+#if IN_JUL19
+        if (sLightning[i] && (sLightning[i]->flags & (f_LIGHTNING_ACTIVE | f_LIGHTNING_VISIBLE)) == (f_LIGHTNING_ACTIVE | f_LIGHTNING_VISIBLE)) {
+            sLightningRaster = sLightning[i]->mainTexture;
+#else
         if ((sLightning[i].flags & (f_LIGHTNING_ACTIVE | f_LIGHTNING_VISIBLE)) == (f_LIGHTNING_ACTIVE | f_LIGHTNING_VISIBLE)) {
             sLightningRaster = sLightning[i].mainTexture;
+#endif
             if (sLightningRaster) {
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sLightningRaster);
             }
 
+#if IN_JUL19
+            zLightningFunc_Render(sLightning[i]);
+#else
             zLightningFunc_Render(&sLightning[i]);
+#endif
 
+#if IN_JUL19
+            sLightningRasterBranch = sLightning[i]->branchTexture;
+#else
             sLightningRasterBranch = sLightning[i].branchTexture;
+#endif
             if (sLightningRasterBranch) {
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sLightningRasterBranch);
             }
 
+#if IN_JUL19
+            zLightning* l = sLightning[i]->nextBranch;
+#else
             zLightning* l = sLightning[i].nextBranch;
+#endif
             while (l) {
                 if (0.0f != l->branchSpeed) {
                     S32 start = l->parentSegment;
@@ -840,6 +934,88 @@ void zLightningModifyEndpoints(zLightning* l, const xVec3* start, const xVec3* e
     l->func.paramSpan[1] = l->func.paramSpan[0];
 }
 
+#if IN_JUL19
+void zLightningUpdateParticles(zLightning* l, F32 dt)
+{
+    static F32 speed = 4.0f;
+    static F32 life = 0.35f;
+    static F32 genTime = 0.01f;
+    static F32 gravity = 9.8f;
+
+    for (S32 p = 0; p < MAX_LIGHTNING_PARTICLES; p++) {
+        if (l->particle[p].isActive) {
+            l->particle[p].pos += l->particle[p].vel * dt;
+            l->particle[p].vel.y -= gravity * dt;
+            if (l->particle[p].life <= 0.0f) {
+                l->particle[p].isActive = false;
+            } else {
+                l->particle[p].life -= dt;
+            }
+            l->particle[p].w = l->particle[p].h = 0.1f;
+            l->particle[p].col.a = 255;
+        }
+    }
+
+    if (l->sparkTimer > 0.0f) {
+        l->sparkTimer -= dt;
+        l->genTime -= dt;
+        if (l->genTime < 0.0f) {
+            S32 next = l->nextParticle;
+            if (!l->particle[next].isActive) {
+                l->particle[next].vel.x = xurand() - 0.5f;
+                l->particle[next].vel.y = 1.0f + xurand();
+                l->particle[next].vel.z = xurand() - 0.5f;
+                xVec3Normalize(&l->particle[next].vel, &l->particle[next].vel);
+                l->particle[next].vel *= speed * (1.0f + xurand() / 5.0f);
+                l->particle[next].pos = l->collisionPoint;
+                l->particle[next].col.r = 180;
+                l->particle[next].col.g = 180;
+                l->particle[next].col.b = 255;
+                l->particle[next].life = life;
+                l->particle[next].isActive = true;
+            }
+
+            l->genTime = genTime;
+            l->nextParticle++;
+            if (l->nextParticle == MAX_LIGHTNING_PARTICLES) {
+                l->nextParticle = 0;
+            }
+        }
+    }
+
+    zLightningUpdatePTankPool(l);
+}
+
+void zLightningUpdatePTankPool(zLightning* l)
+{
+    ptank_pool__pos_color_size_uv2 pool;
+    pool.rs.texture = sLightningParticleRaster;
+    pool.rs.src_blend = rwBLENDSRCALPHA;
+    pool.rs.dst_blend = rwBLENDINVSRCALPHA;
+    pool.rs.flags = 0;
+    pool.reset();
+
+    for (S32 p = 0; p < MAX_LIGHTNING_PARTICLES; p++) {
+        if (l->particle[p].isActive) {
+            xIF_SPHERE_VISIBLE(l->particle[p].pos.m_RwV3d, 1.0f) {
+                pool.next();
+                if (!pool.valid()) {
+                    break;
+                }
+
+                *pool.pos = l->particle[p].pos;
+                *pool.color = l->particle[p].col;
+                pool.size->assign(l->particle[p].w, l->particle[p].h);
+                pool.uv[0].assign(0.0f, 0.0f);
+                pool.uv[1].assign(1.0f, 1.0f);
+            }
+        }
+    }
+
+    pool.flush();
+}
+#endif
+
 void zLightningCollision(zLightning* l, xVec3& start, xVec3& end)
 {
     if (l->collisionEnabled) {
@@ -872,11 +1048,13 @@ void zLightningCollide(const xBound& bound)
 {
     bool hitIt = xSphereHitsBound(ZPLAYER->bound.sph, bound);
 
+#if !IN_JUL19
     if ((xEntGetAnimFlags(ZPLAYER) >> 10) & 0x1) {
         xSphere sphere = ZPLAYER->bound.sph;
         sphere.center = ZPLAYER->get_bone_world_position(5);
         hitIt = hitIt || xSphereHitsBound(sphere, bound);
     }
+#endif
 
     if (hitIt) {
         zLightningCollisionCB(*ZPLAYER);
