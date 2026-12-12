@@ -24,15 +24,23 @@ static F32 sAlphaUpRate = 1.0f;
 static F32 sAlphaDownRate = 2.0f;
 static F32 sMaxDrawDist2 = xsqr(10.0f);
 static F32 sMinDrawAlpha = 0.5f;
+#if IN_JUL19
+static F32 sMaxDrawAlpha = 0.75f;
+#else
 static F32 sMaxDrawAlpha = 0.6f;
+#endif
 static F32 sLogoAngle;
 static F32 sTurnStandDist = 1.6f;
 static F32 sTurnMinDot = 0.2f;
 static F32 sLaunchMaxDist2 = xsqr(1.5f);
 static F32 sLaunchHalfYawRange = 1.1f * M_PI;
 static F32 sLaunchFlipLength = 0.5f;
+#if IN_JUL19
+static F32 sLaunchReelInBegin = 1.0f;
+#else
 static F32 sLaunchReelInBeginPull = 1.0f;
 static F32 sLaunchReelInBeginBounce;
+#endif
 static S32 sLiftBoneIndex = 32;
 static xVec3 sLiftBoneOffset = { 0.0f, 0.0f, 0.0f };
 
@@ -336,7 +344,9 @@ void zTurn_Stop(zTurn* turn)
 {
     turn->turnState = eTurnStateReleased;
     turn->object->chkby |= k_XENT_COLLTYPE_PC;
+#if !IN_JUL19
     ((zCommonPlayer*)ZPLAYER)->StopInteraction(turn);
+#endif
 }
 
 void zTurn_Ready(zTurn* turn)
@@ -563,9 +573,11 @@ bool zTurn_Update(zTurn* turn, F32 dt)
             }
 
             if (turn->forward) {
+#if !IN_JUL19
                 if (asset->goalIncrement == 0) {
                     asset->goalIncrement = 1;
                 }
+#endif
 
                 F32 percent = 100.0f * turn->currIncrement / asset->goalIncrement;
                 if (percent > turn->forward->percent) {
@@ -850,8 +862,13 @@ static void zLaunch_StartBlur(zLaunch*)
             return;
     }
 
+#if IN_JUL19
+    ((zPlayer*)ZPLAYER)->mblur_set_config(1.0f, 1.5f, 1.5f, 1.5f, 1.0f, 0.1f, 500.0f, 32);
+    ((zPlayer*)ZPLAYER)->mblur_set_lifetime(0.15f, 0.1f);
+#else
     ((zPlayer*)ZPLAYER)->mblur_set_config(1.0f, 1.5f, 1.5f, 1.5f, 1.0f, 0.075f, 500.0f, 32);
     ((zPlayer*)ZPLAYER)->mblur_set_lifetime(0.05f, 0.1f);
+#endif
     ((zPlayer*)ZPLAYER)->mblur_set_alpha(0.2f, 0.1f);
 }
 
@@ -920,6 +937,9 @@ bool zLaunch_Update(zLaunch* launch, F32 dt)
         xMat3x3RotY(&launch->playerMat, currYaw);
     }
     else if (launch->launchState == eLaunchStateWindupGrab) {
+#if IN_JUL19
+        if (playerSingle->Time > sLaunchReelInBegin) {
+#else
         F32 reelInBegin;
         if (launch->launchAsset->launchType == xStrHash("pull")) {
             reelInBegin = sLaunchReelInBeginPull;
@@ -927,6 +947,7 @@ bool zLaunch_Update(zLaunch* launch, F32 dt)
             reelInBegin = sLaunchReelInBeginBounce;
         }
         if (playerSingle->Time > reelInBegin) {
+#endif
             launch->launchState = eLaunchStateWindupReelIn;
         }
     }
@@ -1009,6 +1030,11 @@ void zLaunch_Render(zLaunch* launch)
         xVec3Inv(&mat.at, (xVec3*)&launch->object->model->Mat->up);
         mat.pos.y += 0.01f;
 
+#if IN_JUL19
+        zReticle_RenderSwirl(&mat, sLogoAngle, launch->currAlpha);
+        mat.pos.y += 0.01f;
+        zReticle_RenderLetter(&mat, launch->currAlpha);
+#else
         xColor color;
         color.a = 255.0f * launch->currAlpha;
 
@@ -1017,6 +1043,7 @@ void zLaunch_Render(zLaunch* launch)
         mat.pos.y += 0.01f;
         zReticle_GetLetterColor(&color);
         zReticle_RenderLetter(&mat, color);
+#endif
     }
 }
 
@@ -1042,7 +1069,9 @@ void zLaunch_EarlyQuit(zLaunch* launch)
         break;
     }
 
+#if !IN_JUL19
     zLaunch_StopBlur(launch);
+#endif
 }
 
 void zLaunch_GotoLiftState(zLaunch* launch)
@@ -1180,15 +1209,25 @@ xAnimTable* zLaunch_CreateAnimTable()
     xAnimTableNewState(table, "Grab01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, zLaunch_MatchGrabCB);
     xAnimTableNewState(table, "GrabIdle01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, zLaunch_MatchGrabIdleCB);
     xAnimTableNewState(table, "Launch01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, zLaunch_LaunchStateCB);
+#if !IN_JUL19
     xAnimTableNewState(table, "Fail01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#endif
 
+#if IN_JUL19
+    xAnimTableNewTransition(table, "Idle01", "Grab01", zLaunch_PlayGrab, zLaunch_StartCB, 0, 0, 0.0f, 0.0f, 10, 0, 0.0f);
+#else
     xAnimTableNewTransition(table, "Idle01 Fail01", "Grab01", zLaunch_PlayGrab, zLaunch_StartCB, 0, 0, 0.0f, 0.0f, 10, 0, 0.15f);
+#endif
     xAnimTableNewTransition(table, "Grab01", "GrabIdle01", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 10, 0, 0.0f);
     xAnimTableNewTransition(table, "GrabIdle01", "Launch01", zLaunch_PlayLaunch, NULL, 0, 0, 0.0f, 0.0f, 10, 0, 0.0f);
     xAnimTableNewTransition(table, "Launch01", "Idle01", NULL, zLaunch_StopCB, AnimTransition_Default, 0, 0.0f, 0.0f, 10, 0, 0.0f);
 
+#if IN_JUL19
+    xAnimTableNewTransition(table, "Grab01 GrabIdle01", "Idle01", zLaunch_AbortLaunch, zLaunch_StopCB, 0, 0, 0.0f, 0.0f, 20, 0, 0.15f);
+#else
     xAnimTableNewTransition(table, "Grab01 GrabIdle01", "Fail01", zLaunch_AbortLaunch, zLaunch_StopCB, 0, 0, 0.0f, 0.0f, 20, 0, 0.15f);
     xAnimTableNewTransition(table, "Fail01", "Idle01", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 10, 0, 0.0f);
+#endif
 
     return table;
 }
@@ -1314,7 +1353,9 @@ void zLift_Stop(zLift* lift)
     }
 
     lift->object->chkby |= k_XENT_COLLTYPE_PC;
+#if !IN_JUL19
     ((zCommonPlayer*)ZPLAYER)->StopInteraction(lift);
+#endif
 }
 
 void zLift_Ready(zLift* lift)

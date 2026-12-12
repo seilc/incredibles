@@ -233,7 +233,9 @@ bool xOneLiner::Init()
 {
     switch (m_eventType) {
     case eOL_DIED:
+#if !IN_JUL19
     case eOL_DIED_FALLING:
+#endif
     case eOL_ZIPLINE:
     case eOL_NEAR_LEDGE:
     case eOL_TURRET_MOUNT:

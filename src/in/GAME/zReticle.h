@@ -20,10 +20,15 @@ struct zIcon : xBase
 void zReticle_Init();
 F32 zReticle_RotateSwirl(F32 angle, F32 dt);
 void zReticle_Update(F32 dt);
+#if IN_JUL19
+void zReticle_RenderSwirl(xMat4x3* mat, F32 angle, F32 alpha);
+void zReticle_RenderLetter(xMat4x3* mat, F32 alpha);
+#else
 void zReticle_GetSwirlColor(xColor* color);
 void zReticle_GetLetterColor(xColor* color);
 void zReticle_RenderSwirl(xMat4x3* mat, F32 angle, xColor color);
 void zReticle_RenderLetter(xMat4x3* mat, xColor color);
+#endif
 void zReticle_Render();
 void zReticle_NewActive(const xVec3* pos, F32 radius, xColor* color);
 void zReticle_ActiveOff();

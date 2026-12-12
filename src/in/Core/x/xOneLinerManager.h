@@ -8,7 +8,9 @@ class xOneLiner;
 enum
 {
     eOL_DIED,
+#if !IN_JUL19
     eOL_DIED_FALLING,
+#endif
     eOL_ZIPLINE,
     eOL_NEAR_LEDGE,
     eOL_TURRET_MOUNT,

@@ -166,7 +166,11 @@ struct ptank_pool__color_mat_uv2 : ptank_pool
 
 struct ptank_pool__pos_color_size : ptank_pool
 {
+#if IN_JUL19
+    static ptank_group_type GetType() { return PGT_POS_COLOR_SIZE; }
+#else
     enum { GROUP_TYPE = PGT_POS_COLOR_SIZE };
+#endif
 
     xVec3* pos;
     xColor* color;
@@ -215,7 +219,11 @@ struct ptank_pool__pos_color_size : ptank_pool
 
 struct ptank_pool__pos_color_size_uv2 : ptank_pool
 {
+#if IN_JUL19
+    static ptank_group_type GetType() { return PGT_POS_COLOR_SIZE_UV2; }
+#else
     enum { GROUP_TYPE = PGT_POS_COLOR_SIZE_UV2 };
+#endif
 
     xVec3* pos;
     xColor* color;
@@ -270,7 +278,11 @@ struct ptank_pool__pos_color_size_uv2 : ptank_pool
 
 struct ptank_pool__pos_color_size_rot : ptank_pool
 {
+#if IN_JUL19
+    static ptank_group_type GetType() { return PGT_POS_COLOR_SIZE_ROT; }
+#else
     enum { GROUP_TYPE = PGT_POS_COLOR_SIZE_ROT };
+#endif
 
     xVec3* pos;
     xColor* color;

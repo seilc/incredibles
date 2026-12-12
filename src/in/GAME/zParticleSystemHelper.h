@@ -117,7 +117,11 @@ public:
 
     void Init(xParticleBatchSystem& params)
     {
+#if IN_JUL19
+        params.pool_type = P::pool_type::GetType();
+#else
         params.pool_type = (ptank_group_type)P::pool_type::GROUP_TYPE;
+#endif
         params.stride = sizeof(padded_particle);
         params.update = Update;
         particle_batch_id = xParticleBatchAddSystem(params);
