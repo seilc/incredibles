@@ -142,7 +142,7 @@ char* diskNoDiskMessage[eRegionCount] = {
 #else
     "Veuillez ins\351rer le disque Les Indestructibles.",
 #endif
-#if JAPANESE && IN_RETAIL
+#if IN_OCT05
     "Inserisci il disco di gioco Gli Incredibili.",
 #else
     "nserisci il disco di gioco Gli Incredibili.",

@@ -80,7 +80,7 @@ void zUICustomBattleModeSelectPlayerManager::Init()
     removeButton = NULL;
     removeButton = (zUIText*)zSceneFindObject(xStrHash("UI BATTLE MODE REMOVE TEXT"));
 
-#if JAPANESE && IN_RETAIL
+#if IN_OCT05
     selectText = NULL;
     selectText = (zUIText*)zSceneFindObject(xStrHash("UI BATTLE MODE SELECT TEXT"));
 

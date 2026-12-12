@@ -1150,7 +1150,7 @@ iSndHandle xSndMgrPlay(xSndGroupHandle hSoundToPlay, U32 uFlags, const xVec3* pP
         bPlaying = iSndPlay(vp);
 #if IN_JUL19
         if (xSndMgr_IsPaused(vp->category))
-#elif JAPANESE && IN_RETAIL
+#elif IN_OCT05
         if (vp->category != xSndCat_MUSIC && xSndMgrIsPaused(vp->category))
 #else
         if (xSndMgrIsPaused(vp->category))

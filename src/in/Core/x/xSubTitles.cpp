@@ -149,7 +149,7 @@ bool xSubTitlesRender(U32 aid, F32 fTime)
     tbSubtitles.bounds.x = 0.05f;
     tbSubtitles.bounds.w = 0.9f;
     tbSubtitles.bounds.h = subtitleSize;
-#if JAPANESE && IN_RETAIL
+#if IN_OCT05
     switch (xSTGetLocalizationEnum()) {
     case eRegionKR:
         tbSubtitles.bounds.h = 1.2f * subtitleSize;

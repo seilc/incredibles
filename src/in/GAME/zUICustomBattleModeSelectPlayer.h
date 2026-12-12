@@ -67,7 +67,7 @@ public:
     S32 numItems;
 #endif
     zUIText* removeButton;
-#if JAPANESE && IN_RETAIL
+#if IN_OCT05
     zUIText* selectText; // GUESSED NAME
     zUIText* backText; // GUESSED NAME
 #endif

@@ -441,6 +441,7 @@ cflags_incredibles = [
     f"-DIN_SEP12={int(config.version == 'SEP12')}",
     f"-DIN_SEP13={int(config.version == 'SEP13')}",
     f"-DIN_SEP16={int(config.version == 'EU')}",
+    f"-DIN_OCT05={int(config.version == 'JP')}",
     f"-DPAL={int(config.version in ('EU', 'FR', 'DE'))}",
     f"-DENGLISH={int(config.version in ('US', 'EU', 'SEP12', 'JUL19'))}",
     f"-DFRENCH={int(config.version == 'FR')}",
