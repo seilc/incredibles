@@ -17,6 +17,9 @@
 #include "xSurface.h"
 #include "xutil.h"
 #include "zBomb.h"
+#if IN_JUL19
+#include "zCam.h"
+#endif
 #include "zCommonPlayer.h"
 #include "zGlobals.h"
 #include "zHashes.h"
@@ -70,15 +73,21 @@ zIncrediSlam::zIncrediSlam()
     default_config.genParTime = 0.01f;
     default_config.num_waves = 3;
     default_config.particleTex = (RwTexture*)xSTFindAsset(tweakSlamParticleTextureID);
+#if !IN_JUL19
     default_config.decalDefault = (RwTexture*)xSTFindAsset(xStrHash("WallCrackDecal"));
     default_config.decalConcrete = (RwTexture*)xSTFindAsset(xStrHash("WallCrackDecal"));
     default_config.decalDirt = (RwTexture*)xSTFindAsset(xStrHash("WallCrackDecal"));
     default_config.decal_size = 3.0f;
+#endif
 
     RwTexture* tex = (RwTexture*)xSTFindAsset(tweakSlamWaveTextureID);
+#if !IN_JUL19
     if (tex) {
+#endif
         default_config.textureRaster = RwTextureGetRaster(tex);
+#if !IN_JUL19
     }
+#endif
 
     default_config.waveParams.speed = 80.0f;
     default_config.waveParams.life = 0.6f;
@@ -150,8 +159,29 @@ void zIncrediSlam::Update(F32 dt)
 
 bool zIncrediSlam::Cull()
 {
+#if IN_JUL19
+    xMat4x3 mat = zCamGetMatrix();
+    xVec3 pos = startMat.pos;
+    F32 dist2 = xVec3Dist2(&pos, &mat.pos);
+    if (dist2 > xsqr(30.0f)) {
+        return true;
+    }
+
+    if (dist2 > xsqr(20.0f)) {
+        cullFade = 1.0f - (dist2 - xsqr(20.0f)) / (xsqr(30.0f) - xsqr(20.0f));
+    } else {
+        cullFade = 1.0f;
+    }
+
+    xIF_SPHERE_VISIBLE(pos.m_RwV3d, 3.0f) {
+        return false;
+    }
+
+    return true;
+#else
     cullFade = 1.0f;
     return false;
+#endif
 }
 
 void zIncrediSlam::Render()
@@ -166,8 +196,13 @@ void zIncrediSlam::Render()
 void zIncrediSlam::Init()
 {
     static const xDecal::curve_node footstep_curve[] = {
+#if IN_JUL19
+        { 0.0f, { 1.0f, 1.0f, 1.0f, 0.6f, 1.0f, 1.0f } },
+        { 0.65f, { 1.0f, 1.0f, 1.0f, 0.4f, 1.0f, 1.0f } },
+#else
         { 0.0f, { 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f } },
         { 0.01f, { 1.0f, 1.0f, 1.0f, 0.8f, 1.0f, 1.0f } },
+#endif
         { 1.0f, { 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f } },
     };
 
@@ -178,10 +213,19 @@ void zIncrediSlam::Init()
     ec.priority = 0;
 
     ec.max_dist = 0.2f;
+#if IN_JUL19
+    ec.size.assign(2.0f, 2.0f);
+#endif
     ec.blend_mode = xDecal::BLEND_MODE_AVERAGE;
     ec.uv[0].assign(0.0f, 0.0f);
     ec.uv[1].assign(1.0f, 1.0f);
     ec.curve = &curve;
+
+#if IN_JUL19
+    decalDefault = (RwTexture*)xSTFindAsset(xStrHash("WallCrackDecal"));
+    decalConcrete = (RwTexture*)xSTFindAsset(xStrHash("WallCrackDecal"));
+    decalDirt = (RwTexture*)xSTFindAsset(xStrHash("WallCrackDecal"));
+#endif
 
     sound = xSndMgrGetSoundGroup(xStrHash("IncredislamGroup"));
 }
@@ -285,10 +329,12 @@ inline bool zIncrediSlam::IsActive()
     return isActive;
 }
 
+#if !IN_JUL19
 inline void zIncrediSlam::SetInactive()
 {
     isActive = false;
 }
+#endif
 
 void zIncrediSlam::Start(const xMat4x3& _startMat, F32 _hitRadius, S16 _hitPoints, config* new_cfg, xEnt* _owner, bool drawDecal)
 {
@@ -314,50 +360,85 @@ void zIncrediSlam::Start(const xMat4x3& _startMat, F32 _hitRadius, S16 _hitPoint
     cfg->center.time = cfg->center.timeInit;
 
     if (drawDecal) {
+#if !IN_JUL19
         static xTWEAKABLE F32 cast_dist = 0.5f;
         static xTWEAKABLE F32 upbias = 0.25f;
+#endif
 
         xRay3 ray;
         ray.origin = cfg->center.pos;
+#if !IN_JUL19
         ray.origin.y += upbias;
+#endif
         ray.dir.x = 0.0f;
         ray.dir.y = -1.0f;
         ray.dir.z = 0.0f;
         ray.min_t = 0.0f;
+#if IN_JUL19
+        ray.max_t = 0.1f;
+#else
         ray.max_t = cast_dist;
+#endif
         ray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;
 
         xCollis coll;
         coll.flags = k_HIT_CALC_DIST | k_HIT_CALC_NORM;
+#if IN_JUL19
+        xRayHitsSceneFlags(&scene, &ray, &coll, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_ENV);
+#else
         xRayHitsSceneFlags(&scene, &ray, &coll, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV);
+#endif
 
         if (coll.flags & k_HIT_IT) {
             xMat4x3 mat;
 
+#if IN_JUL19
+            xMat3x3LookVec3(mat, coll.norm);
+            xMat4x3 matB;
+            xMat3x3RotY(&matB, 2.0f * (M_PI * xurand()));
+            xMat3x3Mul(&mat, &mat, &matB);
+#else
             F32 rot = 2.0f * (M_PI * xurand());
             F32 cr = icos(rot), cs = isin(rot);
             mat.right.assign(cr, 0.0f, cs);
             mat.up.assign(-cs, 0.0f, cr);
             mat.at.assign(0.0f, -1.0f, 0.0f);
+#endif
             mat.pos = ray.origin + ray.dir * coll.dist;
+#if !IN_JUL19
             mat.pos.y += upbias;
 
             ec.max_dist = cast_dist;
+#endif
 
             xSurface* surface = player->GetFloorSurface();
+#if IN_JUL19
+            ec.texture = decalDefault;
+#else
             ec.texture = cfg->decalDefault;
+#endif
             const zSurfaceProps* sp = (const zSurfaceProps*)surface->moprops;
             if (sp && sp->asset) {
                 U32 surfaceType = sp->asset->surf_type;
                 if (surfaceType == 6) {
+#if IN_JUL19
+                    ec.texture = decalDirt;
+#else
                     ec.texture = cfg->decalDirt;
+#endif
                 } else {
+#if IN_JUL19
+                    ec.texture = decalConcrete;
+#else
                     ec.texture = cfg->decalConcrete;
+#endif
                 }
             }
 
             ec.life = cfg->center.decalTime;
+#if !IN_JUL19
             ec.size.assign(cfg->decal_size, cfg->decal_size);
+#endif
 
             xDecal::emit(ec, mat, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV);
         }
@@ -459,7 +540,7 @@ void zIncrediSlam::UpdateWaves(F32 dt)
                 vel.z = cfg->waveParams.velMul.z * (xurand() - 0.5f) + cfg->waveParams.velAdd.z;
 
                 F32 deltaSize;
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
                 deltaSize = (cfg->waveParams.endSize - cfg->waveParams.startSize) / cfg->waveParams.plife;
 #else
                 if (cfg->waveParams.plife != 0.0f)
@@ -488,7 +569,7 @@ void zIncrediSlam::UpdateWaves(F32 dt)
             vel.z = cfg->center.velMul.z * (xurand() - 0.5f) + cfg->center.velAdd.z;
 
             F32 deltaSize;
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
             deltaSize = (cfg->center.endSize - cfg->center.startSize) / cfg->center.plife;
 #else
             if (cfg->center.plife != 0.0f)
@@ -496,7 +577,9 @@ void zIncrediSlam::UpdateWaves(F32 dt)
             else
                 deltaSize = cfg->center.endSize - cfg->center.startSize;
 #endif
+#if !IN_JUL19
             GenerateParticle(pos, vel, cfg->center.startSize, deltaSize, cfg->center.plife, cfg->center.pfadetime, 255.0f);
+#endif
 
             cfg->center.genTime += cfg->center.genTimeInit;
         }
@@ -546,7 +629,13 @@ void zIncrediSlam::RenderWave()
                     s = (s == 0.0f) ? 1.0f : 0.0f;
                 }
 
+#if IN_JUL19
+                RwIm3DTransform(vert, INCREDISLAM_LAYER_POINTS * 2, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+                RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
+                RwIm3DEnd();
+#else
                 xIMRenderLegacy(vert, INCREDISLAM_LAYER_POINTS * 2, NULL, rwPRIMTYPETRISTRIP);
+#endif
             }
         }
     }
@@ -637,6 +726,7 @@ void zIncrediSlamMgr::Remove()
     }
 }
 
+#if !IN_JUL19
 void zIncrediSlamMgr::Reset()
 {
     if (incrediSlamMgr) {
@@ -648,6 +738,7 @@ void zIncrediSlamMgr::Reset()
         }
     }
 }
+#endif
 
 void* zIncrediSlamMgr::operator new(size_t size)
 {
@@ -694,11 +785,13 @@ zIncrediSlam* zIncrediSlamMgr::GetMem(size_t size)
         mem->next = NULL;
     }
 
+#if !IN_JUL19
     if (freeList == NULL) {
         freeList = (zIncrediSlam*)xMEMALLOC(size, 0);
         freeList->prev = NULL;
         freeList->next = NULL;
     }
+#endif
 
     zIncrediSlam* mem = freeList;
     if (freeList->next) {

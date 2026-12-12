@@ -28,15 +28,19 @@ public:
         S32 num_waves;
         RwRaster* textureRaster;
         RwTexture* particleTex;
+#if !IN_JUL19
         RwTexture* decalDefault;
         RwTexture* decalConcrete;
         RwTexture* decalDirt;
+#endif
         bool use_scroll;
         F32 gravity;
         F32 start_alpha;
         F32 genParTime;
         F32 delta_rot;
+#if !IN_JUL19
         F32 decal_size;
+#endif
         struct
         {
             xVec3 pos;
@@ -165,6 +169,11 @@ private:
     xColor color;
     F32 friction;
     F32 cullFade;
+#if IN_JUL19
+    RwTexture* decalDefault;
+    RwTexture* decalConcrete;
+    RwTexture* decalDirt;
+#endif
     xResponseCurve curve;
     xDecal::emit_context ec;
     xSndGroupHandle sound;

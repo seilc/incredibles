@@ -937,10 +937,12 @@ namespace zNPC
         claw_pound_config.genParTime = 1.0f;
         claw_pound_config.gravity = 60.0f;
         claw_pound_config.num_waves = 1;
+#if !IN_JUL19
         claw_pound_config.decalDefault = (RwTexture*)xSTFindAsset(xStrHash("omni_crater"));
         claw_pound_config.decalConcrete = (RwTexture*)xSTFindAsset(xStrHash("omni_crater"));
         claw_pound_config.decalDirt = (RwTexture*)xSTFindAsset(xStrHash("omni_crater"));
         claw_pound_config.decal_size = 7.0f;
+#endif
     }
 
     void Om10Arm::Render()
@@ -2600,7 +2602,9 @@ namespace zNPC
         body_pound_config.waveParams.height = 3.0f;
         body_pound_config.waveParams.life = 0.5f;
         body_pound_config.waveParams.speed = 800.0f;
+#if !IN_JUL19
         body_pound_config.decal_size = 10.0f;
+#endif
 
         RpAtomic* eye = (RpAtomic*)xSTFindAsset(xStrHash("omni_eye"));
         eyeModel[0] = xModelInstanceAlloc(eye, NULL, 0);
