@@ -75,6 +75,13 @@ inline void xVec3Sub(xVec3& o, const xVec3& a, const xVec3& b)
     o.z = a.z - b.z;
 }
 
+inline void xVec3SubXZ(xVec3& o, const xVec3& a, const xVec3& b)
+{
+    o.x = a.x - b.x;
+    o.y = 0.0f;
+    o.z = a.z - b.z;
+}
+
 inline void xVec3SubFrom(xVec3* a, const xVec3* b)
 {
     a->x -= b->x, a->y -= b->y, a->z -= b->z;

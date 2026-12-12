@@ -286,7 +286,8 @@ private:
     F32 skidStopDecelTime;
     F32 skidStopLerpTime;
 #if IN_JUL19
-    U8 unk1148[8];
+    U8 unk1148[4];
+    xEnt* ledgeThrownNPC; // GUESSED NAME
 #endif
 
 public:
@@ -302,6 +303,12 @@ public:
             throwTarget = *target;
         }
     }
+
+#if IN_JUL19
+    void LedgeThrowHandPos(xVec3& pos);
+    xEnt* GetLedgeThrownNPC() { return ledgeThrownNPC; }
+    void NPCLedgeThrown() { ledgeThrownNPC = NULL; }
+#endif
 
     virtual void Init(xEntAsset* asset);
     virtual void SceneSetup();

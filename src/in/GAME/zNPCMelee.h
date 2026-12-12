@@ -129,7 +129,9 @@ namespace zNPC
         bool alert;
         bool can_patrol;
         bool stop_on_detect;
+#if !IN_JUL19
         bool entered;
+#endif
         F32 delay;
         xMarkerAsset* marker;
         xMovePoint* movepoint;
@@ -200,9 +202,21 @@ namespace zNPC
         U8 wait_count;
         xVec3 position;
         F32 detect_radius;
+
+        U32 move_to_defend(xAnimTransition* tran, xAnimSingle* anim);
+        U32 has_arrived(xAnimTransition* tran, xAnimSingle* anim);
+        U32 set_anim_speed(xAnimTransition* tran, xAnimSingle* anim);
+
+        BEHAVIOR_ANIM_CALLBACK(defend, common, move_to_defend)
+        BEHAVIOR_ANIM_CALLBACK(defend, common, has_arrived)
+        BEHAVIOR_ANIM_CALLBACK(defend, common, set_anim_speed)
 #endif
         virtual const char* getName() { return "defend"; }
         virtual void add_states(xAnimTable* table);
+#if IN_JUL19
+        virtual void add_transitions(xAnimTable* table);
+        virtual void setup();
+#endif
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual void update(F32 dt);
         virtual bool runnable(F32 dt);

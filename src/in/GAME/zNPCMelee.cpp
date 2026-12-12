@@ -30,6 +30,9 @@
 #include "zNPCTypes.h"
 #include "zQuaternion.h"
 #include "zHashes.h"
+#if IN_JUL19
+#include "zBulletTime.h"
+#endif
 
 #include <string.h>
 
@@ -81,20 +84,84 @@ xFXRibbon* initRibbon(xFXRibbon* ribbon)
 
 namespace zNPC
 {
+#if IN_JUL19
+    // GUESSED NAMES: locals
+    U32 defend::move_to_defend(xAnimTransition*, xAnimSingle*)
+    {
+        F32 dist2 = (*xEntGetPos(owner) - position).length2();
+        return dist2 > xsqr(0.4f) && owner->get_target_dist() > detect_radius;
+    }
+
+    // GUESSED NAMES: args, locals
+    U32 defend::has_arrived(xAnimTransition* tran, xAnimSingle* anim)
+    {
+        F32 dot = owner->frame->mat.at.dot(owner->get_target_dir());
+        if (dot > icos(DEG2RAD(30.0f))) {
+            return !move_to_defend(tran, anim);
+        }
+        return false;
+    }
+
+    U32 defend::set_anim_speed(xAnimTransition*, xAnimSingle* anim)
+    {
+        anim->CurrentSpeed = xrand_RandomFloatRange(0.7f, 1.3f);
+        return 0;
+    }
+#endif
+
     void defend::add_states(xAnimTable* table)
     {
+#if IN_JUL19
+        xAnimTableNewState(table, "DF_L_Patrol01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#endif
         xAnimTableNewState(table, "DF_L_Wait01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     }
 
+#if IN_JUL19
+    void defend::add_transitions(xAnimTable* table)
+    {
+        xAnimTableNewTransition(table, "DF*", "DF_L_Patrol01", anmove_to_defend, NULL, 0, 0, 0.0f, 0.0f, 1, 0, 0.1f);
+        xAnimTableNewTransition(table, "DF_L_Patrol01", "DF_L_Wait01", anhas_arrived, anset_anim_speed, 0, 0, 0.0f,
+                                0.0f, 1, 0, 0.1f);
+    }
+
+    void defend::setup()
+    {
+        npc_move::setup();
+        position = owner->asset->pos;
+        owner->get_parameter("DetectRadius", &detect_radius, 10.0f);
+    }
+#endif
+
     void defend::enter_state(const behavior_implementation<common>*)
     {
+#if IN_JUL19
+        move_to_set = false;
+        if (owner->get_target_dist() <= detect_radius) {
+            set_state("DF_L_Wait01", 0.15f, NULL);
+        } else if ((*xEntGetPos(owner) - position).length2() > 0.01f) {
+            set_state("DF_L_Patrol01", 0.15f, NULL);
+        } else {
+            set_state("DF_L_Wait01", 0.15f, NULL);
+        }
+#else
         set_state("DF_L_Wait01", 0.15f, NULL);
         owner->model->Anim->Single->CurrentSpeed = xrand_RandomFloatRange(0.7f, 1.3f);
+#endif
     }
 
     void defend::update(F32 dt)
     {
+#if IN_JUL19
+        if (in_state("DF_L_Patrol01", 0.0f, NULL) && (!has_arrived(NULL, NULL) || !move_to_set)) {
+            move_to_set = true;
+            move_to(position, dt, false, true, true);
+        } else {
+            face_player(dt, -1.0f);
+        }
+#else
         check_movement(dt);
+#endif
     }
 
     bool defend::runnable(F32)
@@ -184,7 +251,9 @@ namespace zNPC
     void patrol_movepoints::add_states(xAnimTable* table)
     {
         xAnimTableNewState(table, "PT_L_Patrol01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#if !IN_JUL19
         xAnimTableNewState(table, "PT_L_Stuck01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#endif
         xAnimTableNewStateMany(table, "PT_L_Delay01", 4, AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
                                NULL);
     }
@@ -194,8 +263,13 @@ namespace zNPC
         if (!alert && owner->senses.HasTarget()) {
             zEntEvent(owner, owner, eEventNPCAlert);
         }
+#if IN_JUL19
+        move_to(owner->frame->mat.pos, SECS_PER_VBLANK, false, true, true);
+        movepoint = NULL;
+#else
         movepoint = NULL;
         move_to(owner->frame->mat.pos, SECS_PER_VBLANK, false, true, true);
+#endif
     }
 
     void patrol_movepoints::update(F32 dt)
@@ -209,6 +283,26 @@ namespace zNPC
             return;
         }
 
+#if IN_JUL19
+        if (!in_state("PT_L_Patrol01", 0.0f, NULL)) {
+            set_state("PT_L_Patrol01", 0.15f, NULL);
+        }
+
+        if (movepoint) {
+            if (have_arrived()) {
+                zEntEvent(movepoint, eEventArrive);
+                S32 index = movepoint->asset->numPoints * xurand();
+                if (movepoint->asset->numPoints == 0) {
+                    movepoint = NULL;
+                } else {
+                    movepoint = movepoint->nodes[index];
+                    move_to(*movepoint->pos, dt, false, true, true);
+                }
+            } else {
+                move_to(*movepoint->pos, dt, false, true, true);
+            }
+        }
+#else
         bool stuck = is_stuck(*movepoint->pos, false);
         if (stuck) {
             if (!in_state("PT_L_Stuck01", 0.0f, NULL)) {
@@ -243,13 +337,16 @@ namespace zNPC
                 move_to(*movepoint->pos, dt, false, true, true);
             }
         }
+#endif
     }
 
     void patrol_movepoints::enter_state(const behavior_implementation<common>*)
     {
         if (movepoint) {
             set_state("PT_L_Patrol01", 0.15f, NULL);
+#if !IN_JUL19
             entered = true;
+#endif
         }
         delay = 0.0f;
     }
@@ -274,7 +371,12 @@ namespace zNPC
     bool patrol_movepoints::runnable(F32)
     {
         bool result = false;
+#if IN_JUL19
+        if (can_patrol && movepoint && (!owner->senses.HasTarget() || !stop_on_detect) && !alert &&
+            !is_stuck(*movepoint->pos, false)) {
+#else
         if (can_patrol && movepoint && (!owner->senses.HasTarget() || !stop_on_detect) && !alert) {
+#endif
             result = true;
         }
         return result;
@@ -329,18 +431,22 @@ namespace zNPC
 
     void busy::enter_state(const behavior_implementation<common>*)
     {
+#if !IN_JUL19
         if (owner->senses.HasTarget() || alert) {
             char state[30];
             sprintf(state, "BU_T_Alert%02d", play_wait);
             set_state(state, 0.15f, NULL);
         } else {
+#endif
             char state[30];
             sprintf(state, "BU_L_Wait%02d", play_wait);
             set_state(state, 0.15f, NULL);
             F32 speed = xrand_RandomFloatRange(0.7f, 1.3f);
             owner->model->Anim->Single->CurrentSpeed = speed;
             owner->model->Anim->Single->State->Speed = speed;
+#if !IN_JUL19
         }
+#endif
     }
 
     void busy::setup()
@@ -367,7 +473,11 @@ namespace zNPC
         if (!enabled || !can_be_busy) {
             return false;
         }
+#if IN_JUL19
+        if (owner->senses.HasTarget() || alert) {
+#else
         if (owner->get_current_behavior() == this && (owner->senses.HasTarget() || alert)) {
+#endif
             char state[30];
             sprintf(state, "BU_L_Wait%02d", play_wait);
             if (!in_state(state, 0.0f, NULL)) {
@@ -783,12 +893,20 @@ namespace zNPC
         }
         if (player_above && owner->get_target_dist() < above_attack_radius) {
             player_attackable = true;
+#if IN_JUL19
+        } else if (!player_above && owner->get_target_dist() < attack_radius) {
+#else
         } else if (!player_above && owner->get_target_dist_2d() < attack_radius) {
+#endif
             player_attackable = true;
         } else {
             player_attackable = false;
         }
+#if IN_JUL19
+        bool attack = owner->get_target_dist() < attack_radius && (owner->can_attack() || entered);
+#else
         bool attack = player_attackable && (owner->can_attack() || entered);
+#endif
         return attack || in_state("RA_T_Attack", dt, NULL) || in_state("RA_T_AttackUp", dt, NULL) ||
                in_state("RA_T_StopAttack", dt, NULL) || in_state("RA_T_VictoryDance", dt, NULL) || dancing ||
                (!has_attacked && in_state("RA_L_AttackWait", 0.0f, NULL));
@@ -1081,6 +1199,9 @@ namespace zNPC
     static F32 sProjThrowVelAngle = 0.254f;
     static F32 sProjDropVelMag = 5.6f;
     static F32 sProjDropVelAngle = 0.464f;
+#if IN_JUL19
+    static F32 sProjVelMultiplier = 1.0f;
+#endif
     static F32 sProjBoundResetSpeed = 1.0f;
     static F32 sProjNPCFallThru = 1.0f;
 
@@ -1224,10 +1345,12 @@ namespace zNPC
         owner->bound_offset.y = default_bound_offset;
         owner->commonFlags.hurtByPlayer = false;
 
+#if !IN_JUL19
         if (ribbon) {
             zFXRibbonPoolDelete(ribbon);
             ribbon = NULL;
         }
+#endif
     }
 
     void projectile::reset()
@@ -1283,6 +1406,13 @@ namespace zNPC
 
     bool projectile::damage(zCombatDamageInfo& damageInfo)
     {
+#if IN_JUL19
+        zCombat* combat = owner->get_combat();
+        if (damageInfo.source != zHS_MELEE_UP && damageInfo.source != zHS_MELEE_BACK &&
+            damageInfo.source != zHS_THROW && combat->currentHitPoints - damageInfo.damage > 0) {
+            return false;
+        }
+#else
         if (gCheatExtraShrapnel && deathFrag && deathFrag->initCB) {
             deathFrag->initCB(deathFrag, owner->model, &damageInfo.knockback, NULL);
         }
@@ -1297,6 +1427,7 @@ namespace zNPC
         if (this == current && damageInfo.from == ZPLAYER) {
             zCombo_Add(0.0f, eComboType_NonDecreasing);
         }
+#endif
 
         carry* bhvr = (carry*)owner->get_behavior(xStrHash("carry"));
         if (bhvr && bhvr->entered && damageInfo.from != ZPLAYER) {
@@ -1306,11 +1437,16 @@ namespace zNPC
         if (combat->currentHitPoints <= 0) {
             if (!(flags & 0x20)) {
                 if (!(flags & 0x1) || (flags & 0x18) != 0x8) {
+#if !IN_JUL19
                     zNPC_ForceEffect(owner->model->Anim, "TD_T_HitMelee01");
+#endif
                     set_state("PR_L_Flying01", 0.15f, NULL);
                 }
                 flags &= ~0x18;
                 flags |= 0x29;
+#if IN_JUL19
+                owner->chkby &= (U8)~k_XENT_COLLTYPE_PC;
+#endif
                 setHurtAndRewardFlags(damageInfo);
                 if (owner->navigation_behavior) {
                     owner->navigation_behavior->remove();
@@ -1318,7 +1454,9 @@ namespace zNPC
             }
         } else {
             if (!(flags & 0x1) || !(flags & 0x8)) {
+#if !IN_JUL19
                 zNPC_ForceEffect(owner->model->Anim, "TD_T_HitMelee01");
+#endif
                 set_state("PR_L_Flying01", 0.15f, NULL);
             }
             setHurtAndRewardFlags(damageInfo);
@@ -1337,8 +1475,12 @@ namespace zNPC
             if (deathType == eDeathType_Fade) {
                 if (damageInfo.source == zHS_THROW) {
                     flags |= 0x200;
+#if IN_JUL19
+                } else if (speedAwaySquared >= xsqr(7.0f) && deathFrag && deathFrag->initCB) {
+#else
                 } else if ((speedAwaySquared >= xsqr(7.0f) || gCheatExtraShrapnel) && deathFrag &&
                            deathFrag->initCB) {
+#endif
                     deathFrag->initCB(deathFrag, owner->model, &vel, NULL);
                 }
             }
@@ -1348,9 +1490,13 @@ namespace zNPC
             hitFrag->initCB(hitFrag, owner->model, &vel, NULL);
         }
 
+#if IN_JUL19
+        xVec3SMulBy(&vel, sProjVelMultiplier);
+#else
         if (gCheatBouncyHenchmen) {
             xVec3SMulBy(&vel, sProjVelMultiplierBouncy);
         }
+#endif
 
         if (!ribbon) {
             ribbon = initRibbon(zFXRibbonPoolNew());
@@ -1363,14 +1509,20 @@ namespace zNPC
     {
         switch (toEvent) {
         case eEventControlOff:
+#if !IN_JUL19
             if (owner == toParamWidget) {
+#endif
                 flags |= 0x40;
                 xVec3Copy(&rotVec, &((xMat4x3*)owner->model->Mat)->pos);
                 owner->chkby &= (U8)~k_XENT_COLLTYPE_PC;
+#if !IN_JUL19
             }
+#endif
             break;
         case eEventControlOn:
+#if !IN_JUL19
             if (owner == toParamWidget) {
+#endif
                 flags &= ~0x40;
                 angVel = 0.0f;
                 xVec3Init(&rotVec, 0.0f, 0.0f, 0.0f);
@@ -1380,7 +1532,9 @@ namespace zNPC
                 } else {
                     xVec3Init(&vel, 0.0f, 0.0f, 0.0f);
                 }
+#if !IN_JUL19
             }
+#endif
             break;
         case eEventLaunchNPC: {
             pointer_asset* pointer = (pointer_asset*)toParamWidget;
@@ -1409,6 +1563,11 @@ namespace zNPC
                 flags |= 0x20;
             }
 
+#if IN_JUL19
+            if (!owner->navigation_behavior || !owner->navigation_behavior->add()) {
+                flags |= 0x20;
+            }
+#else
             if (!owner->navigation_behavior) {
                 flags |= 0x20;
             } else {
@@ -1423,6 +1582,7 @@ namespace zNPC
                     flags |= 0x20;
                 }
             }
+#endif
 
             if (flags & 0x20) {
                 owner->chkby &= (U8)~k_XENT_COLLTYPE_PC;
@@ -1530,6 +1690,9 @@ namespace zNPC
     {
         if (!(flags & 0x20) && zCombatGetFrom(owner)->currentHitPoints <= 0) {
             flags |= 0x220;
+#if IN_JUL19
+            owner->chkby &= (U8)~k_XENT_COLLTYPE_PC;
+#endif
             if (owner->navigation_behavior) {
                 owner->navigation_behavior->remove();
             }
@@ -1639,19 +1802,27 @@ namespace zNPC
                 memset(&sws, 0, sizeof(sws));
                 xSweptSpherePrepare(&sws, &pos[0], &pos[1], sProjNPCRadius);
 
+#if IN_JUL19
+                U32 previousFlags = xClumpColl_SetFilterFlags(0, 12, 12);
+#else
                 U32 previousFlags;
                 bool npcInvisibleCollisionHack = xglobals->sceneCur->sceneID == IDTAG('F','T','0','3');
                 if (npcInvisibleCollisionHack) {
                     previousFlags = xClumpColl_SetFilterFlags(0, 12, 12);
                 }
+#endif
 
                 rc = xSweptSphereToNPC(&sws, xglobals->sceneCur, owner, k_XENT_COLLTYPE_NPC) |
                      (xSweptSphereToStatDyn(&sws, xglobals->sceneCur, owner, k_XENT_COLLTYPE_NPC, 0) |
                       xSweptSphereToEnv(&sws, xglobals->sceneCur->env));
 
+#if IN_JUL19
+                xClumpColl_RestoreFilterFlags(previousFlags);
+#else
                 if (npcInvisibleCollisionHack) {
                     xClumpColl_RestoreFilterFlags(previousFlags);
                 }
+#endif
 
                 if (!rc) {
                     timeLeft = -1.0f;
@@ -1659,9 +1830,12 @@ namespace zNPC
                     xSweptSphereGetResults(&sws);
 
                     F32 normComp, transferComp;
+#if !IN_JUL19
                     xBase* basePtr = (xBase*)sws.optr;
+#endif
                     S32 isNPC;
 
+#if !IN_JUL19
                     if (basePtr && ((xEnt*)basePtr)->model && ((xEnt*)basePtr)->model->Surf) {
                         zSurfAssetIN* asset = ((zSurfaceProps*)((xEnt*)basePtr)->model->Surf->moprops)->asset;
                         if (asset->damage_amount > 0 && asset->damage_type == zHS_FIRE) {
@@ -1674,6 +1848,7 @@ namespace zNPC
                             return;
                         }
                     }
+#endif
 
                     normComp = xVec3Dot(&sws.worldNormal, &vel);
                     xVec3AddScaled(&vel, &sws.worldNormal, -normComp);
@@ -1681,7 +1856,12 @@ namespace zNPC
                     transferComp = 0.0f;
                     isNPC = 0;
 
+#if IN_JUL19
+                    if (sws.optr) {
+                        xBase* basePtr = (xBase*)sws.optr;
+#else
                     if (basePtr) {
+#endif
                         xVec3 hitVel;
                         xVec3SMul(&hitVel, &sws.worldNormal, normComp);
 
@@ -1691,8 +1871,13 @@ namespace zNPC
                             damageToDo = 0;
                         }
 
+#if IN_JUL19
+                        zCombatDamage((xEnt*)basePtr, zCombatDamageInfo(owner, damage, zHS_THROW, zHT_GENERAL, hitVel,
+                                                                        sws.worldSpaceContact, xVec3::m_Null));
+#else
                         zCombatDamage((xEnt*)basePtr, zCombatDamageInfo(owner, damage, zHS_THROW, zHT_GENERAL, hitVel,
                                                                         sws.worldContact, xVec3::m_Null));
+#endif
 
                         if (owner->commonFlags.hurtByPlayer) {
                             zCombo_Add(1.5f, eComboType_Throw);
@@ -1711,6 +1896,13 @@ namespace zNPC
 #endif
 
                     if (len > EPSILON) {
+#if IN_JUL19
+                        F32 newParComp = len - sProjFriction * dt;
+                        if (newParComp < 0.0f) {
+                            newParComp = 0.0f;
+                        }
+                        transferComp = newParComp * sProjBounceTrans;
+#else
                         F32 newParComp;
                         if (gCheatBouncyHenchmen) {
                             newParComp = len - sProjFrictionBouncy * dt;
@@ -1725,10 +1917,14 @@ namespace zNPC
                         } else {
                             transferComp = newParComp * sProjBounceTrans;
                         }
+#endif
                         newParComp -= transferComp;
                         xVec3SMulBy(&vel, newParComp / len);
                     }
 
+#if IN_JUL19
+                    xVec3AddScaled(&vel, &sws.worldNormal, -normComp * sProjBounce + transferComp);
+#else
                     if (gCheatBouncyHenchmen) {
                         xVec3AddScaled(&vel, &sws.worldNormal, -normComp * sProjBounceBouncy + transferComp);
                     } else {
@@ -1738,6 +1934,7 @@ namespace zNPC
                     if (gCheatExtraShrapnel && deathFrag && deathFrag->initCB) {
                         deathFrag->initCB(deathFrag, owner->model, &vel, NULL);
                     }
+#endif
 
                     if (sws.curdist > sws.dist - EPSILON) {
                         timeLeft = -1.0f;
@@ -1764,8 +1961,13 @@ namespace zNPC
                         }
                         flags &= ~0x200;
                     }
+#if !IN_JUL19
                     numIter++;
+#endif
                 }
+#if IN_JUL19
+                numIter++;
+#endif
             }
 
             if (numIter == 3) {
@@ -2019,7 +2221,11 @@ namespace zNPC
         if (bhvr->throwTarget) {
             angle = zThrowableSystemGetLaunchPointAngle(ZPLAYER, npc, bhvr->throwTarget,
                                                         xBoundCenter(&bhvr->throwTarget->bound), &g_O3);
+#if IN_JUL19
+            xVec3Sub(&hitVel, xBoundCenter(&bhvr->throwTarget->bound), xBoundCenter(&npc->bound));
+#else
             xVec3Sub(&hitVel, xBoundCenter(&bhvr->throwTarget->bound), &((xMat4x3*)npc->model->Mat)->pos);
+#endif
             hitVel.y = 0.0f;
             xVec3Normalize(&hitVel, &hitVel);
             bhvr->throwTarget = NULL;
@@ -2081,6 +2287,36 @@ namespace zNPC
         return 0;
     }
 
+#if IN_JUL19
+    // GUESSED NAMES: locals
+    U32 should_drop_me(xAnimTransition*, xAnimSingle*, void*)
+    {
+        U32 id = ZPLAYER->model->Anim->Single->State->ID;
+        return id == xStrHash("CarryHit01") || id == xStrHash("CarryHit02") || id == xStrHash("Turret01") ||
+               id == xStrHash("Cheat01");
+    }
+
+    // GUESSED NAMES: args, locals
+    U32 throw_drop_me(xAnimTransition*, xAnimSingle*, void* object)
+    {
+        zMrIncrediblePlayer* player = (zMrIncrediblePlayer*)ZPLAYER;
+        common* npc = (common*)object;
+        xVec3 hitVel;
+        carry* bhvr = (carry*)npc->get_behavior(xStrHash("carry"));
+        xVec3Sub(&hitVel, &bhvr->prevCenter, &((xMat4x3*)player->model->Mat)->pos);
+        hitVel.y = 0.0f;
+        F32 len = xVec3Length(&hitVel);
+        F32 atVel = sProjDropVelMag * icos(sProjDropVelAngle);
+        F32 upVel = sProjDropVelMag * isin(sProjDropVelAngle);
+        xVec3SMulBy(&hitVel, atVel / len);
+        hitVel.y += upVel;
+        zCombatDamage(npc, zCombatDamageInfo(player, 0, zHS_THROW, zHT_GENERAL, hitVel, xVec3::m_Null, xVec3::m_Null));
+        ((projectile*)npc->get_behavior(xStrHash("projectile")))->reset_position(true);
+        npc->chkby |= k_XENT_COLLTYPE_PC;
+        return 0;
+    }
+#endif
+
     void carry::add_states(xAnimTable* table)
     {
         xAnimTableNewState(table, "CA_T_CarryPickup01", AnimState_EndTransition, 0x20, 1.0f, NULL, NULL, 0.0f, NULL,
@@ -2119,10 +2355,17 @@ namespace zNPC
                                 0.0f, 0.0f, 1, 0, 0.1f);
         xAnimTableNewTransition(table, "CA_L_CarryWalk01", "CA_T_CarryThrowBegin02", is_throw_beginning, NULL, 0, 0,
                                 0.0f, 0.0f, 1, 0, 0.1f);
+#if IN_JUL19
+        xAnimTableNewTransition(table, "CA_*", "PR_L_Flying01", should_drop_me, throw_drop_me, 0, 0, 0.0f, 0.0f, 1, 0,
+                                0.0f);
+#endif
     }
 
     bool carry::runnable(F32)
     {
+#if IN_JUL19
+        return ((zMrIncrediblePlayer*)ZPLAYER)->GetGrabbedObject() == owner || entered;
+#else
         zPlayer* player = ZPLAYER;
         if (player->brain_id != PLAYER_TYPE_MR_INCREDIBLE_DISGUISED &&
             player->brain_id != PLAYER_TYPE_MR_INCREDIBLE_OLD_FAT_BLUE &&
@@ -2131,9 +2374,6 @@ namespace zNPC
             player->brain_id != PLAYER_TYPE_MR_INCREDIBLE_OLD_FIT) {
             return false;
         }
-#if IN_JUL19
-        return ((zMrIncrediblePlayer*)player)->GetGrabbedObject() == owner || entered;
-#else
         return player->GetCarriedEntity() == owner || entered;
 #endif
     }
@@ -2181,13 +2421,25 @@ namespace zNPC
                 hitVel.y = 0.0f;
                 xVec3SMulBy(&hitVel, attack->velocityAway / xVec3Length(&hitVel));
                 hitVel.y = attack->velocityUp;
+#if IN_JUL19
+                zCombatDamage(hit, zCombatDamageInfo(ZPLAYER, attack->damage, zHS_THROW, zHT_GENERAL, hitVel,
+                                                     sws.worldSpaceContact, xVec3::m_Null));
+#else
                 zCombatDamage(hit, zCombatDamageInfo(ZPLAYER, attack->damage, zHS_THROW, zHT_GENERAL, hitVel,
                                                      sws.worldContact, xVec3::m_Null));
+#endif
                 zCombo_Add(1.5f, eComboType_Throw);
                 S32 powerMult = zCombo_GetPowerMult();
                 ZPLAYER->GiveIncrediPower(powerMult * 2, false);
             }
+#if IN_JUL19
+            xDrawSetColor(g_RED);
+            xDrawCapsule(&prevCenter, &currCenter, attack->attackRadius, 12);
+#endif
         } else {
+#if IN_JUL19
+            xVec3 currCenter; // BUG: shadows currCenter
+#endif
             xMat3x3RMulVec(&currCenter, (xMat3x3*)owner->model->Mat, &((xMat4x3*)owner->model->Mat)[4].pos);
             xVec3AddTo(&currCenter, &((xMat4x3*)owner->model->Mat)->pos);
         }
@@ -2202,6 +2454,11 @@ namespace zNPC
                 bool use_bullet_time = false, use_bullet_cam = false;
                 owner->get_parameter("BulletTime", &use_bullet_time, false);
                 owner->get_parameter("BulletTimeCam", &use_bullet_cam, false);
+#if IN_JUL19
+                if (use_bullet_time) {
+                    zBulletTime_Activate(use_bullet_cam);
+                }
+#endif
                 if (strcmp(ZPLAYER->model->Anim->Single->State->Name, "CarryThrow01") == 0) {
                     set_state("CA_T_CarryThrow01", 0.15f, NULL);
                 } else {
@@ -2214,6 +2471,7 @@ namespace zNPC
                 }
             }
             break;
+#if !IN_JUL19
         case eEventDrop:
             if (entered) {
                 zMrIncrediblePlayer* player = (zMrIncrediblePlayer*)ZPLAYER;
@@ -2227,18 +2485,124 @@ namespace zNPC
                 F32 upVel = sProjDropVelMag * isin(sProjDropVelAngle);
                 xVec3SMulBy(&hitVel, atVel / len);
                 hitVel.y += upVel;
-#if !IN_JUL19
                 zCombatDamage(npc, zCombatDamageInfo(player, 0, zHS_THROW, zHT_GENERAL, hitVel, xVec3::m_Null,
                                                      xVec3::m_Null));
-#endif
                 ((projectile*)npc->get_behavior(xStrHash("projectile")))->reset_position(true);
                 npc->chkby |= k_XENT_COLLTYPE_PC;
                 return false;
             }
             break;
+#endif
         }
         return false;
     }
+
+#if IN_JUL19
+    ledge_thrown::ledge_thrown()
+    {
+    }
+
+    void ledge_thrown::add_states(xAnimTable* table)
+    {
+        xAnimTableNewState(table, "CA_L_LedgeThrow01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
+                           NULL);
+    }
+
+    bool ledge_thrown::runnable(F32 dt)
+    {
+        if (in_state("CA_L_LedgeThrow01", dt, NULL) == true) {
+            return falling != true;
+        }
+        if (owner == ((zCommonPlayer*)ZPLAYER)->GetLedgeThrownNPC()) {
+            return true;
+        }
+        return false;
+    }
+
+    void ledge_thrown::enter_state(const behavior_implementation<common>*)
+    {
+        ((zCommonPlayer*)ZPLAYER)->NPCLedgeThrown();
+        set_state("CA_L_LedgeThrow01", 0.1f, 0.2f, NULL);
+        falling = false;
+        below_hand = false;
+        start_position = owner->frame->mat.pos;
+        xVec3SubXZ(direction, ZPLAYER->frame->mat.pos, owner->frame->mat.pos);
+        F32 len2 = direction.length2(); // GUESSED NAME
+        if (len2 < xsqr(0.01f)) {
+            direction = owner->frame->mat.at;
+        } else {
+            xVec3SMulBy(&direction, 1.0f / xsqrt(len2));
+        }
+    }
+
+    void ledge_thrown::update(F32 dt)
+    {
+        if (owner->get_current_behavior() == this) {
+            UpdateRotation(dt);
+            UpdatePosition(dt);
+        }
+    }
+
+    void ledge_thrown::UpdatePosition(F32 dt)
+    {
+        if (!falling) {
+            xVec3 hand; // GUESSED NAME
+            ((zCommonPlayer*)ZPLAYER)->LedgeThrowHandPos(hand);
+            if (hand.y < owner->frame->mat.pos.y) {
+                if (!below_hand) {
+                    below_hand = true;
+                }
+            } else if (below_hand == true) {
+                falling = true;
+                UpdatePositionFalling(dt);
+            }
+            owner->frame->mat.pos = hand;
+        } else {
+            UpdatePositionFalling(dt);
+        }
+    }
+
+    void ledge_thrown::UpdatePositionFalling(F32 dt)
+    {
+        xVec3 vel; // GUESSED NAME
+        xVec3Init(vel, direction.x, 0.1f, direction.z);
+        xVec3ScaleC(vel, 10.0f);
+        owner->damage(zCombatDamageInfo(ZPLAYER, 1000, zHS_MELEE_MID, zHT_BACK, vel, xVec3::m_Null, xVec3::m_Null));
+    }
+
+    void ledge_thrown::UpdateRotation(F32 dt)
+    {
+        // GUESSED NAMES: locals
+        F32 dot = direction.dot(owner->frame->mat.at);
+        F32 angle;
+        if (-direction.z * owner->frame->mat.at.x + direction.x * owner->frame->mat.at.z > 0.0f) {
+            angle = xacos(dot);
+            F32 max_angle = 6.28f * dt;
+            angle = angle <= max_angle ? angle : max_angle;
+        } else {
+            angle = -xacos(dot);
+            F32 min_angle = -6.28f * dt;
+            angle = angle >= min_angle ? angle : min_angle;
+        }
+        owner->frame->drot.angle = angle;
+        owner->frame->drot.axis = xVec3::m_UnitAxisY;
+        owner->frame->mode |= k_XENT_SET_DROT;
+    }
+
+    void ledge_thrown::before_anim_matrices(xAnimPlay*, xQuat*, xVec3* tran, S32)
+    {
+        if (owner->get_current_behavior() == this) {
+            // GUESSED NAMES: locals
+            xVec3 hand;
+            ((zCommonPlayer*)ZPLAYER)->LedgeThrowHandPos(hand);
+            xVec3 offset;
+            xVec3Sub(offset, hand, owner->frame->mat.pos);
+            xVec3 local;
+            xMat3x3LMulVec(&local, &owner->frame->mat, &offset);
+            *tran = local;
+        }
+    }
+#endif
 
     melee::melee()
     {
@@ -2256,12 +2620,19 @@ namespace zNPC
         add_behavior(&npc_jump_state, -1);
         add_behavior(&carry_state, -1);
         add_behavior(&projectile_state, -1);
+#if IN_JUL19
+        add_behavior(&ledge_thrown_state, -1);
+#endif
     }
 
     void melee::update_npc(F32 dt)
     {
         if (get_current_behavior() == &defend_state || get_current_behavior() == &busy_state ||
-            get_current_behavior() == &projectile_state || get_current_behavior() == &carry_state) {
+            get_current_behavior() == &projectile_state ||
+#if IN_JUL19
+            get_current_behavior() == &ledge_thrown_state ||
+#endif
+            get_current_behavior() == &carry_state) {
             weapon->disable_electricity();
         } else {
             weapon->enable_electricity();
@@ -2309,10 +2680,11 @@ namespace zNPC
         moreFlags |= k_MORE_FLAGS_THROWABLE;
         asset->moreFlags |= k_MORE_FLAGS_THROWABLE;
         if (!zThrowableSystemModelAdded(asset->modelInfoID)) {
-            zThrowableSystemRegister(asset->modelInfoID, get_throw_anim_code(), 35.0f, 25.0f, 0.0f, 0.0f,
 #if IN_JUL19
+            zThrowableSystemRegister(asset->modelInfoID, get_throw_anim_code(), 28.0f, 14.58f, 0.0f, 0.0f,
                                      sProjNPCGravity, NULL, NULL, NULL, NULL, NULL, NULL);
 #else
+            zThrowableSystemRegister(asset->modelInfoID, get_throw_anim_code(), 35.0f, 25.0f, 0.0f, 0.0f,
                                      sProjNPCGravity, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL);
 #endif
         }
