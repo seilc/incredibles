@@ -9,6 +9,9 @@
 #include "zCineFXIN.h"
 #include "zCineFXShared.h"
 #include "zCutsceneMgr.h"
+#if IN_JUL19
+#include "zFrozoneIce.h"
+#endif
 
 #include <string.h>
 
@@ -20,7 +23,11 @@ struct NCINBeNosey : XCSNNosey
     NCINEntry* use_fxtab;
 
     virtual void CanRenderNow();
+#if IN_JUL19
+    virtual void UpdatedAnimated(RpAtomic* model, RwMatrix* animMat, U32 animIndex, U32 dataIndex);
+#else
     virtual void UpdatedAnimated(RpAtomic* model, RwMatrix* animMat, U32 animIndex, U32 dataIndex, U32& visFlags);
+#endif
 
     void Init(const zCutsceneMgr* csnmgr, NCINEntry* fxtab, S32 flags)
     {
@@ -59,7 +66,11 @@ void NCINBeNosey::CanRenderNow()
     }
 }
 
+#if IN_JUL19
+void NCINBeNosey::UpdatedAnimated(RpAtomic* model, RwMatrix* animMat, U32 animIndex, U32 dataIndex)
+#else
 void NCINBeNosey::UpdatedAnimated(RpAtomic* model, RwMatrix* animMat, U32 animIndex, U32 dataIndex, U32& visFlags)
+#endif
 {
     const zCutsceneMgr* csnmgr = use_csnmgr;
 
@@ -81,7 +92,11 @@ void NCINBeNosey::UpdatedAnimated(RpAtomic* model, RwMatrix* animMat, U32 animIn
         if (!(fxrec->flg_stat & NCIN_FXF_ACTIVE))
             continue;
 
+#if IN_JUL19
+        fxrec->cb.fxanim(csnmgr, fxrec, model, animMat, animIndex, dataIndex);
+#else
         fxrec->cb.fxanim(csnmgr, fxrec, model, animMat, animIndex, dataIndex, visFlags);
+#endif
     }
 }
 
@@ -273,4 +288,7 @@ static void AddTables()
     zCineFX_Register_SceneNJ01();
     zCineFX_Register_SceneNJ03();
     zCineFX_Register_SceneNI01();
+#if IN_JUL19
+    zCineFX_Register_FrozoneBridge();
+#endif
 }

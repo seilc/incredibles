@@ -75,7 +75,11 @@ struct xCutsceneModelHack
 struct XCSNNosey
 {
     virtual void CanRenderNow() {}
+#if IN_JUL19
+    virtual void UpdatedAnimated(RpAtomic*, RwMatrix*, U32, U32) {}
+#else
     virtual void UpdatedAnimated(RpAtomic*, RwMatrix*, U32, U32, U32&) {}
+#endif
 
     void* userdata;
     S32 flg_nosey;

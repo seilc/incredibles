@@ -653,7 +653,11 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                 xcsCalcAnimMatrices(animMat, model, (xCutsceneAnimHdr*)(data + 1), breakTime - csn->Play->StartTime, tworoot);
 
                 if (nosey && (nosey->flg_nosey & 0x2)) {
+#if IN_JUL19
+                    nosey->UpdatedAnimated(model, animMat, animIndex, dataIndex);
+#else
                     nosey->UpdatedAnimated(model, animMat, animIndex, dataIndex, visFlags);
+#endif
                 }
 
                 U32 shadowBits = 0;

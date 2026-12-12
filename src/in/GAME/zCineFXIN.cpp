@@ -74,8 +74,12 @@ static void zCinFX_Particle_Upd(const zCutsceneMgr*, NCINEntry* fxrec, S32 killi
     }
 }
 
-static void zCinFX_LightDust_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32 animIndex, U32,
-                                U32&)
+static void zCinFX_LightDust_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32 animIndex,
+#if IN_JUL19
+                                U32)
+#else
+                                U32, U32&)
+#endif
 {
     S32& idx_animInterest = fxrec->index.idx_anim;
 
@@ -110,8 +114,12 @@ static void zCinFX_LightDust_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*
     }
 }
 
-static void zCinFX_Smoke_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32 animIndex, U32,
-                            U32&)
+static void zCinFX_Smoke_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32 animIndex,
+#if IN_JUL19
+                            U32)
+#else
+                            U32, U32&)
+#endif
 {
     S32& idx_animInterest = fxrec->index.idx_anim;
 
@@ -184,8 +192,12 @@ static void zCinFX_Bomb_Glow_Upd(const zCutsceneMgr*, NCINEntry* fxrec, S32 kill
     }
 }
 
-static void zCinFX_Bomb_Glow_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32 animIndex, U32,
-                                U32&)
+static void zCinFX_Bomb_Glow_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32 animIndex,
+#if IN_JUL19
+                                U32)
+#else
+                                U32, U32&)
+#endif
 {
     S32& idx_animInterest = fxrec->index.idx_anim;
 
@@ -217,7 +229,11 @@ static void zCinFX_Bomb_Glow_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*
 }
 
 static void zCinFX_Shrapnel_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic* model, RwMatrix* animMat, U32 animIndex,
+#if IN_JUL19
+                               U32)
+#else
                                U32, U32&)
+#endif
 {
     if (animIndex == fxrec->index.idx_anim) {
         zShrapnelAsset* shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash(fxrec->input.str_fx));
@@ -225,8 +241,12 @@ static void zCinFX_Shrapnel_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic* 
     }
 }
 
-static void zCinFX_Explosion_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32 animIndex, U32,
-                                U32&)
+static void zCinFX_Explosion_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32 animIndex,
+#if IN_JUL19
+                                U32)
+#else
+                                U32, U32&)
+#endif
 {
     if (animIndex == fxrec->index.idx_anim) {
         S32 type = zExplosion::find_type(xStrHash(fxrec->input.str_fx));
@@ -280,7 +300,11 @@ static void zCinFX_ModelBlur_Twk(const char*, NCINEntry*)
 }
 
 static void zCinFX_ModelBlur_AR(const zCutsceneMgr* csnmgr, NCINEntry* fxrec, RpAtomic* model, RwMatrix* animMat,
+#if IN_JUL19
+                                U32 animIndex, U32)
+#else
                                 U32 animIndex, U32, U32&)
+#endif
 {
     S32& idx_animInterest = fxrec->index.idx_anim;
 
@@ -383,7 +407,11 @@ static void zCinFX_Violet_Update(const zCutsceneMgr*, NCINEntry* fxrec, S32 kill
 }
 
 static void zCinFX_Violet_AR(const zCutsceneMgr* csnmgr, NCINEntry* fxrec, RpAtomic* model, RwMatrix*, U32 animIndex,
+#if IN_JUL19
+                             U32)
+#else
                              U32, U32&)
+#endif
 {
     if (animIndex == fxrec->index.idx_anim) {
         violet_invis* params = (violet_invis*)fxrec->input.fxparm;
@@ -539,12 +567,18 @@ static void zCinFX_Incrediball_Update(const zCutsceneMgr*, NCINEntry* fxrec, S32
 }
 
 static void zCinFX_Incrediball_AR(const zCutsceneMgr* csnmgr, NCINEntry* fxrec, RpAtomic* model, RwMatrix* animMat,
+#if IN_JUL19
+                                  U32 animIndex, U32)
+#else
                                   U32 animIndex, U32, U32& visFlags)
+#endif
 {
     incrediball_params* params = (incrediball_params*)fxrec->input.fxparm;
 
     if (animIndex == params->ball_index) {
+#if !IN_JUL19
         visFlags = 0;
+#endif
 
         xMat4x3 mat;
         mat = *(const xMat4x3*)animMat;
@@ -616,7 +650,9 @@ static void zCinFX_Incrediball_AR(const zCutsceneMgr* csnmgr, NCINEntry* fxrec, 
             }
         }
 
+#if !IN_JUL19
         visFlags = 0;
+#endif
 
         if (!params->runtime.models_inside[inside_model_index]) {
             params->runtime.models_inside[inside_model_index] = model;
@@ -704,7 +740,11 @@ static void zCinFX_Blade_Twk(const char*, NCINEntry*)
 }
 
 static void zCinFX_Blade_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic* model, RwMatrix* animMat, U32 animIndex,
+#if IN_JUL19
+                            U32)
+#else
                             U32, U32&)
+#endif
 {
     S32& idx_animInterest = fxrec->index.idx_anim;
 
@@ -839,8 +879,12 @@ static void zCinFX_Model_Twk(const char*, NCINEntry*)
 {
 }
 
-static void zCinFX_Model_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32 animIndex, U32,
-                            U32&)
+static void zCinFX_Model_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32 animIndex,
+#if IN_JUL19
+                            U32)
+#else
+                            U32, U32&)
+#endif
 {
     if (animIndex == fxrec->index.idx_anim) {
         xModelInstance* model = (xModelInstance*)fxrec->userFXData;

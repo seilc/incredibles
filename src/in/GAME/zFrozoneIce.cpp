@@ -1138,8 +1138,12 @@ void cinfx_frobridge_update(const zCutsceneMgr*, NCINEntry* fxrec, S32 killit)
     }
 }
 
+#if IN_JUL19
+void cinfx_frobridge_animate(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32 animIndex, U32)
+#else
 void cinfx_frobridge_animate(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32 animIndex, U32,
                              U32&)
+#endif
 {
     if (animIndex != fxrec->index.idx_anim)
         return;

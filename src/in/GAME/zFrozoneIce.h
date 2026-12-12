@@ -36,9 +36,16 @@ bool zFrozoneIceEvalRecord(xVec3& v0, xVec3& v1, F32 t0, F32 t1, const zFrozoneI
                            S32 record_size);
 
 void cinfx_frobridge_update(const zCutsceneMgr*, NCINEntry* fxrec, S32 killit);
+#if IN_JUL19
+void cinfx_frobridge_animate(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32 animIndex, U32);
+#else
 void cinfx_frobridge_animate(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, RwMatrix* animMat, U32 animIndex, U32,
                              U32&);
+#endif
 void cinfx_frobridge_render(const zCutsceneMgr*, NCINEntry*);
 void cinfx_frobridge_add_tweaks(const char*, NCINEntry*);
+#if IN_JUL19
+void zCineFX_Register_FrozoneBridge();
+#endif
 
 #endif
