@@ -32,8 +32,12 @@ namespace zNPC
             bool hurtByPlayer : 1;
 
             bool carried : 1;
+#if IN_JUL19
+            bool pad2 : 7;
+#else
             bool invincible : 1;
             bool pad2 : 6;
+#endif
 
             bool pad3 : 8;
 
