@@ -38,7 +38,9 @@ void hud_system::shutdown()
 void hud_system::init()
 {
     last_paused = false;
+#if !IN_JUL19
     hide_count = 0;
+#endif
     xhud::init();
 
     for (hud_element* element = elements; element; element = element->next()) {
@@ -66,35 +68,45 @@ void hud_system::update(F32 dt)
 
 void hud_system::render()
 {
+#if !IN_JUL19
     if (globals.cmgr) {
         return;
     }
+#endif
 
     xhud::render();
 }
 
 void hud_system::show()
 {
+#if !IN_JUL19
     hide_count--;
     if (hide_count < 0) {
         hide_count = 0;
     }
 
     if (hide_count == 0) {
+#endif
         for (hud_element* element = elements; element; element = element->next()) {
             element->show();
         }
+#if !IN_JUL19
     }
+#endif
 }
 
 void hud_system::hide()
 {
+#if !IN_JUL19
     hide_count++;
     if (hide_count == 1) {
+#endif
         for (hud_element* element = elements; element; element = element->next()) {
             element->hide();
         }
+#if !IN_JUL19
     }
+#endif
 }
 
 void hud_system::add(hud_element* element)

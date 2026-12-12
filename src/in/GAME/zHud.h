@@ -30,7 +30,9 @@ public:
 class hud_system
 {
     hud_element* elements;
+#if !IN_JUL19
     S8 hide_count;
+#endif
     bool last_paused;
 
     hud_system() {}
@@ -46,7 +48,9 @@ public:
     void add(hud_element* element);
     void destroy();
     static hud_system& instance();
+#if !IN_JUL19
     bool is_shown() { return hide_count == 0; }
+#endif
 };
 
 } // namespace zHud
