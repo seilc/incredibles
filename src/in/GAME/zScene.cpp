@@ -850,9 +850,7 @@ bool gInSceneResetOrInit;
 
 static void zSceneObjHashtableInit(S32 nobj);
 static S32 zSceneObjHashtableUsage();
-#if IN_JUL19
 static void zSceneAutoSave();
-#endif
 static void zSceneObjHashtableExit();
 static xBase* zSceneExitSoundIteratorCB(xBase* b, zScene*, void*);
 
@@ -3710,11 +3708,9 @@ void zSceneSetOldScreenAdj()
 
 U32 zScene_ScreenAdjustMode() { return enableScreenAdj; }
 
-#if IN_JUL19
 static void zSceneAutoSave()
 {
 }
-#endif
 
 #define HIP_ASSET_VERSION 0xA000F
 

@@ -33,7 +33,6 @@ asm void xVec3Copy(register xVec3* o, register const xVec3* v)
     blr;
 }
 
-#if IN_JUL19
 F32 xVec3Dot(F32 ax, F32 ay, F32 az, F32 bx, F32 by, F32 bz)
 {
     ax *= bx;
@@ -41,7 +40,6 @@ F32 xVec3Dot(F32 ax, F32 ay, F32 az, F32 bx, F32 by, F32 bz)
     ax += az * bz;
     return ax;
 }
-#endif
 
 asm F32 xVec3Dot(register const xVec3* a, register const xVec3* b)
 {

@@ -60,9 +60,7 @@ public:
     static void restore_render_state();
     basic_rect<F32> bounds(U32 c) const;
     basic_rect<F32> bounds(char c) const;
-#if IN_JUL19
     basic_rect<F32> bounds(const char* text) const;
-#endif
     basic_rect<F32> bounds(const char* text, size_t text_size) const;
     basic_rect<F32> bounds(const char* text, size_t text_size, F32 max_width, size_t& size) const;
     void start_render() const;

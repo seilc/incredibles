@@ -929,7 +929,6 @@ bool image_widget::set_layer_offset(U32 whichLayer, F32 fOffsetX, F32 fOffsetY)
     return true;
 }
 
-#if IN_JUL19
 bool image_widget::get_layer_offset(U32 whichLayer, F32& fOffsetX, F32& fOffsetY)
 {
     if (!m_pLayers || whichLayer >= m_uLayerCount) {
@@ -940,7 +939,6 @@ bool image_widget::get_layer_offset(U32 whichLayer, F32& fOffsetX, F32& fOffsetY
     fOffsetY = m_pLayers[whichLayer].fOffsetY;
     return true;
 }
-#endif
 
 bool image_widget::set_layer_alpha(U32 whichLayer, F32 fAlpha)
 {

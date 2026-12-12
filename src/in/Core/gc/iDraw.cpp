@@ -70,14 +70,12 @@ void iXFBinit()
     RwGameCubeGetXFBs(&xfbDisp, &xfbCopy);
 }
 
-#if IN_JUL19
 void iXFBflip()
 {
     void* temp = xfbDisp;
     xfbDisp = xfbCopy;
     xfbCopy = temp;
 }
-#endif
 
 void iXFBreset()
 {

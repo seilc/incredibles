@@ -203,7 +203,6 @@ void zCutsceneMgrLoad(zCutsceneMgr*, xSerial* s)
 {
 }
 
-#if IN_JUL19
 static RpMaterial* HackAlphaSetMaterialAlphaCB(RpMaterial* material, void* data)
 {
     RwRGBA new_col = *RpMaterialGetColor(material);
@@ -213,6 +212,7 @@ static RpMaterial* HackAlphaSetMaterialAlphaCB(RpMaterial* material, void* data)
     return material;
 }
 
+#if IN_JUL19
 static RpAtomic* HackAlphaCB(RpAtomic* atomic, void* data)
 {
     RpGeometry* pGeom = RpAtomicGetGeometry(atomic);

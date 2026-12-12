@@ -476,7 +476,6 @@ void widget::clear_motives()
     }
 }
 
-#if IN_JUL19
 void widget::clear_motives(motive_update_callback fp_update, void* context)
 {
     for (motive_node** itp = &_motive_top, *it = *itp; it;) {
@@ -491,7 +490,6 @@ void widget::clear_motives(motive_update_callback fp_update, void* context)
 
     if (!_motive_top) activity = ACT_NONE;
 }
-#endif
 
 bool widget::active()
 {

@@ -2,13 +2,11 @@
 #include "zSymbol.h"
 
 #include "xCam.h"
-#if IN_JUL19
 #include "xModelAsset.h"
 #include "xstransvc.h"
 #include "xString.h"
 #include "zEnt.h"
 #include "zGlobals.h"
-#endif
 
 namespace z
 {
@@ -21,7 +19,6 @@ namespace z
             map = NULL;
         }
 
-#if IN_JUL19
         xModelInstance* find_model_for_symbol(U32 symbol_id)
         {
             for (symbol_map* symbol_node = map; symbol_node; symbol_node = symbol_node->next) {
@@ -82,6 +79,5 @@ namespace z
             xVec3Cross(&frame->at, &frame->right, &g_Y3);
             xModelRender(model);
         }
-#endif
     } // namespace symbol
 } // namespace z

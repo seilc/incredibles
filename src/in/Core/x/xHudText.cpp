@@ -139,7 +139,6 @@ void text_widget::set_text(const char* intext)
     text[copychars] = '\0';
 }
 
-#if IN_JUL19
 bool fade_text_motive_update(widget& w, motive& m, F32 dt)
 {
     if (!m.update_time(dt)) {
@@ -166,7 +165,8 @@ bool fade_text_motive_update(widget& w, motive& m, F32 dt)
     textWid.tb.font.shadowColor.a = (U8)(0.5 + 255.0f * *m.value);
     return result;
 }
-#else
+
+#if !IN_JUL19
 bool scale_text_motive_reset(widget& w, motive& m)
 {
     text_widget& textWid = (text_widget&)w;

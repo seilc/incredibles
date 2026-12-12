@@ -700,13 +700,11 @@ basic_rect<F32> xfont::bounds(char c) const
     return r;
 }
 
-#if IN_JUL19
 basic_rect<F32> xfont::bounds(const char* text) const
 {
     size_t size;
     return bounds(text, TEXT_SIZE_UNBOUNDED, HUGE, size);
 }
-#endif
 
 basic_rect<F32> xfont::bounds(const char* text, size_t text_size) const
 {

@@ -113,9 +113,7 @@ struct xVec3
 
 F32 xVec3Normalize(xVec3* o, const xVec3* v);
 void xVec3Copy(xVec3* o, const xVec3* v);
-#if IN_JUL19
 F32 xVec3Dot(F32 ax, F32 ay, F32 az, F32 bx, F32 by, F32 bz);
-#endif
 F32 xVec3Dot(const xVec3* a, const xVec3* b);
 F32 xVec3Length(const xVec3* v);
 F32 xVec3Length(F32 x, F32 y, F32 z);

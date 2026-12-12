@@ -1744,12 +1744,10 @@ void xEntCollideWalls(xEnt* p, xScene* sc, F32 dt)
     }
 }
 
-#if IN_JUL19
 void xEntSetNostepNormAngle(F32 angle)
 {
     nsn_angle = angle;
 }
-#endif
 
 xBox* xEntGetAllEntsBox()
 {

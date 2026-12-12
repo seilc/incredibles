@@ -28,9 +28,7 @@ void xGroupEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase* to
                    U32 toParamWidgetID);
 U32 xGroupGetCount(xGroup* g);
 xBase* xGroupGetItemPtr(xGroup* g, U32 index);
-#if IN_JUL19
 xBase* xGroupFindItemPtr(xGroup* g, U32 index);
-#endif
 U32 xGroupGetItem(xGroup* g, U32 index);
 
 #endif

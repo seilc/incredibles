@@ -8,9 +8,9 @@
 
 static void xSoundFXPlay(xSoundFX* sfx);
 static void xSoundFXStop(xSoundFX* sfx);
-#if IN_JUL19
 static void xSoundFXUpdate(xSoundFX* pSoundFX);
 
+#if IN_JUL19
 static xSoundFX* s_managedEnvSoundFX[1] = { NULL };
 
 void xSoundFXEnvironmentalStreamSceneExit()
@@ -161,7 +161,6 @@ void xSoundFXReset(xSoundFX* sfx)
     xBaseReset(sfx, sfx->asset);
 }
 
-#if IN_JUL19
 static void xSoundFXUpdate(xSoundFX* pSoundFX)
 {
     if (xSoundFXSendsDone(pSoundFX->asset) && pSoundFX->sndHandle != ISNDHANDLE_INVALID &&
@@ -171,7 +170,6 @@ static void xSoundFXUpdate(xSoundFX* pSoundFX)
         zEntEvent(pSoundFX, pSoundFX, eEventDone);
     }
 }
-#endif
 
 void xSoundFXEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*, U32)
 {

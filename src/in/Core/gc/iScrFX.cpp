@@ -50,7 +50,6 @@ void iScrFxEnd()
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDZERO);
 }
 
-#if IN_JUL19
 void iScrFxDrawBox(F32 x1, F32 y1, F32 x2, F32 y2, U8 red, U8 green, U8 blue, U8 alpha, bool clear_z_to_far)
 {
     static RwIm2DVertex v[4];
@@ -86,7 +85,6 @@ void iScrFxDrawBox(F32 x1, F32 y1, F32 x2, F32 y2, U8 red, U8 green, U8 blue, U8
         RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRISTRIP, v, 4, indices, 4);
     }
 }
-#endif
 
 static U32 sMotionBlurEnabled;
 static iMotionBlurData sMBD = { 0 };

@@ -1617,7 +1617,6 @@ namespace {
         cfg.texture.decal = 0;
     }
 
-#if IN_JUL19
     void load_default_config_gauntlet_boom(ini_config& cfg)
     {
         load_default_config_plasma(cfg);
@@ -1685,10 +1684,6 @@ namespace {
         cfg.spark.gravity = -9.8f;
         cfg.spark.alpha = 2.0f;
     }
-#else
-    void load_default_config_gauntlet_boom(ini_config& cfg);
-    void load_default_config_just_sparks(ini_config& cfg);
-#endif
 
     struct default_type_loader
     {

@@ -603,9 +603,7 @@ public:
     void end_render();
     void set_world_matrix(const xMat4x3& mat);
     void set_fov(F32 fov);
-#if IN_JUL19
     F32 world_to_screen(xVec3& screen_loc, const xVec3& world_loc) const;
-#endif
 
     static void create_frustum_planes(xVec4* frust_planes, const xMat4x3& ltm, const xVec2& view_offset, const xVec2& view_window, F32 near_plane, F32 far_plane); // UNUSED
 };
