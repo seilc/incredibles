@@ -13,6 +13,9 @@
 #include "xSpacePartitionTree.h"
 #include "xstransvc.h"
 #include "xutil.h"
+#if IN_JUL19
+#include "zCineFX.h"
+#endif
 #include "zCineFXShared.h"
 #include "zCutsceneMgr.h"
 #include "zGlobals.h"
@@ -20,7 +23,11 @@
 #include "zRenderState.h"
 #include "zScene.h"
 
+#if IN_JUL19
+enum { MAX_SPIKES = 64 };
+#else
 enum { MAX_SPIKES = 128 };
+#endif
 
 namespace {
 
@@ -86,10 +93,14 @@ struct decay_particle
 
 struct frozone_data
 {
+#if !IN_JUL19
     bool was_active;
+#endif
     bool active;
+#if !IN_JUL19
     bool gap;
     bool force_gap;
+#endif
     xVec3 lead_loc;
     xVec3 foot_loc;
     xVec3 last_lead_loc;
@@ -111,19 +122,31 @@ struct frozone_data
     RwRaster* spike_raster;
     S32 spawn_system_id;
     S32 decay_system_id;
+#if !IN_JUL19
     xIMLockContext lock;
+#endif
 };
 
 namespace tweak {
 
 xTWEAKABLE F32 lead_time = 0.3f;
+#if IN_JUL19
+xTWEAKABLE F32 spike_emit = 1.5f;
+xTWEAKABLE F32 spike_width = 1.0f;
+xTWEAKABLE F32 path_width = 2.5f;
+#else
 xTWEAKABLE F32 spike_emit = 2.5f;
 xTWEAKABLE F32 spike_width = 0.8f;
 xTWEAKABLE F32 path_width = 1.0f;
+#endif
 xTWEAKABLE F32 parabola_dist_min = 12.0f;
 xTWEAKABLE F32 parabola_dist_max = 15.0f;
 xTWEAKABLE F32 parabola_height_min = 2.0f;
+#if IN_JUL19
+xTWEAKABLE F32 parabola_height_max = 5.0f;
+#else
 xTWEAKABLE F32 parabola_height_max = 6.0f;
+#endif
 xTWEAKABLE F32 min_height = 0.75f;
 xTWEAKABLE F32 rand_height = 0.2f;
 
@@ -139,33 +162,71 @@ xTWEAKABLE F32 rand_offset_y = 0.0f;
 xTWEAKABLE F32 rand_offset_z = 0.0f;
 xTWEAKABLE S32 rand_blue = 40;
 xTWEAKABLE F32 test_lower_scale = 0.5f;
+#if IN_JUL19
+xTWEAKABLE xColor lower_color = { 0x64, 0x64, 0xFF, 0xFF };
+#else
 xTWEAKABLE xColor lower_color = { 0x78, 0x78, 0xFF, 0xFF };
+#endif
 xTWEAKABLE F32 pillar_width = 0.0f;
+#if IN_JUL19
+xTWEAKABLE F32 spawn_time = 0.3f;
+#else
 xTWEAKABLE F32 spawn_time = 0.4f;
+#endif
 xTWEAKABLE F32 decay_time = 0.5f;
 xTWEAKABLE F32 decay_dist = 7.0f;
+#if IN_JUL19
+xTWEAKABLE F32 max_dist = 25.0f;
+#else
 xTWEAKABLE F32 max_dist = 35.0f;
+#endif
 
 } // namespace spike
 
 namespace spawn {
 
 xTWEAKABLE U32 texture = HASH_waterfall_water_sprite;
+#if IN_JUL19
+xTWEAKABLE F32 fade_in_time = 0.2f;
+#else
 xTWEAKABLE F32 fade_in_time = 0.3f;
+#endif
 xTWEAKABLE F32 fade_out_time = 0.5f;
+#if IN_JUL19
+xTWEAKABLE F32 emit_rate = 30.0f;
+xTWEAKABLE F32 life_min = 0.2f;
+xTWEAKABLE F32 life_max = 0.3f;
+xTWEAKABLE F32 intensity_min = 0.8f;
+#else
 xTWEAKABLE F32 emit_rate = 100.0f;
 xTWEAKABLE F32 life_min = 0.3f;
 xTWEAKABLE F32 life_max = 0.5f;
 xTWEAKABLE F32 intensity_min = 0.9f;
+#endif
 xTWEAKABLE F32 intensity_max = 1.0f;
+#if IN_JUL19
+xTWEAKABLE F32 width_min = 1.5f;
+xTWEAKABLE F32 width_max = 2.0f;
+#else
 xTWEAKABLE F32 width_min = 0.9f;
 xTWEAKABLE F32 width_max = 1.1f;
+#endif
 xTWEAKABLE F32 color_red = 0.0f;
+#if IN_JUL19
+xTWEAKABLE F32 color_green = 0.0f;
+#else
 xTWEAKABLE F32 color_green = 0.1f;
+#endif
 xTWEAKABLE F32 color_blue = 1.0f;
+#if IN_JUL19
+xTWEAKABLE F32 color_alpha = 0.8f;
+xTWEAKABLE F32 add_color_red = 0.2f;
+xTWEAKABLE F32 add_color_green = 0.2f;
+#else
 xTWEAKABLE F32 color_alpha = 0.6f;
 xTWEAKABLE F32 add_color_red = 0.0f;
 xTWEAKABLE F32 add_color_green = 0.1f;
+#endif
 xTWEAKABLE F32 add_color_blue = 0.0f;
 
 } // namespace spawn
@@ -210,9 +271,15 @@ void add_tweaks()
 frozone_data* frodata;
 
 const frobridge_spike_curve_node spike_appear_curve[] = {
+#if IN_JUL19
+    { 0.0f, { 0.0f, 0.0f, 0.7f, 0.7f, 1.0f } },
+    { 0.1f, { 0.0f, 1.6f, 0.73f, 0.73f, 1.0f } },
+    { 0.4f, { 1.0f, 1.3f, 0.82f, 0.82f, 0.0f } },
+#else
     { 0.0f, { 0.0f, 0.0f, 0.1f, 0.77f, 1.0f } },
     { 0.4f, { 0.0f, 0.4f, 0.53f, 0.73f, 0.0f } },
     { 0.6f, { 0.6f, 0.6f, 0.72f, 0.82f, 0.0f } },
+#endif
     { 1.0f, { 1.0f, 1.0f, 1.0f, 1.0f, 0.0f } },
 };
 
@@ -421,7 +488,11 @@ void emit_spikes(const xVec3& A, const xVec3& B, F32 dt)
         F32 xscale = 1.0f + (1.0f / 4294967296.0f) * tweak::spike::rand_width * xrand_RandomInt32();
         F32 zscale = 1.0f + (1.0f / 4294967296.0f) * tweak::spike::rand_width * xrand_RandomInt32();
 
+#if IN_JUL19
+        spike->emit_volume_scale = yscale * xscale * zscale;
+#else
         spike->emit_volume_scale = yscale * (width * xscale) * (width * zscale);
+#endif
 
         xMat3x3 pre_scale_mat;
         xMat3x3ScaleC(&pre_scale_mat, width, yscale, width);
@@ -468,8 +539,13 @@ void emit_spikes(const xVec3& A, const xVec3& B, F32 dt)
         S32 upper_red = 255 - dblue, upper_green = 255 - dblue;
         S32 lower_red = (tweak::spike::lower_color.r - dblue < 0) ? 0 : tweak::spike::lower_color.r - dblue;
         S32 lower_green = (tweak::spike::lower_color.g - dblue < 0) ? 0 : tweak::spike::lower_color.g - dblue;
+#if IN_JUL19
+        *(U32*)&spike->upper_color = (255 << 16) + (upper_green << 8) + upper_red;
+        *(U32*)&spike->lower_color = (tweak::spike::lower_color.b << 16) + (lower_green << 8) + lower_red;
+#else
         *(U32*)&spike->upper_color = (255 << 8) + (upper_green << 16) + (upper_red << 24);
         *(U32*)&spike->lower_color = (tweak::spike::lower_color.b << 8) + (lower_green << 16) + (lower_red << 24);
+#endif
 
         refresh_spike(*spike);
 
@@ -544,24 +620,70 @@ void transform_spikes(xVec3* pos, xVec2* uv, U32* color, U32*, const frobridge_s
 
 void im_lock(xVec3*& pos, xVec2*& uv, U32*& color, U32*& glow_color, S32 verts_size)
 {
+#if IN_JUL19
+    pos = (xVec3*)xMEMPUSHTEMP(verts_size * sizeof(xVec3));
+    uv = (xVec2*)xMEMPUSHTEMP(verts_size * sizeof(xVec2));
+    color = (U32*)xMEMPUSHTEMP(verts_size * sizeof(U32));
+    glow_color = NULL;
+#else
     xIMLock(frodata->lock, XIM_TRILIST, verts_size);
     glow_color = NULL;
 
     pos = frodata->lock.pos;
     uv = frodata->lock.uv;
     color = (U32*)frodata->lock.color;
+#endif
 }
 
+#if IN_JUL19
+// GUESSED NAMES: args
+void im_unlock(xVec3* pos, xVec2* uv, U32* color, U32*, S32)
+#else
 void im_unlock(xVec3*, xVec2*, U32*, U32*, S32)
+#endif
 {
+#if IN_JUL19
+    xMEMPOPTEMP(color);
+    xMEMPOPTEMP(uv);
+    xMEMPOPTEMP(pos);
+#else
     xIMUnlock(frodata->lock);
+#endif
 }
 
+#if IN_JUL19
+// GUESSED NAMES: args, locals
+void im_render(xVec3* pos, xVec2* uv, U32* color, U32*, S32 verts_size)
+#else
 void im_render(xVec3*, xVec2*, U32*, U32*, S32)
+#endif
 {
+#if IN_JUL19
+    RwIm3DVertex* verts = (RwIm3DVertex*)xMEMPUSHTEMP(verts_size * sizeof(RwIm3DVertex));
+    RwIm3DVertex* vert = verts;
+    RwIm3DVertex* end_vert = verts + verts_size;
+
+    for (; vert != end_vert; vert++) {
+        RwIm3DVertexSetPos(vert, pos->x, pos->y, pos->z);
+        pos++;
+        RwIm3DVertexSetU(vert, uv->x);
+        RwIm3DVertexSetV(vert, uv->y);
+        uv++;
+        xColor c = *(xColor*)color;
+        color++;
+        RwIm3DVertexSetRGBA(vert, c.r, c.g, c.b, c.a);
+    }
+
+    RwIm3DTransform(verts, verts_size, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+    RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+    RwIm3DEnd();
+
+    xMEMPOPTEMP(verts);
+#else
     xRenderStateSetAlphaDiscard(tweak::spike::alpha_discard);
     xIMRender(frodata->lock, NULL);
     xRenderStateResetAlphaDiscard();
+#endif
 }
 
 void render_spikes()
@@ -648,7 +770,11 @@ S32 update_spawn_particles(U8* mem, S32 count, ptank_pool& apool, F32 dt, void*)
             else
                 alpha = 1.0f;
 
+#if IN_JUL19
+            *(U32*)pool.color = (*(U32*)&p->color & 0xFFFFFF) | ((U32)(p->color.a * alpha) << 24);
+#else
             *(U32*)pool.color = (*(U32*)&p->color & 0xFFFFFF00) | (U32)(p->color.a * alpha);
+#endif
             *pool.pos = p->loc;
             pool.size->assign(width, p->height);
         }
@@ -798,7 +924,11 @@ S32 update_decay_particles(U8* mem, S32 count, ptank_pool& apool, F32 dt, void*)
             else
                 alpha = 1.0f;
 
+#if IN_JUL19
+            *(U32*)pool.color = (*(U32*)&p->color & 0xFFFFFF) | ((U32)(p->color.a * alpha) << 24);
+#else
             *(U32*)pool.color = (*(U32*)&p->color & 0xFFFFFF00) | (U32)(p->color.a * alpha);
+#endif
             *pool.pos = *(xVec3*)&loc;
             pool.size->assign(p->width, height);
         }
@@ -932,7 +1062,9 @@ struct cb_compare_records
 void zFrozoneIceSceneEnter()
 {
     bool enabled = globals.sceneCur->sceneID == IDTAG('O','M','0','1') ||
+#if !IN_JUL19
                    globals.sceneCur->sceneID == IDTAG('O','M','0','3') ||
+#endif
                    globals.sceneCur->sceneID == IDTAG('H','S','0','1');
     if (!enabled) {
         frodata = NULL;
@@ -1005,6 +1137,10 @@ void zFrozoneIceUpdate(F32 dt)
 
         spike++;
     }
+
+#if IN_JUL19
+    emit_spikes(frodata->last_lead_loc, frodata->lead_loc, dt);
+#endif
 }
 
 void zFrozoneIceRender()
@@ -1017,33 +1153,50 @@ void zFrozoneIceRender()
     render_spikes();
 }
 
+#if IN_JUL19
+void zFrozoneIceBridgeStart()
+#else
 void zFrozoneIceBridgeStart(bool force_gap)
+#endif
 {
+#if !IN_JUL19
     frodata->gap = false;
     frodata->force_gap = force_gap;
     if (frodata->active)
         return;
+#endif
 
     frodata->active = true;
+#if !IN_JUL19
     frodata->was_active = false;
+#endif
     frodata->spikes_size = 0;
     frodata->spikes_emitted = 0.0f;
     reset_parabola_height();
 }
 
+#if IN_JUL19
+void zFrozoneIceBridgeMove(const xVec3& lead_loc, const xVec3& foot_loc)
+#else
 void zFrozoneIceBridgeMove(const xVec3& lead_loc, const xVec3& foot_loc, bool gap)
+#endif
 {
+#if !IN_JUL19
     if (!frodata->was_active) {
         frodata->was_active = true;
         frodata->last_lead_loc = lead_loc;
         frodata->last_foot_loc = foot_loc;
     } else {
+#endif
         frodata->last_lead_loc = frodata->lead_loc;
         frodata->last_foot_loc = frodata->foot_loc;
+#if !IN_JUL19
     }
+#endif
 
     frodata->lead_loc = lead_loc;
     frodata->foot_loc = foot_loc;
+#if !IN_JUL19
     frodata->gap = gap || frodata->force_gap;
     frodata->force_gap = false;
 
@@ -1052,6 +1205,7 @@ void zFrozoneIceBridgeMove(const xVec3& lead_loc, const xVec3& foot_loc, bool ga
 
     frodata->last_lead_loc = frodata->lead_loc;
     frodata->last_foot_loc = frodata->foot_loc;
+#endif
 }
 
 void zFrozoneIceBridgeStop()
@@ -1119,22 +1273,36 @@ bool zFrozoneIceEvalRecord(xVec3& v0, xVec3& v1, F32 t0, F32 t1, const zFrozoneI
     return true;
 }
 
+#if IN_JUL19
+namespace {
+#endif
+
 void cinfx_frobridge_update(const zCutsceneMgr*, NCINEntry* fxrec, S32 killit)
 {
+#if !IN_JUL19
     const cinfx_frobridge_context& context = *(const cinfx_frobridge_context*)fxrec->input.fxparm;
+#endif
 
     if (killit) {
+#if IN_JUL19
+        zFrozoneIceBridgeStop();
+#else
         if (!tweak::record::active) {
             if (!(context.flags & CINFX_FROBRIDGE_KEEP_ACTIVE))
                 zFrozoneIceBridgeStop();
         }
+#endif
 
         fxrec->flg_stat |= NCIN_FXF_DONE;
     }
 
     if (fxrec->flg_stat & NCIN_FXF_START) {
         PosInput* pi = &fxrec->basic;
+#if IN_JUL19
+        zFrozoneIceBridgeStart();
+#else
         zFrozoneIceBridgeStart(true);
+#endif
     }
 }
 
@@ -1148,6 +1316,29 @@ void cinfx_frobridge_animate(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, R
     if (animIndex != fxrec->index.idx_anim)
         return;
 
+#if IN_JUL19
+    const xMat4x3& root_mat = *(const xMat4x3*)animMat;
+    const xMat4x3& lead_bone_mat = *(const xMat4x3*)(animMat + fxrec->index.idx_bone);
+    const xMat4x3& foot_bone_mat = *(const xMat4x3*)(animMat + fxrec->index.idx_boneA);
+
+    xMat4x3 lead_mat;
+    if (fxrec->index.idx_bone == 0)
+        lead_mat = root_mat;
+    else
+        xMat4x3Mul(&lead_mat, &lead_bone_mat, &root_mat);
+
+    xMat4x3 foot_mat;
+    if (fxrec->index.idx_boneA == 0)
+        foot_mat = root_mat;
+    else
+        xMat4x3Mul(&foot_mat, &foot_bone_mat, &root_mat);
+
+    xVec3 foot_loc, lead_loc;
+    xMat4x3Toworld(&lead_loc, &lead_mat, &fxrec->basic.pos_A[0]);
+    xMat4x3Toworld(&foot_loc, &foot_mat, &fxrec->basic.pos_A[1]);
+
+    zFrozoneIceBridgeMove(lead_loc, foot_loc);
+#else
     const cinfx_frobridge_context& context = *(const cinfx_frobridge_context*)fxrec->input.fxparm;
     const zFrozoneIceRecordEntry* record = context.record;
     F32 t0 = globals.cmgr->csn->Time;
@@ -1157,6 +1348,7 @@ void cinfx_frobridge_animate(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, R
     bool gap = !zFrozoneIceEvalRecord(foot_loc, lead_loc, t0, t1, context.record, context.record_size);
 
     zFrozoneIceBridgeMove(lead_loc, foot_loc, gap);
+#endif
 }
 
 void cinfx_frobridge_render(const zCutsceneMgr*, NCINEntry*)
@@ -1166,3 +1358,32 @@ void cinfx_frobridge_render(const zCutsceneMgr*, NCINEntry*)
 void cinfx_frobridge_add_tweaks(const char*, NCINEntry*)
 {
 }
+
+#if IN_JUL19
+NCINEntry cinfx_om01_heli_escape[] = {
+    { { 1, 0.0f, CINFX_FRAMES(1000000000), "om01_heli_escape Ice" },
+      { cinfx_frobridge_update, cinfx_frobridge_animate, cinfx_frobridge_render, cinfx_frobridge_add_tweaks },
+      { 1, 51 } },
+    { 0 }
+};
+
+NCINEntry cinfx_om01_frozone_chase[] = {
+    { { 1, 0.0f, CINFX_FRAMES(1000000000), "om01_frozone_chase Ice" },
+      { cinfx_frobridge_update, cinfx_frobridge_animate, cinfx_frobridge_render, cinfx_frobridge_add_tweaks },
+      { 1, 51 } },
+    { 0 }
+};
+
+} // namespace
+
+void zCineFX_Register_FrozoneBridge()
+{
+    static NCINMap cutmap[] = {
+        { "om01_heli_escape", cinfx_om01_heli_escape, 0 },
+        { "om01_frozone_chase", cinfx_om01_frozone_chase, 0 },
+        { NULL, NULL, 0 }
+    };
+
+    zCineFXRegisterTable(cutmap);
+}
+#endif
