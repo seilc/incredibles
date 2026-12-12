@@ -1,7 +1,9 @@
 #include "xCommon.h"
 #include "xPtankPool.h"
 
+#if !IN_JUL19
 #include "iAsync.h"
+#endif
 #include "iMemMgr.h"
 #include "xFXHighDynamicRange.h"
 #include "xGlobals.h"
@@ -13,6 +15,17 @@
 #include <string.h>
 
 namespace {
+#if IN_JUL19
+    const S32 MAX_PTANKS_COLOR_MAT = 4;
+    const S32 MAX_PTANKS_COLOR_MAT_UV2 = 8;
+    const S32 MAX_PTANKS_POS_COLOR_SIZE = 12;
+    const S32 MAX_PTANKS_POS_COLOR_SIZE_UV2 = 16;
+    const S32 MAX_PTANKS_POS_COLOR_SIZE_ROT = 12;
+    const S32 MAX_PTANKS_POS_COLOR_SIZE_ROT_UV2 = 4;
+    const S32 MAX_PTANKS = MAX_PTANKS_COLOR_MAT + MAX_PTANKS_COLOR_MAT_UV2 + MAX_PTANKS_POS_COLOR_SIZE +
+                           MAX_PTANKS_POS_COLOR_SIZE_UV2 + MAX_PTANKS_POS_COLOR_SIZE_ROT +
+                           MAX_PTANKS_POS_COLOR_SIZE_ROT_UV2;
+#else
     S32 MAX_PTANKS_COLOR_MAT = 4;
     S32 MAX_PTANKS_COLOR_MAT_UV2 = 8;
     S32 MAX_PTANKS_POS_COLOR_SIZE = 12;
@@ -22,6 +35,7 @@ namespace {
     S32 MAX_PTANKS = MAX_PTANKS_COLOR_MAT + MAX_PTANKS_COLOR_MAT_UV2 + MAX_PTANKS_POS_COLOR_SIZE +
                      MAX_PTANKS_POS_COLOR_SIZE_UV2 + MAX_PTANKS_POS_COLOR_SIZE_ROT +
                      MAX_PTANKS_POS_COLOR_SIZE_ROT_UV2;
+#endif
 
     bool inited;
     U32 current_sequence_index;
@@ -40,13 +54,23 @@ namespace {
 
     struct group_data
     {
+#if IN_JUL19
+        size_t max_size;
+#else
         S32 max_size;
+#endif
         U32 create_flags;
         ptank_context* ptanks;
         ptank_context** buckets;
+#if IN_JUL19
+        size_t size;
+        size_t used;
+        size_t buckets_used;
+#else
         S32 size;
         S32 used;
         S32 buckets_used;
+#endif
     };
 
     group_data groups[MAX_PGT] = {
@@ -86,6 +110,7 @@ namespace {
         }
     }
 
+#if !IN_JUL19
     void adjust_block_sizes()
     {
         switch (xglobals->sceneCur->sceneID) {
@@ -111,9 +136,11 @@ namespace {
                      MAX_PTANKS_POS_COLOR_SIZE_UV2 + MAX_PTANKS_POS_COLOR_SIZE_ROT +
                      MAX_PTANKS_POS_COLOR_SIZE_ROT_UV2;
     }
+#endif
 
     void init_groups()
     {
+#if !IN_JUL19
         adjust_block_sizes();
 
         groups[PGT_COLOR_MAT].max_size = MAX_PTANKS_COLOR_MAT;
@@ -122,6 +149,7 @@ namespace {
         groups[PGT_POS_COLOR_SIZE_UV2].max_size = MAX_PTANKS_POS_COLOR_SIZE_UV2;
         groups[PGT_POS_COLOR_SIZE_ROT].max_size = MAX_PTANKS_POS_COLOR_SIZE_ROT;
         groups[PGT_POS_COLOR_SIZE_ROT_UV2].max_size = MAX_PTANKS_POS_COLOR_SIZE_ROT_UV2;
+#endif
 
         S32 total = 0;
         for (group_data* it = groups, *end = it + MAX_PGT; it != end; ++it) {
@@ -146,7 +174,9 @@ namespace {
     RpAtomic* create_ptank(U32 flags)
     {
         flags |= rpPTANKDFLAGARRAY;
+#if !IN_JUL19
         iAsyncLockRWSentry rw_sentry;
+#endif
         U32 plat_flags = 0;
 
         RpAtomic* ptank = RpPTankAtomicCreate(BLOCK_SIZE, flags, plat_flags);
@@ -213,7 +243,11 @@ namespace {
         xFXHighDynamicRangeRestorePtank(context.ptank, oldtest);
     }
 
+#if IN_JUL19
+    inline size_t create_ptanks(group_data& group, size_t want)
+#else
     inline S32 create_ptanks(group_data& group, S32 want)
+#endif
     {
         S32 old_group_size = group.size;
         if (group.size + want > group.max_size) want = group.max_size - group.size;
@@ -265,7 +299,11 @@ void xPTankPoolSceneEnter()
     init_groups();
 
     for (group_data* it = groups, *end = it + MAX_PGT; it != end; ++it) {
+#if IN_JUL19
+        size_t want = 0.5f + it->max_size;
+#else
         S32 want = 0.5f + it->max_size;
+#endif
         create_ptanks(*it, want);
     }
 }
