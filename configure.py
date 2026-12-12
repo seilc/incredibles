@@ -701,7 +701,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zLightWeight.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zLOD.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zMain.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zMenu.cpp"),
+            GameObject(Matching, "in/GAME/zMenu.cpp"),
             GameObject(Matching, "in/GAME/zMovePoint.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zMrIncrediblePlayer.cpp"),
             GameObject(Matching, "in/GAME/zMusic.cpp"),

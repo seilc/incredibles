@@ -9,7 +9,11 @@ void zMenuInitLoad(U32 theSceneID);
 void zMenuInitSetMode(U32);
 void zMenuExit();
 void zMenuSetup();
+#if IN_JUL19
+U32 zMenuLoop();
+#else
 U32 zMenuLoop(S32 force_draw_black);
+#endif
 S32 zMenuGetCorruptFile(char (*fileName)[64]);
 S32 zMenuCardCheckStartup(S32* bytesNeeded, S32* availOnDisk, S32* neededFiles);
 U32 zMenuGetBadCard();

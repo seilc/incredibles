@@ -709,7 +709,11 @@ static void zMainLoop()
             S32 force_draw_black = FALSE;
             zMainShowProgressBar(100);
 
+#if IN_JUL19
+            newGameSceneID = zMenuLoop();
+#else
             newGameSceneID = zMenuLoop(force_draw_black);
+#endif
             zMenuExit();
         } else {
             sShowMenuOnBoot = TRUE;

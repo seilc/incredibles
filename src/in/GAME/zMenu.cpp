@@ -53,12 +53,19 @@ static F32 time_last;
 static F32 time_current;
 static F32 sAttractMode_timer;
 static F32 sOneLiner_timer;
+#if !IN_JUL19
 static iSndHandle frozone_speaks = XSNDMGR_INVALID_SND_HANDLE;
+#endif
 static S32 card;
 static S32 sInMenu;
 static S32 corruptFileCount;
+#if IN_JUL19
+static char corruptFile[3][64];
+static const F32 ONELINER_WAITTIME = 46.0f;
+#else
 static char corruptFiles[3][64];
 static F32 ONELINER_WAITTIME = 10.0f;
+#endif
 static F32 holdTmr = 10.0f;
 static bool sAllowAttract;
 
@@ -74,13 +81,38 @@ static void zMenuDecrementIdleTimer()
 static void zMenuResetIdleTimer()
 {
     sAttractMode_timer = ATTRACTMODE_WAITTIME;
+#if IN_JUL19
+    sOneLiner_timer = xrand_RandomFloatRange(ONELINER_WAITTIME, ATTRACTMODE_WAITTIME * 2.0f);
+#else
     sOneLiner_timer = ONELINER_WAITTIME;
+#endif
 }
 
 S32 zMenuRunning()
 {
     return sInMenu;
 }
+
+#if IN_JUL19
+void zMenuInit(U32 theSceneID)
+{
+    sInMenu = TRUE;
+    ZMENU_PRINT(iTimeGet());
+    ZMENU_PRINT(xrand_RandomInt32());
+
+    zSceneInit(theSceneID, 0);
+    zCamSceneEnter(*globals.sceneCur, g_I3);
+    zMusicInit();
+
+    if (sFirstBoot) {
+        zGameModeSwitch(eGameMode_Intro);
+        zGameStateSwitch(eIntroState_Sony);
+    } else {
+        zGameModeSwitch(eGameMode_Title);
+        zGameStateSwitch(eTitleState_Start);
+    }
+}
+#endif
 
 void zMenuInitLoad(U32 theSceneID)
 {
@@ -110,7 +142,11 @@ void zMenuExit()
     zEntEvent(ZPLAYER, eEventVisible, 0.0f);
 
     zMusicKill();
+#if IN_JUL19
+    xSndMgrStopSounds(xSndCat_ALL);
+#else
     xSndMgrStopSounds(xSndCat_ALL, false);
+#endif
 
     zCamSceneExit();
 
@@ -123,7 +159,9 @@ void zMenuSetup()
     zMenuResetIdleTimer();
 
     sAllowAttract = false;
+#if !IN_JUL19
     sOneLiner_timer = 0.0f;
+#endif
 
     zGameInitPlayer();
     zSceneSetup();
@@ -147,7 +185,7 @@ void zMenuSetup()
     zEntEvent(ZPLAYER, eEventControlOff);
     ((zCommonPlayer*)ZPLAYER)->DisableGravity(true);
 
-#if !IN_SEP12
+#if !IN_SEP12 && !IN_JUL19
     if (xSTGetLocalizationEnum() == eRegionKR) {
         zUITextAsset* asset = (zUITextAsset*)xSTFindAsset(xStrHash("UI CREATESAVE TEXT"));
         if (asset && asset->fontSizeW == 16) {
@@ -160,7 +198,11 @@ void zMenuSetup()
 #endif
 }
 
+#if IN_JUL19
+U32 zMenuLoop()
+#else
 U32 zMenuLoop(S32 force_draw_black)
+#endif
 {
     if (IsPS2Demo()) {
         xglobals->PS2demo->inactive_timer = xglobals->PS2demo->inactive_timeout;
@@ -178,10 +220,12 @@ U32 zMenuLoop(S32 force_draw_black)
 
     do {
         S32 draw_black = FALSE;
+#if !IN_JUL19
         if (force_draw_black) {
             force_draw_black = FALSE;
             draw_black = TRUE;
         }
+#endif
 
         if (zGameModeGet() == eGameMode_Intro) {
             S32 ss = zGameStateGet();
@@ -204,8 +248,10 @@ U32 zMenuLoop(S32 force_draw_black)
                     draw_black = TRUE;
                     zFMVPlay(zFMVFileGetName(eFMVFile_PixarLOGO), k_XPAD_A | k_XPAD_START, 0.0f);
                     zFMVPlay(zFMVFileGetName(eFMVFile_DisneyLOGO), k_XPAD_A | k_XPAD_START, 0.0f);
+#if !IN_JUL19
                     if (xSTGetLocalizationEnum() == eRegionJP)
                         zFMVPlay(zFMVFileGetName(eFMVFile_D3), k_XPAD_A | k_XPAD_START, 0.0f);
+#endif
                     zFMVPlay(zFMVFileGetName(eFMVFile_THQLOGO), k_XPAD_A | k_XPAD_START, 0.0f);
                     zFMVPlay(zFMVFileGetName(eFMVFile_HeavyIronLOGO), k_XPAD_A | k_XPAD_START, 0.0f);
                 }
@@ -229,16 +275,24 @@ U32 zMenuLoop(S32 force_draw_black)
         if (zGameModeGet() == eGameMode_Title) {
             zMenuDecrementIdleTimer();
             if (sAllowAttract && !globals.noMovies && sAttractMode_timer < 0.0f) {
+#if !IN_JUL19
                 xSndMgrStop(frozone_speaks);
+#endif
                 zGameStateSwitch(eTitleState_Attract);
             }
 
             if (sOneLiner_timer < 0.0f) {
+#if IN_JUL19
+                xSndMgrPlay(xSndMgrGetSoundGroup("FROZONE_START_MENU_IDLE_GRP"), 0, NULL);
+#else
                 frozone_speaks = xSndMgrPlay(
                     xSndMgrGetSoundGroup("FROZONE_START_MENU_IDLE_GRP"), 0, NULL);
+#endif
                 sOneLiner_timer = ONELINER_WAITTIME;
+#if !IN_JUL19
                 ONELINER_WAITTIME = xrand_RandomFloatRange(ATTRACTMODE_WAITTIME * 0.5f, ATTRACTMODE_WAITTIME - 12.0f);
                 ONELINER_WAITTIME = CLAMP(ONELINER_WAITTIME, 10.0f, ATTRACTMODE_WAITTIME);
+#endif
             }
 
             if (zGameStateGet() == eTitleState_Attract) {
@@ -287,9 +341,11 @@ U32 zMenuLoop(S32 force_draw_black)
         }
 
         xSndMgrUpdate();
+#if !IN_JUL19
         for (U32 i = 0; i < k_XPAD_MAX; i++) {
             xRumble::Manager::Get().Update(globals.pad[i], ZPLAYER->frame->mat.pos, time_elapsed, true);
         }
+#endif
 
         iTRC_CHECK();
 
@@ -316,7 +372,11 @@ U32 zMenuLoop(S32 force_draw_black)
 
         if (IsPS2Demo() && xglobals->PS2demo->quit) {
             zMusicKill();
+#if IN_JUL19
+            xSndMgrStopSounds(xSndCat_ALL);
+#else
             xSndMgrStopSounds(xSndCat_ALL, false);
+#endif
             xSndMgrUpdate();
             iPadStopRumble(globals.pad[0]);
         }
@@ -327,14 +387,20 @@ U32 zMenuLoop(S32 force_draw_black)
 
         nextSceneID = zMenuUpdateMode();
 
+#if IN_JUL19
+        if (globals.sceneCur->pendingPortal) {
+#else
         if (globals.sceneCur->pendingPortal && gTrcPad[0].state == TRC_PadInserted) {
+#endif
             if (gGameMode != eGameMode_Game)
                 zGameModeSwitch(eGameMode_Game);
             zGameStateSwitch(eGameState_FirstTime);
             nextSceneID = globals.sceneCur->pendingPortal->passet->sceneID;
+#if !IN_JUL19
             if (GCN_DEMO_PARAM) {
                 nextSceneID = IDTAG('N','I','0','1');
             }
+#endif
         }
 
         gFrameCount++;
@@ -370,7 +436,9 @@ static U32 zMenuUpdateMode()
 
     if (gGameMode == eGameMode_Load) {
         F32 elapsed1 = iTimeGet() - time_last;
+#if !IN_JUL19
         sTimeLast = iTimeGet();
+#endif
 
         retVal = zSaveLoad_LoadLoop();
         if (retVal == IDTAG('0','0','0','0')) {
@@ -384,13 +452,19 @@ static U32 zMenuUpdateMode()
         time_last = elapsed1 + iTimeGet();
     }
     else if (gGameMode == eGameMode_Save) {
+#if !IN_JUL19
         sTimeLast = iTimeGet();
+#endif
         retVal = zSaveLoad_SaveLoop();
+#if !IN_JUL19
         if (retVal) {
+#endif
             globals.autoSaveFeature = true;
             retVal = IDTAG(
                 globals.sceneStart[0], globals.sceneStart[1], globals.sceneStart[2], globals.sceneStart[3]);
+#if !IN_JUL19
         }
+#endif
     }
 
     return retVal;
@@ -399,7 +473,11 @@ static U32 zMenuUpdateMode()
 S32 zMenuGetCorruptFile(char (*fileName)[64])
 {
     for (S32 i = 0; i < corruptFileCount; i++) {
+#if IN_JUL19
+        strcpy(fileName[i], corruptFile[i]);
+#else
         strcpy(fileName[i], corruptFiles[i]);
+#endif
     }
 
     return corruptFileCount;
@@ -418,35 +496,92 @@ S32 zMenuCardCheckStartup(S32* bytesNeeded, S32* availOnDisk, S32* neededFiles)
     switch (tgtcnt) {
     case 2:
         card = -1;
+#if !IN_JUL19
         tgtslot = xSGTgtPhysSlotIdx(ldinst, 0);
+#endif
         xSGTgtSelect(ldinst, 0);
         rc = xSGTgtIsFormat(ldinst, 0);
         if (rc == 0) {
             *bytesNeeded = -1;
             *availOnDisk = -1;
             *neededFiles = -1;
+#if IN_JUL19
+            card = 0;
+#else
             card = xSGTgtPhysSlotIdx(ldinst, 0);
+#endif
             cardWithSpace = TRUE;
         } else if (rc < 0) {
             *bytesNeeded = -5;
             *availOnDisk = -5;
             *neededFiles = -5;
+#if IN_JUL19
+            card = 0;
+#else
             card = xSGTgtPhysSlotIdx(ldinst, 0);
+#endif
             cardWithSpace = TRUE;
         } else {
+#if IN_JUL19
+            corruptFileCount = xSGCheckForCorruptFiles(ldinst, corruptFile);
+#else
             corruptFileCount = xSGCheckForCorruptFiles(ldinst, corruptFiles);
+#endif
             if (corruptFileCount) {
                 *bytesNeeded = -4;
                 *availOnDisk = -4;
                 *neededFiles = -4;
+#if IN_JUL19
+                card = 0;
+#else
                 card = xSGTgtPhysSlotIdx(ldinst, 0);
+#endif
                 cardWithSpace = TRUE;
             } else {
+#if IN_JUL19
+                cardWithSpace = xSGTgtHaveRoom(ldinst, 0, 0xCC00, -1, bytesNeeded, availOnDisk, neededFiles);
+#else
                 cardWithSpace = xSGTgtHaveRoomStartup(ldinst, 0, 0xCC00, -1, bytesNeeded, availOnDisk, neededFiles);
+#endif
                 if (!cardWithSpace) {
+#if IN_JUL19
+                    card = 0;
+#else
                     card = xSGTgtPhysSlotIdx(ldinst, 0);
+#endif
                     cardWithSpace = FALSE;
                 }
+#if IN_JUL19
+                xSGTgtSelect(ldinst, 1);
+                rc = xSGTgtIsFormat(ldinst, 1);
+                if (rc == 0) {
+                    *bytesNeeded = -1;
+                    *availOnDisk = -1;
+                    *neededFiles = -1;
+                    card = (card == -1) ? 1 : 0;
+                    cardWithSpace = TRUE;
+                } else if (rc < 0) {
+                    *bytesNeeded = -5;
+                    *availOnDisk = -5;
+                    *neededFiles = -5;
+                    card = (card == -1) ? 1 : 0;
+                    cardWithSpace = TRUE;
+                } else {
+                    corruptFileCount = xSGCheckForCorruptFiles(ldinst, corruptFile);
+                    if (corruptFileCount) {
+                        *bytesNeeded = -4;
+                        *availOnDisk = -4;
+                        *neededFiles = -4;
+                        card = (card == -1) ? 1 : 0;
+                        cardWithSpace = TRUE;
+                    } else {
+                        cardWithSpace = xSGTgtHaveRoom(ldinst, 1, 0xCC00, -1, bytesNeeded, availOnDisk, neededFiles);
+                        if (!cardWithSpace) {
+                            card = (card == -1) ? 1 : 0;
+                        }
+                    }
+                }
+#endif
             }
         }
         break;
@@ -478,7 +613,11 @@ S32 zMenuCardCheckStartup(S32* bytesNeeded, S32* availOnDisk, S32* neededFiles)
             card = xSGTgtPhysSlotIdx(ldinst, 0);
             cardWithSpace = TRUE;
         } else {
+#if IN_JUL19
+            corruptFileCount = xSGCheckForCorruptFiles(ldinst, corruptFile);
+#else
             corruptFileCount = xSGCheckForCorruptFiles(ldinst, corruptFiles);
+#endif
             if (corruptFileCount) {
                 *bytesNeeded = -4;
                 *availOnDisk = -4;
@@ -489,7 +628,11 @@ S32 zMenuCardCheckStartup(S32* bytesNeeded, S32* availOnDisk, S32* neededFiles)
 #if IN_SEP13
                 printf("Calling the same xSGTgtHaveRoomStartup it calls on the dev kit\n");
 #endif
+#if IN_JUL19
+                cardWithSpace = xSGTgtHaveRoom(ldinst, 0, 0xCC00, -1, bytesNeeded, availOnDisk, neededFiles);
+#else
                 cardWithSpace = xSGTgtHaveRoomStartup(ldinst, 1, 0xCC00, -1, bytesNeeded, availOnDisk, neededFiles);
+#endif
                 if (!cardWithSpace) {
                     card = xSGTgtPhysSlotIdx(ldinst, 0);
                 }
