@@ -328,7 +328,9 @@ namespace zNPC
         virtual void update_npc(F32 dt)
         {
             T::update_npc(dt);
+#if !IN_JUL19
             if (commonFlags.active) {
+#endif
                 if (!started) {
                     started = true;
                     if (flying_noise == ISNDHANDLE_INVALID) {
@@ -341,7 +343,9 @@ namespace zNPC
                     stop_sound();
 #endif
                 }
+#if !IN_JUL19
             }
+#endif
         }
 
 #if !IN_JUL19

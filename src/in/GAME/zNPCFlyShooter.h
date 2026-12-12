@@ -95,7 +95,9 @@ namespace zNPC
         virtual void setup();
         virtual const char* get_type_name() const { return "human|flying_lobber"; }
         virtual void reset();
+#if !IN_JUL19
         virtual U8 get_target_priority() const { return 11; }
+#endif
     };
 } // namespace zNPC
 

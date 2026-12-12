@@ -8,7 +8,11 @@ namespace zNPC
 {
     void fly_forward::enter_state(const behavior_implementation<common>* prev_behavior)
     {
+#if IN_JUL19
+        set_state("FM_L_Follow01", 0.3f, NULL);
+#else
         set_state("FM_L_Follow01", 0.15f, NULL);
+#endif
     }
 
     void fly_forward::add_states(xAnimTable* table)
@@ -18,7 +22,11 @@ namespace zNPC
 
     bool fly_forward::runnable(F32 dt)
     {
+#if IN_JUL19
+        return follow_movepoints_state.get_speed() > 0.0f;
+#else
         return true;
+#endif
     }
 
     bool fly_forward::grabbable(GrabType grabType)
@@ -58,6 +66,9 @@ namespace zNPC
         : flying_npc_generic<human_throwable>(projectile_state),
           fly_foward_state(follow_movepoints_state), shoot_state(laser_bones, NULL, NULL)
     {
+#if IN_JUL19
+        add_behavior(&idle_state, -1);
+#endif
         add_behavior(&fly_foward_state, -1);
         add_behavior(&follow_movepoints_state, -1);
         add_behavior(&shoot_state, -1);
@@ -97,6 +108,9 @@ namespace zNPC
         : flying_npc_generic<human_throwable>(projectile_state),
           fly_foward_state(follow_movepoints_state)
     {
+#if IN_JUL19
+        add_behavior(&idle_state, -1);
+#endif
         add_behavior(&fly_foward_state, -1);
         add_behavior(&follow_movepoints_state, -1);
         add_behavior(&rocket_lob_state, -1);
@@ -136,6 +150,9 @@ namespace zNPC
         : flying_npc_generic<human_throwable>(projectile_state),
           fly_foward_state(follow_movepoints_state)
     {
+#if IN_JUL19
+        add_behavior(&idle_state, -1);
+#endif
         add_behavior(&fly_foward_state, -1);
         add_behavior(&follow_movepoints_state, -1);
         add_behavior(&bob_state, -1);
