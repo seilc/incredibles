@@ -460,6 +460,7 @@ namespace zIncrediBall
         mag *= MAX(0.0f, owner->frame->mat.up.y);
 
         xVec3 up = { 0.0f, 1.0f, 0.0f };
+        F32 adjust; // FAKEMATCH: declaration order
 
         if ((!owner->IsFloorColliding() || owner->GetFloorCollideDistance() > 0.01f) && !globals.player.bCheatMode) {
             velocity -= up * dt * 24.0f;
@@ -491,7 +492,7 @@ namespace zIncrediBall
             if (speed > 0.1f || owner->GetFloorNormal().y < 0.9f) {
                 xVec3 gravity_force = { 0.0f, -4.5f, 0.0f };
 #endif
-                F32 d = owner->GetFloorNormal().dot(gravity_force); // FAKEMATCH: fake temp
+                F32 d = owner->GetFloorNormal().dot(gravity_force); // GUESSED NAME
                 xVec3 c = gravity_force - owner->GetFloorNormal() * d;
 #if IN_JUL19
                 velocity += c * 4.0f * dt;
@@ -507,14 +508,13 @@ namespace zIncrediBall
         }
 
         xVec3 old_velocity = velocity;
-        F32 adjusted_impulse; // FAKEMATCH: declaration order
-        F32 adjust = 1.0f;
+        adjust = 1.0f;
 
         if (owner->get_speed() > 5.0f && owner->frame->mat.at.dot(desired_direction) > 0.0f) {
             adjust = 0.8f * xpow(1.0f - (owner->get_speed() - 5.0f) / 15.0f, 4.0f) + 0.2f;
         }
 
-        adjusted_impulse = adjust * (dt * (40.0f * mag));
+        F32 adjusted_impulse = adjust * (dt * (40.0f * mag));
         adjust += 0.03f * owner->get_speed();
         F32 adjusted_turn = adjust * (mag * (40.0f * dt));
 
