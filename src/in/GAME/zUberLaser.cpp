@@ -46,16 +46,22 @@ void zUberLaser::handle_event(xBase*, xBase* to, U32 event, const F32*, xBase* w
     case eEventOn:
     {
         z::uber_laser new_ulaser((xEnt*)widget_param, *ulaser->start, *ulaser->end, ulaser->time, &z::uber_laser::default_config);
+#if IN_JUL19
+        z::uber_laser::add(new_ulaser);
+#else
         ulaser->id = z::uber_laser::add(new_ulaser);
+#endif
         break;
     }
     case eEventOff:
+#if !IN_JUL19
         z::uber_laser* laser = z::uber_laser::get(ulaser->id);
         if (laser) {
             if (laser->get_state() != z::EXPLODE && laser->get_state() != z::FADE) {
                 laser->stop_firing();
             }
         }
+#endif
         break;
     }
 }
@@ -98,8 +104,13 @@ uber_laser::config uber_laser::default_config = {
     { 0.12f, 0.5f, 0.12f },
     0.5f, 0.25f, -1.0f, 15.0f, -1.0f, 5.0f, 7.0f, 1.0f, 0.46f, 0.46f, -1.0f,
     1.2f, 0.3f, 20.0f, 0.0f, 0.0f, 4.0f, 100.0f, 2.5f, 0.2f, 45.0f, 1.0f, 40.0f, 1.0f, 1.35f, 100.0f,
+#if !IN_JUL19
     25, 25, 25,
+#endif
     { 180, 180, 255, 255 },
+#if IN_JUL19
+    { 180, 180, 255, 0 },
+#endif
     {
         0, 0, 0, 255, 255, 255,
         1.0f, -6.0f, 3.0f, 0.002f, 3.0f, 3.0f, 0.3f, 0.0f, 3.7f, 0.0f, 0.0f,
@@ -155,8 +166,10 @@ void uber_laser::destroy()
     if (state == FADE) {
         stop_ring();
     }
+#if !IN_JUL19
     charge.end();
     fire.end();
+#endif
 }
 
 uber_laser::uber_laser() : lightweight<uber_laser, MAX_UBER_LASERS>(false), cfg(NULL)
@@ -165,14 +178,23 @@ uber_laser::uber_laser() : lightweight<uber_laser, MAX_UBER_LASERS>(false), cfg(
     U32 size;
     RpAtomic* imodel = (RpAtomic*)xSTFindAsset(ball_model_id, &size);
     if (!imodel) {
+#if IN_JUL19
+        orb_model = NULL;
+#else
         orb_model_outer = NULL;
         orb_model_inner = NULL;
+#endif
         model = NULL;
         return;
     }
+#if IN_JUL19
+    orb_model = xModelInstanceAlloc(imodel, NULL, 0);
+    orb_model->Pipe.Flags |= eBRIGHT;
+#else
     orb_model_inner = xModelInstanceAlloc(imodel, NULL, 0);
     orb_model_outer = xModelInstanceAlloc(imodel, NULL, 0);
     orb_model_inner->Pipe.Flags |= eBRIGHT;
+#endif
 
     U32 beam_model_id = xStrHash("fx_bfl_cylinder");
     imodel = (RpAtomic*)xSTFindAsset(beam_model_id, &size);
@@ -182,6 +204,9 @@ uber_laser::uber_laser() : lightweight<uber_laser, MAX_UBER_LASERS>(false), cfg(
     }
 
     model = xModelInstanceAlloc(imodel, NULL, 0);
+#if IN_JUL19
+    model->Pipe.Flags |= eBRIGHT;
+#endif
 }
 
 void uber_laser::orient(const xVec3& start_pos, const xVec3& end_pos)
@@ -246,9 +271,13 @@ void uber_laser::start_ring()
 void uber_laser::stop_ring()
 {
     for (S32 i = 0; i < cfg->use_num_trails; i++) {
+#if !IN_JUL19
         if (trail[i].type != -1) {
+#endif
             trail[i].stop();
+#if !IN_JUL19
         }
+#endif
     }
 }
 
@@ -277,7 +306,11 @@ void uber_laser::update_ring(F32 dt)
 
 void uber_laser::update(F32 dt)
 {
+#if IN_JUL19
+    if (!model || !orb_model || !beam_raster) {
+#else
     if (!model || !orb_model_inner || !beam_raster) {
+#endif
         set_used(false);
     }
 
@@ -286,7 +319,9 @@ void uber_laser::update(F32 dt)
     xMat3x3 mat;
     xMat3x3LookAt(&mat, &g_O3, &direction);
 
+#if !IN_JUL19
     bool damage = false;
+#endif
     switch (state) {
     case CHARGE_EMIT:
         charge.emit(start, mat, dt, NULL);
@@ -297,28 +332,39 @@ void uber_laser::update(F32 dt)
         fire.emit(start, mat, dt, &end);
         if (time < cfg->target_time_grow) {
             explosion_size = CLAMP(explosion_size + cfg->target_grow * dt, 0.0f, cfg->target_max_size);
+#if IN_JUL19
+        } else {
+            F32 falpha = (time - cfg->target_time_grow) / (cfg->target_time - cfg->target_time_grow);
+            alpha = (U8)(254.0f * CLAMP(falpha * falpha, 0.0f, 0.999f));
+#endif
         }
+#if !IN_JUL19
         alpha = 0.6f; damage = true;
+#endif
         break;
     case FADE:
         update_ring(dt);
         explosion_alpha = CLAMP(explosion_alpha + cfg->explode_alpha_delta * dt, 0.0f, 0.999f);
         fire.set_master_alpha(explosion_alpha);
     case EXPLODE:
+#if !IN_JUL19
         if (explosion_alpha >= cfg->min_alpha) {
             damage = true;
         }
+#endif
         explosion_size = CLAMP(explosion_size + explosion_grow * dt, 0.0f, cfg->explode_grow_max_size);
         explosion_grow += cfg->explode_accel * dt;
         fire.set_master_size(cfg->explosion_size_multiplier * explosion_size);
         break;
     }
 
+#if !IN_JUL19
     if (damage) {
         sphere_damage(
             owner, end, cfg->explosion_size_multiplier * (explosion_size * cfg->damage_sphere_multiplier),
             cfg->target_damage, 20.0f, 10.0f);
     }
+#endif
 
     if (state_change(time)) {
         switch (state) {
@@ -361,6 +407,9 @@ void uber_laser::update(F32 dt)
             state = FADE;
             time = cfg->fade_time;
             explode_sound = xSndMgrPlay(explode, 0, &end);
+#if IN_JUL19
+            sphere_damage(owner, end, MAX(ring_size, explosion_size * cfg->damage_sphere_multiplier), 25, 20.0f, 0.0f);
+#endif
             start_ring();
             break;
         case FADE:
@@ -390,6 +439,7 @@ void uber_laser::update(F32 dt)
         charge.hide();
     }
 
+#if !IN_JUL19
     if (state == TARGET) {
         xRay3 ray;
         xCollis collision_record;
@@ -430,6 +480,7 @@ void uber_laser::update(F32 dt)
             zCombatDamage(ZPLAYER, info);
         }
     }
+#endif
 }
 
 uber_laser& uber_laser::operator=(const uber_laser& ulaser)
@@ -480,20 +531,35 @@ void uber_laser::render() const
         mat.pos = start + direction * length * 0.5f;
 
         model->Alpha = alpha;
+#if IN_JUL19
+        model->RedMultiplier = cfg->color.r;
+        model->BlueMultiplier = cfg->color.b;
+        model->GreenMultiplier = cfg->color.g;
+#else
         model->RedMultiplier = cfg->color.r / 255.0f;
         model->GreenMultiplier = cfg->color.g / 255.0f;
         model->BlueMultiplier = cfg->color.b / 255.0f;
+#endif
 
         xModelBucket_Add(model);
     }
 
     if (state == TARGET || state == FIRE || state == EXPLODE || state == FADE) {
+#if IN_JUL19
+        xMat4x3& mat = *(xMat4x3*)orb_model->Mat;
+#else
         xMat4x3& mat = *(xMat4x3*)orb_model_inner->Mat;
+#endif
         mat = g_I3;
         mat.pos = end;
 
+#if IN_JUL19
+        mat.pos.y += explosion_size * (cfg->explosion_size_multiplier * (cfg->orb_y_offset * cfg->orb_size_multiplier));
+#endif
         F32 orb_scale = explosion_size * (cfg->orb_size_multiplier * cfg->explosion_size_multiplier);
+#if !IN_JUL19
         mat.pos.y += cfg->orb_y_offset * orb_scale;
+#endif
 
         xVec3 size = { orb_scale, orb_scale, orb_scale };
         xMat3x3 scale;
@@ -502,6 +568,13 @@ void uber_laser::render() const
         xMat3x3Mul(&mat, &mat, &scale);
 
         if (explosion_alpha >= cfg->min_alpha) {
+#if IN_JUL19
+            orb_model->RedMultiplier = cfg->explosion_color.r / 255.0f;
+            orb_model->GreenMultiplier = cfg->explosion_color.g / 255.0f;
+            orb_model->BlueMultiplier = cfg->explosion_color.b / 255.0f;
+            orb_model->Alpha = explosion_alpha;
+            xModelBucket_Add(orb_model);
+#else
             xMat4x3Copy((xMat4x3*)orb_model_outer->Mat, (xMat4x3*)orb_model_inner->Mat);
 
             size.assign(0.9f);
@@ -519,16 +592,31 @@ void uber_laser::render() const
             orb_model_outer->BlueMultiplier = cfg->color.b / 255.0f;
             orb_model_outer->Alpha = 0.5f;
             xModelBucket_Add(orb_model_outer);
+#endif
         }
     }
 }
 
 static S32 laser_count;
+#if IN_JUL19
+static U32 oldsrcblend;
+static U32 olddestblend;
+static U32 oldcullmode;
+#endif
 
 void uber_laser::post_render_start()
 {
     laser_count = 0;
+#if IN_JUL19
+    RwRenderStateGet(rwRENDERSTATESRCBLEND, &oldsrcblend);
+    RwRenderStateGet(rwRENDERSTATEDESTBLEND, &olddestblend);
+    RwRenderStateGet(rwRENDERSTATECULLMODE, &oldcullmode);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+#else
     zRenderState(SDRS_UberLaser);
+#endif
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)beam_raster);
 
     xFXHighDynamicRangeBrighten(true);
@@ -574,9 +662,24 @@ void uber_laser::post_render_2d() const
 void uber_laser::post_render_end()
 {
     if (laser_count > 0) {
+#if IN_JUL19
+        RwIm3DTransform(vert, laser_count * 6, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+        RwError error;
+        RwErrorGet(&error);
+        RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+        RwIm3DEnd();
+#else
         size_t size = laser_count * 6;
         xIMRenderLegacy(vert, size, NULL, rwPRIMTYPETRILIST);
+#endif
     }
+
+#if IN_JUL19
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)oldsrcblend);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)olddestblend);
+    // BUG: restores DESTBLEND from oldsrcblend, not the cull mode
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)oldsrcblend);
+#endif
 
     xFXHighDynamicRangeBrighten(false);
 }

@@ -80,10 +80,15 @@ public:
         F32 ring_speed_min;
         F32 target_time_grow;
         F32 rot_slow;
+#if !IN_JUL19
         S16 target_damage;
         S16 explode_damage;
         S16 beam_damage;
+#endif
         xColor color;
+#if IN_JUL19
+        xColor explosion_color;
+#endif
         energy_system::config charge_config;
         energy_system::config fire_config;
     };
@@ -108,8 +113,12 @@ private:
     F32 explosion_size;
     F32 explosion_grow;
     F32 explosion_alpha;
+#if IN_JUL19
+    xModelInstance* orb_model;
+#else
     xModelInstance* orb_model_inner;
     xModelInstance* orb_model_outer;
+#endif
     xModelInstance* model;
     energy_system charge;
     energy_system fire;

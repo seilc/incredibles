@@ -2587,9 +2587,11 @@ namespace zNPC
             cfg.explode_time = 0.2f;
             cfg.explode_grow_max_size = 3.0f;
             cfg.explode_grow = cfg.explode_grow_max_size / cfg.explode_time;
+#if !IN_JUL19
             cfg.explode_damage = 15;
             cfg.target_damage = 15;
             cfg.beam_damage = 5;
+#endif
         }
 
         for (S32 i = 0; i < 5; i++) {
