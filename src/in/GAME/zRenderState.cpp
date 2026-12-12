@@ -300,6 +300,7 @@ void zRenderState(SDRenderState next)
         customBits = k_ZRENDERSTATE_FOG;
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
         break;
+#if !IN_JUL19
     case SDRS_SmashRing:
         customBits = k_ZRENDERSTATE_FOG | k_ZRENDERSTATE_ZWRITE;
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
@@ -345,6 +346,7 @@ void zRenderState(SDRenderState next)
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
         iCameraSetFog(false);
         break;
+#endif
 #endif
     case SDRS_Unknown:
     default:
