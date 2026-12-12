@@ -9,7 +9,9 @@
 #include "xString.h"
 #include "xstransvc.h"
 #include "xutil.h"
+#if !IN_JUL19
 #include "iAsync.h"
+#endif
 #include "iCamera.h"
 #include "iDebug.h"
 #include "iMath.h"
@@ -80,9 +82,14 @@ void xScrFxDrawScreenSizeRectangle()
     RwVideoMode video_mode;
     RwEngineGetVideoModeInfo(&video_mode, RwEngineGetCurrentVideoMode());
 
+#if IN_JUL19
+    iScrFxDrawBox(0.0f, 0.0f, video_mode.width, video_mode.height, 0, 0, 0, 255, false);
+#else
     xScrFxDrawBox(0.0f, 0.0f, video_mode.width, video_mode.height, 0, 0, 0, 255);
+#endif
 }
 
+#if !IN_JUL19
 void xScrFxDrawBox(F32 x1, F32 y1, F32 x2, F32 y2, U8 red, U8 green, U8 blue, U8 alpha, bool clear_z_to_far)
 {
     RwIm2DVertex v[4];
@@ -143,6 +150,7 @@ void xScrFxDrawBox(F32 x1, F32 y1, F32 x2, F32 y2, U8 red, U8 green, U8 blue, U8
         RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRISTRIP, v, 4, indices, 4);
     }
 }
+#endif
 
 typedef struct _xFadeData
 {
@@ -228,7 +236,11 @@ static void xScrFxFadeRender()
         RwVideoMode video_mode;
         RwEngineGetVideoModeInfo(&video_mode, RwEngineGetCurrentVideoMode());
 
+#if IN_JUL19
+        iScrFxDrawBox(0.0f, 0.0f, video_mode.width, video_mode.height, mFade.current_color.r, mFade.current_color.g, mFade.current_color.b, mFade.current_color.a, false);
+#else
         xScrFxDrawBox(0.0f, 0.0f, video_mode.width, video_mode.height, mFade.current_color.r, mFade.current_color.g, mFade.current_color.b, mFade.current_color.a, true);
+#endif
     }
 }
 
@@ -269,9 +281,11 @@ void xScrFxLetterbox(S32 enable)
     if (enable) {
         mLetterboxTO = sLetterBoxSize;
 
+#if !IN_JUL19
         if (xglobals->beforeFirstFrame) {
             mLetterboxO = mLetterboxTO;
         }
+#endif
     } else {
         mLetterboxTO = 0.0f;
     }
@@ -279,9 +293,13 @@ void xScrFxLetterbox(S32 enable)
 
 void xScrFxRenderLetterBox(RwCamera*)
 {
+#if IN_JUL19
+    if (!zGameIsPaused()) {
+#else
     if (!xglobals->sceneCur->enableDrawing) {
         return;
     }
+#endif
 
     if (mLetterboxO < mLetterboxTO) {
         mLetterboxO += 100.0f * xglobals->update_dt;
@@ -294,6 +312,9 @@ void xScrFxRenderLetterBox(RwCamera*)
             mLetterboxO = mLetterboxTO;
         }
     }
+#if IN_JUL19
+    }
+#endif
 
     if (mLetterboxO > 0.0f) {
         F32 y_offset = mLetterboxO;
@@ -301,9 +322,15 @@ void xScrFxRenderLetterBox(RwCamera*)
         RwVideoMode video_mode;
         RwEngineGetVideoModeInfo(&video_mode, RwEngineGetCurrentVideoMode());
 
+#if IN_JUL19
+        iScrFxDrawBox(0.0f, 0.0f, video_mode.width, y_offset, 0, 0, 0, sLetterBoxAlpha, false);
+
+        iScrFxDrawBox(0.0f, video_mode.height - y_offset, video_mode.width, video_mode.height, 0, 0, 0, sLetterBoxAlpha, false);
+#else
         xScrFxDrawBox(0.0f, 0.0f, video_mode.width, y_offset, 0, 0, 0, sLetterBoxAlpha);
 
         xScrFxDrawBox(0.0f, video_mode.height - y_offset, video_mode.width, video_mode.height, 0, 0, 0, sLetterBoxAlpha);
+#endif
     }
 }
 
@@ -335,10 +362,17 @@ void xScrFxDrawSafeArea()
     S32 right = screenWidth - xMargin;
     S32 width = 2;
 
+#if IN_JUL19
+    iScrFxDrawBox((F32)left - width, (F32)top - width, (F32)right + width, top, 255, 0, 0, 255, false);
+    iScrFxDrawBox((F32)left - width, bottom, (F32)right + width, (F32)bottom + width, 255, 0, 0, 255, false);
+    iScrFxDrawBox((F32)left - width, top, left, bottom, 255, 0, 0, 255, false);
+    iScrFxDrawBox(right, top, (F32)right + width, bottom, 255, 0, 0, 255, false);
+#else
     xScrFxDrawBox((F32)left - width, (F32)top - width, (F32)right + width, top, 255, 0, 0, 255);
     xScrFxDrawBox((F32)left - width, bottom, (F32)right + width, (F32)bottom + width, 255, 0, 0, 255);
     xScrFxDrawBox((F32)left - width, top, left, bottom, 255, 0, 0, 255);
     xScrFxDrawBox(right, top, (F32)right + width, bottom, 255, 0, 0, 255);
+#endif
 }
 
 struct xGlare
@@ -383,6 +417,12 @@ S32 xScrFXGlareAdd(const xVec3* pos, F32 life, F32 intensity, F32 size, F32 r, F
             sGlare[i].col.red = r;
             sGlare[i].col.green = g;
             sGlare[i].col.blue = b;
+#if IN_JUL19
+            sGlare[i].col.alpha *= 255.0f;
+            sGlare[i].col.red *= 255.0f;
+            sGlare[i].col.green *= 255.0f;
+            sGlare[i].col.blue *= 255.0f;
+#endif
             sGlare[i].size = size;
             sGlare[i].intensityFadeRate = sGlare[i].intensity / sGlare[i].lifetime;
 
@@ -509,15 +549,21 @@ void xScrFXGlareRender(const xMat4x3& mat)
             F32 val = (1.0f + dot) / 2.0f;
             val = val * (val * xsqr(val));
 
+#if IN_JUL19
+            val *= g->intensity / xVec3Length(&glareDir);
+#else
             F32 glareDirLen = xVec3Length(&glareDir);
             if (glareDirLen != 0.0f) {
                 val *= g->intensity / glareDirLen;
+#endif
 
                 if (val != 0.0f) {
+#if !IN_JUL19
                     xVec3 toCam = xglobals->cam->mat.pos - g->pos;
                     toCam.normalize();
                     toCam *= 0.5f;
                     g->pos += toCam;
+#endif
 
                     static RwIm3DVertex sStripVert[4];
                     RwIm3DVertex* vert = sStripVert;
@@ -548,9 +594,18 @@ void xScrFXGlareRender(const xMat4x3& mat)
 
                     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, g->raster);
 
+#if IN_JUL19
+                    if (RwIm3DTransform(sStripVert, 4, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
+                        RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
+                        RwIm3DEnd();
+                    }
+#else
                     xIMRenderLegacy(sStripVert, 4, NULL, rwPRIMTYPETRISTRIP);
+#endif
                 }
+#if !IN_JUL19
             }
+#endif
         }
     }
 }
@@ -558,7 +613,11 @@ void xScrFXGlareRender(const xMat4x3& mat)
 void xScrFxDrawBox(F32 x1, F32 y1, F32 x2, F32 y2, U8 red, U8 green, U8 blue, U8 alpha, F32 ushift, F32 vshift)
 {
     static RwIm2DVertex v[4];
+#if IN_JUL19
+    static RwImVertexIndex indices[4] = { 0, 1, 2, 3 };
+#else
     static RwImVertexIndex indices[4] = { 0, 2, 1, 3 };
+#endif
 
     RwReal oocameraNearClipPlane = RwIm2DGetNearScreenZ();
 
@@ -810,7 +869,11 @@ void xCameraFXShakeUpdate(cameraFX* f, F32 dt, const xMat4x3*, xMat4x3* m)
 
     xVec3 e;
     xMat3x3GetEuler(m, &e);
+#if IN_JUL19
+    e.z += f->shake.rotate_magnitude * (scale * (0.1f * (0.63661975f * (f->shake.cycleTime / f->shake.cycleMax))));
+#else
     e.z += f->shake.rotate_magnitude * (scale * (0.1f * (0.63661975f * (f->shake.cycleTime / f->shake.cycleMax - 0.5f))));
+#endif
     xMat3x3Euler(m, &e);
 }
 
@@ -1016,7 +1079,9 @@ static void LensFlareSourceCB(void* obj, U32 type, void* data)
 
 void xScrFxLensFlare_SceneEnter()
 {
+#if !IN_JUL19
     iAsyncLockRWSentry rw_sentry;
+#endif
 
     S32 numDyns = xSTAssetCountByType('DYNA');
 
