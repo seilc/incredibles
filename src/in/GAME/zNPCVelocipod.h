@@ -335,11 +335,16 @@ namespace zNPC
                         flying_noise = xSndMgrPlay(flying_noise_group, xSnd_FOLLOW, NULL, NULL, this);
                     }
                 } else if (get_current_behavior() == &death_state) {
+#if IN_JUL19
+                    xSndMgrStop(flying_noise);
+#else
                     stop_sound();
+#endif
                 }
             }
         }
 
+#if !IN_JUL19
         void stop_sound()
         {
             if (flying_noise != ISNDHANDLE_INVALID) {
@@ -347,6 +352,7 @@ namespace zNPC
                 flying_noise = ISNDHANDLE_INVALID;
             }
         }
+#endif
 
 #if IN_JUL19
         virtual void kill()
@@ -356,16 +362,21 @@ namespace zNPC
         {
 #if IN_JUL19
             T::kill();
+            xSndMgrStop(flying_noise);
 #else
             T::kill(still_collide);
-#endif
             stop_sound();
+#endif
         }
 
         virtual void deactivate()
         {
             started = false;
+#if IN_JUL19
+            xSndMgrStop(flying_noise);
+#else
             stop_sound();
+#endif
             T::deactivate();
         }
 

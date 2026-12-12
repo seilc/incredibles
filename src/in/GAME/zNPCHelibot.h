@@ -118,7 +118,9 @@ namespace zNPC
         virtual bool static_object_carry() { return true; }
         virtual bool player_orient_carry() { return true; }
         virtual bool grabbable(GrabType grabType);
+#if !IN_JUL19
         virtual xVec3 get_future_position(F32 time) const;
+#endif
     };
 } // namespace zNPC
 

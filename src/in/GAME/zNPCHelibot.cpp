@@ -369,7 +369,12 @@ namespace zNPC
             return false;
         }
 
+#if IN_JUL19
+        F32 speed_2 = (ZPLAYER->frame->mat.pos - ZPLAYER->frame->oldmat.pos).length2() / (dt * dt); // GUESSED NAME
+        return speed_2 >= speed_limit_2 && owner->senses.CanSeeTarget();
+#else
         return owner->senses.CanSeeTarget();
+#endif
     }
 
     void fall_turn_death::update(F32 dt)
@@ -461,6 +466,7 @@ namespace zNPC
         return get_current_behavior() == &timebomb_state;
     }
 
+#if !IN_JUL19
     xVec3 helibot::get_future_position(F32 time) const
     {
         if (get_current_behavior() == &spline_path_state) {
@@ -468,6 +474,7 @@ namespace zNPC
         }
         return frame->mat.pos;
     }
+#endif
 
     void helibot::update_npc(F32 dt)
     {
