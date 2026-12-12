@@ -1018,6 +1018,7 @@ namespace zFire {
             return h;
         }
 
+#if !IN_JUL19
         if (d.flags & 0x200) {
             if (flame->props && flame->props->sound_group) {
                 flame->sound = xSndMgrPlay(flame->props->sound_group, 0, &d.loc);
@@ -1025,6 +1026,7 @@ namespace zFire {
                 flame->sound = XSNDMGR_INVALID_SND_HANDLE;
             }
         }
+#endif
 
         flame->refresh_nearby();
 

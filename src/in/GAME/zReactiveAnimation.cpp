@@ -99,7 +99,9 @@ S32 genres_size;
 zReactiveAnimationData* activities;
 S32 activities_size;
 S32 activities_used;
+#if !IN_JUL19
 zFire::property_set fire_props;
+#endif
 
 U32 AlwaysConditional(xAnimTransition*, xAnimSingle*, void*)
 {
@@ -132,16 +134,22 @@ xAnimState* add_anim_state(xAnimTable* table, U32 id, const char* name, xAnimSta
     return state;
 }
 
+#if !IN_JUL19
 inline bool check_flammable(zReactiveGenre& genre)
 {
     return genre.model_burnt != 0;
 }
+#endif
 
 void load_genre(zReactiveGenre& genre, const asset_entry& entry)
 {
+#if IN_JUL19
+    genre.model_static = xModelFindAtomic(entry.model_static);
+#else
     U32 model_static_id;
 
     genre.model_static = xModelFindAtomic(entry.model_static, &model_static_id);
+#endif
     genre.model_bound = xModelFindAtomic(entry.model_bound);
     genre.model_burnt = xModelFindAtomic(entry.model_burnt);
     genre.sound_idle = xSndMgrGetSoundGroup(entry.sound_idle);
@@ -152,8 +160,18 @@ void load_genre(zReactiveGenre& genre, const asset_entry& entry)
     genre.anim_idle = add_anim_state(genre.table, entry.anim_idle, "ReactiveIdle", NULL, true);
     genre.anim_move_through = add_anim_state(genre.table, entry.anim_move_through, "MoveThrough", genre.anim_idle, false);
     genre.anim_hit = add_anim_state(genre.table, entry.anim_hit, "Hit", genre.anim_idle, false);
+#if IN_JUL19
+    if (!genre.model_burnt) {
+        genre.anim_burn = NULL;
+    } else {
+        genre.anim_burn = add_anim_state(genre.table, entry.anim_burn, "Burn", NULL, false);
+        if (!genre.anim_burn)
+            genre.model_burnt = NULL;
+    }
+#else
     genre.anim_burn = add_anim_state(genre.table, entry.anim_burn, "Burn", NULL, false);
     check_flammable(genre);
+#endif
 
     genre.lod_dist2 = xsqr(entry.lod_dist);
     genre.burn_fuel = entry.burn_fuel;
@@ -215,15 +233,21 @@ void setup_entity(zEntSimpleObj& ent, zReactiveGenre* genre)
 {
     ent.atbl = genre->table;
     ent.sflags |= 0x200;
+#if !IN_JUL19
     ent.moreFlags |= k_MORE_FLAGS_HITTABLE;
+#endif
     ent.collType = k_XENT_COLLTYPE_UNK_0x80;
     ent.chkby = k_XENT_COLLTYPE_NPC;
+#if !IN_JUL19
     ent.penby = k_XENT_COLLTYPE_NONE;
+#endif
     ent.collLev = k_XENT_COLLLEV_BOUND;
     ent.reactiveAnimationData = NULL;
     ent.reactGenre = genre;
+#if !IN_JUL19
     ent.baseFlags &= (U16)~k_XBASE_RECEIVES_SHADOWS;
     ent.asset->baseFlags &= (U16)~k_XBASE_RECEIVES_SHADOWS;
+#endif
 }
 
 void setup_entities()
@@ -321,8 +345,14 @@ bool activate_entity(zEntSimpleObj& ent, zReactiveGenre& genre)
     return true;
 }
 
+#if IN_JUL19
+void set_static_model(zEntSimpleObj& ent)
+{
+    zReactiveGenre& genre = *get_genre(ent);
+#else
 void set_static_model(zEntSimpleObj& ent, zReactiveGenre& genre)
 {
+#endif
     if (ent.model->Data == genre.model_static)
         return;
 
@@ -340,8 +370,13 @@ void set_static_model(zEntSimpleObj& ent, zReactiveGenre& genre)
 void set_burnt_model(zEntSimpleObj& ent)
 {
     zReactiveGenre& genre = *get_genre(ent);
+#if IN_JUL19
+    if (ent.model->Data == genre.model_burnt)
+        return;
+#else
     if (!check_flammable(genre))
         return;
+#endif
 
     swap_model(ent, genre.model_burnt);
     ent.model->RedMultiplier = ent.model->GreenMultiplier = ent.model->BlueMultiplier = tweak::fire::burnt_color;
@@ -511,8 +546,13 @@ bool activate_if_possible(zEntSimpleObj& ent, zReactiveGenre& genre)
 void apply_fire_damage(zEntSimpleObj& ent, F32)
 {
     zReactiveGenre& genre = *get_genre(ent);
+#if IN_JUL19
+    if (!genre.model_burnt)
+        return;
+#else
     if (!check_flammable(genre))
         return;
+#endif
     if (!activate_if_possible(ent, genre))
         return;
 
@@ -522,8 +562,18 @@ void apply_fire_damage(zEntSimpleObj& ent, F32)
     ent.model->RedMultiplier = ent.model->GreenMultiplier = ent.model->BlueMultiplier = 1.0f;
     play_anim(ent, genre.anim_burn, 1.0f, false);
 
+#if IN_JUL19
+    static zFire::property_set fire_props;
+    fire_props.damage = tweak::fire::damage;
+    fire_props.knockback = tweak::fire::knockback;
+#endif
+
     zFire::spawn_data fire_spawn;
+#if IN_JUL19
+    fire_spawn.flags = 0x21;
+#else
     fire_spawn.flags = 0x221;
+#endif
     fire_spawn.up.assign(0.0f, 1.0f, 0.0f);
     fire_spawn.radius = genre.burn_flame_size;
     fire_spawn.fuel = genre.burn_fuel;
@@ -556,9 +606,11 @@ void animate_hit(zEntSimpleObj& ent)
 void zReactiveSceneEnter()
 {
     activities_size = activities_used = 0;
+#if !IN_JUL19
     fire_props.damage = tweak::fire::damage;
     fire_props.knockback = tweak::fire::knockback;
     fire_props.sound_group = xSndMgrGetSoundGroup(HASH_FIRE_SGRP);
+#endif
 
     load_genres();
     if (genres_size <= 0)
@@ -586,7 +638,11 @@ void zReactiveReset()
             continue;
 
         setup_entity(ent, genre);
+#if IN_JUL19
+        set_static_model(ent);
+#else
         set_static_model(ent, *genre);
+#endif
     }
 }
 
@@ -668,7 +724,9 @@ void zReactiveDamage(zEntSimpleObj& ent, zHitSource hs, F32 damage)
     case zHS_EXPLOSION:
     case zHS_PROJECTILE:
     case zHS_FIRE:
+#if !IN_JUL19
     case zHS_LASERBEAM:
+#endif
     case zHS_LASER:
     case zHS_ENERGY:
         if (damage > 0.0f)
@@ -763,7 +821,11 @@ bool zReactiveNeedExtraModel(zEntSimpleObj& ent)
 void zReactivePreBucket(zEntSimpleObj& ent)
 {
     zReactiveGenre& genre = *get_genre(ent);
+#if IN_JUL19
+    if (genre.model_burnt) {
+#else
     if (check_flammable(genre)) {
+#endif
         if (ent.model->Data == genre.model_static) {
             swap_model(ent, genre.model_burnt);
             return;

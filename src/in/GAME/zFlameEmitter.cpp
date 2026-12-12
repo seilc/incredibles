@@ -185,7 +185,9 @@ void zFlameEmitter::refresh_properties()
 {
     props.damage = asset->damage;
     props.knockback = asset->knockback;
+#if !IN_JUL19
     props.sound_group = xSndMgrGetSoundGroup(asset->soundID);
+#endif
 }
 
 void zFlameEmitter::setup()

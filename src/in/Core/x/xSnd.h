@@ -36,7 +36,11 @@ enum
     xSnd_PANRIGHT = 0x8000,
     xSnd_LOOP = 0x200000,
     xSnd_DOPPLER = 0x400000,
+#if IN_JUL19
+    xSnd_UNIQUE = 0x2000,
+#else
     xSnd_UNIQUE = 0x800000,
+#endif
     xSnd_RELATIVEVOLUME = 0x1000000,
     xSnd_RELATIVEPITCH = 0x2000000
 };

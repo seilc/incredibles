@@ -59,7 +59,11 @@ namespace
         {
             namespace burn
             {
+#if IN_JUL19
+                const zFire::property_set props = { 0.0f, 0.0f };
+#else
                 const zFire::property_set props = { 0.0f, 0.0f, ISND_INVALID_SND_GROUP_HANDLE };
+#endif
             } // namespace burn
         } // namespace rubble_chunk
     } // namespace tweak
@@ -1211,7 +1215,9 @@ namespace z
             hellspawn.heat_absorb = 0.0f;
             hellspawn.driver = NULL;
             hellspawn.props = &tweak::rubble_chunk::burn::props;
+#if !IN_JUL19
             ((zFire::property_set*)hellspawn.props)->sound_group = xSndMgrGetSoundGroup(xStrHash("FIRE_SGRP"));
+#endif
             zFire::emit(hellspawn);
 
             if (rubsys->burn_sound != ISND_INVALID_SND_GROUP_HANDLE) {

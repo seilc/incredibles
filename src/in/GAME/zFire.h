@@ -24,7 +24,9 @@ struct property_set
 {
     F32 damage;
     F32 knockback;
+#if !IN_JUL19
     xSndGroupHandle sound_group;
+#endif
 };
 
 struct spawn_data

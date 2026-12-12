@@ -65,7 +65,11 @@ namespace
         {
             namespace burn
             {
+#if IN_JUL19
+                xTWEAKABLE zFire::property_set props = { 0.0f, 0.0f };
+#else
                 xTWEAKABLE zFire::property_set props = { 0.0f, 0.0f, (xSndGroupHandle)-1 };
+#endif
             } // namespace burn
         } // namespace lava
 
@@ -9027,7 +9031,9 @@ void zNPCBossOmnidroid::beam_state_type::add_blast_effects(const xVec3& loc, F32
     static zFire::property_set fire_props;
     fire_props.damage = 4.0f;
     fire_props.knockback = 0.0f;
+#if !IN_JUL19
     fire_props.sound_group = xSndMgrGetSoundGroup(HASH_FIRE_SGRP);
+#endif
 
     zFire::spawn_data sd;
     sd.flags = 0x461;
@@ -10183,7 +10189,9 @@ void hack_nj03_lava_damage_player(const xSurface& surface, const zCombatDamageIn
     sd.heat_absorb = 0.0f;
     sd.driver = NULL;
     sd.props = &tweak::lava::burn::props;
+#if !IN_JUL19
     ((zFire::property_set*)sd.props)->sound_group = xSndMgrGetSoundGroup(HASH_FIRE_SGRP);
+#endif
     zFire::emit(sd);
 
     xSndMgrPlay(xSndMgrGetSoundGroup(HASH_omni_player_immolate), 0, &player_loc);
