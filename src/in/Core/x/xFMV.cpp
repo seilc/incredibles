@@ -22,6 +22,7 @@ void xFMVPauseSound(bool doPause)
 
 static void DefaultFMVPauseSoundCB(bool doPause)
 {
+#if !IN_JUL19
     if (zGameIsPaused()) {
         xSndMgrPauseSounds(xSndCat_UI, doPause);
 
@@ -29,8 +30,11 @@ static void DefaultFMVPauseSoundCB(bool doPause)
             xSndMgrPauseSounds(xSndCat_MUSIC, doPause);
         }
     } else {
+#endif
         xSndMgrPauseSounds(xSndCat_ALL, doPause);
+#if !IN_JUL19
     }
+#endif
 }
 
 S32 xFMVGetBinkCompliantVolume()
@@ -45,7 +49,7 @@ RwTexture* xFMVGetTexture(MOVIE* pMovie, U16 looping, U16 freezeframed, U32 star
         return NULL;
     }
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     if (!pMovie->hBink) {
         return NULL;
     }
@@ -64,7 +68,7 @@ RwTexture* xFMVGetTexture(MOVIE* pMovie, U16 looping, U16 freezeframed, U32 star
     if (!BinkWait(pMovie->hBink)) {
         BinkDoFrame(pMovie->hBink);
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
         RwUInt8* pBits = RwRasterLock(pMovie->pBinkRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
 
         RwInt32 format = RwRasterGetFormat(pMovie->pBinkRaster);
@@ -75,7 +79,7 @@ RwTexture* xFMVGetTexture(MOVIE* pMovie, U16 looping, U16 freezeframed, U32 star
 #endif
         RwInt32 pixformat = format & rwRASTERFORMATPIXELFORMATMASK;
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
         RwInt32 nDestPitch = RwRasterGetStride(pMovie->pBinkRaster);
 
         BinkCopyToBuffer(pMovie->hBink, pBits, nDestPitch, RwRasterGetHeight(pMovie->pBinkRaster), 0, 0, BINKCOPYALL | BINKSURFACE32);

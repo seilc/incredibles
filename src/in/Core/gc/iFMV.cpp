@@ -40,7 +40,7 @@ BINK* hBinkCurrMovie;
 static bool sARAMtmp;
 static U32 amt;
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
 static void* _MovieAlloc(U32 uNumBytes)
 #else
 static void* BigMovieAlloc(U32 uNumBytes)
@@ -68,7 +68,7 @@ static void* BigMovieAlloc(U32 uNumBytes)
     return addr;
 }
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
 static void _MovieFree(void* pMemToFree)
 #else
 static void BigMovieFree(void* pMemToFree)
@@ -114,7 +114,7 @@ static BINK* iFMVOpen(const char* fullFile, U32 uBinkFlags)
     iTRCDisk::SetMovieResetCallBack(iFMVResetCallback);
     iTRCDisk::EnableMovieResetCallBack(true);
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
     BinkSetMemory(_MovieAlloc, _MovieFree);
 #else
     BinkSetMemory(BigMovieAlloc, BigMovieFree);
@@ -204,7 +204,7 @@ static void iFMVClose(BINK* hMovie)
     }
 }
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
 static MOVIE* movie_array;
 static S32 movie_asset_count;
 
@@ -249,7 +249,7 @@ MOVIE* iFMVOpen(PKRAssetTOCInfo& rAssetInfo)
     iTRCDisk::SetMovieResetCallBack(iFMVResetCallback);
     iTRCDisk::EnableMovieResetCallBack(true);
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
     BinkSetMemory(_MovieAlloc, _MovieFree);
 
     MOVIE* pMovie = (MOVIE*)_MovieAlloc(sizeof(MOVIE));
@@ -288,7 +288,7 @@ MOVIE* iFMVOpen(PKRAssetTOCInfo& rAssetInfo)
     } else {
         S32 width = NextPow2(pMovie->hBink->Width);
         S32 height = NextPow2(pMovie->hBink->Height);
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
         pMovie->pBinkRaster = RwRasterCreate(width, height, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
         if (!pMovie->pBinkRaster) {
 #else
@@ -297,7 +297,7 @@ MOVIE* iFMVOpen(PKRAssetTOCInfo& rAssetInfo)
 #endif
             iFMVClose(pMovie);
         } else {
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
             RwRasterPushContext(pMovie->pBinkRaster);
 #else
             RwRasterPushContext(pBinkRaster);
@@ -305,7 +305,7 @@ MOVIE* iFMVOpen(PKRAssetTOCInfo& rAssetInfo)
             RwRasterClear(*(RwInt32*)&g_BLACK);
             RwRasterPopContext();
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
             pMovie->pBinkTexture = RwTextureCreate(pMovie->pBinkRaster);
 #else
             pMovie->pBinkTexture = RwTextureCreate(pBinkRaster);
@@ -382,6 +382,7 @@ U32 iFMVPlay(const char* filename, U32 buttons, F32 time, U32 uSubtitlesAID, boo
     return ret;
 }
 
+#if !IN_JUL19
 void iFMVSuspend()
 {
     if (hBinkCurrMovie) {
@@ -422,6 +423,7 @@ void iFMVResume()
     }
 #endif
 }
+#endif
 
 static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, bool skippable, bool lockController, bool displayDemoBlink, S32 uAudioTrack)
 {
@@ -679,6 +681,7 @@ void iFMVResetCallback()
     OSSetResetCallback(iFMVResetCallback);
 }
 
+#if !IN_JUL19
 void iFMVKill()
 {
 #if IN_SEP12 || IN_SEP13
@@ -713,9 +716,8 @@ void iFMVKill()
 
     if (sARAMtmp) {
         sARAMtmp = false;
-#if !IN_JUL19
         iARAMTmpEnd('ANIM', false);
-#endif
     }
 #endif
 }
+#endif

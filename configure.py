@@ -550,7 +550,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xEvent.cpp"),
             GameObject(Matching, "in/Core/x/xFactory.cpp"),
             GameObject(Matching, "in/Core/x/xFFX.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xFMV.cpp"),
+            GameObject(Matching, "in/Core/x/xFMV.cpp"),
             GameObject(Matching, "in/Core/x/xFog.cpp"),
             GameObject(Matching, "in/Core/x/xFont.cpp"),
             GameObject(Matching, "in/Core/x/xFX.cpp"),
