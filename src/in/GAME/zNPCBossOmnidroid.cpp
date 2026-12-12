@@ -2992,15 +2992,21 @@ void zNPCBossOmnidroid::setup_bolt_emitter()
 
 void zNPCBossOmnidroid::refresh_bolt_decals()
 {
+#if !IN_JUL19
     xDecal::set_default_emit_context(bolt.decal_player);
+#endif
     bolt.decal_player.owner = IDTAG('O','M','N','1');
     bolt.decal_player.blend_mode = xDecal::BLEND_MODE_BRIGHT;
     bolt.decal_player.curve = &bolt.decal_player_curve;
     bolt.decal_player.flags = xDecal::emit_context::FLAG_ANIM_COLOR | xDecal::emit_context::FLAG_ANIM_UV;
+#if !IN_JUL19
     bolt.decal_player.hard_max_owned = 4;
     bolt.decal_player.max_owned = 0;
+#endif
     bolt.decal_player.life = 6.0f;
+#if !IN_JUL19
     bolt.decal_player.accel_aging = 0.0f;
+#endif
     bolt.decal_player.max_dist = 1.2f;
     bolt.decal_player.size.x = 0.65f;
     bolt.decal_player.size.y = 0.65f;
@@ -3010,15 +3016,21 @@ void zNPCBossOmnidroid::refresh_bolt_decals()
     bolt.decal_player.uv[1].x = 0.9f;
     bolt.decal_player.uv[1].y = 0.9f;
 
+#if !IN_JUL19
     xDecal::set_default_emit_context(bolt.decal_env);
+#endif
     bolt.decal_env.owner = IDTAG('O','M','N','2');
     bolt.decal_env.blend_mode = xDecal::BLEND_MODE_BRIGHT;
     bolt.decal_env.curve = &bolt.decal_env_curve;
     bolt.decal_env.flags = xDecal::emit_context::FLAG_ANIM_COLOR | xDecal::emit_context::FLAG_ANIM_UV;
+#if !IN_JUL19
     bolt.decal_env.hard_max_owned = 0;
     bolt.decal_env.max_owned = 0;
+#endif
     bolt.decal_env.life = 4.0f;
+#if !IN_JUL19
     bolt.decal_env.accel_aging = 0.0f;
+#endif
     bolt.decal_env.max_dist = 1.0f;
     bolt.decal_env.size.x = 2.0f;
     bolt.decal_env.size.y = 2.0f;
@@ -3279,13 +3291,17 @@ void zNPCBossOmnidroid::setup_impact_decal()
 
 void zNPCBossOmnidroid::refresh_impact_decal(xDecal::emit_context& decal, F32 scale)
 {
+#if !IN_JUL19
     xDecal::set_default_emit_context(decal);
+#endif
     scale *= tweak::scale[boss->variant];
     const impact_decal_config& cfg = tweak::impact_decal::cfg[boss->variant];
     decal.owner = IDTAG('O','M','N','3');
     decal.flags = xDecal::emit_context::FLAG_ANIM_COLOR;
     decal.priority = 0;
+#if !IN_JUL19
     decal.max_owned = 5;
+#endif
     decal.life = cfg.life;
     decal.max_dist = 0.5f;
     decal.size.x = cfg.size_x * scale;
@@ -3298,11 +3314,13 @@ void zNPCBossOmnidroid::refresh_impact_decal(xDecal::emit_context& decal, F32 sc
 
     if (cfg.pause_time >= 0.0f) {
         decal.flags |= xDecal::emit_context::FLAG_PAUSE;
+#if !IN_JUL19
         if (cfg.pause_time <= cfg.life) {
             decal.pause_time = cfg.pause_time;
         } else {
             decal.pause_time = cfg.life;
         }
+#endif
     }
 
     const xDecal::curve_node* node = (const xDecal::curve_node*)decal.curve->get_curve();

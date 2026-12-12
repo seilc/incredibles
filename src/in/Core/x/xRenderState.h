@@ -7,7 +7,32 @@
 
 void xRenderSceneEnter();
 void xRenderSceneExit();
+#if IN_JUL19
+inline void xRenderStateSetZBias(RwReal bias)
+{
+    RwCamera* cam = RwCameraGetCurrentCamera();
+
+    if (cam) {
+        RwReal near_plane = RwCameraGetNearClipPlane(cam); // GUESSED NAME
+        RwReal far_plane = RwCameraGetFarClipPlane(cam); // GUESSED NAME
+
+        if (bias != near_plane) {
+            RwCameraEndUpdate(cam);
+            RwCameraSetNearClipPlane(cam, bias);
+            RwCameraSetFarClipPlane(cam, bias + far_plane - near_plane);
+            RwCameraBeginUpdate(cam);
+        }
+    }
+}
+
+inline F32 xRenderStateGetZBias()
+{
+    RwCamera* cam = RwCameraGetCurrentCamera();
+    return !cam ? 0.0f : RwCameraGetNearClipPlane(cam);
+}
+#else
 void xRenderStateSetZBias(F32 zbias);
+#endif
 void xRenderStateResetZBias();
 void xRenderStateSetAlphaDiscard(S32 value);
 void xRenderStateResetAlphaDiscard();

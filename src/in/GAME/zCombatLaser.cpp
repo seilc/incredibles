@@ -76,15 +76,21 @@ namespace z
         static xResponseCurve curve;
         curve.reset(6, burn_curve, 3);
 
+#if !IN_JUL19
         xDecal::set_default_emit_context(context);
+#endif
         context.owner = IDTAG('C','L','S','R');
         context.blend_mode = xDecal::BLEND_MODE_AVERAGE;
         context.curve = &curve;
         context.flags = xDecal::emit_context::FLAG_ANIM_COLOR;
+#if !IN_JUL19
         context.hard_max_owned = 5;
         context.max_owned = 3;
+#endif
         context.life = 4.0f;
+#if !IN_JUL19
         context.accel_aging = 8.0f;
+#endif
         context.max_dist = 1.0f;
         context.size.assign(0.4f, 0.4f);
 
