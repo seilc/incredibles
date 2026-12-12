@@ -11,6 +11,9 @@ struct zScene;
 struct zZipLine : xBase
 {
     zZipLineAsset* asset;
+#if IN_JUL19
+    xBase* boundEntity; // GUESSED NAME
+#endif
     bool enabled;
     bool gotDismount;
 };

@@ -19,10 +19,28 @@ void zZipLineInit(zZipLine* zipline, zZipLineAsset* asset)
 
     zipline->link = (xLinkAsset*)(asset + 1);
 
+#if IN_JUL19
+    zipline->boundEntity = NULL;
+#endif
     zipline->enabled = true;
     zipline->gotDismount = false;
 }
 
+#if IN_JUL19
+// GUESSED NAMES: zsc, i
+void zZipLineSetup(zZipLine* zipline, zScene* zsc)
+{
+    U32 id = zipline->asset->boundEntityID;
+    if (id) {
+        for (S32 i = 0; i < zsc->num_base; i++) {
+            if (zsc->base[i]->id == id) {
+                zipline->boundEntity = zsc->base[i];
+                return;
+            }
+        }
+    }
+}
+#else
 void zZipLineSetup(zZipLine* zipline, zScene*)
 {
     if (zipline->asset->boundEntityID) {
@@ -33,6 +51,7 @@ void zZipLineSetup(zZipLine* zipline, zScene*)
     U32 id = zipline->asset->startSplineID;
     zipline->asset->spline = (x::NURBS*)xSTFindAsset(id);
 }
+#endif
 
 void zZipLineEventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
 {
