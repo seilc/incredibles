@@ -644,7 +644,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zZipLine.cpp"),
             GameObject(Matching, "in/GAME/zAnimCache.cpp"),
             GameObject(Matching, "in/GAME/zAnimList.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zAssetTypes.cpp"),
+            GameObject(Matching, "in/GAME/zAssetTypes.cpp"),
             GameObject(Matching, "in/GAME/zBulletTime.cpp"),
             GameObject(Matching, "in/GAME/zCam.cpp"),
             GameObject(Matching, "in/GAME/zCameraFly.cpp"),

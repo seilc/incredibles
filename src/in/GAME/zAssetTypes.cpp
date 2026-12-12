@@ -1,7 +1,9 @@
 #include "xCommon.h"
 #include "zAssetTypes.h"
 
+#if !IN_JUL19
 #include "iAsync.h"
+#endif
 #include "iModel.h"
 #include "xAnim.h"
 #include "xAnimAsset.h"
@@ -221,6 +223,9 @@ BrainTableEntry g_brainTable[] = {
     { "NPC_TYPE_BOSS_BOMB_CHOPPER", NPC_TYPE_BOSS_BOMB_CHOPPER, 0 },
     { "NPC_TYPE_MONOPOD", NPC_TYPE_MONOPOD, 0 },
     { "NPC_TYPE_INCREDIBALL", NPC_TYPE_INCREDIBALL, 0 },
+#if IN_JUL19
+    { "NPC_TYPE_ELASTIGIRL", NPC_TYPE_ELASTIGIRL, 0 },
+#endif
     { "NPC_TYPE_FROZONE", NPC_TYPE_FROZONE, 0 },
     { "PLAYER_TYPE_MR_INCREDIBLE_DISGUISED", PLAYER_TYPE_MR_INCREDIBLE_DISGUISED, 0 },
     { "PLAYER_TYPE_MR_INCREDIBLE_OLD_FAT_BLUE", PLAYER_TYPE_MR_INCREDIBLE_OLD_FAT_BLUE, 0 },
@@ -275,11 +280,15 @@ static void* Model_Read(void*, U32 assetid, void* indata, U32 insize, U32* outsi
     RpAtomic* model = iModelFileNew(indata, insize);
     *outsize = sizeof(RpAtomic);
 
+#if !IN_JUL19
     iAsyncLockRW();
+#endif
     RpClump* pClump = RpAtomicGetClump(model);
     RwFrame* pRootFrame = RpClumpGetFrame(pClump);
     RwFrameSetIdentity(pRootFrame);
+#if !IN_JUL19
     iAsyncUnlockRW();
+#endif
 
     return model;
 }
@@ -472,7 +481,9 @@ void* RWTX_Read(void*, U32, void* indata, U32 insize, U32* outsize)
     RwStream* stream;
     RwTexture* tex = NULL;
 
+#if !IN_JUL19
     iAsyncLockRWSentry rw_sentry;
+#endif
 
     if (insize) {
         rwmem.start = (RwUInt8*)indata;
