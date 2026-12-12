@@ -15,7 +15,11 @@
 #include <string.h>
 
 #define HANIMMATRIXSTACKHEIGHT 32
+#if IN_JUL19
+#define IMODEL_MAX_MATERIALS 16
+#else
 #define IMODEL_MAX_MATERIALS 32
+#endif
 #define IMODEL_MAX_ATOMICS 256
 #define IMODEL_NUM_EMPTY_DIRLIGHTS 4
 
@@ -106,6 +110,22 @@ static RpAtomic* FindAndInstanceAtomicCallback(RpAtomic* atomic, void*)
     RwFrame* frame = RpAtomicGetFrame(atomic);
     RwFrame* root = RwFrameGetRoot(frame);
 
+#if IN_JUL19
+    // GUESSED NAMES
+    RpMaterialList* matList = &pGeom->matList;
+    for (S32 i = 0, numMaterials = rpMaterialListGetNumMaterials(matList); i < numMaterials; i++) {
+        RpMaterial* material = rpMaterialListGetMaterial(matList, i);
+        if (material && RpMatFXMaterialGetEffects(material)) {
+            RpMatFXAtomicEnableEffects(atomic);
+            RpAtomicSetPipeline(atomic, RpMatFXGetGameCubePipeline(rpMATFXGAMECUBEATOMICPIPELINE));
+            if (RpSkinGeometryGetSkin(pGeom)) {
+                RpSkinAtomicSetType(atomic, rpSKINTYPEMATFX);
+            }
+            break;
+        }
+    }
+#endif
+
     if (gLastAtomicCount < IMODEL_MAX_ATOMICS)
         gLastAtomicList[gLastAtomicCount++] = atomic;
     return atomic;
@@ -176,6 +196,7 @@ static RpAtomic* iModelStreamRead(RwStream* stream)
         }
     }
 
+#if !IN_JUL19
     for (S32 i = 0; i < gLastAtomicCount; i++) {
         RpAtomic* atomic = gLastAtomicList[i];
         RpGeometry* geom = RpAtomicGetGeometry(atomic);
@@ -198,6 +219,7 @@ static RpAtomic* iModelStreamRead(RwStream* stream)
             }
         }
     }
+#endif
 
     return gLastAtomicList[0];
 }
@@ -336,6 +358,11 @@ void iModelRender(RpAtomic* model, RwMatrix* mat)
     RpHAnimHierarchy* pHierarchy;
     RwMatrix* pAnimOldMatrix;
     RwFrame* frame;
+
+#if IN_JUL19
+    F32 matrix[2][4] = { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f } }; // GUESSED NAME
+    GXLoadTexMtxImm(matrix, GX_IDENTITY, GX_MTX2x4);
+#endif
 
     pHierarchy = iModelGetHierarchy(model);
 
@@ -623,8 +650,10 @@ void iModelSetMaterialAlpha(RpAtomic* model, U8 alpha)
     RpGeometrySetFlags(geom, RpGeometryGetFlags(geom) | rpGEOMETRYMODULATEMATERIALCOLOR);
 
     sMaterialIdx = geom->matList.numMaterials;
+#if !IN_JUL19
     if (sMaterialIdx > IMODEL_MAX_MATERIALS)
         sMaterialIdx = IMODEL_MAX_MATERIALS;
+#endif
     for (S32 i = 0; i < geom->matList.numMaterials; i++) {
         RpMaterial* material = geom->matList.materials[i];
         const RwRGBA* col = RpMaterialGetColor(material);

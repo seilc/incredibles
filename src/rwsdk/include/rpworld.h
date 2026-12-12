@@ -514,6 +514,7 @@ RpWorld* RwCameraGetWorld(const RwCamera* camera);
 void RxGameCubeAllInOneSetRenderCallBack(RxPipelineNode* node, RxGameCubeAllInOneCallBack callback);
 RxNodeDefinition* RxNodeDefinitionGetGameCubeAtomicAllInOne(void);
 void _rpAtomicResyncInterpolatedSphere(RpAtomic* atomic);
+RpMaterial* _rpMaterialListGetMaterial(const RpMaterialList* matList, RwInt32 matIndex);
 RpMeshHeader* _rpMeshHeaderCreate(RwUInt32 size);
 RpMeshHeader* _rpMeshHeaderForAllMeshes(RpMeshHeader* meshHeader, RpMeshCallBack fpCallBack, void* pData);
 RxGameCubeMatFunc _rwDlObjectRenderSetup(RwUInt32 flags, RwUInt32 lightMask, RwInt32 ambient, RwBool prelightAlpha);
@@ -560,6 +561,9 @@ RwInt32 RpWorldGetNumMaterials(const RpWorld* world);
 #ifdef __cplusplus
 }
 #endif
+
+#define rpMaterialListGetNumMaterials(mlist) ((mlist)->numMaterials)
+#define rpMaterialListGetMaterial(_matList, _matIndex) _rpMaterialListGetMaterial(_matList, _matIndex)
 
 #if !(defined(RWDEBUG) || defined(RWSUPPRESSINLINE))
 #define RpAtomicGetBoundingSphere(_atomic) RpAtomicGetBoundingSphereMacro(_atomic)
