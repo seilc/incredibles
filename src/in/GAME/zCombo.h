@@ -29,8 +29,10 @@ struct zComboReward
     S32 powerMult;
     U32 textAssetID;
     xTextAsset* textAsset;
+#if !IN_JUL19
     F32 minScale;
     F32 maxScale;
+#endif
 };
 
 extern zComboReward* comboReward;

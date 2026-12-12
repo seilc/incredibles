@@ -81,6 +81,7 @@ void zCombo_ParseINI(xIniFile* ini)
                 buffer[end - str] = '\0';
                 comboReward[i].powerMult = atoi(buffer);
 
+#if !IN_JUL19
                 str = end;
                 while (*str && (*str == ',' || isspace(*str))) {
                     str++;
@@ -104,6 +105,7 @@ void zCombo_ParseINI(xIniFile* ini)
                 memcpy(buffer, str, end - str);
                 buffer[end - str] = '\0';
                 comboReward[i].maxScale = atof(buffer);
+#endif
 
                 str = end;
                 while (*str && (*str == ',' || isspace(*str))) {
@@ -163,8 +165,17 @@ void zCombo_Add(F32 points, zComboType type)
     if (comboHUD) {
         if (type != eComboType_CrouchRoll || comboLastType != eComboType_CrouchRoll) {
             comboTimer = comboMaxTime;
+#if IN_JUL19
+            comboHUD->w.clear_motives(xhud::fade_text_motive_update, NULL);
+#else
             comboHUD->w.clear_motives();
+#endif
             comboHUD->w.rc.a = 1.0f;
+#if IN_JUL19
+            comboHUD->w.add_motive(xhud::motive(
+                &comboHUD->w.rc.a, -comboHUD->w.rc.a / comboTimer, -comboHUD->w.rc.a, 0.0f,
+                xhud::fade_text_motive_update, NULL, 0.0f, false, false));
+#else
             comboHUD->w.enable();
 
             S32 rewardLevel = comboLevel;
@@ -172,13 +183,12 @@ void zCombo_Add(F32 points, zComboType type)
                 rewardLevel = 0;
             }
 
-#if !IN_JUL19
             comboHUD->w.add_motive(xhud::motive(
                 NULL, comboTimer, comboReward[rewardLevel].minScale, comboReward[rewardLevel].maxScale,
                 255.0f * comboHUD->w.rc.a, 0.0f, xhud::scale_text_motive_update, xhud::scale_text_motive_reset));
-#endif
             comboHUD->w.tb.font.color.a = 0;
             comboHUD->w.tb.font.shadowColor.a = 0;
+#endif
         }
 
         if (type != comboLastType || type == eComboType_NonDecreasing) {
@@ -211,7 +221,11 @@ void zCombo_Paused()
 
     if (comboHUD) {
         comboHUD->w.set_text("");
+#if IN_JUL19
+        comboHUD->w.clear_motives(xhud::fade_text_motive_update, NULL);
+#else
         comboHUD->w.clear_motives();
+#endif
     }
 }
 
@@ -224,18 +238,22 @@ void zCombo_Update(F32 dt)
             char* string = (char*)(comboReward[comboLevel].textAsset + 1);
             comboHUD->w.set_text(string);
 
+#if IN_JUL19
+            comboHUD->w.add_motive(xhud::motive(
+                &comboHUD->w.rc.a, -comboHUD->w.rc.a / comboTimer, -comboHUD->w.rc.a, 0.0f,
+                xhud::fade_text_motive_update, NULL, 0.0f, false, false));
+#else
             S32 rewardLevel = comboLevel;
             if (rewardLevel < 0) {
                 rewardLevel = 0;
             }
 
-#if !IN_JUL19
             comboHUD->w.add_motive(xhud::motive(
                 NULL, comboTimer, comboReward[rewardLevel].minScale, comboReward[rewardLevel].maxScale,
                 255.0f * comboHUD->w.rc.a, 0.0f, xhud::scale_text_motive_update, xhud::scale_text_motive_reset));
-#endif
             comboHUD->w.tb.font.color.a = 0;
             comboHUD->w.tb.font.shadowColor.a = 0;
+#endif
         }
     }
 
