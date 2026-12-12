@@ -40,7 +40,11 @@ struct xSndGroupHeader : xBaseAsset
     U8 uFlags;
     U8 eSoundCategory;
     U8 ePlayRule;
+#if IN_JUL19
+    U8 uInfoPad0;
+#else
     U8 uLastSelected;
+#endif
     F32 fInnerRadius;
     F32 fOuterRadius;
     const char* pszGroupName;
@@ -72,6 +76,9 @@ xSndEffect xSndMgrGetEffect();
 void xSndMgrProcessSoundPosition(const xVec3* pActual, xVec3* pProcessed);
 void xSndMgr_UpdateListenerPosition();
 bool xSndMgr_UpdateVoicePosition(xSndVoiceInfo* pVoice);
+#if IN_JUL19
+xSndVoiceInfo* xSndMgr_GetFreeVirtualVoiceInfo();
+#endif
 xSndVoiceInfo* xSndMgr_GetFreeVirtualVoiceInfo(U32 priority, U32 flags);
 void xSndMgr_Stop(xSndVoiceInfo* pVoice);
 void xSndMgr_Pause(xSndVoiceInfo* pVoice, bool bPaused);
@@ -108,6 +115,10 @@ inline xSndGroupHandle xSndMgrGetSoundGroup(char* pszSoundGroupName)
 }
 
 bool xSndMgrIsPlaying(xSndGroupHandle hSoundGroup);
+#if IN_JUL19
+bool xSndMgrIsPlaying(xSndGroupHandle hSoundGroup, xEnt* pParentEnt);
+bool xSndMgrArePlaying(U32 uGroupId, U8 nMaxPlays);
+#endif
 U8 xSndMgrGetPriority(xSndGroupHandle hSound, bool bStreaming, bool bLooping);
 xSndVoiceInfo* xSndGetFreeVoiceInfo(const xSndGroupHeader* pSnd, U32 iFlags);
 #if IN_JUL19
@@ -132,6 +143,9 @@ iSndHandle xSndMgrFadeOn(xSndGroupHandle hSoundToPlay, F32 fadeTime, U32 uFlags,
 void xSndMgrFadeOff(iSndHandle& hSound, F32 fadeTime);
 void xSndMgr_SetPaused(S16 whichCat, bool bPause);
 bool xSndMgrIsPaused(S16 eSoundCategory);
+#if IN_JUL19
+bool xSndMgr_IsPaused(S16 eSoundCategory);
+#endif
 
 inline xSndGroup* xSndMgr_GetGroup(xSndGroupHandle hHandle) { return (xSndGroup*)hHandle; }
 inline xSndGroupHandle xSndMgr_GetHandle(xSndGroup* pSnd) { return (xSndGroupHandle)pSnd; }

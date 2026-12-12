@@ -22,6 +22,23 @@ typedef iSndGroupHandle xSndGroupHandle;
 // xSndVoiceInfo::flags
 enum
 {
+#if IN_JUL19
+    xSnd_ACTIVE = 0x4000,
+    xSnd_CALC3D = 0x8000,
+    xSnd_INAUDIBLE = 0x20000,
+    xSnd_SAMPLE = 0x40000,
+    xSnd_EFFECTS = 0x80000,
+    xSnd_STREAMED = 0x100000,
+    xSnd_PAUSED = 0x800000,
+    xSnd_CUTSCENE = 0x1,
+    xSnd_FOLLOW = 0x2,
+    xSnd_NOEFFECTS = 0x8,
+    xSnd_PANLEFT = 0x10,
+    xSnd_PANRIGHT = 0x20,
+    xSnd_LOOP = 0x800,
+    xSnd_DOPPLER = 0x1000,
+    xSnd_UNIQUE = 0x2000,
+#else
     xSnd_ACTIVE = 0x1,
     xSnd_CALC3D = 0x2,
     xSnd_INAUDIBLE = 0x8,
@@ -29,21 +46,9 @@ enum
     xSnd_EFFECTS = 0x20,
     xSnd_STREAMED = 0x40,
     xSnd_PAUSED = 0x200,
-#if IN_JUL19
-    xSnd_CUTSCENE = 0x1,
-    xSnd_FOLLOW = 0x2,
-#else
     xSnd_CUTSCENE = 0x400,
     xSnd_FOLLOW = 0x800,
-#endif
     xSnd_NOEFFECTS = 0x2000,
-#if IN_JUL19
-    xSnd_PANLEFT = 0x10,
-    xSnd_PANRIGHT = 0x20,
-    xSnd_LOOP = 0x800,
-    xSnd_DOPPLER = 0x1000,
-    xSnd_UNIQUE = 0x2000,
-#else
     xSnd_PANLEFT = 0x4000,
     xSnd_PANRIGHT = 0x8000,
     xSnd_LOOP = 0x200000,
@@ -108,6 +113,15 @@ enum xSndListener
 #define k_XSNDMGR_PAUSED_GAME_2D 0x8
 #define k_XSNDMGR_PAUSED_DIALOG 0x10
 #define k_XSNDMGR_PAUSED_MUSIC 0x20
+#if IN_JUL19
+#define k_XSNDMGR_PAUSED_UI 0x40
+#define k_XSNDMGR_PAUSED_ALL                    \
+    (k_XSNDMGR_PAUSED_GAME_3D |                 \
+     k_XSNDMGR_PAUSED_GAME_2D |                 \
+     k_XSNDMGR_PAUSED_DIALOG |                  \
+     k_XSNDMGR_PAUSED_MUSIC |                   \
+     k_XSNDMGR_PAUSED_UI)
+#else
 #define k_XSNDMGR_PAUSED_CUTSCENE 0x40
 #define k_XSNDMGR_PAUSED_UI 0x80
 #define k_XSNDMGR_PAUSED_ALL                    \
@@ -117,6 +131,7 @@ enum xSndListener
      k_XSNDMGR_PAUSED_MUSIC |                   \
      k_XSNDMGR_PAUSED_CUTSCENE |                \
      k_XSNDMGR_PAUSED_UI)
+#endif
 #define k_XSNDMGR_PAUSED_ALL_BUT_MUSIC (k_XSNDMGR_PAUSED_ALL & ~k_XSNDMGR_PAUSED_MUSIC)
 
 struct xSndGlobals

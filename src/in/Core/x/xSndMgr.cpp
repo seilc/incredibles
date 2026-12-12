@@ -1,21 +1,30 @@
 #include "xCommon.h"
 #include "xSndMgr.h"
 
+#if !IN_JUL19
 #include "containers.h"
+#endif
 #include "xDebugTweak.h"
 #include "xEnt.h"
 #include "xGlobals.h"
 #include "xRand.h"
+#if IN_JUL19
+#include "xSoundFX.h"
+#endif
 #include "xstransvc.h"
 #include "xutil.h"
 #include "zBase.h"
+#if !IN_JUL19
 #include "zBulletTime.h"
 #include "zCutsceneMgr.h"
 #include "zGlobals.h"
 #include "zMain.h"
+#endif
 #include "zNPCCommon.h"
 
+#if !IN_JUL19
 #include <fmodgc.h>
+#endif
 #include <string.h>
 
 #define XSND_DEFAULT_PRIORITY ((U8)128)
@@ -26,11 +35,16 @@ xSndGlobals gSnd;
 
 xSndEffect m_eCurrentEffect;
 
+#if IN_JUL19
+static F32 s_fCategoryVolFader[xSndCat_LAST_CATEGORY + 1];
+#else
 static F32 s_fCategoryVolume[xSndCat_LAST_CATEGORY + 1];
 static F32 s_fCategoryVolumeFade[xSndCat_LAST_CATEGORY + 1];
+#endif
 
 inline void xSndMgr_SetInitFlag(bool bIsInit) { bIsInit ? (gSnd.m_uSndMgrFlags |= k_XSNDMGR_INITED) : (gSnd.m_uSndMgrFlags &= ~k_XSNDMGR_INITED); }
 
+#if !IN_JUL19
 namespace
 {
     struct sound_fader
@@ -95,6 +109,36 @@ namespace
         return NULL;
     }
 }
+#endif
+
+#if IN_JUL19
+// GUESSED NAMES: args
+static void xSndMgr_DialogDamp(bool bDamp)
+{
+    static bool s_bDamp = false;
+
+    if (bDamp && !s_bDamp) {
+        s_fCategoryVolFader[xSndCat_MUSIC] -= 0.35f;
+        s_fCategoryVolFader[xSndCat_GAME_3D] -= 0.35f;
+        s_fCategoryVolFader[xSndCat_GAME_2D] -= 0.35f;
+        s_bDamp = true;
+    } else {
+        s_fCategoryVolFader[xSndCat_MUSIC] += 0.35f;
+        s_fCategoryVolFader[xSndCat_GAME_3D] += 0.35f;
+        s_fCategoryVolFader[xSndCat_GAME_2D] += 0.35f;
+        if (s_fCategoryVolFader[xSndCat_MUSIC] > 1.0f) {
+            s_fCategoryVolFader[xSndCat_MUSIC] = 1.0f;
+        }
+        if (s_fCategoryVolFader[xSndCat_GAME_3D] > 1.0f) {
+            s_fCategoryVolFader[xSndCat_GAME_3D] = 1.0f;
+        }
+        if (s_fCategoryVolFader[xSndCat_GAME_2D] > 1.0f) {
+            s_fCategoryVolFader[xSndCat_GAME_2D] = 1.0f;
+        }
+        s_bDamp = false;
+    }
+}
+#endif
 
 xSndGroup* xSndMgr_AllocGroup(U8 nSoundAssets)
 {
@@ -103,9 +147,17 @@ xSndGroup* xSndMgr_AllocGroup(U8 nSoundAssets)
     void* pAllocated = xMEMALLOC(datasize, 0);
     xSndGroup* pRetGroup = (xSndGroup*)pAllocated;
     pRetGroup->header.uPlayedMask = 0;
+#if IN_JUL19
+    pRetGroup->header.uInfoPad0 = 'B';
+#else
     pRetGroup->header.uLastSelected = 0;
+#endif
     pRetGroup->header.uSetBits = 0;
+#if IN_JUL19
+    pRetGroup->header.nMaxPlays = 10;
+#else
     pRetGroup->header.nMaxPlays = 0;
+#endif
     pRetGroup->header.eSoundCategory = xSndCat_GAME_3D;
     pRetGroup->header.uPriority = XSND_DEFAULT_PRIORITY;
     pRetGroup->header.uFlags = 0;
@@ -123,6 +175,8 @@ xSndGroup* xSndMgr_AllocGroup(U8 nSoundAssets)
     return pRetGroup;
 }
 
+xTWEAKABLE bool gDrawSoundDebug = false;
+
 void xSndMgrInit()
 {
     memset(&gSnd, 0, sizeof(gSnd));
@@ -135,17 +189,32 @@ void xSndMgrInit()
         voice->sndUniqueID = XSNDMGR_INVALID_SND_HANDLE;
     }
 
+#if IN_JUL19
+    for (S32 i = 0; i < xSndCat_LAST_CATEGORY + 1; i++) {
+        s_fCategoryVolFader[i] = 1.0f;
+    }
+
+    xSndMgrSetVolume(xSndCat_MUSIC, 0.7f);
+#else
     xSndMgrSetUserVolume(xSndCat_MUSIC, 0.63636363f);
     xSndMgrSetUserVolume(xSndCat_GAME_3D, 0.72727272f);
     xSndMgrSetUserVolume(xSndCat_GAME_2D, 0.72727272f);
     xSndMgrSetUserVolume(xSndCat_DIALOG, 0.72727272f);
     xSndMgrSetUserVolume(xSndCat_CUTSCENE, 0.63636363f);
     xSndMgrSetUserVolume(xSndCat_UI, 0.72727272f);
+#endif
 
     xSndMgrSelectListenerMode(xSndListener_PLAYER);
 
+#if IN_JUL19
+    xSndMgrSetEffect(xSndEffect_NONE);
+
+    xTWEAK("Sound|Speed of sound in m/s", &xSndGlobals::speedOfSound, 0.0f, 10000.0f, NULL, NULL, 0);
+    xTWEAK_BOOL("Debugging Options|Draw Sound Debug", &gDrawSoundDebug, NULL, NULL, 0);
+#else
     m_eCurrentEffect = xSndEffect_NONE;
     iSndSetEnvironmentalEffect(xSndEffect_NONE);
+#endif
 
     iSndSuspendCD(1);
 }
@@ -157,10 +226,14 @@ void xSndMgrSelectListenerMode(xSndListener Mode)
 
 void xSndMgrSetEffect(xSndEffect Effect)
 {
+#if !IN_JUL19
     if (m_eCurrentEffect != Effect) {
+#endif
         m_eCurrentEffect = Effect;
         iSndSetEnvironmentalEffect(Effect);
+#if !IN_JUL19
     }
+#endif
 }
 
 xSndEffect xSndMgrGetEffect()
@@ -185,11 +258,14 @@ void xSndMgrProcessSoundPosition(const xVec3* pActual, xVec3* pProcessed)
             playerDelta *= factor;
             *pProcessed = playerDelta + gSnd.listenerMat[xSndListener_PLAYER].pos;
         }
+#if !IN_JUL19
         else if (xsqr(playerDelta.x) + xsqr(playerDelta.z) < 0.1f) {
             xVec3 fudgeAwayFromPlayer;
             xVec3SMul(fudgeAwayFromPlayer, cameraDelta, 0.25f / cameraDist);
             *pProcessed = *pActual + fudgeAwayFromPlayer;
-        } else {
+        }
+#endif
+        else {
             *pProcessed = *pActual;
         }
         break;
@@ -231,25 +307,36 @@ bool xSndMgr_UpdateVoicePosition(xSndVoiceInfo* pVoice)
     if (!(pVoice->flags & xSnd_ACTIVE)) {
         return true;
     }
+#if !IN_JUL19
     if (pVoice->flags & xSnd_PAUSED) {
         return true;
     }
+#endif
 
     if (pVoice->flags & xSnd_CALC3D) {
         if (pVoice->flags & xSnd_FOLLOW) {
             if (pVoice->pPosition) {
+#if IN_JUL19
+                pVoice->actualPos = *pVoice->pPosition;
+#endif
                 if (pVoice->pVelocity) {
                     pVoice->actualVelocity = *pVoice->pVelocity;
                 }
+#if !IN_JUL19
                 else if ((pVoice->flags & xSnd_DOPPLER) && !xfeq0(xglobals->update_dt)) {
                     xVec3 vel = (*pVoice->pPosition - pVoice->actualPos) / xglobals->update_dt;
                     xVec3Copy(&pVoice->actualVelocity, &vel);
                 }
                 pVoice->actualPos = *pVoice->pPosition;
+#endif
             }
             else if (pVoice->pParent) {
                 xEnt* ent = pVoice->pParent;
+#if IN_JUL19
+                if ((ent->baseFlags & k_XBASE_IS_ENABLED) && !xSndMgr_IsPaused(pVoice->category)) {
+#else
                 if ((ent->baseFlags & k_XBASE_IS_ENABLED) && !xSndMgrIsPaused(pVoice->category)) {
+#endif
                     xVec3Copy(&pVoice->actualPos, xEntGetPos(ent));
                     if ((pVoice->flags & xSnd_DOPPLER) && !xfeq0(xglobals->update_dt)) {
                         xVec3 vel = (ent->frame->mat.pos - ent->frame->oldmat.pos) / xglobals->update_dt;
@@ -281,7 +368,11 @@ bool xSndMgr_UpdateVoicePosition(xSndVoiceInfo* pVoice)
                 if (newDoppler > 0.0f)
                     pVoice->dopplerFreqCoef = newDoppler;
                 else
+#if IN_JUL19
+                    pVoice->dopplerFreqCoef = 1.0f;
+#else
                     pVoice->dopplerFreqCoef = 1000000.0f;
+#endif
             }
         }
 
@@ -290,8 +381,10 @@ bool xSndMgr_UpdateVoicePosition(xSndVoiceInfo* pVoice)
         pVoice->distToListener = soundDirectionXYZ.length();
         if (!(pVoice->flags & xSnd_INAUDIBLE)) {
             if (pVoice->distToListener > pVoice->outerRadius) {
+#if !IN_JUL19
                 if (!pVoice->pSndFileInfo->isLooping() && pVoice->distToListener > 1.2f * pVoice->outerRadius)
                     return false;
+#endif
                 return xSndMgr_SetInaudible(pVoice);
             }
         } else {
@@ -302,13 +395,21 @@ bool xSndMgr_UpdateVoicePosition(xSndVoiceInfo* pVoice)
     return true;
 }
 
+#if IN_JUL19
+xSndVoiceInfo* xSndMgr_GetFreeVirtualVoiceInfo()
+#else
 xSndVoiceInfo* xSndMgr_GetFreeVirtualVoiceInfo(U32 priority, U32 flags)
+#endif
 {
     for (S32 i = XSND_MAX_VOICES; i < XSND_TOTAL_VOICES; i++) {
         if (gSnd.voice[i].flags == 0)
             return &gSnd.voice[i];
     }
+#if IN_JUL19
+    return NULL;
+#else
     return iSndGetFreeVoiceInfo(priority, flags);
+#endif
 }
 
 void xSndMgr_Stop(xSndVoiceInfo* pVoice)
@@ -316,6 +417,9 @@ void xSndMgr_Stop(xSndVoiceInfo* pVoice)
     S32 voiceId = pVoice - gSnd.voice;
     if (voiceId < XSND_MAX_VOICES) {
         iSndStop(pVoice);
+#if IN_JUL19
+        pVoice->flags &= ~xSnd_ACTIVE;
+#endif
     } else if (pVoice->flags & xSnd_INAUDIBLE) {
         pVoice->flags = 0;
         pVoice->assetID = 0;
@@ -326,16 +430,21 @@ void xSndMgr_Stop(xSndVoiceInfo* pVoice)
 
 void xSndMgr_Pause(xSndVoiceInfo* pVoice, bool bPaused)
 {
+#if !IN_JUL19
     S32 voiceId = pVoice - gSnd.voice;
     if (voiceId < XSND_MAX_VOICES) {
+#endif
         iSndPause(pVoice, bPaused);
+#if !IN_JUL19
     }
+#endif
     if (bPaused)
         pVoice->flags |= xSnd_PAUSED;
     else
         pVoice->flags &= ~xSnd_PAUSED;
 }
 
+#if !IN_JUL19
 void xSndMgr_CutscenePause(xSndVoiceInfo* pVoice, bool bPaused)
 {
     if (pVoice->category != xSndCat_CUTSCENE)
@@ -346,6 +455,7 @@ void xSndMgr_CutscenePause(xSndVoiceInfo* pVoice, bool bPaused)
             xSndMgr_Stop(pVoice);
         }
 }
+#endif
 
 bool xSndMgr_SetInaudible(xSndVoiceInfo* pVoice)
 {
@@ -355,8 +465,13 @@ bool xSndMgr_SetInaudible(xSndVoiceInfo* pVoice)
     if (!pVoice->pSndFileInfo->isLooping()) {
         return true;
     }
+#if IN_JUL19
+    xSndVoiceInfo* pVoiceStorage = xSndMgr_GetFreeVirtualVoiceInfo();
+    if (!pVoiceStorage)
+#else
     xSndVoiceInfo* pVoiceStorage = xSndMgr_GetFreeVirtualVoiceInfo(pVoice->priority, pVoice->flags);
     if (!pVoiceStorage || pVoiceStorage - gSnd.voice < XSND_MAX_VOICES)
+#endif
         return true;
 
     *pVoiceStorage = *pVoice;
@@ -376,7 +491,11 @@ bool xSndMgr_SetAudible(xSndVoiceInfo* pVoiceStorage)
     bool bOk = iSndPlay(vp);
     if (bOk) {
         pVoiceStorage->flags = 0;
+#if IN_JUL19
+        if (xSndMgr_IsPaused(vp->category))
+#else
         if (xSndMgrIsPaused(vp->category))
+#endif
             xSndMgrPause(vp->sndUniqueID, true);
     }
     return false;
@@ -386,9 +505,11 @@ void xSndMgrSceneInit()
 {
     xSndMgr_SetInitFlag(true);
 
+#if !IN_JUL19
     for (S32 i = 0; i < xSndCat_LAST_CATEGORY + 1; i++) {
         s_fCategoryVolumeFade[i] = 0.0f;
     }
+#endif
 
     gSnd.listenerMode = xSndListener_PLAYER;
 
@@ -404,7 +525,9 @@ void xSndMgrSceneInit()
     gSnd.pos.assign(999999.0f, 999999.0f, 999999.0f);
     iSndUpdate();
 
+#if !IN_JUL19
     setup_faders();
+#endif
 }
 
 void xSndMgrUpdate()
@@ -415,10 +538,19 @@ void xSndMgrUpdate()
         xSndMgr_UpdateVoicePosition(&gSnd.voice[i]);
     }
 
+#if IN_JUL19
+    bool bWasDialogPlaying = xSndMgrIsDialogPlaying(); // GUESSED NAME
+#else
     xSndMgrIsDialogPlaying();
+#endif
     iSndUpdate();
     bool bDialogPlaying = xSndMgrIsDialogPlaying();
 
+#if IN_JUL19
+    if (bDialogPlaying != bWasDialogPlaying) {
+        xSndMgr_DialogDamp(bDialogPlaying);
+    }
+#else
     if (ZPLAYER && ZPLAYER->IsDead()) {
         s_fCategoryVolumeFade[xSndCat_GAME_3D] += 1.25f * xglobals->update_dt;
         s_fCategoryVolumeFade[xSndCat_GAME_2D] += 1.25f * xglobals->update_dt;
@@ -455,17 +587,26 @@ void xSndMgrUpdate()
     }
 
     update_faders(xglobals->update_dt);
+#endif
 }
 
 void xSndMgrSceneExit()
 {
+#if IN_JUL19
+    xSndMgrStopSounds(xSndCat_ALL);
+#else
     xSndMgrStopSounds(xSndCat_ALL, false);
+#endif
 
     xSndMgrUpdate();
 
     iSndSceneExit();
 
+#if IN_JUL19
+    xSoundFXEnvironmentalStreamSceneExit();
+#else
     xSndMgr_SetPaused(xSndCat_ALL, false);
+#endif
     xSndMgr_SetInitFlag(false);
 }
 
@@ -474,31 +615,57 @@ void xSndMgrExit()
     iSndExit();
 }
 
+#if IN_JUL19
+bool xSndMgrDoesEffects(S16 eSoundCategory)
+#else
 bool xSndMgrDoesEffects(S16)
+#endif
 {
+#if IN_JUL19
+    return eSoundCategory == xSndCat_GAME_3D || eSoundCategory == xSndCat_GAME_2D || eSoundCategory == xSndCat_DIALOG;
+#else
     return false;
+#endif
 }
 
+#if IN_JUL19
+void xSndMgrStopSounds(S16 eSoundCategory)
+#else
 void xSndMgrStopSounds(S16 eSoundCategory, bool bSkipPaused)
+#endif
 {
     if (eSoundCategory == xSndCat_ALL) {
         for (S32 i = 0; i < XSND_TOTAL_VOICES; i++) {
+#if IN_JUL19
+            if (gSnd.voice[i].flags & xSnd_ACTIVE) {
+#else
             if ((gSnd.voice[i].flags & xSnd_ACTIVE) && (!bSkipPaused || !(gSnd.voice[i].flags & xSnd_PAUSED))) {
+#endif
                 xSndMgr_Stop(&gSnd.voice[i]);
             }
         }
+#if !IN_JUL19
         FSOUND_AUXFX_ShutdownEffect(0);
         reset_faders();
+#endif
     }
     else if (eSoundCategory == xSndCat_ALL_BUT_MUSIC) {
         for (S32 i = 0; i < XSND_TOTAL_VOICES; i++) {
+#if IN_JUL19
+            if (gSnd.voice[i].flags & xSnd_ACTIVE)
+#else
             if ((gSnd.voice[i].flags & xSnd_ACTIVE) && (!bSkipPaused || !(gSnd.voice[i].flags & xSnd_PAUSED)))
+#endif
                 if (gSnd.voice[i].category != xSndCat_MUSIC)
                     xSndMgr_Stop(&gSnd.voice[i]);
         }
     } else {
         for (S32 i = 0; i < XSND_TOTAL_VOICES; i++) {
+#if IN_JUL19
+            if (gSnd.voice[i].flags & xSnd_ACTIVE)
+#else
             if ((gSnd.voice[i].flags & xSnd_ACTIVE) && (!bSkipPaused || !(gSnd.voice[i].flags & xSnd_PAUSED)))
+#endif
                 if (eSoundCategory == gSnd.voice[i].category)
                     xSndMgr_Stop(&gSnd.voice[i]);
         }
@@ -508,20 +675,32 @@ void xSndMgrStopSounds(S16 eSoundCategory, bool bSkipPaused)
 void xSndMgrPauseSounds(S16 eSoundCategory, bool bPaused, bool bPauseFutureSoundsOfThisType)
 {
     if (eSoundCategory == xSndCat_ALL) {
+#if IN_JUL19
+        for (S32 i = 0; i < XSND_MAX_VOICES; i++) {
+#else
         for (S32 i = 0; i < XSND_TOTAL_VOICES; i++) {
+#endif
             if (gSnd.voice[i].flags & xSnd_ACTIVE) {
                 xSndMgr_Pause(&gSnd.voice[i], bPaused);
             }
         }
     }
     else if (eSoundCategory == xSndCat_ALL_BUT_MUSIC) {
+#if IN_JUL19
+        for (S32 i = 0; i < XSND_MAX_VOICES; i++) {
+#else
         for (S32 i = 0; i < XSND_TOTAL_VOICES; i++) {
+#endif
             if ((gSnd.voice[i].flags & xSnd_ACTIVE) && gSnd.voice[i].category != xSndCat_MUSIC) {
                 xSndMgr_Pause(&gSnd.voice[i], bPaused);
             }
         }
     } else {
+#if IN_JUL19
+        for (S32 i = 0; i < XSND_MAX_VOICES; i++) {
+#else
         for (S32 i = 0; i < XSND_TOTAL_VOICES; i++) {
+#endif
             if ((gSnd.voice[i].flags & xSnd_ACTIVE) && eSoundCategory == gSnd.voice[i].category) {
                 xSndMgr_Pause(&gSnd.voice[i], bPaused);
             }
@@ -531,6 +710,19 @@ void xSndMgrPauseSounds(S16 eSoundCategory, bool bPaused, bool bPauseFutureSound
     xSndMgr_SetPaused(eSoundCategory, bPaused && bPauseFutureSoundsOfThisType);
 }
 
+#if IN_JUL19
+// GUESSED NAMES: args
+void xSndMgrSetVolume(S16 eSoundCategory, F32 fVolume)
+{
+    s_fCategoryVolFader[eSoundCategory] = fVolume;
+}
+
+// GUESSED NAMES: args
+F32 xSndMgrGetVolume(S16 eSoundCategory)
+{
+    return MAX(s_fCategoryVolFader[eSoundCategory], 0.0f);
+}
+#else
 void xSndMgrCutscenePause(S16 eSoundCategory, bool bPaused, bool bPauseFutureSoundsOfThisType)
 {
     if (eSoundCategory == xSndCat_ALL) {
@@ -585,6 +777,7 @@ F32 xSndMgrGetDampedVolume(S16 eSoundCategory)
     F32 fRealVolume = s_fCategoryVolume[eSoundCategory] - s_fCategoryVolumeFade[eSoundCategory];
     return CLAMP(fRealVolume, 0.0f, 1.0f);
 }
+#endif
 
 void xSndMgrStopSounds(xSndGroupHandle hActiveSound)
 {
@@ -640,7 +833,11 @@ xSndGroupHandle xSndMgrGetSoundGroup(U32 uSoundGroupNameHash)
     }
     xSndGroup* pSndGroup = (xSndGroup*)retHandle;
     pSndGroup->header.pszGroupName = xSTAssetName(uSoundGroupNameHash);
+#if IN_JUL19
+    return pSndGroup->header.uInfoPad0 == 'B' ? retHandle : ISND_INVALID_SND_GROUP_HANDLE;
+#else
     return retHandle;
+#endif
 }
 
 bool xSndMgrIsPlaying(xSndGroupHandle hSoundGroup)
@@ -654,6 +851,38 @@ bool xSndMgrIsPlaying(xSndGroupHandle hSoundGroup)
     }
     return false;
 }
+
+#if IN_JUL19
+// GUESSED NAMES: args
+bool xSndMgrIsPlaying(xSndGroupHandle hSoundGroup, xEnt* pParentEnt)
+{
+    if (hSoundGroup == ISND_INVALID_SND_GROUP_HANDLE) {
+        return false;
+    }
+    for (S32 i = 0; i < XSND_TOTAL_VOICES; i++) {
+        if ((gSnd.voice[i].flags & xSnd_ACTIVE) && hSoundGroup == gSnd.voice[i].soundGroupHandle && gSnd.voice[i].pParent == pParentEnt)
+            return true;
+    }
+    return false;
+}
+
+// GUESSED NAMES: args, locals
+bool xSndMgrArePlaying(U32 uGroupId, U8 nMaxPlays)
+{
+    U8 uInstanceCount = 0;
+    for (S32 i = 0; i < XSND_TOTAL_VOICES; i++) {
+        if ((gSnd.voice[i].flags & xSnd_ACTIVE) && gSnd.voice[i].soundGroupHandle) {
+            if (uGroupId == xSndMgr_GetGroup(gSnd.voice[i].soundGroupHandle)->header.id) {
+                uInstanceCount++;
+                if (uInstanceCount == nMaxPlays) {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+#endif
 
 U8 xSndMgrGetPriority(xSndGroupHandle hSound, bool bStreaming, bool bLooping)
 {
@@ -675,6 +904,7 @@ U8 xSndMgrGetPriority(xSndGroupHandle hSound, bool bStreaming, bool bLooping)
     return uPriority;
 }
 
+#if !IN_JUL19
 xSndVoiceInfo* xSndGetFreeVoiceInfo(const xSndGroupHeader* pSnd, U32 iFlags)
 {
     F32 dstFurthest = 0.0f;
@@ -718,33 +948,55 @@ xSndVoiceInfo* xSndGetFreeVoiceInfo(const xSndGroupHeader* pSnd, U32 iFlags)
     }
     return vp;
 }
+#endif
 
+#if IN_JUL19
+iSndHandle xSndMgrPlay(xSndGroupHandle hSoundToPlay, U32 uFlags, const xVec3* pPos_WS, const xVec3* pVel, xEnt* pParentEnt, F32* pfOverrideVolume, F32* pfOverridePitch)
+#else
 iSndHandle xSndMgrPlay(xSndGroupHandle hSoundToPlay, U32 uFlags, const xVec3* pPos_WS, const xVec3* pVel, xEnt* pParentEnt, const F32* pfOverrideVolume, const F32* pfOverridePitch)
+#endif
 {
     if (hSoundToPlay == ISND_INVALID_SND_GROUP_HANDLE) {
         return XSNDMGR_INVALID_SND_HANDLE;
     }
 
     if (uFlags & xSnd_UNIQUE) {
+#if IN_JUL19
+        if (xSndMgrIsPlaying(hSoundToPlay, pParentEnt)) {
+#else
         if (xSndMgrIsPlaying(hSoundToPlay)) {
+#endif
             return XSNDMGR_INVALID_SND_HANDLE;
         }
     }
 
+#if !IN_JUL19
     U32 iFlags = uFlags & ~0x3FF;
+#endif
     xSndGroupHeader* pSnd = &xSndMgr_GetGroup(hSoundToPlay)->header;
     U32 uInfoIndex = xrand_RandomChoice(pSnd->uPlayedMask, pSnd->uSetBits, pSnd->uInfoCount, (xRandomChoiceRule)pSnd->ePlayRule);
     xSndGroupInfo* pSndInfo = &((xSndGroup*)pSnd)->aSndGroupInfo[uInfoIndex];
+#if IN_JUL19
+    U32 iFlags = uFlags & ~0x7FC000;
+#else
     pSnd->uLastSelected = uInfoIndex;
+#endif
 
     iSndFileInfo* ip = iSndLookup(pSndInfo->uSoundNameHash);
+#if IN_JUL19
+    if (!ip) {
+        return XSNDMGR_INVALID_SND_HANDLE;
+    }
+#endif
 
     if (uFlags & xSnd_CUTSCENE) {
         iFlags |= xSnd_STREAMED;
     } else {
+#if !IN_JUL19
         if (!ip) {
             return XSNDMGR_INVALID_SND_HANDLE;
         }
+#endif
 
         if (!ip->isStreamed())
             iFlags |= xSnd_SAMPLE;
@@ -762,6 +1014,19 @@ iSndHandle xSndMgrPlay(xSndGroupHandle hSoundToPlay, U32 uFlags, const xVec3* pP
         }
     }
 
+#if IN_JUL19
+    if (pSnd->nMaxPlays > 0 && pSnd->nMaxPlays < XSND_TOTAL_VOICES) {
+        if (xSndMgrArePlaying(pSnd->id, pSnd->nMaxPlays)) {
+            return XSNDMGR_INVALID_SND_HANDLE;
+        }
+    }
+
+    if (pSnd->eSoundCategory == xSndCat_DIALOG) {
+        xSndMgrStopSounds(xSndCat_DIALOG);
+    }
+
+    xSndVoiceInfo* vp = iSndGetFreeVoiceInfo(pSnd->uPriority, iFlags);
+#else
     if (globals.cmgr && ip && !ip->isLooping() && globals.cmgr->csn && globals.cmgr->csn->Ready && pSnd->eSoundCategory != xSndCat_CUTSCENE) {
         return XSNDMGR_INVALID_SND_HANDLE;
     }
@@ -774,12 +1039,17 @@ iSndHandle xSndMgrPlay(xSndGroupHandle hSoundToPlay, U32 uFlags, const xVec3* pP
     }
 
     xSndVoiceInfo* vp = xSndGetFreeVoiceInfo(pSnd, iFlags);
+#endif
     if (!vp) {
         return XSNDMGR_INVALID_SND_HANDLE;
     }
 
+#if IN_JUL19
+    vp->priority = xSndMgrGetPriority(hSoundToPlay, ip->isStreamed(), ip->isLooping());
+    vp->xpitch = pfOverridePitch ? *pfOverridePitch : xrand_RandomFloatRange(pSndInfo->fMinPitchMult, pSndInfo->fMaxPitchMult);
+    vp->vol = pfOverrideVolume ? *pfOverrideVolume : pSndInfo->fVolume;
+#else
     vp->priority = ip ? xSndMgrGetPriority(hSoundToPlay, ip->isStreamed(), ip->isLooping()) : XSND_DEFAULT_PRIORITY;
-#if !IN_JUL19
     vp->assetVol = pSndInfo->fVolume;
 #endif
     vp->assetID = pSndInfo->uSoundNameHash;
@@ -790,6 +1060,7 @@ iSndHandle xSndMgrPlay(xSndGroupHandle hSoundToPlay, U32 uFlags, const xVec3* pP
     vp->sndUniqueID = (iSndHandle)++gSnd.SndCount;
     vp->soundGroupHandle = xSndMgr_GetHandle((xSndGroup*)pSnd);
 
+#if !IN_JUL19
     if (!pfOverridePitch) {
         vp->xpitch = xrand_RandomFloatRange(pSndInfo->fMinPitchMult, pSndInfo->fMaxPitchMult);
     } else {
@@ -807,14 +1078,19 @@ iSndHandle xSndMgrPlay(xSndGroupHandle hSoundToPlay, U32 uFlags, const xVec3* pP
             vp->vol *= pSndInfo->fVolume;
         }
     }
+#endif
 
     if (vp->category == xSndCat_GAME_3D) {
         if (pParentEnt) {
+#if !IN_JUL19
             if (pParentEnt == ZPLAYER) {
                 vp->flags &= ~xSnd_CALC3D;
             } else {
+#endif
                 vp->flags |= xSnd_CALC3D;
+#if !IN_JUL19
             }
+#endif
             vp->pParent = pParentEnt;
             vp->pPosition = NULL;
             vp->actualPos = *xEntGetPos(pParentEnt);
@@ -868,17 +1144,29 @@ iSndHandle xSndMgrPlay(xSndGroupHandle hSoundToPlay, U32 uFlags, const xVec3* pP
         bOKtoPlay = xSndMgr_UpdateVoicePosition(vp);
     }
 
+#if IN_JUL19
+    bool bPlaying = true;
+#else
     bool bPlaying = vp->pSndFileInfo && vp->pSndFileInfo->isLooping();
+#endif
 
     if (bOKtoPlay) {
         bPlaying = iSndPlay(vp);
+#if IN_JUL19
+        if (xSndMgr_IsPaused(vp->category))
+#else
         if (xSndMgrIsPaused(vp->category))
+#endif
             xSndMgrPause(vp->sndUniqueID, true);
     }
 
     if (bPlaying) {
     } else {
+#if IN_JUL19
+        vp->flags &= ~xSnd_ACTIVE;
+#else
         vp->flags = 0;
+#endif
         return XSNDMGR_INVALID_SND_HANDLE;
     }
 
@@ -952,6 +1240,9 @@ void xSndMgrPause(iSndHandle hSound, bool bPause)
 void xSndMgrStop(iSndHandle& hSound)
 {
     iSndHandle hInHandle = hSound;
+#if IN_JUL19
+    hSound = XSNDMGR_INVALID_SND_HANDLE;
+#endif
     if (hInHandle == XSNDMGR_INVALID_SND_HANDLE) {
         return;
     }
@@ -961,10 +1252,16 @@ void xSndMgrStop(iSndHandle& hSound)
             break;
         }
     }
+#if !IN_JUL19
     hSound = XSNDMGR_INVALID_SND_HANDLE;
+#endif
 }
 
+#if IN_JUL19
+void xSndMgrSetVolume(iSndHandle hSound, F32 fVolume)
+#else
 void xSndMgrSetVolume(iSndHandle hSound, F32 fVolume, bool assetRelative)
+#endif
 {
     if (hSound == XSNDMGR_INVALID_SND_HANDLE) {
         return;
@@ -1019,6 +1316,7 @@ void xSndMgrStopChildren(xEnt* pParentEnt)
     }
 }
 
+#if !IN_JUL19
 iSndHandle xSndMgrFadeOn(xSndGroupHandle hSoundToPlay, F32 fadeTime, U32 uFlags, const xVec3* pPos_WS, const xVec3* pVel, xEnt* pParentEnt, const F32* pfOverrideVolume, const F32* pfOverridePitch)
 {
     if (fadeTime <= 0.0f) {
@@ -1088,6 +1386,7 @@ stop:
         xSndMgrStop(hSound);
     }
 }
+#endif
 
 U32 gCurrSoundMemoryUsed;
 U32 gHighwaterSoundMemoryUsed;
@@ -1114,15 +1413,23 @@ inline void xSndMgr_SetPaused(S16 whichCat, bool bPause)
         bPause ? (gSnd.m_uSndMgrFlags |= k_XSNDMGR_PAUSED_MUSIC) : (gSnd.m_uSndMgrFlags &= ~k_XSNDMGR_PAUSED_MUSIC);
         break;
     case xSndCat_CUTSCENE:
+#if IN_JUL19
+        return;
+#else
         bPause ? (gSnd.m_uSndMgrFlags |= k_XSNDMGR_PAUSED_CUTSCENE) : (gSnd.m_uSndMgrFlags &= ~k_XSNDMGR_PAUSED_CUTSCENE);
         break;
+#endif
     case xSndCat_UI:
         bPause ? (gSnd.m_uSndMgrFlags |= k_XSNDMGR_PAUSED_UI) : (gSnd.m_uSndMgrFlags &= ~k_XSNDMGR_PAUSED_UI);
         break;
     }
 }
 
+#if IN_JUL19
+bool xSndMgr_IsPaused(S16 eSoundCategory) // GUESSED NAME
+#else
 bool xSndMgrIsPaused(S16 eSoundCategory)
+#endif
 {
     switch (eSoundCategory) {
     case xSndCat_ALL:
@@ -1137,8 +1444,10 @@ bool xSndMgrIsPaused(S16 eSoundCategory)
         return gSnd.m_uSndMgrFlags & k_XSNDMGR_PAUSED_DIALOG;
     case xSndCat_MUSIC:
         return gSnd.m_uSndMgrFlags & k_XSNDMGR_PAUSED_MUSIC;
+#if !IN_JUL19
     case xSndCat_CUTSCENE:
         return gSnd.m_uSndMgrFlags & k_XSNDMGR_PAUSED_CUTSCENE;
+#endif
     case xSndCat_UI:
         return gSnd.m_uSndMgrFlags & k_XSNDMGR_PAUSED_UI;
     }
