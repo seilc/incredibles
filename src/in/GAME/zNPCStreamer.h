@@ -115,6 +115,9 @@ namespace zNPC
         carry carry_state;
         take_damage take_damage_state;
         projectile projectile_state;
+#if IN_JUL19
+        ledge_thrown ledge_thrown_state; // GUESSED NAME
+#endif
         npc_jump npc_jump_state;
         taunt taunt_state;
         on_edge on_edge_state;
@@ -139,6 +142,9 @@ namespace zNPC
             add_behavior(&npc_jump_state, -1);
             add_behavior(&carry_state, -1);
             add_behavior(&projectile_state, -1);
+#if IN_JUL19
+            add_behavior(&ledge_thrown_state, -1);
+#endif
         }
 
         virtual void setup()

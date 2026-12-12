@@ -54,6 +54,9 @@ void zNPCTypes_RegisterTypes(xFactory* fac)
         { NPC_TYPE_SHOOTER, zNPC::create_npc<zNPC::shooter>, zNPC::destroy_npc },
         { NPC_TYPE_MONOPOD, zNPC::create_npc<zNPC::monopod>, zNPC::destroy_npc },
         { NPC_TYPE_INCREDIBALL, zNPC::create_npc<zNPC::incrediball>, zNPC::destroy_npc },
+#if IN_JUL19
+        { NPC_TYPE_ELASTIGIRL, zNPC::create_npc<zNPC::elastigirl>, zNPC::destroy_npc },
+#endif
         { NPC_TYPE_FROZONE, zNPC::create_npc<zNPC::frozone>, zNPC::destroy_npc },
         { NPC_TYPE_VIOLET_GUN, zNPC::create_npc<zNPC::violet_gun>, zNPC::destroy_npc },
         { NPC_TYPE_SECURITY_BIRD, zNPC::create_npc<zNPC::security_bird>, zNPC::destroy_npc },
