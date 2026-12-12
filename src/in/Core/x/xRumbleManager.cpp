@@ -101,9 +101,11 @@ bool Manager::Add(xPad* pad, emitterBase* pEmitter)
         return false;
     }
 
+#if !IN_JUL19
     if (ZPLAYER->IsDead() && pEmitter->pEffectAsset->id != xStrHash("VibrationSet")) {
         return false;
     }
+#endif
 
     padInfo* pInfo = &m_padInfo[pad->port];
     F32 timeToLive = pEmitter->pEffectAsset->time;
@@ -177,6 +179,22 @@ void Manager::Update(xPad* pad, const xVec3& playerPos, F32 timeElapsed, bool bP
         }
     }
 
+#if IN_JUL19
+    if (pInfo->m_currentExclusive) {
+        if (pInfo->m_currentExclusive->rumbleForever) {
+            iPadStartRumble(pad, pInfo->m_currentExclusive->GetIntensity(playerPos));
+            return;
+        }
+
+        pInfo->FindNewExclusive();
+        if (pInfo->m_currentExclusive) {
+            iPadStartRumble(pad, pInfo->m_currentExclusive->GetIntensity(playerPos));
+            return;
+        }
+    }
+
+    F32 intensity = 0.0f;
+#else
     F32 intensity = 0.0f;
     if (pInfo->m_currentExclusive) {
         F32 timeToLive = pInfo->m_currentExclusive->timeToLive;
@@ -193,6 +211,7 @@ void Manager::Update(xPad* pad, const xVec3& playerPos, F32 timeElapsed, bool bP
             }
         }
     } else {
+#endif
         for (U32 i = 0; i < k_XRUMBLE_MAX_EFFECTS; i++) {
             if (pInfo->m_effects[i].rumbleForever || pInfo->m_effects[i].timeToLive > 0.0f) {
                 if (!bPauseState || pInfo->m_effects[i].pEmitter->pEffectAsset->rumbleInPause)
@@ -201,7 +220,9 @@ void Manager::Update(xPad* pad, const xVec3& playerPos, F32 timeElapsed, bool bP
                 pInfo->m_effects[i].EndCameraShake();
             }
         }
+#if !IN_JUL19
     }
+#endif
     if (intensity > 1.0f) {
         intensity = 1.0f;
     }
@@ -221,7 +242,9 @@ Manager& Manager::Get()
 void Manager::Reset()
 {
     StopRumbling();
+#if !IN_JUL19
     StopCameraShake();
+#endif
     memset(this, 0, sizeof(Manager));
 }
 
@@ -237,6 +260,7 @@ void Manager::StopRumbling()
     }
 }
 
+#if !IN_JUL19
 void Manager::StopCameraShake()
 {
     for (S32 i = 0; i < kMaxRumblingPads; i++) {
@@ -248,5 +272,6 @@ void Manager::StopCameraShake()
         }
     }
 }
+#endif
 
 }

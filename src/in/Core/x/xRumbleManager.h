@@ -41,7 +41,9 @@ public:
     void Reset();
     Manager();
     void StopRumbling();
+#if !IN_JUL19
     void StopCameraShake();
+#endif
 
 private:
     padInfo m_padInfo[1];
