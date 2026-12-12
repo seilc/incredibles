@@ -252,6 +252,9 @@ xEnt* xEntCollCheckOneEntNoDepen(xEnt* ent, xScene* sc, void* data);
 void xEntCollideFloor(xEnt* p, xScene* sc, F32 dt);
 void xEntCollideCeiling(xEnt* p, xScene* sc, F32 dt);
 void xEntCollideWalls(xEnt* p, xScene* sc, F32 dt);
+#if IN_JUL19
+void xEntSetNostepNormAngle(F32 angle);
+#endif
 xBox* xEntGetAllEntsBox();
 void xEntAnimateCollision(xEnt& ent, bool on);
 bool xEntValidType(U8 type);

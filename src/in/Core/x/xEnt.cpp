@@ -55,6 +55,7 @@ static S32 all_ents_box_init;
 
 namespace
 {
+#if !IN_JUL19
     inline void HackHoldableTurret(xEnt* ent)
     {
         if (ent->id == HASH_TURRET_HOLDABLE_DEATH_SIMP || ent->id == HASH_S08_TURRET_HOLDABLE_DEATH_SIMP) {
@@ -64,6 +65,7 @@ namespace
             ent->bound.box.box.lower.assign(-1.6f, 0.0f, -1.3f);
         }
     }
+#endif
 
     namespace anim_coll
     {
@@ -365,6 +367,16 @@ namespace
         ent.bound.sph.r = old_bound_radius;
         center.y = ray.origin.y;
 
+#if IN_JUL19
+        if (!(coll.flags & k_HIT_IT)) {
+            return false;
+        }
+
+        loc = ((xMat4x3*)ent.model->Mat)->pos;
+        loc.y -= coll.dist - lower_bound_extent;
+        hit = (xEnt*)coll.optr;
+        return true;
+#else
         if (coll.flags & k_HIT_IT) {
             loc = ((xMat4x3*)ent.model->Mat)->pos;
             loc.y -= coll.dist - lower_bound_extent;
@@ -393,6 +405,7 @@ namespace
         }
 
         return false;
+#endif
     }
 
     void drop_stacked_entity(xEnt& ent);
@@ -430,8 +443,12 @@ namespace
 
         if (ent.driven) {
             ent.driven->pflags = k_XENT_HAS_GRAVITY;
+#if IN_JUL19
+            drop_driven_stacked_entity(*ent.driven);
+#else
             if (ent.driven->driver)
                 drop_driven_stacked_entity(*ent.driven->driver);
+#endif
         }
     }
 
@@ -512,12 +529,16 @@ void xEntSetup(xEnt* ent)
 
             xModelInstance* minst = ent->model;
             while (minst) {
+#if IN_JUL19
+                minst->Surf = surf;
+#else
                 bool isScreen = (ent->model->modelID == xStrHash("monitor_a_half_ci.dff") ||
                                  ent->model->modelID == xStrHash("computer_screen_c_rs.dff") ||
                                  ent->model->modelID == xStrHash("computer_screen_d_rs.dff")) ? true : false;
                 if (!isScreen || (minst->Pipe.Flags & eMATFX_MASK)) {
                     minst->Surf = surf;
                 }
+#endif
                 minst = minst->Next;
             }
         }
@@ -573,9 +594,17 @@ void xEntSetup(xEnt* ent)
 
     if (ent->model) {
         if (ent->bound.type == k_XBOUNDTYPE_BOX) {
+#if IN_JUL19
+            xBoxForModel(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, false);
+#else
             xBoxForModel(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, true);
+#endif
         } else if (ent->bound.type == k_XBOUNDTYPE_OBB) {
+#if IN_JUL19
+            xBoxForModelLocal(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, false);
+#else
             xBoxForModelLocal(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, true);
+#endif
         }
     }
 
@@ -583,7 +612,9 @@ void xEntSetup(xEnt* ent)
         anim_coll::reset(*ent);
     }
 
+#if !IN_JUL19
     HackHoldableTurret(ent);
+#endif
 
     if (ent->flags & k_XENT_IS_STACKED) {
         setup_stacked_entity(*ent);
@@ -654,16 +685,26 @@ void xEntReset(xEnt* ent)
         }
 
         if (ent->bound.type == k_XBOUNDTYPE_BOX) {
+#if IN_JUL19
+            xBoxForModel(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, false);
+#else
             xBoxForModel(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, true);
+#endif
         } else if (ent->bound.type == k_XBOUNDTYPE_OBB) {
+#if IN_JUL19
+            xBoxForModelLocal(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, false);
+#else
             xBoxForModelLocal(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, true);
+#endif
         }
 
         if (ent->moreFlags & k_MORE_FLAGS_ANIM_COLL) {
             anim_coll::reset(*ent);
         }
 
+#if !IN_JUL19
         HackHoldableTurret(ent);
+#endif
 
         xModelInstance* minst = ent->model;
         while (minst) {
@@ -1110,7 +1151,22 @@ void xEntMove(xEnt* ent, xScene* sc, F32 dt)
 
     xEntMotionToMatrix(ent, ent->frame);
 
-#if !IN_JUL19
+#if IN_JUL19
+    if (ent->driver) {
+        xEntFrame* dframe = ent->driver->frame;
+        if (ent->driveMode == 0) {
+            xVec3 dpos;
+            xVec3Sub(&dpos, &dframe->mat.pos, &dframe->oldmat.pos);
+            ent->transl(ent, &dpos, NULL);
+        } else if (ent->driveMode == 1) {
+            xMat4x3 invOldmat, deltaMat;
+            RwMatrixUpdate((RwMatrix*)&dframe->oldmat);
+            RwMatrixInvert((RwMatrix*)&invOldmat, (RwMatrix*)&dframe->oldmat);
+            xMat4x3Mul(&deltaMat, &invOldmat, &dframe->mat);
+            ent->transl(ent, NULL, &deltaMat);
+        }
+    }
+#else
     if (ent->driver && ent->driver->frame && (!ent->driveInfo || (ent->driveInfo->flags & 0x1))) {
         xEntFrame* dframe = ent->driver->frame;
         if (!ent->driveInfo) {
@@ -1687,6 +1743,13 @@ void xEntCollideWalls(xEnt* p, xScene* sc, F32 dt)
         }
     }
 }
+
+#if IN_JUL19
+void xEntSetNostepNormAngle(F32 angle)
+{
+    nsn_angle = angle;
+}
+#endif
 
 xBox* xEntGetAllEntsBox()
 {
