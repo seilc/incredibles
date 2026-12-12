@@ -605,7 +605,7 @@ config.libs = [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xSoundFX.cpp"),
             GameObject(Matching, "in/Core/x/xSpacePartitionTree.cpp"),
             GameObject(Matching, "in/Core/x/xSpline.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xSplineAsset.cpp"),
+            GameObject(Matching, "in/Core/x/xSplineAsset.cpp"),
             GameObject(Matching, "in/Core/x/xstransvc.cpp"),
             GameObject(Matching, "in/Core/x/xString.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xSubTitles.cpp"),

@@ -35,12 +35,16 @@ S32 NURBS::find_span(F32 u)
 
     while (u < knot[mid] || u >= knot[mid + 1]) {
         if (u < knot[mid]) {
+#if !IN_JUL19
             if (high <= mid)
                 break;
+#endif
             high = mid;
         } else {
+#if !IN_JUL19
             if (low >= mid)
                 break;
+#endif
             low = mid;
         }
         mid = (low + high) / 2;
@@ -177,7 +181,9 @@ xVec3 NURBS::evaluate(F32 u, S32 d)
 
 void NURBS::evaluate(F32 u, S32 d, xVec3& point)
 {
+#if !IN_JUL19
     u = CLAMP(u, start(), end());
+#endif
     point = xVec3::m_Null;
 
     if (d > p) {
@@ -198,12 +204,20 @@ xVec3 NURBS::project_point(const xVec3& point, F32* u, F32* distance, F32 guess)
     F32 length2;
     xVec3 curve_point = { 0.0f, 0.0f, 0.0f };
 
+#if IN_JUL19
+    if (guess == HUGE) {
+#else
     if (guess > HUGE/2) {
+#endif
         length2 = HUGE;
 
         for (F32 u = start(); u <= end(); u += 5.0f) {
+#if IN_JUL19
+            xVec3 test_point = evaluate(u);
+#else
             xVec3 test_point;
             evaluate(u, test_point);
+#endif
             F32 test_length2 = (point - test_point).length2();
             if (test_length2 < length2) {
                 length2 = test_length2;
@@ -212,7 +226,11 @@ xVec3 NURBS::project_point(const xVec3& point, F32* u, F32* distance, F32 guess)
             }
         }
     } else {
+#if IN_JUL19
+        curve_point = evaluate(guess);
+#else
         evaluate(guess, curve_point);
+#endif
         length2 = (point - curve_point).length2();
     }
 
@@ -226,6 +244,14 @@ xVec3 NURBS::project_point(const xVec3& point, F32* u, F32* distance, F32 guess)
             return curve_point;
         }
 
+#if IN_JUL19
+        // 1.5550884f = 90deg - 0.9deg
+        F32 max_cos = icos(M_PI_2 - DEG2RAD(0.9f)); // GUESSED NAME
+        xVec3 point_to_curve = curve_point - point;
+        xVec3 curve_tangent = evaluate(guess, 1);
+
+        if (xabs(curve_tangent.dot(point_to_curve) / (point_to_curve.length() * curve_tangent.length())) < max_cos) {
+#else
         xVec3 point_to_curve = {
             curve_point.x - point.x,
             curve_point.y - point.y,
@@ -238,6 +264,7 @@ xVec3 NURBS::project_point(const xVec3& point, F32* u, F32* distance, F32 guess)
         // 0.015707318f = sin(0.9deg)
         if (xabs(curve_tangent.dot(point_to_curve)) <
             0.015707318f * xabs(point_to_curve.length() * curve_tangent.length())) {
+#endif
             if (u)
                 *u = guess;
             if (distance) {
@@ -246,20 +273,32 @@ xVec3 NURBS::project_point(const xVec3& point, F32* u, F32* distance, F32 guess)
             return curve_point;
         }
 
+#if IN_JUL19
+        xVec3 curve_2nd_derivative = evaluate(guess, 2);
+#else
         xVec3 curve_2nd_derivative;
         evaluate(guess, 2, curve_2nd_derivative);
+#endif
 
         F32 last_guess = guess;
         F32 denom = curve_2nd_derivative.dot(point_to_curve) + curve_tangent.length2();
         if (denom < 0.25f) {
+#if IN_JUL19
+            guess += curve_tangent.dot(point - curve_point);
+#else
             guess += curve_tangent.x * (point.x - curve_point.x) + curve_tangent.y * (point.y - curve_point.y) +
                      curve_tangent.z * (point.z - curve_point.z);
+#endif
         } else {
             guess -= curve_tangent.dot(point_to_curve) / denom;
         }
         guess = CLAMP(guess, start(), end());
 
+#if IN_JUL19
+        curve_point = evaluate(guess);
+#else
         evaluate(guess, curve_point);
+#endif
 
         if (xabs(last_guess - guess) < 0.05f) {
             if (u)
