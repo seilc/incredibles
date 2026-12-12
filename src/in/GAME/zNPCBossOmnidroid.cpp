@@ -2946,12 +2946,16 @@ void zNPCBossOmnidroid::setup_bolt_emitter()
     cfg.bolt_uv[1].assign(1.0f, 1.0f);
     cfg.hit_interval = 1;
     cfg.damage = 8.0f;
+#if !IN_JUL19
     cfg.knockback = 20.0f;
     cfg.knockback_pitch = DEG2RAD(40.0f);
+#endif
     cfg.blend_src = rwBLENDONE;
     cfg.blend_dst = rwBLENDONE;
     bolt.laser.refresh_config();
+#if !IN_JUL19
     bolt.laser.set_owner(this);
+#endif
 
     bolt.trail.init(255, NULL);
     bolt.trail.set_curve(trail_curve, ARRAY_LENGTH(trail_curve));
@@ -2964,23 +2968,29 @@ void zNPCBossOmnidroid::setup_bolt_emitter()
     bolt.trail.refresh_config();
     bolt.trail.add_tweaks("NPC|boss|omnidroid|bolts|trail|");
 
+#if !IN_JUL19
     bolt.launch_effect[0].type = xLaserBoltEmitter::FX_TYPE_SOUND;
     bolt.launch_effect[0].data.sound = xSndMgrGetSoundGroup(HASH_Omni_bolt_fire);
+#endif
     bolt.laser.attach_effects(xLaserBoltEmitter::FX_WHEN_LAUNCH, bolt.launch_effect, ARRAY_LENGTH(bolt.launch_effect));
 
     bolt.head_effect[0].type = xLaserBoltEmitter::FX_TYPE_DECAL_DIST;
     bolt.head_effect[0].orient = xLaserBoltEmitter::FX_ORIENT_PATH;
     bolt.head_effect[0].rate = 2.0f;
     bolt.head_effect[0].data.decal = &bolt.trail;
+#if !IN_JUL19
     bolt.head_effect[1].type = xLaserBoltEmitter::FX_TYPE_SOUND;
     bolt.head_effect[1].data.sound = xSndMgrGetSoundGroup(HASH_Omni_bolt_loop);
+#endif
     bolt.laser.attach_effects(xLaserBoltEmitter::FX_WHEN_HEAD, bolt.head_effect, ARRAY_LENGTH(bolt.head_effect));
 
     bolt.impact_effect[0].type = xLaserBoltEmitter::FX_TYPE_CALLBACK;
     bolt.impact_effect[0].data.callback.fp = bolt_impact_callback;
     bolt.impact_effect[0].data.callback.context = NULL;
+#if !IN_JUL19
     bolt.impact_effect[1].type = xLaserBoltEmitter::FX_TYPE_SOUND;
     bolt.impact_effect[1].data.sound = xSndMgrGetSoundGroup(HASH_Omni_bolt_impact);
+#endif
     bolt.laser.attach_effects(xLaserBoltEmitter::FX_WHEN_IMPACT, bolt.impact_effect, ARRAY_LENGTH(bolt.impact_effect));
 
     bolt.impact_explosion = zExplosion::find_type(HASH_Omnidroid_Bolt_Impact);
