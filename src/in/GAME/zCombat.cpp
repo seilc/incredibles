@@ -445,10 +445,12 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
                 S32 powerMult = zCombo_GetPowerMult();
                 ZPLAYER->GiveIncrediPower(runningAttack->powerBonus * powerMult, false);
 
+#if !IN_JUL19
                 if (((zCommonPlayer*)ZPLAYER)->Get_usingPower()) {
                     zBulletTime_Activate(true, false);
                     zBulletTime_SetTimer(zBulletTime_GetOriginalTimer());
                 }
+#endif
             }
 
             if (hitEffect) {

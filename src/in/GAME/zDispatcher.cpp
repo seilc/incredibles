@@ -623,7 +623,11 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
         break;
     case eEventBulletTime:
         if (!zBulletTime_IsActive()) {
+#if IN_JUL19
+            zBulletTime_Activate(toParam[1] ? true : false);
+#else
             zBulletTime_Activate(toParam[1] ? true : false, true);
+#endif
             zBulletTime_SetTimer(toParam[0]);
         }
         break;
