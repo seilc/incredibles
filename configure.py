@@ -608,7 +608,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xSplineAsset.cpp"),
             GameObject(Matching, "in/Core/x/xstransvc.cpp"),
             GameObject(Matching, "in/Core/x/xString.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xSubTitles.cpp"),
+            GameObject(Matching, "in/Core/x/xSubTitles.cpp"),
             GameObject(Matching, "in/Core/x/xSurface.cpp"),
             GameObject(Matching, "in/Core/x/xTextAsset.cpp"),
             GameObject(Matching, "in/Core/x/xTextureManager.cpp"),
