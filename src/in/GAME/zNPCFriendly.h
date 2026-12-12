@@ -10,9 +10,9 @@ namespace zNPC
 {
     struct speak : npc_move
     {
-        U8 draw_talk_symbol;
-        U8 speaking;
-        U8 talkative;
+        bool draw_talk_symbol;
+        bool speaking;
+        bool talkative;
         F32 tmr_cycleAnim;
         F32 tmr_minTalk;
         xSndGroupHandle soundgroup;
@@ -26,7 +26,16 @@ namespace zNPC
         speak();
 
         virtual const char* getName() { return "speak"; }
+        virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
+                                  xBase* toParamWidget, U32 toParamWidgetID);
         virtual void add_states(xAnimTable* table);
+        virtual void enter_state(const behavior_implementation<common>* prev_behavior);
+        virtual void exit_state();
+        virtual void reset();
+        virtual void setup();
+        virtual void update(F32 dt);
+        virtual void render();
+        virtual bool runnable(F32 dt);
     };
 
     struct idle : behavior_implementation<common>
@@ -37,6 +46,7 @@ namespace zNPC
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
     };
 
+#if !IN_JUL19
     struct buddy_anim : behavior_implementation<common>
     {
         virtual const char* getName() { return "buddy_anim"; }
@@ -47,10 +57,16 @@ namespace zNPC
         virtual bool runnable(F32) { return true; }
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
     };
+#endif
 
     struct friendly : common
     {
+#if IN_JUL19
+        speak speak_state; // GUESSED NAME
+        idle idle_state; // GUESSED NAME
+#else
         buddy_anim anim_state;
+#endif
         F32 jet_offset;
         F32 left_emit_remaining;
         F32 right_emit_remaining;
