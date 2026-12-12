@@ -661,7 +661,7 @@ config.libs = [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zCombatLaser.cpp"),
             GameObject(Matching, "in/GAME/zCombatSystem.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zCommonPlayer.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zConditional.cpp"),
+            GameObject(Matching, "in/GAME/zConditional.cpp"),
             GameObject(Matching, "in/GAME/zConfiguration.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zCutsceneMgr.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zDashPlayer.cpp"),

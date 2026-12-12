@@ -8,6 +8,9 @@
 void zConditionalInit(void* b, void* asset)
 {
     zConditionalInit((xBase*)b, (zCondAsset*)asset);
+#if IN_JUL19
+    zVarInit(zVarEntryTable);
+#endif
 }
 
 void zConditionalInit(xBase* b, zCondAsset* asset)
