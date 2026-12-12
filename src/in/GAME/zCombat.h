@@ -261,7 +261,9 @@ struct zCombat
     bool runningBlur;
     bool hitting;
     bool hitEnv;
+#if !IN_JUL19
     bool hitObject;
+#endif
     U8 hitObjectCount;
     xEnt* hitObjects[MAX_HIT_OBJECTS];
     S16 currentDamage;

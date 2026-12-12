@@ -5041,7 +5041,11 @@ U32 zMrIncrediblePlayer::LedgeThrowDoneCB(xAnimTransition* tran, xAnimSingle* an
 
 U32 zMrIncrediblePlayer::HandHurtCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
+#if IN_JUL19
+    return GetCombat()->hitEnv;
+#else
     return GetCombat()->hitEnv && !GetCombat()->hitObject;
+#endif
 }
 
 void zMrIncrediblePlayer::UpdateCarryAnimCode()

@@ -190,7 +190,9 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
             runningAttackTimer = 0.0f;
             hitObjectCount = 0;
             hitEnv = false;
+#if !IN_JUL19
             hitObject = false;
+#endif
             if (ent == ZPLAYER)
                 hasAddedToCount = false;
             runningAttack = NULL;
@@ -614,7 +616,9 @@ void zCombat::CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphe
 #endif
         }
 
+#if !IN_JUL19
         hitObject = true;
+#endif
 
         SendObjectHit(attacker, target, target->model->Surf, hitTarget, &direction, &hitLoc, &hitNorm, hitDirection, hitEffect);
     }
