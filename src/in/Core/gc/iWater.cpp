@@ -37,6 +37,15 @@
     BumpHeight = (height);                      \
 }
 
+#if IN_JUL19
+// GUESSED NAMES
+struct water_model
+{
+    U32 modelID;
+    U32 unk;
+};
+#endif
+
 struct bump_layer
 {
     F32 u;
@@ -51,13 +60,22 @@ struct bump_layer
 S32 gGCwaterDisable;
 RpLight* iWaterDirectionalLight;
 FxParam* iWaterEMBM;
+#if IN_JUL19
+xTWEAKABLE F32 frameCountScale = 0.001f;
+#else
 xTWEAKABLE F32 frameCountScale = 0.0015f;
+#endif
 xTWEAKABLE S32 bump_mode = 1;
 xTWEAKABLE U8 dff_alpha = 128;
 xTWEAKABLE S32 override_width = TRUE;
 xTWEAKABLE F32 yscale = 1.0f;
 xTWEAKABLE bump_layer bump_layers[4] = {
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19
+    { 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0x80 },
+    { 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0x80 },
+    { 0.25f, 0.1f, 1.0f, -1.0f, 2.0f, 0x80 },
+    { 0.69f, 0.47f, 1.0f, 1.0f, 2.0f, 0x80 },
+#elif IN_SEP12 || IN_SEP13
     { 0.0f, 0.0f, 1.0f, 0.0f, 0.25f, 0x60 },
     { 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0x40 },
     { 0.25f, 0.1f, 1.0f, -1.0f, 1.5f, 0x20 },
@@ -119,7 +137,7 @@ static void iWaterBumpGenRenderLayer(RwCamera* camera, RwTexture* texture, F32 u
     RwIm2DVertexSetScreenY(&vx[0], 0.0f);
     RwIm2DVertexSetScreenZ(&vx[0], RwIm2DGetNearScreenZ());
     RwIm2DVertexSetRecipCameraZ(&vx[0], recipZ);
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
     RwIm2DVertexSetIntRGBA(&vx[0], 255, 255, 255, alpha);
 #else
     RwIm2DVertexSetIntRGBA(&vx[0], alpha, alpha, alpha, 255);
@@ -131,7 +149,7 @@ static void iWaterBumpGenRenderLayer(RwCamera* camera, RwTexture* texture, F32 u
     RwIm2DVertexSetScreenY(&vx[1], crh);
     RwIm2DVertexSetScreenZ(&vx[1], RwIm2DGetNearScreenZ());
     RwIm2DVertexSetRecipCameraZ(&vx[1], recipZ);
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
     RwIm2DVertexSetIntRGBA(&vx[1], 255, 255, 255, alpha);
 #else
     RwIm2DVertexSetIntRGBA(&vx[1], alpha, alpha, alpha, 255);
@@ -143,7 +161,7 @@ static void iWaterBumpGenRenderLayer(RwCamera* camera, RwTexture* texture, F32 u
     RwIm2DVertexSetScreenY(&vx[2], 0.0f);
     RwIm2DVertexSetScreenZ(&vx[2], RwIm2DGetNearScreenZ());
     RwIm2DVertexSetRecipCameraZ(&vx[2], recipZ);
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
     RwIm2DVertexSetIntRGBA(&vx[2], 255, 255, 255, alpha);
 #else
     RwIm2DVertexSetIntRGBA(&vx[2], alpha, alpha, alpha, 255);
@@ -155,7 +173,7 @@ static void iWaterBumpGenRenderLayer(RwCamera* camera, RwTexture* texture, F32 u
     RwIm2DVertexSetScreenY(&vx[3], crh);
     RwIm2DVertexSetScreenZ(&vx[3], RwIm2DGetNearScreenZ());
     RwIm2DVertexSetRecipCameraZ(&vx[3], recipZ);
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
     RwIm2DVertexSetIntRGBA(&vx[3], 255, 255, 255, alpha);
 #else
     RwIm2DVertexSetIntRGBA(&vx[3], alpha, alpha, alpha, 255);
@@ -181,7 +199,7 @@ static S32 iWaterBumpGenBegin(RwCamera* bumpCamera, RwRGBA* bgColor)
         return FALSE;
     }
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     GXSetDither(GX_FALSE);
 #endif
 
@@ -192,14 +210,14 @@ static S32 iWaterUpdateEMBM(F32, S32 check);
 
 static void iWaterBumpGenEnd()
 {
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     GXSetDither(GX_TRUE);
 #endif
 
     RwCameraEndUpdate(bumpCamera);
 
     RwGameCubeCameraTextureFlush(RwCameraGetRaster(bumpCamera), FALSE);
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     GXPixModeSync();
 #endif
 
@@ -207,11 +225,13 @@ static void iWaterBumpGenEnd()
         RwCameraBeginUpdateWrapper(saveCamera);
     }
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+#if !IN_JUL19
     TextureDiffBumpRGBA8(bumpTex);
+#endif
 #else
     iWaterUpdateEMBM(xglobals->update_dt, FALSE);
 #endif
@@ -261,7 +281,9 @@ void iWaterCreateMTEffect()
 }
 
 static xLightKit* waterLightKit;
+#if !IN_JUL19
 static xTWEAKABLE RwRGBAReal waterHackColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+#endif
 
 static void iWaterObjectRender(xEnt* ent)
 {
@@ -269,28 +291,54 @@ static void iWaterObjectRender(xEnt* ent)
         return;
     }
 
+#if IN_JUL19
+    xModelSetLightKit(ent->model, waterLightKit);
+#else
     if (waterLightKit)
         xModelSetLightKit(ent->model, waterLightKit);
     ent->model->RedMultiplier = waterHackColor.red;
     ent->model->GreenMultiplier = waterHackColor.green;
     ent->model->BlueMultiplier = waterHackColor.blue;
     ent->model->Alpha = waterHackColor.alpha;
+#endif
 
     xModelRender(ent->model);
 }
 
-xEnt* waterObjects[8];
+#if IN_JUL19
+#define MAX_WATER_OBJECTS 4 // GUESSED NAME
+#else
+#define MAX_WATER_OBJECTS 8 // GUESSED NAME
+#endif
+
+xEnt* waterObjects[MAX_WATER_OBJECTS];
 U32 numWaterObjects;
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19
+U32 num_water_models = 1;
+water_model water_models[] = { { HASH_gc_water, 0 } };
+#endif
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
 F32 bw_factor = 0.001f;
+#endif
+#if IN_JUL19
+F32 waterObjectY[3] = { -1.86f, 2.2f, 6.84f };
+F32 waterObjectScale = 125.0f;
+static S32 sUpdateBumpTexture;
 #endif
 static RpAtomicCallBackRender defaultRenderCB;
 
 static RpAtomic* iWaterAtomicRender(RpAtomic* atomic)
 {
+#if IN_JUL19
+    if (sUpdateBumpTexture) {
+        sUpdateBumpTexture = FALSE;
+    }
+#endif
+
     return defaultRenderCB(atomic);
 }
 
+#if !IN_JUL19
 U32 waterTexID = HASH_water_blue_green_NJ;
 
 #pragma push
@@ -315,9 +363,16 @@ static void iWaterObjectSetup(xEnt* ent)
     }
 }
 #pragma pop
+#endif
 
 void iWaterSceneEnter(RpWorld*)
 {
+#if IN_JUL19
+    if (!xSTFindAsset(water_models[0].modelID)) {
+        gGCwaterDisable = TRUE;
+        return;
+    }
+#else
     zScene& scene = *globals.sceneCur;
     zWaterBody* it = (zWaterBody*)scene.baseList[eBaseTypeWaterBody];
     zWaterBody* end = it + scene.baseCount[eBaseTypeWaterBody];
@@ -336,8 +391,13 @@ void iWaterSceneEnter(RpWorld*)
         gGCwaterDisable = TRUE;
         return;
     }
+#endif
 
+#if IN_JUL19
+    S32 flags = rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT1555;
+#else
     S32 flags = rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888 | rwRASTERFORMATAUTOMIPMAP | rwRASTERFORMATMIPMAP;
+#endif
 
     bumpRaster = RwRasterCreate(64, 64, 32, flags);
     if (bumpRaster)
@@ -351,23 +411,55 @@ void iWaterSceneEnter(RpWorld*)
     iWaterCreateMTEffect();
 
     for (S32 i = 0; i < numWaterObjects; i++) {
+#if IN_JUL19
+        // BUG: indexed by the count
+        xEnt* ent = waterObjects[numWaterObjects];
+#else
         xEnt* ent = waterObjects[i];
+#endif
 
         if (!ent || !ent->model || !ent->model->Mat) {
             continue;
         }
 
         RwMatrix newMat;
+#if !IN_JUL19
         RwMatrixSetIdentity(&newMat);
+#endif
         // BUG: arguments swapped (Rat: RwMatrixOrthoNormalize(&newMat, Mat))
         RwMatrixOrthoNormalize(ent->model->Mat, &newMat);
         *ent->model->Mat = newMat;
 
+#if IN_JUL19
+        RpGeometry* geom = RpAtomicGetGeometry(ent->model->Data); // GUESSED NAME
+        if (geom && RpGeometryLock(geom, rpGEOMETRYLOCKVERTICES)) {
+            RpMorphTarget* mt = RpGeometryGetMorphTarget(geom, 0); // GUESSED NAME
+            RwV3d* vert = RpMorphTargetGetVertices(mt); // GUESSED NAME
+            // BUG: vertices, not normals
+            RwV3d* norm = RpMorphTargetGetVertices(mt); // GUESSED NAME
+
+            for (i = 0; i < RpGeometryGetNumVertices(geom); i++) {
+                vert->x *= waterObjectScale;
+                vert->y *= waterObjectScale;
+                vert->z *= waterObjectScale;
+                vert++;
+
+                norm->x = 0.0f;
+                norm->y = 1.0f;
+                norm->z = 0.0f;
+                norm++;
+            }
+
+            RpGeometryUnlock(geom);
+        }
+#else
         iWaterObjectSetup(ent);
+#endif
     }
 
     iWaterReset();
 
+#if !IN_JUL19
     switch (globals.sceneCur->sceneID) {
     case IDTAG('N','J','0','1'):
 #if IN_SEP12 || IN_SEP13
@@ -399,6 +491,7 @@ void iWaterSceneEnter(RpWorld*)
 #endif
         break;
     }
+#endif
 }
 
 void iWaterSceneExit()
@@ -422,7 +515,7 @@ void iWaterSceneExit()
         bumpTex = NULL;
     }
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     if (iWaterDirectionalLight) {
         RwFrame* frame = RpLightGetFrame(iWaterDirectionalLight);
 
@@ -436,7 +529,7 @@ void iWaterSceneExit()
 #endif
 }
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
 xTWEAKABLE xVec3 camscale = { 0.0f, 0.0f, 0.0f };
 #endif
 
@@ -444,6 +537,10 @@ xTWEAKABLE xVec3 camscale = { 0.0f, 0.0f, 0.0f };
 static S32 iWaterUpdateEMBM(F32 dt, S32 check)
 {
     if (!check) {
+#if IN_JUL19
+        sUpdateBumpTexture = TRUE;
+#endif
+
         RpMultiTexture* mt;
         RpGameCubeMTConfig* config;
         U32 rasSize;
@@ -458,7 +555,7 @@ static S32 iWaterUpdateEMBM(F32 dt, S32 check)
         static xTWEAKABLE F32 uvscale = 1280.0f;
         static xTWEAKABLE F32 range_scale = 1.0f;
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
         if (bump == bumpTex) {
             TextureDiffBumpRGBA8(bumpTex, range_scale);
         } else {
@@ -472,7 +569,11 @@ static S32 iWaterUpdateEMBM(F32 dt, S32 check)
         RwTextureSetFilterMode(bump, rwFILTERLINEARMIPLINEAR);
         RwTextureSetAddressing(bump, rwTEXTUREADDRESSWRAP);
         RwTextureSetFilterMode(env, rwFILTERLINEARMIPLINEAR);
+#if IN_JUL19
+        RwTextureSetAddressing(env, rwTEXTUREADDRESSCLAMP);
+#else
         RwTextureSetAddressing(env, rwTEXTUREADDRESSWRAP);
+#endif
 
         mt = RpMaterialGetMultiTexture(EMBM.material, rwID_GAMECUBE);
         config = RpGameCubeMTEffectGetConfig(EMBM.effect);
@@ -480,7 +581,7 @@ static S32 iWaterUpdateEMBM(F32 dt, S32 check)
         RpMultiTextureSetTexture(mt, 2, env);
         rasSize = RwRasterGetWidth(RwTextureGetRaster(bump));
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
         static F32 bw_angle = 0.0f;
         bw_angle += dt;
         if (bw_angle > M_PI) {
@@ -498,7 +599,7 @@ static S32 iWaterUpdateEMBM(F32 dt, S32 check)
         config->texMtx[1].data[1][1] = 0.5f * -BumpHeight;
         config->kreg[0].alpha = 255.0f * Shininess;
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
         RwFrame* frame = RpLightGetFrame(iWaterDirectionalLight);
 
         xVec3 at;
@@ -539,7 +640,9 @@ static S32 iWaterUpdateEMBM(F32 dt, S32 check)
     return TRUE;
 }
 
+#if !IN_JUL19
 U32 enableWater = TRUE;
+#endif
 
 void iWaterEnable(RpAtomic* atomic)
 {
@@ -547,14 +650,18 @@ void iWaterEnable(RpAtomic* atomic)
         return;
     }
 
+#if IN_JUL19
+    AtomicSetupEffect(atomic, iWaterEMBM->material);
+#else
     if (enableWater) {
         AtomicSetupEffect(atomic, iWaterEMBM->material);
     } else {
         AtomicDisableMatFX(atomic);
     }
+#endif
 }
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
 xTWEAKABLE xVec3 NJ02start = { -269.0f, 6.8f, -162.0f };
 #endif
 
@@ -565,7 +672,7 @@ void iWaterUpdate(F32 dt)
         return;
     }
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
     iWaterUpdateEMBM(dt, FALSE);
 #else
     if (override_width) {
@@ -581,10 +688,21 @@ void iWaterUpdate(F32 dt)
     }
 #endif
 
+#if IN_JUL19
+    for (S32 i = 0; i < num_water_models; i++) {
+#else
     for (S32 i = 0; i < numWaterObjects; i++) {
+#endif
         iModelSetMaterialAlpha(waterObjects[i]->model->Data, dff_alpha);
+#if IN_JUL19
+        RpAtomic* atomic = (RpAtomic*)xSTFindAsset(water_models[i].modelID); // GUESSED NAME
+        if (atomic) {
+            iWaterEnable(atomic);
+        }
+#else
         iWaterEnable(waterObjects[i]->model->Data);
         iWaterObjectSetup(waterObjects[i]);
+#endif
     }
 }
 
@@ -594,10 +712,45 @@ void iWaterReset()
         return;
     }
 
+#if IN_JUL19
+    RpAtomic* atomic = (RpAtomic*)xSTFindAsset(water_models[0].modelID); // GUESSED NAME
+#endif
     waterLightKit = (xLightKit*)xSTFindAsset(HASH_gc_water_lightkit);
     if (!waterLightKit)
         return;
 
+#if IN_JUL19
+    zEntSimpleObj* ent;
+    zScene* s = globals.sceneCur;
+    if (!s) {
+        return;
+    }
+
+    for (S32 i = 0; i < s->num_base; i++) {
+        ent = (zEntSimpleObj*)s->base[i];
+
+        if (ent->baseType == eBaseTypeStatic && ent && ent->model && ent->model->Data == atomic) {
+            iprintf("Setting water light kit on object %08X (%s)\n", ent->id, xSTAssetName(ent->id)); // GUESSED TEXT
+
+            xModelSetLightKit(ent->model, waterLightKit);
+            ent->sflags |= 0x8;
+            ent->render = iWaterObjectRender;
+
+            if (numWaterObjects < MAX_WATER_OBJECTS) {
+                waterObjects[numWaterObjects] = ent;
+
+                if (!defaultRenderCB) {
+                    defaultRenderCB = RpAtomicGetRenderCallBack(ent->model->Data);
+                }
+
+                RpAtomicSetRenderCallBack(ent->model->Data, iWaterAtomicRender);
+
+                ent->model->Mat->pos.y = waterObjectY[numWaterObjects];
+                numWaterObjects++;
+            }
+        }
+    }
+#else
     for (S32 i = 0; i < numWaterObjects; i++) {
         zEntSimpleObj* ent = (zEntSimpleObj*)waterObjects[i];
 
@@ -615,4 +768,5 @@ void iWaterReset()
 
         RpAtomicSetRenderCallBack(ent->model->Data, iWaterAtomicRender);
     }
+#endif
 }

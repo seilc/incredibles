@@ -165,6 +165,7 @@
 #define HASH_fx_bot_dust                        0xDCDD4B8B // xStrHash("fx_bot_dust")
 #define HASH_fx_streak1                         0x9F681A2A // xStrHash("fx_streak1")
 #define HASH_fx_streak2                         0x9F681A2B // xStrHash("fx_streak2")
+#define HASH_gc_water                           0xBE03D8FC // xStrHash("gc_water")
 #define HASH_gc_water_lightkit                  0x01092433 // xStrHash("gc_water_lightkit")
 #define HASH_gc_wbump                           0xBE266DB6 // xStrHash("gc_wbump")
 #define HASH_generator_switch_rs                0x2FB3EB28 // xStrHash("generator_switch_rs")
