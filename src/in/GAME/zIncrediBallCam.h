@@ -36,10 +36,14 @@ namespace zIncrediBall
         F32 TILT_VELOCITY_MULTIPLIER;
         F32 INPUT_X_BLEND_K;
         F32 INPUT_Y_BLEND_K;
+#if !IN_JUL19
         F32 USER_CONTROL_BLEND_K;
+#endif
         F32 MAX_ROTATION_SPEED;
         F32 PATH_COLLIDE_BLEND_K;
+#if !IN_JUL19
         bool frozen;
+#endif
         player* owner;
         xVec3 last_camera_position;
         xVec3 camera_position;
@@ -56,7 +60,9 @@ namespace zIncrediBall
         F32 input_y;
         F32 input_y_v;
         F32 user_control_angle;
+#if !IN_JUL19
         F32 user_control_angle_v;
+#endif
         F32 leftover_control_angle;
         F32 height;
         F32 distance;
@@ -85,7 +91,9 @@ namespace zIncrediBall
         void set_camera(F32);
         void update_path(F32 dt);
         void attach(player* p);
+#if !IN_JUL19
         void freeze() { frozen = true; }
+#endif
     };
 } // namespace zIncrediBall
 

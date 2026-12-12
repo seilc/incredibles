@@ -18,10 +18,19 @@ namespace zIncrediBall
 
         losbar.cfg.rail_ymin = 0.0f;
         losbar.cfg.rail_ymax = 1.0f;
+#if IN_JUL19
+        losbar.cfg.pivot_bar_radius = 0.5f;
+#else
         losbar.cfg.pivot_bar_radius = 0.3f;
+#endif
         losbar.cfg.compress_bar_radius = 0.2f;
+#if IN_JUL19
+        losbar.cfg.compress_ball_radius = 0.495f;
+        losbar.cfg.compress_dist_min = 1.5f;
+#else
         losbar.cfg.compress_ball_radius = 0.295f;
         losbar.cfg.compress_dist_min = 0.2f;
+#endif
 
         path.create(128, 1024);
         path.cfg.min_segment_dist = 0.05f;
@@ -57,14 +66,18 @@ namespace zIncrediBall
         INPUT_Y_BLEND_K = 10.0f;
         MAX_ROTATION_SPEED = 200.0f;
         PATH_COLLIDE_BLEND_K = 20.0f;
+#if !IN_JUL19
         USER_CONTROL_BLEND_K = 10.0f;
+#endif
     }
 
     void camera::start()
     {
         xCam::start();
 
+#if !IN_JUL19
         frozen = false;
+#endif
         player_position_v = 0.0f;
         camera_position_v = 0.0f;
         velocity_v = 0.0f;
@@ -73,7 +86,9 @@ namespace zIncrediBall
         input_x_v = 0.0f;
         input_y_v = 0.0f;
         path_v = 0.0f;
+#if !IN_JUL19
         user_control_angle_v = 0.0f;
+#endif
         height = REST_HEIGHT;
         distance = REST_DISTANCE;
         target_offset = REST_TARGET_OFFSET;
@@ -189,6 +204,7 @@ namespace zIncrediBall
             leftover_control_angle = 0.0f;
         }
 
+#if !IN_JUL19
         if (!globals.player.ControlOff && (globals.pad0->on & k_XPAD_L2)) {
             xVec3 player_xz = owner->frame->mat.at;
             player_xz.y = 0.0f;
@@ -213,6 +229,7 @@ namespace zIncrediBall
 
             leftover_control_angle = 0.0f;
         }
+#endif
     }
 
     void camera::apply_user_control(xVec3& camera, const xVec3& target)
@@ -246,9 +263,11 @@ namespace zIncrediBall
 
     void camera::update(xScene&, F32 dt)
     {
+#if !IN_JUL19
         if (frozen) {
             return;
         }
+#endif
 
         update_velocity(dt);
         apply_velocity(dt);

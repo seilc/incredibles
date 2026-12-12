@@ -1082,7 +1082,9 @@ namespace zIncrediBall
     void sink_death::enter_state(const behavior*)
     {
         set_state("SD_T_Sink", 0.15f, NULL);
+#if !IN_JUL19
         owner->get_camera().freeze();
+#endif
     }
 
     bool sink_death::collision_response(const xVec3& current_dir, const SphereCollisionResults& scene_collide,
