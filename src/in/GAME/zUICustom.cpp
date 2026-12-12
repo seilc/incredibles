@@ -31,6 +31,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#if !IN_JUL19
 class zUICustomStatImage : public zUICustom
 {
 public:
@@ -43,6 +44,7 @@ public:
 private:
     U32 brain_id;
 };
+#endif
 
 class zUICustomImageSlideshow : public zUICustom
 {
@@ -146,6 +148,7 @@ void* zUICustom::operator new(size_t size)
     return zUIAllocStaticMemory(size);
 }
 
+#if !IN_JUL19
 zUICustomStatImage::zUICustomStatImage(zUI* ui) : zUICustom(ui)
 {
 }
@@ -193,16 +196,21 @@ bool zUICustomStatImage::HandleEvent(xBase* from, U32 toEvent, const F32* toPara
         return zUICustom::HandleEvent(from, toEvent, toParam, toParamWidget, toParamWidgetID);
     }
 }
+#endif
 
 zUICustom* pBattleSceneManager;
 S32 zUICustomStatBox::brain_id;
 S32 zUICustomStatBox::stat_strings_count;
 char zUICustomStatBox::stat_strings[100][128] = {};
+#if !IN_JUL19
 S32 zUICustomStatBox::line_size[100];
+#endif
 S32 zUICustomStatBox::last_stat = -1;
+#if !IN_JUL19
 bool zUICustomStatBox::saved;
 
 iSndHandle stat_cycle_sound = XSNDMGR_INVALID_SND_HANDLE;
+#endif
 
 zUICustomStatBox::zUICustomStatBox(zUI* ui) : zUICustom(ui)
 {
@@ -213,7 +221,9 @@ void zUICustomStatBox::Reset()
     zUICustom::Reset();
     time = 0.0f;
     cont = true;
+#if !IN_JUL19
     current = 0.0f;
+#endif
 }
 
 void zUICustomStatBox::Setup()
@@ -221,7 +231,9 @@ void zUICustomStatBox::Setup()
     zUICustom::Setup();
     last_stat = -1;
     time = 0.0f;
+#if !IN_JUL19
     current = 0.0f;
+#endif
     cont = true;
 }
 
@@ -232,8 +244,13 @@ void zUICustomStatBox::PreUpdate(F32 dt)
     buffer[0] = '\0';
     if (!ui_text->asset->customWidget) {
         create_text_buffer(dt);
+#if IN_JUL19
+    } else {
+        create_stats_buffer(dt);
+#else
     } else if (create_stats_buffer(dt) && !saved) {
         end_autosave();
+#endif
     }
     ui_text->SetText(buffer);
 }
@@ -243,9 +260,16 @@ void zUICustomStatBox::collect_data()
     last_stat = -1;
     collect_stat_strings();
     brain_id = ZPLAYER->brain_id;
+#if IN_JUL19
+    stats::reset();
+#endif
 }
 
+#if IN_JUL19
+void zUICustomStatBox::create_text_buffer(F32)
+#else
 bool zUICustomStatBox::create_text_buffer(F32)
+#endif
 {
     U32 length = 0;
     for (S32 i = 0; i < stat_strings_count; i++) {
@@ -254,7 +278,11 @@ bool zUICustomStatBox::create_text_buffer(F32)
         }
 
         char temp[128];
+#if IN_JUL19
+        sprintf(temp, "%s{n}", stat_strings[i]);
+#else
         sprintf(temp, "%s{n}{n}", stat_strings[i]);
+#endif
 
 #if !IN_JUL19
         xtextbox tb;
@@ -268,9 +296,12 @@ bool zUICustomStatBox::create_text_buffer(F32)
         strcat(buffer, temp);
     }
 
+#if !IN_JUL19
     return last_stat == stat_strings_count;
+#endif
 }
 
+#if !IN_JUL19
 void zUICustomStatBox::start_autosave()
 {
     zEntEvent(GetUI(), eEventUIFocusOn_Select);
@@ -294,6 +325,7 @@ void zUICustomStatBox::end_autosave()
         zEntEvent(acceptText, eEventVisible);
     }
 }
+#endif
 
 void zUICustomStatBox::collect_stat_strings()
 {
@@ -314,18 +346,25 @@ void zUICustomStatBox::collect_stat_strings()
 bool zUICustomStatBox::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget,
                                    U32 toParamWidgetID)
 {
+#if !IN_JUL19
     zUIText* ui_text = (zUIText*)ui;
+#endif
     switch (toEvent) {
     case eEventVisible:
+#if !IN_JUL19
         if (ui_text->asset->customWidget) {
             start_autosave();
         }
         iPadStopRumble(&mPad[globals.pad0->port]);
+#endif
         last_stat = -1;
         time = 0.0f;
         cont = true;
+#if !IN_JUL19
         buffer = (char*)xMEMPUSHTEMP(0x1000);
+#endif
         break;
+#if !IN_JUL19
     case eEventInvisible:
         xMEMPOPTEMP(buffer);
         buffer = NULL;
@@ -351,21 +390,18 @@ bool zUICustomStatBox::HandleEvent(xBase* from, U32 toEvent, const F32* toParam,
 
                 F32 toParams[4] = { 0 };
 
-#if !IN_JUL19
                 ((zUICustomSysMessageManager*)pSysMessageManager_Custom)->ShowSystemMessage(
                     ZDSP_elcb_event, eEventUISysMsgWaitConfirm, eEventDispatcher_SetGameState_SceneSwitch, toParams, from,
                     NULL, 0, xTextFindString(xStrHash("UI TXT BATTLEMODE UNLOCKED")));
-#endif
 
                 ((zUI*)from)->Signal(ui, eEventUIFocusOff_Unselect);
             } else {
-#if !IN_JUL19
                 ZDSP_elcb_event(from, from, eEventDispatcher_SetGameState_SceneSwitch, toParam, toParamWidget,
                                 toParamWidgetID);
-#endif
             }
         }
         break;
+#endif
     case eEventSceneBegin:
         break;
     }
@@ -373,15 +409,26 @@ bool zUICustomStatBox::HandleEvent(xBase* from, U32 toEvent, const F32* toParam,
     return zUICustom::HandleEvent(from, toEvent, toParam, toParamWidget, toParamWidgetID);
 }
 
+#if !IN_JUL19
 void zUICustomStatBox::Exit()
 {
     if (buffer) {
         xMEMPOPTEMP(buffer);
     }
 }
+#endif
 
+#if IN_JUL19
+void zUICustomStatBox::create_stats_buffer(F32 dt)
+#else
 bool zUICustomStatBox::create_stats_buffer(F32 dt)
+#endif
 {
+#if IN_JUL19
+    if (time > 0.0f) {
+        time -= dt;
+    } else if (cont) {
+#else
     zUI* failed = (zUI*)zSceneFindObject(xStrHash("AUTO_SAVE_FAILED"));
     bool advance = true;
     if (failed->visible) {
@@ -407,12 +454,15 @@ bool zUICustomStatBox::create_stats_buffer(F32 dt)
     }
 
     if (time <= 0.0f && last_stat < stat_strings_count) {
+#endif
         time = 0.5f;
         count = 0.0f;
         cont = false;
+#if !IN_JUL19
         if (last_stat >= 0) {
             xSndMgrPlay(xSndMgrGetSoundGroup("STATS_STOP_SGRP"), 0, NULL);
         }
+#endif
         last_stat++;
     }
 
@@ -447,11 +497,38 @@ bool zUICustomStatBox::create_stats_buffer(F32 dt)
         }
     }
 
+#if !IN_JUL19
     return last_stat == stat_strings_count && time < 0.0f;
+#endif
 }
 
-void zUICustomStatBox::create_stat(F32 value, F32 rate, char* temp, S32 index, F32 dt)
+#if IN_JUL19
+// GUESSED NAMES: args, locals
+void zUICustomStatBox::create_percent_killed(char* temp, S32 index, F32 dt)
 {
+    F32 total = MAX(1.0f, stats::get("Created"));
+    F32 percent = stats::get("Killed") / total;
+    if (last_stat == index) {
+        count += 25.0f * dt;
+        if (count > 100.0f * percent) {
+            count = 100.0f * percent;
+            cont = true;
+        }
+        percent = count;
+    }
+    sprintf(temp, "%.0f", 100.0f * percent);
+}
+
+// GUESSED NAMES: args, locals
+void zUICustomStatBox::create_stat(const char* stat_string, F32 rate, char* temp, S32 index, F32 dt)
+#else
+// GUESSED NAMES: args
+void zUICustomStatBox::create_stat(F32 value, F32 rate, char* temp, S32 index, F32 dt)
+#endif
+{
+#if IN_JUL19
+    F32 value = stats::get(stat_string);
+#endif
     if (last_stat == index) {
         if (2.0f * rate > value) {
             count += dt * (2.0f * rate);
@@ -467,10 +544,13 @@ void zUICustomStatBox::create_stat(F32 value, F32 rate, char* temp, S32 index, F
     sprintf(temp, "%.0f", value);
 }
 
+#if !IN_JUL19
+// GUESSED NAMES: args
 void zUICustomStatBox::create_stat(const char* stat_string, F32 rate, char* temp, S32 index, F32 dt)
 {
     create_stat(stats::get(stat_string), rate, temp, index, dt);
 }
+#endif
 
 void zUICustomStatBox::create_time(const char* stat_string, char* temp, S32 index, F32 dt)
 {
@@ -499,6 +579,7 @@ void zUICustomStatBox::create_time(const char* stat_string, char* temp, S32 inde
     }
 }
 
+// GUESSED NAMES: args, locals
 void zUICustomStatBox::create_combo_name(char* temp, S32, F32)
 {
     S32 level = stats::get("Combo Level");
@@ -510,6 +591,7 @@ void zUICustomStatBox::create_combo_name(char* temp, S32, F32)
     cont = true;
 }
 
+// GUESSED NAMES: args, locals
 void zUICustomStatBox::create_hit_percentage(char* temp, S32 index, F32 dt)
 {
     F32 total = MAX(1.0f, stats::get("Normal Attacks") + stats::get("Incredi Moves"));
@@ -525,6 +607,7 @@ void zUICustomStatBox::create_hit_percentage(char* temp, S32 index, F32 dt)
     sprintf(temp, "%.0f", 100.0f * percent);
 }
 
+// GUESSED NAMES: args, locals
 void zUICustomStatBox::throw_hit_percentage(char* temp, S32 index, F32 dt)
 {
     F32 total = MAX(1.0f, stats::get("Throws"));
@@ -547,6 +630,58 @@ void zUICustomStatBox::create_mr_i_stat(S32 index, F32 dt)
     case 0:
         create_time("Time", temp, index, dt);
         break;
+#if IN_JUL19
+    case 1:
+        create_stat("Killed", 10.0f, temp, index, dt);
+        break;
+    case 2:
+        create_percent_killed(temp, index, dt);
+    case 3:
+        create_stat("Damage Taken", 20.0f, temp, index, dt);
+        break;
+    case 4:
+        create_stat("Damage Delt", 20.0f, temp, index, dt);
+        break;
+    case 5:
+        create_stat("Combo Level", 1.0f, temp, index, dt);
+        break;
+    case 6:
+        create_combo_name(temp, index, dt);
+        break;
+    case 7:
+        create_stat("Health", 50.0f, temp, index, dt);
+        break;
+    case 8:
+        create_stat("Incredipoints", 50.0f, temp, index, dt);
+        break;
+    case 9:
+        create_stat("Normal Attacks", 20.0f, temp, index, dt);
+        break;
+    case 10:
+        create_stat("Incredi Moves", 10.0f, temp, index, dt);
+        break;
+    case 11:
+        create_hit_percentage(temp, index, dt);
+        break;
+    case 12:
+        create_stat("Throws", 20.0f, temp, index, dt);
+        break;
+    case 13:
+        throw_hit_percentage(temp, index, dt);
+        break;
+    case 14:
+        create_time("AirTime", temp, index, dt);
+        break;
+    case 15:
+        create_stat("Steps", 50.0f, temp, index, dt);
+        break;
+    case 16:
+        create_stat("Distance", 50.0f, temp, index, dt);
+        break;
+    case 17:
+        create_stat("Calories", 10.0f, temp, index, dt);
+        break;
+#else
     case 1:
         create_stat("Killed", 20.0f, temp, index, dt);
         break;
@@ -565,10 +700,18 @@ void zUICustomStatBox::create_mr_i_stat(S32 index, F32 dt)
     case 6:
         create_stat("Calories", 10.0f, temp, index, dt);
         break;
+#endif
     }
+#if IN_JUL19
+    length += strlen(temp);
+    strcat(temp, "{n}");
+    strcat(buffer, temp);
+#else
     add_string_to_buffer(index, temp);
+#endif
 }
 
+#if !IN_JUL19
 void zUICustomStatBox::add_string_to_buffer(S32 index, char* temp)
 {
     char line[128];
@@ -579,10 +722,67 @@ void zUICustomStatBox::add_string_to_buffer(S32 index, char* temp)
     length += strlen(temp);
     strcat(buffer, temp);
 }
+#endif
 
 void zUICustomStatBox::create_elasti_girl_stat(S32 index, F32 dt)
 {
+#if IN_JUL19
+    char temp[128];
+    switch (index) {
+    case 0:
+        create_time("Time", temp, index, dt);
+        break;
+    case 1:
+        create_stat("Killed", 10.0f, temp, index, dt);
+        break;
+    case 2:
+        create_percent_killed(temp, index, dt);
+    case 3:
+        create_stat("Damage Taken", 20.0f, temp, index, dt);
+        break;
+    case 4:
+        create_stat("Damage Delt", 20.0f, temp, index, dt);
+        break;
+    case 5:
+        create_stat("Combo Level", 1.0f, temp, index, dt);
+        break;
+    case 6:
+        create_combo_name(temp, index, dt);
+        break;
+    case 7:
+        create_stat("Health", 50.0f, temp, index, dt);
+        break;
+    case 8:
+        create_stat("Incredipoints", 50.0f, temp, index, dt);
+        break;
+    case 9:
+        create_stat("Normal Attacks", 10.0f, temp, index, dt);
+        break;
+    case 10:
+        create_stat("Incredi Moves", 10.0f, temp, index, dt);
+        break;
+    case 11:
+        create_hit_percentage(temp, index, dt);
+        break;
+    case 12:
+        create_time("AirTime", temp, index, dt);
+        break;
+    case 13:
+        create_stat("Steps", 50.0f, temp, index, dt);
+        break;
+    case 14:
+        create_stat("Distance", 50.0f, temp, index, dt);
+        break;
+    case 15:
+        create_stat("Calories", 10.0f, temp, index, dt);
+        break;
+    }
+    length += strlen(temp);
+    strcat(temp, "{n}");
+    strcat(buffer, temp);
+#else
     create_mr_i_stat(index, dt);
+#endif
 }
 
 void zUICustomStatBox::create_dash_stat(S32 index, F32 dt)
@@ -598,6 +798,47 @@ void zUICustomStatBox::create_dash_stat(S32 index, F32 dt)
     case 2:
         create_stat("Average Speed", 30.0f, temp, index, dt);
         break;
+#if IN_JUL19
+    case 3:
+        create_stat("Objects Destroyed", 15.0f, temp, index, dt);
+        break;
+    case 4:
+        create_stat("Deaths", 2.0f, temp, index, dt);
+        break;
+    case 5:
+        create_stat("Trips", 2.0f, temp, index, dt);
+        break;
+    case 6:
+        create_stat("Combo Level", 1.0f, temp, index, dt);
+        break;
+    case 7:
+        create_combo_name(temp, index, dt);
+        break;
+    case 8:
+        create_time("Water Time", temp, index, dt);
+        break;
+    case 9:
+        create_time("Time Boosting", temp, index, dt);
+        break;
+    case 10:
+        create_stat("Total Friction", 50.0f, temp, index, dt);
+        break;
+    case 11:
+        create_stat("Water Lost Friction", 50.0f, temp, index, dt);
+        break;
+    case 12:
+        create_stat("Jumps", 5.0f, temp, index, dt);
+        break;
+    case 13:
+        create_time("AirTime", temp, index, dt);
+        break;
+    case 14:
+        create_stat("Distance", 50.0f, temp, index, dt);
+        break;
+    case 15:
+        create_stat("Calories", 10.0f, temp, index, dt);
+        break;
+#else
     case 3:
         create_stat("Deaths", 2.0f, temp, index, dt);
         break;
@@ -613,8 +854,15 @@ void zUICustomStatBox::create_dash_stat(S32 index, F32 dt)
     case 7:
         create_stat("Calories", 10.0f, temp, index, dt);
         break;
+#endif
     }
+#if IN_JUL19
+    length += strlen(temp);
+    strcat(temp, "{n}");
+    strcat(buffer, temp);
+#else
     add_string_to_buffer(index, temp);
+#endif
 }
 
 void zUICustomStatBox::create_violet_stat(S32 index, F32 dt)
@@ -627,23 +875,68 @@ void zUICustomStatBox::create_violet_stat(S32 index, F32 dt)
     case 1:
         create_time("Invisible Time", temp, index, dt);
         break;
+#if IN_JUL19
+    case 2:
+        create_stat("Incredipoints", 50.0f, temp, index, dt);
+        break;
+    case 3:
+        create_stat("Enemies Avoided", 10.0f, temp, index, dt);
+        break;
+#else
     case 2:
         create_stat("IncrediPoints", 50.0f, temp, index, dt);
         break;
     case 3:
         create_stat(16.0f, 10.0f, temp, index, dt);
         break;
+#endif
     case 4:
         create_stat("Deaths", 5.0f, temp, index, dt);
         break;
     case 5:
         create_time("Idle Time", temp, index, dt);
         break;
+#if IN_JUL19
+    case 6:
+        create_time("Sneaking Time", temp, index, dt);
+        break;
+    case 7:
+        create_stat("Daring Escapes", 5.0f, temp, index, dt);
+        break;
+    case 8:
+        create_stat("Luck", 5.0f, temp, index, dt);
+        break;
+    case 9:
+        create_stat("Gazes Dodged", 5.0f, temp, index, dt);
+        break;
+    case 10:
+        create_stat("Enemies Avoided", 5.0f, temp, index, dt);
+        break;
+    case 11:
+        create_time("Air Time", temp, index, dt);
+        break;
+    case 12:
+        create_stat("Steps", 50.0f, temp, index, dt);
+        break;
+    case 13:
+        create_stat("Distance", 50.0f, temp, index, dt);
+        break;
+    case 14:
+        create_stat("Calories", 10.0f, temp, index, dt);
+        break;
+#else
     case 6:
         create_stat("Calories", 10.0f, temp, index, dt);
         break;
+#endif
     }
+#if IN_JUL19
+    length += strlen(temp);
+    strcat(temp, "{n}");
+    strcat(buffer, temp);
+#else
     add_string_to_buffer(index, temp);
+#endif
 }
 
 void zUICustomStatBox::create_incrediball_stat(S32 index, F32 dt)
@@ -653,6 +946,52 @@ void zUICustomStatBox::create_incrediball_stat(S32 index, F32 dt)
     case 0:
         create_time("Time", temp, index, dt);
         break;
+#if IN_JUL19
+    case 1:
+        create_stat("Killed", 10.0f, temp, index, dt);
+        break;
+    case 2:
+        create_percent_killed(temp, index, dt);
+    case 3:
+        create_stat("Damage Taken", 20.0f, temp, index, dt);
+        break;
+    case 4:
+        create_stat("Damage Delt", 20.0f, temp, index, dt);
+        break;
+    case 5:
+        create_stat("Health", 50.0f, temp, index, dt);
+        break;
+    case 6:
+        create_stat("Objects Destroyed", 15.0f, temp, index, dt);
+        break;
+    case 7:
+        create_stat("Max Speed", 25.0f, temp, index, dt);
+        break;
+    case 8:
+        create_time("Idle Time", temp, index, dt);
+        break;
+    case 9:
+        create_time("Max Damage", temp, index, dt);
+        break;
+    case 10:
+        create_stat("Rotations", 100.0f, temp, index, dt);
+        break;
+    case 11:
+        create_stat("Bounces", 10.0f, temp, index, dt);
+        break;
+    case 12:
+        create_stat("Max Bounce Height", 20.0f, temp, index, dt);
+        break;
+    case 13:
+        create_time("AirTime", temp, index, dt);
+        break;
+    case 14:
+        create_stat("Distance", 50.0f, temp, index, dt);
+        break;
+    case 15:
+        create_stat("Calories", 10.0f, temp, index, dt);
+        break;
+#else
     case 1:
         create_stat("Killed", 20.0f, temp, index, dt);
         break;
@@ -674,8 +1013,15 @@ void zUICustomStatBox::create_incrediball_stat(S32 index, F32 dt)
     case 7:
         create_stat("Calories", 10.0f, temp, index, dt);
         break;
+#endif
     }
+#if IN_JUL19
+    length += strlen(temp);
+    strcat(temp, "{n}");
+    strcat(buffer, temp);
+#else
     add_string_to_buffer(index, temp);
+#endif
 }
 
 zUICustom* zUICustomAllocate(U32 hashID, zUI* ui)
@@ -713,8 +1059,10 @@ zUICustom* zUICustomAllocate(U32 hashID, zUI* ui)
         return new zUICustomSysMessageManager(ui);
     case HASH_StatBox:
         return new zUICustomStatBox(ui);
+#if !IN_JUL19
     case HASH_StatImage:
         return new zUICustomStatImage(ui);
+#endif
     case HASH_PowerEffect:
         return new zUICustomPowerEffect(ui);
     case HASH_LevelManager:
@@ -727,8 +1075,10 @@ zUICustom* zUICustomAllocate(U32 hashID, zUI* ui)
         return new zUICustomSecretsScreenControl(ui);
     case HASH_SlideshowImage:
         return new zUICustomImageSlideshow(ui);
+#if !IN_JUL19
     case HASH_ConditionallyDisabled:
         return new zUICustomConditionallyDisabled(ui);
+#endif
     }
 
     return NULL;

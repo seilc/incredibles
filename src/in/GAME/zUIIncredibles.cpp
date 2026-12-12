@@ -2049,9 +2049,11 @@ void zUICustomArtworkManager::Init()
 
     items = NULL;
     control = NULL;
+#if !IN_JUL19
     bigControl = NULL;
     bigTextControl = NULL;
     nextDescription = NULL;
+#endif
 
     numItems = 0;
     for (U32 i = 0; i < xGroupGetCount(group); i++) {
@@ -2059,10 +2061,12 @@ void zUICustomArtworkManager::Init()
         if (b == NULL)
             continue;
 
+#if !IN_JUL19
         if (b->baseType == eBaseTypeUIText) {
             bigTextControl = (zUIText*)b;
             continue;
         }
+#endif
 
         zUIImage* ui = (zUIImage*)b;
 
@@ -2070,10 +2074,12 @@ void zUICustomArtworkManager::Init()
             control = ui;
             continue;
         }
+#if !IN_JUL19
         if (ui->asset->customWidget == 2) {
             bigControl = ui;
             continue;
         }
+#endif
 
         numItems++;
     }
@@ -2083,7 +2089,11 @@ void zUICustomArtworkManager::Init()
     S32 itemIterator = 0;
     for (U32 i = 0; i < xGroupGetCount(group); i++) {
         xBase* b = xGroupGetItemPtr(group, i);
+#if IN_JUL19
+        if (b == NULL || b == control)
+#else
         if (b == NULL || b == control || b == bigControl || b->baseType == eBaseTypeUIText)
+#endif
             continue;
 
         zUIImage* image = (zUIImage*)b;
@@ -2105,7 +2115,9 @@ bool zUICustomArtworkManager::HandleEvent(xBase* from, U32 toEvent, const F32*, 
     case eEventUISignalDeactivatedScreen:
         timeBeforeScroll = 0.0f;
         delayScroll = false;
+#if !IN_JUL19
         nextDescription = NULL;
+#endif
         break;
 
     case eEventUISignalActivateScreen:
@@ -2131,6 +2143,7 @@ bool zUICustomArtworkManager::HandleEvent(xBase* from, U32 toEvent, const F32*, 
             activeItem = i;
 
             control->SetTexture(xStrHash(buffer));
+#if !IN_JUL19
             if (bigControl)
                 bigControl->SetTexture(xStrHash(buffer));
             if (bigTextControl) {
@@ -2139,6 +2152,7 @@ bool zUICustomArtworkManager::HandleEvent(xBase* from, U32 toEvent, const F32*, 
                     nextDescription = "";
                 lastDescriptionValid = nextDescription[0] != '\0';
             }
+#endif
             return false;
         }
 
@@ -2190,9 +2204,11 @@ bool zUICustomArtworkManager::HandleEvent(xBase* from, U32 toEvent, const F32*, 
             items[activeItem]->Signal(eEventFailure);
         break;
 
+#if !IN_JUL19
     case eEventUISignalEnlargeWindow:
         if (bigTextControl)
             bigTextControl->Signal(lastDescriptionValid ? eEventSuccess : eEventFailure);
+#endif
     }
 
     return true;
@@ -2211,12 +2227,14 @@ void zUICustomArtworkManager::PreUpdate(F32 dt)
         }
     }
 
+#if !IN_JUL19
     if (nextDescription && control->GetTexture().IsReady()) {
         bigTextControl->SetText(nextDescription);
         if (bigControl && bigControl->visible)
             bigTextControl->Signal(lastDescriptionValid ? eEventSuccess : eEventFailure);
         nextDescription = NULL;
     }
+#endif
 }
 
 void zUICustomArtworkManager::UpdateImages()

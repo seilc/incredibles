@@ -3,6 +3,9 @@
 
 #include "zUICustom.h"
 #include "xCounter.h"
+#if IN_JUL19
+#include "xFont.h"
+#endif
 #include "xSnd.h"
 
 class zUIImage;
@@ -222,6 +225,9 @@ public:
 private:
     U32 controlCount;
     U32 currPlayer;
+#if IN_JUL19
+    xtextbox tbs[10];
+#endif
 };
 
 class zUICustomSecretsScreenControl : public zUICustom
@@ -286,16 +292,20 @@ private:
     S32 numItems;
     zUIImage** items;
     zUIImage* control;
+#if !IN_JUL19
     zUIImage* bigControl;
     zUIText* bigTextControl;
     const char* nextDescription;
+#endif
     S32 activeItem;
     S32 selectedArtwork;
     S32 displayIndex;
     F32 timeBeforeScroll;
     bool lastScrollUp;
     bool delayScroll;
+#if !IN_JUL19
     bool lastDescriptionValid;
+#endif
 };
 
 enum ePauseType
