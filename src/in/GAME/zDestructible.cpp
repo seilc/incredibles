@@ -17,6 +17,9 @@
 #include "xString.h"
 #include "xstransvc.h"
 #include "zBase.h"
+#if IN_JUL19
+#include "zBulletTime.h"
+#endif
 #include "zCombo.h"
 #include "zEntSimpleObj.h"
 #include "zGlobals.h"
@@ -43,18 +46,34 @@ F32 HIT_TO_DESTROY_TIME = 0.5f;
 F32 Y_VELOCITY = 40.0f;
 F32 RESPAWN_THRESHOLD = EPSILON;
 
+#if IN_JUL19
+void UpdateModelBound(xEnt* ent, xModelInstance* model)
+#else
 void UpdateModelBound(xEnt* ent, xModelInstance* model, bool gridUpdate)
+#endif
 {
+#if IN_JUL19
+    xBoxForModelLocal(ent->bound.box.box, model, false);
+#else
     xBoxForModelLocal(ent->bound.box.box, model, true);
+#endif
     ent->bound.mat = (xMat4x3*)model->Mat;
     xQuickCullForBound(&ent->bound.qcd, &ent->bound);
     xBoundUpdate(&ent->bound);
+#if !IN_JUL19
     if (gridUpdate) {
+#endif
         zGridUpdateEnt(ent);
+#if !IN_JUL19
     }
+#endif
 }
 
+#if IN_JUL19
+void LoadModel(xEnt* ent, U32 modelID)
+#else
 void LoadModel(xEnt* ent, U32 modelID, bool gridUpdate)
+#endif
 {
     RpAtomic* imodel = (RpAtomic*)xSTFindAsset(modelID);
     if (imodel) {
@@ -68,14 +87,22 @@ void LoadModel(xEnt* ent, U32 modelID, bool gridUpdate)
         ent->model->Flags &= (U16)~ModelInstance_NoRender;
         ent->model->Pipe.Flags |= ePIPEFORCEOPAQUE_BLEND;
         ent->model->modelID = modelID;
+#if IN_JUL19
+        UpdateModelBound(ent, ent->model);
+#else
         if (gridUpdate)
             UpdateModelBound(ent, ent->collModel ? ent->collModel : ent->model, true);
+#endif
     }
 }
 
 void SwapModelThroughState(xEnt* ent, zDestructibleState* state, zDestructible* dest)
 {
+#if IN_JUL19
+    if (ent->model != state->model) {
+#else
     if (ent->model->modelID != state->model->modelID) {
+#endif
         state->model->Scale = ent->model->Scale;
         state->model->BoneIndex = ent->model->BoneIndex;
         state->model->BoneCount = ent->model->BoneCount;
@@ -84,6 +111,9 @@ void SwapModelThroughState(xEnt* ent, zDestructibleState* state, zDestructible* 
         state->model->anim_coll = ent->model->anim_coll;
         *state->model->Mat = *ent->model->Mat;
         state->model->Flags &= (U16)~ModelInstance_NoRender;
+#if IN_JUL19
+        state->model->LightKit = ent->model->LightKit;
+#else
         if ((state->model->Pipe.Flags & eLIGHT_MASK) == ePIPELIGHT_PRELIGHTONLY) {
             state->model->LightKit = NULL;
         } else {
@@ -95,17 +125,27 @@ void SwapModelThroughState(xEnt* ent, zDestructibleState* state, zDestructible* 
                 }
             }
         }
+#endif
         state->model->Pipe.Flags |= ePIPEFORCEOPAQUE_BLEND;
         state->model->Surf = ent->model->Surf;
         *ent->model = *state->model;
+#if IN_JUL19
+        UpdateModelBound(ent, state->model);
+#endif
         if (ent->collModel) {
+#if IN_JUL19
+            if (state->model == dest->base_model) {
+#else
             if (state->model->Data == dest->base_model->Data && dest->base_collision) {
+#endif
                 *ent->collModel = *dest->base_collision;
             } else {
                 *ent->collModel = *state->model;
             }
         }
+#if !IN_JUL19
         UpdateModelBound(ent, ent->collModel ? ent->collModel : ent->model, false);
+#endif
     }
 }
 
@@ -235,9 +275,17 @@ void zDestructibleAsset_Reset(zDestructible*& dest, xEnt* ent)
         return;
     }
 
+#if IN_JUL19
+    xDestructibleAssetState* d_states = (xDestructibleAssetState*)&dest->asset->states;
+#endif
+
     if (dest->dstates[dest->curstateidx].model && dest->dstates[dest->curstateidx].model->LightKit) {
         ent->model->LightKit = dest->dstates[dest->curstateidx].model->LightKit;
+#if IN_JUL19
+        UpdateModelBound(ent, ent->model);
+#else
         UpdateModelBound(ent, ent->collModel ? ent->collModel : ent->model, true);
+#endif
     }
 
     dest->cur_hit_pts = 0;
@@ -260,10 +308,12 @@ void zDestructibleAsset_Reset(zDestructible*& dest, xEnt* ent)
     dest->active = true;
     dest->base_modelID = ent->model->modelID;
 
+#if !IN_JUL19
     ent->model->FadeEnd = dest->dstates[0].model->FadeEnd;
     ent->model->FadeStart = dest->dstates[0].model->FadeStart;
 
     xDestructibleAssetState* d_states = (xDestructibleAssetState*)&dest->asset->states;
+#endif
     for (U32 i = 0; i < dest->asset->nstates; i++) {
         RpAtomic* imodel = (RpAtomic*)xSTFindAsset(d_states->modelID);
         if (imodel) {
@@ -356,15 +406,24 @@ void zDestructibleAsset_Init(U32 assetID, zDestructible*& dest, xEnt* ent, U32)
             dest->dstates[i].animList->animData = (void**)xMEMALLOC(ds_state_anim_list->nanimations * sizeof(void*), 0);
         }
 
+#if IN_JUL19
+        RpAtomic* imodel = (RpAtomic*)xSTFindAsset(d_states->modelID);
+        if (!imodel) {
+            imodel = (RpAtomic*)xSTFindAsset(xStrHashCat(d_states->modelID, ".dff"));
+        }
+#else
         U32 modelID = d_states->modelID;
         RpAtomic* imodel = (RpAtomic*)xSTFindAsset(modelID);
         if (!imodel) {
             modelID = xStrHashCat(d_states->modelID, ".dff");
             imodel = (RpAtomic*)xSTFindAsset(modelID);
         }
+#endif
 
         dest->dstates[i].model = xEntLoadModel(NULL, imodel);
+#if !IN_JUL19
         dest->dstates[i].model->modelID = modelID;
+#endif
 
         xDestructibleAssetNextState(d_states, ds_state_anim_list);
     }
@@ -420,7 +479,9 @@ static void zDestructible_Swap(xEnt* ent, zDestructible* dest, xVec3& initial_ve
 
 static void zDestructible_StartSwitchStatesSounds(xEnt* ent, zDestructible* dest)
 {
+#if !IN_JUL19
     if (dest->dstates[dest->curstateidx].sh_handle_hit_switch == XSNDMGR_INVALID_SND_HANDLE)
+#endif
         dest->dstates[dest->curstateidx].sh_handle_hit_switch = xSndMgrPlay(dest->dstates[dest->curstateidx].sg_handle_hit_switch, xSnd_FOLLOW, &ent->frame->mat.pos, NULL, ent);
     if (dest->dstates[dest->curstateidx].sg_fx_id_switch) {
         xSoundFX* soundfxswitch = xSoundFXGet(dest->dstates[dest->curstateidx].sg_fx_id_switch);
@@ -459,29 +520,35 @@ static void zDestructible_StopSounds(xEnt* ent, zDestructible* dest)
     }
 }
 
+#if !IN_JUL19
 static void zDestructible_StopAllIdleSounds(xEnt* ent, zDestructible* dest)
 {
-#if !IN_JUL19
     if (dest->sh_handle_idle != XSNDMGR_INVALID_SND_HANDLE) {
         xSndMgrStop(dest->sh_handle_idle);
     }
-#endif
 
     for (U32 i = 0; i < dest->nstates; i++) {
         if (dest->dstates[i].sh_handle_idle != XSNDMGR_INVALID_SND_HANDLE)
             xSndMgrStop(dest->dstates[i].sh_handle_idle);
     }
 }
+#endif
 
 static void zDestructible_StartSounds(xEnt* ent, zDestructible* dest)
 {
+#if !IN_JUL19
     if (dest->dstates[dest->curstateidx].sh_handle_idle == XSNDMGR_INVALID_SND_HANDLE) {
+#endif
         dest->dstates[dest->curstateidx].sh_handle_idle = xSndMgrPlay(dest->dstates[dest->curstateidx].sg_handle_idle, xSnd_FOLLOW, &ent->frame->mat.pos, NULL, ent);
+#if !IN_JUL19
     }
 
     if (dest->dstates[dest->curstateidx].sh_handle_hit == XSNDMGR_INVALID_SND_HANDLE) {
+#endif
         dest->dstates[dest->curstateidx].sh_handle_hit = xSndMgrPlay(dest->dstates[dest->curstateidx].sg_handle_hit, xSnd_FOLLOW, &ent->frame->mat.pos, NULL, ent);
+#if !IN_JUL19
     }
+#endif
 
     if (dest->dstates[dest->curstateidx].sg_fx_id) {
         xSoundFX* soundfx = xSoundFXGet(dest->dstates[dest->curstateidx].sg_fx_id);
@@ -542,7 +609,9 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
 
     switch (toEvent) {
     case eEventSceneBegin:
-#if !IN_JUL19
+#if IN_JUL19
+        xSndMgrPlay(dest->sg_handle_idle, 0, &ent->frame->mat.pos, NULL, ent);
+#else
         dest->sh_handle_idle = xSndMgrPlay(dest->sg_handle_idle, 0, &ent->frame->mat.pos, NULL, ent);
 #endif
         break;
@@ -592,7 +661,9 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
         }
 
         zDestructible_StopSounds(ent, dest);
+#if !IN_JUL19
         zDestructible_StopAllIdleSounds(ent, dest);
+#endif
 
         zDestructible_Swap(ent, dest, ent->frame->vel, false);
 
@@ -602,7 +673,11 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
 
         if (dest->dstates[dest->curstateidx].percent != 100) {
             xSurface* surf = ent->model->Surf;
+#if IN_JUL19
+            LoadModel(ent, dest->base_modelID);
+#else
             LoadModel(ent, dest->base_modelID, false);
+#endif
             ent->model->Surf = surf;
 
             zEntEvent(ent, ent, eEventCollisionOff);
@@ -616,13 +691,24 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
         zEntEvent(from, from, eEventDestroy);
         dest->timer = RESPAWN_THRESHOLD;
 
+#if IN_JUL19
+        if (dest->flags & 0x1) {
+            if (!zBulletTime_IsActive()) {
+                zBulletTime_Activate(true);
+                zBulletTime_SetCameraFlags(en_BULLET_TIME_CAM_FOLLOW_PLAYER);
+            }
+        }
+#endif
+
         if (dest->flags & 0x2) {
             zCombo_Add(1.0f, eComboType_NonDecreasing);
         }
 
+#if !IN_JUL19
         if (dest->dstates[dest->curstateidx].percent != 100) {
             zEntEvent(ent, ent, eEventDisable);
         }
+#endif
         break;
     }
     case eEventHit:
@@ -660,25 +746,23 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
         }
         break;
     }
+#if !IN_JUL19
     case eEventVisible:
     case eEventCollision_Visible_On:
     case eEventFastVisible:
-#if !IN_JUL19
         if (dest->sh_handle_idle == XSNDMGR_INVALID_SND_HANDLE) {
             dest->sh_handle_idle = xSndMgrPlay(dest->sg_handle_idle, 0, &ent->frame->mat.pos, NULL, ent);
         }
-#endif
 
         zDestructible_StartSounds(ent, dest);
         break;
     case eEventInvisible:
     case eEventCollision_Visible_Off:
     case eEventFastInvisible:
-#if !IN_JUL19
         xSndMgrStop(dest->sh_handle_idle);
-#endif
         zDestructible_StopSounds(ent, dest);
         break;
+#endif
     }
 }
 
