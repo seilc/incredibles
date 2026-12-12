@@ -14,8 +14,13 @@ struct xCutsceneAudioTrack
 {
     U32 uLeftSoundId;
     U32 uRightSoundId;
+#if IN_JUL19
+    char szLeftSound[28];
+    char szRightSound[28];
+#else
     char szLeftSound[60];
     char szRightSound[60];
+#endif
 };
 
 struct xCutsceneInfo

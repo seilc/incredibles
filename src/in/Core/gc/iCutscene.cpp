@@ -21,6 +21,7 @@ void iCSSoundSetup(xCutscene* csn)
 
     csn->SndAssetID[0] = csn->Info->AudioTracks[eMyRegion].uLeftSoundId;
     csn->SndAssetID[1] = csn->Info->AudioTracks[eMyRegion].uRightSoundId;
+#if !IN_JUL19
     csn->useDefaultTrack = false;
     csn->useDefaultTrackID = 0;
 
@@ -33,6 +34,7 @@ void iCSSoundSetup(xCutscene* csn)
                 break;
             }
     }
+#endif
 
     dataIndex = 0;
     bool bLeftFound = false;
@@ -46,16 +48,21 @@ void iCSSoundSetup(xCutscene* csn)
             if (data->AssetID == csn->SndAssetID[0]) {
                 bLeftFound = true;
             }
+#if IN_JUL19
+            csn->SndNumChannel++;
+#endif
         }
         data = (xCutsceneData*)((U8*)data + sizeof(xCutsceneData) + ((data->ChunkSize + 15) & ~15));
         dataIndex++;
     }
 
+#if !IN_JUL19
     if (csn->SndAssetID[0] != 0xFFFFFFFF)
         csn->SndNumChannel++;
     if (csn->SndAssetID[1] != 0xFFFFFFFF) {
         csn->SndNumChannel++;
     }
+#endif
 
     if (!bLeftFound) {
         csn->SndAssetID[0] = uDefaultLeftTrack;
@@ -77,7 +84,11 @@ void* iCSSoundGetData(U32 assetID, U32* len)
     U32 dataIndex, numData;
     S32 channel = -1, chunk, i;
 
+#if IN_JUL19
+    for (i = 0; csn->SndAssetID[i] != 0 && i < 2; i++) {
+#else
     for (i = 0; csn->SndAssetID[i] != 0xFFFFFFFF && i < 2; i++) {
+#endif
         if (csn->SndAssetID[i] == assetID) {
             channel = i;
             chunk = csn->SndChannelReq[channel];
@@ -227,7 +238,9 @@ S32 iCSLoadStep(xCutscene* csn)
                     csn->Data[csn->DataLoading].DataType |= k_XCUTSCENEDATA_LOADED;
                     csn->DataLoading++;
                     csn->GotData = FALSE;
+#if !IN_JUL19
                     csn->Stream->ChunkIndex = -1;
+#endif
                 } else {
                     iCSFileAsyncRead(csn, csn->AlignBuf, (csn->Data[csn->DataLoading].ChunkSize + 0x7FF) & ~0x7FF);
                     csn->GotData = TRUE;
@@ -251,27 +264,41 @@ S32 iCSLoadStep(xCutscene* csn)
 
                 if (csn->SndAssetID[0] && csn->SndAssetID[1]) {
                     xSndGroup* pLeftGroup = xSndMgr_AllocGroup(1);
+#if IN_JUL19
+                    pLeftGroup->aSndGroupInfo[0].uSoundNameHash = csn->SndAssetID[0];
+#endif
                     pLeftGroup->header.eSoundCategory = xSndCat_CUTSCENE;
+#if !IN_JUL19
                     pLeftGroup->header.uPriority = 254;
                     pLeftGroup->aSndGroupInfo[0].uSoundNameHash = csn->SndAssetID[0];
+#endif
                     xSndGroupHandle leftSoundGroup = xSndMgr_GetHandle(pLeftGroup);
 
                     xSndGroup* pRightGroup = xSndMgr_AllocGroup(1);
                     pRightGroup->aSndGroupInfo[0].uSoundNameHash = csn->SndAssetID[1];
+#if !IN_JUL19
                     pRightGroup->header.uPriority = 254;
+#endif
                     pRightGroup->header.eSoundCategory = xSndCat_CUTSCENE;
                     xSndGroupHandle rightSoundGroup = xSndMgr_GetHandle(pRightGroup);
 
+#if !IN_JUL19
                     csn->SndChannelReq[0] = 0;
                     csn->SndChannelReq[1] = 0;
+#endif
 
                     csn->SndHandle[0] = xSndMgrPlay(leftSoundGroup, xSnd_CUTSCENE | xSnd_PANLEFT, NULL);
                     csn->SndHandle[1] = xSndMgrPlay(rightSoundGroup, xSnd_CUTSCENE | xSnd_PANRIGHT, NULL);
                 } else {
                     xSndGroup* pLeftGroup = xSndMgr_AllocGroup(1);
+#if IN_JUL19
+                    pLeftGroup->aSndGroupInfo[0].uSoundNameHash = csn->SndAssetID[0];
+#endif
                     pLeftGroup->header.eSoundCategory = xSndCat_CUTSCENE;
+#if !IN_JUL19
                     pLeftGroup->header.uPriority = 254;
                     pLeftGroup->aSndGroupInfo[0].uSoundNameHash = csn->SndAssetID[0];
+#endif
                     xSndGroupHandle leftSoundGroup = xSndMgr_GetHandle(pLeftGroup);
                     csn->SndHandle[0] = xSndMgrPlay(leftSoundGroup, xSnd_CUTSCENE, NULL);
                     csn->SndHandle[1] = XSNDMGR_INVALID_SND_HANDLE;
@@ -297,11 +324,13 @@ S32 iCSLoadStep(xCutscene* csn)
         csn->DataLoading = -3;
     }
 
+#if !IN_JUL19
     for (U32 i = 0; csn->SndHandle[i] != XSNDMGR_INVALID_SND_HANDLE && i < 2; i++) {
         if (!xSndMgrIsReady(csn->SndHandle[i])) {
             return 0;
         }
     }
+#endif
 
     csn->Ready = TRUE;
     return 1;

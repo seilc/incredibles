@@ -621,7 +621,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xVolume.cpp"),
             GameObject(Matching, "in/Core/gc/iAnimSKB.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iAsync.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iCutscene.cpp"),
+            GameObject(Matching, "in/Core/gc/iCutscene.cpp"),
             GameObject(Matching, "in/Core/gc/iDraw.cpp"),
             GameObject(Matching, "in/Core/gc/iEnv.cpp"),
             GameObject(Matching, "in/Core/gc/iFile.cpp"),
