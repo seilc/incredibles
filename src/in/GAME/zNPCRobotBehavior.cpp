@@ -15,6 +15,9 @@
 #include "xCollideSweptSphere.h"
 #include "zBomb.h"
 #include "zScene.h"
+#if IN_JUL19
+#include "xIm3DHelper.h"
+#endif
 
 #include "decomp.h"
 
@@ -51,11 +54,13 @@ namespace zNPC
         set_state("SJ_L_JumpCycle01", 0.15f, NULL);
     }
 
+#if !IN_JUL19
     bool timebomb_death::runnable(F32 dt)
     {
         return owner->get_combat()->currentHitPoints <= 0 &&
                (explode_timer > 0.0f || zThrowableSystemFindRunningThrow(owner) != -1);
     }
+#endif
 
     void timebomb_death::update(F32 dt)
     {
@@ -81,6 +86,44 @@ namespace zNPC
         set_state("TD_L_Death01", 0.15f, NULL);
     }
 
+#if IN_JUL19
+    // GUESSED NAMES: locals
+    void timebomb_death::render_extra()
+    {
+        xFXHighDynamicRangeBrighten(true);
+        xColor color = { 255, 255, 255, 128 };
+        if (flash_timer > 0.0f) {
+            xVec3 pos = bone_offset;
+            xMat3x3RMulVec(&pos, (xMat3x3*)&owner->model->Mat[which_bone + 1], &pos);
+            xVec3Add(&pos, &pos, (xVec3*)&owner->model->Mat[which_bone + 1].pos);
+            xMat3x3RMulVec(&pos, (xMat3x3*)owner->model->Mat, &pos);
+            xVec3Add(&pos, &pos, (xVec3*)&owner->model->Mat->pos);
+
+            xVec3 right = xVec3::m_UnitAxisX * light_width * 0.5f;
+            xVec3 up = xVec3::m_UnitAxisY * light_height * 0.5f;
+            xMat3x3RMulVec(&right, (xMat3x3*)&owner->model->Mat[which_bone + 1], &right);
+            xMat3x3RMulVec(&right, (xMat3x3*)owner->model->Mat, &right);
+            xMat3x3RMulVec(&up, (xMat3x3*)&owner->model->Mat[which_bone + 1], &up);
+            xMat3x3RMulVec(&up, (xMat3x3*)owner->model->Mat, &up);
+
+            U32 old_cull = xIm3DHelperSetRenderState(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
+            U32 old_src = xIm3DHelperSetRenderState(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+            U32 old_dst = xIm3DHelperSetRenderState(rwRENDERSTATEDESTBLEND, rwBLENDONE);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, light_raster);
+
+            RwIm3DVertex vert[4];
+            xIm3DHelperMakeQuadStrip(vert, pos, right, up, color);
+            RwIm3DTransform(vert, 4, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+            RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
+            RwIm3DEnd();
+
+            xIm3DHelperRestoreRenderState(old_cull, rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
+            xIm3DHelperRestoreRenderState(old_src, rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+            xIm3DHelperRestoreRenderState(old_dst, rwRENDERSTATEDESTBLEND, rwBLENDONE);
+        }
+        xFXHighDynamicRangeBrighten(false);
+    }
+#else
     void timebomb_death::render()
     {
         if (flash_timer > 0.0f) {
@@ -95,6 +138,7 @@ namespace zNPC
     {
         z::free_model(eye_model);
     }
+#endif
 
     bool timebomb_death::damage(zCombatDamageInfo& damageInfo)
     {
@@ -127,11 +171,37 @@ namespace zNPC
         owner->get_parameter("ExplodeTimer", &max_timer, 5.0f);
         explode_timer = max_timer;
 
+#if IN_JUL19
+        owner->get_parameter("LightBoneOffset", &bone_offset, xVec3::m_Null);
+#endif
+
         S32 bone;
+#if IN_JUL19
+        owner->get_parameter("LightBone", &bone, 1);
+#else
         owner->get_parameter("EyeBone", &bone, 1);
+#endif
         which_bone = bone;
 
+#if IN_JUL19
+        owner->get_parameter("LightWidth", &light_width, 1.0f);
+        owner->get_parameter("LightHeight", &light_height, 1.0f);
+#endif
+
         const char* name;
+#if IN_JUL19
+        owner->get_parameter("LightTexture", &name, "bot_light");
+        RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash(name)); // GUESSED NAME
+        if (texture) {
+            light_raster = texture->raster;
+        } else {
+            light_raster = NULL;
+        }
+
+        owner->get_parameter("BeepSoundGroup", &name, "bot_beep");
+        beep_group = xSndMgrGetSoundGroup(xStrHash(name));
+        flash_timer = 0.0f;
+#else
         owner->get_parameter("EyeModel", &name, NULL);
         if (name) {
             eye_model = z::get_model(name);
@@ -140,6 +210,7 @@ namespace zNPC
             beep_group = xSndMgrGetSoundGroup(xStrHash(name));
             flash_timer = 0.0f;
         }
+#endif
     }
 
     void timebomb_death::reset()
@@ -161,7 +232,11 @@ namespace zNPC
     }
 
     xDecal::emit_context physics_death::context;
+#if IN_JUL19
+    static light_dust::config dust_config;
+#else
     static light_dust::config npc_robot_dust_config;
+#endif
 
     void physics_death::static_setup()
     {
@@ -191,12 +266,21 @@ namespace zNPC
         run = false;
         landed = false;
         light_dust::setup();
+#if IN_JUL19
+        dust_config = light_dust::default_config;
+        dust_config.glow = 0.08f;
+        dust_config.size_delta = 0.5f;
+        dust_config.slow = 14.0f;
+        dust_config.velocity_max = 4.0f;
+        dust_config.velocity_min = 3.0f;
+#else
         npc_robot_dust_config = light_dust::default_config;
         npc_robot_dust_config.glow = 0.08f;
         npc_robot_dust_config.size_delta = 0.5f;
         npc_robot_dust_config.slow = 14.0f;
         npc_robot_dust_config.velocity_max = 4.0f;
         npc_robot_dust_config.velocity_min = 3.0f;
+#endif
     }
 
     bool physics_death::have_landed()
@@ -227,7 +311,11 @@ namespace zNPC
             xVec3 normal = physics->get_normal();
             xVec3 position = *xEntGetCenter(owner);
             position.y -= owner->bound.sph.r;
+#if IN_JUL19
+            light_dust::emit(position, normal, dust_emit_remaining, g_O3, dt, &dust_config);
+#else
             light_dust::emit(position, normal, dust_emit_remaining, g_O3, dt, &npc_robot_dust_config);
+#endif
 
             xMat4x3 mat;
             xMat3x3LookAt(&mat, &normal, &g_O3);
@@ -596,8 +684,10 @@ namespace zNPC
     {
         switch (toEvent) {
         case eEventExplode:
+#if !IN_JUL19
             owner->damage(zCombatDamageInfo(from, owner->get_combat()->currentHitPoints, zHS_GENERAL, zHT_GENERAL,
                                             xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0));
+#endif
             owner->get_combat()->currentHitPoints = 0;
             if (toParam && !xfeq0(toParam[0])) {
                 hurt_things = false;
@@ -614,8 +704,10 @@ namespace zNPC
         owner->get_parameter("DamageRadius", &damage_radius, 5.0f);
         damage_radius_2 = xsqr(damage_radius);
         owner->get_parameter("Damage", &damage, 10);
+#if !IN_JUL19
         owner->get_parameter("NeverHurtThings", &never_hurt_things, false);
         hurt_things = !never_hurt_things;
+#endif
         shrapnel_death::setup();
     }
 
@@ -624,7 +716,11 @@ namespace zNPC
         set_state(owner->model->Anim->Table->StateList->Name, 0.15f, NULL);
         if (hurt_things) {
             sphere_damage(owner, owner->frame->mat.pos, damage_radius, damage, velocity_away, velocity_up);
+#if IN_JUL19
+        } else {
+#else
         } else if (!never_hurt_things) {
+#endif
             hurt_things = true;
         }
         shrapnel_death::enter_state(prev_behavior);

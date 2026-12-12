@@ -41,11 +41,21 @@ namespace zNPC
         S8 which_bone;
         F32 explode_timer;
         F32 max_timer;
+#if IN_JUL19
+        F32 light_height; // GUESSED NAME
+        F32 light_width; // GUESSED NAME
+#endif
         F32 flash_timer;
         explode* explode_state;
+#if IN_JUL19
+        xVec3 bone_offset;
+        RwRaster* light_raster; // GUESSED NAME
+        xSndGroupHandle beep_group;
+#else
         xSndGroupHandle beep_group;
         xModelInstance* eye_model;
         xVec3 bone_offset;
+#endif
 
         timebomb_death(explode* e)
         {
@@ -60,10 +70,21 @@ namespace zNPC
         virtual void add_states(xAnimTable* table);
         virtual void update(F32 dt);
         virtual void setup();
+#if !IN_JUL19
         virtual void exit();
+#endif
         virtual void reset();
+#if IN_JUL19
+        virtual void render_extra();
+
+        virtual bool runnable(F32)
+        {
+            return owner->get_combat()->currentHitPoints <= 0 && explode_timer > 0.0f;
+        }
+#else
         virtual void render();
         virtual bool runnable(F32 dt);
+#endif
         virtual bool grabbable(GrabType) { return true; }
     };
 
@@ -217,7 +238,9 @@ namespace zNPC
         F32 velocity_away;
         S16 damage;
         bool hurt_things;
+#if !IN_JUL19
         bool never_hurt_things;
+#endif
 
         virtual const char* getName() { return "explode"; }
         virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
@@ -225,11 +248,13 @@ namespace zNPC
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual void setup();
 
+#if !IN_JUL19
         virtual void reset()
         {
             shrapnel_death::reset();
             hurt_things = true;
         }
+#endif
 
         void player_hit()
         {
