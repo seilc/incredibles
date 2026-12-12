@@ -1,6 +1,9 @@
 #include "xCommon.h"
 #include "zNPCCar.h"
 
+#if IN_JUL19
+#include "xCollideSweptSphere.h"
+#endif
 #include "xDecal.h"
 #include "xEvent.h"
 #include "xGrid.h"
@@ -28,7 +31,11 @@ namespace
 
 namespace zNPC
 {
+#if IN_JUL19
+    xIm3DHelperQuadBuffer BrakeLights::quadBuffer;
+#else
     static xIm3DHelperQuadBuffer quadBuffer;
+#endif
     xResponseCurve CarStop::curve;
     static const xColor brake_color = { 255, 255, 255, 128 };
     static z::smoke_trail::smoke_config smoke_config;
@@ -152,8 +159,14 @@ namespace zNPC
     bool CarStop::damage(zCombatDamageInfo& damageInfo)
     {
         if (timer <= 0.0f) {
+#if IN_JUL19
+            if (damageInfo.from->baseType == eBaseTypeNPC) {
+                // BUG: tests the brakes group
+                if (brakesNoiseGroup != ISND_INVALID_SND_GROUP_HANDLE) {
+#else
             if (damageInfo.from->baseType == eBaseTypeNPC || damageInfo.from->baseType == eBaseTypePlayer) {
                 if (crashNoiseGroup != ISND_INVALID_SND_GROUP_HANDLE) {
+#endif
                     xSndMgrPlay(crashNoiseGroup, xSnd_UNIQUE, NULL, NULL, owner);
                 }
             } else {
@@ -364,6 +377,24 @@ namespace zNPC
         xVec3 pos;
         xMat4x3Toworld(&pos, &frame->mat, &collisionSphere.center);
 
+#if IN_JUL19
+        if (frame->getDpos().length2() > 0.0f && (ZPLAYER->frame->mat.pos - pos).length2() < xsqr(3.0f)) {
+            const xSphere* spheres[zPlayer::MAX_EXTRA_SPHERES + 1]; // GUESSED NAME
+            S32 count = ZPLAYER->GetCollisionSpheres(spheres); // GUESSED NAME
+            bool hit = false; // GUESSED NAME
+            for (S32 i = 0; i < count; i++) {
+                xSphereHitsSphere(pos, collisionSphere.r, spheres[i]->center, spheres[i]->r);
+            }
+
+            xSweptSphere sws; // GUESSED NAME
+            xVec3 end = pos + frame->getDpos(); // GUESSED NAME
+            xSweptSpherePrepare(&sws, &pos, &end, collisionSphere.r, false);
+            for (S32 i = 0; i < count && !hit; i++) {
+                hit = xSweptSphereToSphere(&sws, spheres[i]) != 0;
+            }
+
+            if (hit) {
+#else
         xVec3 delta = frame->mat.pos - frame->oldmat.pos;
         delta.length();
 
@@ -371,6 +402,7 @@ namespace zNPC
         coll.flags = k_HIT_CALC_DEPEN;
         xBoundHitsBound(&bound, &ZPLAYER->bound, &coll);
         if ((coll.flags & k_HIT_IT) && coll.depen.length2() > 0.01f) {
+#endif
             zCombatDamageInfo damageInfo;
             damageInfo.from = ZPLAYER;
             damageInfo.damage = 0;
@@ -384,6 +416,9 @@ namespace zNPC
             damageInfo.from = this;
             zCombatDamage(ZPLAYER, damageInfo);
         }
+#if IN_JUL19
+        }
+#endif
     }
 
     void car::update_npc(F32 dt)

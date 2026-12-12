@@ -710,7 +710,7 @@ config.libs = [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zNPCBehavior.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zNPCBehaviorFX.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zNPCBossOmnidroid.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zNPCCar.cpp"),
+            GameObject(Matching, "in/GAME/zNPCCar.cpp"),
             GameObject(Matching, "in/GAME/zNPCCombat.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zNPCFriendly.cpp"),
             GameObject(Matching, "in/GAME/zNPCLobber.cpp"),

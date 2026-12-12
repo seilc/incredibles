@@ -5,6 +5,10 @@
 #include "zNPCBehavior.h"
 #include "zNPCVelocipod.h"
 
+#if IN_JUL19
+class xIm3DHelperQuadBuffer;
+#endif
+
 namespace zNPC
 {
     struct car;
@@ -50,6 +54,10 @@ namespace zNPC
         F32 halfWidth;
         F32 halfHeight;
         bool slowing;
+
+#if IN_JUL19
+        static xIm3DHelperQuadBuffer quadBuffer;
+#endif
 
         virtual void update(F32 dt);
         virtual void setup();
