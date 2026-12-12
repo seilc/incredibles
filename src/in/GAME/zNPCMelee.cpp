@@ -2309,7 +2309,11 @@ namespace zNPC
     {
         common::setup();
         Armor::AddArmor(this);
+#if IN_JUL19
+        weapon = Weapon::AddWeapon(this);
+#else
         weapon = Weapon::AddWeapon(this, projectile_state);
+#endif
     }
 
     void human_throwable::scene_setup()

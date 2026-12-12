@@ -88,13 +88,21 @@ static void human_setup()
 
 static void shielded_setup()
 {
+#if IN_JUL19
+    zNPC::ElectricitySystem::scene_setup();
+#else
     zNPC::ElectricitySystem::setup();
+#endif
     zNPC::setup_teeth();
 }
 
 static void lobber_setup()
 {
+#if IN_JUL19
+    zNPC::ElectricitySystem::scene_setup();
+#else
     zNPC::ElectricitySystem::setup();
+#endif
     zNPC::Weapon::initial_scene_setup();
     zNPC::setup_teeth();
 }

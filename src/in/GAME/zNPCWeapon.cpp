@@ -25,28 +25,73 @@ namespace zNPC
         const xVec3* start;
         const xVec3* end;
         F32 width;
+#if IN_JUL19
+        F32 height;
+        F32 rot;
+#endif
         F32 life;
         F32 width_delta;
+#if IN_JUL19
+        F32 height_delta;
+        F32 u;
+        F32 v;
+#else
         F32 u0;
         F32 v0;
         F32 u1;
         F32 v1;
+#endif
         F32 shift;
         const config* cfg;
         const xVec3* right;
         F32 offset;
+#if IN_JUL19
+        F32 pad1;
+        F32 pad2;
+#else
         U32 color;
         F32 alpha_scale;
+#endif
     };
 
-    ElectricitySystem::config ElectricitySystem::default_config;
-    bool ElectricitySystem::need_setup = true;
-    S32 ElectricitySystem::system_id;
-    RwTexture* ElectricitySystem::texture;
+#if IN_JUL19
+    void ElectricitySystem::scene_setup()
+    {
+        texture = (RwTexture*)xSTFindAsset(xStrHash("electricity"));
 
+        xParticleBatchSystem batch_system;
+        batch_system.context = NULL;
+        batch_system.update = update;
+        batch_system.order_group = IDTAG('H','O','B','O');
+        batch_system.order_index = 0;
+        batch_system.pool_type = PGT_POS_COLOR_SIZE_ROT_UV2;
+        batch_system.rs.src_blend = rwBLENDSRCALPHA;
+        batch_system.rs.dst_blend = rwBLENDINVSRCALPHA;
+        batch_system.rs.flags = ptank_pool::FLAG_ORDERED | ptank_pool::FLAG_BRIGHT;
+        batch_system.rs.texture = texture;
+        batch_system.stride = sizeof(Particle);
+
+        system_id = xPARTICLEBATCHADDSYSTEM(batch_system);
+
+        glow_texture = (RwTexture*)xSTFindAsset(xStrHash("cfg->beam"));
+
+        batch_system.context = NULL;
+        batch_system.update = update;
+        batch_system.order_group = IDTAG('H','O','B','O');
+        batch_system.order_index = 10;
+        batch_system.pool_type = PGT_POS_COLOR_SIZE_ROT_UV2;
+        batch_system.rs.src_blend = rwBLENDSRCALPHA;
+        batch_system.rs.dst_blend = rwBLENDINVSRCALPHA;
+        batch_system.rs.flags = ptank_pool::FLAG_ORDERED | ptank_pool::FLAG_BRIGHT;
+        batch_system.rs.texture = glow_texture;
+        batch_system.stride = sizeof(Particle);
+
+        glow_system_id = xPARTICLEBATCHADDSYSTEM(batch_system);
+#else
     void ElectricitySystem::setup()
     {
         need_setup = true;
+#endif
         default_config.width = 0.2f;
         default_config.height = 0.2f;
         default_config.size_width_delta_min = 1.5f;
@@ -69,6 +114,7 @@ namespace zNPC
         default_config.radius = 0.0f;
     }
 
+#if !IN_JUL19
     void ElectricitySystem::scene_setup()
     {
         need_setup = false;
@@ -88,6 +134,7 @@ namespace zNPC
 
         system_id = xPARTICLEBATCHADDSYSTEM(batch_system);
     }
+#endif
 
     void ElectricitySystem::add_tweaks(const char*, config*)
     {
@@ -101,12 +148,22 @@ namespace zNPC
                                  U8 g, U8 b, const config* cfg, const xVec3* right)
 #endif
     {
+#if IN_JUL19
+        if (!texture) {
+            return;
+        }
+#else
         if (need_setup) {
             scene_setup();
         }
+#endif
 
+#if IN_JUL19
+        F32 time_passed = (1.0f - emit_remaining) / cfg->emit_rate;
+#else
         F32 inv_rate = 1.0f / cfg->emit_rate;
         F32 time_passed = (1.0f - emit_remaining) * inv_rate;
+#endif
         emit_remaining = emit_remaining + cfg->emit_rate * dt;
 
         S32 emit = emit_remaining;
@@ -132,13 +189,27 @@ namespace zNPC
                 p->offset = 2.0f * (cfg->radius * (xurand() - 0.5f));
                 p->right = right;
                 p->end = end_pos;
+#if IN_JUL19
+                p->rot = 2.0f * M_PI * xurand() - M_PI;
+#endif
                 p->life = cfg->lifetime - time_passed;
                 p->width_delta = xurand() * (cfg->size_width_delta_max - cfg->size_width_delta_min) +
                                  cfg->size_width_delta_min;
-                p->width = p->width_delta * time_passed + cfg->width;
-#if !IN_JUL19
-                p->color = (b << 8) + (g << 16) + (r << 24);
+#if IN_JUL19
+                p->height_delta = xurand() * (cfg->size_height_delta_max - cfg->size_height_delta_min) +
+                                  cfg->size_height_delta_min;
 #endif
+                p->width = p->width_delta * time_passed + cfg->width;
+#if IN_JUL19
+                p->height = p->height_delta * time_passed + cfg->height;
+
+                // GUESSED NAMES
+                F32 ru = xurand();
+                F32 rv = xurand();
+                p->u = ru < 0.333f ? 0.0f : (ru < 0.666f ? 0.3333f : 0.6666f);
+                p->v = rv < 0.333f ? 0.0f : (rv < 0.666f ? 0.3333f : 0.6666f);
+#else
+                p->color = (b << 8) + (g << 16) + (r << 24);
                 p->alpha_scale = 255.9f / cfg->lifetime;
 
                 U32 rnd = xrand_RandomInt32();
@@ -161,8 +232,13 @@ namespace zNPC
                     p->v1 = 0.33333334f * v;
                     p->v0 = 0.33333334f + p->v1;
                 }
+#endif
 
+#if IN_JUL19
+                time_passed += 1.0f / cfg->emit_rate;
+#else
                 time_passed += inv_rate;
+#endif
                 p++;
             }
 
@@ -171,6 +247,61 @@ namespace zNPC
         }
     }
 
+#if IN_JUL19
+    S32 ElectricitySystem::update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*)
+    {
+        ptank_pool__pos_color_size_rot_uv2& pool = (ptank_pool__pos_color_size_rot_uv2&)pool_;
+        Particle* p = (Particle*)mem;
+        Particle* end = p + count;
+
+        while (p != end) {
+            p->life -= dt;
+            p->width += p->width_delta * dt;
+            p->height += p->height_delta * dt;
+            if (p->life < 0.0f) {
+                // BUG: copies the next-to-last particle, not the last
+                *p = (--end)[-1];
+                continue;
+            }
+
+            xVec3 start_diff = *p->end - *p->start;
+
+            static struct
+            {
+                xVec3 pos;
+                F32 size;
+            } temp_particle;
+
+            temp_particle.pos = *p->start + start_diff * p->shift + *p->right * p->offset;
+            temp_particle.size = p->width > p->height ? p->width : p->height;
+
+            xIF_SPHERE_VISIBLE(temp_particle.pos.m_RwV3d, temp_particle.size) {
+                pool.next();
+                if (!pool.valid()) {
+                    break;
+                }
+
+                *pool.pos = temp_particle.pos;
+                pool.SetRot(p->rot);
+                pool.color->b = p->cfg->color_b;
+                pool.color->g = p->cfg->color_g;
+                pool.color->r = p->cfg->color_r;
+                if (p->life < p->cfg->alpha_start_fade) {
+                    pool.color->a = 255.0f * p->life / p->cfg->alpha_start_fade;
+                } else {
+                    pool.color->a = 254;
+                }
+                pool.uv[0].assign(p->u, p->v);
+                pool.uv[1].assign(0.333f + p->u, 0.333f + p->v);
+                pool.size->assign(p->width, p->height);
+            }
+
+            p++;
+        }
+
+        return end - (Particle*)mem;
+    }
+#else
     S32 ElectricitySystem::update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*)
     {
         FPTANK_BEGIN(pos_color_size_uv2, pool_);
@@ -220,16 +351,36 @@ namespace zNPC
 
         return p - (Particle*)mem;
     }
+#endif
+
+    ElectricitySystem::config ElectricitySystem::default_config;
+#if !IN_JUL19
+    bool ElectricitySystem::need_setup = true;
+#endif
+    S32 ElectricitySystem::system_id;
+#if IN_JUL19
+    S32 ElectricitySystem::glow_system_id;
+    RwTexture* ElectricitySystem::glow_texture;
+#endif
+    RwTexture* ElectricitySystem::texture;
 
     xAnimFile* Weapon::animExpanding;
     xAnimFile* Weapon::animContracting;
 
     void Weapon::initial_scene_setup()
     {
+#if IN_JUL19
+        ElectricitySystem::scene_setup();
+#else
         ElectricitySystem::setup();
+#endif
     }
 
+#if IN_JUL19
+    Weapon* Weapon::AddWeapon(common* owner)
+#else
     Weapon* Weapon::AddWeapon(common* owner, projectile& projectile_state)
+#endif
     {
         ElectricitySystem::add_tweaks("FX|electricity|", &ElectricitySystem::default_config);
 
@@ -248,12 +399,16 @@ namespace zNPC
         char modelBaseName[100], parameterName[100];
         S32 bone = 0;
         while (true) {
+#if !IN_JUL19
             newWeapon->projectile_state = &projectile_state;
+#endif
             newWeapon->weaponInstance[bone].bone = weaponBone;
 
+#if !IN_JUL19
             owner->get_parameter("WeaponGlowColorR", &newWeapon->glow_r, 116);
             owner->get_parameter("WeaponGlowColorG", &newWeapon->glow_g, 237);
             owner->get_parameter("WeaponGlowColorB", &newWeapon->glow_b, 239);
+#endif
 
             strcpy(modelBaseName, modelName);
             strtok(modelBaseName, ".");
@@ -337,6 +492,7 @@ namespace zNPC
         for (S32 i = 0; i < numWeapon; i++) {
             weaponInstance[i].isActive = true;
 
+#if !IN_JUL19
             for (xModelInstance* it = weaponInstance[i].modelInstance; it; it = it->Next) {
                 it->Alpha = 1.0f;
                 it->BlueMultiplier = 1.0f;
@@ -347,6 +503,7 @@ namespace zNPC
                 it->Scale.z = 1.0f;
                 it->Pipe.Flags &= 0xFFFF;
             }
+#endif
         }
 
         isExclusive = false;
@@ -378,9 +535,11 @@ namespace zNPC
 
     void Weapon::update(F32 dt)
     {
+#if !IN_JUL19
         if (!xEntIsVisible(owner) || (owner->model->Flags & ModelInstance_NoRender)) {
             return;
         }
+#endif
 
         if (!hasBeenSeen && owner->senses.HasTarget()) {
             hasBeenSeen = true;
@@ -389,6 +548,10 @@ namespace zNPC
 
         for (S32 i = 0; i < numWeapon; i++) {
             if (weaponInstance[i].isActive) {
+#if IN_JUL19
+                xMat4x3Mul(&weaponInstance[i].mat, (xMat4x3*)&owner->model->Mat[weaponInstance[i].bone + 1],
+                           (xMat4x3*)owner->model->Mat);
+#endif
                 weaponInstance[i].start =
                     weaponInstance[i].mat.pos + weaponInstance[i].mat.at * ElectricitySystem::default_config.start_offset;
                 weaponInstance[i].end =
@@ -405,6 +568,7 @@ namespace zNPC
                 }
             }
 
+#if !IN_JUL19
             if (projectile_state->flags & 0x20) {
                 F32 percent = projectile_state->koTimer / projectile_state->koTime;
                 for (xModelInstance* it = weaponInstance[i].modelInstance; it; it = it->Next) {
@@ -419,6 +583,7 @@ namespace zNPC
                     it->Pipe.Flags |= eBRIGHT | ePIPEZBUFFER_ZFIRST;
                 }
             }
+#endif
         }
 
         static S32 counter;
@@ -433,8 +598,10 @@ namespace zNPC
         if (hasUpdated && isWeaponAttached) {
             for (S32 i = 0; i < numWeapon; i++) {
                 if (weaponInstance[i].modelInstance && weaponInstance[i].isActive) {
+#if !IN_JUL19
                     xMat4x3Mul(&weaponInstance[i].mat, (xMat4x3*)&owner->model->Mat[weaponInstance[i].bone + 1],
                                (xMat4x3*)owner->model->Mat);
+#endif
                     *(xMat4x3*)weaponInstance[i].modelInstance->Mat = weaponInstance[i].mat;
                     xModelEval(weaponInstance[i].modelInstance);
                     xModelRender(weaponInstance[i].modelInstance);

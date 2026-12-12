@@ -40,11 +40,19 @@ namespace zNPC
         struct Particle;
 
         static config default_config;
+#if !IN_JUL19
         static bool need_setup;
+#endif
         static S32 system_id;
+#if IN_JUL19
+        static S32 glow_system_id;
+        static RwTexture* glow_texture;
+#endif
         static RwTexture* texture;
 
+#if !IN_JUL19
         static void setup();
+#endif
         static void scene_setup();
         static void add_tweaks(const char* prefix, config* cfg);
 #if IN_JUL19
@@ -73,7 +81,9 @@ namespace zNPC
         U8 glow_r;
         U8 glow_g;
         U8 glow_b;
+#if !IN_JUL19
         projectile* projectile_state;
+#endif
         struct
         {
             bool isActive;
@@ -94,7 +104,11 @@ namespace zNPC
         void disable_electricity() { electricity_enabled = false; }
 
         static void initial_scene_setup();
+#if IN_JUL19
+        static Weapon* AddWeapon(common* owner);
+#else
         static Weapon* AddWeapon(common* owner, projectile& projectile_state);
+#endif
 
         virtual const char* getName() { return "Weapon"; }
         virtual void add_states(xAnimTable* table);
