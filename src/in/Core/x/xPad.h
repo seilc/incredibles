@@ -75,6 +75,9 @@ typedef struct _tagxPad
 } xPad;
 
 extern xPad mPad[k_XPAD_MAX];
+#if IN_JUL19
+extern xPad* gDebugPad;
+#endif
 
 S32 xPadInit();
 xPad* xPadEnable(S32 idx);

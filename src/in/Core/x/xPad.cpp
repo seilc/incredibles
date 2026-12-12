@@ -8,6 +8,10 @@
 #include <string.h>
 
 xPad mPad[k_XPAD_MAX];
+#if IN_JUL19
+xPad* gDebugPad;
+xPad* gPlayerPad;
+#endif
 
 S32 xPadInit()
 {
@@ -17,6 +21,9 @@ S32 xPadInit()
         return 0;
     }
 
+#if IN_JUL19
+    gPlayerPad = &mPad[0];
+#endif
     return 1;
 }
 
@@ -106,6 +113,30 @@ S32 xPadUpdate(S32 idx, F32 time_passed)
                 }
             }
         }
+#if IN_JUL19
+        if (p->flags & 0x2) {
+            if (p->analog2.x > -50 && p->analog2.x < 50 && p->analog2.y > -50 && p->analog2.y < 50) {
+                p->ar2d_timer = 0.0f;
+            } else {
+                p->ar2d_timer -= time_passed;
+                if (p->ar2d_timer <= 0.0f) {
+                    p->ar2d_timer = 0.35f;
+                    if (p->analog2.x >= 50) {
+                        new_on |= k_XPAD_RIGHT;
+                    }
+                    else if (p->analog2.x <= -50) {
+                        new_on |= k_XPAD_LEFT;
+                    }
+                    if (p->analog2.y >= 50) {
+                        new_on |= k_XPAD_DOWN;
+                    }
+                    else if (p->analog2.y <= -50) {
+                        new_on |= k_XPAD_UP;
+                    }
+                }
+            }
+        }
+#endif
     }
 
     p->pressed = new_on & ~p->on;

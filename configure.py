@@ -580,7 +580,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xOneLinerManager.cpp"),
             GameObject(Matching, "in/Core/x/xOneLinerPlayer.cpp"),
             GameObject(Matching, "in/Core/x/xordarray.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xPad.cpp"),
+            GameObject(Matching, "in/Core/x/xPad.cpp"),
             GameObject(Matching, "in/Core/x/xParEmitter.cpp"),
             GameObject(Matching, "in/Core/x/xParSys.cpp"),
             GameObject(Matching, "in/Core/x/xPartition.cpp"),
