@@ -12,6 +12,10 @@ ldscript_template: config/JUL19/ldscript.tpl
 # That symbol can be in another object, or in the same object's section (xsavegame's .sbss2).
 # Naming them after the real target lets objects compare per function.
 add_relocations:
+- source: .text:0x80027D7C
+  type: sda21
+  target: "@1184!.sdata2:0x8042C7E4"
+  addend: -4
 - source: .text:0x80027E48
   type: sda21
   target: "@1195!.sdata2:0x8042C7FC"

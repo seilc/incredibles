@@ -543,7 +543,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xDebug.cpp"),
             GameObject(Matching, "in/Core/x/xDecal.cpp"),
             GameObject(Matching, "in/Core/x/xEnt.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xEntBoulder.cpp"),
+            GameObject(Matching, "in/Core/x/xEntBoulder.cpp"),
             GameObject(Matching, "in/Core/x/xEntDrive.cpp"),
             GameObject(Matching, "in/Core/x/xEntMotion.cpp"),
             GameObject(Matching, "in/Core/x/xEnv.cpp"),

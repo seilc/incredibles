@@ -211,8 +211,12 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
     xVec3AddScaled(&ent->vel, &ent->force, dt / ent->basset->mass);
     xVec3Init(&ent->force, 0.0f, 0.0f, 0.0f);
 
+#if IN_JUL19
+    xVec3AddScaled(&ent->bound.sph.center, &ent->vel, dt);
+#else
     xVec3SMul(&sweptDisp, &ent->vel, dt);
     xVec3AddTo(&ent->bound.sph.center, &sweptDisp);
+#endif
 
     xQuickCullForBound(&ent->bound.qcd, &ent->bound);
     zGridUpdateEnt(ent);
@@ -221,6 +225,7 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
 
     ent->collType = k_XENT_COLLTYPE_PC;
 
+#if !IN_JUL19
     bool definitelyBounce = false;
     F32 sweptDistSqr = xVec3Length2(&sweptDisp);
     F32 penAllowed = 0.5f * ent->bound.sph.r;
@@ -239,6 +244,7 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
             }
         }
     }
+#endif
 
     xEntCollide(ent, sc, dt);
 
@@ -370,7 +376,11 @@ void xEntBoulder_Update(xEntBoulder* ent, xScene* sc, F32 dt)
 
     if (!(ent->basset->flags & 0x1)) {
         if (numDepens) {
+#if IN_JUL19
+            if (ent->basset->bounce && depenComp / oldMag < -1.0f + ent->basset->bounce) {
+#else
             if (ent->basset->bounce && (depenComp / oldMag < -1.0f + ent->basset->bounce || definitelyBounce)) {
+#endif
                 F32 afterBounce = xVec3Dot(&newVel, &depenNorm);
                 if (-depenComp > ent->basset->bounceDamp) {
                     xVec3AddScaled(&newVel, &depenNorm, -ent->basset->bounce * depenComp - afterBounce);
