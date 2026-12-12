@@ -252,9 +252,7 @@ namespace zNPC
                                        xVec3::m_Null, xVec3::m_Null);
                 zCombatDamage(owner, info);
             }
-#if IN_JUL19
-            owner->kill();
-#else
+#if !IN_JUL19
             owner->kill(false);
 #endif
             if (death_shrapnel) {
@@ -264,6 +262,21 @@ namespace zNPC
 
         xSphere* extra_spheres[zPlayer::MAX_EXTRA_SPHERES + 1];
         S32 num_spheres = ZPLAYER->GetCollisionSpheres((const xSphere**)extra_spheres);
+#if IN_JUL19
+        for (S32 i = 0; i < num_spheres; i++) {
+            if (xSweptSphereToSphere(&sws, extra_spheres[i])) {
+                zCombat* combat = owner->get_combat();
+                if (combat) {
+                    zCombatDamageInfo info(ZPLAYER, combat->currentHitPoints, zHS_GENERAL, zHT_GENERAL,
+                                           xVec3::m_Null, xVec3::m_Null, xVec3::m_Null);
+                    zCombatDamage(owner, info);
+                }
+                if (death_shrapnel) {
+                    death_shrapnel->initCB(death_shrapnel, owner->model, NULL, NULL);
+                }
+            }
+        }
+#else
         bool player_collision = false;
         for (S32 i = 0; i < num_spheres; i++) {
             if (xSweptSphereToSphere(&sws, extra_spheres[i])) {
@@ -289,21 +302,16 @@ namespace zNPC
                                        xVec3::m_Null, xVec3::m_Null);
                 zCombatDamage(owner, info);
             }
-#if !IN_JUL19
             if (player_damage) {
                 ZPLAYER->Damage(zCombatDamageInfo(owner, player_damage, zHS_GENERAL, zHT_GENERAL, xVec3::m_Null,
                                                   xVec3::m_Null, xVec3::m_Null));
             }
-#endif
-#if IN_JUL19
-            owner->kill();
-#else
             owner->kill(false);
-#endif
             if (death_shrapnel) {
                 death_shrapnel->initCB(death_shrapnel, owner->model, NULL, NULL);
             }
         }
+#endif
     }
 
     void follow_spline_path_tight::setup()
@@ -335,6 +343,11 @@ namespace zNPC
 
     void follow_spline_path_tight::enter_state(const behavior_implementation<common>* prev_behavior)
     {
+#if IN_JUL19
+        if (path && path->spline) {
+            path->spline->project_point(owner->frame->mat.pos, &u, NULL, HUGE);
+        }
+#endif
     }
 
     void follow_spline_path_tight::get_spline_direction()
@@ -652,7 +665,11 @@ namespace zNPC
         }
 
         if (!moved && !freeze_ && speed > 0.0f) {
+#if IN_JUL19
+            if (direction == POSITIVE && path->forwards_count) {
+#else
             if (direction == POSITIVE) {
+#endif
                 S32 i;
                 for (i = 0; i < path->forwards_count; i++) {
                     if (!path->forward_paths[i]->exclusive || !path->forward_paths[i]->used) {
@@ -770,9 +787,11 @@ namespace zNPC
 
     xVec3 follow_spline_path::get_target_offset(const xVec3& position) const
     {
+#if !IN_JUL19
         if (xfeq0(allow_offset_distance)) {
             return xVec3::m_Null;
         }
+#endif
 
         xVec3 to_target = owner->get_target_pos() - position;
         F32 distance = to_target.length();
@@ -1005,7 +1024,11 @@ namespace zNPC
         iModelTagEval(model->Data, &tag, model->Mat, &rotor_mat->pos);
         xMat3x3 rot = *(xMat3x3*)model->Mat;
         xMat3x3Mul(rotor_mat, &rot, (xMat3x3*)&model->Mat[blade_bone + 1]);
+#if IN_JUL19
+        xModelRender(rotor);
+#else
         xModelBucket_Add(rotor);
+#endif
     }
 
     xVec3 velocipod::get_future_position(F32 time) const
@@ -1244,14 +1267,26 @@ namespace zNPC
 
     void rocket_bone::setup()
     {
+#if IN_JUL19
+        setup_base("Fire");
+#else
         setup_base("Rocket");
+#endif
         owner->get_parameter("RocketSpeed", &speed, 5.0f);
         owner->get_parameter("RocketTurnSpeed", &turn_speed, 2.0f);
     }
 
+#if IN_JUL19
+    void rocket_bone::fire()
+#else
     void rocket_bone::fire(xEnt* target)
+#endif
     {
+#if IN_JUL19
+        z::rocket new_rocket(&ZPLAYER->frame->mat.pos, 1.0f, owner, get_position(), get_direction(), turn_speed, speed);
+#else
         z::rocket new_rocket(&target->frame->mat.pos, 1.0f, owner, get_position(), get_direction(), turn_speed, speed);
+#endif
         z::rocket::add(new_rocket);
     }
 
@@ -1277,15 +1312,19 @@ namespace zNPC
         zCombat* combat = get_combat();
         target_shrapnel_hp = combat->currentHitPoints - shrapnel_hitpoint_step;
         shots_left = 0;
+#if !IN_JUL19
         if (use_boss_hud && ZPLAYER->pBossMeter && has_set_stage) {
             ZPLAYER->pBossMeter->set_stage_count(0);
         }
+#endif
         has_set_stage = false;
     }
 
     void viper::setup()
     {
+#if !IN_JUL19
         commonFlags.cast_shadow = false;
+#endif
         flying_npc_generic<common>::setup();
 
         const char* hit_shrapnel_name;
@@ -1302,7 +1341,9 @@ namespace zNPC
 
         zCombat* combat = get_combat();
         target_shrapnel_hp = combat->currentHitPoints - shrapnel_hitpoint_step;
+#if !IN_JUL19
         get_parameter("AnimBlendAngle", &anim_blend_angle, DEG2RAD(15.0f));
+#endif
         get_parameter("ShrapnelHitpointStep", &shrapnel_hitpoint_step, 10);
         get_parameter("UseBossHud", &use_boss_hud, true);
         get_parameter("ViperMPSpeed", &speed, 20.0f);
@@ -1336,9 +1377,11 @@ namespace zNPC
             shot_delay = toParam[1];
             target = (xEnt*)toParamWidget;
             break;
+#if !IN_JUL19
         case eEventTarget:
             target = (xEnt*)toParamWidget;
             break;
+#endif
         case eEventAttack:
             shot_type = LASER;
             shots_left = toParam[0];
@@ -1354,17 +1397,23 @@ namespace zNPC
 
     void viper::update_npc(F32 dt)
     {
+#if IN_JUL19
+        if (shots_left > 0) {
+#else
         if (!target) {
             for (S32 i = 0; i < aim_bones.size(); i++) {
                 aim_bones[i].aim_at(*xEntGetCenter(ZPLAYER), dt);
             }
         } else {
+#endif
             for (S32 i = 0; i < aim_bones.size(); i++) {
                 aim_bones[i].aim_at(*xEntGetCenter(target), dt);
             }
+#if !IN_JUL19
         }
 
         if (shots_left > 0) {
+#endif
             shot_time -= dt;
             while (shot_time < 0.0f && shots_left > 0) {
                 switch (shot_type) {
@@ -1374,8 +1423,14 @@ namespace zNPC
                     }
                     break;
                 case ROCKET:
+#if IN_JUL19
+                    // BUG: counts the laser bones
+                    for (S32 i = 0; i < laser_bones.size(); i++) {
+                        rocket_bones[i].fire();
+#else
                     for (S32 i = 0; i < rocket_bones.size(); i++) {
                         rocket_bones[i].fire(target);
+#endif
                     }
                     break;
                 }
@@ -1403,8 +1458,10 @@ namespace zNPC
 
         flying_npc_generic<common>::update_npc(dt);
 
+#if !IN_JUL19
         F32 angle = xacos(frame->mat.right.dot(xVec3::m_UnitAxisY)) - M_PI_2;
         model->Anim->Single->BilinearLerp[0] = CLAMP(1.0f + angle / anim_blend_angle, 0.0f, 2.0f);
+#endif
     }
 
     const xVec3& viper::get_aim_dir() const
@@ -1452,11 +1509,13 @@ namespace zNPC
 
     void monopod::damage(const zCombatDamageInfo& damageInfo)
     {
+#if !IN_JUL19
         xVec3 velocity = frame->mat.pos - frame->oldmat.pos;
         velocity /= globals.update_dt;
         if (velocity.length2() < 1.0f) {
             return;
         }
+#endif
 
         common::damage(damageInfo);
         if (damageInfo.from == ZPLAYER && ZPLAYER->brain_id == PLAYER_TYPE_INCREDI_BALL) {

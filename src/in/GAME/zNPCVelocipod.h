@@ -289,11 +289,19 @@ namespace zNPC
         virtual void setup();
         virtual bool runnable(F32 dt) { return false; }
 
+#if IN_JUL19
+        void fire();
+#else
         void fire(xEnt* target);
+#endif
 
         static bool is_valid_bone(common* npc, S32 index)
         {
+#if IN_JUL19
+            return bone_behavior::is_valid_bone(npc, index, "FireAimBone");
+#else
             return bone_behavior::is_valid_bone(npc, index, "RocketAimBone");
+#endif
         }
     };
 
@@ -507,7 +515,9 @@ namespace zNPC
         S32 shrapnel_hitpoint_step;
         zShrapnelAsset* hit_shrapnel;
         mutable xVec3 adjusted_aim_direction;
+#if !IN_JUL19
         F32 anim_blend_angle;
+#endif
         enum
         {
             LASER,
