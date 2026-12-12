@@ -6,6 +6,7 @@
 #include "xString.h"
 #include "xstransvc.h"
 #include "zGrid.h"
+#include "xGlobals.h"
 #include "zMain.h"
 #include "zNPCWeapon.h"
 #include "zParticleFXCommon.h"

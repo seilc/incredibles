@@ -3,6 +3,7 @@
 
 #include "zScene.h"
 #include "zCombatSystem.h"
+#include "zGlobals.h"
 #include "zMain.h"
 #include "zTransient.h"
 #include "xstransvc.h"

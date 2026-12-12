@@ -4,6 +4,7 @@
 #include "xRand.h"
 #include "xSndMgr.h"
 #include "zGrid.h"
+#include "zGlobals.h"
 #include "zMain.h"
 #include "xString.h"
 #include "xModelAsset.h"

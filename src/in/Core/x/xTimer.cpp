@@ -4,6 +4,7 @@
 #include "xEvent.h"
 #include "xRand.h"
 #include "zHashes.h"
+#include "zGlobals.h"
 #include "zMain.h"
 #include "zTalkBox.h"
 

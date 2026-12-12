@@ -7,6 +7,7 @@
 #include "xMath.h"
 #include "iDraw.h"
 #include "zGameState.h"
+#include "zGlobals.h"
 #include "zMain.h"
 #include "zMenu.h"
 #include "zRenderState.h"

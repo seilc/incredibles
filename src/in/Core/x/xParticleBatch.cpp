@@ -4,6 +4,7 @@
 #include "xGlobals.h"
 #include "xMemory.h"
 #include "xutil.h"
+#include "zGlobals.h"
 #include "zMain.h"
 
 #include <stdlib.h>

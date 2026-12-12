@@ -8,6 +8,7 @@
 #include "xString.h"
 #include "xstransvc.h"
 #include "zHashes.h"
+#include "xGlobals.h"
 #include "zMain.h"
 #include "zPlayer.h"
 #include "zThrowableSystem.h"

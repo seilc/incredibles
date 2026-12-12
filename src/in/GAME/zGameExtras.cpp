@@ -3,6 +3,7 @@
 
 #include "iSystem.h"
 #include "zHashes.h"
+#include "zGlobals.h"
 #include "zMain.h"
 #include "zGame.h"
 #include "zGameState.h"

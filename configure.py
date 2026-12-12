@@ -745,7 +745,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zSymbol.cpp"),
             GameObject(Matching, "in/GAME/zTalkBox.cpp"),
             GameObject(Matching, "in/GAME/zTaskBox.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zTextBox.cpp"),
+            GameObject(Matching, "in/GAME/zTextBox.cpp"),
             GameObject(Matching, "in/GAME/zTrainCar.cpp"),
             GameObject(Matching, "in/GAME/zTrainPath.cpp"),
             GameObject(Matching, "in/GAME/zTransient.cpp"),

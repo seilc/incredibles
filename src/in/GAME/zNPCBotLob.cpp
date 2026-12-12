@@ -6,6 +6,7 @@
 #include "xString.h"
 #include "xstransvc.h"
 #include "zBomb.h"
+#include "xGlobals.h"
 #include "zMain.h"
 #include "zPlayer.h"
 #include "zshell.h"

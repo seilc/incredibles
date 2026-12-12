@@ -121,12 +121,14 @@ void init_textbox(ztextbox& e)
     e.tb.font.space = a.space.x;
     e.tb.line_space = a.space.y;
 
+#if !IN_JUL19
     if (xSTGetLocalizationEnum() == eRegionKR) {
         e.tb.font.width *= 1.33f;
         e.tb.font.height *= 1.33f;
         e.tb.font.space *= 1.33f;
         e.tb.line_space *= 1.33f;
     }
+#endif
 
     e.tb.font.color = convert(a.color);
 

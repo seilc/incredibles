@@ -6,6 +6,7 @@
 #include "xDebugTweak.h"
 #endif
 #include "xTRC.h"
+#include "zGlobals.h"
 #include "zMain.h"
 #include "iTime.h"
 #include "iTRC.h"

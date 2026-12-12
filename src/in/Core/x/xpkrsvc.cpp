@@ -4,6 +4,9 @@
 #include "xOutputMgr.h"
 #include "xutil.h"
 #include "zHashes.h"
+#if IN_JUL19
+#include "zGlobals.h"
+#endif
 #include "zMain.h"
 
 #include <rwcore.h>

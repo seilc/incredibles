@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "xSoundFX.h"
 
+#include "xGlobals.h"
 #include "zMain.h"
 #include "xSndMgr.h"
 #include "xEvent.h"

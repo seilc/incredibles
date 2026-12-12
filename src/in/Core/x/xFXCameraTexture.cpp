@@ -4,6 +4,7 @@
 #if !IN_JUL19
 #include "iAsync.h"
 #endif
+#include "zGlobals.h"
 #include "zMain.h"
 #include "xLightKit.h"
 #include "iDraw.h"

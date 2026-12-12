@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "zEnv.h"
 
+#include "zGlobals.h"
 #include "zMain.h"
 #include "zSurface.h"
 #include "xSurface.h"

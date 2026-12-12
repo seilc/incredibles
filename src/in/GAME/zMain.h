@@ -1,7 +1,7 @@
 #ifndef ZMAIN_H
 #define ZMAIN_H
 
-#include "zGlobals.h"
+#include "types.h"
 
 typedef enum _tagGameVidMode
 {
@@ -16,7 +16,6 @@ extern S32 GCN_DEMO_PARAM;
 extern eGameVidMode gVidMode;
 extern F32 SECS_PER_VBLANK;
 extern F32 VBLANKS_PER_SEC;
-extern xGlobals* xglobals;
 
 #define ZPLAYER (xglobals->___player_ent_dont_use_directly)
 

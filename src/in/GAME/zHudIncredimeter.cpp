@@ -2,6 +2,7 @@
 #include "zHudIncredimeter.h"
 
 #include "zScene.h"
+#include "xGlobals.h"
 #include "zMain.h"
 #include "zPlayer.h"
 #include "zNPCTypes.h"

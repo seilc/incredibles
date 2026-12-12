@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "zNPCFlyShooter.h"
 
+#include "xGlobals.h"
 #include "zMain.h"
 #include "zRocket.h"
 

@@ -2,6 +2,7 @@
 #include "zPlayerBase.h"
 
 #include "zPlayer.h"
+#include "zGlobals.h"
 #include "zMain.h"
 #include "zConfiguration.h"
 #include "xstransvc.h"

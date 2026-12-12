@@ -2,6 +2,7 @@
 #include "zCamPreset.h"
 
 #include "zCam.h"
+#include "zGlobals.h"
 #include "zMain.h"
 #include "xEvent.h"
 #include "xpkrsvc.h"

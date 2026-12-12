@@ -15,6 +15,7 @@
 #include "zCombat.h"
 #include "zDashPlayer.h"
 #include "zGrid.h"
+#include "xGlobals.h"
 #include "zMain.h"
 #include "zRocket.h"
 

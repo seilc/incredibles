@@ -7,6 +7,7 @@
 #include "xstransvc.h"
 #include "xRand.h"
 #include "iTime.h"
+#include "zGlobals.h"
 #include "zMain.h"
 #include "zMusic.h"
 

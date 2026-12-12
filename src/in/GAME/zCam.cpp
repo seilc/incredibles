@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "zCam.h"
 
+#include "zGlobals.h"
 #include "zMain.h"
 #include "xPointer.h"
 #include "xstransvc.h"
