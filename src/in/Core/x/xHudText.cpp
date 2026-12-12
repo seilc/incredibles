@@ -113,7 +113,7 @@ void text_widget::update(F32 dt)
     tb.bounds.w = rc.size.x;
     tb.bounds.h = rc.size.y;
 
-#if !IN_SEP12
+#if !IN_SEP12 && !IN_JUL19
     if (rc.size.x < 1.0f)
         tb.bounds.w = SCREEN_WIDTH * rc.size.x / FB_XRES;
 
@@ -139,7 +139,34 @@ void text_widget::set_text(const char* intext)
     text[copychars] = '\0';
 }
 
-#if !IN_JUL19
+#if IN_JUL19
+bool fade_text_motive_update(widget& w, motive& m, F32 dt)
+{
+    if (!m.update_time(dt)) {
+        return false;
+    }
+
+    F32 diff = dt * m.delta;
+    bool result;
+
+    F32 remaining = m.max_offset - m.offset;
+
+    if ((diff >= 0.0f && diff >= remaining) || (diff < 0.0f && diff <= remaining)) {
+        *m.value += remaining;
+        m.offset = m.max_offset;
+        result = false;
+    } else {
+        *m.value += diff;
+        m.offset += diff;
+        result = true;
+    }
+
+    text_widget& textWid = (text_widget&)w;
+    textWid.tb.font.color.a = (U8)(0.5 + 255.0f * *m.value);
+    textWid.tb.font.shadowColor.a = (U8)(0.5 + 255.0f * *m.value);
+    return result;
+}
+#else
 bool scale_text_motive_reset(widget& w, motive& m)
 {
     text_widget& textWid = (text_widget&)w;
