@@ -32,9 +32,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+#if !IN_JUL19
 U32 zVarEntryCB_IsSignedIn(void*) { return 0; }
 U32 zVarEntryCB_PendingFriendRequest(void*) { return 0; }
 U32 zVarEntryCB_PendingGameInvite(void*) { return 0; }
+#endif
 
 S32 bad_card_available;
 S32 bad_card_needed;
@@ -50,10 +52,21 @@ namespace
 {
     const char* var_text_BadCard()
     {
+#if IN_JUL19
+        static char buffer[12];
+#else
         static char buffer[64];
+#endif
 
         S32 card = zMenuGetBadCard();
 
+#if IN_JUL19
+        if (card > 0) {
+            sprintf(buffer, "%c", card + '@');
+        } else {
+            strcpy(buffer, "A or B");
+        }
+#else
         if (card == 1) {
             sprintf(buffer, "{i:UI TXT MC1}");
         }
@@ -62,6 +75,7 @@ namespace
         } else {
             sprintf(buffer, "{i:UI TXT MC12}");
         }
+#endif
 
         return buffer;
     }
@@ -112,6 +126,13 @@ namespace
         time[31] = '\0';
         date[31] = '\0';
 
+#if IN_JUL19
+        if (xStricmp(zSaveLoadGameTable[i].label, "Empty") == 0) {
+            sprintf(buffer, "Empty");
+        } else {
+            zSaveLoad_BuildName(buffer, i);
+        }
+#else
         const char* empty_string = xTextFindString(xStrHash("UI TXT SAVE EMPTY SAVE NAME"));
         const char* damaged_save_name = xTextFindString(xStrHash("UI TXT SAVE DAMAGED SAVE NAME"));
         if (xStricmp(zSaveLoadGameTable[i].label, empty_string) == 0) {
@@ -122,11 +143,12 @@ namespace
         } else {
             zSaveLoad_BuildName(buffer, max_len, i);
         }
+#endif
 
         return buffer;
     }
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
     const char* var_text_GameSlot0() { static char buffer[64]; return zVarGameSlotInfo(0, buffer, sizeof(buffer) - 1); }
     const char* var_text_GameSlot1() { static char buffer[64]; return zVarGameSlotInfo(1, buffer, sizeof(buffer) - 1); }
     const char* var_text_GameSlot2() { static char buffer[64]; return zVarGameSlotInfo(2, buffer, sizeof(buffer) - 1); }
@@ -148,29 +170,51 @@ namespace
 
     const char* var_text_MCAccessType()
     {
+#if IN_JUL19
+        static const char* state_text[MAX_SL] = {
+            "Accessing",
+            "Loading data",
+            "Saving data",
+            "Formatting memory card"
+        };
+#else
         static const U32 state_text[MAX_SL] = {
             HASH_UI_TXT_MCACCESSING,
             HASH_UI_TXT_LOADINGDATA,
             HASH_UI_TXT_SAVINGDATA,
             HASH_UI_TXT_MCFORMATTING
         };
+#endif
 
         S32 i = zSaveLoad_getMCAccessType();
+#if IN_JUL19
+        return state_text[i];
+#else
         return xTextFindString(state_text[i]);
+#endif
     }
 
+#if !IN_JUL19
     const char* var_text_MCAutoSaveCard()
     {
         static char buffer[12];
         sprintf(buffer, "%c", zSaveLoadGetAutoSaveCard() + 'A');
         return buffer;
     }
+#endif
 
     const char* var_text_MCSelectedCard()
     {
         static char buffer[32];
 
         S32 currCard = zSaveLoad_getcard();
+#if IN_JUL19
+        if (currCard == -1) {
+            sprintf(buffer, "slot %c or slot %c", 'A', 'B');
+        } else {
+            sprintf(buffer, "slot %c", currCard + 'A');
+        }
+#else
         const char* text = "";
 
         if (currCard == -1)
@@ -181,6 +225,7 @@ namespace
             text = xTextFindString(HASH_UI_TXT_MC2);
 
         strcpy(buffer, text);
+#endif
         return buffer;
     }
 
@@ -357,7 +402,9 @@ namespace
         { { "GameSlot7", 9 }, var_text_GameSlot7 },
         { { "HitCheckpoints", 14 }, var_text_HitCheckpoints },
         { { "MCAccessType", 12 }, var_text_MCAccessType },
+#if !IN_JUL19
         { { "MCAutoSaveCard", 14 }, var_text_MCAutoSaveCard },
+#endif
         { { "MCMaxSpace", 10 }, var_text_MCMaxSpace },
         { { "MCMinSpace", 10 }, var_text_MCMinSpace },
         { { "MCName", 6 }, var_text_MCName },
@@ -441,12 +488,14 @@ zVarEntry zVarEntryTable[] = {
     { eVarEntryUserSelectsYes, 0, "User press Yes/Ok", zVarEntryCB_UserSelectsYes },
     { eVarEntryUserSelectsNo, 0, "User press no", zVarEntryCB_UserSelectsNo },
     { eVarEntryUserSelectsBack, 0, "User press back", zVarEntryCB_UserSelectsBack },
+#if !IN_JUL19
     { eVarEntryStriaghtToMainMenuOnXbox, 0, "Go Straight to Main Menu", zVarEntryCB_StriaghtToMainMenuOnXbox },
     { eVarEntryPlayerType, 0, "Player Type", zVarEntryCB_PlayerType },
     { eVarEntryIsSignedIn, 0, "Is Signed In(0=No, 1=Yes)", zVarEntryCB_IsSignedIn },
     { eVarEntryPendingFriendRequest, 0, "Friend Request Received", zVarEntryCB_PendingFriendRequest },
     { eVarEntryPendingGameInvite, 0, "Game Invite Received", zVarEntryCB_PendingGameInvite },
     { eVarEntryShowEnglishVideos, 0, "Show English Videos", zVarEntryCB_ShowEnglishVideos },
+#endif
     { 0, 0, NULL, NULL }
 };
 
@@ -469,7 +518,11 @@ U32 zVarEntryCB_SndMode(void*)
 U32 zVarEntryCB_SndMusicVol(void*)
 {
     U32 volume;
+#if IN_JUL19
+    F32 floatVol = xSndMgrGetVolume(xSndCat_MUSIC);
+#else
     F32 floatVol = xSndMgrGetUserVolume(xSndCat_MUSIC);
+#endif
     floatVol *= 10.0f;
     volume = (U32)(0.5f + floatVol);
     return volume;
@@ -478,7 +531,11 @@ U32 zVarEntryCB_SndMusicVol(void*)
 U32 zVarEntryCB_SndFXVol(void*)
 {
     U32 volume;
+#if IN_JUL19
+    F32 floatVol = xSndMgrGetVolume(xSndCat_GAME_3D);
+#else
     F32 floatVol = xSndMgrGetUserVolume(xSndCat_GAME_3D);
+#endif
     floatVol *= 10.0f;
     volume = (U32)(0.5f + floatVol);
     return volume;
@@ -514,11 +571,13 @@ U32 zVarEntryCB_SubtitlesOn(void*)
     return globals.option_subtitles & 1;
 }
 
+#if !IN_JUL19
 DECOMP_FORCEACTIVE(
     "Accessing",
     "Saving data",
     "Loading data",
     "Formatting memory card")
+#endif
 
 U32 zVarEntryCB_CurrentSceneLetter(void*)
 {
@@ -594,8 +653,10 @@ U32 zVarEntryCB_IsMNUS(void*)
 U32 zVarEntryCB_UserSelectsYes(void*)
 {
     U32 result = g_promptUserSelection == 0 ? 1U : 0U;
+#if !IN_JUL19
     if (result)
         g_promptUserSelection = -1;
+#endif
 
     return result;
 }
@@ -603,8 +664,10 @@ U32 zVarEntryCB_UserSelectsYes(void*)
 U32 zVarEntryCB_UserSelectsNo(void*)
 {
     U32 result = g_promptUserSelection == 1 ? 1U : 0U;
+#if !IN_JUL19
     if (result)
         g_promptUserSelection = -1;
+#endif
 
     return result;
 }
@@ -612,16 +675,20 @@ U32 zVarEntryCB_UserSelectsNo(void*)
 U32 zVarEntryCB_UserSelectsBack(void*)
 {
     U32 result = g_promptUserSelection == 2 ? 1U : 0U;
+#if !IN_JUL19
     if (result)
         g_promptUserSelection = -1;
+#endif
 
     return result;
 }
 
+#if !IN_JUL19
 U32 zVarEntryCB_PlayerType(void*)
 {
     return zConfig_getPlayerEnumIdx(globals.playerTag);
 }
+#endif
 
 U32 zVarEntryCB_DemoType(void*)
 {
@@ -634,10 +701,12 @@ U32 zVarEntryCB_IsReferenceNULL(void* context)
     return reference->current == NULL;
 }
 
+#if !IN_JUL19
 U32 zVarEntryCB_StriaghtToMainMenuOnXbox(void*)
 {
     return !globals.sceneFirst;
 }
+#endif
 
 U32 zVarEntryCB_HitCheckpoints(void*)
 {
@@ -654,8 +723,10 @@ U32 zVarEntryCB_PauseType(void*)
     return zUIIncrediblesGetPauseType();
 }
 
+#if !IN_JUL19
 U32 zVarEntryCB_ShowEnglishVideos(void*)
 {
     xRegion region = xSTGetLocalizationEnum();
     return region == eRegionUS || region == eRegionUK || region == eRegionJP || region == eRegionKR;
 }
+#endif

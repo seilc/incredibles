@@ -33,12 +33,14 @@ enum
     eVarEntryUserSelectsYes,
     eVarEntryUserSelectsNo,
     eVarEntryUserSelectsBack,
+#if !IN_JUL19
     eVarEntryPlayerType,
     eVarEntryIsSignedIn,
     eVarEntryPendingFriendRequest,
     eVarEntryPendingGameInvite,
     eVarEntryStriaghtToMainMenuOnXbox,
     eVarEntryShowEnglishVideos,
+#endif
     eVarEntryCount
 };
 
@@ -54,9 +56,11 @@ extern zVarEntry zVarEntryTable[];
 extern S32 bad_card_needed;
 extern S32 bad_card_available;
 
+#if !IN_JUL19
 U32 zVarEntryCB_IsSignedIn(void*);
 U32 zVarEntryCB_PendingFriendRequest(void*);
 U32 zVarEntryCB_PendingGameInvite(void*);
+#endif
 void var_init();
 const char* var_text(const substr& name);
 void zVarInit(zVarEntry* table);
@@ -81,13 +85,19 @@ U32 zVarEntryCB_IsMNUS(void*);
 U32 zVarEntryCB_UserSelectsYes(void*);
 U32 zVarEntryCB_UserSelectsNo(void*);
 U32 zVarEntryCB_UserSelectsBack(void*);
+#if !IN_JUL19
 U32 zVarEntryCB_PlayerType(void*);
+#endif
 U32 zVarEntryCB_DemoType(void*);
 U32 zVarEntryCB_IsReferenceNULL(void* context);
+#if !IN_JUL19
 U32 zVarEntryCB_StriaghtToMainMenuOnXbox(void*);
+#endif
 U32 zVarEntryCB_HitCheckpoints(void*);
 U32 zVarEntryCB_TotalCheckpoints(void*);
 U32 zVarEntryCB_PauseType(void*);
+#if !IN_JUL19
 U32 zVarEntryCB_ShowEnglishVideos(void*);
+#endif
 
 #endif

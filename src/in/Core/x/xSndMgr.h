@@ -91,6 +91,9 @@ void xSndMgrPauseSounds(S16 eSoundCategory, bool bPaused, bool bPauseFutureSound
 void xSndMgrCutscenePause(S16 eSoundCategory, bool bPaused, bool bPauseFutureSoundsOfThisType);
 void xSndMgrSetUserVolume(S16 eSoundCategory, F32 fVolume);
 F32 xSndMgrGetUserVolume(S16 eSoundCategory);
+#if IN_JUL19
+F32 xSndMgrGetVolume(S16 eSoundCategory);
+#endif
 F32 xSndMgrGetDampedVolume(S16 eSoundCategory);
 void xSndMgrStopSounds(xSndGroupHandle hActiveSound);
 U32 xSndMgrGetGroupId(xSndGroupHandle hSound); // UNUSED

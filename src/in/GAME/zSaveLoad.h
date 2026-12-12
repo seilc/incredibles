@@ -70,7 +70,11 @@ S32 zSaveLoad_CardCheckGameSlot(S32 cardNumber, S32 gameNumber, S32 mode);
 S32 zSaveLoad_CardCheckSlotEmpty(S32 cardNumber, S32 gameNumber);
 S32 zSaveLoad_CardCheckSlotOverwrite(S32 cardNumber, S32 gameNumber);
 S32 zSaveLoad_CardPick(S32 mode);
+#if IN_JUL19
+void zSaveLoad_BuildName(char* name_txt, S32 idx);
+#else
 void zSaveLoad_BuildName(char* name_txt, size_t max_len, S32 idx);
+#endif
 S32 zSaveLoad_GameSelect(S32 mode);
 bool zSaveLoadGetPreAutoSave();
 void zSaveLoadPreAutoSave(bool onOff);
