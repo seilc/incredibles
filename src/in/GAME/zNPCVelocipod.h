@@ -50,7 +50,9 @@ namespace zNPC
     {
         xVec3 last_position;
         zShrapnelAsset* death_shrapnel;
+#if !IN_JUL19
         S32 player_damage;
+#endif
 
         virtual const char* getName() { return "collide_detect"; }
         virtual void update(F32 dt);
@@ -63,7 +65,9 @@ namespace zNPC
     {
         zAsset::spline_path* path;
         xVec3 last_spline_end;
+#if !IN_JUL19
         xVec3 last_direction;
+#endif
         F32 u;
         F32 speed;
         F32 acceleration;
@@ -84,14 +88,18 @@ namespace zNPC
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
 
         void get_spline_direction();
+#if !IN_JUL19
         void attach_to_spline();
+#endif
     };
 
     struct follow_spline_path : move
     {
         bool freeze_;
         xVec3 last_spline_end;
+#if !IN_JUL19
         xVec3 last_direction;
+#endif
         zAsset::spline_path* start_path;
         zAsset::spline_path* path;
         F32 u;
@@ -361,10 +369,12 @@ namespace zNPC
             T::deactivate();
         }
 
+#if !IN_JUL19
         virtual xVec3 get_future_position(F32 time) const
         {
             return frame->mat.pos;
         }
+#endif
 
         virtual U8 get_target_priority() const
         {
@@ -379,20 +389,28 @@ namespace zNPC
         hover_effect hover_effect_state;
         follow_spline_path_tight follow_spline_path_tight_state;
         marker_death marker_death_state;
+#if !IN_JUL19
         S32 blade_bone;
+#endif
         xQuat blade_rotation;
         xQuat orientation;
         F32 fire_radius;
+#if !IN_JUL19
         xModelTag tag;
         xModelInstance* rotor;
+#endif
 
         dash_velocipod();
+#if !IN_JUL19
         virtual ~dash_velocipod();
+#endif
         virtual void update_npc(F32 dt);
         virtual void setup();
         virtual const char* get_type_name() const { return "dash|velocipod"; }
         virtual void before_anim_matrices(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone_count);
+#if !IN_JUL19
         virtual void render_npc();
+#endif
     };
 
     struct missile : flying_npc_generic<common>
@@ -432,14 +450,20 @@ namespace zNPC
         S32 blade_bone;
 
         velocipod();
+#if !IN_JUL19
         virtual ~velocipod();
+#endif
         virtual void damage(const zCombatDamageInfo& damageInfo);
         virtual void update_npc(F32 dt);
         virtual void setup();
         virtual const char* get_type_name() const { return "velocipod-velocibot"; }
         virtual void before_anim_matrices(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone_count);
         virtual void render_npc();
+#if IN_JUL19
+        xVec3 get_future_position(F32 time) const;
+#else
         virtual xVec3 get_future_position(F32 time) const;
+#endif
     };
 
     struct viper : flying_npc_generic<common>

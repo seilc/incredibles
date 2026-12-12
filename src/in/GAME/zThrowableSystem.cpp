@@ -505,11 +505,18 @@ void LeadCalcTrajectory(xEnt* thrower, xEnt* ent, const xEnt* target, const xVec
         }
 
         xVec3 new_point;
+#if IN_JUL19
+        if (target && target->baseType == eBaseTypeNPC &&
+            ((const zNPC::base*)target)->get_type() == NPC_TYPE_VELOCIPOD) {
+            new_point = ((const zNPC::velocipod*)target)->get_future_position(time);
+        } else {
+#else
         if (target && target->baseType == eBaseTypeNPC &&
             (((const zNPC::base*)target)->get_type() == NPC_TYPE_VELOCIPOD ||
              ((const zNPC::base*)target)->get_type() == NPC_TYPE_HELIBOT)) {
             new_point = ((const zNPC::flying_npc_generic<zNPC::common>*)target)->get_future_position(time);
         } else {
+#endif
             new_point = *point + *velocity * time;
         }
 

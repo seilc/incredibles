@@ -214,7 +214,9 @@ namespace zNPC
             U32 size;
             death_shrapnel = (zShrapnelAsset*)xSTFindAsset(death_shrapnel_id, &size);
         }
+#if !IN_JUL19
         owner->get_parameter("PlayerCollideDamage", &player_damage, 0);
+#endif
     }
 
     void collide_detect::update(F32 dt)
@@ -287,10 +289,12 @@ namespace zNPC
                                        xVec3::m_Null, xVec3::m_Null, 0);
                 zCombatDamage(owner, info);
             }
+#if !IN_JUL19
             if (player_damage) {
                 ZPLAYER->Damage(zCombatDamageInfo(owner, player_damage, zHS_GENERAL, zHT_GENERAL, xVec3::m_Null,
                                                   xVec3::m_Null, xVec3::m_Null, 0));
             }
+#endif
 #if IN_JUL19
             owner->kill();
 #else
@@ -315,11 +319,18 @@ namespace zNPC
 
     void follow_spline_path_tight::reset()
     {
+#if !IN_JUL19
         if (path && path->spline) {
             attach_to_spline();
         }
+#endif
         speed = 0.0f;
         last_spline_end = owner->asset->pos;
+#if IN_JUL19
+        if (path && path->spline) {
+            get_spline_direction();
+        }
+#endif
     }
 
     void follow_spline_path_tight::enter_state(const behavior_implementation<common>* prev_behavior)
@@ -339,8 +350,14 @@ namespace zNPC
         xVec3 start_dir = path->spline->evaluate(path->spline->start(), 1);
         start_dir.safe_normalize(g_O3);
 
+#if IN_JUL19
+        if (to_start.length2() > xsqr(5.0f) ||
+            (end_dir.dot(owner->frame->mat.at) > start_dir.dot(owner->frame->mat.at) &&
+             to_end.length2() <= xsqr(5.0f))) {
+#else
         if (to_start.length2() > xsqr(5.0f) ||
             (end_dir.dot(last_direction) > start_dir.dot(last_direction) && to_end.length2() <= xsqr(5.0f))) {
+#endif
             u = path->spline->end();
             direction = NEGATIVE;
             last_spline_end = last_spline_end + to_end;
@@ -351,6 +368,7 @@ namespace zNPC
         }
     }
 
+#if !IN_JUL19
     void follow_spline_path_tight::attach_to_spline()
     {
         last_direction = owner->frame->mat.at;
@@ -368,6 +386,7 @@ namespace zNPC
             last_spline_end = path->spline->evaluate(path->spline->start());
         }
     }
+#endif
 
     void follow_spline_path_tight::update(F32 dt)
     {
@@ -396,18 +415,26 @@ namespace zNPC
 
         F32 target_speed = MAX(15.0f, path->speed + ((zDash::player*)ZPLAYER)->get_speed());
         speed += CLAMP(target_speed - speed, -acceleration * dt, acceleration * dt);
+#if !IN_JUL19
         last_direction = path->spline->evaluate(u, 1);
+#endif
 
         xVec3 up = { 0.0f, 1.0f, 0.0f };
         xVec3 dir = up + path->spline->evaluate(u, 2) * bank_force * speed;
         dir.safe_normalize(up);
 
         xMat3x3 mat;
+#if IN_JUL19
+        mat.at = path->spline->evaluate(u, 1) - up * speed * speed_force;
+#else
         mat.at = last_direction - up * speed * speed_force;
+#endif
         mat.at.safe_normalize(owner->frame->mat.at);
         if (direction == NEGATIVE) {
             mat.at = -mat.at;
+#if !IN_JUL19
             last_direction = -last_direction;
+#endif
         }
         mat.up = dir - mat.at * dir.dot(mat.at);
         mat.up.safe_normalize(owner->frame->mat.up);
@@ -536,7 +563,9 @@ namespace zNPC
         stop();
         offset = g_O3;
         offset_v = 0.0f;
+#if !IN_JUL19
         last_direction = owner->frame->mat.at;
+#endif
         if (path && path->spline) {
             path->spline->project_point(owner->frame->mat.pos, &u, NULL, HUGE);
         }
@@ -556,8 +585,14 @@ namespace zNPC
         xVec3 start_dir = path->spline->evaluate(path->spline->start(), 1);
         start_dir.safe_normalize(g_O3);
 
+#if IN_JUL19
+        if (to_start.length2() > xsqr(5.0f) ||
+            (end_dir.dot(owner->frame->mat.at) > start_dir.dot(owner->frame->mat.at) &&
+             to_end.length2() <= xsqr(5.0f))) {
+#else
         if (to_start.length2() > xsqr(5.0f) ||
             (end_dir.dot(last_direction) > start_dir.dot(last_direction) && to_end.length2() <= xsqr(5.0f))) {
+#endif
             u = path->spline->end();
             direction = NEGATIVE;
             last_spline_end = last_spline_end + to_end;
@@ -570,8 +605,10 @@ namespace zNPC
 
     void follow_spline_path::attach_to_spline()
     {
+#if !IN_JUL19
         last_direction = owner->frame->mat.at;
         last_spline_end = owner->frame->mat.pos;
+#endif
         if (!path || !path->spline) {
             return;
         }
@@ -685,17 +722,25 @@ namespace zNPC
             speed = 0.0f;
         }
 
+#if !IN_JUL19
         last_direction = path->spline->evaluate(u, 1);
+#endif
 
         xVec3 up = { 0.0f, 1.0f, 0.0f };
         xVec3 dir = up + path->spline->evaluate(u, 2) * bank_force * speed;
         dir.safe_normalize(up);
 
         xMat3x3 mat;
+#if IN_JUL19
+        mat.at = path->spline->evaluate(u, 1) - up * speed * speed_force;
+#else
         mat.at = last_direction - up * speed * speed_force;
+#endif
         mat.at.safe_normalize(owner->frame->mat.at);
         if (direction == NEGATIVE) {
+#if !IN_JUL19
             last_direction = -last_direction;
+#endif
             mat.at = -mat.at;
         }
         mat.up = dir - mat.at * dir.dot(mat.at);
@@ -749,9 +794,12 @@ namespace zNPC
     {
         flying_npc_generic<common>::setup();
         get_parameter("AttackRadius", &fire_radius, 50.0f);
+#if !IN_JUL19
         get_parameter("BladeBone", &blade_bone, 4);
+#endif
         blade_rotation = g_IQ;
 
+#if !IN_JUL19
         xVec3 position;
         get_parameter("BladePosition", &position, g_O3);
         iModelTagSetup(&tag, model->Data, position.x, position.y, position.z);
@@ -770,6 +818,7 @@ namespace zNPC
                             ePIPECULL_DOUBLESIDED | (ePIPEBLEND_SRCALPHA << eSRCBLEND_SHIFT) |
                             (ePIPEBLEND_INVSRCALPHA << eDESTBLEND_SHIFT) | ePIPEZBUFFER_DISABLE;
         rotor->Pipe.Layer = 26;
+#endif
     }
 
     void dash_velocipod::update_npc(F32 dt)
@@ -787,11 +836,14 @@ namespace zNPC
         frame->mat.pos = position;
     }
 
+#if !IN_JUL19
     dash_velocipod::~dash_velocipod()
     {
         xModelInstanceFree(rotor);
     }
+#endif
 
+#if !IN_JUL19
     void dash_velocipod::render_npc()
     {
         common::render_npc();
@@ -802,6 +854,7 @@ namespace zNPC
         xMat3x3Mul(rotor_mat, &rot, (xMat3x3*)&model->Mat[blade_bone + 1]);
         xModelBucket_Add(rotor);
     }
+#endif
 
     void dash_velocipod::before_anim_matrices(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone_count)
     {
@@ -884,10 +937,12 @@ namespace zNPC
         add_behavior(&NPCSmokeBehaviorState, -1);
     }
 
+#if !IN_JUL19
     velocipod::~velocipod()
     {
         xModelInstanceFree(rotor);
     }
+#endif
 
     void velocipod::damage(const zCombatDamageInfo& damageInfo)
     {
