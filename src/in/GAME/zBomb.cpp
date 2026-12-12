@@ -304,7 +304,7 @@ namespace z
             xVec3ScaleC(knockback, 7.0f);
             knockback.y = 15.0f;
             zCombatDamage(ZPLAYER, zCombatDamageInfo(this, playerDamage, zHS_THROW, zHT_GENERAL, knockback,
-                                                     frame->mat.pos, xVec3::m_Null, 0));
+                                                     frame->mat.pos, xVec3::m_Null));
             playerDamage = 0;
         }
 #endif
@@ -477,7 +477,7 @@ namespace
             xVec3 hit_pos;
             if (from != &ent && boundHitsBound(*bound, ent.bound, hit_pos)) {
                 xVec3 hit = getKnockback(bound, *xEntGetPos(&ent), away_speed, up_speed);
-                zCombatDamage(&ent, zCombatDamageInfo(from, damage, zHS_EXPLOSION, zHT_GENERAL, hit, hit_pos, xVec3::m_Null, 0));
+                zCombatDamage(&ent, zCombatDamageInfo(from, damage, zHS_EXPLOSION, zHT_GENERAL, hit, hit_pos, xVec3::m_Null));
             }
 
             return true;
@@ -507,7 +507,7 @@ void bound_damage(xBound& bound, xEnt* fromEnt, S32 player_damage, S32 obj_damag
         if (!globals.player.ControlOff && boundHitsBound(bound, ZPLAYER->bound, hit_pos)) {
             xVec3 hit = getKnockback(&bound, *xEntGetPos(ZPLAYER), awayKnockback, upKnockback);
             zCombatDamage(ZPLAYER, zCombatDamageInfo(fromEnt, player_damage, zHS_EXPLOSION, zHT_GENERAL, hit, hit_pos,
-                                                     xVec3::m_Null, 0));
+                                                     xVec3::m_Null));
         }
 
         const xSphere* player_spheres[zPlayer::MAX_EXTRA_SPHERES];
@@ -522,7 +522,7 @@ void bound_damage(xBound& bound, xEnt* fromEnt, S32 player_damage, S32 obj_damag
             if (!globals.player.ControlOff && boundHitsBound(bound, test_bound, hit_pos)) {
                 xVec3 hit = getKnockback(&bound, *xEntGetPos(ZPLAYER), awayKnockback, upKnockback);
                 zCombatDamage(ZPLAYER, zCombatDamageInfo(fromEnt, player_damage, zHS_EXPLOSION, zHT_GENERAL, hit,
-                                                         hit_pos, xVec3::m_Null, 0));
+                                                         hit_pos, xVec3::m_Null));
             }
         }
     }

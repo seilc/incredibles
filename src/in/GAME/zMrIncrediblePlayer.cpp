@@ -1196,7 +1196,7 @@ bool zMrIncrediblePlayer::CollisionResponse(const xVec3&, const SphereCollisionR
         xBase* base = (xBase*)scene_collide.optr;
         if (base->baseType == eBaseTypeNPC && currAction) {
             Damage(zCombatDamageInfo(NULL, 1, zHS_GENERAL, zHT_GENERAL, scene_collide.normal, xVec3::m_Null,
-                                     xVec3::m_Null, 0));
+                                     xVec3::m_Null));
         }
 
         zNPC::common* npc = (zNPC::common*)scene_collide.optr;
@@ -2381,7 +2381,7 @@ void zMrIncrediblePlayer::Update_ZipLineCollisions()
         }
         if (damage) {
             Damage(zCombatDamageInfo(NULL, ZIPLINE_HIT_DAMAGE_ENV, zHS_GENERAL, zHT_GENERAL, -frame->mat.at,
-                                     xVec3::m_Null, xVec3::m_Null, 0));
+                                     xVec3::m_Null, xVec3::m_Null));
             if (zip.dismount_when_hit) {
                 HandleEvent(this, eEventZipLineDismount, NULL, NULL, 0);
             }
@@ -3458,7 +3458,7 @@ void zMrIncrediblePlayer::SurfDamageUpdate(F32)
         switch (prop->asset->game_damage_type) {
         case 4:
         case 6:
-            Damage(zCombatDamageInfo(surf, 1, zHS_EXPLOSION, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0));
+            Damage(zCombatDamageInfo(surf, 1, zHS_EXPLOSION, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null));
             damaged = 1;
             break;
         case 1: {
@@ -3471,7 +3471,7 @@ void zMrIncrediblePlayer::SurfDamageUpdate(F32)
         case 3:
         case 5:
             if (!IsDead()) {
-                Damage(zCombatDamageInfo(surf, GetMaximumHitPoints(), zHS_EXPLOSION, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0));
+                Damage(zCombatDamageInfo(surf, GetMaximumHitPoints(), zHS_EXPLOSION, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null));
                 damaged = 1;
             }
             break;
@@ -4836,7 +4836,7 @@ U32 zMrIncrediblePlayer::GroundTossCB(xAnimTransition* tran, xAnimSingle* anim)
     xVec3 dir;
     xVec3Init(&dir, 0.0f, 10.0f, 0.0f);
     zCombatDamage(tossObject, zCombatDamageInfo(this, groundThrowDamage, zHS_THROW, zHT_GENERAL, dir,
-                                                xVec3::m_Null, xVec3::m_Null, 0));
+                                                xVec3::m_Null, xVec3::m_Null));
     zEntEvent(this, 0, tossObject, eEventControlOff, NULL, tossObject, tossObject->id);
     zCombo_Add(1.5f, eComboType_Throw);
     S32 mult = zCombo_GetPowerMult();
@@ -5004,7 +5004,7 @@ U32 zMrIncrediblePlayer::LedgeThrowGrabCB(xAnimTransition* tran, xAnimSingle* an
     xVec3Init(&dir, 0.0f, 10.0f, 0.0f);
     tossObject = ledge_grab_entity;
     zCombatDamage(tossObject, zCombatDamageInfo(this, groundThrowDamage, zHS_THROW, zHT_GENERAL, dir,
-                                                xVec3::m_Null, xVec3::m_Null, 0));
+                                                xVec3::m_Null, xVec3::m_Null));
     zEntEvent(this, 0, tossObject, eEventControlOff, NULL, tossObject, tossObject->id);
     zCombo_Add(1.5f, eComboType_Throw);
     S32 mult = zCombo_GetPowerMult();

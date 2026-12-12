@@ -901,7 +901,7 @@ bool zFlameThrower::CollisionCB(xEnt& ent)
     dir.normalize();
     dir *= 4.0f;
 
-    zCombatDamage(&ent, zCombatDamageInfo(NULL, 10, zHS_MELEE_MID, zHT_GENERAL, dir, xVec3::m_Null, xVec3::m_Null, 0));
+    zCombatDamage(&ent, zCombatDamageInfo(NULL, 10, zHS_MELEE_MID, zHT_GENERAL, dir, xVec3::m_Null, xVec3::m_Null));
 
     return true;
 }

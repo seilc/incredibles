@@ -219,7 +219,7 @@ namespace zNPC
         knock.z = knockback * owner->get_target_dir_2d().y;
         spin_timer = max_timer;
         ZPLAYER->Damage(
-            zCombatDamageInfo(owner, 5, zHS_MELEE_LOW, zHT_GENERAL, knock, xVec3::m_Null, xVec3::m_Null, 0));
+            zCombatDamageInfo(owner, 5, zHS_MELEE_LOW, zHT_GENERAL, knock, xVec3::m_Null, xVec3::m_Null));
     }
 
     void pickup_react::enter_state(const behavior_implementation<common>* prev_behavior)
@@ -366,7 +366,7 @@ namespace zNPC
             if (damage_timer <= 0.0f) {
                 xVec3 knockback = ZPLAYER->frame->mat.at * -away_speed;
                 ZPLAYER->Damage(zCombatDamageInfo(this, carry_damage, zHS_GENERAL, zHT_GENERAL, knockback,
-                                                  xVec3::m_Null, xVec3::m_Null, 0));
+                                                  xVec3::m_Null, xVec3::m_Null));
             }
         }
 

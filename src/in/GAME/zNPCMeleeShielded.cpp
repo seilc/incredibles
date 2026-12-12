@@ -133,7 +133,7 @@ namespace zNPC
     void shield::player_collide()
     {
         ZPLAYER->Damage(zCombatDamageInfo(this, shield_damage, zHS_MELEE_MID, zHT_GENERAL, xVec3::m_Null,
-                                          xVec3::m_Null, xVec3::m_Null, 0));
+                                          xVec3::m_Null, xVec3::m_Null));
 
         xVec3 damage_pos, damage_dir;
         get_hit_position(damage_pos, damage_dir);

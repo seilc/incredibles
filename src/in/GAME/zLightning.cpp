@@ -893,7 +893,7 @@ bool zLightningCollisionCB(xEnt& ent)
     dir.normalize();
     dir *= collisionInfo.knockBackSpeed;
 
-    zCombatDamage(&ent, zCombatDamageInfo(NULL, collisionInfo.damage, zHS_MELEE_MID, zHT_GENERAL, dir, xVec3::m_Null, xVec3::m_Null, 0));
+    zCombatDamage(&ent, zCombatDamageInfo(NULL, collisionInfo.damage, zHS_MELEE_MID, zHT_GENERAL, dir, xVec3::m_Null, xVec3::m_Null));
 
     if ((U8)xrand_RandomInt32() < 0x80) {
         xSndMgrPlay(collisionInfo.soundHit1, 0, NULL);

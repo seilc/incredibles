@@ -143,7 +143,7 @@ void xEntBoulder_ApplyForces(xEntCollis* collis)
                 }
                 xEntBoulder_AddForce(boul, &f);
                 if (boul->basset->flags & 0x2)
-                    ZPLAYER->Damage(zCombatDamageInfo(boul, 1, zHS_PROJECTILE, zHT_GENERAL, f, xVec3::m_Null, xVec3::m_Null, 0));
+                    ZPLAYER->Damage(zCombatDamageInfo(boul, 1, zHS_PROJECTILE, zHT_GENERAL, f, xVec3::m_Null, xVec3::m_Null));
             }
     }
 }

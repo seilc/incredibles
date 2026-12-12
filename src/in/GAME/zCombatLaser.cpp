@@ -286,7 +286,7 @@ namespace z
 
             if (hit_entity && (ZPLAYER != hit_entity || !globals.player.ControlOff)) {
                 zCombatDamage(hit_entity, zCombatDamageInfo(firing_entity, damage, zHS_LASER, zHT_GENERAL,
-                                                            xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0));
+                                                            xVec3::m_Null, xVec3::m_Null, xVec3::m_Null));
             }
             return;
         }
@@ -403,7 +403,7 @@ namespace z
             knockback *= knockback_speed;
 
             zCombatDamage((xEnt*)coll.optr, zCombatDamageInfo(firing_entity, damage, zHS_LASER, zHT_GENERAL, knockback,
-                                                              impact_point, xVec3::m_Null, 0));
+                                                              impact_point, xVec3::m_Null));
         }
 
         zEntSimpleObj* reactive_hits[8];

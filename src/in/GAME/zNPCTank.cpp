@@ -335,7 +335,7 @@ namespace zNPC
             knockback.z = knockback_away * owner->get_target_dir_2d().y;
             zCombatDamage(
                 ZPLAYER,
-                zCombatDamageInfo(owner, 10, zHS_KNOCKBACK, zHT_GENERAL, knockback, xVec3::m_Null, xVec3::m_Null, 0));
+                zCombatDamageInfo(owner, 10, zHS_KNOCKBACK, zHT_GENERAL, knockback, xVec3::m_Null, xVec3::m_Null));
         }
     }
 

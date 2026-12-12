@@ -499,7 +499,7 @@ void zCommonPlayer::SurfDamageCheck(F32)
     SurfDamageCheckSurface(this, floor_surface, max_damage, max_damage_type, max_damage_entity, 0);
     if (max_damage > 0) {
         zCombatDamageInfo dam(floor_surface, max_damage, max_damage_type, (zHitTarget)0, xVec3::m_Null, frame->mat.pos,
-                              xVec3::m_Null, 0);
+                              xVec3::m_Null);
         if (!HackSurfDamageCheck(*floor_surface, dam)) {
             zCombatDamage(this, dam);
             hitTimer = 0.0f;
@@ -534,7 +534,7 @@ void zCommonPlayer::SurfDamageCheck(F32)
             knockback.normalize();
             knockback *= 4.0f;
             zCombatDamageInfo dam((xBase*)collis->colls[max_damage_entity].optr, max_damage, max_damage_type,
-                                  (zHitTarget)0, knockback, frame->mat.pos, xVec3::m_Null, 0);
+                                  (zHitTarget)0, knockback, frame->mat.pos, xVec3::m_Null);
             if (!HackSurfDamageCheck(*best_surface, dam)) {
                 Damage(dam);
             }
@@ -954,7 +954,7 @@ void zCommonPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xB
         xVec3AddScaled(&throwVelocity, (xVec3*)&model->Mat->at, -3.0f);
         frame->mat.pos.y += 0.5f;
 
-        Damage(zCombatDamageInfo(this, GetCurrentHitPoints(), zHS_GENERAL, zHT_GENERAL, throwVelocity, xVec3::m_Null, xVec3::m_Null, 0));
+        Damage(zCombatDamageInfo(this, GetCurrentHitPoints(), zHS_GENERAL, zHT_GENERAL, throwVelocity, xVec3::m_Null, xVec3::m_Null));
         return;
     }
 
@@ -1619,7 +1619,7 @@ void zCommonPlayer::EGenUpdate(F32)
             xLine3VecDist2(&eg->src_pos, &eg->dst_pos, &bound.sph.center, &isx);
             F32 ra = bound.sph.r;
             if (isx.dist < xsqr(ra) + 2.0f * ra * 0.1f + xsqr(0.1f)) {
-                Damage(zCombatDamageInfo(eg, 1, zHS_EXPLOSION, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0));
+                Damage(zCombatDamageInfo(eg, 1, zHS_EXPLOSION, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null));
             }
         }
     }
@@ -2247,7 +2247,7 @@ void zCommonPlayer::RegisterCollision(const SphereCollisionResults& scene_collid
 
             if (boul->basset->flags & 0x2) {
                 ZPLAYER->Damage(
-                    zCombatDamageInfo(boul, 1, zHS_PROJECTILE, zHT_GENERAL, force, xVec3::m_Null, xVec3::m_Null, 0));
+                    zCombatDamageInfo(boul, 1, zHS_PROJECTILE, zHT_GENERAL, force, xVec3::m_Null, xVec3::m_Null));
             }
         }
     }

@@ -1167,7 +1167,7 @@ inline U32 zThrowableSystemGeneralCollideCB(xEnt* thrown, xEnt* hit, const xVec3
     if (row && !xfeq0(row->damageRadius)) {
         sphere_damage(thrown, *pos, row->damageRadius, 0, damage, knockback.length(), 0.0f);
     } else if (hit) {
-        zCombatDamage(hit, zCombatDamageInfo(thrown, damage, zHS_THROW, zHT_GENERAL, knockback, *pos, xVec3::m_Null, 0));
+        zCombatDamage(hit, zCombatDamageInfo(thrown, damage, zHS_THROW, zHT_GENERAL, knockback, *pos, xVec3::m_Null));
     }
 
     return 1;

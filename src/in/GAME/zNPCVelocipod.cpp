@@ -240,7 +240,7 @@ namespace zNPC
                     zCombat* combat = ((common*)other)->get_combat();
                     if (combat) {
                         zCombatDamageInfo info(owner, combat->currentHitPoints, zHS_GENERAL, zHT_GENERAL,
-                                               xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0);
+                                               xVec3::m_Null, xVec3::m_Null, xVec3::m_Null);
                         zCombatDamage((xEnt*)other, info);
                     }
                 }
@@ -249,7 +249,7 @@ namespace zNPC
             zCombat* combat = owner->get_combat();
             if (combat) {
                 zCombatDamageInfo info(other, combat->currentHitPoints, zHS_GENERAL, zHT_GENERAL, xVec3::m_Null,
-                                       xVec3::m_Null, xVec3::m_Null, 0);
+                                       xVec3::m_Null, xVec3::m_Null);
                 zCombatDamage(owner, info);
             }
 #if IN_JUL19
@@ -286,13 +286,13 @@ namespace zNPC
             zCombat* combat = owner->get_combat();
             if (combat) {
                 zCombatDamageInfo info(ZPLAYER, combat->currentHitPoints, zHS_GENERAL, zHT_GENERAL, xVec3::m_Null,
-                                       xVec3::m_Null, xVec3::m_Null, 0);
+                                       xVec3::m_Null, xVec3::m_Null);
                 zCombatDamage(owner, info);
             }
 #if !IN_JUL19
             if (player_damage) {
                 ZPLAYER->Damage(zCombatDamageInfo(owner, player_damage, zHS_GENERAL, zHT_GENERAL, xVec3::m_Null,
-                                                  xVec3::m_Null, xVec3::m_Null, 0));
+                                                  xVec3::m_Null, xVec3::m_Null));
             }
 #endif
 #if IN_JUL19

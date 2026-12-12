@@ -896,7 +896,7 @@ namespace zIncrediBall
 
             if (prop && prop->asset && prop->asset->damage_amount > 0) {
                 zCombatDamageInfo info((xBase*)scene_collide.optr, prop->asset->damage_amount, zHS_MELEE_MID,
-                                       zHT_GENERAL, scene_collide.normal * 10.0f, xVec3::m_Null, xVec3::m_Null, 0);
+                                       zHT_GENERAL, scene_collide.normal * 10.0f, xVec3::m_Null, xVec3::m_Null);
                 zCombatDamage(owner, info);
             }
         }

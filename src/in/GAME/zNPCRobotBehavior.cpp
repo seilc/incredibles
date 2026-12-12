@@ -686,7 +686,7 @@ namespace zNPC
         case eEventExplode:
 #if !IN_JUL19
             owner->damage(zCombatDamageInfo(from, owner->get_combat()->currentHitPoints, zHS_GENERAL, zHT_GENERAL,
-                                            xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0));
+                                            xVec3::m_Null, xVec3::m_Null, xVec3::m_Null));
 #endif
             owner->get_combat()->currentHitPoints = 0;
             if (toParam && !xfeq0(toParam[0])) {

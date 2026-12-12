@@ -1091,16 +1091,16 @@ void zLaserBeam::apply_damage(const motion_data& m, xEnt* ent)
                     }
                 }
 
-                zCombatDamageInfo params(this, asset->damage.player, zHS_LASERBEAM, zHT_GENERAL, knockback_perp, xVec3::m_Null, xVec3::m_Null, 0);
+                zCombatDamageInfo params(this, asset->damage.player, zHS_LASERBEAM, zHT_GENERAL, knockback_perp, xVec3::m_Null, xVec3::m_Null);
                 zCombatDamage(ent, params);
             } else {
-                zCombatDamageInfo params(this, asset->damage.player, zHS_LASERBEAM, zHT_GENERAL, knockback_vel, xVec3::m_Null, xVec3::m_Null, 0);
+                zCombatDamageInfo params(this, asset->damage.player, zHS_LASERBEAM, zHT_GENERAL, knockback_vel, xVec3::m_Null, xVec3::m_Null);
                 zCombatDamage(ent, params);
             }
         }
     }
     else if (asset->damage.other > 0.0f) {
-        zCombatDamageInfo params(this, asset->damage.other, zHS_LASERBEAM, zHT_GENERAL, knockback_vel, xVec3::m_Null, xVec3::m_Null, 0);
+        zCombatDamageInfo params(this, asset->damage.other, zHS_LASERBEAM, zHT_GENERAL, knockback_vel, xVec3::m_Null, xVec3::m_Null);
         zCombatDamage(ent, params);
     }
 }

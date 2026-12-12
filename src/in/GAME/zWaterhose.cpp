@@ -831,7 +831,7 @@ bool zWaterhose::CollisionCB(xEnt& ent)
         dir.y = 0.0f;
         dir.normalize();
         dir *= 10.0f;
-        zCombatDamage(&ent, zCombatDamageInfo(NULL, 0, zHS_MELEE_MID, zHT_GENERAL, dir, xVec3::m_Null, xVec3::m_Null, 0));
+        zCombatDamage(&ent, zCombatDamageInfo(NULL, 0, zHS_MELEE_MID, zHT_GENERAL, dir, xVec3::m_Null, xVec3::m_Null));
 
         xSndMgrPlay(waterhoseCollisionInfo.soundHit, 0, NULL);
     }

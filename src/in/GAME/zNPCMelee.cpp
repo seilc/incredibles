@@ -1389,7 +1389,7 @@ namespace zNPC
                 xMat3x3Euler(&mat, DEG2RAD(pointer->yaw), DEG2RAD(pointer->pitch), DEG2RAD(pointer->roll));
                 initial_velocity = mat.at * toParam[0];
                 zCombatDamage(owner, zCombatDamageInfo(ZPLAYER, 1, zHS_THROW, zHT_GENERAL, initial_velocity,
-                                                       xVec3::m_Null, xVec3::m_Null, 0));
+                                                       xVec3::m_Null, xVec3::m_Null));
             }
             break;
         }
@@ -1704,7 +1704,7 @@ namespace zNPC
                         }
 
                         zCombatDamage((xEnt*)basePtr, zCombatDamageInfo(owner, damage, zHS_THROW, zHT_GENERAL, hitVel,
-                                                                        sws.worldContact, xVec3::m_Null, 0));
+                                                                        sws.worldContact, xVec3::m_Null));
 
                         if (owner->commonFlags.hurtByPlayer) {
                             zCombo_Add(1.5f, eComboType_Throw);
@@ -1992,7 +1992,7 @@ namespace zNPC
     {
         if (flags & 0x1000) {
             zCombatDamage(owner, zCombatDamageInfo(ZPLAYER, 1, zHS_THROW, zHT_GENERAL, initial_velocity,
-                                                   xVec3::m_Null, xVec3::m_Null, 0));
+                                                   xVec3::m_Null, xVec3::m_Null));
         }
     }
 
@@ -2044,7 +2044,7 @@ namespace zNPC
         xVec3SMulBy(&hitVel, atVel);
         hitVel.y += upVel;
         zCombatDamage(npc, zCombatDamageInfo(player, zCombatGetFrom(npc)->currentHitPoints, zHS_THROW, zHT_GENERAL,
-                                             hitVel, xVec3::m_Null, xVec3::m_Null, 0));
+                                             hitVel, xVec3::m_Null, xVec3::m_Null));
         zCombo_Add(1.5f, eComboType_Throw);
         S32 powerMult = zCombo_GetPowerMult();
         ZPLAYER->GiveIncrediPower(powerMult * 2, false);
@@ -2079,7 +2079,7 @@ namespace zNPC
         xVec3SMulBy(&hitVel, atVel);
         hitVel.y += upVel;
         zCombatDamage(npc, zCombatDamageInfo(player, zCombatGetFrom(npc)->currentHitPoints, zHS_THROW, zHT_GENERAL,
-                                             hitVel, xVec3::m_Null, xVec3::m_Null, 0));
+                                             hitVel, xVec3::m_Null, xVec3::m_Null));
         zCombo_Add(1.5f, eComboType_Throw);
         proj->reset_position(1, 0, true);
         npc->chkby |= k_XENT_COLLTYPE_PC;
@@ -2192,7 +2192,7 @@ namespace zNPC
                 xVec3SMulBy(&hitVel, attack->velocityAway / xVec3Length(&hitVel));
                 hitVel.y = attack->velocityUp;
                 zCombatDamage(hit, zCombatDamageInfo(ZPLAYER, attack->damage, zHS_THROW, zHT_GENERAL, hitVel,
-                                                     sws.worldContact, xVec3::m_Null, 0));
+                                                     sws.worldContact, xVec3::m_Null));
                 zCombo_Add(1.5f, eComboType_Throw);
                 S32 powerMult = zCombo_GetPowerMult();
                 ZPLAYER->GiveIncrediPower(powerMult * 2, false);
@@ -2238,7 +2238,7 @@ namespace zNPC
                 xVec3SMulBy(&hitVel, atVel / len);
                 hitVel.y += upVel;
                 zCombatDamage(npc, zCombatDamageInfo(player, 0, zHS_THROW, zHT_GENERAL, hitVel, xVec3::m_Null,
-                                                     xVec3::m_Null, 0));
+                                                     xVec3::m_Null));
                 ((projectile*)npc->get_behavior(xStrHash("projectile")))->reset_position(true);
                 npc->chkby |= k_XENT_COLLTYPE_PC;
                 return false;

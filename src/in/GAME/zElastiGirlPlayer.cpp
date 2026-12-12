@@ -2297,7 +2297,7 @@ void zElastiGirlPlayer::PunchRetractBefore(xAnimPlay*, xAnimState*)
         hitVel.y = attack->velocityUp;
 
         zCombatDamage(targetToPunch, zCombatDamageInfo(this, attack->damage, (zHitSource)attack->source, zHT_GENERAL,
-                                                       hitVel, xVec3::m_Null, xVec3::m_Null, 0));
+                                                       hitVel, xVec3::m_Null, xVec3::m_Null));
         targetToPunch = NULL;
     }
 
@@ -2361,7 +2361,7 @@ U32 zElastiGirlPlayer::GrabRetractCB(xAnimTransition*, xAnimSingle* anim)
         xVec3 hitVel;
         xVec3Init(&hitVel, 0.0f, 10.0f, 0.0f);
         zCombatDamage(grabTarget, zCombatDamageInfo(this, throwDamage, zHS_THROW, zHT_GENERAL, hitVel, xVec3::m_Null,
-                                                    xVec3::m_Null, 0));
+                                                    xVec3::m_Null));
         zEntEvent(this, 0, grabTarget, eEventControlOff, NULL, grabTarget, grabTarget->id);
     }
     return 0;

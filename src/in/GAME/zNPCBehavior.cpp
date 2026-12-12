@@ -314,7 +314,7 @@ bool take_damage::damage(zCombatDamageInfo& damageInfo)
     direction = damageInfo.direction;
 
     if (owner->get_current_behavior() == this && damageInfo.source != zHS_THROW) {
-        zCombatDamage(owner, zCombatDamageInfo(damageInfo.from, 0, zHS_THROW, zHT_GENERAL, damageInfo.knockback, xVec3::m_Null, xVec3::m_Null, 0));
+        zCombatDamage(owner, zCombatDamageInfo(damageInfo.from, 0, zHS_THROW, zHT_GENERAL, damageInfo.knockback, xVec3::m_Null, xVec3::m_Null));
     }
 
     return false;

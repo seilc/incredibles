@@ -1791,7 +1791,7 @@ namespace zDash
             if (!is_sticky) {
                 zCombatDamage((xEnt*)scene_collide.optr,
                               zCombatDamageInfo(owner, 20, zHS_THROW, zHT_GENERAL, owner->get_velocity(),
-                                                scene_collide.contact, xVec3::m_Null, 0));
+                                                scene_collide.contact, xVec3::m_Null));
                 if (((xEnt*)scene_collide.optr)->asset->modelInfoID == HASH_coneTraffic_ld_MINF) {
                     last_collision_trip = true;
                 }

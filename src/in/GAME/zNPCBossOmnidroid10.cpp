@@ -1056,7 +1056,7 @@ namespace zNPC
 
         dir *= 15.0f;
         dir.y = 5.0f;
-        ZPLAYER->Damage(zCombatDamageInfo(body, 10, zHS_KNOCKBACK, zHT_GENERAL, dir, hit, xVec3::m_Null, 0));
+        ZPLAYER->Damage(zCombatDamageInfo(body, 10, zHS_KNOCKBACK, zHT_GENERAL, dir, hit, xVec3::m_Null));
     }
 
     namespace
@@ -1773,7 +1773,7 @@ namespace zNPC
                     knockback *= 20.0f - dist;
                     knockback.y = 4.0f;
                     ZPLAYER->Damage(zCombatDamageInfo(&boss, 10, zHS_KNOCKBACK, zHT_GENERAL, knockback, boss.Pos(),
-                                                      xVec3::m_Null, 0));
+                                                      xVec3::m_Null));
                 }
             }
         };
@@ -3182,7 +3182,7 @@ namespace zNPC
     void Om10::PlayerLosesStage()
     {
         ZPLAYER->Damage(zCombatDamageInfo(this, 10000, zHS_DEATHPLANE, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null,
-                                          xVec3::m_Null, 0));
+                                          xVec3::m_Null));
     }
 
     S32 Om10::FindClosestAvailableArm(const xVec3& pos) const
