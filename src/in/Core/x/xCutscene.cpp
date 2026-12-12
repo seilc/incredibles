@@ -609,6 +609,7 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                 tableIdx = -1;
                 idx = 0;
 
+#if !IN_JUL19
                 S32 table_size = zCutsceneMgrGetHackTableSize();
                 for (S32 h = 0; h < table_size; h++) {
                     RpAtomic* tmpModel;
@@ -623,6 +624,7 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                         break;
                     }
                 }
+#endif
 
                 visFlags = 0xFFFFFFFF;
                 if (csn->Info->VisCount) {
@@ -666,15 +668,20 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                 while (model) {
                     if (visFlags & (1 << visIdx)) {
                         mphdata = (xCutsceneData*)(csn->Play + 1);
+#if !IN_JUL19
                         zCutsceneHack& cutsceneHackTableData2 = zCutsceneMgrGetHackTableDataByIdx(tableIdx);
+#endif
 
                         mphIndex = 0;
                         while (mphIndex < csn->Play->NumData) {
                             U32 morphAnimIndex = mphdata->AssetID & 0xFFFF;
                             U32 morphModelIndex = mphdata->AssetID >> 16;
                             if ((mphdata->DataType == 4 || mphdata->DataType == 7) && morphAnimIndex == animIndex &&
-                                ((!hacked_model && morphModelIndex == visIdx) ||
-                                 (hacked_model && morphModelIndex == cutsceneHackTableData2.atomic_Idx[visIdx]))) {
+                                ((!hacked_model && morphModelIndex == visIdx)
+#if !IN_JUL19
+                                 || (hacked_model && morphModelIndex == cutsceneHackTableData2.atomic_Idx[visIdx])
+#endif
+                                 )) {
                                 if (mphdata->DataType == 4) {
                                     U32 numFrame = ((U32*)(mphdata + 1))[0];
                                     U32 numRun = ((U32*)(mphdata + 1))[1];
@@ -818,6 +825,7 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                         pipeCurr++;
                     }
                     visIdx++;
+#if !IN_JUL19
                     if (hacked_model) {
                         zCutsceneHack& cutsceneHackTableData2 = zCutsceneMgrGetHackTableDataByIdx(tableIdx);
                         if (idx < cutsceneHackTableData2.numAtomics)
@@ -825,6 +833,7 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                         else
                             model = NULL;
                     } else
+#endif
                         model = iModelFile_RWMultiAtomic(model);
                 }
 

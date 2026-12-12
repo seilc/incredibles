@@ -31,11 +31,20 @@ U32 demoDisableHackTable[] = {
     HASH_ni01_velocipodout,
     HASH_ft02_mount_monopod,
     HASH_ft02_dismount_monopod,
+#if !IN_JUL19
     HASH_ft02_dash_takeoff,
+#endif
     HASH_ft04_tower_fall,
+#if !IN_JUL19
     HASH_ft02_dash_vine,
+#endif
 };
 
+#if IN_JUL19
+static zCutsceneHack cutsceneHackTable[] = {
+    { "Hello", "World", FALSE, 0, NULL },
+};
+#else
 zCutsceneHack cutsceneHackTable[] = {
     { "nj01_opening", "mr_i_fatold_blend_skel.dff", FALSE, 1, NULL,
       { { (ePIPEBLEND_ONE << eSRCBLEND_SHIFT) | (ePIPEBLEND_ZERO << eDESTBLEND_SHIFT), 19, 0, 0 } },
@@ -126,9 +135,13 @@ zCutsceneHack cutsceneHackTable[] = {
       { { ePIPECULL_BACKTHENFRONT | (ePIPEBLEND_SRCALPHA << eSRCBLEND_SHIFT) | (ePIPEBLEND_INVSRCALPHA << eDESTBLEND_SHIFT) | ePIPEZBUFFER_DISABLE, 28, 0, 0 } },
       NULL, 0, {}, {}, {} },
 };
+#endif
 
 static S32 gCutsceneSkipOK;
 static bool ents_hidden;
+#if IN_JUL19
+static S32 s_atomicNumber;
+#endif
 
 static void zCutsceneMgrKillFX(zCutsceneMgr* t);
 static void zCutsceneMgrUpdateFX(zCutsceneMgr* t, F32);
@@ -190,6 +203,30 @@ void zCutsceneMgrLoad(zCutsceneMgr*, xSerial* s)
 {
 }
 
+#if IN_JUL19
+static RpMaterial* HackAlphaSetMaterialAlphaCB(RpMaterial* material, void* data)
+{
+    RwRGBA new_col = *RpMaterialGetColor(material);
+    new_col.alpha = (U8)(U32)data;
+    RpMaterialSetColor(material, &new_col);
+
+    return material;
+}
+
+static RpAtomic* HackAlphaCB(RpAtomic* atomic, void* data)
+{
+    RpGeometry* pGeom = RpAtomicGetGeometry(atomic);
+
+    if ((U32)data & (1 << s_atomicNumber)) {
+        RpGeometryForAllMaterials(pGeom, HackAlphaSetMaterialAlphaCB, (void*)0xFE);
+    }
+
+    s_atomicNumber++;
+
+    return atomic;
+}
+#endif
+
 static RpAtomic* NextAtomicCallback(RpAtomic* atomic, void* data)
 {
     RpAtomic** nextModel = (RpAtomic**)data;
@@ -215,7 +252,9 @@ static void zCutsceneMgrPlayStart(zCutsceneMgr* t)
 
     gCutsceneSkipOK = TRUE;
 
+#if !IN_JUL19
     xScrFxStopFade();
+#endif
 
     hackTableElements = ARRAY_LENGTH(cutsceneHackTable);
     for (i = 0; i < hackTableElements; i++) {
@@ -225,8 +264,11 @@ static void zCutsceneMgrPlayStart(zCutsceneMgr* t)
         }
 
         hackid = xStrHash(cutsceneHackTable[i].modelname);
+#if !IN_JUL19
         hacked = false;
+#endif
         for (j = 0; j < t->csn->Info->NumData; j++) {
+#if !IN_JUL19
             if (hackid == t->csn->Data[j].AssetID) {
                 if (cutsceneHackTable[i].numAtomics && t->csn->Data[j].DataPtr && !hacked) {
                     cutsceneHackTable[i].dataPtr = t->csn->Data[j].DataPtr;
@@ -258,6 +300,7 @@ static void zCutsceneMgrPlayStart(zCutsceneMgr* t)
                     hacked = true;
                 }
             }
+#endif
 
             if (hackid == t->csn->Data[j].AssetID && (t->csn->Data[j].DataType & k_XCUTSCENEDATA_TYPE_MASK) == 1) {
                 if (t->csn->Data[j].DataPtr) {
@@ -265,13 +308,23 @@ static void zCutsceneMgrPlayStart(zCutsceneMgr* t)
                         t->csn->Data[j].DataType |= k_XCUTSCENEDATA_NOSHADOW;
                     }
 
+#if IN_JUL19
+                    if (cutsceneHackTable[i].alphaBits) {
+                        s_atomicNumber = 0;
+                        RpClumpForAllAtomics(RpAtomicGetClump((RpAtomic*)t->csn->Data[j].DataPtr), HackAlphaCB,
+                                             (void*)cutsceneHackTable[i].alphaBits);
+                    }
+#endif
+
                     if (cutsceneHackTable[i].renderCB) {
                         RpAtomicSetRenderCallBack((RpAtomic*)t->csn->Data[j].DataPtr, cutsceneHackTable[i].renderCB);
                     }
 
+#if !IN_JUL19
                     if (cutsceneHackTable[i].numPipes) {
                         t->csn->ModelHack[j].pipe = cutsceneHackTable[i].pipe;
                     }
+#endif
                 }
             }
         }
@@ -295,8 +348,10 @@ void zCutsceneMgrEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBa
     if (disableCutscene) {
         if (toEvent == eEventPreload) {
             globals.DisabledCutsceneDoneMgr = t;
+#if !IN_JUL19
             zEntEvent(to, to, eEventPlay);
             zEntEvent(to, to, eEventDone);
+#endif
         }
         return;
     }
@@ -310,14 +365,22 @@ void zCutsceneMgrEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBa
         t->stop = TRUE;
         break;
     case eEventPreload:
+#if IN_JUL19
+        if (toParam && toParam[0] == 0.0f) {
+#else
         if (ZPLAYER->Get_started_death_screen_fade()) {
             break;
         }
+#endif
 
         t->pausedMusic = true;
         zMusicPause();
 
+#if IN_JUL19
+        }
+#else
         xSndMgrCutscenePause(xSndCat_MUSIC, true, true);
+#endif
 
         if (globals.cmgr == 0) {
             t->stop = FALSE;
@@ -328,6 +391,11 @@ void zCutsceneMgrEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBa
 
                 t->oldfov = globals.screen->fov;
 
+#if IN_JUL19
+                if (!toParam || toParam[1] != 0.0f) {
+                    zCutsceneMgrFinishLoad(t);
+                }
+#else
                 if ((!toParam || toParam[1] != 0.0f) && zGameStateGet() == eGameState_Play) {
                     for (; !t->csn->started;) {
                         iFileAsyncService();
@@ -339,6 +407,7 @@ void zCutsceneMgrEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBa
                         sTimeLast = sTimeCurrent;
                     }
                 }
+#endif
             }
         }
         break;
@@ -348,14 +417,20 @@ void zCutsceneMgrEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBa
     }
 }
 
+#if !IN_JUL19
 bool thisShouldAlwaysBeFalseItsJustToFoolTheStupidCompiler;
+#endif
 
 #pragma optimization_level 0
 
 void zCutsceneMgrFinishLoad(xBase* to)
 {
     zCutsceneMgr* t = (zCutsceneMgr*)to;
+#if IN_JUL19
+    if (gFrameCount == 0) {
+#else
     if (thisShouldAlwaysBeFalseItsJustToFoolTheStupidCompiler) {
+#endif
         zCutsceneMgrFinishLoad(to);
     }
 
@@ -365,10 +440,17 @@ void zCutsceneMgrFinishLoad(xBase* to)
         iCSLoadStep(t->csn);
         if (t->csn->Ready) {
             zCutsceneMgrPlayStart(t);
+#if IN_JUL19
+            zEntEvent(to, to, eEventPlay);
+            zEntEvent(ZPLAYER, eEventControlOff);
+            zEntEvent(ZPLAYER, eEventInvisible);
+#endif
             return;
         }
 
+#if !IN_JUL19
         iTRC_CHECK();
+#endif
     }
 }
 
@@ -470,8 +552,13 @@ void zCutsceneMgrUpdate(xBase* to, xScene* sc, F32 dt)
 
             iCameraSetNearFarClip(0.0f, 0.0f);
         } else {
+#if IN_JUL19
+            U32 skipButtons = k_XPAD_A | k_XPAD_C;
+            if (t->csn->Time > 0.5f && (globals.pad0->pressed & skipButtons)) {
+#else
             U32 skipButtons = 0;
             if (t->csn->Time > 0.0f && (globals.pad0->pressed & skipButtons)) {
+#endif
                 t->stop = TRUE;
             }
         }
@@ -479,6 +566,11 @@ void zCutsceneMgrUpdate(xBase* to, xScene* sc, F32 dt)
         iCSLoadStep(t->csn);
         if (t->csn->Ready) {
             zCutsceneMgrPlayStart(t);
+#if IN_JUL19
+            zEntEvent(to, to, eEventPlay);
+            zEntEvent(ZPLAYER, eEventControlOff);
+            zEntEvent(ZPLAYER, eEventInvisible);
+#endif
 
             doCineFX = zCineFXCutscenePrep(sc, dt, t);
         }

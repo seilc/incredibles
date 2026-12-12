@@ -17,14 +17,20 @@ struct zCutsceneHack
     char* cinname;
     char* modelname;
     U32 noshadow;
+#if IN_JUL19
+    U32 alphaBits;
+#else
     U32 numPipes;
+#endif
     RpAtomicCallBackRender renderCB;
+#if !IN_JUL19
     xModelPipe pipe[8];
     void* dataPtr;
     U32 numAtomics;
     void* morph_dataPtr[8];
     void* atomic_dataPtr[8];
     U32 atomic_Idx[8];
+#endif
 };
 
 struct xScene;
