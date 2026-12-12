@@ -15,6 +15,11 @@ void zPlayerUpdate(xEnt* ent, xScene* sc, F32 dt)
 {
     zPlayer* player = (zPlayer*)ent;
 
+#if IN_JUL19
+    if (globals.cmgr) {
+        return;
+    }
+#else
     if (globals.cmgr && globals.cmgr->csn->Ready) {
         if (player->Get_cutsceneReady()) {
             return;
@@ -24,8 +29,12 @@ void zPlayerUpdate(xEnt* ent, xScene* sc, F32 dt)
     } else {
         player->Clear_cutsceneReady();
     }
+#endif
 
     player->sc = sc;
+#if IN_JUL19
+    player->TranslateMovement();
+#endif
     player->BeginUpdate(dt);
     player->Update(dt);
     player->EndUpdate(dt);
@@ -33,9 +42,13 @@ void zPlayerUpdate(xEnt* ent, xScene* sc, F32 dt)
 
 void zPlayerRender(zEnt* ent)
 {
+#if IN_JUL19
+    ((zPlayer*)ent)->Render();
+#else
     if (!((zPlayer*)ent)->Get_cutsceneReady()) {
         ((zPlayer*)ent)->Render();
     }
+#endif
 }
 
 void zPlayerReset(zEnt* ent)
@@ -123,5 +136,9 @@ void zPlayer_LoadCheckPoint()
     }
 
     ZPLAYER->LoadCheckPoint();
+#if IN_JUL19
+    ZPLAYER->SetCamera();
+#else
     ZPLAYER->BoundUpdate(&xEntGetFrame(ZPLAYER)->pos);
+#endif
 }
