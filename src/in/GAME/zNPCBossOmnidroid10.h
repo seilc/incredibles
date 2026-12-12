@@ -24,11 +24,17 @@ namespace zNPC
         Collidable()
         {
             memset(this, 0, sizeof(xEnt));
+#if !IN_JUL19
             baseType = eBaseTypeNPCAdditionalObj;
+#endif
             xMat4x3Identity(&collisionMat);
         }
 
+#if IN_JUL19
+        void SetupCollision(const xBox& box);
+#else
         void SetupCollision(const xBox& box, bool shadow);
+#endif
         void UpdateCollision(const xMat4x3* mat, const xMat4x3* parentMat);
         void RemoveCollision()
         {
@@ -50,7 +56,11 @@ namespace zNPC
 
         struct Action
         {
+#if IN_JUL19
+            virtual bool IsRunnable(const Om10Arm&) const { return true; }
+#else
             virtual bool IsRunnable(const Om10Arm&, xEnt*) const { return true; }
+#endif
             virtual void Begin(Om10Arm& arm) = 0;
             virtual bool Update(Om10Arm& arm, F32 dt) = 0;
         };
@@ -74,29 +84,41 @@ namespace zNPC
         F32 clawSpinSpeed;
         F32 clawGrip;
         xMat4x3 collisionMat;
+#if !IN_JUL19
         xEntShadow entShadowEmbedded;
+#endif
         Collidable claws[4];
         Action** actionTable;
         U8 actionId;
         xEnt* actionTarget;
         U8 lastActionId;
+#if !IN_JUL19
         bool above;
+#endif
         bool locked;
         bool isStanding;
+#if !IN_JUL19
         bool clawHit;
+#endif
 
         static zIncrediSlam::config claw_pound_config;
 
         Om10Arm();
+#if !IN_JUL19
         void DebugRender(); // UNUSED
+#endif
         void SetChkby(U8 value);
         void Reset();
+#if !IN_JUL19
         void Kill();
+#endif
         void UpdateMatrices();
         xMat4x3* Bones();
         void AlgorithmicMatrices();
         void DebugDraw(xVec3, xVec3, xColor);
+#if !IN_JUL19
         bool FindVelTo(const xVec3& target, F32 maxSpeed, F32& vel);
+#endif
         void UpdateClawPos(F32 dt);
         void UpdateCurvature(F32 dt);
         void UpdateClawSpin(F32 dt);
@@ -105,9 +127,17 @@ namespace zNPC
         void UpdateClawAnimPos();
         xVec3 GetShoulderPos() const;
         const xMat4x3* Bones() const;
+#if IN_JUL19
+        bool TryAction(Om10& boss, U8 action, xEnt* target);
+#else
         bool TryAction(Om10& boss, xEnt* target, U8 action);
+#endif
         void Stand();
+#if IN_JUL19
+        bool CanRunAction(U8 action) const;
+#else
         bool CanRunAction(U8 action, xEnt* target) const;
+#endif
         void UpdateAction(F32 dt);
         void SetupActionTable();
         void StartAction(U8 action);
@@ -169,6 +199,9 @@ namespace zNPC
         U32 check_jumpland(xAnimTransition* tran, xAnimSingle* anim);
         U32 flydone(xAnimTransition* tran, xAnimSingle* anim);
         U32 check_walk(xAnimTransition* tran, xAnimSingle* anim);
+#if IN_JUL19
+        U32 walkloop(xAnimTransition* tran, xAnimSingle* anim);
+#endif
         U32 done(xAnimTransition* tran, xAnimSingle* anim);
 
         void SetState(eState newState)
@@ -180,7 +213,11 @@ namespace zNPC
         void ClearPrevState() { prevState = state; }
         eState GetPrevState() { return prevState; }
 
+#if IN_JUL19
+        BEHAVIOR_ANIM_CALLBACK(Om10Anim, common, walkloop)
+#else
         BEHAVIOR_ANIM_CALLBACK(Om10Anim, common, check_idle)
+#endif
         BEHAVIOR_ANIM_CALLBACK(Om10Anim, common, check_walk)
         BEHAVIOR_ANIM_CALLBACK(Om10Anim, common, check_bellysmash)
         BEHAVIOR_ANIM_CALLBACK(Om10Anim, common, Retract)
@@ -221,7 +258,11 @@ namespace zNPC
 
         struct Action : ActionBase
         {
+#if IN_JUL19
+            virtual bool IsRunnable(const Om10&) const { return true; }
+#else
             virtual bool IsRunnable(const Om10&, xEnt*) const { return true; }
+#endif
             virtual U32 GetBodyPartsUsed() const = 0;
         };
 
@@ -229,9 +270,11 @@ namespace zNPC
         {
             zScript* stageEndScript;
 
+#if !IN_JUL19
             virtual void UpdateUI(Om10&, F32) {}
             virtual void Render(Om10&) {}
             virtual void RenderExtra(Om10&) {}
+#endif
             virtual bool HandleEvent(Om10&, xBase*, U32, const F32*, xBase*)
             {
                 return false;
@@ -239,8 +282,10 @@ namespace zNPC
             virtual void End(Om10&) {}
         };
 
+#if !IN_JUL19
         xModelInstance* eyeModel[2];
         S32 eyeBone[2];
+#endif
         Om10Anim anim;
         bone_container<aim_bone> aimBones;
         bone_container<uber_laser_bone> uberLaserBone;
@@ -255,15 +300,20 @@ namespace zNPC
         xVec3 headPosition;
         xModelTag headTag;
         F32 armAttackTimer;
+#if IN_JUL19
+        bool hitWeakpoint;
+#endif
         zLift* armLiftInteraction;
+#if !IN_JUL19
         xModelInstance* iconModel;
         RwRaster* iconRaster;
-#if !IN_JUL19
         zCombatEffects::SparkParticleSystem sparks;
-#endif
         F32 sparkTimer;
+#endif
         Action** actionTable;
+#if !IN_JUL19
         ChildEntityBound headBound;
+#endif
         S32 prevAction;
         S32 action;
         xEnt* actionTarget;
@@ -277,14 +327,24 @@ namespace zNPC
         S32 eventActionId;
         S32 eventActionParam;
         S32 attackingArm;
+#if !IN_JUL19
         S32 aimIndexY;
+#endif
         U8 curStage;
         bool vulnerable;
         bool waitBeforeNextStage;
+#if IN_JUL19
+        S32 curHp;
+#else
         bool stageDone;
+#endif
         S32 maxHp;
         Stage** stageTable;
+#if IN_JUL19
+        F32 weakpointRadius;
+#else
         xSphere noAttackZone;
+#endif
         common* incrediball;
         common* frozone;
         common* elastigirl;
@@ -295,7 +355,9 @@ namespace zNPC
         virtual void init_npc(xEntAsset* asset);
         virtual void update_npc(F32 dt);
         virtual void setup();
+#if !IN_JUL19
         virtual void render_extra();
+#endif
         virtual bool system_event(xBase* from, xBase* to, U32 to_event, const F32* to_param,
                                   xBase* to_param_widget, U32 to_param_widget_id);
         virtual const char* get_type_name() const { return "boss|Om10"; }
@@ -311,19 +373,39 @@ namespace zNPC
 
         void ResetArms();
         bool IsArmAttacking();
+#if IN_JUL19
+        void TryArmAttack(U8 action);
+#else
         S32 TryArmAttack(xEnt* target, U8 action);
+#endif
         void SetupActionTable();
+#if IN_JUL19
+        void ChooseRandomAction(const S32* actions, U32 count);
+#else
         bool TryRandomAction(xEnt* target, const S32* actions, U32 count);
         bool TryAction(xEnt* target, S32 action);
+#endif
         bool IsBusy() const;
+#if IN_JUL19
+        void SetNextAction(S32 action);
+#else
         void SetNextAction(xEnt* target, S32 action);
+#endif
         void TryStartNextAction();
         void JumpTo(pointer_asset* pointer);
         bool IsArmReserved(S32 arm) const;
         bool IsArmInUse(S32 arm) const;
+#if IN_JUL19
+        bool TryArmAction(S32 arm, S32 action, xEnt* target);
+#else
         bool TryArmAction(xEnt* target, S32 arm, S32 action);
+#endif
         void UpdateArmActions(F32 dt);
+#if IN_JUL19
+        xVec3 PredictTarget(xEnt* target, F32 time);
+#else
         xVec3 PredictTarget(xEnt* target, F32 time) const;
+#endif
         bool ProcessEventAction(F32 dt);
         void damage(F32 amount);
         void SetStageHp(S32 hp);
