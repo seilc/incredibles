@@ -4,11 +4,15 @@
 #include "iAsync.h"
 #include "iCamera.h"
 #include "iTime.h"
+#if !IN_JUL19
 #include "iTRC.h"
+#endif
 #include "containers.h"
 #include "xFont.h"
 #include "zGlobals.h"
+#if !IN_JUL19
 #include "zUIMgr.h"
+#endif
 
 namespace zAsync {
 
@@ -46,7 +50,9 @@ void Allocate()
         screen->Init();
     }
 
+#if !IN_JUL19
     zUIMgrEnableHDR(false);
+#endif
 }
 
 void Free()
@@ -55,8 +61,10 @@ void Free()
         screen->Exit();
     }
 
+#if !IN_JUL19
     iAsyncEnd();
     GXDrawDone();
+#endif
 
     RpWorldRemoveLight(world, light);
     RwFrameDestroy(frame);
@@ -81,7 +89,9 @@ void* RenderThread(void*)
     globals.inLoadingScreen = true;
 
     for (; !iAsyncIsDone();) {
+#if !IN_JUL19
         bool diskError = false;
+#endif
 
         iAsyncBeginUpdate();
 
@@ -96,19 +106,27 @@ void* RenderThread(void*)
 
             RwRGBA bg = { 0, 0, 0, 0 };
 
+#if !IN_JUL19
             iAsyncLockRW();
+#endif
 
             RwCamera* currentCamera = RwCameraGetCurrentCamera();
 
+#if !IN_JUL19
             diskError = iTRCDisk::CheckDiskErrorInHigherPriorityThread();
+#endif
 
             if (currentCamera || xMemScratchInUse()) {
+#if !IN_JUL19
                 iAsyncUnlockRW();
+#endif
                 iAsyncEndUpdate();
 
+#if !IN_JUL19
                 if (diskError) {
                     iAsyncSuspend();
                 }
+#endif
 
                 VIWaitForRetrace();
                 continue;
@@ -129,7 +147,9 @@ void* RenderThread(void*)
                 RwCameraBeginUpdateWrapper(currentCamera);
             }
 
+#if !IN_JUL19
             iAsyncUnlockRW();
+#endif
         }
 
         gFrameCount++;
