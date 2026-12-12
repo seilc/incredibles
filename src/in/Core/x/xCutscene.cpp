@@ -833,7 +833,9 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                     xShadowCache scache;
                     xVec3 center;
 
+#if !IN_JUL19
                     scache.poly = (xShadowPoly*)xMEMPUSHTEMP(SHADOW_CACHE_POLY_MAX * sizeof(xShadowPoly));
+#endif
 
                     center.x = 0.5f * (combinedAnimBound.upper.x + combinedAnimBound.lower.x);
                     center.y = 0.5f * (combinedAnimBound.upper.y + combinedAnimBound.lower.y);
@@ -859,7 +861,9 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
 
                     xLightKit_Enable(disabledLightKit, xglobals->currWorld);
 
+#if !IN_JUL19
                     xMEMPOPTEMP(scache.poly);
+#endif
                 }
             }
 

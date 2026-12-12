@@ -36,7 +36,11 @@ RwRGBAReal ShadowLightColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 static xTWEAKABLE S32 enableNPCShadowOneEnt = 1;
 static xTWEAKABLE S32 enableNPCShadowAllEnt = 0;
 static xTWEAKABLE F32 DefaultShadowDepth = 10.0f;
+#if IN_JUL19
+static F32 SHADOW_BF_DOT;
+#else
 S32 SHADOW_CACHE_POLY_MAX = 256;
+#endif
 static F32 SHADOW_BOTH;
 static RwIm3DVertex* Im3DBuffer;
 static U32 Im3DBufferPos;
@@ -312,7 +316,14 @@ void xShadowReceiveShadow(xEnt* ent, F32 shadowFactor, S32 shadowMode, RwMatrix*
                     tri = geom->triangles;
                     for (i = 0; i < geom->numTriangles; i++, tri++) {
                         if (Im3DBufferPos > 477) {
+#if IN_JUL19
+                            if (RwIm3DTransform(Im3DBuffer, Im3DBufferPos, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
+                                RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+                                RwIm3DEnd();
+                            }
+#else
                             xIMRenderLegacy(Im3DBuffer, Im3DBufferPos, NULL, rwPRIMTYPETRILIST);
+#endif
                             Im3DBufferPos = 0;
                         }
 
@@ -372,7 +383,14 @@ void xShadowReceiveShadow(xEnt* ent, F32 shadowFactor, S32 shadowMode, RwMatrix*
                     }
 
                     if (Im3DBufferPos) {
+#if IN_JUL19
+                        if (RwIm3DTransform(Im3DBuffer, Im3DBufferPos, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
+                            RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+                            RwIm3DEnd();
+                        }
+#else
                         xIMRenderLegacy(Im3DBuffer, Im3DBufferPos, NULL, rwPRIMTYPETRILIST);
+#endif
                         Im3DBufferPos = 0;
                     }
                 }
@@ -589,6 +607,65 @@ static RwRaster* ShadowRasterCreate(S32 size)
     return raster;
 }
 
+#if IN_JUL19
+static RpCollisionTriangle* ShadowRenderTriangleCB(RpIntersection*, RpWorldSector*, RpCollisionTriangle* collTriangle, RwReal, void* data)
+{
+    ProjectionParam* param = (ProjectionParam*)data;
+    RwIm3DVertex* imv;
+    RwV3d vShad[3];
+    RwV3d vIn[3];
+    F32 cx, cy, cz;
+
+    if (RwV3dDotProduct(&collTriangle->normal, &param->at) > SHADOW_BF_DOT) {
+        return collTriangle;
+    }
+
+    vIn[0] = *collTriangle->vertices[0];
+    vIn[1] = *collTriangle->vertices[1];
+    vIn[2] = *collTriangle->vertices[2];
+
+    RwV3dTransformPoints(vShad, vIn, 3, &param->invMatrix);
+
+    if ((vShad[0].z < 0.0f && vShad[1].z < 0.0f && vShad[2].z < 0.0f) || (vShad[0].x < 0.0f && vShad[1].x < 0.0f && vShad[2].x < 0.0f) || (vShad[0].x > 1.0f && vShad[1].x > 1.0f && vShad[2].x > 1.0f) || (vShad[0].y < 0.0f && vShad[1].y < 0.0f && vShad[2].y < 0.0f) || (vShad[0].y > 1.0f && vShad[1].y > 1.0f && vShad[2].y > 1.0f)) {
+        return collTriangle;
+    }
+
+    if (Im3DBufferPos > 477) {
+        if (RwIm3DTransform(Im3DBuffer, Im3DBufferPos, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
+            RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+            RwIm3DEnd();
+        }
+        param->numIm3DBatch++;
+        Im3DBufferPos = 0;
+    }
+
+    imv = &Im3DBuffer[Im3DBufferPos];
+
+    cx = collTriangle->normal.x * SHADOW_BIAS_AMT;
+    cy = collTriangle->normal.y * SHADOW_BIAS_AMT;
+    cz = collTriangle->normal.z * SHADOW_BIAS_AMT;
+    RwIm3DVertexSetPos(&imv[0], collTriangle->vertices[0]->x + cx, collTriangle->vertices[0]->y + cy, collTriangle->vertices[0]->z + cz);
+    RwIm3DVertexSetPos(&imv[1], collTriangle->vertices[1]->x + cx, collTriangle->vertices[1]->y + cy, collTriangle->vertices[1]->z + cz);
+    RwIm3DVertexSetPos(&imv[2], collTriangle->vertices[2]->x + cx, collTriangle->vertices[2]->y + cy, collTriangle->vertices[2]->z + cz);
+
+    RwIm3DVertexSetU(&imv[0], vShad[0].x);
+    RwIm3DVertexSetU(&imv[1], vShad[1].x);
+    RwIm3DVertexSetU(&imv[2], vShad[2].x);
+
+    RwIm3DVertexSetV(&imv[0], vShad[0].y);
+    RwIm3DVertexSetV(&imv[1], vShad[1].y);
+    RwIm3DVertexSetV(&imv[2], vShad[2].y);
+
+    U8 val = param->shadowValue;
+    RwIm3DVertexSetRGBA(&imv[0], val, val, val, val);
+    RwIm3DVertexSetRGBA(&imv[1], val, val, val, val);
+    RwIm3DVertexSetRGBA(&imv[2], val, val, val, val);
+
+    Im3DBufferPos += 3;
+
+    return collTriangle;
+}
+#else
 static RpCollisionTriangle* ShadowRenderTriangleCB(RpIntersection*, RpWorldSector*, RpCollisionTriangle* collTriangle, RwReal, void* data);
 
 static void ShadowRenderCachePolys(ProjectionParam* param, xShadowPoly* poly, S32 count)
@@ -644,6 +721,7 @@ static void ShadowRenderCachePolys(ProjectionParam* param, xShadowPoly* poly, S3
 DECOMP_FORCEBLOCK((const iEnv* env) {
     iEnvIsJSPVisible(env, 0);
 })
+#endif
 
 void GCSaveFrameBuffer()
 {
@@ -675,8 +753,10 @@ void GCRestoreFrameBuffer()
 
     if ((S32)oldAlphaFunction >= 1)
         RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, oldAlphaFunction);
+#if !IN_JUL19
     else
         RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONGREATEREQUAL);
+#endif
 
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
@@ -782,9 +862,13 @@ static RpCollisionTriangle* shadowCacheEnvCB(RpIntersection*, RpWorldSector*, Rp
     *(xVec3*)&poly->vert[0] = *(xVec3*)tri->vertices[0];
     *(xVec3*)&poly->vert[1] = *(xVec3*)tri->vertices[1];
     *(xVec3*)&poly->vert[2] = *(xVec3*)tri->vertices[2];
+#if IN_JUL19
+    poly->norm = *(xVec3*)&tri->normal;
+#else
     poly->vert[0].w = tri->normal.x;
     poly->vert[1].w = tri->normal.y;
     poly->vert[2].w = tri->normal.z;
+#endif
 
     F32 dydx = -tri->normal.x / tri->normal.y;
     F32 dydz = -tri->normal.z / tri->normal.y;
@@ -1087,7 +1171,11 @@ void xShadowVertical_FillCache(xShadowCache* cache, xVec3* pos, F32 r, F32 depth
     if (sCastEnvironment) {
         sShadowCollJSP = TRUE;
         for (S32 i = 0; i < env->geom->jsp_count; i++) {
+#if IN_JUL19
+            if (xEnvIsJSPActive(env, i)) {
+#else
             if (iEnvIsJSPVisible(env->geom, i)) {
+#endif
                 xClumpColl_ForAllIntersections(env->geom->jsp_list[i]->colltree, &isx, shadowCacheEnvCB, &context);
             }
         }
@@ -1159,8 +1247,10 @@ void xShadowVertical_DrawCache(xShadowCache* cache, F32 shadowFactor, F32 fadeDi
 
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
 
+#if !IN_JUL19
     RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &old_zwrite);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+#endif
 
     switch (shadowMode) {
     case 1:
@@ -1230,6 +1320,24 @@ void xShadowVertical_DrawCache(xShadowCache* cache, F32 shadowFactor, F32 fadeDi
     RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fogstate);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
 
+#if IN_JUL19
+    for (S32 i = 0; i < cache->polyCount; i++) {
+        RpCollisionTriangle tri;
+        tri.normal = *(RwV3d*)&cache->poly[i].norm;
+        tri.vertices[0] = (RwV3d*)&cache->poly[i].vert[0];
+        tri.vertices[1] = (RwV3d*)&cache->poly[i].vert[1];
+        tri.vertices[2] = (RwV3d*)&cache->poly[i].vert[2];
+        ShadowRenderTriangleCB(NULL, NULL, &tri, 0.0f, &param);
+    }
+
+    if (Im3DBufferPos) {
+        if (RwIm3DTransform(Im3DBuffer, Im3DBufferPos, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
+            RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+            RwIm3DEnd();
+        }
+        Im3DBufferPos = 0;
+    }
+#else
     ShadowRenderCachePolys(&param, cache->poly, cache->polyCount);
 
     if (Im3DBufferPos) {
@@ -1238,6 +1346,7 @@ void xShadowVertical_DrawCache(xShadowCache* cache, F32 shadowFactor, F32 fadeDi
     }
 
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)old_zwrite);
+#endif
 
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)fogstate);
 
@@ -1253,7 +1362,9 @@ struct xShadowMgr
     S32 cacheReady;
 };
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19
+#define SHADOW_CACHE_MAX 6
+#elif IN_SEP12 || IN_SEP13
 #define SHADOW_CACHE_MAX 3
 #else
 static S32 SHADOW_CACHE_MAX = 6;
@@ -1261,29 +1372,32 @@ static S32 SHADOW_CACHE_MAX = 6;
 static xShadowMgr* sMgrList;
 static S32 sMgrCount;
 static S32 sMgrTotal;
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
 static xShadowCache sCacheList[SHADOW_CACHE_MAX];
 #else
 static xShadowCache* sCacheList;
 #endif
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19
+void xShadowManager_Init(S32 numEnts)
+#elif IN_SEP12 || IN_SEP13
 void xShadowManager_Init(S32 numEnts, S32 maxPolys)
 #else
 void xShadowManager_Init(S32 numEnts, S32 maxPolys, S32 maxCaches)
 #endif
 {
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     SHADOW_CACHE_MAX = maxCaches;
 #endif
     sMgrList = (xShadowMgr*)xMEMALLOC(numEnts * sizeof(xShadowMgr), 0);
     sMgrTotal = numEnts;
     sMgrCount = 0;
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     sCacheList = new (eMemStaticType_0, 0) xShadowCache[SHADOW_CACHE_MAX];
 #endif
 
+#if !IN_JUL19
     SHADOW_CACHE_POLY_MAX = maxPolys;
 
     S32 polys_size = SHADOW_CACHE_POLY_MAX * SHADOW_CACHE_MAX;
@@ -1292,6 +1406,7 @@ void xShadowManager_Init(S32 numEnts, S32 maxPolys, S32 maxCaches)
         sCacheList[i].poly = polys;
         polys += SHADOW_CACHE_POLY_MAX;
     }
+#endif
 }
 
 void xShadowManager_Add(xEnt* ent)
@@ -1351,6 +1466,7 @@ static S32 CmpShadowMgr(const void* a, const void* b)
     return 0;
 }
 
+#if !IN_JUL19
 static void xShadowModelRender(xModelInstance* minst)
 {
     xMat3x3 tmpmat;
@@ -1406,13 +1522,14 @@ static void xShadowModelRender(xModelInstance* minst)
         minst = minst->Next;
     }
 }
+#endif
 
 static void xShadow_PickEntForNPC(xShadowMgr* mgr);
 
 void xShadowManager_Render()
 {
     S32 i;
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
     S32 cacheUsed[SHADOW_CACHE_MAX];
 #else
     S32 cacheUsed[10];
@@ -1508,9 +1625,11 @@ void xShadowManager_Render()
         }
 
         F32 dst_depth = DefaultShadowDepth;
+#if !IN_JUL19
         if (ent->entShadow->dst_cast > 0.0f) {
             dst_depth = ent->entShadow->dst_cast;
         }
+#endif
 
         S32 shadowOutside;
         xModelCullGroupPlusShadow(ent->model, dst_depth, &shadowOutside);
@@ -1542,9 +1661,24 @@ void xShadowManager_Render()
                     ent->model->Next = NULL;
                 }
 
+#if IN_JUL19
+                // GUESSED NAMES
+                xLightKit* old_lightkit = ent->model->LightKit;
+                xModelInstance* minst;
+                for (minst = ent->model; minst; minst = minst->Next) {
+                    minst->LightKit = NULL;
+                }
+
+                xShadowCameraUpdate(ent->model, (void (*)(void*))xModelRender, &center, radius, 0);
+
+                for (minst = ent->model; minst; minst = minst->Next) {
+                    minst->LightKit = old_lightkit;
+                }
+#else
                 xLightKit_Enable(NULL, xglobals->currWorld);
 
                 xShadowCameraUpdate(ent->model, (void (*)(void*))xShadowModelRender, &center, radius, 0);
+#endif
 
                 if (old_model) {
                     ent->model->Data = old_model;

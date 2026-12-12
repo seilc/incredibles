@@ -598,7 +598,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xScreenWarp.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xScrFx.cpp"),
             GameObject(Matching, "in/Core/x/xserializer.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xShadow.cpp"),
+            GameObject(Matching, "in/Core/x/xShadow.cpp"),
             GameObject(Matching, "in/Core/x/xShadowSimple.cpp"),
             GameObject(Matching, "in/Core/x/xSkyDome.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xSndMgr.cpp"),

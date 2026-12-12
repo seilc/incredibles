@@ -9,10 +9,18 @@
 struct xEnt;
 
 #define SHADOW_CACHE_ENT_MAX 16
+#if IN_JUL19
+#define SHADOW_CACHE_POLY_MAX 256
+#endif
 
 struct xShadowPoly
 {
+#if IN_JUL19
+    xVec3 vert[3];
+    xVec3 norm;
+#else
     xVec4 vert[3];
+#endif
 };
 
 struct xShadowCache
@@ -24,13 +32,21 @@ struct xShadowCache
     F32 polyRayDepth[5];
     U16 castOnEnt;
     U16 castOnPoly;
+#if !IN_JUL19
     U32 pad;
+#endif
     xEnt* ent[SHADOW_CACHE_ENT_MAX];
+#if IN_JUL19
+    xShadowPoly poly[SHADOW_CACHE_POLY_MAX];
+#else
     xShadowPoly* poly;
+#endif
 };
 
 extern RwCamera* ShadowCamera;
+#if !IN_JUL19
 extern S32 SHADOW_CACHE_POLY_MAX;
+#endif
 
 void xShadowInit();
 #if IN_JUL19
