@@ -305,3 +305,8 @@ add_relocations:
 - source: .init:0x800051B0
   type: l
   target: TRKInterruptHandler
+
+# A word in FMOD's framing.s CRC table (crc_lookup) reads as a pointer into zLOD's sManagerList.
+# dtk then made sManagerList a global a compiled zLOD.o can't provide, so the word stays data.
+block_relocations:
+- source: .data:0x80347338

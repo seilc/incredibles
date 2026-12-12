@@ -23,15 +23,57 @@ struct zLODManager
     F32 adjustNoRenderDist;
 };
 
+#if IN_JUL19
+#define MAX_MANAGED_LODS 2048
+#else
 #define MAX_MANAGED_LODS 2900
+#endif
 
 static U32 sLODTableCount;
 static zLODTable* sLODTableList;
 static U32 sManagerIndex;
 static U32 sManagerCount;
+#if !IN_JUL19
 static F32 sLODFadeDistance = 4.0f;
+#endif
 static zLODManager sManagerList[MAX_MANAGED_LODS];
 
+#if IN_JUL19
+static void AddToLODList(xModelInstance* model)
+{
+    for (U32 i = 0; i < sLODTableCount; i++) {
+        if (sLODTableList[i].baseBucket && (*sLODTableList[i].baseBucket)->OriginalData == model->Data) {
+            xModelInstance* minst;
+            U32 numextra = 0;
+            for (xModelInstance* extra = model->Next; extra; extra = extra->Next) {
+                numextra++;
+            }
+
+            if (sManagerCount >= MAX_MANAGED_LODS) {
+                continue;
+            }
+
+            minst = model;
+            F32 distscale = xsqr(minst->Mat->right.x) + xsqr(minst->Mat->right.y) + xsqr(minst->Mat->right.z);
+            if (distscale < 0.0001f) {
+                distscale = 1.0f;
+            }
+
+            while (minst) {
+                minst->FadeEnd = xsqrt(distscale * sLODTableList[i].noRenderDist);
+                minst->FadeStart = minst->FadeEnd - 4.0f;
+                minst = minst->Next;
+            }
+
+            sManagerList[sManagerCount].numextra = numextra;
+            sManagerList[sManagerCount].lod = &sLODTableList[i];
+            sManagerList[sManagerCount].model = model;
+            sManagerList[sManagerCount].adjustNoRenderDist = xsqr(10.0f + xsqrt(sLODTableList[i].noRenderDist));
+            sManagerCount++;
+        }
+    }
+}
+#else
 static void AddToLODList(xEnt* ent)
 {
     for (U32 i = 0; i < sLODTableCount; i++) {
@@ -74,6 +116,7 @@ static void AddToLODList(xEnt* ent)
         }
     }
 }
+#endif
 
 static xEnt* AddToLODList(xEnt* ent, xScene*, void*)
 {
@@ -81,17 +124,27 @@ static xEnt* AddToLODList(xEnt* ent, xScene*, void*)
         return ent;
     }
 
+#if IN_JUL19
+    AddToLODList(ent->model);
+#else
     AddToLODList(ent);
+#endif
 
     return ent;
 }
 
+#if IN_JUL19
+void zLOD_Setup()
+#else
 void zLOD_Setup(F32 fadeDistance)
+#endif
 {
     U32 tmpsize, i, j;
     void* data = NULL;
 
+#if !IN_JUL19
     sLODFadeDistance = fadeDistance;
+#endif
     sLODTableCount = 0;
     sLODTableList = NULL;
     sManagerCount = 0;
@@ -167,10 +220,15 @@ void zLOD_Update(U32 percent_update)
             sManagerIndex = 0;
         }
 
+#if IN_JUL19
+        zLODTable* lod = sManagerList[sManagerIndex].lod;
+        xModelInstance* model = sManagerList[sManagerIndex].model;
+#else
         zLODManager& lodManager = sManagerList[sManagerIndex];
 
         zLODTable* lod = lodManager.lod;
         xModelInstance* model = lodManager.model;
+#endif
 
         if (!lod) {
             continue;
@@ -191,10 +249,18 @@ void zLOD_Update(U32 percent_update)
                         xsqr(campos->z - model->Mat->pos.z)) / distscale;
         }
 
+#if IN_JUL19
+        if (camdist2 >= sManagerList[sManagerIndex].adjustNoRenderDist) {
+#else
         if (camdist2 >= lodManager.adjustNoRenderDist) {
+#endif
             model->Flags |= ModelInstance_NoRender;
 
+#if IN_JUL19
+            if (sManagerList[sManagerIndex].numextra) {
+#else
             if (lodManager.numextra) {
+#endif
                 model = model->Next;
                 while (model) {
                     model->Flags |= ModelInstance_NoRender;
@@ -217,7 +283,11 @@ void zLOD_Update(U32 percent_update)
                 i++;
             }
 
+#if IN_JUL19
+            if (sManagerList[sManagerIndex].numextra) {
+#else
             if (lodManager.numextra) {
+#endif
                 if (i == 0) {
                     model = model->Next;
                     while (model) {
