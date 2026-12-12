@@ -226,7 +226,9 @@ namespace zNPC
     {
         xVec3 position = owner->get_bone_world_position(bone);
 
+#if !IN_JUL19
         if (had_last_position) {
+#endif
             F32 distance = (position - last_position).dot(owner->frame->mat.at);
             if (distance > 0.01f) {
                 xVec3 ground_position = position;
@@ -239,9 +241,12 @@ namespace zNPC
             rotation.angle -= distance / radius;
             emit_angle += distance / radius;
 
+#if !IN_JUL19
             bool emit = false;
+#endif
             if (emit_angle >= emit_period) {
                 emit_angle -= emit_period;
+#if !IN_JUL19
                 emit = true;
             } else if (emit_angle <= -emit_period) {
                 emit_angle += emit_period;
@@ -249,6 +254,7 @@ namespace zNPC
             }
 
             if (emit) {
+#endif
                 xMat4x3 emit_mat;
                 emit_mat.pos = owner->get_bone_world_position(bone);
                 xVec3AddScaled(&emit_mat.pos, (xVec3*)&owner->model->Mat[bone].up, -radius);
@@ -257,10 +263,12 @@ namespace zNPC
                 xVec3ScaleC(emit_mat.right, owner->frame->mat.right, tread_width);
                 tread_emitter.emit(emit_mat, -1);
             }
+#if !IN_JUL19
         } else {
             had_last_position = true;
             xVec3Copy(&last_position, &position);
         }
+#endif
     }
 
     void wheel_bone::before_anim_matrices(xAnimPlay*, xQuat* pQuat, xVec3*, S32)
@@ -278,17 +286,21 @@ namespace zNPC
         dust_config = light_dust::default_config;
         dust_config.emit_rate = 100.0f;
         dust_config.min_life = dust_config.max_life = 0.5f;
+#if !IN_JUL19
         emit_angle = 0.0f;
         rotation.angle = 0.0f;
         had_last_position = false;
+#endif
     }
 
     void wheel_bone::reset()
     {
         emit_remaining = dust_emit = 0.0f;
+#if !IN_JUL19
         emit_angle = 0.0f;
         rotation.angle = 0.0f;
         had_last_position = false;
+#endif
     }
 
     zIncrediSlam::config shockwave_attack::cfg;
@@ -450,7 +462,9 @@ namespace zNPC
     {
         asleep = false;
         ZPLAYER->pBossMeter->set_stage_count(1);
+#if !IN_JUL19
         ZPLAYER->pBossMeter->set_health(1.0f);
+#endif
         return 0;
     }
 
@@ -649,9 +663,17 @@ namespace zNPC
         bool aimed = true;
         for (S32 i = aim_begin; i < aim_end; i++) {
             xVec3 dir = { 0.0f, 0.0f, 0.0f };
+#if IN_JUL19
+            dir.y = 1.0f + owner->frame->mat.pos.y - aim_bones[i].bone_pos().y;
+#else
             dir.y = 1.0f + ZPLAYER->GetFloorPosition()->y - aim_bones[i].bone_pos().y;
+#endif
             dir.z = owner->get_target_dist_2d();
+#if IN_JUL19
+            aimed &= aim_bones[i].aim_model_space(dir, dt);
+#else
             aimed &= xabs(aim_bones[i].aim_model_space(dir, dt)) <= 0.1f;
+#endif
         }
 
         return aimed;
@@ -741,17 +763,30 @@ namespace zNPC
 
     void tank_lob::add_transitions(xAnimTable* table)
     {
+#if IN_JUL19
+        xAnimTableNewTransition(
+            table, "TG_T_Flip*", "TG_T_Lob01", anshoot_player, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 3, 0, 0.0f);
+#else
         xAnimTableNewTransition(
             table, "TG_T_Flip*", "TG_T_Lob01", anshoot_player, anlob_bomb, AnimTransition_Default, 0, 0.0f, 0.0f, 3, 0,
             0.0f);
+#endif
         xAnimTableNewTransition(
             table, "TG_T_Flip*", "TG_L_Pivot01", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 2, 0, 0.0f);
+#if IN_JUL19
+        xAnimTableNewTransition(
+            table, "TG_L_Pivot01", "TG_T_Lob01", anshoot_player, NULL, 0, 0, 0.0f, 0.0f, 3, 0, 0.0f);
+        xAnimTableNewTransition(
+            table, "TG_T_Lob01", "TG_L_Wait01", NULL, anlob_bomb, AnimTransition_Default, 0, 0.0f, 0.0f, 1, 0, 0.0f);
+        xAnimTableNewTransition(table, "TG_L_Wait01", "TG_T_Lob01", antime_up, NULL, 0, 0, 0.0f, 0.0f, 1, 0, 0.0f);
+#else
         xAnimTableNewTransition(
             table, "TG_L_Pivot01", "TG_T_Lob01", anshoot_player, anlob_bomb, 0, 0, 0.0f, 0.0f, 3, 0, 0.0f);
         xAnimTableNewTransition(
             table, "TG_T_Lob01", "TG_L_Wait01", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 1, 0, 0.0f);
         xAnimTableNewTransition(
             table, "TG_L_Wait01", "TG_T_Lob01", antime_up, anlob_bomb, 0, 0, 0.0f, 0.0f, 1, 0, 0.0f);
+#endif
         xAnimTableNewTransition(
             table, "TG_L_Wait01", "TG_T_Reload01", andone_lobbing, anreload, 0, 0, 0.0f, 0.0f, 3, 0, 0.0f);
     }
@@ -882,8 +917,12 @@ namespace zNPC
     {
         S32 bone = aim_bones[0].get_bone();
         target_dir[0].z = owner->get_aim_dist();
+#if IN_JUL19
+        target_dir[0].y = y_aim_height - owner->model->Mat[bone + 1].pos.y;
+#else
         target_dir[0].y = y_aim_height - owner->model->Mat[bone + 1].pos.y +
                           (ZPLAYER->GetFloorPosition()->y - owner->frame->mat.pos.y);
+#endif
         target_dir[0].x = -target_dir[0].z * itan(angle);
         aim_bones[0].aim_model_space(target_dir[0], dt);
         aim_bones[1].aim_model_space(target_dir[0], dt);
@@ -1198,7 +1237,9 @@ namespace zNPC
         stage = 0;
         current_attack = 0x4;
         set_behavior(&sleep_state);
+#if !IN_JUL19
         initialized = false;
+#endif
     }
 
     void tank::setup()
@@ -1226,7 +1267,9 @@ namespace zNPC
         attack_list[1] = &flamethrower_state;
         attack_list[2] = &eye_beam_state;
         attack_list[3] = &lob_state;
+#if !IN_JUL19
         initialized = false;
+#endif
     }
 
     void tank::damage(const zCombatDamageInfo& damageInfo)
@@ -1254,10 +1297,14 @@ namespace zNPC
 
     void tank::BehaviorUpdate(F32 dt)
     {
+#if IN_JUL19
+        if (explode_state.runnable(dt)) {
+#else
         if (!initialized) {
             reset_behavior(&sleep_state);
             initialized = true;
         } else if (explode_state.runnable(dt)) {
+#endif
             reset_behavior(&explode_state);
         } else if (get_target_dist() <= shockwave_range && get_current_behavior() != &shockwave_state) {
             if (!(current_attack & 0x8)) {

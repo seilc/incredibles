@@ -25,7 +25,9 @@ namespace zNPC
         F32 emit_period;
         F32 tread_width;
         F32 tread_height;
+#if !IN_JUL19
         bool had_last_position;
+#endif
 
         static light_dust::config dust_config;
 
@@ -370,7 +372,9 @@ namespace zNPC
         F32 shockwave_range;
         S32 current_attack;
         bool is_invincible;
+#if !IN_JUL19
         bool initialized;
+#endif
 
         tank();
 
