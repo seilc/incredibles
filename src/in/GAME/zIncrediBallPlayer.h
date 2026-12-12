@@ -80,10 +80,14 @@ namespace zIncrediBall
         F32 float_health;
         F32 difference_angle;
         F32 speed;
+#if !IN_JUL19
         F32 damage_timer;
+#endif
         xModelInstance* da_ball_model;
         bool on_floor;
+#if !IN_JUL19
         strength last_strength_level;
+#endif
         StepFX stepfx;
 
         virtual void Init(xEntAsset* asset);
@@ -94,15 +98,19 @@ namespace zIncrediBall
         virtual void HandleEvent(xBase* from, U32 thisEvent, const F32* toParam, xBase* toParamWidget,
                                  U32 toParamWidgetID);
         virtual void Reset();
+#if !IN_JUL19
         virtual bool IsDead() const;
         virtual void Exit();
+#endif
         virtual bool Damage(const zCombatDamageInfo& damageInfo);
+#if !IN_JUL19
         virtual bool CanTakeDamage() const;
         virtual void GiveHealth(S32 hitpoints, bool);
         virtual bool NeedsHealth() const
         {
             return GetCombat() && GetCombat()->currentHitPoints < GetCombat()->maximumHitPoints;
         }
+#endif
         virtual bool CollisionResponse(const xVec3& current_dir, const SphereCollisionResults& scene_collide,
                                        xVec3& response_dpos);
         virtual void RegisterCollision(const SphereCollisionResults& scene_collide);
@@ -122,7 +130,9 @@ namespace zIncrediBall
         }
 
         behavior* get_current_behavior() { return manager.get_current_behavior(); }
+#if !IN_JUL19
         strength get_last_strength_level() { return last_strength_level; }
+#endif
         const F32& get_speed() const { return speed; }
         const F32& get_difference_angle() const { return difference_angle; }
         const xVec3& get_velocity() const { return velocity; }
@@ -163,7 +173,9 @@ namespace zIncrediBall
             }
         }
 
+#if !IN_JUL19
         BEHAVIOR_ANIM_CALLBACK(idle, player, strength_change)
+#endif
 
         virtual const char* getName() { return "idle"; }
         virtual void add_states(xAnimTable* table);
@@ -172,7 +184,9 @@ namespace zIncrediBall
         virtual bool runnable(F32 dt);
         virtual void enter_state(const behavior_implementation<player>* prev_behavior);
 
+#if !IN_JUL19
         U32 strength_change(xAnimTransition* tran, xAnimSingle* anim);
+#endif
     };
 
     class movement : public incrediball_behavior
@@ -190,7 +204,9 @@ namespace zIncrediBall
         }
 
         BEHAVIOR_ANIM_CALLBACK(movement, player, running)
+#if !IN_JUL19
         BEHAVIOR_ANIM_CALLBACK(movement, player, strength_change)
+#endif
         BEHAVIOR_ANIM_CALLBACK(movement, player, change_anim)
         BEHAVIOR_ANIM_CALLBACK(movement, player, walking)
 
@@ -204,7 +220,9 @@ namespace zIncrediBall
         U32 running(xAnimTransition* tran, xAnimSingle* anim);
         U32 walking(xAnimTransition* tran, xAnimSingle* anim);
         U32 change_anim(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19
         U32 strength_change(xAnimTransition* tran, xAnimSingle* anim);
+#endif
         F32 get_desired_lean();
     };
 
@@ -318,14 +336,18 @@ namespace zIncrediBall
         xModelInstance* model;
         bool blinking;
         F32 blink_time;
+#if !IN_JUL19
         U32 roll_soundgroup_id;
         iSndHandle roll_sound;
+#endif
         xMat3x3 effect_mat;
 
         virtual const char* getName() { return "ball"; }
         virtual void update(F32 dt);
         virtual void setup();
+#if !IN_JUL19
         virtual void exit();
+#endif
         virtual void init();
         virtual void reset();
         virtual void render();
@@ -343,7 +365,9 @@ namespace zIncrediBall
         F32 DAMAGE_FORCE_FORWARD;
         bool on_floor;
         xVec3 old_velocity;
+#if !IN_JUL19
         xSndGroupHandle bounce_soundgroup;
+#endif
 
         virtual const char* getName() { return "physics"; }
         virtual void update(F32 dt);
@@ -369,7 +393,9 @@ namespace zIncrediBall
     {
     public:
         bool sinking;
+#if !IN_JUL19
         S32 death_splash;
+#endif
 
         virtual void enter_state(const behavior* prev_behavior);
         virtual void add_states(xAnimTable* table);
@@ -391,7 +417,11 @@ namespace zIncrediBall
         virtual bool exclusive() { return false; }
         virtual bool runnable(F32 dt) { return true; }
 
+#if IN_JUL19
+        bool should_flash();
+#else
         bool should_flash(zHud::TextureFlasher* pFlasher);
+#endif
     };
 
     class incrediball : public player

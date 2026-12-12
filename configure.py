@@ -692,7 +692,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zHud.cpp"),
             GameObject(Matching, "in/GAME/zHudIncredimeter.cpp"),
             GameObject(Matching, "in/GAME/zHudTextureFlasher.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zIncrediBallPlayer.cpp"),
+            GameObject(Matching, "in/GAME/zIncrediBallPlayer.cpp"),
             GameObject(Matching, "in/GAME/zKaboomMinigame.cpp"),
             GameObject(Matching, "in/GAME/zLaserBeam.cpp"),
             GameObject(Matching, "in/GAME/zLight.cpp"),

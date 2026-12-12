@@ -97,22 +97,32 @@ namespace zIncrediBall
 
     void idle::add_states(xAnimTable* table)
     {
+#if IN_JUL19
+        xAnimTableNewState(table, "ID_L_Stand", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
+                           anchoose_strength);
+#else
         xAnimTableNewState(table, "ID_L_Stand0", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
                            anchoose_strength);
         xAnimTableNewState(table, "ID_L_Stand1", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
                            anchoose_strength);
+#endif
         xAnimTableNewStateMany(table, "ID_T_Extra01", 4, AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL,
                                NULL, anchoose_strength);
     }
 
     void idle::add_transitions(xAnimTable* table)
     {
+#if IN_JUL19
+        xAnimTableNewTransition(table, "ID_T_Extra#", "ID_L_Stand", NULL, NULL, AnimTransition_Default, 0, 0.0f,
+                                0.0f, 0, 0, 0.2f);
+#else
         xAnimTableNewTransition(table, "ID_T_Extra#", "ID_L_Stand0", NULL, NULL, AnimTransition_Default, 0, 0.0f,
                                 0.0f, 0, 0, 0.2f);
         xAnimTableNewTransition(table, "ID_L_Stand0", "ID_L_Stand1", anstrength_change, NULL, 0, 0, 0.0f, 0.0f, 0, 0,
                                 0.2f);
         xAnimTableNewTransition(table, "ID_L_Stand1", "ID_L_Stand0", anstrength_change, NULL, 0, 0, 0.0f, 0.0f, 0, 0,
                                 0.2f);
+#endif
     }
 
     bool idle::runnable(F32)
@@ -120,10 +130,12 @@ namespace zIncrediBall
         return true;
     }
 
+#if !IN_JUL19
     U32 idle::strength_change(xAnimTransition*, xAnimSingle*)
     {
         return owner->get_last_strength_level() != owner->get_strength_level();
     }
+#endif
 
     void idle::update(F32 dt)
     {
@@ -140,7 +152,11 @@ namespace zIncrediBall
 
     void idle::enter_state(const behavior_implementation<player>*)
     {
+#if IN_JUL19
+        set_state("ID_L_Stand", 0.2f, NULL);
+#else
         set_state("ID_L_Stand0", 0.2f, NULL);
+#endif
         time = 15.0f * xurand() + 10.0f;
     }
 
@@ -156,6 +172,12 @@ namespace zIncrediBall
 
     void movement::add_states(xAnimTable* table)
     {
+#if IN_JUL19
+        xAnimTableNewState(table, "MV_L_Run", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
+                           anchoose_strength);
+        xAnimTableNewState(table, "MV_L_Walk", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
+                           anchoose_strength);
+#else
         xAnimTableNewState(table, "MV_L_Run0", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
                            anchoose_strength);
         xAnimTableNewState(table, "MV_L_Run1", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
@@ -164,10 +186,15 @@ namespace zIncrediBall
                            anchoose_strength);
         xAnimTableNewState(table, "MV_L_Walk1", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
                            anchoose_strength);
+#endif
     }
 
     void movement::add_transitions(xAnimTable* table)
     {
+#if IN_JUL19
+        xAnimTableNewTransition(table, "MV_L_Run", "MV_L_Walk", anwalking, NULL, 0, 0, 0.0f, 0.0f, 0, 0, 0.1f);
+        xAnimTableNewTransition(table, "MV_L_Walk", "MV_L_Run", anrunning, NULL, 0, 0, 0.0f, 0.0f, 0, 0, 0.2f);
+#else
         xAnimTableNewTransition(table, "MV_L_Run*", "MV_L_Walk0", anwalking, anchange_anim, 0, 0, 0.0f, 0.0f, 0, 0,
                                 0.1f);
         xAnimTableNewTransition(table, "MV_L_Run0", "MV_L_Run1", anstrength_change, anchange_anim, 0, 0, 0.0f, 0.0f,
@@ -180,6 +207,7 @@ namespace zIncrediBall
                                 0.0f, 0, 0, 0.1f);
         xAnimTableNewTransition(table, "MV_L_Walk1", "MV_L_Walk0", anstrength_change, anchange_anim, 0, 0, 0.0f,
                                 0.0f, 0, 0, 0.1f);
+#endif
     }
 
     U32 movement::change_anim(xAnimTransition*, xAnimSingle*)
@@ -189,22 +217,36 @@ namespace zIncrediBall
         return 0;
     }
 
+#if !IN_JUL19
     U32 movement::strength_change(xAnimTransition*, xAnimSingle*)
     {
         return owner->get_last_strength_level() != owner->get_strength_level();
     }
+#endif
 
     bool movement::runnable(F32)
     {
+#if IN_JUL19
+        return owner->get_speed() > 0.25f;
+#else
         return owner->get_speed() > 0.35f;
+#endif
     }
 
     void movement::enter_state(const behavior_implementation<player>*)
     {
         if (owner->get_speed() > 10.0f) {
+#if IN_JUL19
+            set_state("MV_L_Run", 0.2f, NULL);
+#else
             set_state("MV_L_Run0", 0.2f, NULL);
+#endif
         } else {
+#if IN_JUL19
+            set_state("MV_L_Walk", 0.2f, NULL);
+#else
             set_state("MV_L_Walk0", 0.2f, NULL);
+#endif
         }
 
         frozen_lean_time = 0.0f;
@@ -345,7 +387,11 @@ namespace zIncrediBall
         xVec3 velocity = owner->get_velocity();
         F32 mag;
 
+#if IN_JUL19
+        if (!globals.player.ControlOff) {
+#else
         if (!globals.player.ControlOff && !owner->IsDead()) {
+#endif
             owner->set_desired_direction(get_control(mag, dt));
         } else {
             owner->set_desired_direction(owner->frame->mat.at);
@@ -426,6 +472,12 @@ namespace zIncrediBall
 
         if (owner->IsFloorColliding()) {
             F32 speed = velocity.length();
+#if IN_JUL19
+            if (speed > 0.001f) {
+                velocity -= velocity * (4.0f * dt) / speed;
+
+                xVec3 gravity_force = { 0.0f, -4.0f, 0.0f };
+#else
             F32 reduce = 4.0f * dt;
 
             if (speed < reduce || xfeq0(speed)) {
@@ -438,8 +490,14 @@ namespace zIncrediBall
 
             if (speed > 0.1f || owner->GetFloorNormal().y < 0.9f) {
                 xVec3 gravity_force = { 0.0f, -4.5f, 0.0f };
-                xVec3 c = gravity_force - owner->GetFloorNormal() * owner->GetFloorNormal().dot(gravity_force);
+#endif
+                F32 d = owner->GetFloorNormal().dot(gravity_force); // FAKEMATCH: fake temp
+                xVec3 c = gravity_force - owner->GetFloorNormal() * d;
+#if IN_JUL19
+                velocity += c * 4.0f * dt;
+#else
                 velocity += c * 4.5f * dt;
+#endif
             }
         }
 
@@ -449,19 +507,21 @@ namespace zIncrediBall
         }
 
         xVec3 old_velocity = velocity;
+        F32 adjusted_impulse; // FAKEMATCH: declaration order
         F32 adjust = 1.0f;
 
         if (owner->get_speed() > 5.0f && owner->frame->mat.at.dot(desired_direction) > 0.0f) {
             adjust = 0.8f * xpow(1.0f - (owner->get_speed() - 5.0f) / 15.0f, 4.0f) + 0.2f;
         }
 
-        F32 adjusted_impulse = adjust * (dt * (40.0f * mag));
+        adjusted_impulse = adjust * (dt * (40.0f * mag));
         adjust += 0.03f * owner->get_speed();
         F32 adjusted_turn = adjust * (mag * (40.0f * dt));
 
         F32 at_dot = desired_direction.dot(owner->frame->mat.at);
         F32 right_dot = desired_direction.dot(owner->frame->mat.right);
 
+#if !IN_JUL19
         if (owner->get_speed() < 4.0f) {
             if (owner->frame->mat.right.y > 0.7f) {
                 if (right_dot * adjusted_turn > 0.0f) {
@@ -483,6 +543,7 @@ namespace zIncrediBall
                 }
             }
         }
+#endif
 
         velocity +=
             owner->frame->mat.right * right_dot * adjusted_turn + owner->frame->mat.at * at_dot * adjusted_impulse;
@@ -502,7 +563,11 @@ namespace zIncrediBall
     {
         F32 x = -globals.pad0->analog1.x, y = -globals.pad0->analog1.y;
 
+#if IN_JUL19
+        if (gTrcPad[0].state != TRC_PadInserted || globals.player.ControlOff || (globals.pad0->on & k_XPAD_R2)) {
+#else
         if (gTrcPad[0].state != TRC_PadInserted || globals.player.ControlOff) {
+#endif
             x = 0.0f;
             y = 0.0f;
         }
@@ -694,14 +759,20 @@ namespace zIncrediBall
 
         F32 velocity_knockback_dir = velocity.dot(damageInfo.knockback) / knockback_mag;
         velocity -= hit_direction * velocity_knockback_dir;
+#if IN_JUL19
+        velocity += damageInfo.knockback * (MAX(knockback_mag, velocity_knockback_dir) / knockback_mag);
+#else
         velocity += damageInfo.knockback * (MAX(0.5f * knockback_mag, velocity_knockback_dir) / knockback_mag);
+#endif
         owner->set_velocity(velocity);
 
         time = 0.5f;
 
+#if !IN_JUL19
         xVec3 impact = owner->frame->mat.pos;
         impact -= hit_direction;
         zIncrediBallImpact(impact, 0.15f, -0.8f, false);
+#endif
         return false;
     }
 
@@ -764,17 +835,21 @@ namespace zIncrediBall
             xModelSetLightKit(model, objLightKit);
         }
 
+#if !IN_JUL19
         owner->entShadow->shadowModel = model->Data;
         owner->entShadow->radius[0] = 5.0f * owner->bound.sph.r;
         owner->entShadow->radius[1] = 5.0f * owner->bound.sph.r;
+#endif
     }
 
     void ball::setup()
     {
         blinking = false;
         blink_time = 0.0f;
+#if !IN_JUL19
         roll_soundgroup_id = 0;
         roll_sound = XSNDMGR_INVALID_SND_HANDLE;
+#endif
     }
 
     void ball::reset()
@@ -813,6 +888,10 @@ namespace zIncrediBall
             }
 
             *(xVec3*)&model->Mat->pos = *(xVec3*)&owner->model->Mat->pos;
+#if IN_JUL19
+            model->Pipe.AlphaDiscard = 0;
+            xModelRender(model);
+#endif
         }
     }
 
@@ -821,6 +900,7 @@ namespace zIncrediBall
         update_blink(dt);
         xModelEval(model);
 
+#if !IN_JUL19
         if (owner->get_speed() < 1.0f) {
             xSndMgrStop(roll_sound);
             roll_sound = XSNDMGR_INVALID_SND_HANDLE;
@@ -840,6 +920,7 @@ namespace zIncrediBall
                 }
             }
         }
+#endif
 
         xVec3 dpos = owner->get_velocity() * dt;
         F32 angle_change = dpos.length() / 1.015f;
@@ -868,10 +949,12 @@ namespace zIncrediBall
         xQuatToMat(&q, (xMat3x3*)model->Mat);
     }
 
+#if !IN_JUL19
     void ball::exit()
     {
         xModelInstanceFree(model);
     }
+#endif
 
     void physics::update(F32)
     {
@@ -895,8 +978,13 @@ namespace zIncrediBall
             zSurfaceProps* prop = (zSurfaceProps*)surface->moprops;
 
             if (prop && prop->asset && prop->asset->damage_amount > 0) {
+#if IN_JUL19
+                zCombatDamageInfo info((xBase*)scene_collide.optr, prop->asset->damage_amount, zHS_GENERAL,
+                                       zHT_GENERAL, scene_collide.normal * 10.0f, xVec3::m_Null, xVec3::m_Null);
+#else
                 zCombatDamageInfo info((xBase*)scene_collide.optr, prop->asset->damage_amount, zHS_MELEE_MID,
                                        zHT_GENERAL, scene_collide.normal * 10.0f, xVec3::m_Null, xVec3::m_Null);
+#endif
                 zCombatDamage(owner, info);
             }
         }
@@ -981,13 +1069,9 @@ namespace zIncrediBall
                     num_sparks = 75.0f;
                 }
 
-#if IN_JUL19
-                zParticleFXCommon_EmitEnergyPulse(num_sparks, scene_collide.contact, scene_collide.normal, 2.0f, 0.4f,
-                                                  0.3f);
-#else
+#if !IN_JUL19
                 zParticleFXCommon_EmitEnergyPulse(num_sparks, scene_collide.contact, scene_collide.normal, 2.0f, 0.4f,
                                                   0.3f, 0.4f);
-#endif
 
                 xSurface* surface =
                     !scene_collide.mptr ? zSurfaceGetSurface(scene_collide.oid) : scene_collide.mptr->Surf;
@@ -1000,6 +1084,7 @@ namespace zIncrediBall
                                     NULL);
                     }
                 }
+#endif
 
                 stats::add("Bounces", 1.0f);
 
@@ -1010,6 +1095,10 @@ namespace zIncrediBall
                     stats::set("Max Bounce Height", height);
                 }
 
+#if IN_JUL19
+                zParticleFXCommon_EmitEnergyPulse(num_sparks, scene_collide.contact, scene_collide.normal, 2.0f, 0.4f,
+                                                  0.3f);
+#else
                 F32 impact_force = 0.05f * xabs(normal_speed);
 
                 if (impact_force > 0.001f) {
@@ -1019,6 +1108,7 @@ namespace zIncrediBall
 
                     zIncrediBallImpact(scene_collide.contact, 0.3f, -impact_force, false);
                 }
+#endif
             }
         } else {
             F32 speed = velocity.length();
@@ -1065,13 +1155,19 @@ namespace zIncrediBall
 
     bool damage_death::runnable(F32)
     {
+#if IN_JUL19
+        return owner->get_health() < 1.0f;
+#else
         return owner->CanTakeDamage() && owner->get_health() < 1.0f;
+#endif
     }
 
     void sink_death::setup()
     {
         sinking = false;
+#if !IN_JUL19
         death_splash = zSplashFindType("Player Fall Splash");
+#endif
     }
 
     void sink_death::reset()
@@ -1104,12 +1200,16 @@ namespace zIncrediBall
             if (prop && prop->asset && prop->asset->swimmable_surface) {
                 sinking = true;
 
+#if !IN_JUL19
                 if (owner->CanTakeDamage()) {
                     zSplashEmit(death_splash, scene_collide.contact);
                     xSndMgrPlay(xSndMgrGetSoundGroup("INCREDIBALL_SPLASH_SGRP"), 0, NULL);
+#endif
                     owner->kill();
                     return false;
+#if !IN_JUL19
                 }
+#endif
             }
         }
 
@@ -1123,9 +1223,19 @@ namespace zIncrediBall
 
     bool incredimeter_hud::should_flash_static(void* context, zHud::TextureFlasher* pFlasher)
     {
+#if IN_JUL19
+        return ((incredimeter_hud*)context)->should_flash();
+#else
         return ((incredimeter_hud*)context)->should_flash(pFlasher);
+#endif
     }
 
+#if IN_JUL19
+    bool incredimeter_hud::should_flash()
+    {
+        return owner->get_speed() > 30.0f;
+    }
+#else
     bool incredimeter_hud::should_flash(zHud::TextureFlasher* pFlasher)
     {
         F32 health = owner->get_health_percent();
@@ -1137,6 +1247,7 @@ namespace zIncrediBall
 
         return false;
     }
+#endif
 
     void incredimeter_hud::setup()
     {
@@ -1149,6 +1260,7 @@ namespace zIncrediBall
         owner->pIncredimeter->set(owner->get_health_percent(), 0.0f, MIN(1.0f, owner->get_speed() / 30.0f), true);
     }
 
+#if !IN_JUL19
     bool player::CanTakeDamage() const
     {
 #if IN_SEP12 || IN_SEP13
@@ -1174,6 +1286,7 @@ namespace zIncrediBall
             combat->currentHitPoints = float_health;
         }
     }
+#endif
 
     void player::add_states(xAnimTable* table)
     {
@@ -1214,6 +1327,9 @@ namespace zIncrediBall
 
     void player::Init(xEntAsset* asset)
     {
+#if IN_JUL19
+        manager.init();
+#endif
         blur_config = xModelBlur::get_default_config();
         blur_config.card_dist = 0.05f;
         blur_config.color_alpha = 0.8f;
@@ -1223,7 +1339,9 @@ namespace zIncrediBall
         blur_alpha = 0.2f;
         blur.create();
 
+#if !IN_JUL19
         damage_timer = 0.0f;
+#endif
 
         zEntParseModelInfo(this, HASH_da_ball_bind_MINF);
         da_ball_model = model;
@@ -1242,7 +1360,9 @@ namespace zIncrediBall
         }
 
         init_combat();
+#if !IN_JUL19
         last_strength_level = get_strength_level();
+#endif
 
         zCombat* combat = GetCombat();
         if (combat) {
@@ -1257,7 +1377,9 @@ namespace zIncrediBall
         da_ball_model->Anim->BeforeAnimMatrices = ball_shift;
 
         stepfx.Init_StepFX();
+#if !IN_JUL19
         manager.init();
+#endif
     }
 
     void player::SceneSetup()
@@ -1265,7 +1387,9 @@ namespace zIncrediBall
         zPlayer::SceneSetup();
         manager.scene_setup();
         manager.setup();
+#if !IN_JUL19
         zIncrediBallSetup();
+#endif
     }
 
     void player::init_combat()
@@ -1281,9 +1405,11 @@ namespace zIncrediBall
 
     bool player::Damage(const zCombatDamageInfo& damageInfo)
     {
+#if !IN_JUL19
         if (!CanTakeDamage() || damage_timer > 0.0f) {
             return false;
         }
+#endif
 
         zCombatDamageInfo newInfo(damageInfo);
         manager.damage(newInfo);
@@ -1292,14 +1418,20 @@ namespace zIncrediBall
         combat->lastHitDamage = newInfo.damage;
         combat->lastHitSource = newInfo.source;
         combat->lastHitTarget = newInfo.target;
+#if !IN_JUL19
         damage_timer = 0.25f;
+#endif
 
         combat->currentHitPoints -= (S16)newInfo.damage;
         if (combat->currentHitPoints < 0) {
             combat->currentHitPoints = 0;
         }
 
+#if IN_JUL19
+        float_health -= combat->currentHitPoints - (S16)newInfo.damage;
+#else
         float_health -= newInfo.damage;
+#endif
 
         return zPlayer::Damage(newInfo);
     }
@@ -1319,7 +1451,9 @@ namespace zIncrediBall
     {
         zPlayer::Reset();
 
+#if !IN_JUL19
         damage_timer = 0.0f;
+#endif
         blur.activate(blur_lifetime, blur_alpha, blur_config, da_ball_model);
         velocity = g_O3;
         zCamAdd(cam, true);
@@ -1328,15 +1462,20 @@ namespace zIncrediBall
         da_ball_model->Anim->Single->BilinearLerp[0] = 1.0f;
 
         manager.reset();
+#if !IN_JUL19
         last_strength_level = get_strength_level();
+#endif
 
         zCombat* combat = GetCombat();
         if (combat) {
             float_health = combat->maximumHitPoints;
+#if !IN_JUL19
             combat->currentHitPoints = combat->maximumHitPoints;
+#endif
         }
     }
 
+#if !IN_JUL19
     bool player::IsDead() const
     {
         if (!CanTakeDamage()) {
@@ -1345,22 +1484,29 @@ namespace zIncrediBall
 
         return zPlayer::IsDead();
     }
+#endif
 
     void player::Render()
     {
+#if !IN_JUL19
         if (!xEntIsVisible(this)) {
             return;
         }
+#endif
 
         manager.render();
 
         xMat4x3Copy((xMat4x3*)da_ball_model->Mat, (xMat4x3*)model->Mat);
         xMat4x3Copy((xMat4x3*)da_ball_model->Next->Mat, (xMat4x3*)model->Mat);
 
+#if !IN_JUL19
         if (float_health <= 1.0f && IsDead()) {
+#endif
             xModelRender(da_ball_model);
             zPlayer::Render();
+#if !IN_JUL19
         }
+#endif
 
         manager.render_extra();
     }
@@ -1385,17 +1531,21 @@ namespace zIncrediBall
         }
     }
 
+#if !IN_JUL19
     void player::Exit()
     {
         zPlayer::Exit();
         manager.exit();
         xModelInstanceFree(da_ball_model);
     }
+#endif
 
     void player::Update(F32 dt)
     {
+#if !IN_JUL19
         damage_timer -= dt;
         stepfx.Update_StepFX(dt, this);
+#endif
 
         if (blur.active()) {
             blur.move(frame->mat.pos);
@@ -1410,7 +1560,11 @@ namespace zIncrediBall
         }
 
         if (!IsDead()) {
+#if IN_JUL19
+            float_health += 5.0f * dt;
+#else
             float_health += 0.5f * dt;
+#endif
         }
 
         zCombat* combat = GetCombat();
@@ -1430,20 +1584,25 @@ namespace zIncrediBall
         speed = velocity.length();
         manager.update(dt);
 
+#if !IN_JUL19
         if (globals.player.ControlOff || IsDead()) {
             set_velocity(g_O3);
         }
+#endif
 
         frame->mode |= k_XENT_SET_DPOS;
         frame->setDpos() = velocity * dt;
 
         zPlayer::Update(dt);
+#if !IN_JUL19
         zPickup::TryBeGrabbedAll();
+#endif
 
         if (GetCombat()) {
             zCombatSystemUpdateEntity(this, dt);
         }
 
+#if !IN_JUL19
         update_cheat_mode(dt);
 
         if (globals.player.bCheatMode) {
@@ -1491,6 +1650,7 @@ namespace zIncrediBall
 
             velocity = g_O3;
         }
+#endif
 
         Collide(globals.sceneCur, dt, 30.0f, 0.2f * dt, 0.7f);
 
@@ -1519,13 +1679,17 @@ namespace zIncrediBall
             globals.player.ControlOnEvent = 0;
         }
 
+#if !IN_JUL19
         last_strength_level = get_strength_level();
+#endif
     }
 
     void player::kill()
     {
         stats::add("Deaths", 1.0f);
+#if !IN_JUL19
         zEntEvent(this, eEventPlayerDeath);
+#endif
         float_health = 0.0f;
 
         zCombat* combat = GetCombat();
@@ -1541,6 +1705,7 @@ namespace zIncrediBall
             zPlayer::HandleEvent(from, thisEvent, toParam, toParamWidget, toParamWidgetID);
         }
 
+#if !IN_JUL19
         switch (thisEvent) {
         case eEventDrop:
         {
@@ -1554,6 +1719,7 @@ namespace zIncrediBall
             xEntShow(this);
             break;
         }
+#endif
     }
 
     bool player::CollisionResponse(const xVec3& current_dir, const SphereCollisionResults& scene_collide,
@@ -1623,9 +1789,11 @@ namespace zIncrediBall
 
     void incrediball::RenderEffects()
     {
+#if !IN_JUL19
         if (xEntIsVisible(this) && (float_health > 1.0f || !IsDead())) {
             zIncrediBallRender(render_inards_callback, this);
         }
+#endif
     }
 
     void incrediball::Update(F32 dt)

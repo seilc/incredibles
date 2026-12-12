@@ -108,6 +108,10 @@ add_relocations:
   type: sda21
   target: "debugStr$1575!.sdata:0x80426C00"
   addend: -4
+- source: .text:0x800CFC98
+  type: sda21
+  target: "@2285!.sbss2:0x80432D38"
+  addend: -4
 - source: .text:0x8010A8F8
   type: sda21
   target: "default_physics_properties__Q21z4bomb!.sdata2:0x80430298"
