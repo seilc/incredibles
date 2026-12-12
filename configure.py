@@ -625,7 +625,7 @@ config.libs = [
             GameObject(Matching, "in/Core/gc/iDraw.cpp"),
             GameObject(Matching, "in/Core/gc/iEnv.cpp"),
             GameObject(Matching, "in/Core/gc/iFile.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iFMV.cpp"),
+            GameObject(Matching, "in/Core/gc/iFMV.cpp"),
             GameObject(Matching, "in/Core/gc/iFX.cpp"),
             GameObject(Matching, "in/Core/gc/iLight.cpp"),
             GameObject(Matching, "in/Core/gc/iMath.cpp"),

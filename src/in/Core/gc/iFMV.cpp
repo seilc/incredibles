@@ -26,7 +26,11 @@
 #include <dolphin.h>
 #include <cstring>
 
+#if IN_JUL19
+static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, bool skippable, bool lockController, S32 uAudioTrack);
+#else
 static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, bool skippable, bool lockController, bool displayDemoBlink, S32 uAudioTrack);
+#endif
 
 inline S32 NextPow2(S32 in)
 {
@@ -36,9 +40,13 @@ inline S32 NextPow2(S32 in)
     return ret;
 }
 
+#if !IN_JUL19
 BINK* hBinkCurrMovie;
+#endif
 static bool sARAMtmp;
+#if !IN_JUL19
 static U32 amt;
+#endif
 
 #if IN_JUL19 || IN_SEP12 || IN_SEP13
 static void* _MovieAlloc(U32 uNumBytes)
@@ -49,18 +57,18 @@ static void* BigMovieAlloc(U32 uNumBytes)
     void* addr;
 
     if (sARAMtmp) {
-        if (uNumBytes <= amt) {
 #if IN_JUL19
-            addr = iARAMTmpMalloc(uNumBytes);
+        addr = iARAMTmpMalloc(uNumBytes);
 #else
+        if (uNumBytes <= amt) {
             addr = iARAMTmpMalloc('ANIM', uNumBytes);
-#endif
             if ((U32)addr == 0xBEEEEEEF)
                 addr = RwMalloc(uNumBytes, rwMEMHINTDUR_NADURATION);
             else
                 amt -= uNumBytes;
         } else
             addr = RwMalloc(uNumBytes, rwMEMHINTDUR_NADURATION);
+#endif
     } else {
         addr = RwMalloc(uNumBytes, rwMEMHINTDUR_NADURATION);
     }
@@ -86,7 +94,7 @@ static void BigMovieFree(void* pMemToFree)
     }
 }
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
 static void* LilMovieAlloc(U32 uNumBytes)
 {
     void* addr = RwMalloc(uNumBytes, rwMEMHINTDUR_NADURATION);
@@ -111,8 +119,10 @@ static BINK* iFMVOpen(const char* fullFile, U32 uBinkFlags)
     OurGCCallbacks.aram_free = iSystemARAMFree;
     BinkSoundUseAX(&OurGCCallbacks);
 
+#if !IN_JUL19
     iTRCDisk::SetMovieResetCallBack(iFMVResetCallback);
     iTRCDisk::EnableMovieResetCallBack(true);
+#endif
 
 #if IN_JUL19 || IN_SEP12 || IN_SEP13
     BinkSetMemory(_MovieAlloc, _MovieFree);
@@ -125,10 +135,16 @@ static BINK* iFMVOpen(const char* fullFile, U32 uBinkFlags)
         return hBinkMovie;
     }
 
+#if !IN_JUL19
     S32 numRetries = 0;
+#endif
     do {
         if (iTRCDisk::IsDiskIDed()) {
+#if IN_JUL19
+            if (gGameMode == eGameMode_Game) {
+#else
             if ((gGameMode == eGameMode_Game || gGameMode == eGameMode_Pause) && !sARAMtmp) {
+#endif
                 sARAMtmp = true;
 #if IN_JUL19
                 if (iARAMTmpBegin('ANIM', 0x280000) < 0x280000) {
@@ -147,26 +163,45 @@ static BINK* iFMVOpen(const char* fullFile, U32 uBinkFlags)
         }
 
         if (iTRC_CHECK()) {
+#if IN_JUL19
+            break;
+#else
             numRetries++;
             if (hBinkMovie) {
                 BinkClose(hBinkMovie);
                 hBinkMovie = NULL;
             }
             continue;
+#endif
         }
 
         if (!hBinkMovie) {
+#if !IN_JUL19
             numRetries++;
+#endif
             xFile tfile;
             iFileOpen(fullFile, 0, &tfile);
             DVDSeekAsyncPrio(&tfile.ps.file, 0, NULL, 2);
+#if IN_JUL19
+            if (iTRC_CHECK()) {
+                DVDCancel(&tfile.ps.file.cb);
+                break;
+            }
+#else
             iTRC_CHECK();
+#endif
             DVDCancel(&tfile.ps.file.cb);
+#if !IN_JUL19
             iFileClose(&tfile);
+#endif
         }
+#if IN_JUL19
+    } while (!hBinkMovie);
+#else
     } while (!hBinkMovie && numRetries < 3);
+#endif
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     xRegion reg = xSTGetLocalizationEnum();
 #if FRENCH
     if ((reg == eRegionFR || reg == eRegionDE || reg == eRegionNL) && hBinkMovie->Frames == 0x512) {
@@ -191,8 +226,10 @@ static void iFMVClose(BINK* hMovie)
 {
     BinkClose(hMovie);
 
+#if !IN_JUL19
     iTRCDisk::SetMovieResetCallBack(NULL);
     iTRCDisk::EnableMovieResetCallBack(false);
+#endif
 
     if (sARAMtmp) {
         sARAMtmp = false;
@@ -246,8 +283,10 @@ MOVIE* iFMVOpen(PKRAssetTOCInfo& rAssetInfo)
     OurGCCallbacks.aram_free = iSystemARAMFree;
     BinkSoundUseAX(&OurGCCallbacks);
 
+#if !IN_JUL19
     iTRCDisk::SetMovieResetCallBack(iFMVResetCallback);
     iTRCDisk::EnableMovieResetCallBack(true);
+#endif
 
 #if IN_JUL19 || IN_SEP12 || IN_SEP13
     BinkSetMemory(_MovieAlloc, _MovieFree);
@@ -283,9 +322,11 @@ MOVIE* iFMVOpen(PKRAssetTOCInfo& rAssetInfo)
     pMovie->pBinkTexture = NULL;
 #endif
     pMovie->hBink = BinkOpen((const char*)&pMovie->file, BINKFILEHANDLE | BINKNOFILLIOBUF);
+#if !IN_JUL19
     if (!pMovie->hBink) {
         iFMVClose(pMovie);
     } else {
+#endif
         S32 width = NextPow2(pMovie->hBink->Width);
         S32 height = NextPow2(pMovie->hBink->Height);
 #if IN_JUL19 || IN_SEP12 || IN_SEP13
@@ -314,7 +355,9 @@ MOVIE* iFMVOpen(PKRAssetTOCInfo& rAssetInfo)
                 iFMVClose(pMovie);
             }
         }
+#if !IN_JUL19
     }
+#endif
 
 #if IN_SEP12 || IN_SEP13
     xRegion reg = xSTGetLocalizationEnum();
@@ -329,18 +372,22 @@ MOVIE* iFMVOpen(PKRAssetTOCInfo& rAssetInfo)
 
 void iFMVClose(MOVIE*& pMovie)
 {
+#if !IN_JUL19
     iTRCDisk::SetMovieResetCallBack(NULL);
     iTRCDisk::EnableMovieResetCallBack(false);
 
     if (pMovie->pBinkTexture) {
+#endif
         RwTextureDestroy(pMovie->pBinkTexture);
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
         pMovie->pBinkTexture = NULL;
 #endif
+#if !IN_JUL19
     }
+#endif
 
     BinkClose(pMovie->hBink);
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
     DVDClose(&pMovie->file);
     _MovieFree(pMovie);
 #else
@@ -349,7 +396,11 @@ void iFMVClose(MOVIE*& pMovie)
     pMovie = NULL;
 }
 
+#if IN_JUL19
+U32 iFMVPlay(const char* filename, U32 buttons, F32 time, U32 uSubtitlesAID, bool skippable, bool lockController)
+#else
 U32 iFMVPlay(const char* filename, U32 buttons, F32 time, U32 uSubtitlesAID, bool skippable, bool lockController, bool displayDemoBlink)
+#endif
 {
     char fullname[64];
     char BIK[5] = ".BIK";
@@ -374,7 +425,11 @@ U32 iFMVPlay(const char* filename, U32 buttons, F32 time, U32 uSubtitlesAID, boo
     zGameSetOstrich(eGameOstrich_PlayingMovie);
 
     xRegion localRegion = xSTGetLocalizationEnum();
+#if IN_JUL19
+    U32 ret = iFMVPlay(fullname, buttons, time, uSubtitlesAID, skippable, lockController, localRegion);
+#else
     U32 ret = iFMVPlay(fullname, buttons, time, uSubtitlesAID, skippable, lockController, displayDemoBlink, localRegion);
+#endif
 
     zGameSetOstrich(old);
 
@@ -425,12 +480,12 @@ void iFMVResume()
 }
 #endif
 
+#if IN_JUL19
+static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, bool skippable, bool lockController, S32 uAudioTrack)
+#else
 static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, bool skippable, bool lockController, bool displayDemoBlink, S32 uAudioTrack)
-{
-#if IN_SEP12 || IN_SEP13
-    S32 iHorizPad, iVertPad; // FAKEMATCH: declaration order
-    U32 iBinkMovieHalfHeight; // FAKEMATCH: declaration order, type
 #endif
+{
     iPadStopRumble(xglobals->pad0);
 
     if (skippable) {
@@ -455,12 +510,12 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
         while (delay + 200 > now)
             now = iTimeGet();
 
+#if !IN_JUL19
         if (sARAMtmp) {
             sARAMtmp = false;
-#if !IN_JUL19
             iARAMTmpEnd('ANIM', true);
-#endif
         }
+#endif
 
         return 1;
     }
@@ -477,15 +532,19 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
         iFMVClose(hBinkMovie);
 
         hBinkMovie = iFMVOpen(fullFile, uBinkFlags & ~BINKSNDTRACK);
+#if !IN_JUL19
         uAudioTrack = BinkGetTrackID(hBinkMovie, 0);
+#endif
     }
 
+#if !IN_JUL19
     BinkSetVolume(hBinkMovie, uAudioTrack, xFMVGetBinkCompliantVolume());
+#endif
 
     RwRaster* pCamRaster = RwCameraGetRaster(xglobals->screen->icam);
     RwInt32 iBackBufWidth = RwRasterGetWidth(pCamRaster);
     RwInt32 iBackBufHeight = RwRasterGetHeight(pCamRaster);
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
     S32 iSafeWidth = iBackBufWidth;
     S32 iSafeHeight = iBackBufHeight;
 #else
@@ -495,13 +554,14 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
     iSafeWidth = (iSafeWidth + 3) & ~3;
     iSafeHeight = (iSafeHeight + 3) & ~3;
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
     if ((S32)hBinkMovie->Width > iSafeWidth || (S32)hBinkMovie->Height > iSafeHeight) {
         return 1;
     }
 
-    iHorizPad = (iBackBufWidth - (S32)hBinkMovie->Width) / 2;
-    iVertPad = (iBackBufHeight - (S32)hBinkMovie->Height) / 2;
+    S32 iHorizPad = iBackBufWidth - (S32)hBinkMovie->Width;
+    S32 iVertPad = iBackBufHeight - (S32)hBinkMovie->Height;
+    RwRect MovieRect;
 #else
     RwRect MovieRect = { 0, 0, hBinkMovie->Width, hBinkMovie->Height };
     F32 aspect_ratio_mult = 1.0f;
@@ -533,13 +593,13 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
         iHorizPad = 0;
     if (iVertPad < 0)
         iVertPad = 0;
+#endif
     MovieRect.x = iHorizPad / 2;
     MovieRect.y = iVertPad / 2;
-#if PAL && !FRENCH
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13 && PAL && !FRENCH
     if (strstr(filename, "PROMO2")) {
         MovieRect.y = 0;
     }
-#endif
 #endif
 
     S32 controllerStart = lockController ? xglobals->currentActivePad : 0;
@@ -554,12 +614,8 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
     void* xfbDisp, *xfbCopy;
     RwGameCubeGetXFBs(&xfbDisp, &xfbCopy);
 
-#if IN_SEP12 || IN_SEP13
-    iBinkMovieHalfHeight = (S32)hBinkMovie->Height / 2;
-#else
     S32 iBinkMovieHalfHeight = (S32)hBinkMovie->Height / 2;
-#endif
-#if !IN_SEP12 && !IN_SEP13 && !(PAL && !FRENCH)
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13 && !(PAL && !FRENCH)
     if (iBinkMovieHalfHeight & 1) {
         iBinkMovieHalfHeight++;
     }
@@ -568,12 +624,16 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
     RwRaster* pBinkRaster = RwRasterCreate(hBinkMovie->Width, iBinkMovieHalfHeight, 32, rwRASTERTYPENORMAL | rwRASTERFORMAT888 | rwRASTERDONTALLOCATE);
     RwGameCubeRasterExtension* pRasterExt = RwGameCubeRasterGetExtension(pBinkRaster);
 
+#if !IN_JUL19
     hBinkCurrMovie = hBinkMovie;
     bool waiting = false;
+#endif
 
     while (hBinkMovie->FrameNum != hBinkMovie->Frames && !aborted) {
         if (iTRC_CHECK()) {
-#if !IN_SEP12 && !IN_SEP13
+#if IN_JUL19
+            iTRCDisk::DisplayErrorMessage();
+#elif !IN_SEP12 && !IN_SEP13
             RwGameCubeGetXFBs(&xfbDisp, &xfbCopy);
             VISetBlack(TRUE);
 
@@ -586,30 +646,49 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
             break;
         }
 
+#if IN_JUL19
+        if (!BinkWait(hBinkMovie)) {
+#else
         if (!waiting) {
+#endif
             dwTimeNow = iTimeGet();
             if (fmvAbortDelay + 2000.0f <= dwTimeNow && skippable) {
                 for (S32 i = controllerStart; i < controllerEnd; i++) {
                     xPad* pad = &mPad[i];
+#if IN_JUL19
+                    pad->on = 0;
+                    pad->pressed = 0;
+                    pad->released = 0;
+#endif
                     xPadUpdate(i, 0.0f);
 
                     if ((pad->pressed & buttons) && (gTrcPad[0].state == TRC_PadInserted || !lockController)) {
+#if IN_JUL19
+                        pad->on = 0;
+                        pad->pressed = 0;
+                        pad->released = 0;
+#endif
                         aborted = true;
                         break;
                     }
                 }
             }
 
+#if !IN_JUL19
             if (gSoak) {
                 F32 time = hBinkMovie->FrameNum / ((F32)hBinkMovie->FrameRate / hBinkMovie->FrameRateDiv);
                 if (time > 2.0f) {
                     aborted = true;
                 }
             }
+#endif
 
             S32 oneIfSkip = BinkDoFrame(hBinkMovie);
 
             RwRasterPushContext(pCamRaster);
+#if IN_JUL19
+            RwRasterClear(0xFF000000);
+#endif
 
             RwGameCubeGetXFBs(&xfbDisp, &xfbCopy);
             pRasterExt->pixels = (RwUInt8*)xfbCopy;
@@ -620,39 +699,43 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
 
             RwRasterUnlock(pBinkRaster);
 
+#if !IN_JUL19
             if (oneIfSkip == 0) {
                 RwRasterClear(0xFF000000);
-#if IN_SEP12 || IN_SEP13
-                RwRasterRenderFast(pBinkRaster, iHorizPad, iVertPad);
-#else
-                RwRasterRenderFast(pBinkRaster, MovieRect.x, MovieRect.y);
 #endif
+                RwRasterRenderFast(pBinkRaster, MovieRect.x, MovieRect.y);
 
                 pBits = RwRasterLock(pBinkRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
 
-#if IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
+#if IN_JUL19
+                BinkCopyToBufferRect(hBinkMovie, pBits, RwRasterGetStride(pBinkRaster), iBinkMovieHalfHeight, 0, 0, 0, iBinkMovieHalfHeight, RwRasterGetWidth(pBinkRaster), iBinkMovieHalfHeight, BINKCOPYALL | BINKSURFACE32);
+#elif IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
                 BinkCopyToBufferRect(hBinkMovie, pBits, RwRasterGetStride(pBinkRaster), iBinkMovieHalfHeight, 0, 0, 0, iBinkMovieHalfHeight, RwRasterGetWidth(pBinkRaster), iBinkMovieHalfHeight, BINKCOPYALL | BINKNOSKIP | BINKSURFACE32);
 #else
                 BinkCopyToBufferRect(hBinkMovie, pBits, RwRasterGetStride(pBinkRaster), iBinkMovieHalfHeight, 0, 0, 0, hBinkMovie->Height - iBinkMovieHalfHeight, RwRasterGetWidth(pBinkRaster), iBinkMovieHalfHeight, BINKCOPYALL | BINKNOSKIP | BINKSURFACE32);
 #endif
 
                 RwRasterUnlock(pBinkRaster);
-#if IN_SEP12 || IN_SEP13
-                RwRasterRenderFast(pBinkRaster, iHorizPad, iVertPad + iBinkMovieHalfHeight);
-#else
                 RwRasterRenderFast(pBinkRaster, MovieRect.x, MovieRect.y + iBinkMovieHalfHeight);
-#endif
+#if !IN_JUL19
             }
+#endif
 
             RwRasterPopContext();
 
             pRasterExt->pixels = NULL;
+#if IN_JUL19
+            if (uSubtitlesAID) {
+#else
             if (uSubtitlesAID || displayDemoBlink) {
+#endif
                 xglobals->screen->begin_render(false);
                 F32 fTime = (F32)(hBinkMovie->FrameNum * hBinkMovie->FrameRateDiv) / hBinkMovie->FrameRate;
                 xSubTitlesRender(uSubtitlesAID, fTime);
+#if !IN_JUL19
                 if (displayDemoBlink)
                     zGameDemoText(fTime);
+#endif
                 xglobals->screen->end_render();
             }
 
@@ -663,13 +746,17 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
             }
         }
 
+#if !IN_JUL19
         waiting = BinkWait(hBinkMovie);
+#endif
     }
 
     RwRasterDestroy(pBinkRaster);
 
     iFMVClose(hBinkMovie);
+#if !IN_JUL19
     hBinkCurrMovie = NULL;
+#endif
 
     return 0;
 }
