@@ -18,7 +18,9 @@ void debug_update();
 struct zCamWidget : xCam
 {
     bool transitioning;
+#if !IN_JUL19
     bool restore_original;
+#endif
     const xCamAsset* asset;
     F32 time;
     F32 end_time;
@@ -30,7 +32,9 @@ struct zCamWidget : xCam
     F32 last_s;
     xEnt* target_ent;
     xMat4x3 end_mat;
+#if !IN_JUL19
     xMat4x3 original_mat;
+#endif
 
     virtual void create()
     {
@@ -48,9 +52,13 @@ struct zCamWidget : xCam
     virtual void start()
     {
         xCam::start();
+#if !IN_JUL19
         original_mat = mat;
+#endif
         activated = true;
+#if !IN_JUL19
         restore_original = false;
+#endif
 
         coord_to_local(coord.cart, mat.pos);
         orient_to_local(orient.quat, mat);
@@ -64,8 +72,10 @@ struct zCamWidget : xCam
         transitioning = false;
         target_ent = NULL;
         xCam::stop();
+#if !IN_JUL19
         if (restore_original)
             mat = original_mat;
+#endif
     }
 
     virtual void update(xScene&, F32 dt)
@@ -168,11 +178,17 @@ void activate_camera(const xCamAsset& a, xEnt* ent)
     debug_update();
 }
 
+#if IN_JUL19
+void deactivate_camera(bool force_cut)
+#else
 void deactivate_camera(bool force_cut, bool restore_original)
+#endif
 {
     if (activated) {
         widget_cam->cfg_common.blend_time = force_cut ? 0.0f : widget_cam->asset->trans_time;
+#if !IN_JUL19
         widget_cam->restore_original = restore_original;
+#endif
         zCamRemove(*widget_cam, force_cut);
     }
 
@@ -234,7 +250,11 @@ void zCamMarkerEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase
         break;
 
     case eEventEndConversation:
+#if IN_JUL19
+        deactivate_camera(true);
+#else
         deactivate_camera(true, toParam[0] == 0.0f);
+#endif
         break;
     }
 }
@@ -265,7 +285,11 @@ void zStaticCameraAsset_EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBas
         break;
 
     case eEventStaticCameraEnd:
+#if IN_JUL19
+        deactivate_camera(false);
+#else
         deactivate_camera(false, false);
+#endif
         break;
     }
 }
