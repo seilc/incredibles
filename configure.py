@@ -734,7 +734,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zPortal.cpp"),
             GameObject(Matching, "in/GAME/zReference.cpp"),
             GameObject(Matching, "in/GAME/zRenderState.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zSaveLoad.cpp"),
+            GameObject(Matching, "in/GAME/zSaveLoad.cpp"),
             GameObject(Matching, "in/GAME/zScene.cpp"),
             GameObject(Matching, "in/GAME/zScript.cpp"),
             GameObject(Matching, "in/GAME/zshell.cpp"),

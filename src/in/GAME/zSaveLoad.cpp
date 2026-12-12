@@ -31,6 +31,10 @@
 #include "zUIIncredibles.h"
 #include "zUIText.h"
 
+#if IN_JUL19
+#include "decomp.h"
+#endif
+
 #include <stdio.h>
 #include <string.h>
 
@@ -80,7 +84,7 @@ enum
     SL_UI_SV_GAMESLOT_7,
     SL_UI_SAVE_FORMATPROMPT,
     SL_UI_SAVE_OVERWRITE,
-#if IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
+#if IN_JUL19 || IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
     SL_UI_SAVE_MCDAMAGED,
 #else
     SL_UI_OVERWRITE_DAMAGED,
@@ -117,9 +121,11 @@ enum
     SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER,
     SL_UI_LOADSAVE_PROMPT_CONTROLLER,
     SL_UI_SAVE_COMPLETED,
+#if !IN_JUL19
     SL_UI_LOADSAVE_YESNO_PROMPT_CONTROLLER,
     SL_UI_LOAD_COMPLETED,
-#if !IN_SEP12 && !IN_SEP13
+#endif
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     SL_UI_MC_NOW_CHECKING,
     SL_UI_LOAD_NOFORMAT,
 #endif
@@ -141,14 +147,18 @@ static S32 currentCard = -1;
 static S32 currentGame = -1;
 static S32 saveLoadPromptSel;
 static S32 badCard;
+#if !IN_JUL19
 static U32 startSceneID;
+#endif
 static S32 sAvailable;
 static S32 sNeeded;
 static S32 sAccessType;
 static F32 dontPoll = 1.0f;
 S32 autoSaveCard = -1;
+#if !IN_JUL19
 S32 prevSelectCard = -1;
 S32 prevSelectGame = -1;
+#endif
 
 namespace {
 bool sIsLoading = true;
@@ -196,7 +206,7 @@ zSaveLoadUI zSaveLoadUITable[SL_UI_COUNT + 1] = {
     { SL_UI_SV_GAMESLOT_7, 0, "sv gameslot 7" },
     { SL_UI_SAVE_FORMATPROMPT, 0, "UI TXT SAVE FORMATPROMPT" },
     { SL_UI_SAVE_OVERWRITE, 0, "UI TXT SAVE OVERWRITE" },
-#if IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
+#if IN_JUL19 || IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
     { SL_UI_SAVE_MCDAMAGED, 0, "UI TXT SAVE MCDAMAGED" },
 #else
     { SL_UI_OVERWRITE_DAMAGED, 0, "UI TXT OVERWRITE DAMAGED" },
@@ -220,12 +230,21 @@ zSaveLoadUI zSaveLoadUITable[SL_UI_COUNT + 1] = {
     { SL_UI_SAVE_DISKFREE_2, 0, "UI SAVE DISKFREE TEXT" },
     { SL_UI_SAVE_DAMAGEDMC, 0, "UI TXT SAVE DAMAGEDMC" },
     { SL_UI_SAVE_CARDYANKED, 0, "UI TXT SAVE CARDYANKED" },
+#if IN_JUL19
+    { SL_UI_LOAD_MCDAMAGED, 0, "UI TXT SAVE MCDAMAGED" },
+#else
     { SL_UI_LOAD_MCDAMAGED, 0, "UI TXT LOAD MCDAMAGED" },
+#endif
     { SL_UI_SAVE_MCDAMAGED_2, 0, "UI TXT SAVE MCDAMAGED" },
     { SL_UI_SAVE_CARDWRONGDEVICE, 0, "UI TXT SAVE CARDWRONGDEVICE" },
     { SL_UI_SAVE_CARDWRONGDEVICE_2, 0, "UI TXT SAVE CARDWRONGDEVICE" },
+#if IN_JUL19
+    { SL_UI_LOAD_DAMAGEDSAVE, 0, "UI TXT LOAD BADLOAD" },
+    { SL_UI_LOAD_DAMAGEDSAVE_2, 0, "UI TXT LOAD BADLOAD" },
+#else
     { SL_UI_LOAD_DAMAGEDSAVE, 0, "UI TXT LOAD DAMAGEDSAVE" },
     { SL_UI_LOAD_DAMAGEDSAVE_2, 0, "UI TXT LOAD DAMAGEDSAVE" },
+#endif
     { SL_UI_SAVE_OVERWRITE_GROUP, 0, "UI SAVE OVERWRITE GROUP" },
     { SL_UI_SAVE_OVERWRITE_NO, 0, "UI SAVE OVERWRITE NO TEXT" },
     { SL_UI_PREV_SCREEN_HANDLER, 0, "UI PREV SCREEN HANDLER" },
@@ -233,9 +252,11 @@ zSaveLoadUI zSaveLoadUITable[SL_UI_COUNT + 1] = {
     { SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, 0, "UI LOADSAVE BACK PROMPT CONTROLLER" },
     { SL_UI_LOADSAVE_PROMPT_CONTROLLER, 0, "UI LOADSAVE PROMPT CONTROLLER" },
     { SL_UI_SAVE_COMPLETED, 0, "UI TXT SAVE COMPLETED" },
+#if !IN_JUL19
     { SL_UI_LOADSAVE_YESNO_PROMPT_CONTROLLER, 0, "UI LOADSAVE YESNO PROMPT CONTROLLER" },
     { SL_UI_LOAD_COMPLETED, 0, "UI TXT LOAD COMPLETED" },
-#if !IN_SEP12 && !IN_SEP13
+#endif
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     { SL_UI_MC_NOW_CHECKING, 0, "UI TXT MC NOW CHECKING" },
     { SL_UI_LOAD_NOFORMAT, 0, "UI TXT LOAD NOFORMAT" },
 #endif
@@ -248,6 +269,7 @@ static bool IsValidName(char* name);
 
 namespace {
 S64 promptStartTime;
+#if !IN_JUL19
 bool promptActive;
 bool promptExiting;
 
@@ -261,9 +283,25 @@ void WaitForPreviousPrompt(bool replace)
     }
     promptActive = true;
 }
+#endif
+
+#if IN_JUL19
+void EnablePSH()
+{
+    zSaveLoad_UIEvent(SL_UI_PREV_SCREEN_HANDLER, eEventUIFocusOn);
+}
+
+void DisablePSH()
+{
+    zSaveLoad_UIEvent(SL_UI_PREV_SCREEN_HANDLER, eEventUIFocusOff);
+}
+#endif
 
 void DisplayPrompt(S32 prompt, U32 textID, bool replace)
 {
+#if IN_JUL19
+    zUIText* uiText = (zUIText*)zSceneFindObject(xStrHash("UI LOADSAVE PROMPT TEXT"));
+#else
     WaitForPreviousPrompt(replace);
 
     zUIText* uiText = NULL;
@@ -291,9 +329,15 @@ void DisplayPrompt(S32 prompt, U32 textID, bool replace)
             asset->fontSpacingY = 21;
         }
     }
+#endif
 
     uiText->SetText(xTextFindString(zSaveLoadUITable[textID].nameID));
     zSaveLoad_UIEvent(prompt, eEventUISignalActivateScreen);
+#if IN_JUL19
+    if (replace) {
+        DisablePSH();
+    }
+#endif
     if (prompt == SL_UI_LOADSAVE_PROMPT_CONTROLLER) {
         promptStartTime = iTimeGet();
     }
@@ -301,6 +345,22 @@ void DisplayPrompt(S32 prompt, U32 textID, bool replace)
 
 void HidePrompt(S32 prompt, bool wait)
 {
+#if IN_JUL19
+    if (prompt == SL_UI_LOADSAVE_PROMPT_CONTROLLER) {
+        S64 now = iTimeGet();
+        U32 spins = 0; // GUESSED NAME
+        while (iTimeDiffSec(promptStartTime, now) < 3.0f) {
+            if (spins % 200 == 0) {
+                zSaveLoad_Tick();
+                now = iTimeGet();
+            }
+            spins++;
+        }
+    } else {
+        return;
+    }
+    zSaveLoad_UIEvent(prompt, eEventUISignalDeactivateScreen);
+#else
     if (promptActive) {
         if (prompt == SL_UI_LOADSAVE_PROMPT_CONTROLLER && wait) {
             S64 now = iTimeGet();
@@ -311,6 +371,7 @@ void HidePrompt(S32 prompt, bool wait)
         }
         zSaveLoad_UIEvent(prompt, eEventUISignalDeactivateScreen);
     }
+#endif
 }
 
 void WaitAndSpin(F32 sec)
@@ -418,7 +479,7 @@ U32 zSaveLoad_poll(S32 retValue)
         if (!val) {
             saveLoadPromptSel = retValue;
             currentGame = 0;
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
             XSGAutoData* autodata = xSGAutoSave_GetCache();
             if (autodata) {
                 autodata->Discard();
@@ -427,7 +488,11 @@ U32 zSaveLoad_poll(S32 retValue)
         }
         return 1;
     }
+#if IN_JUL19
+    return 1;
+#else
     return 0;
+#endif
 }
 
 // UNUSED: needed to match (code from BFBB GC)
@@ -465,17 +530,45 @@ void zSaveLoad_UIEvent(S32 ui, U32 event)
     U32 id = zSaveLoadUITable[ui].nameID;
     xBase* sendTo = zSceneFindObject(id);
     zEntEvent(sendTo, event);
+#if IN_JUL19
+    if (ui == SL_UI_LD_MC_GROUP || ui == SL_UI_SV_MC_GROUP) {
+        if (event == eEventUIFocusOn_Select || event == eEventUIFocusOn || event == eEventVisible) {
+            EnablePSH();
+        } else if (event == eEventUIFocusOff_Unselect || event == eEventUIFocusOff ||
+                   event == eEventUIFocusOff_Unselect_Invisible || event == eEventInvisible) {
+            DisablePSH();
+        }
+    }
+#endif
 }
 
 st_XSAVEGAME_DATA* zSaveLoadSGInit(en_SAVEGAME_MODE mode)
 {
+#if !IN_JUL19
     zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventUIFocusOff);
     UnselectGameSlot(false);
+#endif
     if (mode == XSG_MODE_LOAD)
+#if IN_JUL19
+        DisplayPrompt(SL_UI_LOADSAVE_PROMPT_CONTROLLER, SL_UI_LOAD_DONTREMOVE, true);
+#else
         DisplayPrompt(SL_UI_LOADSAVE_PROMPT_CONTROLLER, SL_UI_LOAD_DONTREMOVE, false);
+#endif
     else
+#if IN_JUL19
+        DisplayPrompt(SL_UI_LOADSAVE_PROMPT_CONTROLLER, SL_UI_SAVE_DONTREMOVE, true);
+#else
         DisplayPrompt(SL_UI_LOADSAVE_PROMPT_CONTROLLER, SL_UI_SAVE_DONTREMOVE, false);
+#endif
+#if IN_JUL19
+    for (S32 i = 0; i < 801; i++) { // GUESSED NAME
+        if (i % 200 == 0) {
+            zSaveLoad_Tick();
+        }
+    }
+#else
     WaitAndSpin(1.0f);
+#endif
     return xSGInit(mode);
 }
 
@@ -550,7 +643,7 @@ S32 format(S32 num, S32 mode)
         xSGTgtSelect(ldinst, 0);
         rc = xSGTgtFormatTgt(ldinst, 0);
         zSaveLoadSGDone(ldinst);
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
         if (rc == 0) {
 #else
         if (rc == -1) {
@@ -607,17 +700,23 @@ S32 zSaveLoad_CardCount()
 S32 zSaveLoad_CardPrompt(S32 mode)
 {
     if ((mode == 1 && loadState == 0) || (mode == 0 && saveState == 0)) {
+#if IN_JUL19
+        DisplayPrompt(SL_UI_LOADSAVE_OKBACK_PROMPT_CONTROLLER, SL_UI_SAVE_MCMISSING, false);
+#else
         DisplayPrompt(SL_UI_LOADSAVE_OKBACK_PROMPT_CONTROLLER, SL_UI_SAVE_MCMISSING, true);
         zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOff);
         zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventUIFocusOff);
-#if !IN_SEP12 && !IN_SEP13
+#endif
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
         UnselectGameSlot(false);
 #endif
     } else {
         DisplayPrompt(SL_UI_LOADSAVE_OKBACK_PROMPT_CONTROLLER, SL_UI_SAVE_MCMISSING, true);
         zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOff);
+#if !IN_JUL19
         zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventUIFocusOff);
-#if !IN_SEP12 && !IN_SEP13
+#endif
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
         UnselectGameSlot(false);
 #endif
     }
@@ -626,10 +725,14 @@ S32 zSaveLoad_CardPrompt(S32 mode)
         zSaveLoad_Tick();
     }
     if ((mode == 1 && loadState == 0) || (mode == 0 && saveState == 0)) {
+#if IN_JUL19
+        HidePrompt(SL_UI_LOADSAVE_OKBACK_PROMPT_CONTROLLER, false);
+#else
         HidePrompt(SL_UI_LOADSAVE_OKBACK_PROMPT_CONTROLLER, true);
+#endif
     } else {
         HidePrompt(SL_UI_LOADSAVE_OKBACK_PROMPT_CONTROLLER, true);
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
         zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOn);
 #endif
     }
@@ -639,86 +742,150 @@ S32 zSaveLoad_CardPrompt(S32 mode)
 S32 zSaveLoad_CardPromptFormat(S32 mode)
 {
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOff);
+#if IN_JUL19
+    DisplayPrompt(SL_UI_LOADSAVE_OKBACK_PROMPT_CONTROLLER, SL_UI_SAVE_FORMATPROMPT, true);
+#else
     DisplayPrompt(SL_UI_LOADSAVE_YESNO_PROMPT_CONTROLLER, SL_UI_SAVE_FORMATPROMPT, false);
+#endif
     saveLoadPromptSel = -1;
     while (saveLoadPromptSel == -1) {
         zSaveLoad_Tick();
+#if IN_JUL19
+        zSaveLoad_poll(3);
+#else
         if (zSaveLoad_poll(4)) {
             g_promptUserSelection = 2;
         }
+#endif
     }
+#if IN_JUL19
+    HidePrompt(SL_UI_LOADSAVE_OKBACK_PROMPT_CONTROLLER, true);
+#else
     HidePrompt(SL_UI_LOADSAVE_YESNO_PROMPT_CONTROLLER, true);
+#endif
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOn);
     return saveLoadPromptSel;
 }
 
 S32 zSaveLoad_CardPromptSpace(S32 mode)
 {
+#if IN_JUL19
+    DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, SL_UI_SAVE_NOSPACE, true);
+#else
     DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, SL_UI_SAVE_NOSPACE, false);
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff);
+#endif
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOff);
     saveLoadPromptSel = -1;
     while (saveLoadPromptSel == -1) {
         zSaveLoad_Tick();
+#if IN_JUL19
+        zSaveLoad_poll(3);
+#endif
     }
     HidePrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, true);
+#if IN_JUL19
+    zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOn);
+#else
     if (currentGame >= 0) {
         zSaveLoad_UIEvent(currentGame + SL_UI_SV_SLOT0, eEventUIFocusOn);
     }
+#endif
     return saveLoadPromptSel;
 }
 
 S32 zSaveLoad_CardPromptGames(S32 mode)
 {
+#if IN_JUL19
+    DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, SL_UI_LOAD_NOGAMES, true);
+    zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOff_Unselect);
+#else
     DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, SL_UI_LOAD_NOGAMES, false);
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOff);
+#endif
     saveLoadPromptSel = -1;
     while (saveLoadPromptSel == -1) {
         zSaveLoad_Tick();
         zSaveLoad_poll(3);
     }
     HidePrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, true);
+#if IN_JUL19
+    zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOn_Select);
+#else
     zSaveLoad_UIEvent(currentCard + SL_UI_LD_MC_1, eEventUIFocusOn);
+#endif
     return saveLoadPromptSel;
 }
 
 S32 zSaveLoad_CardPromptGameSlotEmpty()
 {
+#if IN_JUL19
+    DisplayPrompt(SL_UI_LOADSAVE_OKBACK_PROMPT_CONTROLLER, SL_UI_LOAD_NOGAME, true);
+#else
     DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, SL_UI_LOAD_NOGAME, false);
     zSaveLoad_UIEvent(SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff);
     UnselectGameSlot(false);
+#endif
     saveLoadPromptSel = -1;
     while (saveLoadPromptSel == -1) {
         zSaveLoad_Tick();
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
         zSaveLoad_poll(5);
 #endif
     }
+#if IN_JUL19
+    HidePrompt(SL_UI_LOADSAVE_OKBACK_PROMPT_CONTROLLER, true);
+#else
     HidePrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, true);
     zSaveLoad_UIEvent(currentGame + SL_UI_SV_SLOT0, eEventUIFocusOn);
+#endif
     return saveLoadPromptSel;
 }
 
 S32 zSaveLoad_CardPromptOverwrite()
 {
+#if IN_JUL19
+    zSaveLoad_UIEvent(SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff_Unselect);
+    DisplayPrompt(SL_UI_LOADSAVE_OKBACK_PROMPT_CONTROLLER, SL_UI_SAVE_OVERWRITE, true);
+#else
     zSaveLoad_UIEvent(SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff);
     UnselectGameSlot(false);
     DisplayPrompt(SL_UI_LOADSAVE_YESNO_PROMPT_CONTROLLER, SL_UI_SAVE_OVERWRITE, false);
+#endif
     saveLoadPromptSel = -1;
     while (saveLoadPromptSel == -1) {
         zSaveLoad_Tick();
         zSaveLoad_poll(5);
     }
+#if IN_JUL19
+    HidePrompt(SL_UI_LOADSAVE_OKBACK_PROMPT_CONTROLLER, true);
+    switch (currentGame) {
+    case 0:
+        zSaveLoad_UIEvent(SL_UI_SV_SLOT0, eEventUIFocusOn_Select);
+        break;
+    case 1:
+        zSaveLoad_UIEvent(SL_UI_SV_SLOT1, eEventUIFocusOn_Select);
+        break;
+    case 2:
+        zSaveLoad_UIEvent(SL_UI_SV_SLOT2, eEventUIFocusOn_Select);
+        break;
+    }
+#else
     HidePrompt(SL_UI_LOADSAVE_YESNO_PROMPT_CONTROLLER, true);
     zSaveLoad_UIEvent(currentGame + SL_UI_SV_SLOT0, eEventUIFocusOn_Select);
+#endif
     return saveLoadPromptSel;
 }
 
 S32 zSaveLoad_CardPromptOverwriteDamaged()
 {
+#if IN_JUL19
+    zSaveLoad_UIEvent(SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff_Unselect);
+#else
     zSaveLoad_UIEvent(SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff);
     UnselectGameSlot(false);
-#if IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
+#endif
+#if IN_JUL19 || IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
     zSaveLoad_UIEvent(SL_UI_SAVE_MCDAMAGED, eEventUIFocusOn_Select);
 #else
     DisplayPrompt(SL_UI_LOADSAVE_YESNO_PROMPT_CONTROLLER, SL_UI_OVERWRITE_DAMAGED, false);
@@ -728,7 +895,7 @@ S32 zSaveLoad_CardPromptOverwriteDamaged()
         zSaveLoad_Tick();
         zSaveLoad_poll(5);
     }
-#if IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
+#if IN_JUL19 || IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
     zSaveLoad_UIEvent(SL_UI_SAVE_MCDAMAGED, eEventUIFocusOff_Unselect);
 #else
     HidePrompt(SL_UI_LOADSAVE_YESNO_PROMPT_CONTROLLER, true);
@@ -739,6 +906,9 @@ S32 zSaveLoad_CardPromptOverwriteDamaged()
 
 S32 zSaveLoad_ErrorPrompt(S32 mode)
 {
+#if IN_JUL19
+    DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, mode == 1 ? SL_UI_LOAD_BADLOAD : SL_UI_SAVE_BADSAVE, true);
+#else
     DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, mode == 1 ? SL_UI_LOAD_BADLOAD : SL_UI_SAVE_BADSAVE, false);
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff);
     UnselectGameSlot(false);
@@ -746,6 +916,7 @@ S32 zSaveLoad_ErrorPrompt(S32 mode)
     if (mode == 0) {
         zSaveLoad_UIEvent(SL_UI_SAVE_DISKFREE_2, eEventInvisible);
     }
+#endif
     saveLoadPromptSel = -1;
     while (saveLoadPromptSel == -1)
         zSaveLoad_Tick();
@@ -755,105 +926,151 @@ S32 zSaveLoad_ErrorPrompt(S32 mode)
 
 S32 zSaveLoad_DamagedSaveGameErrorPrompt(S32 mode)
 {
+#if IN_JUL19
+    zSaveLoad_UIEvent(SL_UI_LOAD_DAMAGEDSAVE_2, eEventUIFocusOn_Select);
+#else
     DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, SL_UI_LOAD_DAMAGEDSAVE, false);
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff);
     UnselectGameSlot(false);
+#endif
     saveLoadPromptSel = -1;
     while (saveLoadPromptSel == -1) {
         zSaveLoad_Tick();
     }
+#if IN_JUL19
+    zSaveLoad_UIEvent(SL_UI_LOAD_DAMAGEDSAVE_2, eEventUIFocusOff_Unselect);
+#else
     HidePrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, true);
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventInvisible);
     zSaveLoad_UIEvent(SL_UI_SAVE_DISKFREE_2, eEventInvisible);
+#endif
     return saveLoadPromptSel;
 }
 
 S32 zSaveLoad_CardWrongDeviceErrorPrompt(S32 mode)
 {
+#if IN_JUL19
+    DisplayPrompt(
+        SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, mode == 1 ? SL_UI_SAVE_CARDWRONGDEVICE : SL_UI_SAVE_CARDWRONGDEVICE_2, true);
+#else
     DisplayPrompt(
         SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, mode == 1 ? SL_UI_SAVE_CARDWRONGDEVICE : SL_UI_SAVE_CARDWRONGDEVICE_2, false);
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff);
     UnselectGameSlot(false);
+#endif
     saveLoadPromptSel = -1;
     while (saveLoadPromptSel == -1) {
         zSaveLoad_Tick();
     }
     HidePrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, true);
+#if !IN_JUL19
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventInvisible);
     zSaveLoad_UIEvent(SL_UI_SAVE_DISKFREE_2, eEventInvisible);
+#endif
     return saveLoadPromptSel;
 }
 
 S32 zSaveLoad_CardDamagedErrorPrompt(S32 mode)
 {
+#if IN_JUL19
+    DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, mode == 1 ? SL_UI_LOAD_MCDAMAGED : SL_UI_SAVE_MCDAMAGED_2, true);
+#else
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff);
     UnselectGameSlot(false);
     DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, mode == 1 ? SL_UI_LOAD_MCDAMAGED : SL_UI_SAVE_MCDAMAGED_2, false);
+#endif
     saveLoadPromptSel = -1;
     while (saveLoadPromptSel == -1) {
         zSaveLoad_Tick();
     }
     HidePrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, true);
+#if !IN_JUL19
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventInvisible);
     zSaveLoad_UIEvent(SL_UI_SAVE_DISKFREE_2, eEventInvisible);
+#endif
     return saveLoadPromptSel;
 }
 
 S32 zSaveLoad_SaveDamagedErrorPrompt(S32 mode)
 {
+#if IN_JUL19
+    DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, SL_UI_SAVE_DAMAGEDMC, true);
+#else
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff);
     UnselectGameSlot(false);
     DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, SL_UI_SAVE_DAMAGEDMC, false);
+#endif
     saveLoadPromptSel = -1;
     while (saveLoadPromptSel == -1) {
         zSaveLoad_Tick();
     }
     HidePrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, true);
+#if !IN_JUL19
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventInvisible);
     zSaveLoad_UIEvent(SL_UI_SAVE_DISKFREE_2, eEventInvisible);
+#endif
     return saveLoadPromptSel;
 }
 
 S32 zSaveLoad_CardYankedErrorPrompt(S32 mode)
 {
+#if IN_JUL19
+    DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, SL_UI_SAVE_CARDYANKED, true);
+#else
     DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, SL_UI_SAVE_CARDYANKED, false);
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOff);
+#endif
     saveLoadPromptSel = -1;
     while (saveLoadPromptSel == -1) {
         zSaveLoad_Tick();
     }
     HidePrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, true);
+#if !IN_JUL19
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventInvisible);
     zSaveLoad_UIEvent(SL_UI_SAVE_DISKFREE_2, eEventInvisible);
+#endif
     return saveLoadPromptSel;
 }
 
 S32 zSaveLoad_ErrorFormatPrompt(S32 mode)
 {
+#if IN_JUL19
+    DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, mode == 1 ? SL_UI_LOAD_BADFORMAT : SL_UI_SAVE_BADFORMAT, true);
+#else
     DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, mode == 1 ? SL_UI_LOAD_BADFORMAT : SL_UI_SAVE_BADFORMAT, false);
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOff);
+#endif
     saveLoadPromptSel = -1;
     while (saveLoadPromptSel == -1) {
         zSaveLoad_Tick();
     }
     HidePrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, true);
+#if !IN_JUL19
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventInvisible);
     zSaveLoad_UIEvent(SL_UI_SAVE_DISKFREE_2, eEventInvisible);
+#endif
     return 6;
 }
 
 S32 zSaveLoad_ErrorFormatCardYankedPrompt(S32 mode)
 {
+#if IN_JUL19
+    DisplayPrompt(
+        SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, mode == 1 ? SL_UI_LOAD_BADFORMATNOMC : SL_UI_SAVE_BADFORMATNOMC, true);
+#else
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOff);
     DisplayPrompt(
         SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, mode == 1 ? SL_UI_LOAD_BADFORMATNOMC : SL_UI_SAVE_BADFORMATNOMC, false);
+#endif
     saveLoadPromptSel = -1;
     while (saveLoadPromptSel == -1) {
         zSaveLoad_Tick();
     }
     HidePrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, true);
+#if !IN_JUL19
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventInvisible);
     zSaveLoad_UIEvent(SL_UI_SAVE_DISKFREE_2, eEventInvisible);
+#endif
     return 6;
 }
 
@@ -1165,8 +1382,13 @@ S32 zSaveLoad_CardCheckValid(S32 cardNumber, S32 mode)
 
 S32 zSaveLoad_CardCheckSpace(S32 cardNumber, S32 mode)
 {
+#if IN_JUL19
+    S32 result;
+    while (zSaveLoad_CardCheckSpaceSingle(cardNumber) != 1) {
+#else
     S32 result = zSaveLoad_CardCheckSpaceSingle(cardNumber);
     while (result != 1) {
+#endif
         badCard = TRUE;
         S32 tmp = zSaveLoad_CardCheckSpaceSingle(cardNumber);
         if (tmp == -1 || tmp == 6 || tmp == 5) {
@@ -1207,12 +1429,23 @@ S32 zSaveLoad_CardCheckGameSlot(S32 cardNumber, S32 gameNumber, S32 mode)
 
 S32 zSaveLoad_CardCheckSlotEmpty(S32 cardNumber, S32 gameNumber)
 {
+#if IN_JUL19
+    S32 result;
+    while (zSaveLoad_CardCheckSlotEmpty_hasGame(cardNumber, gameNumber) != 1) {
+#else
     S32 result = zSaveLoad_CardCheckSlotEmpty_hasGame(cardNumber, gameNumber);
     while (result != 1) {
+#endif
         result = zSaveLoad_CardCheckSlotEmpty_hasGame(cardNumber, gameNumber);
+#if IN_JUL19
+        if (result == -1) {
+            return -1;
+        }
+#else
         if (result == -1 || result == 6) {
             return result;
         }
+#endif
         result = zSaveLoad_CardPromptGameSlotEmpty();
         if (result == 2 || result == 4) {
             return 2;
@@ -1250,18 +1483,26 @@ S32 zSaveLoad_CardPick(S32 mode)
 
     formatDone = false;
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventVisible);
+#if IN_JUL19
+    zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_1 : SL_UI_SV_MC_1, eEventUIFocusOn_Select);
+#else
     if (prevSelectCard >= 0) {
         zSaveLoad_UIEvent(prevSelectCard + SL_UI_SV_MC_1, eEventUIFocusOn_Select);
         prevSelectCard = -1;
     } else {
         zSaveLoad_UIEvent(SL_UI_SV_MC_1, eEventUIFocusOn_Select);
     }
+#endif
 
     while (done == SL_FALSE && saveLoadPromptSel == -1) {
         if (currentCard != -1) {
+#if IN_JUL19
+            zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOff_Unselect);
+#else
             zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOff);
             zSaveLoad_UIEvent(currentCard + SL_UI_LD_MC_1, eEventUIUnselect);
             prevSelectCard = currentCard;
+#endif
 
             done = zSaveLoad_CardCheck(currentCard, mode);
             switch (done) {
@@ -1275,11 +1516,17 @@ S32 zSaveLoad_CardPick(S32 mode)
             case 9:
                 zSaveLoad_CardWrongDeviceErrorPrompt(mode);
                 done = SL_FALSE;
+#if IN_JUL19
+                currentCard = -1;
+                EnablePSH();
+                zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_1 : SL_UI_SV_MC_1, eEventUIFocusOn_Select);
+#else
                 if (currentCard >= 0)
                     zSaveLoad_UIEvent(currentCard + SL_UI_SV_MC_1, eEventUIFocusOn_Select);
                 else
                     zSaveLoad_UIEvent(SL_UI_SV_MC_1, eEventUIFocusOn_Select);
                 currentCard = -1;
+#endif
                 saveLoadPromptSel = -1;
                 continue;
             }
@@ -1299,7 +1546,7 @@ S32 zSaveLoad_CardPick(S32 mode)
                     }
                     break;
                 case 6:
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
                     saveLoadPromptSel = -1; done = SL_FALSE;
 #else
                     saveLoadPromptSel = -1; done = 6;
@@ -1349,6 +1596,9 @@ S32 zSaveLoad_CardPick(S32 mode)
     }
 
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventInvisible);
+#if IN_JUL19
+    zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOff_Unselect);
+#else
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOff);
 
     zUI* mc1 = (zUI*)zSceneFindObject(xStrHash("UI SAVE MC 1 TEXT"));
@@ -1359,6 +1609,7 @@ S32 zSaveLoad_CardPick(S32 mode)
         zSaveLoad_UIEvent(SL_UI_LD_MC_2, eEventUIUnselect);
         zSaveLoad_UIEvent(SL_UI_LD_MC_2, eEventUIResetMotion);
     }
+#endif
 
     if (formatDone && done == 1) {
         return 11;
@@ -1374,13 +1625,45 @@ S32 zSaveLoad_CardPick(S32 mode)
 
 static bool IsValidName(char* name)
 {
-#if IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
+#if IN_JUL19 || IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
     if (strcmp(name, "") == 0) {
 #else
     if (strcmp(name, "") == 0 || strcmp(name, xTextFindString(xStrHash("UI TXT SAVE DAMAGED SAVE NAME"))) == 0) {
 #endif
         return false;
     }
+#if IN_JUL19
+    for (S32 i = 0; name[i] != '\0'; i++) {
+        if (name[i] >= 'A' && name[i] <= 'z') {
+            continue;
+        }
+        if (name[i] >= '0' && name[i] <= '9') {
+            continue;
+        }
+        if (name[i] == ' ') {
+            continue;
+        }
+        if (name[i] == '!') {
+            continue;
+        }
+        if (name[i] == '.') {
+            continue;
+        }
+        if (name[i] == '\'') {
+            continue;
+        }
+        if (name[i] == ',') {
+            continue;
+        }
+        if (name[i] == '-') {
+            continue;
+        }
+        if (name[i] == '&') {
+            continue;
+        }
+        return false;
+    }
+#endif
     return true;
 }
 
@@ -1406,7 +1689,7 @@ static void BuildIt(char* build_txt, S32 i)
 
     memset(displaySizeUnit, 0, sizeof(displaySizeUnit));
 
-#if IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
+#if IN_JUL19 || IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
     if (zSaveLoadGameTable[i].size == 1)
         strcpy(displaySizeUnit, "block");
     else
@@ -1458,7 +1741,11 @@ static void BuildIt(char* build_txt, S32 i)
     date1[31] = '\0';
 }
 
+#if IN_JUL19
+void zSaveLoad_BuildName(char* name_txt, S32 idx)
+#else
 void zSaveLoad_BuildName(char* name_txt, size_t max_len, S32 idx)
+#endif
 {
     char desired[128], current_name[128];
 
@@ -1478,7 +1765,11 @@ void zSaveLoad_BuildName(char* name_txt, size_t max_len, S32 idx)
 
     if (counter > 0) {
         sprintf(name_txt, "%s (%d)", desired, counter);
+#if IN_JUL19
+        name_txt[63] = '\0';
+#else
         name_txt[max_len] = '\0';
+#endif
     } else {
         strcpy(name_txt, desired);
     }
@@ -1497,7 +1788,7 @@ S32 zSaveLoad_GameSelect(S32 mode)
         st_XSAVEGAME_DATA* svinst;
 
         S32 use_tgt = CardtoTgt(currentCard);
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
         if (use_tgt == -1) {
             return 5;
         }
@@ -1520,6 +1811,7 @@ S32 zSaveLoad_GameSelect(S32 mode)
                 emptyCount++;
             }
 
+#if !IN_JUL19
             else if (iSGIsGameCorrupt(svinst->isgsess, i)) {
                 const char* damaged_save_name = xTextFindString(xStrHash("UI TXT SAVE DAMAGED SAVE NAME"));
                 strcpy(zSaveLoadGameTable[i].label, damaged_save_name);
@@ -1527,7 +1819,9 @@ S32 zSaveLoad_GameSelect(S32 mode)
                 zSaveLoadGameTable[i].progress = 0;
                 zSaveLoadGameTable[i].size = 0;
                 zSaveLoadGameTable[i].thumbIconIndex = -1;
-            } else {
+            }
+#endif
+            else {
                 strcpy(zSaveLoadGameTable[i].label, xSGGameLabel(svinst, i));
 
                 if (strcmpi(zSaveLoadGameTable[i].label, zSceneGetLevelName(SCENE_ID_MNU_START)) == 0) {
@@ -1555,11 +1849,15 @@ S32 zSaveLoad_GameSelect(S32 mode)
         }
 
         zSaveLoad_UIEvent(SL_UI_SV_GAMESLOT_GROUP, eEventVisible);
+#if IN_JUL19
+        zSaveLoad_UIEvent(SL_UI_SV_SLOT0, eEventUIFocusOn_Select);
+#else
         if (prevSelectGame >= 0) {
             zSaveLoad_UIEvent(prevSelectGame + SL_UI_SV_SLOT0, eEventUIFocusOn_Select);
             prevSelectGame = -1;
         } else
             zSaveLoad_UIEvent(SL_UI_SV_SLOT0, eEventUIFocusOn_Select);
+#endif
         if (mode == 0) {
             zSaveLoad_UIEvent(SL_UI_SAVE_DISKFREE, eEventVisible);
         }
@@ -1575,7 +1873,9 @@ S32 zSaveLoad_GameSelect(S32 mode)
             }
 
             if (currentGame != -1) {
+#if !IN_JUL19
                 prevSelectGame = currentGame;
+#endif
                 done = zSaveLoad_CardCheck(currentCard, mode);
                 if (done != 1) {
                     currentGame = -1;
@@ -1635,7 +1935,9 @@ S32 zSaveLoad_GameSelect(S32 mode)
                         case 2:
                             currentGame = -1;
                             done = 12;
+#if !IN_JUL19
                             saveLoadPromptSel = -1;
+#endif
                             break;
                         default:
                             break;
@@ -1651,12 +1953,17 @@ S32 zSaveLoad_GameSelect(S32 mode)
     if (mode == 1) {
         zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventEnable);
     }
+#if IN_JUL19
+    zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff_Unselect);
+#else
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff);
     UnselectGameSlot(true);
+#endif
 
     return done;
 }
 
+#if !IN_JUL19
 static bool preAutoSaving;
 bool autosaveErrorHack;
 
@@ -1729,6 +2036,9 @@ void zSaveLoadAutoSaveUpdate()
         }
     }
 }
+#else
+DECOMP_FORCEACTIVE("UI AUTOSAVEOK TEXT", "UI AUTOSAVEFAIL TEXT")
+#endif
 
 S32 zSaveLoad_DoAutoSave()
 {
@@ -1738,7 +2048,9 @@ S32 zSaveLoad_DoAutoSave()
     en_XSGASYNC_STATUS asstat = XSG_ASTAT_NOOP;
     st_XSAVEGAME_DATA* svinst;
 
+#if !IN_JUL19
     startSceneID = zUIIncrediblesGetAutoSaveStage();
+#endif
 
     XSGAutoData* autodata = xSGAutoSave_GetCache();
     if (!autodata) {
@@ -1752,15 +2064,19 @@ S32 zSaveLoad_DoAutoSave()
     S32 use_tgt = CardtoTgt(autodata->LastTarget());
 
     S32 use_game = autodata->LastGame();
+#if !IN_JUL19
     S32 lastPhysicalSlot = autodata->LastPhysicalSlot();
+#endif
 
     autodata->Discard();
 
     svinst = xSGInit(XSG_MODE_SAVE);
+#if !IN_JUL19
     S32 physicalSlot = xSGTgtPhysSlotIdx(svinst, use_tgt);
     if (physicalSlot != lastPhysicalSlot) {
         use_tgt = 1;
     }
+#endif
 
     xSGTgtSelect(svinst, use_tgt);
 
@@ -1777,7 +2093,11 @@ S32 zSaveLoad_DoAutoSave()
 
     U32 progress = zSceneCalcProgress();
     char label[64];
+#if IN_JUL19
+    const char* area = zSceneGetLevelName(globals.sceneCur->sceneID);
+#else
     const char* area = zSceneGetLevelName(startSceneID);
+#endif
     strncpy(label, area, sizeof(label));
 
     rc = xSGSetup(svinst, use_game, label, progress, 0, zSceneGetLevelIndex());
@@ -1831,17 +2151,21 @@ S32 zSaveLoad_DoAutoSave()
         return 1;
     }
 
+#if !IN_JUL19
     if (autodata) {
         autodata->Discard();
     }
 
     globals.autoSaveFeature = false;
+#endif
     return -1;
 }
 
 S32 zSaveLoad_SaveGame()
 {
+#if !IN_JUL19
     startSceneID = globals.sceneCur->sceneID;
+#endif
 
     S32 success = FALSE;
     S32 teststat = TRUE;
@@ -1878,7 +2202,11 @@ S32 zSaveLoad_SaveGame()
 
     U32 progress = zSceneCalcProgress();
     char label[64];
+#if IN_JUL19
+    const char* area = zSceneGetLevelName(globals.sceneCur->sceneID);
+#else
     const char* area = zSceneGetLevelName(startSceneID);
+#endif
     strncpy(label, area, sizeof(label));
 
     rc = xSGSetup(svinst, use_game, label, progress, 0, zSceneGetLevelIndex());
@@ -2044,20 +2372,27 @@ U32 zSaveLoad_LoadLoop()
 {
     S32 result;
     zSaveLoadInit();
+#if !IN_JUL19
     zSaveLoad_UIEvent(SL_UI_PREV_SCREEN_HANDLER, eEventUIFocusOff);
     promptActive = false;
+#endif
 
     sAccessType = 1;
     sIsLoading = true;
 
     loadState = 0;
     while (loadState != 6) {
+#if !IN_JUL19
         g_promptUserSelection = -1;
+#endif
         switch (loadState) {
         case 0:
         {
             bool hasCard = true;
             while (zSaveLoad_CardCount() == 0) {
+#if IN_JUL19
+                result = zSaveLoad_CardPrompt(1);
+#else
                 S32 wrongDeviceSlot = iSGCheckForWrongDevice();
                 if (wrongDeviceSlot >= 0) {
                     currentCard = wrongDeviceSlot;
@@ -2066,6 +2401,7 @@ U32 zSaveLoad_LoadLoop()
                 } else {
                     result = zSaveLoad_CardPrompt(1);
                 }
+#endif
 
                 if (result == 2 || result == 4) {
                     loadState = 8;
@@ -2087,7 +2423,7 @@ U32 zSaveLoad_LoadLoop()
             case 4:
                 loadState = 8;
                 break;
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
             case -1:
                 loadState = 0;
                 break;
@@ -2116,17 +2452,23 @@ U32 zSaveLoad_LoadLoop()
             case 6:
             case 7:
             case 9:
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
                 loadState = 1;
 #else
                 loadState = 0;
 #endif
+#if IN_JUL19
+                zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventUIFocusOff_Unselect_Invisible);
+#else
                 zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventUIFocusOff);
                 zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventInvisible);
                 UnselectGameSlot(false);
+#endif
                 break;
+#if !IN_JUL19
             case 12:
                 break;
+#endif
             case 1:
                 loadState = 9;
                 break;
@@ -2142,8 +2484,12 @@ U32 zSaveLoad_LoadLoop()
             zGameStateSwitch(eTitleState_Start);
 
             zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventInvisible);
+#if IN_JUL19
+            zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventUIFocusOff_Unselect);
+#else
             zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventUIFocusOff);
             UnselectGameSlot(false);
+#endif
 
             loadState = 6;
             break;
@@ -2152,17 +2498,26 @@ U32 zSaveLoad_LoadLoop()
             S32 result = zSaveLoad_LoadGame();
             switch (result) {
             case 1:
+#if !IN_JUL19
                 DisplayPrompt(SL_UI_LOADSAVE_PROMPT_CONTROLLER, SL_UI_LOAD_COMPLETED, false);
                 HidePrompt(SL_UI_LOADSAVE_PROMPT_CONTROLLER, true);
+#endif
 
                 zGameModeSwitch(eGameMode_Game);
                 zGameStateSwitch(eGameState_FirstTime);
                 loadState = 6;
+#if IN_JUL19
+                zUIIncrediblesSetUpdateUnlock();
+#endif
                 globals.autoSaveFeature = true;
                 break;
             case 7:
                 zSaveLoad_DamagedSaveGameErrorPrompt(1);
+#if IN_JUL19
+                loadState = 1;
+#else
                 loadState = 2;
+#endif
                 saveLoadPromptSel = -1;
                 break;
             default:
@@ -2177,7 +2532,7 @@ U32 zSaveLoad_LoadLoop()
         }
     }
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     if (globals.autoSaveFeature) {
         XSGAutoData* autodata = xSGAutoSave_GetCache();
         if (autodata) {
@@ -2186,8 +2541,10 @@ U32 zSaveLoad_LoadLoop()
     }
 #endif
 
+#if !IN_JUL19
     zSaveLoad_UIEvent(SL_UI_PREV_SCREEN_HANDLER, eEventUIFocusOn);
     zSaveLoad_UIEvent(SL_UI_PREV_SCREEN_HANDLER, eEventPadPressTriangle);
+#endif
 
     return IDTAG(sceneRead[0], sceneRead[1], sceneRead[2], sceneRead[3]);
 }
@@ -2195,8 +2552,10 @@ U32 zSaveLoad_LoadLoop()
 U32 zSaveLoad_SaveLoop()
 {
     zSaveLoadInit();
+#if !IN_JUL19
     zSaveLoad_UIEvent(SL_UI_PREV_SCREEN_HANDLER, eEventUIFocusOff);
     promptActive = false;
+#endif
 
     S32 result;
     sIsLoading = false;
@@ -2204,12 +2563,17 @@ U32 zSaveLoad_SaveLoop()
 
     saveState = 0;
     while (saveState != 6) {
+#if !IN_JUL19
         g_promptUserSelection = -1;
+#endif
         switch (saveState) {
         case 0:
         {
             bool hasCard = true;
             while (zSaveLoad_CardCount() == 0) {
+#if IN_JUL19
+                result = zSaveLoad_CardPrompt(0);
+#else
                 S32 wrongDeviceSlot = iSGCheckForWrongDevice();
                 if (wrongDeviceSlot >= 0) {
                     currentCard = wrongDeviceSlot;
@@ -2217,6 +2581,7 @@ U32 zSaveLoad_SaveLoop()
                     currentCard = -1;
                 } else
                     result = zSaveLoad_CardPrompt(0);
+#endif
                 if (result == 2 || result == 4) {
                     saveState = 6;
                     gGameMode = eGameMode_Pause;
@@ -2240,8 +2605,12 @@ U32 zSaveLoad_SaveLoop()
                     saveState = 6;
                     gGameMode = eGameMode_Pause;
                     zSaveLoad_UIEvent(SL_UI_SV_GAMESLOT_GROUP, eEventInvisible);
+#if IN_JUL19
+                    zSaveLoad_UIEvent(SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff_Unselect);
+#else
                     zSaveLoad_UIEvent(SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff);
                     UnselectGameSlot(false);
+#endif
                 } else {
                     saveState = 11;
                 }
@@ -2267,11 +2636,16 @@ U32 zSaveLoad_SaveLoop()
             case 6:
             case 7:
             case 9:
+#if IN_JUL19
+                saveState = 1;
+                zSaveLoad_UIEvent(SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff_Unselect_Invisible);
+#else
                 saveState = 0;
                 currentCard = -1;
                 zSaveLoad_UIEvent(SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff);
                 zSaveLoad_UIEvent(SL_UI_SV_GAMESLOT_GROUP, eEventInvisible);
                 UnselectGameSlot(false);
+#endif
                 zSaveLoad_UIEvent(SL_UI_SAVE_DISKFREE_2, eEventInvisible);
                 break;
             case 1:
@@ -2283,10 +2657,12 @@ U32 zSaveLoad_SaveLoop()
                 break;
             case 12:
                 break;
+#if !IN_JUL19
             case 11:
                 saveState = 10;
                 currentGame = 0;
                 break;
+#endif
             }
             break;
         }
@@ -2298,8 +2674,12 @@ U32 zSaveLoad_SaveLoop()
                 zGameModeSwitch(eGameMode_Title);
                 zGameStateSwitch(eTitleState_Start);
                 zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventInvisible);
+#if IN_JUL19
+                zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventUIFocusOff_Unselect);
+#else
                 zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventUIFocusOff);
                 UnselectGameSlot(false);
+#endif
             }
             saveState = 6;
             break;
@@ -2312,7 +2692,11 @@ U32 zSaveLoad_SaveLoop()
                 zSaveLoad_UIEvent(SL_UI_SAVE_DISKFREE_2, eEventInvisible);
                 saveState = 1;
                 saveSuccess = TRUE;
+#if IN_JUL19
+                DisplayPrompt(SL_UI_LOADSAVE_PROMPT_CONTROLLER, SL_UI_SAVE_COMPLETED, true);
+#else
                 DisplayPrompt(SL_UI_LOADSAVE_PROMPT_CONTROLLER, SL_UI_SAVE_COMPLETED, false);
+#endif
                 HidePrompt(SL_UI_LOADSAVE_PROMPT_CONTROLLER, true);
 
                 saveLoadPromptSel = -1;
@@ -2350,10 +2734,12 @@ U32 zSaveLoad_SaveLoop()
     }
 
     sAccessType = 0;
+#if !IN_JUL19
     zSaveLoad_UIEvent(SL_UI_PREV_SCREEN_HANDLER, eEventUIFocusOn);
     zSaveLoad_UIEvent(SL_UI_PREV_SCREEN_HANDLER, eEventPadPressTriangle);
+#endif
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     if (globals.autoSaveFeature) {
         XSGAutoData* autodata = xSGAutoSave_GetCache();
         if (autodata) {
@@ -2403,6 +2789,7 @@ void zSaveLoad_DispatchCB(U32 dispatchEvent, const F32* toParam)
     case eEventDispatcher_UserSelectionReset:
         g_promptUserSelection = -1;
         break;
+#if !IN_JUL19
     case eEventDispatcher_PromptExiting:
         promptExiting = true;
         break;
@@ -2410,6 +2797,7 @@ void zSaveLoad_DispatchCB(U32 dispatchEvent, const F32* toParam)
         promptExiting = false;
         promptActive = false;
         break;
+#endif
     }
 }
 
@@ -2429,7 +2817,11 @@ S32 xSGT_SaveProcCB(void*, st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_WRITECONTEXT
 {
     S32 amy = 0, sum = 0;
 
+#if IN_JUL19
+    strcpy(currSceneStr, xUtil_idtag2string(globals.sceneCur->sceneID));
+#else
     strcpy(currSceneStr, xUtil_idtag2string(startSceneID));
+#endif
 
     amy = xSGWriteData(xsgdata, wctxt, currSceneStr, 1, strlen(currSceneStr));
 
@@ -2456,8 +2848,13 @@ S32 xSGT_SaveInfoPrefsCB(void*, st_XSAVEGAME_DATA*, S32* need, S32* most)
 S32 xSGT_SaveProcPrefsCB(void*, st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_WRITECONTEXT* wctxt)
 {
     S32 amy = 0, sum = 0;
+#if IN_JUL19
+    F32 fMusicVolume = xSndMgrGetVolume(xSndCat_MUSIC);
+    F32 f3DVolume = xSndMgrGetVolume(xSndCat_GAME_3D);
+#else
     F32 fMusicVolume = xSndMgrGetUserVolume(xSndCat_MUSIC);
     F32 f3DVolume = xSndMgrGetUserVolume(xSndCat_GAME_3D);
+#endif
 
     amy = xSGWriteData(xsgdata, wctxt, (S32*)&gSnd.sndMode);
     sum += amy;
@@ -2497,10 +2894,14 @@ S32 xSGT_LoadPrefsCB(void*, st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_READCONTEXT
     xSndMode tempSndMode;
     F32 fMusicVol, f3DVol;
 
+#if IN_JUL19
+    amy = xSGReadData(xsgdata, rctxt, (S32*)&gSnd.sndMode);
+#else
     amy = xSGReadData(xsgdata, rctxt, (S32*)&tempSndMode);
     if (gSnd.sndMode && tempSndMode) {
         gSnd.sndMode = tempSndMode;
     }
+#endif
 
     sum += amy;
 
@@ -2513,8 +2914,13 @@ S32 xSGT_LoadPrefsCB(void*, st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_READCONTEXT
     amy = xSGReadData(xsgdata, rctxt, &globals.option_subtitles);
     sum += amy;
 
+#if IN_JUL19
+    xSndMgrSetVolume(xSndCat_MUSIC, fMusicVol);
+    xSndMgrSetVolume(xSndCat_GAME_3D, f3DVol);
+#else
     xSndMgrSetUserVolume(xSndCat_MUSIC, fMusicVol);
     xSndMgrSetUserVolume(xSndCat_ALL_BUT_MUSIC, f3DVol);
+#endif
 
     if (globals.option_vibration) {
         xPadRumbleEnable(globals.currentActivePad, 1);
@@ -2527,24 +2933,36 @@ S32 xSGT_LoadPrefsCB(void*, st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_READCONTEXT
 
 void zSaveLoad_TriggerAutoSave()
 {
+#if !IN_JUL19
     if (!zSaveLoadGetPreAutoSave()) {
         return;
     }
+#endif
 
     S32 result = zSaveLoad_DoAutoSave();
     xBase* sendTo;
     if (result < 0) {
+#if IN_JUL19
+        sendTo = zSceneFindObject(xStrHash("UI AUTOSAVEFAIL TEXT"));
+#else
         sendTo = zSceneFindObject(xStrHash("AUTO_SAVE_FAILED"));
+#endif
         if (sendTo) {
             zEntEvent(sendTo, eEventVisible);
         }
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
         globals.autoSaveFeature = false;
 #endif
     }
+#if IN_JUL19
+    sendTo = zSceneFindObject(xStrHash("UI AUTOSAVEOK TEXT"));
+#else
     sendTo = zSceneFindObject(xStrHash("UI AUTO SAVE GROUP"));
+#endif
     if (sendTo) {
         zEntEvent(sendTo, eEventInvisible);
     }
+#if !IN_JUL19
     zSaveLoadPreAutoSave(false);
+#endif
 }
