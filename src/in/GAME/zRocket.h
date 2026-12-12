@@ -30,14 +30,20 @@ namespace z
 
         static zShrapnelAsset* shrapnel;
         static xSndGroupHandle flying_noise_group;
+#if !IN_JUL19
         static xSndGroupHandle splash_soundgroup;
         static S32 splash;
+#endif
 
         static void setup();
         void destroy();
         void collide(const xVec3& dpos, F32);
         void update(F32 dt);
+#if IN_JUL19
+        void detonate();
+#else
         void detonate(xSweptSphere* sws);
+#endif
         void set_model_matrix() const;
         void render() const;
         void post_render_2d() const;

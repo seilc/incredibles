@@ -36,21 +36,29 @@ namespace z
 
     zShrapnelAsset* rocket::shrapnel;
     xSndGroupHandle rocket::flying_noise_group = ISND_INVALID_SND_GROUP_HANDLE;
+#if !IN_JUL19
     xSndGroupHandle rocket::splash_soundgroup = ISND_INVALID_SND_GROUP_HANDLE;
     S32 rocket::splash = -1;
+#endif
 
     void rocket::setup()
     {
         shrapnel = (zShrapnelAsset*)xSTFindAsset(xStrHash("missile_shrapnel"));
+#if IN_JUL19
+        flying_noise_group = xSndMgrGetSoundGroup(xStrHash("ROCKET_LOOP"));
+#else
         flying_noise_group = xSndMgrGetSoundGroup("ROCKET_LOOP");
+#endif
 
         rocket_jet_config = JetParticleSystem::default_config;
         rocket_jet_config.start_velocity.y = 0.0f;
         rocket_jet_config.size_delta = 5.0f;
         JetParticleSystem::setup();
 
+#if !IN_JUL19
         splash_soundgroup = xSndMgrGetSoundGroup("ROCKET_SPLASH_SGRP");
         splash = zSplashFindType("Player Fall Splash");
+#endif
     }
 
     void rocket::destroy()
@@ -73,8 +81,12 @@ namespace z
 
         if (xSweptSphereToStatDyn(&sws, xglobals->sceneCur, NULL, k_XENT_COLLTYPE_PC, 0) ||
             xSweptSphereToEnv(&sws, xglobals->sceneCur->env)) {
+#if IN_JUL19
+            detonate();
+#else
             xSweptSphereGetResults(&sws);
             detonate(&sws);
+#endif
             return;
         }
 
@@ -82,7 +94,11 @@ namespace z
         S32 num_spheres = ZPLAYER->GetCollisionSpheres(extra_spheres);
         for (S32 i = 0; i < num_spheres; i++) {
             if (xSweptSphereToSphere(&sws, extra_spheres[i])) {
+#if IN_JUL19
+                detonate();
+#else
                 detonate(NULL);
+#endif
                 return;
             }
         }
@@ -91,17 +107,23 @@ namespace z
     void rocket::update(F32 dt)
     {
         if (flying_noise == XSNDMGR_INVALID_SND_HANDLE && flying_noise_group != ISND_INVALID_SND_GROUP_HANDLE) {
+#if IN_JUL19
+            flying_noise = xSndMgrPlay(flying_noise_group, 0, NULL);
+#else
             flying_noise = xSndMgrPlay(flying_noise_group, xSnd_FOLLOW, &position, &velocity);
+#endif
         }
 
         time -= dt;
 
+#if !IN_JUL19
         if (globals.sceneCur->sceneID == IDTAG('O','M','0','4') && ((zMrIncrediblePlayer*)ZPLAYER)->zip.buddy &&
             (globals.cam->mat.pos - position).dot(globals.cam->mat.at) > 0.0f) {
             xSndMgrStop(flying_noise);
             set_used(false);
             return;
         }
+#endif
 
         if (time < 0.0f) {
             xSndMgrStop(flying_noise);
@@ -135,10 +157,14 @@ namespace z
             }
         }
 
+#if IN_JUL19
+        velocity = velocity * (MIN(20.0f, ROCKET_ACCELERATION * dt + speed) / velocity.length());
+#else
         F32 new_speed = velocity.length(); // GUESSED NAME
         if (new_speed > 0.0001f) {
             velocity = velocity * (MIN(MAX(new_speed, 20.0f), ROCKET_ACCELERATION * dt + speed) / new_speed);
         }
+#endif
 
         xVec3 smoke_pos;
         xVec3Copy(&smoke_pos, &position);
@@ -152,13 +178,23 @@ namespace z
                                 &rocket_jet_config);
     }
 
+#if IN_JUL19
+    void rocket::detonate()
+#else
     void rocket::detonate(xSweptSphere* sws)
+#endif
     {
         xSndMgrStop(flying_noise);
         set_used(false);
 
         sphere_damage(source, position, 1.5f, 10, 20.0f, 5.0f);
 
+#if IN_JUL19
+        if (shrapnel) {
+            set_model_matrix();
+            shrapnel->initCB(shrapnel, model, NULL, NULL);
+        }
+#else
         zSurfAssetIN* asset = NULL;
         if (sws) {
             xSurface* surface = zSurfaceGetSurface(sws);
@@ -172,6 +208,7 @@ namespace z
             set_model_matrix();
             shrapnel->initCB(shrapnel, model, NULL, NULL);
         }
+#endif
     }
 
     void rocket::set_model_matrix() const
@@ -254,7 +291,11 @@ namespace z
         default_config.emit_rate = 200.0f;
         default_config.gravity = 0.1f;
         default_config.slow = 20.0f;
+#if IN_JUL19
+        default_config.fade_start = 0.1f;
+#else
         default_config.fade_start = 0.0f;
+#endif
         default_config.r = 255;
         default_config.g = 255;
         default_config.b = 255;
@@ -411,7 +452,7 @@ namespace z
 
                 pool.SetRot(p->rot);
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
                 F32 fade = MIN(p->cfg->glow * ((p->life - p->cfg->fade_start) / p->cfg->fade_start), 1.0f);
 #else
                 F32 fade = 1.0f;
@@ -445,7 +486,11 @@ namespace z
         default_config.SMOKE_SIZE_DELTA = 0.7f;
         default_config.SMOKE_START_SIZE = 0.7f;
         default_config.SMOKE_VELOCITY.assign(0.0f, 0.0f, 0.0f);
+#if IN_JUL19
+        default_config.SMOKE_EMIT_RATE = 5.0f;
+#else
         default_config.SMOKE_EMIT_RATE = 3.5f;
+#endif
         default_config.SMOKE_ROTATION_DELTA_MIN = -2.0f;
         default_config.SMOKE_ROTATION_DELTA_MAX = 2.0f;
         default_config.SMOKE_COLOR = 0.7f;
