@@ -74,7 +74,11 @@ inline bool xOneLinerManager::SystemIsDisabled()
 
 void xOneLinerManager::Inform(S32 event, void* pEventSpecific, F32 fOverrideDuration)
 {
+#if IN_JUL19
+    if (event < m_NumEventTypes && m_NumOLPlayers != 0 && xSndMgrIsDialogPlaying() != true) {
+#else
     if (event < m_NumEventTypes && m_NumOLPlayers != 0 && !SystemIsDisabled()) {
+#endif
         S32 lowerIndex = 0;
         S32 upperIndex = m_NumOLPlayers;
         while (upperIndex > lowerIndex) {
@@ -167,7 +171,21 @@ void xOneLinerManager::PlayAudio()
         m_currentSoundID = m_aOneLinerPlayers[m_iNextSound].m_soundGroupHandle;
         m_aOneLinerPlayers[m_iNextSound].m_uNumPlays++;
         F32 currentTime = iTimeGetGame();
+#if IN_JUL19
+        S32 playEventType = m_aOneLinerPlayers[m_iNextSound].m_eventType;
+        S32 typeIndex = m_iNextSound;
+        if (typeIndex > 0) {
+            while (playEventType == m_aOneLinerPlayers[typeIndex - 1].m_eventType) {
+                typeIndex--;
+            }
+        }
+        while (playEventType == m_aOneLinerPlayers[typeIndex].m_eventType) {
+            m_aOneLinerPlayers[typeIndex].m_fTimeLastPlayed = currentTime;
+            typeIndex++;
+        }
+#else
         m_aOneLinerPlayers[m_iNextSound].m_fTimeLastPlayed = currentTime;
+#endif
         if (m_aOneLinerPlayers[m_iNextSound].m_bPlaysInMusicChannel == TRUE) {
             playAsMusic();
         } else if (m_aOneLinerPlayers[m_iNextSound].m_fSoundStartDelay > 0.0f) {

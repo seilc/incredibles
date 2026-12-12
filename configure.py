@@ -577,7 +577,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xMorph.cpp"),
             GameObject(Matching, "in/Core/x/xMovePoint.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xNavigationMeshAsset.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xOneLinerManager.cpp"),
+            GameObject(Matching, "in/Core/x/xOneLinerManager.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xOneLinerPlayer.cpp"),
             GameObject(Matching, "in/Core/x/xordarray.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xPad.cpp"),
