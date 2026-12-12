@@ -14,7 +14,9 @@
 #include "xRenderState.h"
 #include "xstransvc.h"
 #include "xutil.h"
+#if !IN_JUL19
 #include "iAsync.h"
+#endif
 #include "iDraw.h"
 #include "zBase.h"
 #include "zCam.h"
@@ -102,7 +104,13 @@ namespace
 
     inline void flush_textured_strip(RwIm3DVertex* verts, S32 size)
     {
+#if IN_JUL19
+        RwIm3DTransform(verts, size, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+        RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
+        RwIm3DEnd();
+#else
         xIMRenderLegacy(verts, size, NULL, rwPRIMTYPETRISTRIP);
+#endif
     }
 
     void set_cone_tris(RpAtomic* atomic)
@@ -168,7 +176,9 @@ namespace
 
     RpAtomic* create_cone_atomic(F32 radius, F32 slope, F32 max_dist)
     {
+#if !IN_JUL19
         iAsyncLockRWSentry rw_sentry;
+#endif
 
         S32 vert_size = 256;
         S32 tri_size = 448;
@@ -766,6 +776,7 @@ void zSpotlight::render_aura()
     xLightKit_Enable(NULL, globals.currWorld);
     move_atomic(aura_atomic, volumeMat, volumeScale);
 
+#if !IN_JUL19
     iDrawSetFBMSK(0xFF000000);
 
     RwBlendFunction old_src_blend, old_dst_blend;
@@ -773,11 +784,14 @@ void zSpotlight::render_aura()
     RwRenderStateGet(rwRENDERSTATEDESTBLEND, &old_dst_blend);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDDESTCOLOR);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+#endif
 
     xColor color = asset->aura.color;
+#if !IN_JUL19
     color.r = CLAMP(color.r + color.a * 4, 0, 255);
     color.g = CLAMP(color.g + color.a * 4, 0, 255);
     color.b = CLAMP(color.b + color.a * 4, 0, 255);
+#endif
 
     set_atomic_color(aura_atomic, color);
 
@@ -791,10 +805,12 @@ void zSpotlight::render_aura()
 
     xRenderFixUntexturedEnd(aura_atomic);
 
+#if !IN_JUL19
     iDrawSetFBMSK(0);
 
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)old_src_blend);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)old_dst_blend);
+#endif
 }
 
 void zSpotlight::dispatch(xBase*, U32 event, const F32*, xBase*, U32)
