@@ -283,11 +283,7 @@ void zGameExit()
 #endif
     zHud::hud_system::instance().destroy();
     zMusicKill();
-#if IN_JUL19
     xSndMgrStopSounds(xSndCat_ALL);
-#else
-    xSndMgrStopSounds(xSndCat_ALL, false);
-#endif
     xSndMgrUpdate();
 
     zCamSceneExit();
@@ -710,11 +706,7 @@ void zGameLoop()
 
         if (IsPS2Demo() && xglobals->PS2demo->quit) {
             zMusicKill();
-#if IN_JUL19
             xSndMgrStopSounds(xSndCat_ALL);
-#else
-            xSndMgrStopSounds(xSndCat_ALL, false);
-#endif
             xSndMgrUpdate();
 
             iPadStopRumble(globals.pad0);

@@ -92,8 +92,9 @@ void xSndMgrExit();
 bool xSndMgrDoesEffects(S16 eSoundCategory);
 #if IN_JUL19
 void xSndMgrStopSounds(S16 eSoundCategory);
+#else
+void xSndMgrStopSounds(S16 eSoundCategory, bool bSkipPaused = false);
 #endif
-void xSndMgrStopSounds(S16 eSoundCategory, bool bSkipPaused);
 void xSndMgrPauseSounds(S16 eSoundCategory, bool bPaused, bool bPauseFutureSoundsOfThisType = true);
 void xSndMgrCutscenePause(S16 eSoundCategory, bool bPaused, bool bPauseFutureSoundsOfThisType);
 void xSndMgrSetUserVolume(S16 eSoundCategory, F32 fVolume);

@@ -142,11 +142,7 @@ void zMenuExit()
     zEntEvent(ZPLAYER, eEventVisible, 0.0f);
 
     zMusicKill();
-#if IN_JUL19
     xSndMgrStopSounds(xSndCat_ALL);
-#else
-    xSndMgrStopSounds(xSndCat_ALL, false);
-#endif
 
     zCamSceneExit();
 
@@ -372,11 +368,7 @@ U32 zMenuLoop(S32 force_draw_black)
 
         if (IsPS2Demo() && xglobals->PS2demo->quit) {
             zMusicKill();
-#if IN_JUL19
             xSndMgrStopSounds(xSndCat_ALL);
-#else
-            xSndMgrStopSounds(xSndCat_ALL, false);
-#endif
             xSndMgrUpdate();
             iPadStopRumble(globals.pad[0]);
         }

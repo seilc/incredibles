@@ -1367,11 +1367,7 @@ void ztalkbox::start_talk(const char* s, callback* cb, zNPC::base* npc)
     this->npc = npc;
 
     stop_talk();
-#if IN_JUL19
     xSndMgrStopSounds(2);
-#else
-    xSndMgrStopSounds(2, false);
-#endif
     activate(*this);
 
     shared.cb = cb;

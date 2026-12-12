@@ -592,11 +592,7 @@ void xSndMgrUpdate()
 
 void xSndMgrSceneExit()
 {
-#if IN_JUL19
     xSndMgrStopSounds(xSndCat_ALL);
-#else
-    xSndMgrStopSounds(xSndCat_ALL, false);
-#endif
 
     xSndMgrUpdate();
 
@@ -1032,7 +1028,7 @@ iSndHandle xSndMgrPlay(xSndGroupHandle hSoundToPlay, U32 uFlags, const xVec3* pP
     }
 
     if (pSnd->eSoundCategory == xSndCat_CUTSCENE) {
-        xSndMgrStopSounds(xSndCat_DIALOG, false);
+        xSndMgrStopSounds(xSndCat_DIALOG);
     }
     else if (pSnd->eSoundCategory == xSndCat_DIALOG) {
         xSndMgrStopSounds(xSndCat_DIALOG, true);

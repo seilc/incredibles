@@ -844,7 +844,7 @@ void iSndKill()
 {
     bool oneOpen;
 
-    xSndMgrStopSounds(xSndCat_ALL, false);
+    xSndMgrStopSounds(xSndCat_ALL);
 
     do {
         iSndUpdate();

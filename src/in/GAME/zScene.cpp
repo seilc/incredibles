@@ -2038,11 +2038,9 @@ void zSceneReset()
 
 #if IN_JUL19
     zSceneAutoSave();
+#endif
 
     xSndMgrStopSounds(-3);
-#else
-    xSndMgrStopSounds(-3, false);
-#endif
     xSndMgrUpdate();
 
 #if !IN_JUL19
