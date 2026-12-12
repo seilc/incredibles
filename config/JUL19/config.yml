@@ -164,6 +164,10 @@ add_relocations:
   type: sda21
   target: "g_I3!.sbss:0x80429680"
   addend: -4
+- source: .text:0x801BAD4C
+  type: sda21
+  target: "@2360!.sdata2:0x80430EF8"
+  addend: -4
 # Hardcoded linker-symbol and TRK addresses dtk leaves as numbers.
 - source: .init:0x800034C4
   type: hi

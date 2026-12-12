@@ -328,7 +328,11 @@ namespace zNPC
             xModelTagEval(owner->model, &tag[second_rocket_enabled ? rocket_count % 2 : 0], &position);
 
             z::rocket new_rocket(&ZPLAYER->frame->mat.pos, 1.0f, owner, position, owner->frame->mat.at,
+#if IN_JUL19
+                                 rocket_turn_speed, 5.0f);
+#else
                                  rocket_turn_speed, rocket_speed);
+#endif
             z::rocket::add(new_rocket);
         }
 
@@ -380,11 +384,17 @@ namespace zNPC
         face_player(dt, -1.0f);
     }
 
+#if IN_JUL19
+    void chopper_rocket::start(F32 turn_speed, F32 wait)
+#else
     void chopper_rocket::start(F32 speed, F32 turn_speed, F32 wait)
+#endif
     {
         rocket_turn_speed = turn_speed;
         wait_time = wait;
+#if !IN_JUL19
         rocket_speed = speed;
+#endif
         rocket_count = 0;
         owner->reset_behavior(this);
     }
@@ -603,7 +613,7 @@ namespace zNPC
     {
     }
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
     bool manual_explode::damage(zCombatDamageInfo& damageInfo)
     {
         if (damageInfo.damage >= owner->get_combat()->currentHitPoints) {
@@ -638,7 +648,7 @@ namespace zNPC
 
     bool chopper_damage::damage(zCombatDamageInfo& damageInfo)
     {
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
         if (damageInfo.damage < owner->get_combat()->currentHitPoints) {
             run = true;
             owner->reset_behavior(this);
@@ -674,7 +684,7 @@ namespace zNPC
         : flying_npc_generic<common>(explode_state), lob_state(bomb_voyage_model), damage_state(bomb_voyage_model)
     {
         manager.set_manual_update(true);
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
         add_behavior(&explode_state, -1);
 #endif
         add_behavior(&follow_movepoints_state, -1);
@@ -682,7 +692,7 @@ namespace zNPC
         add_behavior(&rocket_state, -1);
         add_behavior(&laser_state, -1);
         add_behavior(&damage_state, -1);
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
         add_behavior(&explode_state, -1);
 #endif
         add_behavior(&blade_bones, -1);
@@ -773,7 +783,9 @@ namespace zNPC
 
     struct rocket_attack : chopper_attack
     {
+#if !IN_JUL19
         F32 rocket_speed;
+#endif
         F32 rocket_turn_speed;
         F32 wait_time;
         chopper_rocket& attack_state;
@@ -782,15 +794,21 @@ namespace zNPC
             : chopper_attack(npc, "Rocket", stage), attack_state(state)
         {
             char buffer[128];
+#if !IN_JUL19
             sprintf(buffer, "Stage%iRocketSpeed", stage);
             npc->get_parameter(buffer, &rocket_speed, 5.0f);
+#endif
             sprintf(buffer, "Stage%iRocketTurnSpeed", stage);
             npc->get_parameter(buffer, &rocket_turn_speed, 7.0f);
             sprintf(buffer, "Stage%iRocketWaitTime", stage);
             npc->get_parameter(buffer, &wait_time, 4.0f);
         }
 
+#if IN_JUL19
+        virtual void start() { attack_state.start(rocket_turn_speed, wait_time); }
+#else
         virtual void start() { attack_state.start(rocket_speed, rocket_turn_speed, wait_time); }
+#endif
     };
 
     void boss_bomb_chopper::setup()
@@ -929,10 +947,15 @@ namespace zNPC
         zCombatDamageInfo newInfo(damageInfo);
         manager.damage(newInfo);
         deliver_damage(newInfo);
+#if IN_JUL19
+        ZPLAYER->pBossMeter->set_stage_completed(current_stage);
+#endif
 
         if (get_combat()->currentHitPoints > 0) {
             current_stage++;
+#if !IN_JUL19
             ZPLAYER->pBossMeter->set_stage_completed(current_stage);
+#endif
 
             S32 hide = -1, display = -1;
             switch (current_stage) {
@@ -971,8 +994,10 @@ namespace zNPC
 
             current_attack = 0;
             follow_movepoints_state.delayed_run();
+#if !IN_JUL19
         } else {
             ZPLAYER->pBossMeter->set_stage_completed(6);
+#endif
         }
     }
 
@@ -981,9 +1006,11 @@ namespace zNPC
         flying_npc_generic<common>::update_npc(dt);
 
         xMat4x3Copy((xMat4x3*)bomb_voyage_model->Mat, &frame->mat);
+#if !IN_JUL19
         xVec3 offset;
         xMat3x3RMulVec(&offset, &frame->mat, &((xMat4x3*)model->Mat)[1].pos);
         xVec3Add(((xMat4x3*)bomb_voyage_model->Mat)->pos, offset);
+#endif
         xModelUpdate(bomb_voyage_model, dt);
         xModelEval(bomb_voyage_model);
 

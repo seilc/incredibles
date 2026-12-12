@@ -5,7 +5,7 @@
 #include "zNPCBehavior.h"
 #include "zNPCBehaviorFX.h"
 #include "zNPCVelocipod.h"
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
 #include "zNPCRobotBehavior.h"
 #endif
 
@@ -114,7 +114,9 @@ namespace zNPC
     struct chopper_rocket : move
     {
         F32 wait_time;
+#if !IN_JUL19
         F32 rocket_speed;
+#endif
         F32 rocket_turn_speed;
         F32 timer;
         S32 rocket_count;
@@ -143,7 +145,11 @@ namespace zNPC
         U32 oriented(xAnimTransition* tran, xAnimSingle* anim);
         U32 fire(xAnimTransition* tran, xAnimSingle* anim);
         U32 fire_cb(xAnimTransition* tran, xAnimSingle* anim);
+#if IN_JUL19
+        void start(F32 turn_speed, F32 wait);
+#else
         void start(F32 speed, F32 turn_speed, F32 wait);
+#endif
 
         void disable_second_rocket()
         {
@@ -231,7 +237,7 @@ namespace zNPC
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
     };
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
     struct manual_explode : explode
     {
         virtual const char* getName() { return "manual_explode"; }
@@ -277,7 +283,7 @@ namespace zNPC
         chopper_rocket rocket_state;
         chopper_damage damage_state;
         chopper_laser laser_state;
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
         manual_explode explode_state;
 #else
         dummy_death explode_state;
