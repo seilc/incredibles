@@ -17,6 +17,7 @@
 
 namespace zNPC
 {
+#if !IN_JUL19
     xVec3 tankArmorTranslation[] = {
         { -0.01f, 2.616f, -1.039f },  { 0.029f, -2.921f, 0.55f },   { -0.009f, 2.848f, -0.037f },
         { 0.062f, -0.24f, -0.006f },  { 0.018f, 0.229f, 2.896f },   { -0.015f, 1.202f, 2.569f },
@@ -25,6 +26,7 @@ namespace zNPC
         { -0.028f, -2.466f, -1.454f }, { -0.015f, 1.145f, -2.54f }, { 0.022f, -0.866f, -2.78f },
         { 0.028f, -2.466f, -1.454f }, { -0.023f, -0.214f, -2.532f },
     };
+#endif
 
     S32 Armor::numArmorNPC;
 
@@ -228,11 +230,17 @@ namespace zNPC
             return;
         }
 
+#if !IN_JUL19
         xMat4x3 boneMat, offsetMat = g_I3;
+#endif
 
         for (S32 i = 0; i < numArmor; i++) {
             if (armorInstance[i].modelInstance && armorInstance[i].isActive) {
                 S32 bone = armorInstance[i].bone;
+#if IN_JUL19
+                xMat4x3Mul(&armorInstance[i].mat, (xMat4x3*)&owner->model->Mat[bone + 1],
+                           (xMat4x3*)owner->model->Mat);
+#else
                 if (owner->get_type() == NPC_TYPE_TANK) {
                     offsetMat.pos.x = tankArmorTranslation[i].x;
                     offsetMat.pos.y = tankArmorTranslation[i].y;
@@ -244,6 +252,7 @@ namespace zNPC
                     xMat4x3Mul(&armorInstance[i].mat, (xMat4x3*)&owner->model->Mat[bone + 1],
                                (xMat4x3*)owner->model->Mat);
                 }
+#endif
 
                 *(xMat4x3*)armorInstance[i].modelInstance->Mat = armorInstance[i].mat;
                 xModelEval(armorInstance[i].modelInstance);
