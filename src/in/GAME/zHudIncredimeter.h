@@ -47,7 +47,9 @@ namespace zHud
         F32 m_fSpecialStrobeFreq;
         F32 m_fLastHealth;
         F32 m_fLastPower;
+#if !IN_JUL19
         F32 m_fPowerPercent;
+#endif
         F32 m_fBingAlphaInitial;
         F32 m_fBingAlphaInitialVel;
         F32 m_fBingAlphaVelocity;
@@ -69,11 +71,13 @@ namespace zHud
         F32 m_fIpointMaxScale;
         F32 m_fIpointMinScale;
         F32 m_fIpointFinalAlpha;
+#if !IN_JUL19
         xSndGroupHandle full_incredimeter;
         xSndGroupHandle i_charge_up;
         xSndGroupHandle i_charge_down;
         xSndGroupHandle i_charge_used;
         iSndHandle i_charge_up_sound;
+#endif
         bool m_bTwistOn;
         bool m_bBingOn;
         bool m_bFullMeterOn;
