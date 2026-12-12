@@ -633,7 +633,7 @@ config.libs = [
             GameObject(Matching, "in/Core/gc/iMemMgr.cpp"),
             GameObject(Matching, "in/Core/gc/iModel.cpp"),
             GameObject(Matching, "in/Core/gc/iMorph.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iPad.cpp"),
+            GameObject(Matching, "in/Core/gc/iPad.cpp"),
             GameObject(Matching, "in/Core/gc/isavegame.cpp"),
             GameObject(Matching, "in/Core/gc/iScrFX.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/gc/iSnd.cpp"),

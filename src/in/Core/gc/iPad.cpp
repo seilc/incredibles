@@ -2,6 +2,9 @@
 #include "iPad.h"
 
 #include "xPad.h"
+#if IN_JUL19
+#include "xDebugTweak.h"
+#endif
 #include "xTRC.h"
 #include "zMain.h"
 #include "iTime.h"
@@ -16,6 +19,10 @@ static S32 sPadDeltaLevel[PAD_MAX_CONTROLLERS];
 
 S32 iPadInit()
 {
+#if IN_JUL19
+    xTWEAK("Rumble Start Threshold", &g_rumblingThreshold, 0.0f, 1.0f, NULL, NULL, 0);
+#endif
+
     S32 i;
 
     PADInit();
@@ -37,11 +44,13 @@ xPad* iPadEnable(xPad* pad, S16 port)
     pad->flags |= 0x3;
     pad->flags |= 0x4;
 
+#if !IN_JUL19
     U32 new_on;
     iPadUpdate(pad, &new_on);
     pad->on = new_on;
     pad->pressed = 0;
     pad->released = 0;
+#endif
 
     return pad;
 }
@@ -82,12 +91,14 @@ S32 iPadUpdate(xPad* pad, U32* on)
     case PAD_ERR_NO_CONTROLLER:
         xTRCPad(pad->port, TRC_PadMissing);
         PADReset(PAD_CHAN0_BIT >> pad->port);
+#if !IN_JUL19
         pad->pressed = 0;
         pad->released = 0;
         pad->analog1.x = 0;
         pad->analog1.y = 0;
         pad->analog2.x = 0;
         pad->analog2.y = 0;
+#endif
         break;
     case PAD_ERR_NOT_READY:
     case PAD_ERR_TRANSFER:
@@ -142,8 +153,14 @@ read:
     if (gTrcPad[pad->port].state != TRC_PadInserted)
         xTRCPad(pad->port, TRC_PadInserted);
 
+#if IN_JUL19
+    if ((*on & k_XPAD_START) && (*on & k_XPAD_B) && (*on & k_XPAD_D))
+        ResetButton::ResetSystem();
+#endif
+
     iPadUpdateRumble(pad);
 
+#if !IN_JUL19
     static iTime held_start = 0;
     static bool held_through_reset = true;
 
@@ -158,6 +175,7 @@ read:
                 held_through_reset = false;
         }
     }
+#endif
 
     return TRUE;
 }
