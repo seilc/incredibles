@@ -105,6 +105,7 @@ struct xColorUnpack
     U8 r, g, b, a;
 };
 
+#if !IN_JUL19
 static const char* KEY = "xCMChunkHandler";
 
 static void Decrypt(void* buffer_, U32 size, const void* key_, U32 keySize)
@@ -122,6 +123,7 @@ static void Decrypt(void* buffer_, U32 size, const void* key_, U32 keySize)
         size--;
     }
 }
+#endif
 
 static void xCMprep(xCreditsData* data)
 {
@@ -148,7 +150,11 @@ static void xCMprep(xCreditsData* data)
             case CM_ALIGN_LEFT:
             case CM_ALIGN_RIGHT:
             case CM_ALIGN_INNER:
+#if IN_JUL19
+                if (hdr->state == 0) {
+#else
                 if ((hdr->state & 0x1) == 0) {
+#endif
                     if (hp->text1)
                         hp->text1 = (const char*)((uintptr_t)hp->text1 - (uintptr_t)data);
                     if (hp->text2)
@@ -179,9 +185,13 @@ static void xCMprep(xCreditsData* data)
         dp = (char*)hp;
     }
 
+#if IN_JUL19
+    hdr->state = (hdr->state == 0) ? 1 : 0;
+#else
     U32 newState = ((hdr->state & 0x1) == 0) ? 1 : 0;
     hdr->state &= ~0x1;
     hdr->state |= newState;
+#endif
 }
 
 static S32 Im2DRenderQuadAlpha(F32 x1, F32 y1, F32 x2, F32 y2, F32 alpha, F32 z, F32 recipCamZ, F32 uvOffset)
@@ -279,7 +289,11 @@ static U32 xCMrender(F32 time, xCreditsData* data)
     xCMcredits* cp;
     xCMpreset* pp;
 
+#if IN_JUL19
+    if (hdr->state == 1) {
+#else
     if ((hdr->state & 0x1) == 1) {
+#endif
         xCMprep(data);
     }
 
@@ -332,11 +346,13 @@ static U32 xCMrender(F32 time, xCreditsData* data)
                     x1 *= FB_XRES;
                     y1 *= FB_YRES;
 
+#if !IN_JUL19
                     RwBlendFunction oldSrcBlend, oldDestBlend;
                     RwRenderStateGet(rwRENDERSTATESRCBLEND, (void*)&oldSrcBlend);
                     RwRenderStateGet(rwRENDERSTATEDESTBLEND, (void*)&oldDestBlend);
                     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
                     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+#endif
 
                     Im2DRenderQuadAlpha(x0, y0, x1, y1, ca, 0.0f, 1000000.0f, 0.0f);
 
@@ -364,8 +380,10 @@ static U32 xCMrender(F32 time, xCreditsData* data)
                     tb.set_text(hp->text2);
                     tb.render();
 
+#if !IN_JUL19
                     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)oldSrcBlend);
                     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)oldDestBlend);
+#endif
                     break;
                 }
                 case CM_ALIGN_CENTER: {
@@ -471,18 +489,30 @@ static xCreditsData* credits_data = NULL;
 
 void xCMupdate(F32 dt)
 {
+#if !IN_JUL19
     if (!credits_data) {
         return;
     }
+#endif
 
     F32 scale = dtscale;
 
+#if !IN_JUL19
     if (zGameIsPaused() || zMenuRunning()) {
+#endif
         if (xglobals->pad0->analog1.y < 0)
             scale *= (xglobals->pad0->analog1.y + 128) / 128.0f;
         else
             scale *= 2.0f * xglobals->pad0->analog1.y / 128.0f + 1.0f;
+#if !IN_JUL19
     }
+#endif
+
+#if IN_JUL19
+    if (!credits_data) {
+        return;
+    }
+#endif
 
     credits_time += dt * scale;
 
@@ -507,11 +537,13 @@ void xCMstart(xCreditsData* data, F32, xBase* parent)
         return;
     }
 
+#if !IN_JUL19
     xCMheader* hdr = (xCMheader*)credits_data;
     if (hdr->state & 0x2) {
         Decrypt(hdr + 1, hdr->total_size - sizeof(xCMheader), KEY, 12);
         hdr->state &= ~0x2;
     }
+#endif
 
     credits_time = 0.0f;
 
