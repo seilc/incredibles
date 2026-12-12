@@ -11,7 +11,9 @@ public:
     zUICustomSysMessageManager(zUI* ui);
 
     virtual void Init();
+#if !IN_JUL19
     virtual bool IsSignalAllowed(U32 toEvent);
+#endif
     virtual bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
     void ShowSystemMessage(xBaseEventCallback cb, U32, U32 _toCBEvent, const F32* _toCBParams, xBase* _toCBto,
                            xBase* _toCBParamWidget, U32 _toCBParamWidgetID, const char* sys_message);
@@ -24,7 +26,9 @@ public:
     xBaseEventCallback cb_function;
     U32 toCBEvent;
     F32 toCBParams[4];
+#if !IN_JUL19
     xBase* toCBto;
+#endif
     xBase* toCBParamWidget;
     U32 toCBParamWidgetID;
     zUI* fromUI;

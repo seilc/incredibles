@@ -21,7 +21,9 @@ zUICustomSysMessageManager::zUICustomSysMessageManager(zUI* ui) : zUICustom(ui)
     toCBParams[0] = toCBParams[1] = toCBParams[2] = toCBParams[3] = 0.0f;
     toCBParamWidget = NULL;
     toCBParamWidgetID = 0;
+#if !IN_JUL19
     toCBto = NULL;
+#endif
 }
 
 void zUICustomSysMessageManager::Init()
@@ -34,6 +36,7 @@ void zUICustomSysMessageManager::Init()
     itemMsg = (zUIText*)zSceneFindObject(xStrHash("UI SYS MSG TEXT"));
 }
 
+#if !IN_JUL19
 bool zUICustomSysMessageManager::IsSignalAllowed(U32 toEvent)
 {
     switch (toEvent) {
@@ -47,6 +50,7 @@ bool zUICustomSysMessageManager::IsSignalAllowed(U32 toEvent)
 
     return true;
 }
+#endif
 
 bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32* toParam,
                                              xBase* toParamWidget, U32 toParamWidgetID)
@@ -54,9 +58,11 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
     zUICustom::HandleEvent(from, toEvent, toParam, toParamWidget, toParamWidgetID);
 
     switch (toEvent) {
+#if !IN_JUL19
     case eEventUISignalActivateScreen:
         itemOk->visible = false;
         break;
+#endif
     case eEventUISysMsgWaitResponse:
     case eEventUISysMsgWaitConfirm:
         fromUI = (zUI*)from;
@@ -70,21 +76,29 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
         break;
     case eEventPadPressX:
         if ((itemOk->focus || itemYes->focus) && cb_function) {
+#if IN_JUL19
+            cb_function(NULL, NULL, toCBEvent, toCBParams, toCBParamWidget, toCBParamWidgetID);
+#else
             fromUI->HandleEvent(ui, eEventUISysMessageActionConfirmed);
             cb_function(from, toCBto, toCBEvent, toCBParams, toCBParamWidget, toCBParamWidgetID);
+#endif
         }
 
+#if !IN_JUL19
         if (!itemOk->focus && !itemYes->focus) {
             fromUI->HandleEvent(ui, eEventUISysMessageActionDeclined);
         }
+#endif
     case eEventPadPressTriangle:
     case eEventUIMotionOutFinished:
         gSysMessageManager_active = false;
         globals.pad0->pressed = 0;
 
+#if !IN_JUL19
         if (toEvent == eEventPadPressTriangle) {
             fromUI->HandleEvent(ui, eEventUISysMessageActionDeclined);
         }
+#endif
 
         fromUI->focus = true;
         fromUI->visible = true;
@@ -95,7 +109,7 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
         itemMsg->visible = false;
         itemOk->visible = false;
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
         itemYes->focus = false;
         itemNo->focus = false;
         itemMsg->focus = false;
@@ -110,6 +124,7 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
     return true;
 }
 
+#if !IN_JUL19
 void zUICustomSysMessageManager::ShowSystemMessage(xBaseEventCallback cb, U32, U32 _toCBEvent,
                                                    const F32* _toCBParams, xBase* _toCBto,
                                                    xBase* _toCBParamWidget,
@@ -127,3 +142,4 @@ void zUICustomSysMessageManager::ShowSystemMessage(xBaseEventCallback cb, U32, U
     toCBParamWidgetID = _toCBParamWidgetID;
     itemMsg->SetText(sys_message);
 }
+#endif
