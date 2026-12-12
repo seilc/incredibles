@@ -247,6 +247,9 @@ namespace zNPC
         bone_container<laser_bone> laserBone;
         Om10Arm arms[5];
         z::rubble_system rubbleSystems[3];
+#if IN_JUL19
+        z::uber_laser::config config;
+#endif
         pointer_asset* currentPointer;
         pointer_asset* jumpPointer;
         xVec3 headPosition;

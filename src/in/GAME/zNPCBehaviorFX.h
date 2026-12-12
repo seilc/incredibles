@@ -11,6 +11,9 @@ struct zShrapnelAsset;
 struct zDestructible;
 struct zLaserBeam;
 struct ptank_pool;
+#if IN_JUL19
+class xIm3DHelperQuadBuffer;
+#endif
 
 template <class T>
 class array
@@ -182,7 +185,11 @@ namespace zNPC
         virtual const char* getName() { return "flame_bone"; }
         virtual void setup();
         virtual void reset();
+#if IN_JUL19
+        virtual void update(F32 dt);
+#else
         virtual void render();
+#endif
         virtual bool exclusive() { return false; }
         virtual bool runnable(F32 dt);
 
@@ -231,12 +238,16 @@ namespace zNPC
             config* cfg;
         };
 
+#if !IN_JUL19
         static bool need_setup;
+#endif
         static config default_config;
         static S32 system_id;
 
         static void setup();
+#if !IN_JUL19
         static void static_setup();
+#endif
         static void emit(const xVec3& position, const xVec3& normal, F32& emit_remaining, F32 dt, config* cfg);
         static S32 update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void* context);
     };
@@ -337,16 +348,29 @@ namespace zNPC
 
         xVec3 bone_pos();
         bool aim_reset(F32 dt);
+#if IN_JUL19
+        bool aim_at(const xVec3& target, F32 dt);
+        bool aim(const xVec3& direction, F32 dt) { return aim(current_rotation + angle_diff(direction), dt); }
+#else
         F32 aim_at(const xVec3& target, F32 dt);
         F32 aim(const xVec3& direction, F32 dt) { return aim(current_rotation + angle_diff(direction), dt); }
+#endif
         F32 angle_diff_model_space(xVec3 direction);
         F32 angle_diff(xVec3 direction);
         bool is_aimed(const xVec3& direction);
         bool is_aimed(F32 angle);
         bool is_aimed_model_space(const xVec3& direction);
+#if IN_JUL19
+        bool aim(F32 angle, F32 dt);
+#else
         F32 aim(F32 angle, F32 dt);
+#endif
 
+#if IN_JUL19
+        bool aim_model_space(const xVec3& direction, F32 dt)
+#else
         F32 aim_model_space(const xVec3& direction, F32 dt)
+#endif
         {
             return aim(current_rotation + angle_diff_model_space(direction), dt);
         }
@@ -397,6 +421,10 @@ namespace zNPC
         xModelTag tag;
         F32 period;
         F32 timer;
+
+#if IN_JUL19
+        static xIm3DHelperQuadBuffer quad_buffer;
+#endif
 
         virtual const char* getName() { return "flashing_light_bone"; }
         virtual void update(F32 dt);
@@ -470,11 +498,19 @@ namespace zNPC
         F32 timer;
         U32 uber_laser_handle;
         F32 max_laser_distance;
+#if IN_JUL19
+        const z::uber_laser::config* cfg;
+#else
         z::uber_laser::config cfg;
+#endif
 
         uber_laser_bone()
         {
+#if IN_JUL19
+            cfg = &z::uber_laser::default_config;
+#else
             cfg = z::uber_laser::default_config;
+#endif
         }
 
         virtual const char* getName() { return "uber_laser_bone"; }
@@ -485,13 +521,23 @@ namespace zNPC
         virtual bool runnable(F32 dt) { return is_firing(); }
 
         void fire();
+#if !IN_JUL19
         void fire(const xVec3& dest);
+#endif
         void stop_firing();
         bool is_firing() { return uber_laser_handle != 0; }
+#if IN_JUL19
+        // GUESSED NAMES: args
+        void set_config(const z::uber_laser::config* new_cfg)
+        {
+            cfg = new_cfg;
+        }
+#else
         z::uber_laser::config& get_config()
         {
             return cfg;
         }
+#endif
 
         static bool is_valid_bone(common* npc, S32 index)
         {

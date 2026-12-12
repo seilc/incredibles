@@ -110,7 +110,13 @@ public:
             U32 old_dst = xIm3DHelperSetRenderState(rwRENDERSTATEDESTBLEND, rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
 
+#if IN_JUL19
+            RwIm3DTransform(buffer, count * 6, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+            RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+            RwIm3DEnd();
+#else
             xIMRenderLegacy(buffer, count * 6, NULL, rwPRIMTYPETRILIST);
+#endif
 
             xIm3DHelperRestoreRenderState(old_cull, rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
             xIm3DHelperRestoreRenderState(old_src, rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);

@@ -2576,7 +2576,20 @@ namespace zNPC
         get_parameter("HeadPosition", &headPosition, xVec3::m_Null);
         xModelTagSetup(&headTag, model, &headPosition);
 
+#if IN_JUL19
+        config = z::uber_laser::default_config;
+        config.charge_emit_time = 0.3f;
+        config.charge_time = 0.3f;
+        config.charge_config.master_lifetime = 0.3f;
+        config.target_time = 0.2f;
+        config.target_time_grow = 0.05f;
+        config.explosion_size_multiplier = 0.4f;
+        config.start_ring_velocity = 15.0f;
+#endif
         for (S32 i = 0; i < uberLaserBone.size(); i++) {
+#if IN_JUL19
+            uberLaserBone[i].set_config(&config);
+#else
             z::uber_laser::config& cfg = uberLaserBone[i].get_config();
             cfg.fire_config.points.approach_speed = 150.0f;
             cfg.charge_emit_time = 0.0f;
@@ -2593,7 +2606,6 @@ namespace zNPC
             cfg.explode_time = 0.2f;
             cfg.explode_grow_max_size = 3.0f;
             cfg.explode_grow = cfg.explode_grow_max_size / cfg.explode_time;
-#if !IN_JUL19
             cfg.explode_damage = 15;
             cfg.target_damage = 15;
             cfg.beam_damage = 5;

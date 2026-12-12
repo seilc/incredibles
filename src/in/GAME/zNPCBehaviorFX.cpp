@@ -12,12 +12,16 @@
 #include "xstransvc.h"
 #include "xutil.h"
 #include "zCombatLaser.h"
+#if !IN_JUL19
 #include "zExplosion.h"
+#endif
 #include "zFlameThrower.h"
 #include "zGlobals.h"
 #include "zMain.h"
 #include "zNPCTypes.h"
+#if !IN_JUL19
 #include "zReactiveAnimation.h"
+#endif
 #include "zShrapnelAsset.h"
 #include "zTurretSmoke.h"
 
@@ -100,8 +104,13 @@ namespace zNPC
             swap_model(&owner->model, destroyed_model);
         }
 
+#if IN_JUL19
+        if (shrapnel && old_dt[1] > 0.0001f) {
+            xVec3 velocity = (old_pos[0] - old_pos[1]) / old_dt[1];
+#else
         if (shrapnel) {
             xVec3 velocity = old_dt[1] > 0.0001f ? (old_pos[0] - old_pos[1]) / old_dt[1] : g_O3;
+#endif
             shrapnel->initCB(shrapnel, owner->model, &velocity, NULL);
         }
     }
@@ -152,7 +161,11 @@ namespace zNPC
         }
     }
 
+#if IN_JUL19
+    void flame_bone::update(F32 dt)
+#else
     void flame_bone::render()
+#endif
     {
         if (flamethrower) {
             xMat4x3 mat;
@@ -162,7 +175,9 @@ namespace zNPC
             }
             xMat3x3Mul(&mat, &mat, (xMat3x3*)owner->model->Mat);
             mat.pos = get_position();
-#if !IN_JUL19
+#if IN_JUL19
+            flamethrower->Update(dt, mat);
+#else
             flamethrower->Update(globals.update_dt, mat,
                                  (owner->frame->mat.pos - owner->frame->oldmat.pos) / globals.update_dt);
 #endif
@@ -413,13 +428,33 @@ namespace zNPC
         return direction;
     }
 
+#if !IN_JUL19
     bool muzzel_flash::need_setup = true;
+#endif
     muzzel_flash::config muzzel_flash::default_config;
     S32 muzzel_flash::system_id;
 
     void muzzel_flash::setup()
     {
+#if IN_JUL19
+        RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash("ExplosionFlash_Tan_64"));
+        if (!texture) {
+            return;
+        }
+
+        xParticleBatchSystem batch_system;
+        batch_system.context = NULL;
+        batch_system.update = update;
+        batch_system.pool_type = PGT_POS_COLOR_SIZE_ROT;
+        batch_system.rs.texture = texture;
+        batch_system.rs.flags = ptank_pool::FLAG_BRIGHT;
+        batch_system.rs.src_blend = rwBLENDSRCALPHA;
+        batch_system.rs.dst_blend = rwBLENDONE;
+        batch_system.stride = sizeof(particle);
+        system_id = xPARTICLEBATCHADDSYSTEM(batch_system);
+#else
         need_setup = true;
+#endif
         default_config.color_r = 255;
         default_config.color_g = 255;
         default_config.color_b = 255;
@@ -433,6 +468,7 @@ namespace zNPC
         default_config.fade_time = 0.05f;
     }
 
+#if !IN_JUL19
     void muzzel_flash::static_setup()
     {
         need_setup = false;
@@ -450,12 +486,15 @@ namespace zNPC
         batch_system.stride = sizeof(particle);
         system_id = xPARTICLEBATCHADDSYSTEM(batch_system);
     }
+#endif
 
     void muzzel_flash::emit(const xVec3& position, const xVec3& normal, F32& emit_remaining, F32 dt, config* cfg)
     {
+#if !IN_JUL19
         if (need_setup) {
             static_setup();
         }
+#endif
 
         F32 true_dt = dt;
         F32 time_passed = (1.0f - emit_remaining) / cfg->emit_rate;
@@ -673,9 +712,12 @@ namespace zNPC
 
     void uber_laser_bone::setup()
     {
+#if !IN_JUL19
         U8 color_r, color_g, color_b;
+#endif
 
         owner->get_parameter("MaxUberLaserDistance", &max_laser_distance, 50.0f);
+#if !IN_JUL19
         owner->get_parameter("UberLaserColorR", &color_r, (U8)255);
         owner->get_parameter("UberLaserColorG", &color_g, (U8)255);
         owner->get_parameter("UberLaserColorB", &color_b, (U8)255);
@@ -689,6 +731,7 @@ namespace zNPC
         cfg.fire_config.color_r = color_r;
         cfg.fire_config.color_g = color_g;
         cfg.fire_config.color_b = color_b;
+#endif
 
         uber_laser_handle = 0;
         setup_base("UberLaser");
@@ -701,12 +744,16 @@ namespace zNPC
         xVec3Copy(&dest, &pos);
         current_target_dist = max_laser_distance;
         xVec3AddScaled(dest, get_direction(), current_target_dist);
+#if IN_JUL19
+        z::uber_laser ul(owner, pos, dest, 0.0f, cfg);
+#else
         fire(dest);
     }
 
     void uber_laser_bone::fire(const xVec3& dest)
     {
         z::uber_laser ul(owner, get_position(), dest, 0.0f, &cfg);
+#endif
         uber_laser_handle = z::uber_laser::add(ul);
         timer = HUGE;
     }
@@ -762,10 +809,14 @@ namespace zNPC
     DECOMP_FORCEACTIVE("BeamThickness", "BeamGrow", "BeamFade", "BeamMaxDist", "BeamSpeed", "BeamSegmentDist",
                        "BeamKnockback", "BeamColor", "BeamAlpha", "BeamAimBone", "BeamPosition", "BeamFireBone",
                        "BeamPlayerDamage", "BeamNPCDamage", "BeamTexture", "RibbonTexture", "RibbonLife")
+#if IN_JUL19
+    DECOMP_FORCEBLOCK((common* npc, U8* value) { npc->get_parameter("BeamColor", 0, value, (U8)0); })
+#else
     DECOMP_FORCEBLOCK((common* npc, xDynAsset* dst, const xDynAsset* src, U8* value) {
         *dst = *src;
         npc->get_parameter("BeamColor", 0, value, (U8)0);
     })
+#endif
 
     // UNUSED: needed to match (speculative code)
     void laser_beam_bone::setup()
@@ -961,14 +1012,18 @@ namespace zNPC
         setup_base("Energy");
         owner->get_parameter("EnergyBoneDamage", &damage, 10);
         burn_mark_size = 1.0f;
+#if !IN_JUL19
         active_streams = false;
+#endif
     }
 
     void energy_bone::reset()
     {
         emit_remaining = 0.0f;
         on = false;
+#if !IN_JUL19
         active_streams = false;
+#endif
     }
 
     void energy_bone::enter_state(const behavior_implementation<common>*)
@@ -985,7 +1040,9 @@ namespace zNPC
                 stream->remove();
             }
         }
+#if !IN_JUL19
         active_streams = false;
+#endif
     }
 
     void energy_bone::recalculate_streams()
@@ -1035,7 +1092,11 @@ namespace zNPC
             ray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;
 
             xCollis collision_record;
+#if IN_JUL19
+            collision_record.flags = 0;
+#else
             collision_record.flags = k_HIT_CALC_NORM;
+#endif
             collision_record.dist = HUGE;
             collision_record.optr = NULL;
             collision_record.mptr = NULL;
@@ -1044,9 +1105,15 @@ namespace zNPC
                                k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV | k_XENT_COLLTYPE_UNK_0x80);
 
             xCollis coll_record_player;
+#if IN_JUL19
+            coll_record_player.flags = 0;
+            coll_record_player.dist = HUGE;
+            coll_record_player.optr = NULL;
+#else
             coll_record_player.flags = k_HIT_CALC_NORM;
             coll_record_player.optr = NULL;
             coll_record_player.dist = HUGE;
+#endif
             coll_record_player.mptr = NULL;
             xRayHitsBound(&ray, &ZPLAYER->bound, &coll_record_player);
 
@@ -1090,11 +1157,13 @@ namespace zNPC
                     info.knockback = direction;
                     zCombatDamage((xEnt*)collision_record.optr, info);
 
+#if !IN_JUL19
                     zEntSimpleObj* reactive_hits[8];
                     S32 reactive_hits_size = zReactiveHitTestRay(reactive_hits, 8, ray);
                     for (S32 i = 0; i < reactive_hits_size; i++) {
                         zReactiveDamage(*reactive_hits[i], zHS_LASER, damage);
                     }
+#endif
                 }
             } else {
                 stream_end = ray.origin + ray.dir * 20.0f;
@@ -1104,13 +1173,30 @@ namespace zNPC
                 recalculate_streams();
             }
 
+#if IN_JUL19
+        } else {
+            had_last_point = false;
+            energy_config.velocity_blend_k = 30.0f;
+            energy_config.change_distance = 0.3f;
+            energy_config.t_change = 0.0f;
+            energy_config.distance_max = 0.0f;
+            stream_end = stream_start + direction * 0.5f;
+            if (last_frame_on) {
+                recalculate_streams();
+            }
+        }
+
+        if (!active_streams) {
+#else
             if (!active_streams && owner->commonFlags.active) {
+#endif
                 for (S32 i = 0; i < 3; i++) {
                     EnergyStream stream(&stream_start, &stream_end, &energy_config);
                     stream_handles[i] = EnergyStream::add(stream);
                 }
                 active_streams = true;
             }
+#if !IN_JUL19
         } else {
             had_last_point = false;
             if (active_streams) {
@@ -1123,6 +1209,7 @@ namespace zNPC
                 active_streams = false;
             }
         }
+#endif
 
         last_frame_on = on;
     }
@@ -1147,10 +1234,18 @@ namespace zNPC
         return xfeq0(current_rotation);
     }
 
+#if IN_JUL19
+    bool aim_bone::aim_at(const xVec3& target, F32 dt)
+#else
     F32 aim_bone::aim_at(const xVec3& target, F32 dt)
+#endif
     {
+#if IN_JUL19
+        xVec3 direction = target - bone_pos();
+#else
         xVec3 direction;
         xVec3Sub(direction, target, bone_pos());
+#endif
         xVec3 forward = { 0.0f, 0.0f, 1.0f };
         direction.safe_normalize(forward);
         return aim(direction, dt);
@@ -1203,7 +1298,11 @@ namespace zNPC
         return xabs(angle_diff_model_space(direction)) < 0.1f;
     }
 
+#if IN_JUL19
+    bool aim_bone::aim(F32 angle, F32 dt)
+#else
     F32 aim_bone::aim(F32 angle, F32 dt)
+#endif
     {
         xMat3x3 rot;
 
@@ -1227,7 +1326,11 @@ namespace zNPC
         current_rotation = xDangleClamp(current_rotation);
         xMat3x3Rot(&rot, &axis, current_rotation);
         xQuatFromMat(&rotation, &rot);
+#if IN_JUL19
+        return is_aimed(angle);
+#else
         return angle - current_rotation;
+#endif
     }
 
     void aim_bone::update(F32 dt)
@@ -1288,7 +1391,11 @@ namespace zNPC
     DECOMP_FORCEACTIVE("TranslateBone%d", "TranslateMaxOffset%d")
     DECOMP_FORCEBLOCK((common* npc, void* mem) { npc->add_behavior(new (mem) translate_bone, -1); })
 
+#if IN_JUL19
+    xIm3DHelperQuadBuffer flashing_light_bone::quad_buffer;
+#else
     static xIm3DHelperQuadBuffer quad_buffer;
+#endif
 
     void flashing_light_bone::setup()
     {
