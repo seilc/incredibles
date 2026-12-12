@@ -763,7 +763,7 @@ config.libs = [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zWaterhose.cpp"),
             GameObject(Matching, "in/GAME/zActionLine.cpp", sym="on"),
             GameObject(Matching, "in/Core/x/xCollideCache.cpp", sym="on"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xCollideSpherePolygon.cpp", sym="on"),
+            GameObject(Matching, "in/Core/x/xCollideSpherePolygon.cpp", sym="on"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zAsync.cpp", sym="on"),
             GameObject(Matching, "in/Core/x/xParticleBatch.cpp", sym="on"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zSmoke.cpp", sym="on"),
