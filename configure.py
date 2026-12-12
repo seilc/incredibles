@@ -754,7 +754,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zUIBox.cpp"),
             GameObject(Matching, "in/GAME/zUIImage.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zUIMgr.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zUIModel.cpp"),
+            GameObject(Matching, "in/GAME/zUIModel.cpp"),
             GameObject(Matching, "in/GAME/zUIText.cpp"),
             GameObject(Matching, "in/GAME/zUIUserString.cpp"),
             GameObject(Matching, "in/GAME/zVar.cpp"),

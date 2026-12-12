@@ -25,9 +25,48 @@ void zUIModel::DoInit()
         link = (xLinkAsset*)(GetAsset() + 1);
     }
 
+#if IN_JUL19
+    const zUIModelAsset* asset = GetAsset();
+
+    atbl = NULL;
+
+    RpAtomic* imodel = (RpAtomic*)xSTFindAsset(asset->model);
+    if (imodel) {
+        model = xModelInstanceAlloc(imodel, this, 0);
+
+        while (imodel = iModelFile_RWMultiAtomic(imodel))
+            xModelInstanceAttach(xModelInstanceAlloc(imodel, this, ModelInstance_ShareSkeleton), model);
+
+        if (asset->animationList && zAnimListGetNumUsed(asset->animationList) > 0) {
+            atbl = zAnimListGetTable(asset->animationList);
+            xAnimPoolAlloc(&globals.sceneCur->mempool, this, atbl, model);
+
+            xAnimState* state = xAnimTableGetState(atbl, "idle");
+            if (state) {
+                xAnimPlaySetState(model->Anim->Single, state);
+            }
+        }
+
+        if (asset->surface) {
+            xSurface* surf = (xSurface*)xSceneResolvID(g_xSceneCur, asset->surface);
+            if (surf) {
+                surf->type = 3;
+
+                xModelInstance* minst = model;
+                while (minst) {
+                    minst->Surf = surf;
+                    minst = minst->Next;
+                }
+            }
+        }
+    } else
+        model = NULL;
+#else
     InitModel();
+#endif
 }
 
+#if !IN_JUL19
 void zUIModel::InitModel()
 {
     const zUIModelAsset* asset = GetAsset();
@@ -75,6 +114,7 @@ void zUIModel::InitModel()
     } else
         model = NULL;
 }
+#endif
 
 void zUIModel::DoReset()
 {
@@ -129,17 +169,23 @@ void zUIModel::DoRender() const
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
     }
 
+#if !IN_JUL19
     xModelSetMaterialAlpha(model, 255);
+#endif
 }
 
 void zUIModel::DoUpdate(F32 dt)
 {
     zUI::DoUpdate(dt);
 
+#if !IN_JUL19
     if (model) {
+#endif
         xModelUpdate(model, dt);
         xModelEval(model);
+#if !IN_JUL19
     }
+#endif
 }
 
 void zUIModel::DoExit()
