@@ -356,7 +356,11 @@ void zTrainCar::Init(zTrainCarAsset* asset)
     collLev = k_XENT_COLLLEV_MODEL;
     bound.type = k_XBOUNDTYPE_OBB;
     bound.mat = (xMat4x3*)model->Mat;
+#if IN_JUL19
+    xBoxForModel(bound.box.box, model, false);
+#else
     xBoxForModel(bound.box.box, model, true);
+#endif
 
     xEntInitForType(this);
     xEntEnable(this);
@@ -371,6 +375,7 @@ void zTrainCar::Init(zTrainCarAsset* asset)
     have_positions = false;
     leftover_sparks[0] = leftover_sparks[1] = leftover_sparks[2] = leftover_sparks[3] = 0.0f;
 
+#if !IN_JUL19
     if (!front_car) {
         front_car = (front_car_data*)xMEMALLOC(sizeof(front_car_data), 0);
         front_car->velocity = 0.0f;
@@ -382,6 +387,7 @@ void zTrainCar::Init(zTrainCarAsset* asset)
         front_car->current_path->evaluate(front_car->front_u, 1, front_car->spline_dir);
         front_car->spline_dir_mag = normalize(front_car->spline_dir);
     }
+#endif
 
     destructible = NULL;
 
@@ -494,6 +500,20 @@ void zTrainCar::Update(xEnt* ent, xScene* scene, F32 dt)
     }
 
     if (!_this->parent_car) {
+#if IN_JUL19
+        if (!_this->front_car) {
+            _this->front_car = (front_car_data*)xMEMALLOC(sizeof(front_car_data), 0);
+            _this->front_car->velocity = 0.0f;
+            _this->front_car->current_path = (x::NURBS*)xSTFindAsset(_this->train_asset->start_spline);
+            _this->front_car->front_u = _this->train_asset->initial_u;
+            _this->front_car->follow_path = (zFollowPath*)xMEMALLOC(sizeof(zFollowPath), 0);
+            _this->front_car->follow_path->Init(_this->front_car->current_path, _this->front_car->front_u, true);
+            _this->front_car->current_path->evaluate(_this->front_car->front_u, 0, _this->frame->mat.pos);
+            _this->front_car->current_path->evaluate(_this->front_car->front_u, 1, _this->front_car->spline_dir);
+            _this->front_car->spline_dir_mag = normalize(_this->front_car->spline_dir);
+        }
+#endif
+
         zPathWalker walker;
 
         zTrainCar::walker = &walker;
