@@ -62,7 +62,9 @@ namespace z
         void calc_predicted_lifetime(F32 max_laser_distance);
         void ground_effects(F32);
         void entity_hit_effects();
+#if !IN_JUL19
         void destroy();
+#endif
 
 #if !IN_JUL19
         void make_explosive(S32 type)
