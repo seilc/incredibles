@@ -2,10 +2,16 @@
 #include "zPortal.h"
 
 #include "xEvent.h"
+#if IN_JUL19
+#include "zGame.h"
+#endif
 #include "zGlobals.h"
 #include "zMain.h"
 #include "zPlayer.h"
 #include "zScene.h"
+#if IN_JUL19
+#include "zUIIncredibles.h"
+#endif
 
 void zPortalInit(void* portal, void* passet)
 {
@@ -41,6 +47,12 @@ void zPortalLoad(zPortal* ent, xSerial* s)
 void zPortalEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*, U32)
 {
     switch (toEvent) {
+#if IN_JUL19
+    case eEventLevelEnd:
+        zUIIncrediblesSetPauseType(PAUSE_NORMAL);
+        zGamePause();
+        break;
+#endif
     case eEventReset:
         zPortalReset((zPortal*)to);
         break;
@@ -49,10 +61,14 @@ void zPortalEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*, 
             break;
         }
 
+#if IN_JUL19
+        zSceneSwitch((zPortal*)to, 0);
+#else
         if ((globals.demoType != zDT_PUBLICITY && globals.demoType != zDT_E3) ||
             ((zPortal*)to)->passet->sceneID == globals.sceneCur->sceneID) {
             zSceneSwitch((zPortal*)to, toParam[0] != 0.0f);
         }
+#endif
 
         break;
     }
