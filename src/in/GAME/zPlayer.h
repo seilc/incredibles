@@ -366,6 +366,9 @@ struct zPlayer : zEnt
     F32 mblur_get_lifetime_goal() const;
     F32 mblur_get_alpha_goal() const;
     void Update_MiscDamage(F32);
+#if IN_JUL19
+    void CollisionOnOff(bool off);
+#endif
     void GetParameter(const char* name, bool* value, bool default_value);
     void GetParameter(const char* name, F32* value, F32 default_value);
     void GetParameter(const char* name, U8* value, U8 default_value);

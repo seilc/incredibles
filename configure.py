@@ -703,7 +703,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zMain.cpp"),
             GameObject(Matching, "in/GAME/zMenu.cpp"),
             GameObject(Matching, "in/GAME/zMovePoint.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zMrIncrediblePlayer.cpp"),
+            GameObject(Matching, "in/GAME/zMrIncrediblePlayer.cpp"),
             GameObject(Matching, "in/GAME/zMusic.cpp"),
             GameObject(Matching, "in/GAME/zNPC.cpp"),
             GameObject(Matching, "in/GAME/zNPCArmor.cpp"),

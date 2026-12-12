@@ -4,6 +4,9 @@
 #include "zCommonPlayer.h"
 #include "zCamSwing.h"
 #include "zSplash.h"
+#if IN_JUL19
+#include "zSlide.h"
+#endif
 
 struct xNearFloorPoly;
 struct zHangableObject;
@@ -57,23 +60,33 @@ struct zPlayerCarryInfo
 {
     xEnt* grabbed;
     U32 grabbedModelID;
+#if !IN_JUL19
     U32 animCode;
+#endif
     xEnt* throwTarget;
     xVec3 targetVelocity;
     U32 lerpedIn;
     xMat4x3 spin;
     xQuat startQuat;
+#if IN_JUL19
+    bool orientToPlayer;
+#else
     xQuat endQuat;
     xVec3 objScale;
+#endif
     xVec3 physicsTranslation;
+#if !IN_JUL19
     F32 radius;
+#endif
     xVec3* currentTarget;
     xVec3 targetLastPosition;
     bool dontTarget;
     bool lobAtMe;
+#if !IN_JUL19
     bool orientToPlayer;
     bool destroyed;
     bool staticCarry;
+#endif
     F32 targetRot;
     F32 startRot;
     U32 grabTarget;
@@ -128,7 +141,9 @@ struct zip_data
     xVec3 forward;
     xVec3 switch_offset;
     ZipLineSwitchType switch_type;
+#if !IN_JUL19
     ZipLineSwitchType switching;
+#endif
     F32 offset;
     S32 swing_side;
     F32 swing_begin;
@@ -139,7 +154,9 @@ struct zip_data
     F32 lean_center;
     F32 vel;
     F32 accel;
+#if !IN_JUL19
     F32 timer;
+#endif
 };
 
 struct zMrIncrediblePlayer : zCommonPlayer
@@ -149,7 +166,15 @@ struct zMrIncrediblePlayer : zCommonPlayer
     F32 surfDamping;
     S32 surfSlickness;
     F32 surfFriction;
+#if IN_JUL19
+    F32 unk1164;
+    F32 unk1168;
+#endif
     U32 surfSticky;
+#if IN_JUL19
+    xSndGroupHandle hGroupSwimSplash;
+    xSndGroupHandle hGroupSwimSplashBig;
+#endif
     xSndGroupHandle hGroupSwimExit;
     xSndGroupHandle hGroupSwimAround;
     xSndGroupHandle hGroupSwimIdle;
@@ -161,17 +186,26 @@ struct zMrIncrediblePlayer : zCommonPlayer
     xSndGroupHandle throwMed;
     xSndGroupHandle pickupLarge;
     xSndGroupHandle throwLarge;
+#if IN_JUL19
+    // GUESSED NAMES
+    zSlide slide;
+    zActor actor;
+#else
     xSndGroupHandle swingGrabRelease;
     xSndGroupHandle swingForward;
     xSndGroupHandle swingBack;
     LedgeGrabParams ledge;
     xEnt* ledge_grab_entity;
+#endif
     U32 crouchMove;
     F32 crouchDRot;
     jump crouch_jump;
+#if !IN_JUL19
     F32 lastSwingPhase;
     F32 swingPhase;
+#endif
     F32 lerpVel;
+#if !IN_JUL19
     F32 ledge_dirt_wait_time;
     F32 ledge_dirt_wait;
     F32 ledge_dirt_time;
@@ -179,6 +213,7 @@ struct zMrIncrediblePlayer : zCommonPlayer
     F32 ledge_dirt_emit_remaining1;
     F32 ledge_dirt_emit_remaining2;
     F32 ledge_dirt_offset;
+#endif
     U32* atomics_order;
     U32 atomics_count;
     F32 grab_emit_remaining;
@@ -213,8 +248,10 @@ struct zMrIncrediblePlayer : zCommonPlayer
     bool grabFailed;
     bool grabUnconscious;
     bool grabHolding;
+#if !IN_JUL19
     S32 grabMrIBone;
     xVec3 grabMrIOffset;
+#endif
     xVec3 grabTransPerSec;
     F32 grabRotPerSec;
     S32 grabNPCBone;
@@ -224,6 +261,9 @@ struct zMrIncrediblePlayer : zCommonPlayer
     zZipLine* zipLine;
     F32 zipLineAnimationOffset;
     zZipLineCam* zipLineCam;
+#if IN_JUL19
+    U8 zipLineOldPen; // GUESSED NAME
+#endif
     xVec3 prev_at;
     xVec3 prev_bi_normal;
     F32 x_lean;
@@ -239,7 +279,11 @@ struct zMrIncrediblePlayer : zCommonPlayer
     xVec3 hangInitPos;
     F32 hangInitYaw;
     F32 hangChangeYaw;
+#if IN_JUL19
+    zCamSwing* swingCam;
+#else
     zCamSwing swingCam;
+#endif
     S32 groundThrowDamage;
     S32 lightThrowDamage;
     S32 fierceThrowDamage;
@@ -264,8 +308,12 @@ struct zMrIncrediblePlayer : zCommonPlayer
     F32 outOfWaterPlumesEmitted6;
     SwimEmitter swimEmitter;
     SwimEmitter outOfWaterEmitter;
+#if IN_JUL19
+    U8 unk16D8[8];
+#else
     S32 left_hand_bone_index;
     xEnt* npc_to_grab;
+#endif
 
     virtual void Init(xEntAsset* asset);
     virtual void SceneSetup();
@@ -277,11 +325,12 @@ struct zMrIncrediblePlayer : zCommonPlayer
     virtual void Move(xScene* s, F32 dt, xEntFrame* frame);
     virtual void HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
     virtual void Reset();
-    virtual xEnt* GetCarriedEntity() { return carry.grabbed; }
 #if IN_JUL19
     xEnt* GetGrabbedObject() const { return carry.grabbed; }
-#endif
+#else
+    virtual xEnt* GetCarriedEntity() { return carry.grabbed; }
     virtual S32* GetHeadBones();
+#endif
     virtual void RenderEffects();
     virtual bool IsSwimming() const;
     virtual void ParseIni();
@@ -289,8 +338,16 @@ struct zMrIncrediblePlayer : zCommonPlayer
     virtual void AddTransitions(xAnimTable* table);
     virtual bool CollisionResponse(const xVec3& current_dir, const SphereCollisionResults& scene_collide, xVec3& response_dpos);
     virtual F32 InitialDepenetrationVelocity();
+#if !IN_JUL19
     virtual xVec3 get_target();
+#endif
+#if IN_JUL19
+    virtual void BreakGrab() { carry.grabbed = NULL; }
+    virtual xEnt* Carrying() { return carry.grabbed; }
+    virtual xEnt* GetGrabbed() { return carry.grabbed; }
+#else
     virtual void BreakGrab();
+#endif
     virtual bool DoCriticalCollisionCheck() const;
     virtual const char* GetComboSection(S32 section) const;
     virtual xHierarchyBoundInitData* GetHierarchyBoundInitData() const;
@@ -298,7 +355,9 @@ struct zMrIncrediblePlayer : zCommonPlayer
     virtual void AbsControl(F32 x, F32 z, F32 dt);
     virtual S32 SwingUpdate(F32 mag, F32 angle, F32 dt);
     virtual bool AcceptInput(zAttackTableInput input);
+#if !IN_JUL19
     virtual void RunAttackFinish(zAttackTableEntry* entry);
+#endif
 
     void Init_Ledge();
     void InitAtomicRenderOrder();
@@ -315,6 +374,9 @@ struct zMrIncrediblePlayer : zCommonPlayer
     void Update_SwimAdjust(F32);
     bool SuperSlamming() const;
     void Update_Swim(F32);
+#if IN_JUL19
+    void Update_Slide(F32);
+#endif
     void Start_DrippingWaterEffect(F32);
     void Update_DrippingWaterEffect(F32);
     bool FindPotentialLedgeOutDist(F32&, const xVec3&, const xVec3&, F32);
@@ -368,6 +430,17 @@ struct zMrIncrediblePlayer : zCommonPlayer
     U32 ZipBuddyCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 ZipBuddyHitCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 ZipDeathCheck(xAnimTransition* tran, xAnimSingle* anim);
+#if IN_JUL19
+    U32 ZipDeathPauseCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 ZipDuckCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 NotZipDuckCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 WasSlidingJumpCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 NoSlideCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 WasSlidingJumpCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 SwimEnterCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 StopBlurCB(xAnimTransition* tran, xAnimSingle* anim);
+#endif
+    U32 CrouchJumpFromAttackCheck(xAnimTransition* tran, xAnimSingle* anim);
     void CrouchRunCB(xAnimState*, xAnimSingle*);
     U32 SwimGrabDestroyCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 SwimFallEnterCB(xAnimTransition* tran, xAnimSingle* anim);
@@ -446,7 +519,9 @@ struct zMrIncrediblePlayer : zCommonPlayer
     U32 LedgeGrabCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 LedgeThrowCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 LedgeThrowGrabCheck(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19
     void LedgeThrowHandPos(xVec3&);
+#endif
     U32 LedgeDownCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 LedgeJumpUpCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 LedgeThrowCB(xAnimTransition* tran, xAnimSingle* anim);
@@ -592,8 +667,10 @@ struct zMrIncrediblePlayer : zCommonPlayer
     static U32 anLedgeThrowGrabCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeThrowGrabCheck(tran, anim); }
     static U32 anLedgeThrowCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeThrowCB(tran, anim); }
     static U32 anLedgeThrowCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeThrowCheck(tran, anim); }
+#if !IN_JUL19
     static U32 anLedgeGrabCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeGrabCB(tran, anim); }
     static U32 anLedgeGrabCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeGrabCheck(tran, anim); }
+#endif
     static U32 anLedgeJumpUpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeJumpUpCB(tran, anim); }
     static U32 anLedgeJumpUpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeJumpUpCheck(tran, anim); }
     static U32 anLedgeRightDoneCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeRightDoneCheck(tran, anim); }
@@ -623,7 +700,9 @@ struct zMrIncrediblePlayer : zCommonPlayer
     static U32 anGrabCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabCheck(tran, anim); }
     static U32 anGrabUnconsciousCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabUnconsciousCB(tran, anim); }
     static U32 anGrabUnconsciousCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabUnconsciousCheck(tran, anim); }
+#if !IN_JUL19
     static U32 anLedgeFinishCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeFinishCB(tran, anim); }
+#endif
     static U32 anCrouchDodgeJumpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDodgeJumpCB(tran, anim); }
     static U32 anCrouchDodgeJumpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDodgeJumpCheck(tran, anim); }
     static U32 anCrouchDodgeEndCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDodgeEndCB(tran, anim); }
@@ -676,6 +755,19 @@ struct zMrIncrediblePlayer : zCommonPlayer
     static U32 anLedgeDownFinishCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeDownFinishCB(tran, anim); }
     static U32 anMrILandCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->MrILandCB(tran, anim); }
     static U32 anMrICrouchJumpCombatCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->MrICrouchJumpCombatCheck(tran, anim); }
+    static void anGrabBeforeEnter(xAnimPlay* play, xAnimState* state, void* object) { ((zMrIncrediblePlayer*)object)->GrabBeforeEnter(play, state); }
+    static U32 anGrabDestroyCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabDestroyCB(tran, anim); }
+    static U32 anCrouchJumpFromAttackCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchJumpFromAttackCheck(tran, anim); }
+#if IN_JUL19
+    static U32 anStopBlurCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->StopBlurCB(tran, anim); }
+    static U32 anZipDeathPauseCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipDeathPauseCheck(tran, anim); }
+    static U32 anNotZipDuckCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->NotZipDuckCheck(tran, anim); }
+    static U32 anZipDuckCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipDuckCheck(tran, anim); }
+    static U32 anSwimEnterCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->SwimEnterCB(tran, anim); }
+    static U32 anWasSlidingJumpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->WasSlidingJumpCB(tran, anim); }
+    static U32 anWasSlidingJumpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->WasSlidingJumpCheck(tran, anim); }
+    static U32 anNoSlideCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->NoSlideCheck(tran, anim); }
+#endif
 };
 
 #endif

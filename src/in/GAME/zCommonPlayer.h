@@ -286,7 +286,8 @@ private:
     F32 skidStopDecelTime;
     F32 skidStopLerpTime;
 #if IN_JUL19
-    U8 unk1148[4];
+protected:
+    S32 left_hand_bone_index;
     xEnt* ledgeThrownNPC; // GUESSED NAME
 #endif
 
@@ -308,6 +309,10 @@ public:
     void LedgeThrowHandPos(xVec3& pos);
     xEnt* GetLedgeThrownNPC() { return ledgeThrownNPC; }
     void NPCLedgeThrown() { ledgeThrownNPC = NULL; }
+    U32 LedgeGrabCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeGrabCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeFinishCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeJumpAwayDoneCB(xAnimTransition* tran, xAnimSingle* anim);
 #endif
 
     virtual void Init(xEntAsset* asset);
@@ -537,6 +542,13 @@ public:
     static U32 anInactiveCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->InactiveCB(tran, anim); }
     static U32 anInactiveCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->InactiveCheck(tran, anim); }
     static U32 anHitAnyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitAnyCheck(tran, anim); }
+    static U32 anHitRunCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitRunCheck(tran, anim); }
+#if IN_JUL19
+    static U32 anLedgeGrabCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeGrabCheck(tran, anim); }
+    static U32 anLedgeGrabCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeGrabCB(tran, anim); }
+    static U32 anLedgeFinishCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeFinishCB(tran, anim); }
+    static U32 anLedgeJumpAwayDoneCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeJumpAwayDoneCB(tran, anim); }
+#endif
     static U32 anIdleAnyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleAnyCheck(tran, anim); }
     static U32 anMoveAnyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->MoveAnyCheck(tran, anim); }
     static U32 anJumpFallCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->JumpFallCheck(tran, anim); }
@@ -550,11 +562,16 @@ public:
     void Set_comboFirst() { uCommonPlayerFlags |= (1 << 3); }
     void Set_stopping() { uCommonPlayerFlags |= (1 << 4); }
     void Set_stopAiming() { uCommonPlayerFlags |= (1 << 5); }
+#if !IN_JUL19
     void Set_buttonHolding() { uCommonPlayerFlags |= (1 << 6); }
     void Set_chargeStarted() { uCommonPlayerFlags |= (1 << 7); }
+#endif
     void Set_usingPower() { uCommonPlayerFlags |= (1 << 8); }
 #if IN_JUL19
+    void Set_buttonHolding(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 8)) : (uCommonPlayerFlags &= ~(1 << 8)); }
+    void Set_chargeStarted(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 9)) : (uCommonPlayerFlags &= ~(1 << 9)); }
     void Set_turretTime(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 11)) : (uCommonPlayerFlags &= ~(1 << 11)); }
+    void Set_needStandUpSpeed(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 12)) : (uCommonPlayerFlags &= ~(1 << 12)); }
 #else
     void Set_turretTime() { uCommonPlayerFlags |= (1 << 9); }
 #endif
