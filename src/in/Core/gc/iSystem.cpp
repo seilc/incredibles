@@ -20,8 +20,6 @@
 #include "water/texcache.h"
 #include "zMain.h"
 
-#include "decomp.h"
-
 #include <rwcore.h>
 #include <rpworld.h>
 #include <rpcollis.h>
@@ -51,6 +49,9 @@ struct GCAlarm
 
 static U32 iRenderWareInit1();
 static U32 iRenderWareInit2();
+#if IN_JUL19
+static void RenderWareExit();
+#endif
 static RwTexture* TextureRead(const RwChar* name, const RwChar* maskName);
 
 static RwDebugHandler oldDebugHandler;
@@ -96,11 +97,72 @@ void my_dsc(U16 token)
 {
 }
 
-DECOMP_FORCEACTIVE("FPE: Invalid operation: ", "SNaN\n", "Infinity - Infinity\n", "Infinity / Infinity\n", "0 / 0\n",
-                   "Infinity * 0\n", "Invalid compare\n", "Software request\n", "Invalid square root\n",
-                   "Invalid integer convert\n", "FPE: Overflow\n", "FPE: Underflow\n", "FPE: Zero division\n",
-                   "FPE: Inexact result\n")
+static void FloatingPointErrorHandler(OSError error, OSContext* context, u32 dsisr, u32 dar)
+{
+    u32 fpscr = context->fpscr;
 
+    fpscr &= ((fpscr & (FPSCR_VE | FPSCR_OE | FPSCR_UE | FPSCR_ZE | FPSCR_XE)) << 22) | FPSCR_VXSNAN | FPSCR_VXISI |
+             FPSCR_VXIDI | FPSCR_VXZDZ | FPSCR_VXIMZ | FPSCR_VXVC | FPSCR_VXSOFT | FPSCR_VXSQRT | FPSCR_VXCVI;
+    if (fpscr & FPSCR_VX) {
+        OSReport("FPE: Invalid operation: ");
+        if (fpscr & FPSCR_VXSNAN) {
+            OSReport("SNaN\n");
+        }
+        if (fpscr & FPSCR_VXISI) {
+            OSReport("Infinity - Infinity\n");
+        }
+        if (fpscr & FPSCR_VXIDI) {
+            OSReport("Infinity / Infinity\n");
+        }
+        if (fpscr & FPSCR_VXZDZ) {
+            OSReport("0 / 0\n");
+        }
+        if (fpscr & FPSCR_VXIMZ) {
+            OSReport("Infinity * 0\n");
+        }
+        if (fpscr & FPSCR_VXVC) {
+            OSReport("Invalid compare\n");
+        }
+        if (fpscr & FPSCR_VXSOFT) {
+            OSReport("Software request\n");
+        }
+        if (fpscr & FPSCR_VXSQRT) {
+            OSReport("Invalid square root\n");
+        }
+        if (fpscr & FPSCR_VXCVI) {
+            OSReport("Invalid integer convert\n");
+        }
+    }
+    if (fpscr & FPSCR_OX) {
+        OSReport("FPE: Overflow\n");
+    }
+    if (fpscr & FPSCR_UX) {
+        OSReport("FPE: Underflow\n");
+    }
+    if (fpscr & FPSCR_ZX) {
+        OSReport("FPE: Zero division\n");
+    }
+    if (fpscr & FPSCR_XX) {
+        OSReport("FPE: Inexact result\n");
+    }
+    context->srr0 += 4;
+}
+
+#if IN_JUL19
+OSError last_error;
+OSContext* last_context;
+
+static void MemoryProtectionErrorHandler(OSError error, OSContext* context, u32 dsisr, u32 dar)
+{
+    last_error = error;
+    last_context = context;
+    if (context->fpscr) {
+        null_func();
+    }
+}
+#endif
+
+#if !IN_JUL19
 static U32 sNoOnscreenError;
 static const GXColor skFatalBg = { 0x80, 0, 0, 0 };
 static const GXColor skFatalFg = { 0xFF, 0xFF, 0xFF, 0 };
@@ -159,11 +221,16 @@ static void iSystemRegisterErrorHandlers()
     OSSetErrorHandler(OS_ERROR_ALIGNMENT, (OSErrorHandler)MyErrorHandler);
     OSSetErrorHandler(OS_ERROR_PROTECTION, (OSErrorHandler)MyErrorHandler);
 }
+#endif
 
 static void TRCInit()
 {
     iTRCDisk::Init();
     iTRCDisk::SetPadStopRumblingFunction(iPadStopRumble);
+#if IN_JUL19
+    iTRCDisk::SetSndKillFunction(iSndDIEDIEDIE);
+    ResetButton::SetSndKillFunction(iSndDIEDIEDIE);
+#else
     iTRCDisk::SetSndSuspendFunction(iSndSuspend);
     iTRCDisk::SetSndResumeFunction(iSndResume);
     iTRCDisk::SetMovieSuspendFunction(iFMVSuspend);
@@ -172,6 +239,7 @@ static void TRCInit()
     iTRCDisk::SetAsyncLoadResumeFunction(iAsyncResume);
     ResetButton::SetSndKillFunction(iSndKill);
     ResetButton::SetMovieKillFunction(iFMVKill);
+#endif
 }
 
 void iSystemGetWidthHeight(U32& uWidth, U32& uHeight, bool bPALMode)
@@ -191,6 +259,11 @@ void iSystemInit(U32)
     OSInit();
     DVDInit();
     VIInit();
+#if IN_JUL19
+    __OSFpscrEnableBits = FPSCR_ZE;
+    OSSetErrorHandler(OS_ERROR_FPE, (OSErrorHandler)FloatingPointErrorHandler);
+    OSSetErrorHandler(OS_ERROR_PROTECTION, (OSErrorHandler)MemoryProtectionErrorHandler);
+#endif
 #if IN_SEP12 || IN_SEP13
     iSystemRegisterErrorHandlers();
 #endif
@@ -209,7 +282,7 @@ void iSystemInit(U32)
 void iSystemInitGraphics()
 {
     iRenderWareInit2();
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     TexCacheInit();
 #endif
     xShadowInit();
@@ -221,13 +294,21 @@ void iSystemExit()
 {
     xDebugExit();
     xMathExit();
+#if IN_JUL19
+    RenderWareExit();
+#else
     iSystemRWExit();
+#endif
     xSndMgrExit();
     xPadKill();
     iFileExit();
     iTimeExit();
     xMemExit();
+#if IN_JUL19
+    OSHalt_L("(With apologies to Jim Morrison) This the end, my only friend, The End.", 480);
+#else
     OSHalt_L("bye", (IN_SEP12 || IN_SEP13) ? 702 : 705);
+#endif
 }
 
 static U32 RWAttachPlugins()
@@ -309,9 +390,11 @@ GXRenderModeObj myGXPal528IntDf = {
 
 static U32 iRenderWareInit2()
 {
+#if !IN_JUL19
     VISetBlack(TRUE);
     VIFlush();
     VIWaitForRetrace();
+#endif
     renderObject = myGXNtsc480IntDf;
     if (zMainIsNTSC())
         renderObject = myGXNtsc480IntDf;
@@ -326,9 +409,11 @@ static U32 iRenderWareInit2()
     RwEngineOpenParams openParams;
     openParams.displayID = &deviceConfig;
     if (!RwEngineOpen(&openParams)) {
+#if !IN_JUL19
         VISetBlack(FALSE);
         VIFlush();
         VIWaitForRetrace();
+#endif
         RwEngineTerm();
         return 1;
     }
@@ -337,8 +422,10 @@ static U32 iRenderWareInit2()
     if (!RwEngineStart()) {
         RwEngineClose();
         RwEngineTerm();
+#if !IN_JUL19
         VISetBlack(FALSE);
         VIFlush();
+#endif
         return 1;
     }
     RwTextureSetReadCallBack(TextureRead);
@@ -347,6 +434,7 @@ static U32 iRenderWareInit2()
     xFXInit();
     RwTextureSetMipmapping(TRUE);
     RwTextureSetAutoMipmapping(TRUE);
+#if !IN_JUL19
     RwCamera* cam = iCameraCreate(FB_XRES, FB_YRES);
     RwRGBA bg = { 0, 0, 0, 0 };
     RwCameraClear(cam, &bg, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
@@ -356,10 +444,15 @@ static U32 iRenderWareInit2()
     VIWaitForRetrace();
     VISetBlack(FALSE);
     VIFlush();
+#endif
     return 0;
 }
 
+#if IN_JUL19
+static void RenderWareExit()
+#else
 void iSystemRWExit()
+#endif
 {
     RwBool ret;
 
@@ -588,7 +681,11 @@ void iSystemARAMInit()
     ARInit(NULL, 0);
     pARAMBaseAddressFMOD = ARGetBaseAddress();
     pARAMBaseAddressFMOD = (pARAMBaseAddressFMOD + 255) & ~255;
+#if IN_JUL19
+    ARAMBytesForFMOD = 0xA00000;
+#else
     ARAMBytesForFMOD = 0xB00000;
+#endif
     pARAMBaseAddressBink = pARAMBaseAddressFMOD + ARAMBytesForFMOD;
     ARAMBytesForBink = 0x1000000 - pARAMBaseAddressBink;
     for (S32 i = 0; i < MAX_ARAM_BLOCKS; i++) {

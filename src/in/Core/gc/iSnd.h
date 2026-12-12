@@ -75,6 +75,9 @@ void iSndSetExternalCallback(void*);
 void iSndSuspendCD(U32);
 void iSndSuspend();
 void iSndResume();
+#if IN_JUL19
+void iSndDIEDIEDIE();
+#endif
 
 inline U8 iSndVolFromX(F32 fVolume)
 {
