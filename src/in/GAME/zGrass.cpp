@@ -52,6 +52,7 @@ void zGrass::scene_enter()
         return;
     }
 
+#if !IN_JUL19
     grass->dist_fade = globals.sceneCur->parameters->grassDistFade;
     if (grass->dist_fade <= 1.0f)
         grass->dist_fade = default_dist_fade;
@@ -62,6 +63,7 @@ void zGrass::scene_enter()
         grass->dist_cull = default_dist_cull;
     else if (grass->dist_cull > 50.0f)
         grass->dist_cull = 50.0f;
+#endif
 
     grass->knolls = knolls;
     grass->knolls_size = knolls_size;
@@ -812,8 +814,13 @@ void zGrass::fade_cell_alpha(view_cell& vcell)
 {
     vcell.flags |= vcell.FLAG_FADED;
 
+#if IN_JUL19
+    F32 dist_fade = default_dist_fade, dist_fade2 = xsqr(dist_fade);
+    F32 dist_cull = default_dist_cull, dist_cull2 = xsqr(dist_cull);
+#else
     F32 dist_fade = this->dist_fade, dist_fade2 = xsqr(dist_fade);
     F32 dist_cull = this->dist_cull, dist_cull2 = xsqr(dist_cull);
+#endif
     F32 tscale = 255.99f / (dist_cull2 - dist_fade2);
     F32 xcenter = view_area.center.x, zcenter = view_area.center.z;
     for (clone_node* clone = vcell.clones; clone; clone = clone->next) {
@@ -848,9 +855,17 @@ void zGrass::process_view_area()
     F32 zlower = 5.0f * originz;
     F32 xstart = xlower - view_area.center.x;
     F32 zstart = zlower - view_area.center.z;
+#if IN_JUL19
+    F32 min_dist = default_dist_fade - 5.0f;
+#else
     F32 min_dist = dist_fade - 5.0f;
+#endif
     F32 min_dist2 = xsqr(min_dist);
+#if IN_JUL19
+    F32 max_dist = 5.0f + default_dist_cull;
+#else
     F32 max_dist = 5.0f + dist_cull;
+#endif
     F32 max_dist2 = xsqr(max_dist);
     F32 z = zstart;
     for (S32 viz = 0; viz != sizez; viz++, z += 5.0f) {
@@ -916,7 +931,11 @@ void zGrass::refresh_view_area()
 {
     view_area.center = zCamGetMatrix().pos;
 
+#if IN_JUL19
+    const F32 radius = 5.0f + default_dist_cull;
+#else
     F32 radius = 5.0f + dist_cull;
+#endif
     F32 xmin = view_area.center.x - radius;
     F32 xmax = view_area.center.x + radius;
     F32 zmin = view_area.center.z - radius;
@@ -946,14 +965,18 @@ void zGrass::begin_render()
     old_light_kit = xLightKit_GetCurrent(globals.currWorld);
     xLightKit_Enable(&white_light.kit, globals.currWorld);
 
+#if !IN_JUL19
     xRenderStateSetAlphaDiscard(alpha_compare);
+#endif
 }
 
 void zGrass::end_render()
 {
     xLightKit_Enable(old_light_kit, globals.currWorld);
 
+#if !IN_JUL19
     xRenderStateResetAlphaDiscard();
+#endif
 }
 
 void zGrass::render_clones(RpAtomic* atomic, clone_node** output, S32 size)
@@ -970,7 +993,9 @@ void zGrass::render_clones(RpAtomic* atomic, clone_node** output, S32 size)
         atomic->worldBoundingSphere = *(RwSphere*)&output[i]->sphere;
         RpMaterialSetColor(material, (RwRGBA*)&output[i]->color);
 
+#if !IN_JUL19
         RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, alpha_compare);
+#endif
 
         RpAtomicRender(atomic);
     }

@@ -16,7 +16,11 @@ struct zGrassMeshVertex;
 struct zGrassMeshFace;
 
 #define GRASS_MAX_TRI_SCALE ((10.0f))
+#if IN_JUL19
+#define GRASS_MAX_VIEW_CELL_WIDTH ((int)(2.0f * (40.0f) / (0.5f*GRASS_MAX_TRI_SCALE) + 0.999f) + 4)
+#else
 #define GRASS_MAX_VIEW_CELL_WIDTH ((int)(2.0f * (50.0f) / (0.5f*GRASS_MAX_TRI_SCALE) + 0.999f) + 4)
+#endif
 #define GRASS_NUM_WAVES 4
 
 class zGrass
@@ -231,8 +235,10 @@ private:
     S32 knolls_size;
     clone_node clone_buffer[MAX_CLONES];
     clone_node* head_free_clone;
+#if !IN_JUL19
     F32 dist_fade;
     F32 dist_cull;
+#endif
     struct
     {
         grid_cell* cells;
