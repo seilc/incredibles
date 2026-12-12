@@ -440,7 +440,9 @@ public:
     U32 HitLandCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 HitCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 DeathCheck(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19
     U32 InfiniteFallDeathCheck(xAnimTransition* tran, xAnimSingle* anim);
+#endif
     U32 DeathCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 ControlOffCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 TriggeredAnimCheck(xAnimTransition* tran, xAnimSingle* anim);
@@ -490,7 +492,9 @@ public:
     static U32 anHitEitherFrontCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitEitherFrontCheck(tran, anim); }
     static U32 anLaunchBackCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LaunchBackCheck(tran, anim); }
     static U32 anLaunchFrontCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LaunchFrontCheck(tran, anim); }
+#if !IN_JUL19
     static U32 anInfiniteFallDeathCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->InfiniteFallDeathCheck(tran, anim); }
+#endif
     static U32 anDeathCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->DeathCB(tran, anim); }
     static U32 anDeathCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->DeathCheck(tran, anim); }
     static U32 anHitBackCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitBackCheck(tran, anim); }

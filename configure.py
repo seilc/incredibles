@@ -688,7 +688,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zGrapple.cpp"),
             GameObject(Matching, "in/GAME/zGrid.cpp"),
             GameObject(Matching, "in/GAME/zHangable.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zHitParameters.cpp"),
+            GameObject(Matching, "in/GAME/zHitParameters.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zHud.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zHudIncredimeter.cpp"),
             GameObject(Matching, "in/GAME/zHudTextureFlasher.cpp"),

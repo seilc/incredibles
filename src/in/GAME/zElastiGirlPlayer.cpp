@@ -1507,7 +1507,9 @@ void zElastiGirlPlayer::AddTransitions(xAnimTable* table)
     xAnimTableNewTransition(table, "Walk# Move#", "Fall01", anFallCheck, NULL, 0, 0, 0.0f, 0.0f, 1000, 0, 0.1f);
     xAnimTableNewTransition(table, "Run#", "Fall02", anFallCheck, NULL, 0, 0, 0.0f, 0.0f, 1000, 0, 0.1f);
     xAnimTableNewTransition(table, "Idle* Fall* Jump* Land* Attack* FirstPerson01 Grab* Hit*", "Death01", anDeathCheck, anEGirlDeathCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+#if !IN_JUL19
     xAnimTableNewTransition(table, "<*;Death#>", "Death03", anInfiniteFallDeathCheck, anEGirlDeathCB, 0, 0, 0.0f, 0.0f, 1100, 0, 0.15f);
+#endif
     xAnimTableNewTransition(table, "Walk# Run# Hit* Move#", "Death02", anDeathCheck, anEGirlDeathCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
     xAnimTableNewTransition(table, "Grapple*", "Death01", anDeathCheck, anEGirlDeathCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
     xAnimTableNewTransition(table, "Idle* Fall* Jump* Land* Walk# Move# Run# Attack* FirstPerson01 LaunchLand* Grab* HitBack01", "HitFront01", anHitFrontCheck, anEGirlTakeDamageCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);

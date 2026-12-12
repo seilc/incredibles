@@ -25,7 +25,9 @@ enum zHitSource
     zHS_INCREDI,
     zHS_KNOCKBACK,
     zHS_LASERBEAM,
+#if !IN_JUL19
     zHS_INFINITE_FALL,
+#endif
     zHS_COUNT,
     zHS_FORCE_INT = -1
 };

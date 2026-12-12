@@ -3945,7 +3945,9 @@ void zMrIncrediblePlayer::AddTransitions(xAnimTable* table)
     xAnimTableNewTransition(table, "Carry<*;(Death*|Hit*)>", "CarryHit01", anCarryHitAnyCheck, anCarryDropCB, 0, 0, 0.0f, 0.0f, 2100, 0, 0.0f);
     xAnimTableNewTransition(table, "Carry<*;(Death*|Hit*)>", "CarryHit02", anCarryHitRunCheck, anCarryDropCB, 0, 0, 0.0f, 0.0f, 2000, 0, 0.0f);
     xAnimTableNewTransition(table, "Idle* Fall* Jump* Land* CarryHit# Action*", "Death01", anDeathCheck, anMrIDeathCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
+#if !IN_JUL19
     xAnimTableNewTransition(table, "<*;Death#>", "Death03", anInfiniteFallDeathCheck, anMrIDeathCB, 0, 0, 0.0f, 0.0f, 1100, 0, 0.15f);
+#endif
     xAnimTableNewTransition(table, "Walk# Move# Run# Attack*", "Death02", anDeathCheck, anMrIDeathCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
     xAnimTableNewTransition(table, "Swim*", "SwimDeath01", anDeathCheck, anMrIDeathCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
     xAnimTableNewTransition(table, "Carry<*;Hit#>", "CarryDeath01", anDeathCheck, anCarryDeathCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);

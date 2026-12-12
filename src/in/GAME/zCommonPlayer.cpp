@@ -1029,7 +1029,11 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
         return false;
     }
 
+#if IN_JUL19
+    if (globals.player.ControlOffTimer > 0.0f) {
+#else
     if (globals.player.ControlOffTimer > 0.0f && damageInfo.source != zHS_INFINITE_FALL) {
+#endif
         return false;
     }
 
@@ -1044,14 +1048,18 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
     }
 
     S32 damage = damageInfo.damage;
+#if !IN_JUL19
     if (damageInfo.source != zHS_INFINITE_FALL) {
+#endif
         for (S32 i = 2; i >= 0; i--) {
             if (damage >= damageRumbleParameters[i].startDamage) {
                 xRumble::Manager::Get().Add(globals.pad0, damageRumbles[i]);
                 break;
             }
         }
+#if !IN_JUL19
     }
+#endif
 
     if (xCMisRunning()) {
         damage = 0;
@@ -1072,9 +1080,13 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
         hitJuggleCount = 0;
     }
 
+#if IN_JUL19
+    currentJump = NULL;
+#else
     if (hitSource != zHS_INFINITE_FALL) {
         SetJump(NULL);
     }
+#endif
 
 #if IN_JUL19
     hitTimer = globals.player.g.DamageInvincibility;
@@ -1125,7 +1137,11 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
         isLightHit = false;
     }
 
+#if IN_JUL19
+    if (globals.player.ControlOffTimer <= 0.0f && !turret) {
+#else
     if (globals.player.ControlOffTimer <= 0.0f && !turret && hitSource != zHS_INFINITE_FALL) {
+#endif
         if (!force_knockback && damageInfo.from && xBaseIsEntity(damageInfo.from)) {
             xVec3Sub(&damageVec, (xVec3*)&model->Mat->pos, (xVec3*)&((xEnt*)damageInfo.from)->model->Mat->pos);
         } else {
@@ -3590,6 +3606,7 @@ U32 zCommonPlayer::DeathCheck(xAnimTransition*, xAnimSingle*)
     return IsDead();
 }
 
+#if !IN_JUL19
 U32 zCommonPlayer::InfiniteFallDeathCheck(xAnimTransition*, xAnimSingle*)
 {
     zCombat* combat = GetCombat();
@@ -3599,17 +3616,23 @@ U32 zCommonPlayer::InfiniteFallDeathCheck(xAnimTransition*, xAnimSingle*)
         return IsDead() == true && combat->lastHitSource == zHS_INFINITE_FALL;
     }
 }
+#endif
 
 U32 zCommonPlayer::DeathCB(xAnimTransition*, xAnimSingle*)
 {
+#if IN_JUL19
+    pOneLinerSys->Inform(eOL_DIED, true, 0.0f);
+#endif
     stats::add("Deaths", 1.0f);
 
+#if !IN_JUL19
     zCombat* combat = GetCombat();
     if (combat && combat->lastHitSource == zHS_INFINITE_FALL) {
         pOneLinerSys->Inform(eOL_DIED_FALLING, true, 0.0f);
     } else {
         pOneLinerSys->Inform(eOL_DIED, true, 0.0f);
     }
+#endif
 
     return 0;
 }
