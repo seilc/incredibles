@@ -656,7 +656,7 @@ config.libs = [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zCheat.cpp"),
             GameObject(Matching, "in/GAME/zCollGeom.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zCombat.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zCombatCombo.cpp"),
+            GameObject(Matching, "in/GAME/zCombatCombo.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zCombatEffects.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zCombatLaser.cpp"),
             GameObject(Matching, "in/GAME/zCombatSystem.cpp"),

@@ -1,7 +1,19 @@
 #include "xCommon.h"
 #include "zCombatCombo.h"
 
+#if IN_JUL19
+#include "zBulletTime.h"
+
+namespace
+{
+bool use_bullet_time_camera = true;
+} // namespace
+#endif
+
 F32 zCOMBAT_COMBO_THRESHOLD = 0.18f;
+#if IN_JUL19
+S32 zCOMBAT_COMBO_BULLETTIME_THRESHOLD = 2;
+#endif
 zCombatCombo zccombo;
 
 void zCombatCombo::setEnabled(bool value)
@@ -38,6 +50,17 @@ void zCombatCombo::update(F32 dt)
                 get_queue(*hit);
             }
         }
+
+#if IN_JUL19
+        if (get_size_queue() >= zCOMBAT_COMBO_BULLETTIME_THRESHOLD) {
+            if (!zBulletTime_IsActive()) {
+                zBulletTime_Activate(use_bullet_time_camera);
+                zBulletTime_SetTimer(zBulletTime_GetOriginalTimer());
+                zBulletTime_SetCameraFlags(en_BULLET_TIME_CAM_FOLLOW_PLAYER);
+            }
+            clear_queue();
+        }
+#endif
     }
 }
 
