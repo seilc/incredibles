@@ -529,7 +529,7 @@ void main(S32 argc, char** argv)
 #endif
 
     if (!IsPS2Demo() && sShowMenuOnBoot) {
-#if IN_RETAIL && !(PAL && !FRENCH)
+#if IN_RETAIL && !(PAL && ENGLISH)
         xPadUpdate(globals.currentActivePad, SECS_PER_VBLANK);
 #endif
         zMainMemCardSpaceQuery();

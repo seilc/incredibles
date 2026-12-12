@@ -565,7 +565,7 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
 #else
     RwRect MovieRect = { 0, 0, hBinkMovie->Width, hBinkMovie->Height };
     F32 aspect_ratio_mult = 1.0f;
-#if PAL && !FRENCH
+#if PAL && ENGLISH
     if (xStristr(filename, "PROMO2.")) {
         aspect_ratio_mult = 0.75f;
     }
@@ -596,7 +596,7 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
 #endif
     MovieRect.x = iHorizPad / 2;
     MovieRect.y = iVertPad / 2;
-#if IN_RETAIL && PAL && !FRENCH
+#if IN_RETAIL && PAL && ENGLISH
     if (strstr(filename, "PROMO2")) {
         MovieRect.y = 0;
     }
@@ -615,7 +615,7 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
     RwGameCubeGetXFBs(&xfbDisp, &xfbCopy);
 
     S32 iBinkMovieHalfHeight = (S32)hBinkMovie->Height / 2;
-#if IN_RETAIL && !(PAL && !FRENCH)
+#if IN_RETAIL && !(PAL && ENGLISH)
     if (iBinkMovieHalfHeight & 1) {
         iBinkMovieHalfHeight++;
     }
@@ -709,7 +709,7 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
 
 #if IN_JUL19
                 BinkCopyToBufferRect(hBinkMovie, pBits, RwRasterGetStride(pBinkRaster), iBinkMovieHalfHeight, 0, 0, 0, iBinkMovieHalfHeight, RwRasterGetWidth(pBinkRaster), iBinkMovieHalfHeight, BINKCOPYALL | BINKSURFACE32);
-#elif IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
+#elif IN_SEP12 || IN_SEP13 || (PAL && ENGLISH)
                 BinkCopyToBufferRect(hBinkMovie, pBits, RwRasterGetStride(pBinkRaster), iBinkMovieHalfHeight, 0, 0, 0, iBinkMovieHalfHeight, RwRasterGetWidth(pBinkRaster), iBinkMovieHalfHeight, BINKCOPYALL | BINKNOSKIP | BINKSURFACE32);
 #else
                 BinkCopyToBufferRect(hBinkMovie, pBits, RwRasterGetStride(pBinkRaster), iBinkMovieHalfHeight, 0, 0, 0, hBinkMovie->Height - iBinkMovieHalfHeight, RwRasterGetWidth(pBinkRaster), iBinkMovieHalfHeight, BINKCOPYALL | BINKNOSKIP | BINKSURFACE32);

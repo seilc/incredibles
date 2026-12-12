@@ -694,7 +694,7 @@ namespace {
     void render_uvmap(RwCamera*)
     {
 #if !IN_JUL19
-#if !IN_SEP12 && !IN_SEP13 && !(PAL && !FRENCH)
+#if !IN_SEP12 && !IN_SEP13 && !(PAL && ENGLISH)
         void* junk_buffer = xMEMPUSHTEMP((FB_XRES * FB_YRES * 2 + 31) / 4);
 #endif
         void* frame_buffer_raw = xMEMPUSHTEMP(FB_XRES * FB_YRES * 2 + 31);
@@ -768,7 +768,7 @@ namespace {
 
         GXDrawDone();
         xMEMPOPTEMP(frame_buffer_raw);
-#if !IN_SEP12 && !IN_SEP13 && !(PAL && !FRENCH)
+#if !IN_SEP12 && !IN_SEP13 && !(PAL && ENGLISH)
         xMEMPOPTEMP(junk_buffer);
 #endif
 #endif
