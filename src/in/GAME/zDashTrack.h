@@ -60,7 +60,12 @@ namespace zDash
 
         track(track_asset* asset);
         bool has_collision(S32 triangle);
+#if IN_JUL19
+        xVec3 cast_through_track(S32 triangle, const xVec3& point, const xVec3& direction, F32& distance,
+                                 bool debug_draw);
+#else
         void cast_through_track(xVec3& direction, S32 triangle, const xVec3& point, F32& distance, bool debug_draw);
+#endif
         void interpolate_impulse(S32 triangle, const xVec3& point, xVec3& return_impulse) const;
         S32 get_entry_triangle(const xVec2& position);
         S32 get_triangle(const xVec3& position);
@@ -83,7 +88,11 @@ namespace zDash
         void add_track(track* new_track);
         void reset();
         bool get_impulse(const xVec3& point, xVec3& impulse);
+#if IN_JUL19
+        xVec3 get_cast_direction(xVec3& point, const xVec3& direction, F32 distance);
+#else
         void get_cast_direction(xVec3& direction, xVec3& point, F32 distance);
+#endif
         void exit();
         S32 find_and_set_track(const xVec3& point, const track* skip);
         bool verify_track(const xVec3& point);

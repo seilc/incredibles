@@ -77,6 +77,14 @@ struct xSweptSphere
     {
         xSweptSpherePrepare(this, &start, &end, radius);
     }
+
+#if IN_JUL19
+    void SetContactWorldSpace()
+    {
+        contactInSphereSpace = false;
+        contactInWorldSpace = true;
+    }
+#endif
 };
 
 struct xCollideLineSegment

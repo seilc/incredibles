@@ -8,7 +8,9 @@
 
 namespace zDash
 {
+#if !IN_JUL19
     static U32* visited;
+#endif
 
     namespace track_system
     {
@@ -17,10 +19,12 @@ namespace zDash
         S32 current_triangle = 0xFFFF;
         xVec3 last_impulse;
 
+#if !IN_JUL19
         void setup()
         {
             visited = (U32*)xMEMALLOC(MAX_TRIANGLES * sizeof(U32), 0);
         }
+#endif
 
         void add_track(track* new_track)
         {
@@ -59,10 +63,22 @@ namespace zDash
         }
     } // namespace track_system
 
+#if !IN_JUL19
     static S32 castStackDepth;
+#endif
 
     namespace track_system
     {
+#if IN_JUL19
+        xVec3 get_cast_direction(xVec3& point, const xVec3& direction, F32 distance)
+        {
+            if (!current_track) {
+                return direction;
+            }
+
+            return current_track->cast_through_track(current_triangle, point, direction, distance, false);
+        }
+#else
         void get_cast_direction(xVec3& direction, xVec3& point, F32 distance)
         {
             if (current_track) {
@@ -70,6 +86,7 @@ namespace zDash
                 current_track->cast_through_track(direction, current_triangle, point, distance, false);
             }
         }
+#endif
 
         void exit()
         {
@@ -141,9 +158,16 @@ namespace zDash
 
             if (current_track->swept_circle_collide_mesh(triangle, position, dpos, sws.radius, normal, t, contact, 0)) {
                 sws.curdist = t;
+#if IN_JUL19
+                sws.worldSpaceContact.x = contact.x;
+                sws.worldSpaceContact.y = dir.y * sws.curdist + sws.start.y;
+                sws.worldSpaceContact.z = contact.y;
+                sws.SetContactWorldSpace();
+#else
                 sws.worldContact.x = contact.x;
                 sws.worldContact.y = dir.y * sws.curdist + sws.start.y;
                 sws.worldContact.z = contact.y;
+#endif
                 return true;
             }
 
@@ -194,16 +218,27 @@ namespace zDash
         return triangle < asset->leavable_start;
     }
 
+#if IN_JUL19
+    xVec3 track::cast_through_track(S32 triangle, const xVec3& point, const xVec3& direction, F32& distance,
+                                    bool debug_draw)
+#else
     void track::cast_through_track(xVec3& direction, S32 triangle, const xVec3& point, F32& distance, bool debug_draw)
+#endif
     {
+#if !IN_JUL19
         castStackDepth++;
         if (castStackDepth == 10) {
             return;
         }
+#endif
 
         if (!has_collision(triangle)) {
+#if IN_JUL19
+            return direction;
+#else
             castStackDepth--;
             return;
+#endif
         }
 
         xVec3 v[3];
@@ -235,43 +270,67 @@ namespace zDash
 
                     F32 length = new_direction.length();
                     if (0.0f == length) {
+#if IN_JUL19
+                        return direction;
+#else
                         castStackDepth--;
                         return;
+#endif
                     }
 
                     new_direction /= length;
                     distance = (intersection - end).length();
 
+#if !IN_JUL19
                     if (xfeq0(new_direction.dot(direction))) {
                         castStackDepth--;
                         return;
                     }
+#endif
 
                     distance /= new_direction.dot(direction);
+#if IN_JUL19
+                    new_direction = cast_through_track(triangle, intersection, new_direction, distance, debug_draw);
+#else
                     F32 cast_distance = distance;
                     cast_through_track(new_direction, triangle, intersection, distance, debug_draw);
+#endif
 
                     new_direction = intersection + new_direction * distance - point;
                     new_direction.y = 0.0f;
                     distance = new_direction.length();
 
+#if !IN_JUL19
                     if (xfeq0(distance)) {
                         distance = cast_distance;
                         castStackDepth--;
                         return;
                     }
+#endif
 
                     new_direction /= distance;
+#if IN_JUL19
+                    return new_direction;
+#else
                     direction = new_direction;
                     castStackDepth--;
                     return;
+#endif
                 }
 
+#if IN_JUL19
+                return cast_through_track(next_triangle, point, direction, distance, debug_draw);
+#else
                 cast_through_track(direction, next_triangle, point, distance, debug_draw);
+#endif
             }
         }
 
+#if IN_JUL19
+        return direction;
+#else
         castStackDepth--;
+#endif
     }
 
     void track::interpolate_impulse(S32 triangle, const xVec3& point, xVec3& return_impulse) const
@@ -423,6 +482,9 @@ namespace zDash
                                           xVec2& normal, F32& min_t, xVec2& contact, U32 check_number)
     {
         static U32 _check_number = 1;
+#if IN_JUL19
+        static U32 visited[MAX_TRIANGLES];
+#endif
 
         if (_check_number == 1) {
             memset(visited, 0, MAX_TRIANGLES * sizeof(U32));
@@ -437,6 +499,9 @@ namespace zDash
 
         bool collision = false;
 
+#if IN_JUL19
+        F32 check_radius = dpos.length() + radius;
+#else
         F32 dpos_length = dpos.length();
         if (dpos_length < 0.0001f) {
             return false;
@@ -444,6 +509,7 @@ namespace zDash
 
         F32 check_radius = dpos_length + radius;
         xVec2 direction = dpos / dpos_length;
+#endif
 
         for (S32 i = 0; i < 3; i++) {
             S32 next_triangle = asset->portal[triangle * 3 + i];
@@ -488,12 +554,23 @@ namespace zDash
                         collision |= swept_point_to_circle(position, dpos, vertex_b, radius, normal, min_t);
                     } else {
                         F32 t = MAX(0.0f, d - radius) / -speed;
+#if IN_JUL19
+                        t *= dpos.length();
+#else
                         t *= dpos_length;
+#endif
                         if (t < min_t) {
+#if !IN_JUL19
                             xVec2 hit = position + direction * t;
+#endif
                             normal = edge_normal;
+#if !IN_JUL19
                             contact = hit - normal;
+#endif
                             min_t = t;
+#if IN_JUL19
+                            contact = c;
+#endif
                             collision = true;
                         }
                     }
@@ -518,6 +595,9 @@ namespace zDash
                                           S32& collision_count, S32 triangle, U32 check_number)
     {
         static U32 _check_number = 1;
+#if IN_JUL19
+        static U32 visited[MAX_TRIANGLES];
+#endif
 
         if (_check_number == 1) {
             memset(visited, 0, MAX_TRIANGLES * sizeof(U32));
