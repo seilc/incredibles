@@ -7975,8 +7975,10 @@ void zNPCBossOmnidroid::ball_state_type::refresh_dust_ring_config()
     dust_ring_cfg.radius_inner = 0.5f * tweak::scale[boss->variant];
     dust_ring_cfg.radius_outer = tweak::scale[boss->variant];
     dust_ring_cfg.intensity = 0.4f;
+#if !IN_JUL19
     dust_ring_cfg.alpha = 0.3f;
     dust_ring_cfg.rate_scale = 0.5f;
+#endif
     dust_ring.set_config(&dust_ring_cfg);
 }
 
@@ -7990,9 +7992,13 @@ void zNPCBossOmnidroid::ball_state_type::update_dust(F32 dt)
     if (boss->anim_get_state_id() == AS_BALL_BEGIN && boss->anim_time_current() >= 0.42f &&
         boss->anim_time_current() <= 0.52f) {
         force += 1.5f;
+#if !IN_JUL19
         dust_ring_cfg.rate_scale = 4.0f;
+#endif
     } else {
+#if !IN_JUL19
         dust_ring_cfg.rate_scale = 0.5f;
+#endif
     }
 
     dust_ring.set_config(&dust_ring_cfg);

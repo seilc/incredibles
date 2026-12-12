@@ -14,9 +14,15 @@ public:
     {
         F32 radius_inner;
         F32 radius_outer;
+#if IN_JUL19
+        F32 unk8;
+        F32 unkC;
+        F32 intensity;
+#else
         F32 intensity;
         F32 alpha;
         F32 rate_scale;
+#endif
     };
 
     static void scene_enter();
@@ -36,7 +42,9 @@ public:
     }
 
     void kickup(const xVec3& center, F32 force, F32 dt);
+#if !IN_JUL19
     void refresh_activity();
+#endif
 
 private:
     struct activity_data;
