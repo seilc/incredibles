@@ -78,7 +78,9 @@ namespace zNPC
         collType = k_XENT_COLLTYPE_NPC;
         flags = k_XENT_IS_VISIBLE | k_XENT_NO_SHADOW;
         chkby = k_XENT_COLLTYPE_PC;
+#if !IN_JUL19
         penby = k_XENT_COLLTYPE_PC;
+#endif
         baseFlags = k_XBASE_IS_ENABLED | k_XBASE_IS_ENTITY;
         frame = NULL;
         model = owner->model;
@@ -117,10 +119,12 @@ namespace zNPC
         emit_remaining = 0.0f;
     }
 
+#if !IN_JUL19
     void shield::kill()
     {
         xGridRemove(&gridb);
     }
+#endif
 
     void shield::get_hit_position(xVec3& pos, xVec3& dir)
     {

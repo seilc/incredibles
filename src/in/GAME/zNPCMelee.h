@@ -439,6 +439,9 @@ namespace zNPC
         run_attack run_attack_state;
         take_damage take_damage_state;
         projectile projectile_state;
+#if IN_JUL19
+        ledge_thrown ledge_thrown_state; // GUESSED NAME
+#endif
         npc_jump npc_jump_state;
         stuck stuck_state;
         on_edge on_edge_state;

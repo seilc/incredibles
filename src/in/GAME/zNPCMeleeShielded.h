@@ -27,7 +27,9 @@ namespace zNPC
         virtual void reset();
         virtual void update(F32 dt);
         virtual bool damage(zCombatDamageInfo& damageInfo);
+#if !IN_JUL19
         virtual void kill();
+#endif
 
         void destroy();
         void get_hit_position(xVec3& pos, xVec3& dir);
