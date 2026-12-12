@@ -2154,15 +2154,6 @@ void zCommonPlayer::Update_Ledge(F32 dt)
     }
 }
 
-inline void xMat3x3RotateVec(xVec3& o, const xVec3& dir, const xVec3& v)
-{
-    o.x = dir.x * v.z;
-    o.z = dir.z * v.z;
-    o.x += dir.z * v.x;
-    o.z -= dir.x * v.z; // BUG: v.x intended
-    o.y = v.y;
-}
-
 // GUESSED NAMES: locals
 void zCommonPlayer::Update_LedgeFlipUp(F32 dt)
 {
