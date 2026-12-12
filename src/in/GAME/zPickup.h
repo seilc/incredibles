@@ -26,6 +26,7 @@ public:
         U32 typeHash;
         U32 modelID;
         U32 pulseModelID;
+#if !IN_JUL19
         F32 pulseTime;
         F32 pulseAddScale;
         F32 pulseMoveDown;
@@ -33,6 +34,7 @@ public:
         F32 green;
         F32 blue;
         U32 color;
+#endif
         union
         {
             U32 flyingSoundGroupID;
@@ -102,13 +104,21 @@ public:
 
     const xVec3& Pos() const
     {
+#if IN_JUL19
+        return (const xVec3&)model->Mat->pos;
+#else
         return !model ? xVec3::m_Null : (const xVec3&)model->Mat->pos;
+#endif
     }
 
     xVec3& Pos()
     {
+#if IN_JUL19
+        return (xVec3&)model->Mat->pos;
+#else
         static xVec3 null_xvec3 = { 0.0f, 0.0f, 0.0f };
         return !model ? null_xvec3 : (xVec3&)model->Mat->pos;
+#endif
     }
 
     static void GetExtra(S32 index, U8& health, U8& power)
@@ -129,10 +139,14 @@ private:
 
     TableEntry* tableEntry;
     InstanceAsset* asset;
+#if !IN_JUL19
     F32 glow_time;
+#endif
     eState state;
     xModelInstance* model;
+#if !IN_JUL19
     xModelInstance* effect_model;
+#endif
     void* fx;
     xVec3 grabPos;
     F32 timer;
