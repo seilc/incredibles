@@ -39,7 +39,11 @@ void energy_system::setup(xTWEAKABLE config* new_config, bool additive)
 
         default_config.glow = 1.0f;
         default_config.color_r = 255;
+#if IN_JUL19
+        default_config.color_g = 255;
+#else
         default_config.color_g = 219;
+#endif
         default_config.color_b = 255;
         default_config.min_normal_offset = -2.0f;
         default_config.max_normal_offset = 2.0f;
@@ -49,8 +53,13 @@ void energy_system::setup(xTWEAKABLE config* new_config, bool additive)
         default_config.min_distance = 0.1f;
         default_config.alpha_delta = 0.0f;
         default_config.master_lifetime = 1.0f;
+#if IN_JUL19
+        default_config.master_color_r = 105;
+        default_config.master_color_g = 105;
+#else
         default_config.master_color_r = 255;
         default_config.master_color_g = 219;
+#endif
         default_config.master_color_b = 255;
         default_config.master_flash_size = 1.0f;
         default_config.master_flash_speed = 20.0f;
@@ -129,6 +138,15 @@ void energy_system::emit(const xVec3& pos, const xMat3x3& mat, F32 dt, xVec3* ne
         return;
     }
 
+#if IN_JUL19
+    position = pos;
+    normal = mat.at;
+
+    if (new_target)
+        target = *new_target;
+    else
+        target = pos;
+#else
     xVec3Copy(&position, &pos);
     xVec3Copy(&normal, &mat.at);
 
@@ -136,6 +154,7 @@ void energy_system::emit(const xVec3& pos, const xMat3x3& mat, F32 dt, xVec3* ne
         xVec3Copy(&target, new_target);
     else
         xVec3Copy(&target, &pos);
+#endif
 
     emit_points(mat, dt);
     emit_streaks(mat, dt);
@@ -169,8 +188,12 @@ void energy_system::emit_points(const xMat3x3& mat, F32 dt)
 
             F32 start_distance = xurand() * (use_config->start_distance_max - use_config->start_distance_min) + use_config->start_distance_min;
             p->system = this;
+#if IN_JUL19
+            p->position = position + direction * start_distance + mat.at * (xurand() * (use_config->max_normal_offset - use_config->min_normal_offset) + use_config->min_normal_offset);
+#else
             xVec3AddScaled(p->position, position, direction, start_distance);
             xVec3AddScaled(p->position, mat.at, xurand() * (use_config->max_normal_offset - use_config->min_normal_offset) + use_config->min_normal_offset);
+#endif
 
             p->speed = MAX(use_config->points.min_speed, use_config->points.approach_speed - use_config->points.speed_slow * time_passed);
             p->size = xurand() * (use_config->points.max_size - use_config->points.min_size) + use_config->points.min_size;
@@ -227,8 +250,12 @@ void energy_system::emit_streaks(const xMat3x3& mat, F32 dt)
 
             F32 start_distance = xurand() * (use_config->start_distance_max - use_config->start_distance_min) + use_config->start_distance_min;
             p->system = this;
+#if IN_JUL19
+            p->position = position + direction * start_distance + mat.at * (xurand() * (use_config->max_normal_offset - use_config->min_normal_offset) + use_config->min_normal_offset);
+#else
             xVec3AddScaled(p->position, position, direction, start_distance);
             xVec3AddScaled(p->position, mat.at, xurand() * (use_config->max_normal_offset - use_config->min_normal_offset) + use_config->min_normal_offset);
+#endif
 
             p->speed = use_config->streaks.streak_speed + use_config->streaks.speed_delta * time_passed;
             p->size = use_config->streaks.streak_length;
@@ -273,7 +300,11 @@ S32 energy_system::point_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, v
                 system->master_size += use_config->master_flash_speed * dt;
             }
 
+#if IN_JUL19
+            p->position = system_target;
+#else
             xVec3Copy(&p->position, &system_target);
+#endif
             p->size = system->master_size;
             p->a = system->master_alpha;
             goto render;
@@ -289,7 +320,11 @@ S32 energy_system::point_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, v
 
         {
             xVec3 particle_to_position;
+#if IN_JUL19
+            particle_to_position = p->position - system_target;
+#else
             xVec3Sub(particle_to_position, p->position, system_target);
+#endif
 
             F32 length = xVec3Length(&particle_to_position);
 
@@ -302,8 +337,12 @@ S32 energy_system::point_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, v
                 continue;
             }
 
+#if IN_JUL19
+            xVec3 rotation = system->normal.cross(particle_to_position) * p->rot_multiplier * dt / MAX(length, use_config->points.min_length_divide);
+#else
             xVec3 rotation;
             xVec3ScaleC(rotation, system->normal.cross(particle_to_position), p->rot_multiplier * dt / MAX(length, use_config->points.min_length_divide));
+#endif
             F32 multiplier = MAX(0.0f, length - p->speed * dt);
             if (multiplier == 0.0f) {
                 // BUG: Should be *p = *--end
@@ -313,10 +352,16 @@ S32 energy_system::point_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, v
                 continue;
             }
 
+#if IN_JUL19
+            particle_to_position *= multiplier / length;
+
+            p->position = system_target + rotation + particle_to_position;
+#else
             xVec3ScaleC(particle_to_position, multiplier / length);
 
             xVec3Add(p->position, system_target, rotation);
             xVec3Add(p->position, particle_to_position);
+#endif
         }
 
         xIF_SPHERE_VISIBLE(p->position.m_RwV3d, p->size) {
@@ -354,7 +399,11 @@ S32 energy_system::point_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, v
     return end - (particle*)mem;
 }
 
+#if IN_JUL19
+inline xVec3 world_to_screen(const xVec3& loc)
+#else
 static void world_to_screen(xVec3& screen_loc, const xVec3& loc)
+#endif
 {
     xMat4x3 view_mat;
     iCamGetViewMatrix(xglobals->screen->icam, &view_mat);
@@ -363,7 +412,13 @@ static void world_to_screen(xVec3& screen_loc, const xVec3& loc)
     xMat4x3Toworld(&view_loc, &view_mat, &loc);
 
     F32 iz = 1.0f / view_loc.z;
+#if IN_JUL19
+    xVec3 screen_loc;
+#endif
     screen_loc.assign(view_loc.x * iz, view_loc.y * iz, 1.0f);
+#if IN_JUL19
+    return screen_loc;
+#endif
 }
 
 S32 energy_system::streak_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*)
@@ -380,8 +435,12 @@ S32 energy_system::streak_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, 
 
         p->speed += use_config->streaks.speed_delta * dt;
 
+#if IN_JUL19
+        xVec3 particle_to_position = p->position - system_position;
+#else
         xVec3 particle_to_position;
         xVec3Sub(particle_to_position, p->position, system_position);
+#endif
         F32 length = xVec3Length(&particle_to_position);
 
         if (length <= use_config->min_distance) {
@@ -392,21 +451,34 @@ S32 energy_system::streak_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, 
             continue;
         }
 
+#if IN_JUL19
+        xVec3 screen_space_position = world_to_screen(p->position);
+        xVec3 screen_space_system_position = world_to_screen(system_position);
+
+        xVec3 screen_space_direction = screen_space_position - screen_space_system_position;
+#else
         xVec3 screen_space_position, screen_space_system_position;
         world_to_screen(screen_space_position, p->position);
         world_to_screen(screen_space_system_position, system_position);
 
         xVec3 screen_space_direction;
         xVec3Sub(screen_space_direction, screen_space_position, screen_space_system_position);
+#endif
         F32 rot = std::atan2f(screen_space_direction.y, screen_space_direction.x) + M_PI_2;
         if (rot > M_PI) {
             rot -= 2.0f * M_PI;
         }
 
         F32 multiplier = MAX(0.0f, length - p->speed * dt);
+#if IN_JUL19
+        particle_to_position *= multiplier / length;
+
+        p->position = system_position + particle_to_position;
+#else
         xVec3ScaleC(particle_to_position, multiplier / length);
 
         xVec3Add(p->position, system_position, particle_to_position);
+#endif
 
         xIF_SPHERE_VISIBLE(p->position.m_RwV3d, p->size) {
             pool.next();
@@ -432,7 +504,9 @@ S32 energy_system::streak_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, 
 void energy_system::start()
 {
     emit_remaining_points = 0.0f;
+#if !IN_JUL19
     emit_remaining_streaks = 0.0f;
+#endif
     master_size = 0.0f;
     master_alpha = 1.0f;
     kill = false;
