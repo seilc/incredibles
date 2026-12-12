@@ -3,6 +3,25 @@
 
 #include "xCollideSpherePolygon.h"
 
+#if IN_JUL19
+namespace {
+    inline void xSweptSphereBoxFillFromCollision(xSweptSphere* sws, const xCollis* coll)
+    {
+        sws->init_collide = true;
+        sws->worldPos = sws->start;
+        sws->worldNormal = coll->norm;
+        sws->worldContact = coll->tohit + sws->start;
+        sws->optr = coll->optr;
+        sws->mptr = coll->mptr;
+        sws->oid = coll->oid;
+    }
+}
+
+S32 xSweptSphereToBox(xSweptSphere* sws, const xBox* box)
+{
+    return xSweptSphereToOBB(sws, box, NULL);
+}
+#else
 namespace {
     struct xBoxFace
     {
@@ -421,9 +440,275 @@ S32 xSweptSphereToBox(xSweptSphere& sws, const xBox& box)
 
     return xSweptSphereToBoxInside(sws, box);
 }
+#endif
 
 S32 xSweptSphereToOBB(xSweptSphere* sws, const xBox* box, const xMat4x3* mat)
 {
+#if IN_JUL19
+    S32 i;
+
+    if (!sws->dist) {
+        return FALSE;
+    }
+
+    if (sws->detect_initial_penetration) {
+        xCollis coll; // GUESSED NAME
+        coll.optr = NULL;
+        coll.mptr = NULL;
+        coll.flags = k_HIT_CALC_NORM | k_HIT_CALC_TOHIT;
+
+        xSphere sph; // GUESSED NAME
+        sph.center = sws->start;
+        sph.r = sws->radius;
+
+        if (xSphereHitsOBB(&sph, box, mat, &coll)) {
+            xSweptSphereBoxFillFromCollision(sws, &coll);
+            return TRUE;
+        }
+    }
+
+    F32 dx = box->upper.x - box->lower.x;
+    F32 dy = box->upper.y - box->lower.y;
+    F32 dz = box->upper.z - box->lower.z;
+
+    xMat4x3 tmpmat;
+    const xMat4x3* boxinvbasis;
+    if (mat) {
+        xMat4x3Mul(&tmpmat, mat, &sws->invbasis.xm);
+        boxinvbasis = &tmpmat;
+    } else {
+        boxinvbasis = &sws->invbasis.xm;
+    }
+
+    xVec3 boxPos, boxaX, boxaY, boxaZ;
+    boxaX.x = dx * boxinvbasis->right.x;
+    boxaX.y = dx * boxinvbasis->right.y;
+    boxaX.z = dx * boxinvbasis->right.z;
+    boxaY.x = dy * boxinvbasis->up.x;
+    boxaY.y = dy * boxinvbasis->up.y;
+    boxaY.z = dy * boxinvbasis->up.z;
+    boxaZ.x = dz * boxinvbasis->at.x;
+    boxaZ.y = dz * boxinvbasis->at.y;
+    boxaZ.z = dz * boxinvbasis->at.z;
+    xMat4x3Toworld(&boxPos, boxinvbasis, &box->lower);
+
+    if (boxaX.z < 0.0f) {
+        xVec3AddToMacro(&boxPos, &boxaX);
+        boxaX.x = -boxaX.x;
+        boxaX.y = -boxaX.y;
+        boxaX.z = -boxaX.z;
+    }
+
+    if (boxaY.z < 0.0f) {
+        xVec3AddToMacro(&boxPos, &boxaY);
+        boxaY.x = -boxaY.x;
+        boxaY.y = -boxaY.y;
+        boxaY.z = -boxaY.z;
+    }
+
+    if (boxaZ.z < 0.0f) {
+        xVec3AddToMacro(&boxPos, &boxaZ);
+        boxaZ.x = -boxaZ.x;
+        boxaZ.y = -boxaZ.y;
+        boxaZ.z = -boxaZ.z;
+    }
+
+    F32 rad = sws->radius;
+    F32 radsqr = xsqr(rad);
+    F32 daX = v3dot(boxaX., boxPos.);
+    F32 daY = v3dot(boxaY., boxPos.);
+    F32 daZ = v3dot(boxaZ., boxPos.);
+    xVec3 boxNorm, boxA1, boxA2;
+    S32 quadfound = 0;
+    F32 boxPlaneDepth, d1, d2;
+
+    if (boxaX.z > 0.00001f) {
+        boxPlaneDepth = daX / boxaX.z;
+        d1 = boxPlaneDepth * boxaY.z - daY;
+        d2 = boxPlaneDepth * boxaZ.z - daZ;
+        if (d1 >= 0.0f && d2 >= 0.0f) {
+            quadfound = 1;
+        }
+    } else if (daX > 0.0f) {
+        quadfound = 1;
+    }
+
+    if (quadfound) {
+        boxNorm.x = -boxaX.x;
+        boxNorm.y = -boxaX.y;
+        boxNorm.z = -boxaX.z;
+        boxA1 = boxaY;
+        boxA2 = boxaZ;
+    } else {
+        if (boxaY.z > 0.00001f) {
+            boxPlaneDepth = daY / boxaY.z;
+            d1 = boxPlaneDepth * boxaX.z - daX;
+            d2 = boxPlaneDepth * boxaZ.z - daZ;
+            if (d1 >= 0.0f && d2 >= 0.0f) {
+                quadfound = 1;
+            }
+        } else if (daY > 0.0f) {
+            quadfound = 1;
+        }
+
+        if (quadfound) {
+            boxNorm.x = -boxaY.x;
+            boxNorm.y = -boxaY.y;
+            boxNorm.z = -boxaY.z;
+            boxA1 = boxaX;
+            boxA2 = boxaZ;
+        } else {
+            if (boxaZ.z > 0.00001f) {
+                boxPlaneDepth = daZ / boxaZ.z;
+                d1 = boxPlaneDepth * boxaX.z - daX;
+                d2 = boxPlaneDepth * boxaY.z - daY;
+                if (d1 >= 0.0f && d2 >= 0.0f) {
+                    quadfound = 1;
+                }
+            } else if (daZ > 0.0f) {
+                quadfound = 1;
+            }
+
+            if (quadfound) {
+                boxNorm.x = -boxaZ.x;
+                boxNorm.y = -boxaZ.y;
+                boxNorm.z = -boxaZ.z;
+                boxA1 = boxaX;
+                boxA2 = boxaY;
+            } else {
+                F32 distzsqr = radsqr - xsqr(boxPos.x) - xsqr(boxPos.y);
+                if (distzsqr <= 0.0f) {
+                    return FALSE;
+                }
+
+                F32 testdist = boxPos.z - xsqrt(distzsqr);
+                if (testdist >= sws->curdist) {
+                    return FALSE;
+                }
+
+                if (testdist <= -rad) {
+                    return FALSE;
+                }
+
+                sws->curdist = testdist;
+                sws->SetContactSphereSpace(boxPos);
+                return TRUE;
+            }
+        }
+    }
+
+    xVec3Normalize(&boxNorm, &boxNorm);
+
+    if (xabs(boxNorm.z) > 0.001f) {
+        F32 invZ = 1.0f / boxNorm.z;
+        F32 testdist = invZ * v3dot(boxNorm., boxPos.) - xabs(rad * invZ);
+        if (testdist >= sws->curdist) {
+            return FALSE;
+        }
+
+        if (testdist <= -rad) {
+            return FALSE;
+        }
+
+        d1 = testdist * boxA1.z - v3dot(boxA1., boxPos.);
+        d2 = testdist * boxA2.z - v3dot(boxA2., boxPos.);
+        if (d1 >= 0.0f && d2 >= 0.0f && d1 <= v3dot(boxA1., boxA1.) && d2 <= v3dot(boxA2., boxA2.)) {
+            sws->curdist = testdist;
+            sws->contact.x = -rad * boxNorm.x;
+            sws->contact.y = -rad * boxNorm.y;
+            sws->contact.z = testdist - rad * boxNorm.z;
+            sws->SetContactSphereSpace();
+            return TRUE;
+        }
+    }
+
+    S32 edge_contact_found = -1;
+    S32 vert_contact_found = -1;
+    F32 edge_contact_lerp = 0.0f;
+
+    xVec3 xform[5];
+    xform[0].x = boxPos.x;
+    xform[0].y = boxPos.y;
+    xform[0].z = boxPos.z;
+    xVec3AddMacro(&xform[1], &boxPos, &boxA1);
+    xform[2].x = boxA2.x + (boxPos.x + boxA1.x);
+    xform[2].y = boxA2.y + (boxPos.y + boxA1.y);
+    xform[2].z = boxA2.z + (boxPos.z + boxA1.z);
+    xVec3AddMacro(&xform[3], &boxPos, &boxA2);
+    xform[4] = xform[0];
+
+    xVec3 pt;
+    for (i = 0; i < 4; i++) {
+        pt = xform[i];
+
+        {
+            xVec3 uu;
+            xVec3SubMacro(&uu, &xform[i + 1], &xform[i]);
+
+            F32 magNsqr = xsqr(uu.x) + xsqr(uu.y);
+            if (magNsqr < 0.001f) goto vertex;
+
+            F32 dsqr = xsqr(pt.y * uu.x - pt.x * uu.y) / magNsqr;
+            if (dsqr >= radsqr) continue;
+
+            xVec3 cyl;
+            cyl.x = -uu.x * uu.z;
+            cyl.y = -uu.y * uu.z;
+            cyl.z = magNsqr;
+
+            F32 ulen;
+            xsqrtfast(ulen, v3dot(cyl., cyl.));
+            if (ulen < 0.000001f) goto vertex;
+
+            ulen = 1.0f / ulen;
+            xVec3SMulByMacro(&cyl, ulen);
+            if (cyl.z < 0.000001f) goto vertex;
+
+            F32 testdist = (1.0f / cyl.z) * (v3dot(cyl., pt.) - xsqrt(radsqr - dsqr));
+            if (testdist >= sws->curdist) continue;
+            if (testdist <= -rad) goto vertex;
+
+            F32 magCsqr = magNsqr + xsqr(uu.z);
+            F32 edgedot = -pt.x * uu.x - pt.y * uu.y + uu.z * (testdist - pt.z);
+            if (edgedot <= 0.0f) goto vertex;
+            if (edgedot >= magCsqr) goto vertex;
+
+            edge_contact_lerp = edgedot / magCsqr;
+            sws->curdist = testdist;
+            edge_contact_found = i;
+            vert_contact_found = -1;
+        }
+
+    vertex:
+        F32 distzsqr = radsqr - xsqr(xform[i].x) - xsqr(xform[i].y);
+        if (distzsqr <= 0.0f) continue;
+
+        F32 testdist = pt.z - xsqrt(distzsqr);
+        if (testdist >= sws->curdist) continue;
+        if (testdist <= -rad) continue;
+
+        sws->curdist = testdist;
+        vert_contact_found = i;
+        edge_contact_found = -1;
+    }
+
+    if (vert_contact_found >= 0) {
+        sws->contact = xform[vert_contact_found];
+        sws->SetContactSphereSpace();
+        return TRUE;
+    }
+
+    if (edge_contact_found >= 0) {
+        F32 invlerp = 1.0f - edge_contact_lerp;
+        sws->contact.x = invlerp * xform[edge_contact_found].x + edge_contact_lerp * xform[edge_contact_found + 1].x;
+        sws->contact.y = invlerp * xform[edge_contact_found].y + edge_contact_lerp * xform[edge_contact_found + 1].y;
+        sws->contact.z = invlerp * xform[edge_contact_found].z + edge_contact_lerp * xform[edge_contact_found + 1].z;
+        sws->SetContactSphereSpace();
+        return TRUE;
+    }
+
+    return FALSE;
+#else
     if (sws->dist <= 0.0f || sws->curdist <= 0.0f) {
         return FALSE;
     }
@@ -473,4 +758,5 @@ S32 xSweptSphereToOBB(xSweptSphere* sws, const xBox* box, const xMat4x3* mat)
     }
 
     return got_collision;
+#endif
 }

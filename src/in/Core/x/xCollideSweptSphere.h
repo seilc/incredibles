@@ -84,6 +84,19 @@ struct xSweptSphere
         contactInSphereSpace = false;
         contactInWorldSpace = true;
     }
+
+    void SetContactSphereSpace()
+    {
+        contactInSphereSpace = true;
+        contactInWorldSpace = false;
+    }
+
+    void SetContactSphereSpace(const xVec3& c) // GUESSED NAME
+    {
+        contact = c;
+        contactInSphereSpace = true;
+        contactInWorldSpace = false;
+    }
 #endif
 };
 
