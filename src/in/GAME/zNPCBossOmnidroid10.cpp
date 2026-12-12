@@ -2324,7 +2324,9 @@ namespace zNPC
                     state = eTargetting;
                     xVec3Copy(&finalTarget.center, &boss.headPosition);
                     finalTarget.center.y += finalTarget.r;
+#if !IN_JUL19
                     zReticle_NewActive(&finalTarget.center, finalTarget.r, NULL);
+#endif
                 }
 
                 time += dt;
@@ -2453,7 +2455,9 @@ namespace zNPC
                             state = eElastigirl;
                         } else {
                             state = eTargetting;
+#if !IN_JUL19
                             zReticle_NewActive(&finalTarget.center, finalTarget.r, NULL);
+#endif
                         }
                     }
                 } else if (state == eElastigirl) {

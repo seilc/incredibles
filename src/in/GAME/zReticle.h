@@ -30,7 +30,11 @@ void zReticle_RenderSwirl(xMat4x3* mat, F32 angle, xColor color);
 void zReticle_RenderLetter(xMat4x3* mat, xColor color);
 #endif
 void zReticle_Render();
+#if IN_JUL19
+void zReticle_NewActive(const xVec3* pos, F32 radius);
+#else
 void zReticle_NewActive(const xVec3* pos, F32 radius, xColor* color);
+#endif
 void zReticle_ActiveOff();
 void zReticle_MoveActive(const xVec3* pos);
 void zReticle_MoveActive(const xVec3* pos, F32 radius);

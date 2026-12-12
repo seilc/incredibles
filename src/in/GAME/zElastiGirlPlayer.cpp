@@ -479,7 +479,11 @@ void zElastiGirlPlayer::Update(F32 dt)
             if (grabTarget == lastTarget) {
                 zReticle_MoveActive(&retPos, 1.4f);
             } else {
+#if IN_JUL19
+                zReticle_NewActive(&retPos, 1.4f);
+#else
                 zReticle_NewActive(&retPos, 1.4f, NULL);
+#endif
                 lastTarget = grabTarget;
             }
         } else if (throwTarget) {
@@ -489,7 +493,11 @@ void zElastiGirlPlayer::Update(F32 dt)
             if (throwTarget == lastTarget) {
                 zReticle_MoveActive(&retPos, 1.4f);
             } else {
+#if IN_JUL19
+                zReticle_NewActive(&retPos, 1.4f);
+#else
                 zReticle_NewActive(&retPos, 1.4f, NULL);
+#endif
                 lastTarget = throwTarget;
             }
         } else {
@@ -503,7 +511,11 @@ void zElastiGirlPlayer::Update(F32 dt)
         if (punchTarget == lastTarget) {
             zReticle_MoveActive(&retPos, 1.4f);
         } else {
+#if IN_JUL19
+            zReticle_NewActive(&retPos, 1.4f);
+#else
             zReticle_NewActive(&retPos, 1.4f, NULL);
+#endif
             lastTarget = punchTarget;
         }
     } else if (grappleTarget) {
@@ -513,11 +525,15 @@ void zElastiGirlPlayer::Update(F32 dt)
         if (grappleTarget == lastTarget) {
             zReticle_MoveActive(&retPos, 1.4f);
         } else {
+#if IN_JUL19
+            zReticle_NewActive(&retPos, 1.4f);
+#else
             xColor color;
             color.r = sGrappleReticleRed;
             color.g = sGrappleReticleGreen;
             color.b = sGrappleReticleBlue;
             zReticle_NewActive(&retPos, 1.4f, &color);
+#endif
             lastTarget = grappleTarget;
         }
     } else {

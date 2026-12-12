@@ -38,7 +38,9 @@ struct zReticle
     F32 currPulse;
     xVec3 pos;
     F32 radius;
+#if !IN_JUL19
     xColor color;
+#endif
 };
 
 static xFuncPiece sFadeSize[2];
@@ -50,6 +52,12 @@ static F32 sMinDist = 30.0f;
 static F32 sPulseAmp = 0.1f;
 static F32 sPulseSpeed = 8.0f;
 static F32 sRotSpeed = -6.0f;
+#if IN_JUL19
+static F32 sSwirlMaxU = 1.0f;
+static F32 sSwirlMinU = 0.0f;
+static F32 sSwirlMaxV = 0.62f;
+static F32 sSwirlMinV = 0.0f;
+#else
 static F32 sSwirlMaxU = 0.89f;
 static F32 sSwirlMinU = 0.11f;
 static F32 sSwirlMaxV = 0.77f;
@@ -57,7 +65,14 @@ static F32 sSwirlMinV = 0.01f;
 static U8 sSwirlRed = 0x43;
 static U8 sSwirlGreen = 0xD8;
 static U8 sSwirlBlue = 0xFF;
+#endif
 static F32 sLetterMaxU = 0.83f;
+#if IN_JUL19
+static F32 sLetterMinU = 0.14f;
+static F32 sLetterMaxV = 0.95f;
+static F32 sLetterMinV = 0.7f;
+static F32 sXMult = 1.0f;
+#else
 static F32 sLetterMinU = 0.17f;
 static F32 sLetterMaxV = 0.98f;
 static F32 sLetterMinV = 0.78f;
@@ -65,6 +80,7 @@ static U8 sLetterRed = 0xB4;
 static U8 sLetterGreen = 0x01;
 static U8 sLetterBlue = 0x01;
 static F32 sXMult = 1.5f;
+#endif
 static zReticle reticle[MAX_RETICLES];
 static S32 activeReticle = -1;
 static S32 nextReticle;
@@ -134,6 +150,7 @@ void zReticle_Update(F32 dt)
     }
 }
 
+#if !IN_JUL19
 void zReticle_GetSwirlColor(xColor* color)
 {
     color->r = sSwirlRed;
@@ -147,12 +164,22 @@ void zReticle_GetLetterColor(xColor* color)
     color->g = sLetterGreen;
     color->b = sLetterBlue;
 }
+#endif
 
+#if IN_JUL19
+void zReticle_RenderSwirl(xMat4x3* mat, F32 angle, F32 alpha)
+#else
 void zReticle_RenderSwirl(xMat4x3* mat, F32 angle, xColor color)
+#endif
 {
+#if !IN_JUL19
     zRenderState(SDRS_Default);
+#endif
 
     RwIm3DVertex* vert = gRenderArr.m_vertex;
+#if IN_JUL19
+    U8 alpha8bit = 255.0f * alpha;
+#endif
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, reticleRast);
 
@@ -165,7 +192,11 @@ void zReticle_RenderSwirl(xMat4x3* mat, F32 angle, xColor color)
     y = isin(ang);
 
     RwIm3DVertexSetPos(&vert[currVert], x, y, 0.0f);
+#if IN_JUL19
+    RwIm3DVertexSetRGBA(&vert[currVert], 255, 255, 255, alpha8bit);
+#else
     RwIm3DVertexSetRGBA(&vert[currVert], color.r, color.g, color.b, color.a);
+#endif
     ang += M_PI_2;
     RwIm3DVertexSetU(&vert[currVert], sSwirlMaxU);
     RwIm3DVertexSetV(&vert[currVert], sSwirlMinV);
@@ -175,7 +206,11 @@ void zReticle_RenderSwirl(xMat4x3* mat, F32 angle, xColor color)
     y = isin(ang);
 
     RwIm3DVertexSetPos(&vert[currVert], x, y, 0.0f);
+#if IN_JUL19
+    RwIm3DVertexSetRGBA(&vert[currVert], 255, 255, 255, alpha8bit);
+#else
     RwIm3DVertexSetRGBA(&vert[currVert], color.r, color.g, color.b, color.a);
+#endif
     ang += M_PI_2;
     RwIm3DVertexSetU(&vert[currVert], sSwirlMinU);
     RwIm3DVertexSetV(&vert[currVert], sSwirlMinV);
@@ -185,7 +220,11 @@ void zReticle_RenderSwirl(xMat4x3* mat, F32 angle, xColor color)
     y = isin(ang);
 
     RwIm3DVertexSetPos(&vert[currVert], x, y, 0.0f);
+#if IN_JUL19
+    RwIm3DVertexSetRGBA(&vert[currVert], 255, 255, 255, alpha8bit);
+#else
     RwIm3DVertexSetRGBA(&vert[currVert], color.r, color.g, color.b, color.a);
+#endif
     ang += M_PI_2;
     RwIm3DVertexSetU(&vert[currVert], sSwirlMinU);
     RwIm3DVertexSetV(&vert[currVert], sSwirlMaxV);
@@ -195,11 +234,18 @@ void zReticle_RenderSwirl(xMat4x3* mat, F32 angle, xColor color)
     y = isin(ang);
 
     RwIm3DVertexSetPos(&vert[currVert], x, y, 0.0f);
+#if IN_JUL19
+    RwIm3DVertexSetRGBA(&vert[currVert], 255, 255, 255, alpha8bit);
+#else
     RwIm3DVertexSetRGBA(&vert[currVert], color.r, color.g, color.b, color.a);
+#endif
     RwIm3DVertexSetU(&vert[currVert], sSwirlMaxU);
     RwIm3DVertexSetV(&vert[currVert], sSwirlMaxV);
     currVert++;
 
+#if IN_JUL19
+    RwIm3DTransform(vert, currVert, (RwMatrix*)mat, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+#endif
     U16* indx = gRenderArr.m_index;
     S32 currIndx = 0;
 
@@ -209,14 +255,28 @@ void zReticle_RenderSwirl(xMat4x3* mat, F32 angle, xColor color)
     indx[currIndx + 3] = 2;
     currIndx += 4;
 
+#if IN_JUL19
+    RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRISTRIP, indx, currIndx);
+    RwIm3DEnd();
+#else
     xIMRenderIndexedLegacy(vert, currVert, (RwMatrix*)mat, rwPRIMTYPETRISTRIP, indx, currIndx);
+#endif
 }
 
+#if IN_JUL19
+void zReticle_RenderLetter(xMat4x3* mat, F32 alpha)
+#else
 void zReticle_RenderLetter(xMat4x3* mat, xColor color)
+#endif
 {
+#if !IN_JUL19
     zRenderState(SDRS_Default);
+#endif
 
     RwIm3DVertex* vert = gRenderArr.m_vertex;
+#if IN_JUL19
+    U8 alpha8bit = 255.0f * alpha;
+#endif
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, reticleRast);
 
@@ -229,7 +289,11 @@ void zReticle_RenderLetter(xMat4x3* mat, xColor color)
     y = isin(ang);
 
     RwIm3DVertexSetPos(&vert[currVert], x, y, 0.0f);
+#if IN_JUL19
+    RwIm3DVertexSetRGBA(&vert[currVert], 255, 255, 255, alpha8bit);
+#else
     RwIm3DVertexSetRGBA(&vert[currVert], color.r, color.g, color.b, color.a);
+#endif
     ang += M_PI_2;
     RwIm3DVertexSetU(&vert[currVert], sLetterMinU);
     RwIm3DVertexSetV(&vert[currVert], sLetterMinV);
@@ -239,7 +303,11 @@ void zReticle_RenderLetter(xMat4x3* mat, xColor color)
     y = isin(ang);
 
     RwIm3DVertexSetPos(&vert[currVert], x, y, 0.0f);
+#if IN_JUL19
+    RwIm3DVertexSetRGBA(&vert[currVert], 255, 255, 255, alpha8bit);
+#else
     RwIm3DVertexSetRGBA(&vert[currVert], color.r, color.g, color.b, color.a);
+#endif
     ang += M_PI_2;
     RwIm3DVertexSetU(&vert[currVert], sLetterMinU);
     RwIm3DVertexSetV(&vert[currVert], sLetterMaxV);
@@ -249,7 +317,11 @@ void zReticle_RenderLetter(xMat4x3* mat, xColor color)
     y = isin(ang);
 
     RwIm3DVertexSetPos(&vert[currVert], x, y, 0.0f);
+#if IN_JUL19
+    RwIm3DVertexSetRGBA(&vert[currVert], 255, 255, 255, alpha8bit);
+#else
     RwIm3DVertexSetRGBA(&vert[currVert], color.r, color.g, color.b, color.a);
+#endif
     ang += M_PI_2;
     RwIm3DVertexSetU(&vert[currVert], sLetterMaxU);
     RwIm3DVertexSetV(&vert[currVert], sLetterMaxV);
@@ -259,11 +331,18 @@ void zReticle_RenderLetter(xMat4x3* mat, xColor color)
     y = isin(ang);
 
     RwIm3DVertexSetPos(&vert[currVert], x, y, 0.0f);
+#if IN_JUL19
+    RwIm3DVertexSetRGBA(&vert[currVert], 255, 255, 255, alpha8bit);
+#else
     RwIm3DVertexSetRGBA(&vert[currVert], color.r, color.g, color.b, color.a);
+#endif
     RwIm3DVertexSetU(&vert[currVert], sLetterMaxU);
     RwIm3DVertexSetV(&vert[currVert], sLetterMinV);
     currVert++;
 
+#if IN_JUL19
+    RwIm3DTransform(vert, currVert, (RwMatrix*)mat, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+#endif
     U16* indx = gRenderArr.m_index;
     S32 currIndx = 0;
 
@@ -273,7 +352,12 @@ void zReticle_RenderLetter(xMat4x3* mat, xColor color)
     indx[currIndx + 3] = 2;
     currIndx += 4;
 
+#if IN_JUL19
+    RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRISTRIP, indx, currIndx);
+    RwIm3DEnd();
+#else
     xIMRenderIndexedLegacy(vert, currVert, (RwMatrix*)mat, rwPRIMTYPETRISTRIP, indx, currIndx);
+#endif
 }
 
 static void RenderReticle(zReticle* ret)
@@ -328,11 +412,15 @@ static void RenderReticle(zReticle* ret)
     xMat3x3SMul(&objToWorld, &objToWorld, scale);
     xVec3Copy(&objToWorld.pos, &adjPos);
 
+#if IN_JUL19
+    zReticle_RenderSwirl(&objToWorld, ret->currAngle, sAlpha);
+#else
     ret->color.a = 255.0f * sAlpha;
 
     xRenderStateSetAlphaDiscard(2);
     zReticle_RenderSwirl(&objToWorld, ret->currAngle, ret->color);
     xRenderStateResetAlphaDiscard();
+#endif
 }
 
 void zReticle_Render()
@@ -345,15 +433,23 @@ void zReticle_Render()
 
     bool wasBright = xFXHighDynamicRangeIsBright();
     xFXHighDynamicRangeBrighten(true);
+#if !IN_JUL19
     xFXHighDynamicRangeSetGlowClamp(2);
+#endif
 
     zIcon_Render();
 
     xFXHighDynamicRangeBrighten(wasBright);
+#if !IN_JUL19
     xFXHighDynamicRangeResetGlowClamp();
+#endif
 }
 
+#if IN_JUL19
+void zReticle_NewActive(const xVec3* pos, F32 radius)
+#else
 void zReticle_NewActive(const xVec3* pos, F32 radius, xColor* color)
+#endif
 {
     if (activeReticle >= 0) {
         zReticle_ActiveOff();
@@ -369,6 +465,7 @@ void zReticle_NewActive(const xVec3* pos, F32 radius, xColor* color)
     xVec3Copy(&reticle[activeReticle].pos, pos);
     reticle[activeReticle].radius = radius;
 
+#if !IN_JUL19
     if (color) {
         reticle[activeReticle].color.r = color->r;
         reticle[activeReticle].color.g = color->g;
@@ -378,6 +475,7 @@ void zReticle_NewActive(const xVec3* pos, F32 radius, xColor* color)
         reticle[activeReticle].color.g = sSwirlGreen;
         reticle[activeReticle].color.b = sSwirlBlue;
     }
+#endif
 }
 
 void zReticle_ActiveOff()
@@ -392,7 +490,11 @@ void zReticle_ActiveOff()
 void zReticle_MoveActive(const xVec3* pos)
 {
     if (activeReticle < 0) {
+#if IN_JUL19
+        zReticle_NewActive(pos, 1.0f);
+#else
         zReticle_NewActive(pos, 1.0f, NULL);
+#endif
     } else {
         xVec3Copy(&reticle[activeReticle].pos, pos);
     }
@@ -401,7 +503,11 @@ void zReticle_MoveActive(const xVec3* pos)
 void zReticle_MoveActive(const xVec3* pos, F32 radius)
 {
     if (activeReticle < 0) {
+#if IN_JUL19
+        zReticle_NewActive(pos, radius);
+#else
         zReticle_NewActive(pos, radius, NULL);
+#endif
     } else {
         xVec3Copy(&reticle[activeReticle].pos, pos);
         reticle[activeReticle].radius = radius;
@@ -521,18 +627,26 @@ void zIcon_Render()
             xMat4x3 mat;
             xMat4x3Copy(&mat, &icon->mat);
 
+#if IN_JUL19
+            zReticle_RenderSwirl(&mat, sIconAngle, icon->currAlpha);
+#else
             xColor color;
             color.r = sSwirlRed;
             color.g = sSwirlGreen;
             color.b = sSwirlBlue;
             color.a = 255.0f * icon->currAlpha;
             zReticle_RenderSwirl(&mat, sIconAngle, color);
+#endif
             xVec3AddScaled(&mat.pos, &mat.at, -0.01f);
 
+#if IN_JUL19
+            zReticle_RenderLetter(&mat, icon->currAlpha);
+#else
             color.r = sLetterRed;
             color.g = sLetterGreen;
             color.b = sLetterBlue;
             zReticle_RenderLetter(&mat, color);
+#endif
         }
     }
 }
