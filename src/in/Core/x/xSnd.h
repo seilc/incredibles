@@ -38,11 +38,12 @@ enum
     xSnd_NOEFFECTS = 0x2000,
     xSnd_PANLEFT = 0x4000,
     xSnd_PANRIGHT = 0x8000,
-    xSnd_LOOP = 0x200000,
 #if IN_JUL19
+    xSnd_LOOP = 0x800,
     xSnd_DOPPLER = 0x1000,
     xSnd_UNIQUE = 0x2000,
 #else
+    xSnd_LOOP = 0x200000,
     xSnd_DOPPLER = 0x400000,
     xSnd_UNIQUE = 0x800000,
 #endif

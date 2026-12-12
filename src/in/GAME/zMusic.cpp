@@ -49,7 +49,11 @@ F32 gDialogueMusicLevel = 0.45f;
 
 static void _zMusicStart(U32 uWhichSlot, U32 uTune)
 {
+#if IN_JUL19
+    S32 uPlayFlags = xSnd_LOOP | 0x400;
+#else
     S32 uPlayFlags = xSnd_LOOP | 0x100000;
+#endif
     spMusicGroup->aSndGroupInfo[0].uSoundNameHash = uTune;
     xSndGroupHandle hSoundGroup = xSndMgr_GetHandle(spMusicGroup);
 
@@ -82,12 +86,14 @@ void zMusicInit()
         sMusicTrack[i].sndHandle = XSNDMGR_INVALID_SND_HANDLE;
     }
     spMusicGroup = xSndMgr_AllocGroup(1);
+#if !IN_JUL19
     spMusicGroup->header.uPriority = 0xFF;
+#endif
     spMusicGroup->header.eSoundCategory = xSndCat_MUSIC;
 
     if (xglobals->sceneCur->parameters->uDefaultMusicHash) {
         sMusic.uMusicDefault = xglobals->sceneCur->parameters->uDefaultMusicHash;
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
         if (xglobals->sceneCur->sceneID == IDTAG('M','N','U','S') && sMusic.uMusicDefault == HASH_MUSIC_Menu_WAV) {
             sMusic.uMusicDefault = HASH_MUSIC_Menu_ARAM_WAV;
         }
@@ -101,7 +107,9 @@ void zMusicInit()
         }
     }
 
+#if !IN_JUL19
     xTWEAK("Sound|Conversation Music Dampening", &gDialogueMusicLevel, 0.2f, 0.8f, NULL, NULL, 0);
+#endif
 }
 
 void zMusicUpdate(F32)
@@ -143,16 +151,28 @@ void zMusicUpdate(F32)
 
                     if (xfeq0(sMusicTrack[i].volume)) {
                         if (sMusicTrack[i].trackDesc == eMusic && sMusicTrack[1].trackDesc == eTempMusic) {
+#if IN_JUL19
+                            xSndMgrSetVolume(sMusicTrack[i].sndHandle, 0.0f);
+#else
                             xSndMgrSetVolume(sMusicTrack[i].sndHandle, 0.0f, false);
+#endif
                             _zMusicPause(i, true);
                         } else
                             _zMusicStop(i);
                     } else {
+#if IN_JUL19
+                        xSndMgrSetVolume(sMusicTrack[i].sndHandle, sMusicTrack[i].volume);
+#else
                         xSndMgrSetVolume(sMusicTrack[i].sndHandle, sMusicTrack[i].volume, false);
+#endif
                     }
                 } else {
                     sMusicTrack[i].volume = fPercentTime * sMusicTrack[i].targetVolume + (1.0f - fPercentTime) * sMusicTrack[i].startVolume;
+#if IN_JUL19
+                    xSndMgrSetVolume(sMusicTrack[i].sndHandle, sMusicTrack[i].volume);
+#else
                     xSndMgrSetVolume(sMusicTrack[i].sndHandle, sMusicTrack[i].volume, false);
+#endif
                 }
             }
 
@@ -272,9 +292,11 @@ static U32 _zMusicCrossFade(F32, F32, F32 fNewVolume, F32 fNewVolTime, U32 newTr
 
 void zMusicNewSongEvent(const F32* toParam, U32 toParamWidgetID)
 {
+#if !IN_JUL19
     if (xglobals->NoMusic) {
         return;
     }
+#endif
 
     F32 fFadeVolTime = std::fabs(toParam[0]);
     F32 fNewVolTime = std::fabs(toParam[1]);

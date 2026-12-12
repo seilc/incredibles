@@ -117,6 +117,9 @@ bool xSndMgrIsLooping(iSndHandle hSound);
 U32 xSndMgrIsReady(iSndHandle hSound);
 void xSndMgrPause(iSndHandle hSound, bool bPause);
 void xSndMgrStop(iSndHandle& hSound);
+#if IN_JUL19
+void xSndMgrSetVolume(iSndHandle hSound, F32 fVolume);
+#endif
 void xSndMgrSetVolume(iSndHandle hSound, F32 fVolume, bool assetRelative);
 void xSndMgrSetPitch(iSndHandle hSound, F32 fPitch);
 void xSndMgrStartStereo(iSndHandle hSnd00, iSndHandle hSnd01);
