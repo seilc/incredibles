@@ -11,7 +11,9 @@ namespace zNPC
 {
     struct run_stream : npc_move
     {
+#if !IN_JUL19
         bool attacking;
+#endif
         F32 current_attack_time;
         F32 attack_time;
         F32 flame_radius;
@@ -30,11 +32,13 @@ namespace zNPC
         virtual void exit_state();
         virtual void update(F32 dt);
         virtual void setup();
+#if !IN_JUL19
         virtual void reset()
         {
             attacking = false;
             move::reset();
         }
+#endif
         virtual bool runnable(F32 dt);
         virtual bool grabbable(GrabType grabType);
         virtual F32 delay() { return 0.6f; }
@@ -44,14 +48,19 @@ namespace zNPC
 
         U32 attack(xAnimTransition* tran, xAnimSingle* anim);
         U32 attack_finished(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19
         U32 turn_start(xAnimTransition* tran, xAnimSingle* anim);
+#endif
         U32 move_attack(xAnimTransition* tran, xAnimSingle* anim);
         U32 attack_timer_done(xAnimTransition* tran, xAnimSingle* anim);
         U32 can_move_attack(xAnimTransition* tran, xAnimSingle* anim);
         U32 can_attack(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19
         void turn_before_enter(xAnimPlay* play, xAnimState* state);
+#endif
         void update_player_info();
 
+#if !IN_JUL19
         static void anturn_before_enter(xAnimPlay* play, xAnimState* state, void* object)
         {
             if (((common*)object)->get_current_behavior()) {
@@ -60,6 +69,7 @@ namespace zNPC
         }
 
         BEHAVIOR_ANIM_CALLBACK(run_stream, common, turn_start)
+#endif
         BEHAVIOR_ANIM_CALLBACK(run_stream, common, attack)
         BEHAVIOR_ANIM_CALLBACK(run_stream, common, move_attack)
         BEHAVIOR_ANIM_CALLBACK(run_stream, common, can_move_attack)
