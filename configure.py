@@ -555,7 +555,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xFont.cpp"),
             GameObject(Matching, "in/Core/x/xFX.cpp"),
             GameObject(Matching, "in/Core/x/xGrid.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xGroup.cpp"),
+            GameObject(Matching, "in/Core/x/xGroup.cpp"),
             GameObject(Matching, "in/Core/x/xHierarchyBound.cpp"),
             GameObject(Matching, "in/Core/x/xhipio.cpp"),
             GameObject(Matching, "in/Core/x/xHud.cpp"),

@@ -40,6 +40,9 @@ void xGroupSetup(xGroup* g)
         U32 count = xGroupGetCount(g);
 
         for (U32 i = 0; i < count; i++) {
+#if IN_JUL19
+            g->item[i] = xGroupFindItemPtr(g, i);
+#else
             U32 id = xGroupGetItem(g, i);
 
             g->item[i] = zSceneFindObject(id);
@@ -53,6 +56,7 @@ void xGroupSetup(xGroup* g)
                     g->flg_group |= XGRP_FLG_HASASSET;
                 }
             }
+#endif
         }
 
         g->flg_group |= 0x1;
@@ -166,6 +170,14 @@ xBase* xGroupGetItemPtr(xGroup* g, U32 index)
 
     return NULL;
 }
+
+#if IN_JUL19
+// GUESSED NAMES: args
+xBase* xGroupFindItemPtr(xGroup* g, U32 index)
+{
+    return zSceneFindObject(((U32*)(g->asset + 1))[index]);
+}
+#endif
 
 U32 xGroupGetItem(xGroup* g, U32 index)
 {
