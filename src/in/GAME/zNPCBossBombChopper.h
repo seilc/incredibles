@@ -306,7 +306,7 @@ namespace zNPC
         virtual void render_npc();
         virtual void damage(const zCombatDamageInfo& damageInfo);
 #if !IN_JUL19
-        virtual void kill(bool still_collide);
+        virtual void kill(bool still_collide = false);
 #endif
 
         void set_init_state();

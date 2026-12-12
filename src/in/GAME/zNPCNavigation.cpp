@@ -554,11 +554,7 @@ namespace zNPC
 
             full_mesh = find_mesh_for_position(position, current_triangle, sub_mesh_index);
             if (current_triangle == NO_TRIANGLE) {
-#if IN_JUL19
                 npc->kill();
-#else
-                npc->kill(false);
-#endif
                 ret_direction = xVec3::m_Null;
                 return;
             }

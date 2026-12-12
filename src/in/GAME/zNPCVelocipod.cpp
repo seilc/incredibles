@@ -191,11 +191,7 @@ namespace zNPC
             shrapnel->initCB(shrapnel, owner->model, NULL, NULL);
         }
         sphere_damage(owner, owner->frame->mat.pos, 2.0f, 10, 20.0f, 10.0f);
-#if IN_JUL19
         owner->kill();
-#else
-        owner->kill(false);
-#endif
     }
 
     void marker_death::update(F32 dt)
@@ -253,7 +249,7 @@ namespace zNPC
                 zCombatDamage(owner, info);
             }
 #if !IN_JUL19
-            owner->kill(false);
+            owner->kill();
 #endif
             if (death_shrapnel) {
                 death_shrapnel->initCB(death_shrapnel, owner->model, NULL, NULL);
@@ -306,7 +302,7 @@ namespace zNPC
                 ZPLAYER->Damage(zCombatDamageInfo(owner, player_damage, zHS_GENERAL, zHT_GENERAL, xVec3::m_Null,
                                                   xVec3::m_Null, xVec3::m_Null));
             }
-            owner->kill(false);
+            owner->kill();
             if (death_shrapnel) {
                 death_shrapnel->initCB(death_shrapnel, owner->model, NULL, NULL);
             }
@@ -418,11 +414,7 @@ namespace zNPC
         }
 
         if (!moved) {
-#if IN_JUL19
             owner->kill();
-#else
-            owner->kill(false);
-#endif
             return;
         }
 
@@ -1217,11 +1209,7 @@ namespace zNPC
     void spiral_death::update(F32 dt)
     {
         if (!marker) {
-#if IN_JUL19
             owner->kill();
-#else
-            owner->kill(false);
-#endif
             if (death_shrapnel) {
                 death_shrapnel->initCB(death_shrapnel, owner->model, NULL, NULL);
             }
@@ -1231,11 +1219,7 @@ namespace zNPC
         xVec3 direction = *marker - owner->frame->mat.pos;
         F32 diff = direction.length();
         if (diff < 1.0f) {
-#if IN_JUL19
             owner->kill();
-#else
-            owner->kill(false);
-#endif
             if (death_shrapnel) {
                 death_shrapnel->initCB(death_shrapnel, owner->model, NULL, NULL);
             }
@@ -1525,11 +1509,7 @@ namespace zNPC
 
         zCombat* combat = get_combat();
         if (combat && combat->currentHitPoints <= 0) {
-#if IN_JUL19
             kill();
-#else
-            kill(false);
-#endif
         }
     }
 } // namespace zNPC

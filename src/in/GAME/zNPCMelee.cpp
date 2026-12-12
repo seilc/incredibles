@@ -1563,11 +1563,7 @@ namespace zNPC
                         if (deathType == eDeathType_Explode && deathFrag) {
                             deathFrag->initCB(deathFrag, owner->model, &vel, NULL);
                         }
-#if IN_JUL19
                         owner->kill();
-#else
-                        owner->kill(false);
-#endif
                     } else if (in_state("PR_T_LandBack01", 0.0f, NULL)) {
                         flags |= 0x400;
                         set_state("PR_T_Getup03", 0.15f, NULL);
@@ -1669,19 +1665,11 @@ namespace zNPC
                     if (basePtr && ((xEnt*)basePtr)->model && ((xEnt*)basePtr)->model->Surf) {
                         zSurfAssetIN* asset = ((zSurfaceProps*)((xEnt*)basePtr)->model->Surf->moprops)->asset;
                         if (asset->damage_amount > 0 && asset->damage_type == zHS_FIRE) {
-#if IN_JUL19
                             owner->kill();
-#else
-                            owner->kill(false);
-#endif
                             return;
                         }
                         if (asset->swimmable_surface) {
-#if IN_JUL19
                             owner->kill();
-#else
-                            owner->kill(false);
-#endif
                             zSplashEmit(0, sws.worldContact);
                             return;
                         }
@@ -2343,7 +2331,7 @@ namespace zNPC
             U32 type = xStrHash("projectile");
             behavior* current = get_current_behavior();
             if (current && current->type == type) {
-                kill(false);
+                kill();
             }
         }
     }

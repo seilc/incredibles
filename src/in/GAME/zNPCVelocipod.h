@@ -369,7 +369,7 @@ namespace zNPC
 #if IN_JUL19
         virtual void kill()
 #else
-        virtual void kill(bool still_collide)
+        virtual void kill(bool still_collide = false)
 #endif
         {
 #if IN_JUL19
@@ -535,7 +535,7 @@ namespace zNPC
 #if IN_JUL19
         virtual void kill();
 #else
-        virtual void kill(bool still_collide);
+        virtual void kill(bool still_collide = false);
 #endif
         virtual const xVec3& get_aim_dir() const;
     };

@@ -82,7 +82,7 @@ namespace zNPC
 #if IN_JUL19
         virtual void kill();
 #else
-        virtual void kill(bool still_collide);
+        virtual void kill(bool still_collide = false);
 #endif
         virtual bool grabbable(GrabType grabType);
 #if !IN_JUL19

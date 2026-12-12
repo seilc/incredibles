@@ -302,7 +302,7 @@ namespace zNPC
         virtual void render_npc();
         virtual void damage(const zCombatDamageInfo& damageInfo);
 #if !IN_JUL19
-        virtual void kill(bool still_collide);
+        virtual void kill(bool still_collide = false);
 #endif
         virtual S32 operator()(xSweptSphere& sws);
 

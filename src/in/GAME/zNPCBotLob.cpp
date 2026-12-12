@@ -240,11 +240,7 @@ namespace zNPC
             xVec3 pos = owner->frame->mat.pos;
             pos.y = y_surface;
             zSplashEmit(explode_splash, pos);
-#if IN_JUL19
             owner->kill();
-#else
-            owner->kill(false);
-#endif
         }
     }
 

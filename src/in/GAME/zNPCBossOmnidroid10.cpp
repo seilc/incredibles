@@ -3150,11 +3150,7 @@ namespace zNPC
         if (curStage < 5) {
             stageTable[curStage]->Begin(*this);
         } else {
-#if IN_JUL19
             kill();
-#else
-            kill(false);
-#endif
             xEntShow(this);
             for (S32 i = 0; i < 3; i++) {
                 rubbleSystems[i].set_visible(true);
