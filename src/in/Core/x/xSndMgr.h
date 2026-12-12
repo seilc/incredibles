@@ -78,8 +78,9 @@ void xSndMgr_UpdateListenerPosition();
 bool xSndMgr_UpdateVoicePosition(xSndVoiceInfo* pVoice);
 #if IN_JUL19
 xSndVoiceInfo* xSndMgr_GetFreeVirtualVoiceInfo();
-#endif
+#else
 xSndVoiceInfo* xSndMgr_GetFreeVirtualVoiceInfo(U32 priority, U32 flags);
+#endif
 void xSndMgr_Stop(xSndVoiceInfo* pVoice);
 void xSndMgr_Pause(xSndVoiceInfo* pVoice, bool bPaused);
 void xSndMgr_CutscenePause(xSndVoiceInfo* pVoice, bool bPaused);
@@ -135,8 +136,9 @@ void xSndMgrPause(iSndHandle hSound, bool bPause);
 void xSndMgrStop(iSndHandle& hSound);
 #if IN_JUL19
 void xSndMgrSetVolume(iSndHandle hSound, F32 fVolume);
-#endif
+#else
 void xSndMgrSetVolume(iSndHandle hSound, F32 fVolume, bool assetRelative);
+#endif
 void xSndMgrSetPitch(iSndHandle hSound, F32 fPitch);
 void xSndMgrStartStereo(iSndHandle hSnd00, iSndHandle hSnd01);
 void xSndMgrStopChildren(xEnt* pParentEnt);
