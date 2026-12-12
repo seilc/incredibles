@@ -16,6 +16,9 @@ typedef struct _zScript : xBase
 
 #define ZSCRIPT_STOPPED 0
 #define ZSCRIPT_RUNNING 1
+#if IN_JUL19
+#define ZSCRIPT_WAITING 3 // GUESSED NAME
+#endif
 
 struct xScene;
 
