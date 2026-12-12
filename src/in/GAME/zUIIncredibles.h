@@ -335,7 +335,11 @@ void zUIIncrediblesOpenBonus(S32 index);
 void zUIIncrediblesFlagLevel();
 void zUIIncrediblesSave(xSerial* serial);
 ePauseType zUIIncrediblesGetPauseType();
+#if IN_JUL19
+void zUIIncrediblesSetPauseType(S32 type);
+#else
 void zUIIncrediblesSetPauseType(ePauseType type);
+#endif
 void zUIIncrediblesLoad(xSerial* serial);
 void zUIIncrediblesSetUpdateUnlock();
 void zUIIncrediblesSetLatestSceneFromSave();
