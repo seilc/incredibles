@@ -566,6 +566,7 @@ namespace zNPC
         owner->get_parameter("MuzzelFlashTime", &flash_time, 0.5f);
         owner->get_parameter("FlashDelay", &flash_delay, 0.15f);
         owner->get_parameter("MuzzelFlash", &has_muzzel_flash, false);
+#if !IN_JUL19
         owner->get_parameter("LaserExplosion", &explosion_name, "");
 
         if (*explosion_name != '\0') {
@@ -573,6 +574,7 @@ namespace zNPC
         } else {
             explosion_type = -1;
         }
+#endif
 
         xVec3 color_vec_black = { 1.0f, 1.0f, 1.0f };
         owner->get_parameter("LaserColor", &color_vec, color_vec_black);
@@ -613,9 +615,11 @@ namespace zNPC
 
         z::laser new_laser(owner, position, direction, laser_speed, laser_length, laser_thickness, laser_damage,
                            laser_shake, max_laser_distance, 7.0f, hitmarktextureid, true, color);
+#if !IN_JUL19
         if (explosion_type != -1) {
             new_laser.make_explosive(explosion_type);
         }
+#endif
         z::laser::add(new_laser);
 
         muzzel_flash_time = flash_time;

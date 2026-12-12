@@ -258,7 +258,9 @@ namespace zNPC
         F32 muzzel_flash_time;
         F32 flash_delay;
         U32 hitmarktextureid;
+#if !IN_JUL19
         S32 explosion_type;
+#endif
         xVec3 position;
         xVec3 direction;
         xColor color;

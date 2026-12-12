@@ -108,9 +108,11 @@ namespace zNPC
 
     bool shoot::runnable(F32 dt)
     {
+#if !IN_JUL19
         if (!running && !owner->can_attack()) {
             return false;
         }
+#endif
 
         if (owner->get_aim_dist() < attack_radius &&
             (owner->get_aim_dist() > too_close_radius ||
@@ -136,7 +138,9 @@ namespace zNPC
             set_state("RT_L_AttackReady01", 0.15f, NULL);
         }
         has_fired = false;
+#if !IN_JUL19
         attacker.attack(owner);
+#endif
         behavior_implementation<common>::enter_state(prev_behavior);
     }
 
@@ -212,11 +216,18 @@ namespace zNPC
 
     U32 shoot::can_first_shoot(xAnimTransition* tran, xAnimSingle* anim)
     {
+#if IN_JUL19
+        return owner->can_attack() && is_facing_player(0.999f) && clear_first_shot();
+#else
         return is_facing_player(0.999f) && clear_first_shot();
+#endif
     }
 
     U32 shoot::finished_attack(xAnimTransition* tran, xAnimSingle* anim)
     {
+#if IN_JUL19
+        attacker.finished_attack(owner);
+#endif
         return FALSE;
     }
 
@@ -228,6 +239,9 @@ namespace zNPC
 
     U32 shoot::set_shots(xAnimTransition* tran, xAnimSingle* anim)
     {
+#if IN_JUL19
+        attacker.attack(owner);
+#endif
         shots_left = shots_in_group;
         return FALSE;
     }
@@ -245,7 +259,9 @@ namespace zNPC
     void shoot::exit_state()
     {
         running = false;
+#if !IN_JUL19
         attacker.finished_attack(owner);
+#endif
         attacker.exit_state(owner);
     }
 
@@ -304,6 +320,20 @@ namespace zNPC
                                 ansend_fire_event, 0, 0, 0.0f, 0.0f, 3, 0, 0.0f);
         xAnimTableNewTransition(table, "RT_T_Attack02", "RT_T_Attack01", ancan_shoot, ansend_fire_event, 0, 0, 0.0f,
                                 0.0f, 3, 0, 0.0f);
+#if IN_JUL19
+        xAnimTableNewTransition(table, "RT_T_Attack#", "RT_T_Reload01", anno_shots, anfinished_attack,
+                                AnimTransition_Default, 0, 0.0f, 0.0f, 2, 0, 0.0f);
+        xAnimTableNewTransition(table, "RT_T_Attack#", "RT_L_AttackWait01", NULL, anset_lerp, AnimTransition_Default,
+                                0, 0.0f, 0.0f, 1, 0, 0.0f);
+        xAnimTableNewTransition(table, "RT_L_AttackWait01", "RT_T_Reload01", anfail_attack, anfinished_attack, 0, 0,
+                                0.0f, 0.0f, 2, 0, 0.0f);
+        xAnimTableNewTransition(table, "RT_T_Reload01", "RT_L_AttackReady01", NULL, andone_reloading,
+                                AnimTransition_Default, 0, 0.0f, 0.0f, 1, 0, 0.0f);
+        xAnimTableNewTransition(table, "RT_L_AttackReady01", "RT_T_GunCock01", ancan_first_shoot, anset_shots, 0, 0,
+                                0.0f, 0.0f, 1, 0, 0.0f);
+        xAnimTableNewTransition(table, "RT_T_GunCock01", "RT_L_Aim01", NULL, anbegin_aiming, AnimTransition_Default, 0,
+                                0.0f, 0.0f, 1, 0, 0.0f);
+#else
         xAnimTableNewTransition(table, "RT_T_Attack#", "RT_T_Reload01", anno_shots, anfinished_attack,
                                 AnimTransition_Default, 0, 0.0f, 0.0f, 2, 0, 0.1f);
         xAnimTableNewTransition(table, "RT_T_Attack#", "RT_L_AttackWait01", NULL, anset_lerp, AnimTransition_Default,
@@ -316,6 +346,7 @@ namespace zNPC
                                 0.0f, 0.0f, 1, 0, 0.1f);
         xAnimTableNewTransition(table, "RT_T_GunCock01", "RT_L_Aim01", NULL, anbegin_aiming, AnimTransition_Default, 0,
                                 0.0f, 0.0f, 1, 0, 0.1f);
+#endif
     }
 
     void wait_shoot::setup()
@@ -352,10 +383,12 @@ namespace zNPC
         return distance > 0.0f && (running || owner->get_current_behavior() == shoot_state);
     }
 
+#if !IN_JUL19
     bool strafe::grabbable(GrabType grabType)
     {
         return grabType != eGrabTypeMrIGroundToss;
     }
+#endif
 
     void strafe::add_states(xAnimTable* table)
     {
@@ -463,6 +496,9 @@ namespace zNPC
         add_behavior(&npc_jump_state, -1);
         add_behavior(&carry_state, -1);
         add_behavior(&projectile_state, -1);
+#if IN_JUL19
+        add_behavior(&ledge_thrown_state, -1);
+#endif
         add_behavior(&laser_bones, -1);
     }
 

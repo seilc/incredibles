@@ -139,10 +139,12 @@ class RegisterOnFirstEmitSystem : public zParticleSystemHelper<P, System>
     bool registered;
 
 public:
+#if !IN_JUL19
     static void UnRegister(RegisterOnFirstEmitSystem* system)
     {
         system->SceneInit();
     }
+#endif
 
     void SceneInit()
     {
@@ -170,7 +172,9 @@ public:
         particles.context = context;
         Init(particles);
 
+#if !IN_JUL19
         xMemAllocFreeable(xMEMALLOC(4 + sizeof(xMemFreeLink), 0), 4, (xMemFreeFunc)UnRegister, this);
+#endif
     }
 
     virtual void Register() = 0;
