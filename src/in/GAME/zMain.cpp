@@ -1,10 +1,16 @@
 #include "xCommon.h"
 #include "zMain.h"
 
+#if IN_JUL19
+#include "zGlobals.h"
+#endif
+
 // UNUSED: needed to match (speculative code)
 static char* ISG_GC_GAMENAME = "GICE";
 
+#if !IN_JUL19
 #include "iAsync.h"
+#endif
 #include "iCamera.h"
 #include "iEnv.h"
 #include "iFile.h"
@@ -65,6 +71,9 @@ static char* ISG_GC_GAMENAME = "GICE";
 #include "zShrapnel.h"
 #include "zSplash.h"
 #include "zTalkBox.h"
+#if IN_JUL19
+#include "zUICustom.h"
+#endif
 #include "zUIIncredibles.h"
 #include "zVar.h"
 
@@ -80,7 +89,9 @@ U32 FB_YRES = 480;
 U32 FB_DEPTH = 24;
 U32 SCENE_ID_MNU_INGAME;
 U32 SCENE_ID_MNU_START;
+#if !IN_JUL19
 S32 GCN_DEMO_PARAM;
+#endif
 eGameVidMode gVidMode;
 zGlobals globals;
 xGlobals* xglobals = &globals;
@@ -94,7 +105,9 @@ enum eStartupErrors
     eWrongDevice,
     eNoCards,
     eCorruptFile,
+#if !IN_JUL19
     eMaxSaveFiles,
+#endif
     eNoController
 };
 
@@ -183,6 +196,12 @@ void zMainLanguageSelection()
 {
     F32 flagXRES = FB_XRES;
     F32 flagWidth = 0.226f * flagXRES;
+#if IN_JUL19
+    F32 flagSpacingX = 0.016f * flagXRES;
+    F32 flagHeight = 0.6f * flagWidth;
+    F32 flagStartX = 0.5f * (FB_XRES - gCountryCodeCount * (flagWidth + flagSpacingX));
+    F32 flagStartY = (FB_YRES - flagHeight) / 2.0f;
+#else
     F32 flagSpacingX = 0.05f * flagXRES;
     F32 flagSpacingY = 0.05f * FB_YRES;
     F32 flagHeight = 0.6f * flagWidth;
@@ -190,6 +209,7 @@ void zMainLanguageSelection()
     F32 flagStartY = FB_YRES / 2.0f - (flagHeight + flagSpacingY);
     bool pressedXAfterRemove = true;
     bool ignoreNextRelease = false;
+#endif
     if (gCountryCodeCount == 0) return;
 
     if (gCountryCodeCount == 1) {
@@ -204,12 +224,22 @@ void zMainLanguageSelection()
     xSndMgrSceneInit();
 
     RwTexture* textures[gMaxCountryCodes][2];
+#if IN_JUL19
+    xSndGroupHandle soundGroups[gMaxCountryCodes]; // GUESSED NAME
+#endif
     S32 highlighted = 0;
+#if IN_JUL19
+    const char* defaultRegion = apszRegionCode[xSTGetLocalizationEnum()];
+#else
     const char* defaultRegion = xRegionCode(xSTGetLocalizationEnum());
+#endif
     for (S32 i = 0; i < gCountryCodeCount; i++) {
         U32 countryHash = xStrHash(gCountryCodes[i]);
         textures[i][0] = (RwTexture*)xSTFindAsset(countryHash);
         textures[i][1] = (RwTexture*)xSTFindAsset(xStrHashCat(countryHash, "_active"));
+#if IN_JUL19
+        soundGroups[i] = xSndMgrGetSoundGroup(xStrHashCat(countryHash, "_SG"));
+#endif
         if (stricmp(defaultRegion, gCountryCodes[i]) == 0) {
             highlighted = i;
         }
@@ -223,11 +253,15 @@ void zMainLanguageSelection()
     }
 
     RwRaster* noController = NULL;
+#if IN_JUL19
+    texture = (RwTexture*)xSTFindAsset(xStrHash("nocontroller"));
+#else
     if (xSTGetLocalizationEnum() == eRegionFR) {
         texture = (RwTexture*)xSTFindAsset(xStrHash("nocontroller_FRNL"));
     } else {
         texture = (RwTexture*)xSTFindAsset(xStrHash("nocontroller"));
     }
+#endif
     if (texture) {
         noController = RwTextureGetRaster(texture);
     }
@@ -238,6 +272,9 @@ void zMainLanguageSelection()
 
     RwCamera* cam = iCameraCreate(FB_XRES, FB_YRES);
     RwRGBA bg = { 0, 0, 0, 0 };
+#if IN_JUL19
+    iSndHandle hSound = xSndMgrPlay(soundGroups[highlighted], xSnd_LOOP, NULL); // GUESSED NAME
+#endif
     do {
         RwCameraClear(cam, &bg, rwCAMERACLEARIMAGE | rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
         RwCameraBeginUpdateWrapper(cam);
@@ -253,6 +290,38 @@ void zMainLanguageSelection()
         bounds.h = FB_YRES;
         render_rect(bounds);
 
+#if IN_JUL19
+        if (gTrcPad[0].state != TRC_PadInserted) {
+            xTRCPad(gTrcPad[0].id, TRC_PadMissing);
+            flashTimer -= dt;
+            if (flashTimer < -0.258f) {
+                flashTimer = 0.86f;
+            }
+            if (flashTimer > 0.0f) {
+                basic_rect<F32> bounds;
+                bounds.x = (flagXRES - 128.0f) / 2.0f;
+                bounds.y = 0.05f * flagXRES;
+                bounds.w = 128.0f;
+                bounds.h = 128.0f;
+
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, noController);
+                render_rect(bounds);
+            }
+        } else {
+            flashTimer = -0.258f;
+            if ((globals.pad0->pressed & k_XPAD_LEFT) || (globals.pad0->pressed & k_XPAD_RIGHT)) {
+                xSndMgrStop(hSound);
+                if (globals.pad0->pressed & k_XPAD_LEFT) {
+                    highlighted = (highlighted + gCountryCodeCount - 1) % gCountryCodeCount;
+                } else {
+                    highlighted = (highlighted + 1) % gCountryCodeCount;
+                }
+                if (soundGroups[highlighted]) {
+                    hSound = xSndMgrPlay(soundGroups[highlighted], xSnd_LOOP, NULL);
+                }
+            }
+        }
+#else
         if (gTrcPad[0].state == TRC_PadInserted && !pressedXAfterRemove && (globals.pad0->pressed & k_XPAD_A)) {
             pressedXAfterRemove = true;
             ignoreNextRelease = true;
@@ -271,13 +340,19 @@ void zMainLanguageSelection()
                 }
             }
         }
+#endif
 
         for (S32 i = 0; i < gCountryCodeCount; i++) {
             RwRaster* raster = RwTextureGetRaster(textures[i][i == highlighted]);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
 
+#if IN_JUL19
+            F32 flagX = flagStartX + i * (flagSpacingX + flagWidth);
+            F32 flayY = flagStartY;
+#else
             F32 flagX = flagStartX + (i % 2) * (flagSpacingX + flagWidth);
             F32 flayY = flagStartY + (i / 2) * (flagSpacingY + flagHeight);
+#endif
             basic_rect<F32> bounds;
             bounds.x = flagX;
             bounds.y = flayY;
@@ -287,6 +362,7 @@ void zMainLanguageSelection()
             render_rect(bounds);
         }
 
+#if !IN_JUL19
         if (gTrcPad[0].state != TRC_PadInserted || !pressedXAfterRemove) {
             if (pressedXAfterRemove) {
                 pressedXAfterRemove = false;
@@ -305,6 +381,7 @@ void zMainLanguageSelection()
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, noController);
             render_rect(bounds);
         }
+#endif
 
         RwIm3DEnd();
         RwCameraEndUpdate(cam);
@@ -315,12 +392,17 @@ void zMainLanguageSelection()
         prevTime = time;
         xPadUpdate(0, dt);
 
+#if !IN_JUL19
         if (globals.pad0->released && ignoreNextRelease) {
             ignoreNextRelease = false;
             globals.pad0->released = 0;
         }
+#endif
     } while (!(globals.pad0->released & k_XPAD_START) && !(globals.pad0->released & k_XPAD_A));
 
+#if IN_JUL19
+    xSndMgrStop(hSound);
+#endif
     xSndMgrUpdate();
     xSTSetLocalizationCode(gCountryCodes[highlighted]);
     xSTUnLoadSceneMany(IDTAG('M','N','L','S'), 1);
@@ -336,13 +418,18 @@ void main(S32 argc, char** argv)
     const char* ini;
 
     zMainInitGlobals();
+#if !IN_JUL19
     zCheatInit();
+#endif
 
     globals.firstStartPressed = true;
     ZPLAYER = NULL;
 
     options = 0;
     ini = "IN.INI";
+#if IN_JUL19
+    options = 4;
+#endif
 
     for (S32 i = 1; i < argc; i++) {
         if (xMemicmp(argv[i], "-launcher=", 10) == 0) {
@@ -376,23 +463,36 @@ void main(S32 argc, char** argv)
 
     xSerialStartup(128, g_xser_sizeinfo);
 
+#if !IN_JUL19
     globals.pad1 = NULL;
 
     if (IsPS2Demo()) {
         globals.option_vibration = 0;
     }
+#endif
 
     zDispatcher_Startup();
 
     zAssetStartup();
 
     globals.pad0 = xPadEnable(globals.currentActivePad);
+#if IN_JUL19
+    globals.pad1 = NULL;
+    gDebugPad = NULL;
+
+    if (IsPS2Demo()) {
+        globals.option_vibration = 0;
+    }
+
+    xPadRumbleEnable(globals.currentActivePad, globals.option_vibration);
+#endif
 
     zMainLanguageSelection();
 
     zMainLoadFontHIP();
     xfont::init();
 
+#if !IN_JUL19
     iTime startFirstScreen = iTimeGet();
 
     zMainFirstScreen(1);
@@ -401,6 +501,7 @@ void main(S32 argc, char** argv)
 
     xSubTitlesInit();
     xSubTitlesSetSize(xScrFxLetterBoxGetSizeInScreenPercent());
+#endif
     xScrFxInit();
     xFXHighDynamicRangeInit();
 
@@ -423,8 +524,12 @@ void main(S32 argc, char** argv)
 
     zHud::hud_system::instance().startup();
 
+#if IN_JUL19
+    zMainFirstScreen(1);
+#endif
+
     if (!IsPS2Demo() && sShowMenuOnBoot) {
-#if !IN_SEP12 && !IN_SEP13 && !(PAL && !FRENCH)
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13 && !(PAL && !FRENCH)
         xPadUpdate(globals.currentActivePad, SECS_PER_VBLANK);
 #endif
         zMainMemCardSpaceQuery();
@@ -440,7 +545,9 @@ void main(S32 argc, char** argv)
 
     xModelInitOnce();
 
+#if !IN_JUL19
     while (iTimeDiffSec(startFirstScreen, iTimeGet()) < 5.0f) {}
+#endif
 
     if (IsPS2Demo() && (xglobals->PS2demo->play_mode == 1 || xglobals->PS2demo->play_mode == 2)) {
         xCamScreen local_screen;
@@ -523,6 +630,10 @@ static void zMainParseINIGlobals(xIniFile* ini)
 
     globals.option_subtitles = xIniGetInt(ini, "option_subtitles", 0);
 
+#if IN_JUL19
+    SCENE_ID_MNU_INGAME = IDTAG(xIniGetString(ini, "MNUI", "MNUI")[0], xIniGetString(ini, "MNUI", "MNUI")[1],
+                                xIniGetString(ini, "MNUI", "MNUI")[2], xIniGetString(ini, "MNUI", "MNUI")[3]);
+#else
     GCN_DEMO_PARAM = xIniGetInt(ini, "GCNDemo", 0);
 
     if (GCN_DEMO_PARAM)
@@ -531,6 +642,7 @@ static void zMainParseINIGlobals(xIniFile* ini)
     else
         SCENE_ID_MNU_INGAME = IDTAG(xIniGetString(ini, "MNUI", "MNUI")[0], xIniGetString(ini, "MNUI", "MNUI")[1],
                                     xIniGetString(ini, "MNUI", "MNUI")[2], xIniGetString(ini, "MNUI", "MNUI")[3]);
+#endif
     const char* SCENE_ID_MNU_START_TEXT = xIniGetString(ini, "MNUS", "MNUS");
     SCENE_ID_MNU_START = IDTAG(SCENE_ID_MNU_START_TEXT[0], SCENE_ID_MNU_START_TEXT[1], SCENE_ID_MNU_START_TEXT[2],
                                SCENE_ID_MNU_START_TEXT[3]);
@@ -565,7 +677,6 @@ static void zMainParseINIGlobals(xIniFile* ini)
 
 #if !IN_JUL19
     xtextbox::set_japanese_word_breaking(xSTGetLocalizationEnum() == eRegionJP);
-#endif
 
 #if IN_SEP12 || IN_SEP13
     if (xSTGetLocalizationEnum() == eRegionKR || xSTGetLocalizationEnum() == eRegionNL || xSTGetLocalizationEnum() == eRegionJP) {
@@ -574,6 +685,7 @@ static void zMainParseINIGlobals(xIniFile* ini)
 #endif
         globals.option_subtitles = 1;
     }
+#endif
     SECS_PER_VBLANK = 1.0f / VBLANKS_PER_SEC;
 
     const char* iniString = "";
@@ -607,13 +719,19 @@ static void zMainParseINIGlobals(xIniFile* ini)
     globals.asyncLoadingScreen = xIniGetInt(ini, "AsyncLoadingScreen", 1);
     globals.asyncLoadingFlags = xIniGetInt(ini, "AsyncLoadingFlags", 0);
 
+#if IN_JUL19
+    globals.bAllowMasterCheats = xIniGetInt(ini, "AllowMasterCheats", 1) != 0;
+#else
     globals.skipAsserts = xIniGetInt(ini, "SkipAsserts", 0) != 0;
     if (globals.fromLauncher) {
         globals.skipAsserts = false;
     }
+#endif
     globals.demoType = (zGlobalDemoType)xIniGetInt(ini, "DemoType", 0);
 
+#if !IN_JUL19
     globals.bAllowMasterCheats = xIniGetInt(ini, "AllowMasterCheats", 0) != 0;
+#endif
 
     globals.FlashWIP = xIniGetInt(ini, "FlashWIP", 0) != 0;
 
@@ -629,14 +747,18 @@ static void zMainMemLvlChkCB()
 
 static void zMainLoop()
 {
+#if !IN_JUL19
     zMainShowProgressBar(10);
 
     zVarInit(zVarEntryTable);
+#endif
 
     xMemPushBase();
     zSceneLoadPackFile(IDTAG('B','O','O','T'), XST_OPTS_HIP, false);
 
+#if !IN_JUL19
     zMainShowProgressBar(20);
+#endif
 
     zSceneLoadPackFile(IDTAG('P','L','A','T'), XST_OPTS_HIP, true);
 
@@ -646,11 +768,15 @@ static void zMainLoop()
 
     xShadowSimple_Init();
 
+#if !IN_JUL19
     zMainShowProgressBar(30);
+#endif
 
     xMemPushBase();
 
+#if !IN_JUL19
     zMainShowProgressBar(40);
+#endif
 
     zSceneLoadPackFile(SCENE_ID_MNU_INGAME, XST_OPTS_HIP, false);
 
@@ -667,12 +793,17 @@ static void zMainLoop()
 
     xMemPushBase();
 
+#if !IN_JUL19
     zMainShowProgressBar(50);
+#endif
 
     for (bool stop = false; !stop;) {
         xSerialWipeMainBuffer();
 
         if (sShowMenuOnBoot) {
+#if IN_JUL19
+            zMenuInit(menuModeID);
+#else
             extern S32 sFirstBoot;
 
             bool showLoadingScreen = !sFirstBoot && globals.asyncLoadingScreen;
@@ -704,14 +835,15 @@ static void zMainLoop()
             zMainShowProgressBar(90);
 
             zMenuInitSetMode(menuModeID);
+#endif
             zMenuSetup();
-
-            S32 force_draw_black = FALSE;
-            zMainShowProgressBar(100);
 
 #if IN_JUL19
             newGameSceneID = zMenuLoop();
 #else
+            S32 force_draw_black = FALSE;
+            zMainShowProgressBar(100);
+
             newGameSceneID = zMenuLoop(force_draw_black);
 #endif
             zMenuExit();
@@ -742,11 +874,17 @@ static void zMainLoop()
 
         zGameInit(gameSceneID);
 
+#if !IN_JUL19
         iTRC_CHECK();
+#endif
 
         zGameSetup();
 
         iProfileClear(gameSceneID);
+
+#if IN_JUL19
+        zUICustomStatBox::collect_data();
+#endif
 
         zGameLoop();
         zGameExit();
@@ -818,7 +956,9 @@ static void zMainReadINI(const char* iniName)
         globals.NoCutscenes = xIniGetInt(ini, "NoCutscenes", 0) != 0;
         globals.NoPadCheck = xIniGetInt(ini, "NoPadCheck", 0) != 0;
 
+#if !IN_JUL19
         enableSuperSoaker = xIniGetInt(ini, "SuperSoaker", 0);
+#endif
 
         const char* watermark = xIniGetString(ini, "Watermark", NULL);
         if (watermark)
@@ -876,11 +1016,17 @@ void zMainFirstScreen(S32 mode)
     RwCameraShowRaster(cam, NULL, 1);
 
     iTime startTime = iTimeGet();
+#if IN_JUL19
+    while (iTimeDiffSec(startTime, iTimeGet()) < 5.0f) {
+        iTRC_CHECK();
+    }
+#else
     F32 diffTime;
     do {
         iTRC_CHECK();
         diffTime = iTimeDiffSec(startTime, iTimeGet());
     } while (diffTime < 5.0f || diffTime > 200.0f);
+#endif
 
     iCameraDestroy(cam);
 }
@@ -909,6 +1055,11 @@ void zMainMemCardSpaceQuery()
         workArea = (char*)RwMalloc(CARD_WORKAREA_SIZE, rwMEMHINTDUR_NADURATION);
 
         while (true) {
+#if IN_JUL19
+            bytesNeeded = 0;
+            availOnDisk = 0;
+            neededFiles = 0;
+#endif
             iTRC_CHECK();
 
             if (do_chk) {
@@ -935,14 +1086,16 @@ void zMainMemCardSpaceQuery()
                 startupError = eCorruptFile;
                 activeCard = zMenuGetBadCard() - 1;
             }
+#if !IN_JUL19
             if (bytesNeeded == -6 && availOnDisk == -6 && neededFiles == -6) {
                 startupError = eMaxSaveFiles;
                 activeCard = zMenuGetBadCard() - 1;
             }
+#endif
 
             if (activeCard >= 0 && formatInProgress) {
                 resultCode = CARDGetResultCode(activeCard);
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
                 char progressBar[16];
                 memset(progressBar, 0, sizeof(progressBar));
                 strcpy(progressBar, "oooooooo");
@@ -1011,6 +1164,11 @@ void zMainMemCardSpaceQuery()
                 case eCorruptFile:
                     zMainMemCardRenderText("{i:text_mem_card_corrupt_file}", true);
                     break;
+#if IN_JUL19
+                case eNoController:
+                    zMainMemCardRenderText("{i:text_no_controller}", true);
+                    break;
+#else
                 case eMaxSaveFiles:
                     zMainMemCardRenderText("{i:text_mem_card_no_space_overwrite}", true);
                     break;
@@ -1021,6 +1179,7 @@ void zMainMemCardSpaceQuery()
                         zMainMemCardRenderText("{i:text_no_controller_pal}", true);
                     }
                     break;
+#endif
                 }
             }
 
@@ -1048,6 +1207,23 @@ void zMainMemCardSpaceQuery()
             if (globals.pad0->pressed & k_XPAD_B) {
                 switch (startupError) {
                 case eNoFormat:
+#if IN_JUL19
+                    if (!formatInProgress) {
+                        if (activeCard >= 0) {
+                            CARDMount(activeCard, workArea, NULL);
+                            CARDCheck(activeCard);
+                            CARDFormatAsync(activeCard, NULL);
+                            formatStartBytes = CARDGetXferredBytes(activeCard);
+                            formatInProgress = true;
+                        }
+                    } else if (formatFailed) {
+                        do_chk = TRUE;
+                        startupError = eNoError;
+                        formatInProgress = false;
+                        formatFailed = false;
+                        activeCard = -1;
+                    }
+#else
                     if (!formatInProgress && !formatFailed && activeCard >= 0) {
                         while (CARDProbeEx(activeCard, NULL, NULL) == CARD_RESULT_BUSY) {
                         }
@@ -1057,24 +1233,39 @@ void zMainMemCardSpaceQuery()
                         formatStartBytes = CARDGetXferredBytes(activeCard);
                         formatInProgress = true;
                     }
+#endif
                     break;
                 case eDamagedCard:
                 case eWrongDevice:
                 case eNoCards:
                     break;
                 case eCorruptFile:
+#if !IN_JUL19
                     while (CARDProbeEx(activeCard, NULL, NULL) == CARD_RESULT_BUSY) {
                     }
+#endif
                     CARDMount(activeCard, workArea, NULL);
+#if IN_JUL19
+                    CARDCheck(activeCard);
+                    {
+#else
                     if (CARDCheck(activeCard) == CARD_RESULT_READY) {
+#endif
                         char fileNames[3][64];
                         S32 numFiles = zMenuGetCorruptFile(fileNames);
                         for (i = 0; i < numFiles; i++) {
                             zMainMemCardRenderText("{i:text_mem_card_deleting_file}", true);
+#if IN_JUL19
+                            resultCode = CARDDeleteAsync(activeCard, fileNames[i], NULL);
+                            if (resultCode != CARD_RESULT_READY) {
+#else
                             if (CARDDeleteAsync(activeCard, fileNames[i], NULL) != CARD_RESULT_READY) {
+#endif
                                 zMainMemCardRenderText("{i:text_mem_card_delete_failed}", true);
                             }
+#if !IN_JUL19
                             resultCode = CARDGetResultCode(activeCard);
+#endif
                             while (resultCode == CARD_RESULT_BUSY) {
                                 resultCode = CARDGetResultCode(activeCard);
                                 zMainMemCardRenderText("{i:text_mem_card_deleting_file}", true);
@@ -1091,8 +1282,10 @@ void zMainMemCardSpaceQuery()
                     formatFailed = false;
                     activeCard = -1;
                     break;
+#if !IN_JUL19
                 case eMaxSaveFiles:
                 case eNoController:
+#endif
                 default:
                     if (startupError != eWrongDevice && !fullCard && workArea) {
                         RwFree(workArea);
@@ -1177,6 +1370,7 @@ const char* zStealthDebugGetAssertionHeader()
 
 static void DisplayExitCard(U32 assetID, F32 min_time, F32 max_time); // UNUSED
 
+#if !IN_JUL19
 S32 percentageDone;
 
 void zMainShowProgressBar(S32 percentage)
@@ -1246,3 +1440,4 @@ void zMainShowProgressBar(S32 percentage)
 
     iCameraDestroy(cam);
 }
+#endif
