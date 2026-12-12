@@ -68,7 +68,9 @@ handle emit(const spawn_data& params, bool* success = NULL);
 void emit_sphere(const spawn_data& params, const xVec3& center, F32 radius);
 void destroy(handle h);
 U32 find_in_sphere(zFlame** found, U32 max_found, const xVec3& loc, F32 r);
+#if !IN_JUL19
 U32 find_in_circle(zFlame** found, U32 max_found, F32 x, F32 z, F32 r);
+#endif
 
 inline bool enabled() { return _enabled; }
 
@@ -96,11 +98,16 @@ struct zFlame
     U8 face_frame;
     U8 floor_frame;
     zFlame* nearby[MAX_NEARBY];
+#if IN_JUL19
+    U32 pad2;
+    U32 pad3;
+#else
     iSndHandle sound;
     S8 face_flip;
     S8 floor_flip;
     U8 pad2;
     U8 pad3;
+#endif
 
 #if IN_JUL19
     F32 get_damage() const { return props->damage; }
@@ -122,7 +129,11 @@ struct zFlame
     void refresh_nearby();
     bool ready_to_die() const
     {
+#if IN_JUL19
+        return (flags & 0x104) == 0x100 && effects_heat <= 0.0f;
+#else
         return (flags & 0x804) == 0x800 && effects_heat <= 0.0f;
+#endif
     }
 };
 

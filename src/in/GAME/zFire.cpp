@@ -10,6 +10,9 @@
 #include "xParticleBatch.h"
 #include "xPtankPool.h"
 #include "xRand.h"
+#if IN_JUL19
+#include "xRenderBuffer.h"
+#endif
 #include "xScreenWarp.h"
 #include "xSndMgr.h"
 #include "xstransvc.h"
@@ -119,15 +122,24 @@ namespace {
         xTWEAKABLE F32 ground_dist_max = 10.0f;
         xTWEAKABLE F32 ground_dist_bias = 0.1f;
         xTWEAKABLE F32 ground_max_tilt = M_SQRT1_2;
+#if IN_JUL19
+        xTWEAKABLE F32 clip_scale_radius = 1.4f;
+#else
         xTWEAKABLE F32 clip_scale_radius = 2.0f;
+#endif
         xTWEAKABLE F32 reblast_delay = 0.25f;
         xTWEAKABLE S32 brightness = 20;
 
         namespace smoke {
 
             xTWEAKABLE U32 emitter = HASH_FIRE_SMOKE_EMITTER;
+#if IN_JUL19
+            xTWEAKABLE F32 rate_scale_heat = 2.0f;
+            xTWEAKABLE F32 rate_scale_dheat = 40.0f;
+#else
             xTWEAKABLE F32 rate_scale_heat = 4.0f;
             xTWEAKABLE F32 rate_scale_dheat = 30.0f;
+#endif
             xTWEAKABLE F32 rate_max = 40.0f;
             xTWEAKABLE F32 emit_width = 0.2f;
             xTWEAKABLE F32 y_min = -0.2f;
@@ -191,7 +203,11 @@ namespace zFire {
 
 }
 
+#if IN_JUL19
+#define MAX_IM_FLAMES 48
+#else
 #define MAX_IM_FLAMES 64
+#endif
 
 namespace {
 
@@ -210,9 +226,17 @@ namespace {
         U32 max_found;
         const xVec3* loc;
         F32 r;
+#if IN_JUL19
+        U32& total;
+#else
         U32 total;
+#endif
 
+#if IN_JUL19
+        cb_flame_sphere_check(zFlame** found, U32 max_found, const xVec3& loc, F32 r, U32& total) : found(found), max_found(max_found), loc(&loc), r(r), total(total) {} // GUESSED NAME
+#else
         cb_flame_sphere_check(zFlame** found, U32 max_found, const xVec3& loc, F32 r) : found(found), max_found(max_found), loc(&loc), r(r), total(0) {}
+#endif
 
         bool operator()(xSpacePartitionTree2D::entry_data* entry)
         {
@@ -234,6 +258,7 @@ namespace {
         }
     };
 
+#if !IN_JUL19
     struct cb_flame_circle_check
     {
         zFlame** found;
@@ -263,6 +288,7 @@ namespace {
             return total < max_found;
         }
     };
+#endif
 
     zSmokeEmitter* smoke_emitter;
     RwTexture* wisp_texture;
@@ -506,11 +532,13 @@ namespace zFire {
             return;
         debug_update(dt);
 
+#if !IN_JUL19
         if (gCheats.flamingFeet) {
             static const property_set debug_props = { 0.0f, 0.0f };
             spawn_data sd = { 0x161, xEntGetFrame(ZPLAYER)->pos, { 0.0f, 1.0f, 0.0f }, tweak::flaming_feet::radius, tweak::flaming_feet::fuel, 0.0f, 0.0f, NULL, &debug_props };
             emit(sd);
         }
+#endif
 
         anim_frame_time += tweak::card_frame_rate * dt;
         if (anim_frame_time >= 1.0f) {
@@ -534,7 +562,11 @@ namespace zFire {
         S32 rs_flags = 0;
         if (tweak::brightness > xFXHighDynamicRangeGetBackgroundGlow())
             rs_flags |= ptank_pool::FLAG_BRIGHT;
+#if IN_JUL19
+        U8 min_glow = xFXHighDynamicRangeGetBackgroundGlow();
+#else
         S32 min_glow = xFXHighDynamicRangeGetBackgroundGlow();
+#endif
 
         ptank_pool__color_mat_uv2 face_pool;
         face_pool.rs.flags = rs_flags;
@@ -555,11 +587,95 @@ namespace zFire {
         floor_pool.reset();
 
         const xMat4x3& cam_mat = globals.cam->mat;
+#if !IN_JUL19
         F32 Cx = cam_mat.pos.x, Cy = cam_mat.pos.y, Cz = cam_mat.pos.z;
+#endif
 
         zFlame* flame = flames;
         zFlame* end_flame = flame + flames_used;
         while (flame != end_flame) {
+#if IN_JUL19
+            F32 effect_radius = 0.5f * flame->scale.y;
+            xVec3 effect_center = { flame->mat.pos.x, flame->mat.pos.y + effect_radius, flame->mat.pos.z };
+            F32 cx = effect_center.x - cam_mat.pos.x, cz = effect_center.z - cam_mat.pos.z;
+            if (xsqr(cx) + xsqr(cz) < xsqr(effect_radius) * xsqr(tweak::clip_scale_radius) && im_flames_size < MAX_IM_FLAMES) {
+                im_flames[im_flames_size] = flame;
+                im_flames_size++;
+            } else {
+                xIF_SPHERE_VISIBLE(effect_center.m_RwV3d, effect_radius) {
+                    face_pool.next();
+                    if (!face_pool.valid()) {
+                        break;
+                    }
+
+                    xColor color;
+                    color.r = color.g = color.b = (U8)(255.99f * flame->alpha);
+                    color.a = (U8)(tweak::brightness * flame->alpha + 0.5f);
+                    if (color.a < min_glow)
+                        color.a = min_glow;
+                    *face_pool.color = color;
+                    S32 uvindex = (flame->face_frame + anim_frame) & 31;
+                    F32 u = 0.25f * (uvindex & 3U), v = 0.125f * (uvindex / 4);
+                    face_pool.uv[0].x = u;
+                    face_pool.uv[0].y = 0.0009765625f + v;
+                    face_pool.uv[1].x = 0.25f + u;
+                    face_pool.uv[1].y = 0.125f + v;
+
+                    xMat4x3& face_mat = *face_pool.mat;
+                    face_mat.at = flame->mat.pos;
+                    face_mat.at -= cam_mat.pos;
+                    face_mat.up.assign(0.0f, 1.0f, 0.0f);
+                    face_mat.right.cross(flame->mat.up, face_mat.at);
+                    face_mat.right.right_normalize();
+
+                    floor_pool.next();
+                    if (floor_pool.valid()) {
+                        F32 floor_width = flame->scale.x * (tweak::flame_short_width / tweak::flame_tall_width);
+                        F32 floor_height = (tweak::flame_short_height / tweak::flame_tall_width) * flame->scale.x;
+                        *floor_pool.color = color;
+                        uvindex = (flame->floor_frame + anim_frame) & 31;
+                        u = 0.25f * (uvindex & 3U);
+                        v = 0.125f * (uvindex / 4);
+                        floor_pool.uv[0].x = u;
+                        floor_pool.uv[0].y = 0.0078125f + v;
+                        floor_pool.uv[1].x = 0.25f + u;
+                        floor_pool.uv[1].y = 0.123046875f + v;
+                        floor_pool.mat->at = face_mat.at;
+                        floor_pool.mat->right = face_mat.right;
+                        floor_pool.mat->up.cross(floor_pool.mat->at, floor_pool.mat->right);
+                        floor_pool.mat->up.up_normalize();
+                        floor_pool.mat->right *= floor_width;
+                        floor_pool.mat->up *= floor_height;
+                        floor_pool.mat->pos.x = flame->mat.pos.x + 0.5f * floor_pool.mat->up.x;
+                        floor_pool.mat->pos.y = flame->mat.pos.y + 0.5f * floor_pool.mat->up.y;
+                        floor_pool.mat->pos.z = flame->mat.pos.z + 0.5f * floor_pool.mat->up.z;
+
+                        floor_pool.next();
+                        if (floor_pool.valid()) {
+                            *floor_pool.color = color;
+                            floor_pool.uv[0].x = u;
+                            floor_pool.uv[0].y = 0.0078125f + v;
+                            floor_pool.uv[1].x = 0.25f + u;
+                            floor_pool.uv[1].y = 0.123046875f + v;
+                            floor_pool.mat->right = face_mat.right;
+                            floor_pool.mat->at = flame->mat.up;
+                            floor_pool.mat->up.cross(floor_pool.mat->at, floor_pool.mat->right);
+                            floor_pool.mat->right *= floor_width;
+                            floor_pool.mat->up *= floor_height;
+                            floor_pool.mat->pos.x = flame->mat.pos.x + 0.5f * floor_pool.mat->up.x;
+                            floor_pool.mat->pos.y = flame->mat.pos.y + 0.5f * floor_pool.mat->up.y;
+                            floor_pool.mat->pos.z = flame->mat.pos.z + 0.5f * floor_pool.mat->up.z;
+                        }
+                    }
+
+                    face_mat.right *= flame->scale.x;
+                    face_mat.up *= flame->scale.y;
+                    face_mat.pos.x = flame->mat.pos.x;
+                    face_mat.pos.y = flame->mat.pos.y + 0.5f * flame->scale.y;
+                    face_mat.pos.z = flame->mat.pos.z;
+                }
+            }
+#else
             F32 Px = flame->mat.pos.x, Py = flame->mat.pos.y, Pz = flame->mat.pos.z;
             F32 PCx = Cx - Px, PCy = Cy - Py, PCz = Cz - Pz;
             F32 effect_radius = 0.5f * flame->scale.y;
@@ -639,6 +755,7 @@ namespace zFire {
                     }
                 }
             }
+#endif
 
             flame++;
         }
@@ -647,6 +764,140 @@ namespace zFire {
         floor_pool.flush();
     }
 
+#if IN_JUL19
+    namespace {
+
+        inline void set_vert(RwIm3DVertex& vert, F32 x, F32 y, F32 z, F32 u, F32 v, xColor color)
+        {
+            RwIm3DVertexSetPos(&vert, x, y, z);
+            RwIm3DVertexSetU(&vert, u);
+            RwIm3DVertexSetV(&vert, v);
+            RwIm3DVertexSetRGBA(&vert, color.r, color.g, color.b, color.a);
+        }
+
+    }
+
+    void render()
+    {
+        if (!_enabled)
+            return;
+        if (im_flames_size <= 0) {
+            return;
+        }
+
+        S32 min_alpha = xFXHighDynamicRangeGetBackgroundGlow();
+        xColor color = g_WHITE; // GUESSED NAME
+        if (tweak::brightness > min_alpha) {
+            xFXHighDynamicRangeBrighten(true);
+            color.a = tweak::brightness;
+        }
+
+        const xMat4x3& cam_mat = globals.cam->mat;
+        RwIm3DVertex* begin_face_vert = gRenderBuffer.m_vertex;
+        RwIm3DVertex* face_vert = begin_face_vert;
+        RwIm3DVertex* begin_floor_vert = begin_face_vert + im_flames_size * 4;
+        RwIm3DVertex* floor_vert = begin_floor_vert;
+        zFlame** it = im_flames;
+        zFlame** end = it + im_flames_size;
+        for (; it != end; it++) {
+            zFlame* flame = *it;
+            S32 uvindex;
+            F32 u0, v0, u1, v1;
+            F32 s;
+            F32 hrx, hry, hrz;
+            F32 ux, uy, uz;
+            const F32 px = flame->mat.pos.x, py = flame->mat.pos.y, pz = flame->mat.pos.z;
+            xVec3 at = { flame->mat.pos.x - cam_mat.pos.x, flame->mat.pos.y - cam_mat.pos.y, flame->mat.pos.z - cam_mat.pos.z };
+            xVec3 right; // GUESSED NAME
+            xVec3 up;
+            right.cross(flame->mat.up, at);
+            right.right_normalize();
+
+            uvindex = (flame->face_frame + anim_frame) & 31;
+            u0 = 0.25f * (uvindex & 3U);
+            v0 = 0.125f * (uvindex / 4);
+            u1 = 0.25f + u0;
+            v1 = 0.125f + v0;
+            v0 += 0.0009765625f;
+            s = 0.5f * flame->scale.x;
+            hrx = s * right.x;
+            hry = s * right.y;
+            hrz = s * right.z;
+            uy = flame->scale.y;
+            set_vert(*face_vert++, px + hrx, uy + (py + hry), pz + hrz, u0, v0, color);
+            set_vert(*face_vert++, px + hrx, py + hry, pz + hrz, u0, v1, color);
+            set_vert(*face_vert++, px - hrx, uy + (py - hry), pz - hrz, u1, v0, color);
+            set_vert(*face_vert++, px - hrx, py - hry, pz - hrz, u1, v1, color);
+
+            uvindex = (flame->floor_frame + anim_frame) & 31;
+            u0 = 0.25f * (uvindex & 3U);
+            v0 = 0.125f * (uvindex / 4);
+            u1 = 0.25f + u0;
+            v1 = 0.123046875f + v0;
+            v0 += 0.0078125f;
+            s = 0.5f * flame->scale.x * (tweak::flame_short_width / tweak::flame_tall_width);
+            hrx = s * right.x;
+            hry = s * right.y;
+            hrz = s * right.z;
+            s = (tweak::flame_short_height / tweak::flame_tall_width) * flame->scale.x;
+            set_vert(*floor_vert++, px + hrx, py + hry, pz + hrz, u0, v1, color);
+            set_vert(*floor_vert++, px - hrx, py - hry, pz - hrz, u1, v1, color);
+            up.cross(at, right).up_normalize();
+            ux = s * up.x;
+            uy = s * up.y;
+            uz = s * up.z;
+            set_vert(*floor_vert++, ux + (px + hrx), uy + (py + hry), uz + (pz + hrz), u0, v0, color);
+            set_vert(*floor_vert++, ux + (px - hrx), uy + (py - hry), uz + (pz - hrz), u1, v0, color);
+            up.cross(flame->mat.up, right);
+            ux = s * up.x;
+            uy = s * up.y;
+            uz = s * up.z;
+            set_vert(*floor_vert++, ux + (px + hrx), uy + (py + hry), uz + (pz + hrz), u0, v0, color);
+            set_vert(*floor_vert++, ux + (px - hrx), uy + (py - hry), uz + (pz - hrz), u1, v0, color);
+        }
+
+        RwImVertexIndex* begin_face_index = gRenderBuffer.m_index; // GUESSED NAME
+        RwImVertexIndex* begin_floor_index = begin_face_index + im_flames_size * 6; // GUESSED NAME
+        RwImVertexIndex* end_face_index = begin_face_index + im_flames_size * 6;
+        RwImVertexIndex* face_index = begin_face_index;
+        RwImVertexIndex* floor_index = end_face_index;
+        S32 face_verts_used = 0, floor_verts_used = 0;
+        while (face_index != end_face_index) {
+            *face_index++ = face_verts_used;
+            *face_index++ = face_verts_used + 1;
+            *face_index++ = face_verts_used + 2;
+            *face_index++ = face_verts_used + 1;
+            *face_index++ = face_verts_used + 3;
+            *face_index++ = face_verts_used + 2;
+            *floor_index++ = floor_verts_used + 2;
+            *floor_index++ = floor_verts_used;
+            *floor_index++ = floor_verts_used + 3;
+            *floor_index++ = floor_verts_used;
+            *floor_index++ = floor_verts_used + 1;
+            *floor_index++ = floor_verts_used + 3;
+            *floor_index++ = floor_verts_used + 5;
+            *floor_index++ = floor_verts_used + 1;
+            *floor_index++ = floor_verts_used + 4;
+            *floor_index++ = floor_verts_used;
+            *floor_index++ = floor_verts_used + 1;
+            *floor_index++ = floor_verts_used + 4;
+            face_verts_used += 4;
+            floor_verts_used += 6;
+        }
+
+        zRenderState(SDRS_FireCards);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)RwTextureGetRaster(face_texture));
+        RwIm3DTransform(begin_face_vert, im_flames_size * 4, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+        RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, begin_face_index, im_flames_size * 6);
+        RwIm3DEnd();
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)RwTextureGetRaster(floor_texture));
+        RwIm3DTransform(begin_floor_vert, im_flames_size * 6, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+        RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, begin_floor_index, im_flames_size * 12);
+        RwIm3DEnd();
+
+        xFXHighDynamicRangeBrighten(false);
+    }
+#else
     void render()
     {
         if (!_enabled)
@@ -841,7 +1092,9 @@ namespace zFire {
             xFXHighDynamicRangeResetGlowClamp();
         }
     }
+#endif
 
+#if !IN_JUL19
     namespace {
 
         struct cb_sss
@@ -911,9 +1164,7 @@ namespace zFire {
 
             xRay3 ray;
             ray.origin = sws.start;
-#if !IN_JUL19
             ray.dir = sws.dir;
-#endif
             ray.min_t = 0.0f;
             ray.max_t = sws.curdist;
             ray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;
@@ -932,6 +1183,7 @@ namespace zFire {
         }
 
     }
+#endif
 
 #if IN_JUL19
     handle emit(const spawn_data& params)
@@ -952,6 +1204,7 @@ namespace zFire {
 
         spawn_data d = params;
 
+#if !IN_JUL19
         if ((d.flags & 0x402) == 0x400) {
             F32 overlap_radius = d.radius * tweak::overlap_max;
             if (d.flags & 0x40) {
@@ -971,6 +1224,7 @@ namespace zFire {
                 }
             }
         }
+#endif
 
         if (d.flags & 0x1) {
             xVec3 start = d.loc;
@@ -979,7 +1233,11 @@ namespace zFire {
             end.y -= tweak::ground_dist_max;
             xSweptSphere sws;
             xSweptSpherePrepare(&sws, &start, &end, d.radius);
+#if IN_JUL19
+            xSweptSphereToNonMoving(&sws, globals.sceneCur, NULL, 0x10, 0);
+#else
             collide_swept_sphere_statics(sws, params.flags & 0x100);
+#endif
             if (sws.curdist >= sws.dist)
                 return h;
             xSweptSphereGetResults(&sws);
@@ -994,7 +1252,11 @@ namespace zFire {
                 d.up.z *= ixz;
             }
         }
+#if IN_JUL19
+        if (!(d.flags & 0x2)) {
+#else
         if (!(d.flags & 0x402)) {
+#endif
             F32 overlap_radius = d.radius * tweak::overlap_max;
             if (d.flags & 0x40) {
                 zFlame* nearbies[6];
@@ -1143,11 +1405,21 @@ namespace zFire {
     U32 find_in_sphere(zFlame** found, U32 max_found, const xVec3& loc, F32 r)
     {
         if (!max_found) return 0;
+#if IN_JUL19
+        U32 total = 0; // GUESSED NAME
+        cb_flame_sphere_check cb(found, max_found, loc, r, total);
+#else
         cb_flame_sphere_check cb(found, max_found, loc, r);
+#endif
         xTransient::space_tree.intersect_circle(loc.x, loc.z, r, cb);
+#if IN_JUL19
+        return total;
+#else
         return cb.total;
+#endif
     }
 
+#if !IN_JUL19
     U32 find_in_circle(zFlame** found, U32 max_found, F32 x, F32 z, F32 r)
     {
         if (!max_found) return 0;
@@ -1155,6 +1427,7 @@ namespace zFire {
         xTransient::space_tree.intersect_circle(x, z, r, cb);
         return cb.total;
     }
+#endif
 
 }
 
@@ -1178,7 +1451,11 @@ void zFlame::refuel(F32 fuel, S32 flags)
     if (this->fuel > fuel)
         return;
 
+#if IN_JUL19
+    this->flags &= ~0x100;
+#else
     this->flags &= ~0x800;
+#endif
     if (flags & 0x20) {
         F32 dfuel = fuel - this->fuel;
         if (dfuel >= tweak::reblast_delay)
@@ -1197,11 +1474,19 @@ void zFlame::update(F32 dt, F32 heat_decay)
         fuel -= dt;
         if (fuel <= 0.0f) {
             fuel = 0.0f;
+#if IN_JUL19
+            flags |= 0x100;
+#else
             flags |= 0x800;
+#endif
         }
     }
 
+#if IN_JUL19
+    if (flags & 0x100) {
+#else
     if (flags & 0x800) {
+#endif
         F32 dh = dt * tweak::heat_rate_death;
         heat_nearby -= dh;
         if (heat_nearby <= 0.0f) {
@@ -1265,10 +1550,15 @@ void zFlame::update_effects(F32 dt)
         xScreenWarp::modify(warp, warp_loc, 2.0f * radius, 1.0f, xScreenWarp::TYPE_HEAT_SHIMMER, warp_intensity, tweak::warp::freq, xScreenWarp::FLAG_INFINITE);
     }
 
+#if IN_JUL19
+    if (end_heat < tweak::shrink_heat)
+        alpha = end_heat / tweak::shrink_heat;
+#else
     alpha = end_heat * (tweak::alpha / tweak::shrink_heat);
     if (alpha > tweak::alpha) {
         alpha = tweak::alpha;
     }
+#endif
 
     emit_smoke(dh, dt);
 }
@@ -1284,14 +1574,20 @@ bool zFlame::create(const zFire::spawn_data& info)
     heat = info.heat;
     heat_absorb = info.heat_absorb;
     effects_heat = info.heat;
+#if !IN_JUL19
     alpha = 1.0f;
+#endif
     heat_nearby = 0.0f;
     props = info.props;
 
+#if IN_JUL19
+    smoke_emitted = xurand();
+#else
     U32 rval = xrand_RandomInt32();
     face_flip = 1 - (rval & 2);
     floor_flip = 1 - ((rval >> 1) & 2);
     smoke_emitted = (1.0f / 0xFFFF0000) * (rval & 0xFFFF0000);
+#endif
 
     if (info.flags & 0x80) {
         warp = NULL;
@@ -1311,9 +1607,11 @@ bool zFlame::create(const zFire::spawn_data& info)
 
 void zFlame::destroy()
 {
+#if !IN_JUL19
     if (sound != XSNDMGR_INVALID_SND_HANDLE) {
         xSndMgrStop(sound);
     }
+#endif
 
     if (warp)
         xScreenWarp::remove(warp);
@@ -1351,6 +1649,15 @@ void zFlame::emit_smoke(F32 dheat, F32 dt)
 
     smoke_emitted -= emit;
 
+#if IN_JUL19
+    zSmokeSphereVolume volume;
+    smoke_emitter->prepare_volume(volume);
+    volume.center = mat.pos;
+    volume.radius = tweak::smoke::emit_width * scale.x;
+    volume.size_min *= scale.x;
+    volume.size_max *= scale.x;
+    zSmokeEmitSphere(smoke_emitter->system_id, volume, emit);
+#else
     xVec3* buffer = (xVec3*)xMEMPUSHTEMP(emit * (2 * sizeof(xVec3)));
 
     xVec3* loc = buffer;
@@ -1374,6 +1681,7 @@ void zFlame::emit_smoke(F32 dheat, F32 dt)
     F32 size_max = tweak::smoke::size_max * scale.x;
     zParticleCustomEmitFireSmoke(loc, vel, emit, tweak::smoke::life_min, tweak::smoke::life_max - tweak::smoke::life_min, size_min, size_max - size_min, dt);
     xMEMPOPTEMP(buffer);
+#endif
 }
 
 namespace {

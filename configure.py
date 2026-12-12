@@ -677,7 +677,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zEntTrigger.cpp"),
             GameObject(Matching, "in/GAME/zEnv.cpp"),
             GameObject(Matching, "in/GAME/zExplosion.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zFire.cpp"),
+            GameObject(Matching, "in/GAME/zFire.cpp"),
             GameObject(Matching, "in/GAME/zFlameEmitter.cpp"),
             GameObject(Matching, "in/GAME/zFMV.cpp"),
             GameObject(Matching, "in/GAME/zFX.cpp"),
