@@ -23,7 +23,11 @@ public:
     F32 time;
     xVec3 pos;
     xVec3 dir;
+#if IN_JUL19
+    S32 systemID;
+#else
     F32 emitAccum;
+#endif
     F32 emitRemaining;
 
     static RwTexture* texture;

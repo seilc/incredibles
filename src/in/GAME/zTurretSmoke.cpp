@@ -13,14 +13,19 @@
 
 RwTexture* zTurretSmokeSystem::texture;
 
+#if IN_JUL19
+static const xColor turretSmokeColor = { 0xFF, 0xFF, 0xFF, 0x28 };
+#else
 namespace
 {
     S32 systemID;
     const xColor turretSmokeColor = { 0xFF, 0xFF, 0xFF, 0x28 };
 } // namespace
+#endif
 
 void zTurretSmokeSystem::setup()
 {
+#if !IN_JUL19
     texture = (RwTexture*)xSTFindAsset(xStrHash("ExplosionFlash_Smoke_tan_64"));
     if (!texture) {
         systemID = -1;
@@ -39,11 +44,34 @@ void zTurretSmokeSystem::setup()
     system.rs.flags = 0;
     system.stride = sizeof(TurretSmokeParticle);
     systemID = xPARTICLEBATCHADDSYSTEM(system);
+#endif
 }
 
 zTurretSmokeSystem::zTurretSmokeSystem(xVec3& pos, xVec3& dir) : z::lightweight<zTurretSmokeSystem, 10>(true)
 {
+#if IN_JUL19
+    texture = (RwTexture*)xSTFindAsset(xStrHash("ExplosionFlash_Smoke_tan_64"));
+    if (!texture) {
+        return;
+    }
+#endif
+
     Reset(pos, dir);
+
+#if IN_JUL19
+    xParticleBatchSystem system;
+    system.context = this;
+    system.update = Update;
+    system.order_group = 'HOBO';
+    system.order_index = 11;
+    system.pool_type = PGT_POS_COLOR_SIZE_ROT;
+    system.rs.src_blend = rwBLENDSRCALPHA;
+    system.rs.dst_blend = rwBLENDINVSRCALPHA;
+    system.rs.flags = 0;
+    system.rs.texture = texture;
+    system.stride = sizeof(TurretSmokeParticle);
+    systemID = xPARTICLEBATCHADDSYSTEM(system);
+#endif
 }
 
 zTurretSmokeSystem::zTurretSmokeSystem() : z::lightweight<zTurretSmokeSystem, 10>(false)
@@ -54,31 +82,49 @@ void zTurretSmokeSystem::Reset(xVec3& pos, xVec3& dir)
 {
     this->pos = pos;
     this->dir = dir;
+#if IN_JUL19
+    emitRemaining = 0.0f;
+#else
     emitAccum = 0.0f;
+#endif
     time = 0.1f;
+#if !IN_JUL19
     emitRemaining = 15.0f;
+#endif
 }
 
 void zTurretSmokeSystem::update(F32 dt)
 {
+#if !IN_JUL19
     if (emitRemaining < 0.0f) {
         set_used(false);
         return;
     }
 
     emitRemaining -= dt;
+#endif
     if (!texture) {
         return;
     }
 
+#if IN_JUL19
+    F32 timePassed = (1.0f - emitRemaining) / 100.0f;
+    emitRemaining += 100.0f * dt;
+    S32 emit = emitRemaining;
+#else
     F32 timePassed = (1.0f - emitAccum) / 100.0f;
     emitAccum += 100.0f * dt;
     S32 emit = emitAccum;
+#endif
     while (emit > 0) {
         TurretSmokeParticle* p;
         S32 count = xParticleBatchEmit(systemID, emit, (U8**)&p);
         if (count == 0) {
+#if IN_JUL19
+            emitRemaining = 0.0f;
+#else
             emitAccum = 0.0f;
+#endif
             return;
         }
 
@@ -104,7 +150,11 @@ void zTurretSmokeSystem::update(F32 dt)
             p++;
         }
 
+#if IN_JUL19
+        emitRemaining -= count;
+#else
         emitAccum -= count;
+#endif
         emit -= count;
     }
 }
