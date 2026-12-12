@@ -10,13 +10,22 @@
 namespace zHud
 {
     BossMeter::BossMeter()
-        : hud_element(), m_pHealthMeter(NULL), m_pStageMeter(NULL), m_fHealthCurrent(0.0f),
+        : hud_element(), m_pHealthMeter(NULL), m_pStageMeter(NULL),
+#if IN_JUL19
+          m_fHealthCurrent(1.0f),
+#else
+          m_fHealthCurrent(0.0f),
+#endif
           m_fDamageVelocity(0.01f), m_fDamageDeclineTimeCap(1.0f), m_fDamagePauseTimeRemaining(0.0f),
           m_fDamagePauseTimeTotal(0.2f), m_fAppearTime(0.0f), m_fAppearAlphaValue(0.0f),
           m_fAppearAlphaTimeLength(0.6f), m_fAppearStaticValue(0.0f), m_fAppearStaticTimeStart(0.05f),
-          m_fAppearStaticTimeLength(0.75f), m_fDamageBlinkOnTime(0.25f), m_fDamageBlinkFadeTime(0.25f),
-          m_fDamageBlinkOffTime(0.3f), m_fDamageBlinkTime(0.0f), m_nDamageBlinkCount(0), m_StageLevelCount(0),
-          m_StagesCompleted(0)
+          m_fAppearStaticTimeLength(0.75f),
+#if IN_JUL19
+          m_fDamageBlinkOnTime(0.01f), m_fDamageBlinkOffTime(0.01f),
+#else
+          m_fDamageBlinkOnTime(0.25f), m_fDamageBlinkFadeTime(0.25f), m_fDamageBlinkOffTime(0.3f),
+#endif
+          m_fDamageBlinkTime(0.0f), m_nDamageBlinkCount(0), m_StageLevelCount(0), m_StagesCompleted(0)
     {
     }
 
@@ -43,6 +52,17 @@ namespace zHud
         m_pStageMeter->rc.loc.y = numberY / FB_YRES;
         m_pStageMeter->start_rc.loc.x = numberX / FB_XRES;
         m_pStageMeter->start_rc.loc.y = numberY / FB_YRES;
+
+#if IN_JUL19
+        stage_on_up_left.u = 0.578125f;
+        stage_on_up_left.v = 0.5234375f;
+        stage_on_low_right.u = 0.6796875f;
+        stage_on_low_right.v = 0.7265625f;
+        stage_off_up_left.u = 0.578125f;
+        stage_off_up_left.v = 0.78125f;
+        stage_off_low_right.u = 0.6796875f;
+        stage_off_low_right.v = 0.984375f;
+#endif
 
         RwTexCoords upperleft, lowerright;
 
@@ -78,7 +98,11 @@ namespace zHud
         m_pHealthMeter->set_layer_type(HEALTH_HEALTH, xhud::image_widget::VARIABLE_RIGHT, xhud::image_widget::BLEND);
         m_pHealthMeter->set_layer_value(HEALTH_HEALTH, 1.0f);
         m_pHealthMeter->set_layer_alpha(HEALTH_HEALTH, 1.0f);
+#if IN_JUL19
+        m_pHealthMeter->set_layer_minmax(HEALTH_HEALTH, 0.05f, 0.95f);
+#else
         m_pHealthMeter->set_layer_minmax(HEALTH_HEALTH, 0.15f, 0.87f);
+#endif
 
         upperleft.u = 0.0078125f;
         upperleft.v = 0.0f;
@@ -112,6 +136,82 @@ namespace zHud
         m_pHealthMeter->set_layer_value(HEALTH_STATIC, 1.0f);
         m_pHealthMeter->set_layer_alpha(HEALTH_STATIC, 0.0f);
 
+#if IN_JUL19
+        m_pStageMeter->init_layers(STAGE_NUM_LAYERS, 56, 84);
+
+        upperleft.u = 0.00390625f;
+        upperleft.v = 0.0078125f;
+        lowerright.u = 0.25f;
+        lowerright.v = 0.5f;
+
+        m_pStageMeter->set_layer_uvs(STAGE_BASE, upperleft, lowerright);
+        m_pStageMeter->set_layer_type(STAGE_BASE, xhud::image_widget::TOPLEFT, xhud::image_widget::BLEND);
+        m_pStageMeter->set_layer_value(STAGE_BASE, 1.0f);
+        m_pStageMeter->set_layer_alpha(STAGE_BASE, 1.0f);
+
+        upperleft.u = 0.25390625f;
+        upperleft.v = 0.0078125f;
+        lowerright.u = 0.5f;
+        lowerright.v = 0.5f;
+
+        m_pStageMeter->set_layer_uvs(STAGE_DAMAGE, upperleft, lowerright);
+        m_pStageMeter->set_layer_type(STAGE_DAMAGE, xhud::image_widget::TOPLEFT, xhud::image_widget::ADDITIVE);
+        m_pStageMeter->set_layer_value(STAGE_DAMAGE, 0.0f);
+        m_pStageMeter->set_layer_alpha(STAGE_DAMAGE, 0.0f);
+
+        upperleft.u = 0.00390625f;
+        upperleft.v = 0.5f;
+        lowerright.u = 0.25f;
+        lowerright.v = 1.0f;
+
+        m_pStageMeter->set_layer_uvs(STAGE_OUTLINE, upperleft, lowerright);
+        m_pStageMeter->set_layer_type(STAGE_OUTLINE, xhud::image_widget::TOPLEFT, xhud::image_widget::BLEND);
+        m_pStageMeter->set_layer_value(STAGE_OUTLINE, 1.0f);
+        m_pStageMeter->set_layer_alpha(STAGE_OUTLINE, 1.0f);
+
+        upperleft.u = 0.3046875f;
+        upperleft.v = 0.6015625f;
+        lowerright.u = 0.44140625f;
+        lowerright.v = 0.8828125f;
+
+        m_pStageMeter->set_layer_uvs(STAGE_BG, upperleft, lowerright);
+        m_pStageMeter->set_layer_type(STAGE_BG, xhud::image_widget::OFFSET_CENTERPT, xhud::image_widget::BLEND);
+        m_pStageMeter->set_layer_value(STAGE_BG, 1.0f);
+        m_pStageMeter->set_layer_alpha(STAGE_BG, 1.0f);
+        m_pStageMeter->set_layer_scale(STAGE_BG, 1.5f, 1.44f);
+
+        upperleft.u = 0.5f;
+        upperleft.v = 0.0f;
+        lowerright.u = 0.75f;
+        lowerright.v = 0.5f;
+
+        m_pStageMeter->set_layer_uvs(STAGE_CURRENT, upperleft, lowerright);
+        m_pStageMeter->set_layer_type(STAGE_CURRENT, xhud::image_widget::OFFSET_CENTERPT, xhud::image_widget::BLEND);
+        m_pStageMeter->set_layer_value(STAGE_CURRENT, 1.0f);
+        m_pStageMeter->set_layer_alpha(STAGE_CURRENT, 1.0f);
+        m_pStageMeter->set_layer_scale(STAGE_CURRENT, 0.4f, 0.4f);
+
+        upperleft.u = 0.00390625f;
+        upperleft.v = 0.0078125f;
+        lowerright.u = 0.25f;
+        lowerright.v = 0.5f;
+
+        m_pStageMeter->set_layer_uvs(STAGE_STATIC_DEST, upperleft, lowerright);
+        m_pStageMeter->set_layer_type(STAGE_STATIC_DEST, xhud::image_widget::TOPLEFT,
+                                      xhud::image_widget::SET_DEST_ALPHA);
+        m_pStageMeter->set_layer_value(STAGE_STATIC_DEST, 1.0f);
+        m_pStageMeter->set_layer_alpha(STAGE_STATIC_DEST, 0.0f);
+
+        upperleft.u = 1.0f;
+        upperleft.v = 0.0f;
+        lowerright.u = 0.75f;
+        lowerright.v = 1.0f;
+
+        m_pStageMeter->set_layer_uvs(STAGE_STATIC, upperleft, lowerright);
+        m_pStageMeter->set_layer_type(STAGE_STATIC, xhud::image_widget::RANDOM_V, xhud::image_widget::USE_DEST_ALPHA);
+        m_pStageMeter->set_layer_value(STAGE_STATIC, 1.0f);
+        m_pStageMeter->set_layer_alpha(STAGE_STATIC, 0.0f);
+#else
         m_pStageMeter->init_layers(STAGE_NUM_LAYERS, 36, 66);
 
         bool bOmnidroidLevel =
@@ -198,9 +298,7 @@ namespace zHud
                 lowerright.v = 0.5f;
 
                 m_pStageMeter->set_layer_uvs(STAGE_PIE, upperleft, lowerright);
-#if !IN_JUL19
                 m_pStageMeter->set_layer_type(STAGE_PIE, xhud::image_widget::OFFSET_PIE, xhud::image_widget::BLEND);
-#endif
                 m_pStageMeter->set_layer_value(STAGE_PIE, 0.0f);
                 m_pStageMeter->set_layer_alpha(STAGE_PIE, 0.0f);
             } else {
@@ -210,9 +308,7 @@ namespace zHud
                 lowerright.v = 0.5f;
 
                 m_pStageMeter->set_layer_uvs(STAGE_PIE, upperleft, lowerright);
-#if !IN_JUL19
                 m_pStageMeter->set_layer_type(STAGE_PIE, xhud::image_widget::OFFSET_PIE, xhud::image_widget::BLEND);
-#endif
                 m_pStageMeter->set_layer_value(STAGE_PIE, 1.0f);
                 m_pStageMeter->set_layer_alpha(STAGE_PIE, 1.0f);
                 m_pStageMeter->set_layer_offset(STAGE_PIE, 0.0f, 0.0f);
@@ -224,9 +320,7 @@ namespace zHud
             lowerright.v = 0.8359375f;
 
             m_pStageMeter->set_layer_uvs(STAGE_PIE, upperleft, lowerright);
-#if !IN_JUL19
             m_pStageMeter->set_layer_type(STAGE_PIE, xhud::image_widget::OFFSET_PIE, xhud::image_widget::BLEND);
-#endif
             m_pStageMeter->set_layer_value(STAGE_PIE, 1.0f);
             m_pStageMeter->set_layer_alpha(STAGE_PIE, 1.0f);
             m_pStageMeter->set_layer_offset(STAGE_PIE, -1.0f, -4.0f);
@@ -283,6 +377,7 @@ namespace zHud
         m_pStageMeter->set_layer_type(STAGE_STATIC, xhud::image_widget::RANDOM_V, xhud::image_widget::USE_DEST_ALPHA);
         m_pStageMeter->set_layer_value(STAGE_STATIC, 1.0f);
         m_pStageMeter->set_layer_alpha(STAGE_STATIC, 0.0f);
+#endif
 
         m_pHealthMeter->setup();
         m_pStageMeter->setup();
@@ -302,7 +397,11 @@ namespace zHud
         F32 fDamagePercent = m_pHealthMeter->get_layer_value(HEALTH_DAMAGEHEALTH);
 
         if (fDamagePercent > fHealthPercent) {
+#if IN_JUL19
+            if (fHealthPercent <= 0.05f) {
+#else
             if (fHealthPercent <= 0.15f) {
+#endif
                 m_fDamagePauseTimeRemaining = 0.0f;
             }
 
@@ -346,9 +445,13 @@ namespace zHud
     void BossMeter::enable(bool bEnable)
     {
         if (bEnable) {
+#if IN_JUL19
+            m_pHealthMeter->enable();
+#else
             if (m_fHealthCurrent > 0.0f) {
                 m_pHealthMeter->enable();
             }
+#endif
 
             m_pStageMeter->enable();
             show();
@@ -368,15 +471,109 @@ namespace zHud
         }
 
         m_StageLevelCount = StageCount;
+
+#if IN_JUL19
+        eBossStageMeterLayer eLayer = STAGE_1;
+
+        switch (StageCount) {
+        case 0:
+            break;
+        case 1:
+            for (; eLayer < STAGE_1 + StageCount; eLayer = (eBossStageMeterLayer)(eLayer + 1)) {
+                m_pStageMeter->set_layer_uvs(eLayer, stage_off_up_left, stage_off_low_right);
+                m_pStageMeter->set_layer_type(eLayer, xhud::image_widget::OFFSET_CENTERPT, xhud::image_widget::BLEND);
+                m_pStageMeter->set_layer_value(eLayer, 1.0f);
+                m_pStageMeter->set_layer_alpha(eLayer, 1.0f);
+                m_pStageMeter->set_layer_scale(eLayer, 1.0f, 1.0f);
+            }
+
+            m_pStageMeter->set_layer_offset(STAGE_1, 0.0f, 0.0f);
+            break;
+        case 2:
+        case 3:
+            for (; eLayer < STAGE_1 + StageCount; eLayer = (eBossStageMeterLayer)(eLayer + 1)) {
+                m_pStageMeter->set_layer_uvs(eLayer, stage_off_up_left, stage_off_low_right);
+                m_pStageMeter->set_layer_type(eLayer, xhud::image_widget::OFFSET_CENTERPT, xhud::image_widget::BLEND);
+                m_pStageMeter->set_layer_value(eLayer, 1.0f);
+                m_pStageMeter->set_layer_alpha(eLayer, 1.0f);
+                m_pStageMeter->set_layer_scale(eLayer, 0.75f, 0.75f);
+            }
+
+            m_pStageMeter->set_layer_offset(STAGE_1, -10.0f, 7.0f);
+            m_pStageMeter->set_layer_offset(STAGE_2, 10.0f, 7.0f);
+            m_pStageMeter->set_layer_offset(STAGE_3, 0.0f, -9.0f);
+            break;
+        case 4:
+        case 5:
+            for (; eLayer < STAGE_1 + StageCount; eLayer = (eBossStageMeterLayer)(eLayer + 1)) {
+                m_pStageMeter->set_layer_uvs(eLayer, stage_off_up_left, stage_off_low_right);
+                m_pStageMeter->set_layer_type(eLayer, xhud::image_widget::OFFSET_CENTERPT, xhud::image_widget::BLEND);
+                m_pStageMeter->set_layer_value(eLayer, 1.0f);
+                m_pStageMeter->set_layer_alpha(eLayer, 1.0f);
+                m_pStageMeter->set_layer_scale(eLayer, 0.6f, 0.6f);
+            }
+
+            m_pStageMeter->set_layer_offset(STAGE_1, -12.0f, -7.0f);
+            m_pStageMeter->set_layer_offset(STAGE_2, 12.0f, -7.0f);
+            m_pStageMeter->set_layer_offset(STAGE_3, 12.0f, 7.0f);
+            m_pStageMeter->set_layer_offset(STAGE_4, -12.0f, 7.0f);
+            m_pStageMeter->set_layer_offset(STAGE_5, 0.0f, 0.0f);
+            break;
+        case 6:
+        case 7:
+        default:
+            for (; eLayer < STAGE_1 + StageCount; eLayer = (eBossStageMeterLayer)(eLayer + 1)) {
+                m_pStageMeter->set_layer_uvs(eLayer, stage_off_up_left, stage_off_low_right);
+                m_pStageMeter->set_layer_type(eLayer, xhud::image_widget::OFFSET_CENTERPT, xhud::image_widget::BLEND);
+                m_pStageMeter->set_layer_value(eLayer, 1.0f);
+                m_pStageMeter->set_layer_alpha(eLayer, 1.0f);
+                m_pStageMeter->set_layer_scale(eLayer, 0.5f, 0.5f);
+            }
+
+            m_pStageMeter->set_layer_offset(STAGE_1, 0.0f, -13.0f);
+            m_pStageMeter->set_layer_offset(STAGE_2, 12.0f, -5.0f);
+            m_pStageMeter->set_layer_offset(STAGE_3, 12.0f, 7.0f);
+            m_pStageMeter->set_layer_offset(STAGE_4, 0.0f, 13.0f);
+            m_pStageMeter->set_layer_offset(STAGE_5, -12.0f, 7.0f);
+            m_pStageMeter->set_layer_offset(STAGE_6, -12.0f, -5.0f);
+            m_pStageMeter->set_layer_offset(STAGE_7, 0.0f, 0.0f);
+            break;
+        }
+
+        RwTexCoords zero;
+
+        for (; eLayer < STAGE_CURRENT; eLayer = (eBossStageMeterLayer)(eLayer + 1)) {
+            zero.u = 0.0f;
+            zero.v = 0.0f;
+            m_pStageMeter->set_layer_uvs(eLayer, zero, zero);
+        }
+#else
         m_pStageMeter->set_layer_value(STAGE_PIE, 1.0f);
+#endif
     }
 
     void BossMeter::set_stage_completed(U8 LastCompletedStage)
     {
         m_StagesCompleted = LastCompletedStage;
 
+#if IN_JUL19
+        eBossStageMeterLayer eLayer;
+
+        for (eLayer = STAGE_1; eLayer < STAGE_1 + LastCompletedStage; eLayer = (eBossStageMeterLayer)(eLayer + 1)) {
+            m_pStageMeter->set_layer_uvs(eLayer, stage_on_up_left, stage_on_low_right);
+        }
+
+        F32 fOffsetX, fOffsetY;
+        m_pStageMeter->get_layer_offset(eLayer, fOffsetX, fOffsetY);
+        m_pStageMeter->set_layer_offset(STAGE_CURRENT, fOffsetX, fOffsetY);
+
+        for (; eLayer < STAGE_CURRENT; eLayer = (eBossStageMeterLayer)(eLayer + 1)) {
+            m_pStageMeter->set_layer_uvs(eLayer, stage_off_up_left, stage_off_low_right);
+        }
+#else
         F32 fPercent = 1.0f - (F32)m_StagesCompleted / m_StageLevelCount;
         m_pStageMeter->set_layer_value(STAGE_PIE, CLAMP(fPercent, 0.0f, 1.0f));
+#endif
     }
 
     void BossMeter::set_health(F32 HealthPercent)
@@ -427,8 +624,13 @@ namespace zHud
                 m_pHealthMeter->set_layer_alpha(eLayer, fAlpha);
             }
 
+#if IN_JUL19
+            for (eBossStageMeterLayer eLayer = STAGE_BASE; eLayer <= STAGE_CURRENT;
+                 eLayer = (eBossStageMeterLayer)(eLayer + 1)) {
+#else
             for (eBossStageMeterLayer eLayer = STAGE_BASE; eLayer < STAGE_DAMAGE;
                  eLayer = (eBossStageMeterLayer)(eLayer + 1)) {
+#endif
                 m_pStageMeter->set_layer_alpha(eLayer, fAlpha);
             }
 
@@ -454,8 +656,13 @@ namespace zHud
             m_pHealthMeter->set_layer_alpha(eLayer, 1.0f);
         }
 
+#if IN_JUL19
+        for (eBossStageMeterLayer eLayer = STAGE_BASE; eLayer <= STAGE_CURRENT;
+             eLayer = (eBossStageMeterLayer)(eLayer + 1)) {
+#else
         for (eBossStageMeterLayer eLayer = STAGE_BASE; eLayer < STAGE_DAMAGE;
              eLayer = (eBossStageMeterLayer)(eLayer + 1)) {
+#endif
             m_pStageMeter->set_layer_alpha(eLayer, 1.0f);
         }
 
@@ -466,13 +673,38 @@ namespace zHud
 
     void BossMeter::damaged_on()
     {
+#if IN_JUL19
+        m_nDamageBlinkCount = 3;
+#else
         m_nDamageBlinkCount = 2;
+#endif
         m_fDamageBlinkTime = m_fDamageBlinkOnTime;
     }
 
     void BossMeter::damaged_update()
     {
         if (m_nDamageBlinkCount > 0) {
+#if IN_JUL19
+            if (m_fDamageBlinkTime > 0.0f) {
+                m_fDamageBlinkTime -= xglobals->update_dt;
+
+                if (m_fDamageBlinkTime < 0.0f) {
+                    m_nDamageBlinkCount--;
+                    m_fDamageBlinkTime = -m_fDamageBlinkOffTime;
+                    m_pStageMeter->set_layer_value(STAGE_DAMAGE, 0.0f);
+                    m_pStageMeter->set_layer_alpha(STAGE_DAMAGE, 0.0f);
+                } else {
+                    m_pStageMeter->set_layer_value(STAGE_DAMAGE, 1.0f);
+                    m_pStageMeter->set_layer_alpha(STAGE_DAMAGE, 1.0f);
+                }
+            } else {
+                m_fDamageBlinkTime += xglobals->update_dt;
+
+                if (m_fDamageBlinkTime > 0.0f) {
+                    m_fDamageBlinkTime = m_fDamageBlinkOnTime;
+                }
+            }
+#else
             m_fDamageBlinkTime -= xglobals->update_dt;
 
             if (m_fDamageBlinkTime > 0.0f) {
@@ -493,6 +725,7 @@ namespace zHud
                     m_fDamageBlinkTime = m_fDamageBlinkOnTime;
                 }
             }
+#endif
         }
     }
 } // namespace zHud

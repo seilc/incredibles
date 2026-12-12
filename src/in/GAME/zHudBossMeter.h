@@ -24,8 +24,20 @@ namespace zHud
         {
             STAGE_BASE,
             STAGE_OUTLINE,
+#if IN_JUL19
+            STAGE_BG,
+            STAGE_1,
+            STAGE_2,
+            STAGE_3,
+            STAGE_4,
+            STAGE_5,
+            STAGE_6,
+            STAGE_7,
+            STAGE_CURRENT,
+#else
             STAGE_PIE,
             STAGE_PIE_CENTER,
+#endif
             STAGE_DAMAGE,
             STAGE_STATIC_DEST,
             STAGE_STATIC,
@@ -51,7 +63,9 @@ namespace zHud
         F32 m_fAppearStaticTimeStart;
         F32 m_fAppearStaticTimeLength;
         F32 m_fDamageBlinkOnTime;
+#if !IN_JUL19
         F32 m_fDamageBlinkFadeTime;
+#endif
         F32 m_fDamageBlinkOffTime;
         F32 m_fDamageBlinkTime;
         U8 m_nDamageBlinkCount;
