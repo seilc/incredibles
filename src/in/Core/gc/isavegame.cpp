@@ -421,7 +421,7 @@ S32 iSGTgtSetActive(st_ISGSESSION* isgdata, S32 tgtidx)
     st_ISG_MEMCARD_DATA* mcdata = NULL;
 
     rc = iSG_mcidx2slot(tgtidx, &slot);
-#if IN_RETAIL && !(PAL && ENGLISH)
+#if IN_RETAIL && !IN_SEP16
     if (!rc) return result;
 #endif
 

@@ -84,7 +84,7 @@ enum
     SL_UI_SV_GAMESLOT_7,
     SL_UI_SAVE_FORMATPROMPT,
     SL_UI_SAVE_OVERWRITE,
-#if !IN_RETAIL || (PAL && ENGLISH)
+#if !IN_RETAIL || IN_SEP16
     SL_UI_SAVE_MCDAMAGED,
 #else
     SL_UI_OVERWRITE_DAMAGED,
@@ -206,7 +206,7 @@ zSaveLoadUI zSaveLoadUITable[SL_UI_COUNT + 1] = {
     { SL_UI_SV_GAMESLOT_7, 0, "sv gameslot 7" },
     { SL_UI_SAVE_FORMATPROMPT, 0, "UI TXT SAVE FORMATPROMPT" },
     { SL_UI_SAVE_OVERWRITE, 0, "UI TXT SAVE OVERWRITE" },
-#if !IN_RETAIL || (PAL && ENGLISH)
+#if !IN_RETAIL || IN_SEP16
     { SL_UI_SAVE_MCDAMAGED, 0, "UI TXT SAVE MCDAMAGED" },
 #else
     { SL_UI_OVERWRITE_DAMAGED, 0, "UI TXT OVERWRITE DAMAGED" },
@@ -902,7 +902,7 @@ S32 zSaveLoad_CardPromptOverwriteDamaged()
     zSaveLoad_UIEvent(SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff);
     UnselectGameSlot(false);
 #endif
-#if !IN_RETAIL || (PAL && ENGLISH)
+#if !IN_RETAIL || IN_SEP16
     zSaveLoad_UIEvent(SL_UI_SAVE_MCDAMAGED, eEventUIFocusOn_Select);
 #else
     DisplayPrompt(SL_UI_LOADSAVE_YESNO_PROMPT_CONTROLLER, SL_UI_OVERWRITE_DAMAGED, false);
@@ -912,7 +912,7 @@ S32 zSaveLoad_CardPromptOverwriteDamaged()
         zSaveLoad_Tick();
         zSaveLoad_poll(5);
     }
-#if !IN_RETAIL || (PAL && ENGLISH)
+#if !IN_RETAIL || IN_SEP16
     zSaveLoad_UIEvent(SL_UI_SAVE_MCDAMAGED, eEventUIFocusOff_Unselect);
 #else
     HidePrompt(SL_UI_LOADSAVE_YESNO_PROMPT_CONTROLLER, true);
@@ -1674,7 +1674,7 @@ S32 zSaveLoad_CardPick(S32 mode)
 
 static bool IsValidName(char* name)
 {
-#if !IN_RETAIL || (PAL && ENGLISH)
+#if !IN_RETAIL || IN_SEP16
     if (strcmp(name, "") == 0) {
 #else
     if (strcmp(name, "") == 0 || strcmp(name, xTextFindString(xStrHash("UI TXT SAVE DAMAGED SAVE NAME"))) == 0) {
@@ -1738,7 +1738,7 @@ static void BuildIt(char* build_txt, S32 i)
 
     memset(displaySizeUnit, 0, sizeof(displaySizeUnit));
 
-#if !IN_RETAIL || (PAL && ENGLISH)
+#if !IN_RETAIL || IN_SEP16
     if (zSaveLoadGameTable[i].size == 1)
         strcpy(displaySizeUnit, "block");
     else

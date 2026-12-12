@@ -615,7 +615,7 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
     RwGameCubeGetXFBs(&xfbDisp, &xfbCopy);
 
     S32 iBinkMovieHalfHeight = (S32)hBinkMovie->Height / 2;
-#if IN_RETAIL && !(PAL && ENGLISH)
+#if IN_RETAIL && !IN_SEP16
     if (iBinkMovieHalfHeight & 1) {
         iBinkMovieHalfHeight++;
     }
@@ -709,7 +709,7 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
 
 #if IN_JUL19
                 BinkCopyToBufferRect(hBinkMovie, pBits, RwRasterGetStride(pBinkRaster), iBinkMovieHalfHeight, 0, 0, 0, iBinkMovieHalfHeight, RwRasterGetWidth(pBinkRaster), iBinkMovieHalfHeight, BINKCOPYALL | BINKSURFACE32);
-#elif IN_SEP12 || IN_SEP13 || (PAL && ENGLISH)
+#elif IN_SEP12 || IN_SEP13 || IN_SEP16
                 BinkCopyToBufferRect(hBinkMovie, pBits, RwRasterGetStride(pBinkRaster), iBinkMovieHalfHeight, 0, 0, 0, iBinkMovieHalfHeight, RwRasterGetWidth(pBinkRaster), iBinkMovieHalfHeight, BINKCOPYALL | BINKNOSKIP | BINKSURFACE32);
 #else
                 BinkCopyToBufferRect(hBinkMovie, pBits, RwRasterGetStride(pBinkRaster), iBinkMovieHalfHeight, 0, 0, 0, hBinkMovie->Height - iBinkMovieHalfHeight, RwRasterGetWidth(pBinkRaster), iBinkMovieHalfHeight, BINKCOPYALL | BINKNOSKIP | BINKSURFACE32);
