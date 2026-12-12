@@ -414,6 +414,7 @@ void zCommonPlayer::Update(F32 dt)
 
     U32 playerMove = MoveInfo();
     bool running = (playerMove & 0x4) != 0;
+#if !IN_JUL19
     static F32 run_timer = 0.0f;
     if (model->Anim->Single->State->ID == xStrHash("Idle05") || model->Anim->Single->State->ID == xStrHash("Idle06")) {
         if (run_timer > 0.0f) {
@@ -426,6 +427,7 @@ void zCommonPlayer::Update(F32 dt)
     } else {
         run_timer = 0.0f;
     }
+#endif
 
     pOneLinerSys->Inform(eOL_RUNNING, running, -1.0f);
     pOneLinerSys->Inform(eOL_WALKING, model->Anim->Single->State->ID == xStrHash("Move01"), -1.0f);

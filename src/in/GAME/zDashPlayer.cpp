@@ -1064,7 +1064,9 @@ namespace zDash
 
     void jump::enter_state(const behavior* prev_behavior)
     {
+#if !IN_JUL19
         owner->pOneLinerSys->Inform(eOL_JUMP, (void*)NULL, -1.0f);
+#endif
         owner->SetJump(&normal_jump);
         set_state("JP_T_Start", 0.15f, NULL);
         stats::add("Jumps", 1.0f);
@@ -2311,7 +2313,9 @@ namespace zDash
         tripping = false;
         stats::add("Trips", 1.0f);
         zEntEvent(owner, eEventDashTrip);
+#if !IN_JUL19
         owner->pOneLinerSys->Inform(eOL_TRIPPED, (void*)NULL, -1.0f);
+#endif
     }
 
     bool trip::runnable(F32 dt)
@@ -2794,8 +2798,10 @@ namespace zDash
             rings_emit_remaining = 0.0f;
         }
 
+#if !IN_JUL19
         pOneLinerSys->Inform(eOL_DASH_SPEED, (S32)get_speed(), -1.0f);
         pOneLinerSys->Inform(eOL_DASH_FRICTION, (S32)(100.0f * get_friction()), -1.0f);
+#endif
         zPickup::TryBeGrabbedAll();
 
         if (get_current_behavior() == &run_state) {
@@ -2831,10 +2837,12 @@ namespace zDash
 
     void dash::StoreCheckPoint()
     {
+#if !IN_JUL19
         pOneLinerSys->Inform(eOL_CHECKPOINT, (void*)NULL, -1.0f);
         if (updated) {
             timer_state.set_checkpoint();
         }
+#endif
     }
 } // namespace zDash
 

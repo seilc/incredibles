@@ -65,6 +65,7 @@ struct jump
     virtual jump_state State();
 
     void Init(zPlayer* p, const char* n);
+    void SetButton(U32 button);
     void StopInfluence();
     void StartBlur();
     void StopBlur();
@@ -365,9 +366,8 @@ struct zPlayer : zEnt
     void mblur_deactivate();
     F32 mblur_get_lifetime_goal() const;
     F32 mblur_get_alpha_goal() const;
+#if !IN_JUL19
     void Update_MiscDamage(F32);
-#if IN_JUL19
-    void CollisionOnOff(bool off);
 #endif
     void GetParameter(const char* name, bool* value, bool default_value);
     void GetParameter(const char* name, F32* value, F32 default_value);
@@ -391,12 +391,17 @@ struct zPlayer : zEnt
     void Collide(xScene*, F32 dt, F32 settle_rate, F32 max_settle_amount, F32 ground_threshold);
     void CollideSettle(bool on_ground_last_frame, F32 dt, F32 settle_rate, F32 max_settle_amount, F32 ground_threshold);
     void AdjustDepenetration(xVec3& depenetration, F32 dt);
+#if IN_JUL19
+    void ComputeDepenetration(const xSphere** spheres, S32 num_spheres, F32, const xVec3 initial_disp, xVec3& dpos);
+#else
     void ComputeDepenetration(const xSphere** spheres, S32 num_spheres, const xVec3 initial_disp, xVec3& dpos);
+#endif
     bool FindShortestCollision(const xSphere** spheres, S32 num_spheres, const xVec3& initial_disp, const xVec3& dir, F32 dist, SphereCollisionResults& results);
     void SweptSphereCollideCheckFloor(SphereCollisionResults& scene_collide);
     void SweptSphereCollideComputeResponse(S32 stuck_collisions, SphereCollisionResults* scene_collide, S32 depth, const xVec3& current_dir, xVec3& remaining_dpos);
     void SweptSphereCollide(const xSphere** spheres, S32 num_spheres, const xVec3& initial_disp, xVec3& dpos);
     bool IsNearLedgeNow() const;
+    void CollisionOnOff(bool off);
     void TranslateMovement();
     xAnimTable* CreateAnimTable();
 

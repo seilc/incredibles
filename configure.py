@@ -729,7 +729,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zNPCWaterhose.cpp"),
             GameObject(Matching, "in/GAME/zPendulum.cpp"),
             GameObject(Matching, "in/GAME/zPlatform.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zPlayer.cpp"),
+            GameObject(Matching, "in/GAME/zPlayer.cpp"),
             GameObject(Matching, "in/GAME/zPlayerBase.cpp"),
             GameObject(Matching, "in/GAME/zPortal.cpp"),
             GameObject(Matching, "in/GAME/zReference.cpp"),

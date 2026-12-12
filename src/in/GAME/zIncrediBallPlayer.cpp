@@ -1632,6 +1632,7 @@ namespace zIncrediBall
     {
         player::Update(dt);
 
+#if !IN_JUL19
         xMat4x3 ball_mat;
         (xMat3x3&)ball_mat = ball_state.effect_mat;
         ball_mat.pos = frame->mat.pos;
@@ -1644,6 +1645,7 @@ namespace zIncrediBall
 
         pOneLinerSys->Inform(eOL_BALL_METER, (S32)(100.0f * get_health_percent()), -1.0f);
         pOneLinerSys->Inform(eOL_BALL_SPEED, (S32)get_speed(), -1.0f);
+#endif
     }
 
     void player::StepFX::Update_StepFX(F32 dt, player* incrediball)

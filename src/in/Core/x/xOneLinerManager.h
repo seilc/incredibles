@@ -47,6 +47,7 @@ enum
     eOL_LEDGE_JUMP_DOWN,
     eOL_LEDGE_FLIP,
     eOL_LEDGE_MOVE,
+#if !IN_JUL19
     eOL_CHECKPOINT,
     eOL_JUMP,
     eOL_TRIPPED,
@@ -59,6 +60,7 @@ enum
     eOL_DASH_SPEED,
     eOL_DASH_FRICTION,
     eOL_STOP_RUNNING,
+#endif
     eOL_EVENT_SIZE
 };
 

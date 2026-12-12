@@ -277,11 +277,13 @@ bool xOneLiner::Init()
     case eOL_LEDGE_JUMP_UP:
     case eOL_LEDGE_JUMP_DOWN:
     case eOL_LEDGE_FLIP:
+#if !IN_JUL19
     case eOL_CHECKPOINT:
     case eOL_JUMP:
     case eOL_TRIPPED:
     case eOL_DETECTED:
     case eOL_GO_VISIBLE:
+#endif
     default:
         m_pData = new (eMemStaticType_0, 0) CActiveEvent;
         return true;
