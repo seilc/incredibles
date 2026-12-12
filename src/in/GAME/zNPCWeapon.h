@@ -44,10 +44,8 @@ namespace zNPC
         static bool need_setup;
 #endif
         static S32 system_id;
-#if IN_JUL19
         static S32 glow_system_id;
         static RwTexture* glow_texture;
-#endif
         static RwTexture* texture;
 
 #if !IN_JUL19

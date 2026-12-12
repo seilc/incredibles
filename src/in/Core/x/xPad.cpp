@@ -8,10 +8,8 @@
 #include <string.h>
 
 xPad mPad[k_XPAD_MAX];
-#if IN_JUL19
 xPad* gDebugPad;
 xPad* gPlayerPad;
-#endif
 
 S32 xPadInit()
 {

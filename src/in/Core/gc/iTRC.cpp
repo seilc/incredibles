@@ -742,9 +742,7 @@ void (*iTRCDisk::mAsyncLoadSuspend)();
 void (*iTRCDisk::mAsyncLoadResume)();
 #endif
 void (*iTRCDisk::mPadStopRumbling)();
-#if IN_JUL19
 void (*iTRCDisk::mSndKill)();
-#endif
 void (*iTRCDisk::mMovieSuspendFunction)();
 void (*iTRCDisk::mMovieResumeFunction)();
 #if !IN_JUL19
@@ -790,12 +788,10 @@ void iTRCDisk::SetPadStopRumblingFunction(iTRCDiskCallback padStopRumbing)
     mPadStopRumbling = padStopRumbing;
 }
 
-#if IN_JUL19
 void iTRCDisk::SetSndKillFunction(iTRCDiskCallback sndKillFunction)
 {
     mSndKill = sndKillFunction;
 }
-#endif
 
 void iTRCDisk::SetSndSuspendFunction(iTRCDiskCallback sndSuspendFunction)
 {

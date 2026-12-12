@@ -1,9 +1,7 @@
 #include "xCommon.h"
 #include "zSlideCamera.h"
 
-#if IN_JUL19
 bool SLIDE_CAM = true;
-#endif
 
 void zSlideCam::create()
 {

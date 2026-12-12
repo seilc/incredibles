@@ -139,9 +139,7 @@ zCutsceneHack cutsceneHackTable[] = {
 
 static S32 gCutsceneSkipOK;
 static bool ents_hidden;
-#if IN_JUL19
 static S32 s_atomicNumber;
-#endif
 
 static void zCutsceneMgrKillFX(zCutsceneMgr* t);
 static void zCutsceneMgrUpdateFX(zCutsceneMgr* t, F32);
@@ -212,7 +210,6 @@ static RpMaterial* HackAlphaSetMaterialAlphaCB(RpMaterial* material, void* data)
     return material;
 }
 
-#if IN_JUL19
 static RpAtomic* HackAlphaCB(RpAtomic* atomic, void* data)
 {
     RpGeometry* pGeom = RpAtomicGetGeometry(atomic);
@@ -225,7 +222,6 @@ static RpAtomic* HackAlphaCB(RpAtomic* atomic, void* data)
 
     return atomic;
 }
-#endif
 
 static RpAtomic* NextAtomicCallback(RpAtomic* atomic, void* data)
 {

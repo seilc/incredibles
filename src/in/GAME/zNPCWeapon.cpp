@@ -358,10 +358,8 @@ namespace zNPC
     bool ElectricitySystem::need_setup = true;
 #endif
     S32 ElectricitySystem::system_id;
-#if IN_JUL19
     S32 ElectricitySystem::glow_system_id;
     RwTexture* ElectricitySystem::glow_texture;
-#endif
     RwTexture* ElectricitySystem::texture;
 
     xAnimFile* Weapon::animExpanding;

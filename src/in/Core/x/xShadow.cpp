@@ -36,9 +36,8 @@ RwRGBAReal ShadowLightColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 static xTWEAKABLE S32 enableNPCShadowOneEnt = 1;
 static xTWEAKABLE S32 enableNPCShadowAllEnt = 0;
 static xTWEAKABLE F32 DefaultShadowDepth = 10.0f;
-#if IN_JUL19
 static F32 SHADOW_BF_DOT;
-#else
+#if !IN_JUL19
 S32 SHADOW_CACHE_POLY_MAX = 256;
 #endif
 static F32 SHADOW_BOTH;
@@ -607,7 +606,6 @@ static RwRaster* ShadowRasterCreate(S32 size)
     return raster;
 }
 
-#if IN_JUL19
 static RpCollisionTriangle* ShadowRenderTriangleCB(RpIntersection*, RpWorldSector*, RpCollisionTriangle* collTriangle, RwReal, void* data)
 {
     ProjectionParam* param = (ProjectionParam*)data;
@@ -665,9 +663,8 @@ static RpCollisionTriangle* ShadowRenderTriangleCB(RpIntersection*, RpWorldSecto
 
     return collTriangle;
 }
-#else
-static RpCollisionTriangle* ShadowRenderTriangleCB(RpIntersection*, RpWorldSector*, RpCollisionTriangle* collTriangle, RwReal, void* data);
 
+#if !IN_JUL19
 static void ShadowRenderCachePolys(ProjectionParam* param, xShadowPoly* poly, S32 count)
 {
     for (S32 i = 0; i < count; i++, poly++) {

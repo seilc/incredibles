@@ -148,7 +148,6 @@ static void FloatingPointErrorHandler(OSError error, OSContext* context, u32 dsi
     context->srr0 += 4;
 }
 
-#if IN_JUL19
 OSError last_error;
 OSContext* last_context;
 
@@ -160,7 +159,6 @@ static void MemoryProtectionErrorHandler(OSError error, OSContext* context, u32 
         null_func();
     }
 }
-#endif
 
 #if !IN_JUL19
 static U32 sNoOnscreenError;

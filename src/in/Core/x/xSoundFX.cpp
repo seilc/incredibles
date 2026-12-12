@@ -10,7 +10,6 @@ static void xSoundFXPlay(xSoundFX* sfx);
 static void xSoundFXStop(xSoundFX* sfx);
 static void xSoundFXUpdate(xSoundFX* pSoundFX);
 
-#if IN_JUL19
 static xSoundFX* s_managedEnvSoundFX[1] = { NULL };
 
 void xSoundFXEnvironmentalStreamSceneExit()
@@ -18,6 +17,7 @@ void xSoundFXEnvironmentalStreamSceneExit()
     memset(s_managedEnvSoundFX, 0, sizeof(s_managedEnvSoundFX));
 }
 
+#if IN_JUL19
 void xSoundFXUpdateEnvironmentalStreamSounds(xSoundFX* pSoundFXList, U32 numSounds)
 {
     static xSoundFX* bestSoundFX[1];

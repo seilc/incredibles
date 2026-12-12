@@ -3,17 +3,15 @@
 
 #if IN_JUL19
 #include "zBulletTime.h"
+#endif
 
 namespace
 {
 bool use_bullet_time_camera = true;
 } // namespace
-#endif
 
 F32 zCOMBAT_COMBO_THRESHOLD = 0.18f;
-#if IN_JUL19
 S32 zCOMBAT_COMBO_BULLETTIME_THRESHOLD = 2;
-#endif
 zCombatCombo zccombo;
 
 void zCombatCombo::setEnabled(bool value)

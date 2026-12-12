@@ -598,11 +598,9 @@ void uber_laser::render() const
 }
 
 static S32 laser_count;
-#if IN_JUL19
 static U32 oldsrcblend;
 static U32 olddestblend;
 static U32 oldcullmode;
-#endif
 
 void uber_laser::post_render_start()
 {
