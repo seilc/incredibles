@@ -53,7 +53,9 @@ void zSparkEmitter::Load(zSparkEmitterAsset* asset)
     Reset();
 }
 
+#if !IN_JUL19
 DECOMP_FORCEFLOAT(0.0f)
+#endif
 
 void zSparkEmitter::Update(F32 dt)
 {
@@ -90,12 +92,16 @@ void zSparkEmitter::Update(F32 dt)
                                          -4.0f, asset->dir_vary, asset->lifetime_min, asset->lifetime_rand);
         }
 
+#if IN_JUL19
+        time_until_emit += asset->period * (0.7f + 0.3f * xurand());
+#else
         if (is_active) {
             is_on = false;
             is_active = false;
         } else {
             time_until_emit += asset->period * (0.7f + 0.3f * xurand());
         }
+#endif
     }
 }
 

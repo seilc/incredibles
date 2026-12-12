@@ -25,9 +25,14 @@ private:
     xEnt* track_entity;
     xVec3 emit_dir;
     F32 time_until_emit;
+#if IN_JUL19
+    bool is_on : 1;
+    bool should_look_for_track : 1;
+#else
     bool is_on;
     bool is_active;
     bool should_look_for_track;
+#endif
 };
 
 void zSparkSceneEnter();
