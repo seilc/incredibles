@@ -65,6 +65,7 @@ struct xVec3
     xVec3 operator-() const { xVec3 r = *this; r.x = -r.x; r.y = -r.y; r.z = -r.z; return r; }
     xVec3& operator+=(const xVec3& v) { x += v.x; y += v.y; z += v.z; return *this; }
     xVec3& operator-=(const xVec3& v) { x -= v.x; y -= v.y; z -= v.z; return *this; }
+    xVec3& operator*=(const xVec3& v) { x *= v.x; y *= v.y; z *= v.z; return *this; }
     xVec3& operator+=(F32 f) { x += f; y += f; z += f; return *this; }
     xVec3& operator-=(F32 f) { x -= f; y -= f; z -= f; return *this; }
     xVec3& operator*=(F32 f) { x *= f; y *= f; z *= f; return *this; }

@@ -584,6 +584,7 @@
 #define HASH_Property_Scene                     0xFABDB3B3 // xStrHash("Property:Scene")
 #define HASH_RIGHT                              0xA93F43D0 // xStrHash("RIGHT")
 #define HASH_RIPPLES_SURF                       0x7860786A // xStrHash("RIPPLES_SURF")
+#define HASH_red_laser                          0xCA5C29CD // xStrHash("red_laser")
 #define HASH_rlii0006                           0xA43B805C // xStrHash("rlii0006")
 #define HASH_roadsign_speed35_hs010             0xCE347A08 // xStrHash("roadsign_speed35_hs010")
 #define HASH_roadsign_speed35_hs011             0xCE347A09 // xStrHash("roadsign_speed35_hs011")

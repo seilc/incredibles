@@ -709,7 +709,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zNPCArmor.cpp"),
             GameObject(Matching, "in/GAME/zNPCBehavior.cpp"),
             GameObject(Matching, "in/GAME/zNPCBehaviorFX.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zNPCBossOmnidroid.cpp"),
+            GameObject(Matching, "in/GAME/zNPCBossOmnidroid.cpp"),
             GameObject(Matching, "in/GAME/zNPCCar.cpp"),
             GameObject(Matching, "in/GAME/zNPCCombat.cpp"),
             GameObject(Matching, "in/GAME/zNPCFriendly.cpp"),

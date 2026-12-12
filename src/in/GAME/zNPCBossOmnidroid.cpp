@@ -57,7 +57,11 @@ namespace
     namespace tweak
     {
         xTWEAKABLE F32 scale[zNPCBossOmnidroid::MAX_VARIANT] = { 1.0f, 1.5f };
+#if IN_JUL19
+        xTWEAKABLE F32 max_health[zNPCBossOmnidroid::MAX_VARIANT] = { 100.0f, 100.0f };
+#else
         xTWEAKABLE F32 max_health[zNPCBossOmnidroid::MAX_VARIANT] = { 525.0f, 525.0f };
+#endif
         xTWEAKABLE bool use_simple_shadow[zNPCBossOmnidroid::MAX_VARIANT] = { false, true };
         xTWEAKABLE bool play_death_animation[zNPCBossOmnidroid::MAX_VARIANT] = { true, false };
 
@@ -82,7 +86,11 @@ namespace
 
             namespace head
             {
+#if IN_JUL19
+                xTWEAKABLE xVec3 offset[2] = { { 0.0f, -0.2f, 0.0f }, { 0.0f, 0.2f, 0.0f } };
+#else
                 xTWEAKABLE xVec3 offset[2] = { { 0.0f, -0.7f, 0.0f }, { 0.0f, 0.6f, 0.0f } };
+#endif
             } // namespace head
 
             namespace leg
@@ -134,8 +142,17 @@ namespace
 
         namespace clawrangs
         {
+#if IN_JUL19
+            xTWEAKABLE xVec3 bone_offset = { 0.0f, 0.0f, 0.0f };
+#endif
             xTWEAKABLE xVec3 damage_offset = { 0.0f, 0.0f, -0.1f };
 
+#if IN_JUL19
+            namespace blur
+            {
+                xModelBlur::config_data cfg = { 1, 1.5f, 2.0f, 2.0f, 2.0f, 0.3f, 0.15f, 0.0f, 32 };
+            } // namespace blur
+#else
             namespace blur_spin
             {
                 xTWEAKABLE xVec3 offset = { 0.0f, 0.0f, 0.0f };
@@ -162,6 +179,7 @@ namespace
                 };
                 xFXRibbon::config_type cfg = { 1.0f, 5, 6, 0.5f, 1, curve, ARRAY_LENGTH(curve), NULL };
             } // namespace ribbon_wake
+#endif
         } // namespace clawrangs
 
         namespace rubble_chunk
@@ -179,9 +197,18 @@ namespace
             };
         } // namespace rubble_chunk
 
-        namespace rubble_bomb
+#if IN_JUL19
+        namespace rock_bomb
         {
             xTWEAKABLE F32 scale[zNPCBossOmnidroid::MAX_VARIANT] = { 1.25f, 1.875f };
+        } // namespace rock_bomb
+#endif
+
+        namespace rubble_bomb
+        {
+#if !IN_JUL19
+            xTWEAKABLE F32 scale[zNPCBossOmnidroid::MAX_VARIANT] = { 1.25f, 1.875f };
+#endif
             xTWEAKABLE U32 shrap_models[3] = {
                 HASH_prop_rock_throw_NI_b,
                 HASH_prop_rock_throw_NI_c,
@@ -496,9 +523,179 @@ namespace
     } // namespace tweak
 } // namespace
 
-static xTWEAKABLE S32 variant_phases[zNPCBossOmnidroid::MAX_VARIANT] = { 6, 6 };
+#if IN_JUL19
+const S32 zNPCBossOmnidroid::max_phase[zNPCBossOmnidroid::MAX_VARIANT] = { 5, 7 };
 
-const zNPCBossOmnidroid::action_choice_data zNPCBossOmnidroid::standard_action_choices[6] = { // GUESSED NAME
+const zNPCBossOmnidroid::action_choice_data zNPCBossOmnidroid::standard_action_choices[5] = {
+    { ACTION_NEAR_BEATIT, 1.0f },
+    { ACTION_BITCH_SLAP, 10.0f },
+    { ACTION_STAB, 10.0f },
+    { ACTION_SMASH_ROCK, 10.0f },
+    { ACTION_INVALID, 0.0f }
+};
+
+static xTWEAKABLE S32 variant_phases[zNPCBossOmnidroid::MAX_VARIANT] = { 5, 7 };
+#else
+static xTWEAKABLE S32 variant_phases[zNPCBossOmnidroid::MAX_VARIANT] = { 6, 6 };
+#endif
+
+#if IN_JUL19
+const zNPCBossOmnidroid::action_choice_data zNPCBossOmnidroid::phase_action_choices[2][8][10] = {
+    {
+        {
+            { ACTION_JUMP_NEAR, 1.0f },
+            { ACTION_JUMP_AWAY, 20.0f },
+            { ACTION_BALL, 1.0f },
+            { ACTION_BEAM, 1.0f },
+            { ACTION_INVALID, 0.0f }
+        },
+        {
+            { ACTION_INTERMISSION, 1.0f },
+            { ACTION_INVALID, 0.0f }
+        },
+        {
+            { ACTION_JUMP_NEAR, 1.0f },
+            { ACTION_JUMP_AWAY, 20.0f },
+            { ACTION_BALL, 1.0f },
+            { ACTION_BEAM, 1.0f },
+            { ACTION_BOLT, 1.0f },
+            { ACTION_CLAW_SWING, 1.0f },
+            { ACTION_INVALID, 0.0f }
+        },
+        {
+            { ACTION_INTERMISSION, 1.0f },
+            { ACTION_INVALID, 0.0f }
+        },
+        {
+            { ACTION_JUMP_NEAR, 1.0f },
+            { ACTION_JUMP_AWAY, 20.0f },
+            { ACTION_BALL, 1.0f },
+            { ACTION_BEAM, 1.0f },
+            { ACTION_BOLT, 1.0f },
+            { ACTION_CLAW_SWING, 1.0f },
+            { ACTION_BOOMERANG, 1.0f },
+            { ACTION_DERVISH, 1.0f },
+            { ACTION_INVALID, 0.0f }
+        },
+        {
+            { ACTION_DEATH, 1.0f },
+            { ACTION_INVALID, 0.0f }
+        },
+        {
+
+        },
+        {
+
+        }
+    },
+    {
+        {
+            { ACTION_JUMP_NEAR, 1.0f },
+            { ACTION_JUMP_AWAY, 20.0f },
+            { ACTION_BALL, 1.0f },
+            { ACTION_BEAM, 1.0f },
+            { ACTION_BOOMERANG, 1.0f },
+            { ACTION_INVALID, 0.0f }
+        },
+        {
+            { ACTION_INTERMISSION, 1.0f },
+            { ACTION_INVALID, 0.0f }
+        },
+        {
+            { ACTION_JUMP_NEAR, 1.0f },
+            { ACTION_JUMP_AWAY, 20.0f },
+            { ACTION_BALL, 1.0f },
+            { ACTION_BEAM, 1.0f },
+            { ACTION_BOOMERANG, 1.0f },
+            { ACTION_CLAW_SWING, 1.0f },
+            { ACTION_INVALID, 0.0f }
+        },
+        {
+            { ACTION_INTERMISSION, 1.0f },
+            { ACTION_INVALID, 0.0f }
+        },
+        {
+            { ACTION_JUMP_NEAR, 1.0f },
+            { ACTION_JUMP_AWAY, 20.0f },
+            { ACTION_BALL, 1.0f },
+            { ACTION_BEAM, 1.0f },
+            { ACTION_BOLT, 1.0f },
+            { ACTION_BOOMERANG, 1.0f },
+            { ACTION_CLAW_SWING, 1.0f },
+            { ACTION_DERVISH, 1.0f },
+            { ACTION_INVALID, 0.0f }
+        },
+        {
+            { ACTION_INTERMISSION, 1.0f },
+            { ACTION_INVALID, 0.0f }
+        },
+        {
+            { ACTION_JUMP_NEAR, 1.0f },
+            { ACTION_JUMP_AWAY, 20.0f },
+            { ACTION_BALL, 1.0f },
+            { ACTION_BEAM, 1.0f },
+            { ACTION_BOLT, 1.0f },
+            { ACTION_BOOMERANG, 1.0f },
+            { ACTION_CLAW_SWING, 1.0f },
+            { ACTION_DERVISH, 1.0f },
+            { ACTION_INVALID, 0.0f }
+        },
+        {
+            { ACTION_DEATH, 1.0f },
+            { ACTION_INVALID, 0.0f }
+        }
+    }
+};
+
+const zNPCBossOmnidroid::intermission_stage zNPCBossOmnidroid::intermission_sequence[2][3][10] = {
+    {
+        {
+            { STATE_THROW_ROCK, 2.0f },
+            { STATE_IDLE, 4.0f },
+            { STATE_JUMP, 0.0f },
+            { STATE_INVALID, 0.0f }
+        },
+        {
+            { STATE_THROW_ROCK, 3.0f },
+            { STATE_IDLE, 3.0f },
+            { STATE_THROW_ROCK, 4.0f },
+            { STATE_IDLE, 3.0f },
+            { STATE_JUMP, 0.0f },
+            { STATE_INVALID, 0.0f }
+        },
+        {
+
+        }
+    },
+    {
+        {
+            { STATE_THROW_ROCK, 4.0f },
+            { STATE_IDLE, 3.0f },
+            { STATE_JUMP, 0.0f },
+            { STATE_INVALID, 0.0f }
+        },
+        {
+            { STATE_THROW_ROCK, 5.0f },
+            { STATE_IDLE, 2.0f },
+            { STATE_THROW_ROCK, 5.0f },
+            { STATE_IDLE, 3.0f },
+            { STATE_JUMP, 0.0f },
+            { STATE_INVALID, 0.0f }
+        },
+        {
+            { STATE_THROW_ROCK, 5.0f },
+            { STATE_IDLE, 1.0f },
+            { STATE_THROW_ROCK, 6.0f },
+            { STATE_IDLE, 2.0f },
+            { STATE_THROW_ROCK, 7.0f },
+            { STATE_IDLE, 3.0f },
+            { STATE_JUMP, 0.0f },
+            { STATE_INVALID, 0.0f }
+        }
+    }
+};
+#else
+const zNPCBossOmnidroid::action_choice_data zNPCBossOmnidroid::standard_action_choices[6] = {
     { ACTION_COOLDOWN, 1.0f, 0.0f, 0.0f, 0, 0.0f },
     { ACTION_NEAR_BEATIT, 1.0f, 0.0f, 0.0f, 0, 0.0f },
     { ACTION_BITCH_SLAP, 10.0f, 0.0f, 0.0f, 0, 0.0f },
@@ -507,7 +704,7 @@ const zNPCBossOmnidroid::action_choice_data zNPCBossOmnidroid::standard_action_c
     { ACTION_INVALID, 0.0f, 0.0f, 0.0f, 0, 0.0f }
 };
 
-const zNPCBossOmnidroid::action_choice_data zNPCBossOmnidroid::phase_action_choices[2][8][10] = { // GUESSED NAME
+const zNPCBossOmnidroid::action_choice_data zNPCBossOmnidroid::phase_action_choices[2][8][10] = {
     {
         {
             { ACTION_JUMP_NEAR, 1.0f, 0.0f, 0.0f, 0, 0.3f },
@@ -625,7 +822,7 @@ const zNPCBossOmnidroid::action_choice_data zNPCBossOmnidroid::phase_action_choi
     }
 };
 
-const zNPCBossOmnidroid::intermission_stage zNPCBossOmnidroid::intermission_sequence[2][3][10] = { // GUESSED NAME
+const zNPCBossOmnidroid::intermission_stage zNPCBossOmnidroid::intermission_sequence[2][3][10] = {
     {
         {
             { STATE_THROW_ROCK, 0.0f, 0.0f, 2 },
@@ -682,9 +879,11 @@ const zNPCBossOmnidroid::intermission_stage zNPCBossOmnidroid::intermission_sequ
         }
     }
 };
+#endif
 
 namespace
 {
+#if !IN_JUL19
     xTWEAKABLE F32 historical_probabilities[zNPCBossOmnidroid::MAX_ACTION][8] = {
         { -HUGE },
         { -HUGE },
@@ -767,13 +966,17 @@ namespace
         HASH_leaves_groundcover_ni0149, HASH_leaves_groundcover_ni0150, HASH_leaves_groundcover_ni0151,
         HASH_leaves_groundcover_ni013
     };
+#endif
 
     zNPCBossOmnidroid* boss;
 
+#if !IN_JUL19
     void stay_hidden_dammit(xEnt* ent);
+#endif
     bool sphere_hits_sphere(const xSphere& a, const xSphere& b);
     bool sphere_hits_bound(const xSphere& sphere, const xBound& bound);
     bool sphere_hits_ray(const xSphere& sphere, const xRay3& ray);
+#if !IN_JUL19
     void player_predict(xVec3& loc, F32 time, F32 lead, bool turn);
 
     // GUESSED NAMES: args, locals
@@ -847,6 +1050,7 @@ namespace
         hide_entities(ids, size);
         xMEMPOPTEMP(ids);
     }
+#endif
 
     DECOMP_FORCEFLOAT(1.4629181e-09f)
     DECOMP_FORCEFLOAT(4.656613e-10f)
@@ -860,7 +1064,11 @@ namespace
     {
         memset(&ent, 0, sizeof(xEnt));
         ent.id = id;
+#if IN_JUL19
+        ent.baseType = eBaseTypeNPCAdditionalObj;
+#else
         ent.baseType = eBaseTypeOmnidroidal;
+#endif
         ent.collType = k_XENT_COLLTYPE_STAT;
         ent.chkby = k_XENT_COLLTYPE_PC;
         ent.penby = k_XENT_COLLTYPE_PC;
@@ -870,11 +1078,17 @@ namespace
         ent.collModel = model;
         ent.flags = k_XENT_IS_VISIBLE;
 
+#if IN_JUL19
+        memset(model, 0, sizeof(xModelInstance));
+        model->Object = &ent;
+        model->Mat = (RwMatrix*)mat;
+#else
         if (model) {
             memset(model, 0, sizeof(xModelInstance));
             model->Object = &ent;
             model->Mat = (RwMatrix*)mat;
         }
+#endif
     }
 
     // GUESSED NAMES: args
@@ -889,8 +1103,12 @@ namespace
     // GUESSED NAMES: args, locals
     xModelInstance* _load_model(U32 id, F32 scale)
     {
+#if IN_JUL19
+        xModelInstance* model = xModelInstanceAlloc(xModelFindAtomic(id, NULL), boss, 0);
+#else
         xModelInstance* model = xModelInstanceAlloc(xModelFindAtomic(id, &id), boss, 0);
         model->modelID = id;
+#endif
 
         if (scale == 1.0f) {
             scale = 0.0f;
@@ -900,11 +1118,13 @@ namespace
         return model;
     }
 
+#if !IN_JUL19
     RwRaster* load_raster(U32 id)
     {
         RwTexture* texture = id == 0 ? NULL : (RwTexture*)xSTFindAsset(id);
         return texture == NULL ? NULL : texture->raster;
     }
+#endif
 
     // GUESSED NAMES: o, t
     void lerp(xVec3& o, const xVec3& a, const xVec3& b, F32 t)
@@ -914,6 +1134,7 @@ namespace
         o.z = a.z + t * (b.z - a.z);
     }
 
+#if !IN_JUL19
     // GUESSED NAMES: args, locals
     F32 constrain_velocity(F32 vel, F32 accel, F32 max_vel, F32 dt)
     {
@@ -943,6 +1164,7 @@ namespace
             zEntEvent(&from, &ent, eEventHit, param);
         }
     }
+#endif
 
     // GUESSED NAMES: args, locals
     void apply_relative_rotation(xQuat& o, const xQuat& base, const xQuat& from, const xQuat& to)
@@ -998,7 +1220,48 @@ namespace
         return t1;
     }
 
-    bool intersect_circle_circle(F32& x, F32& y, F32 Cx, F32 Cy, F32 r, F32 Px, F32 Py, F32 d);
+    bool intersect_circle_circle(F32& x, F32& y, F32 Cx, F32 Cy, F32 r, F32 Px, F32 Py, F32 d)
+    {
+        F32 CPx = Px - Cx;
+        F32 CPy = Py - Cy;
+        F32 CPmag2 = xsqr(CPx) + xsqr(CPy);
+        if (CPmag2 < 0.0001f) {
+            return false;
+        }
+
+        F32 CPrmag = 1.0f / xsqrt(CPmag2);
+        F32 r2 = xsqr(r);
+        F32 d2 = xsqr(d); // GUESSED NAME
+        F32 Ax = CPrmag * (0.5f * (CPmag2 + r2 - d2));
+        F32 det = r2 - xsqr(Ax);
+        if (det < 0.0f) {
+            return false;
+        }
+
+        F32 By = xsqrt(det);
+        F32 Rx = CPx * CPrmag;
+        F32 Ry = CPy * CPrmag;
+        F32 Ux = -Ry;
+        F32 wAx = Cx + (Ax * Rx + By * Ux);
+        F32 wAy = Cy + (Ax * Ry + By * Rx);
+        By = -By;
+        F32 wBx = Cx + (Ax * Rx + By * Ux);
+        F32 wBy = Cy + (Ax * Ry + By * Rx);
+
+        F32 dAx = wAx - x;
+        F32 dAy = wAy - y;
+        F32 dBx = wBx - x;
+        F32 dBy = wBy - y;
+        if (xsqr(dAx) + xsqr(dAy) <= xsqr(dBx) + xsqr(dBy)) {
+            x = wAx;
+            y = wAy;
+        } else {
+            x = wBx;
+            y = wBy;
+        }
+
+        return true;
+    }
 
     // GUESSED NAMES: args, locals
     void cart_to_cyl_point(xVec3& o, const xVec3& loc, const xVec3& center)
@@ -1147,6 +1410,28 @@ namespace
         return t;
     }
 
+#if IN_JUL19
+    // GUESSED NAMES: args
+    inline void set_vert(RxObjSpace3DVertex& vert, const xVec3& loc, F32 u, F32 v, U8 c, U8 a)
+    {
+        RwIm3DVertexSetPos(&vert, loc.x, loc.y, loc.z);
+        RwIm3DVertexSetUV(&vert, u, v);
+        RwIm3DVertexSetRGBA(&vert, c, c, c, a);
+    }
+
+    // GUESSED NAMES: args
+    void set_beam_verts(RxObjSpace3DVertex* verts, const xVec3& start, const xVec3& end, U8 c, U8 a,
+                        const xVec3& offset)
+    {
+        set_vert(verts[0], start - offset, 0.0f, 0.0f, c, a);
+        set_vert(verts[1], end - offset, 1.0f, 0.0f, c, a);
+        set_vert(verts[2], start + offset, 0.0f, 1.0f, c, a);
+        verts[3] = verts[2];
+        verts[4] = verts[1];
+        set_vert(verts[5], end + offset, 1.0f, 1.0f, c, a);
+    }
+#endif
+
     struct cb_gather_sphere_hits
     {
         xEnt** hits;
@@ -1275,6 +1560,7 @@ namespace
         return cb.hits - hits;
     }
 
+#if !IN_JUL19
     struct cb_gather_bound_hits
     {
         xEnt** hits;
@@ -1353,6 +1639,7 @@ namespace
     {
         return globals.cmgr && globals.cmgr->csn && globals.cmgr->csn->Ready;
     }
+#endif
 } // namespace
 
 zNPCBossOmnidroid::zNPCBossOmnidroid()
@@ -1405,8 +1692,15 @@ void zNPCBossOmnidroid::add_states(xAnimTable* table)
                                                                AS_BOOMERANG_SHOOT_BEGIN, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     anim_states[AS_BOOMERANG_SHOOT_LOOP] = xAnimTableNewState(table, "BOOMERANG_SHOOT_LOOP", AnimState_EndLoop,
                                                               AS_BOOMERANG_SHOOT_LOOP, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#if IN_JUL19
+    anim_states[AS_BOOMERANG_SHOOT_END] = xAnimTableNewState(table, "BOOMERANG_SHOOT_END", AnimState_EndTransition,
+                                                             AS_BOOMERANG_SHOOT_END, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+    anim_states[AS_BOOMERANG_WAIT_LOOP] = xAnimTableNewState(table, "BOOMERANG_WAIT_LOOP", AnimState_EndLoop,
+                                                             AS_BOOMERANG_WAIT_LOOP, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#else
     anim_states[AS_BOOMERANG_SHOOT_END] = xAnimTableNewState(table, "BOOMERANG_SHOOT_END", AnimState_EndStop,
                                                              AS_BOOMERANG_SHOOT_END, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#endif
     anim_states[AS_BOOMERANG_CATCH_BEGIN] = xAnimTableNewState(table, "BOOMERANG_CATCH_BEGIN", AnimState_EndTransition,
                                                                AS_BOOMERANG_CATCH_BEGIN, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     anim_states[AS_BOOMERANG_CATCH_LOOP] = xAnimTableNewState(table, "BOOMERANG_CATCH_LOOP", AnimState_EndLoop,
@@ -1431,8 +1725,10 @@ void zNPCBossOmnidroid::add_states(xAnimTable* table)
                                                   0.0f, NULL, NULL, NULL);
     anim_states[AS_HOP_END] = xAnimTableNewState(table, "HOP_END", AnimState_EndStop, AS_HOP_END, 1.0f, NULL, NULL,
                                                  0.0f, NULL, NULL, NULL);
+#if !IN_JUL19
     anim_states[AS_DEATH] = xAnimTableNewState(table, "DEATH", AnimState_EndStop, AS_DEATH, 1.0f, NULL, NULL, 0.0f,
                                                NULL, NULL, NULL);
+#endif
 }
 
 void zNPCBossOmnidroid::add_transitions(xAnimTable* table)
@@ -1445,6 +1741,10 @@ void zNPCBossOmnidroid::add_transitions(xAnimTable* table)
                             0.0f);
     xAnimTableNewTransition(table, "BOOMERANG_SHOOT_BEGIN", "BOOMERANG_SHOOT_LOOP", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 0, 0,
                             0.0f);
+#if IN_JUL19
+    xAnimTableNewTransition(table, "BOOMERANG_SHOOT_END", "BOOMERANG_WAIT_LOOP", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 0, 0,
+                            0.0f);
+#endif
     xAnimTableNewTransition(table, "BOOMERANG_CATCH_BEGIN", "BOOMERANG_CATCH_LOOP", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 0, 0,
                             0.0f);
     xAnimTableNewTransition(table, "HOP_BEGIN", "HOP_LOOP", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 0, 0,
@@ -1456,12 +1756,20 @@ void zNPCBossOmnidroid::init_npc(xEntAsset* asset)
     xEntInit(this, asset);
 
     entShadow = &entShadow_embedded;
+#if IN_JUL19
+    simpShadow = &simpShadow_embedded;
+    xShadowSimple_CacheInit(simpShadow, this);
+    entShadow->pos = asset->pos;
+    entShadow->vec.assign(0.0f, 1.0f, 0.0f);
+    entShadow->shadowModel = NULL;
+#else
     simpShadow = NULL;
     entShadow_embedded.pos = asset->pos;
     entShadow_embedded.vec.assign(0.0f, 1.0f, 0.0f);
     entShadow_embedded.shadowModel = NULL;
     entShadow_embedded.flg_castOnOneDFF = 0;
     entShadow_embedded.flg_castOnAllDFF = 0;
+#endif
 
     navigation_behavior = NULL;
     collType = k_XENT_COLLTYPE_NONE;
@@ -1512,13 +1820,17 @@ void zNPCBossOmnidroid::init_npc(xEntAsset* asset)
         movepoint = NULL;
     }
 
+#if !IN_JUL19
     shadow_cache_fudge_factor = 1.015625f;
+#endif
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::scene_setup()
 {
     energy_system::scene_setup();
 }
+#endif
 
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::setup()
@@ -1528,14 +1840,18 @@ void zNPCBossOmnidroid::setup()
 
     xEntSetup(this);
 
+#if !IN_JUL19
     user_data = NULL;
+#endif
     model->Anim->BeforeAnimMatrices = before_anim_matrices_callback;
     model->Data->boundingSphere.radius *= 2.0f;
 
     load_waypoints();
     load_models();
+#if !IN_JUL19
     load_textures();
     setup_simple_shadow();
+#endif
     setup_heads();
     setup_legs();
 
@@ -1546,16 +1862,28 @@ void zNPCBossOmnidroid::setup()
 
     setup_rubble();
     setup_bolt_emitter();
+#if IN_JUL19
+    setup_sequences();
+#else
     setup_debris();
     setup_impact_decal();
     setup_rock_grab();
+#endif
     setup_states();
     setup_actions();
 
+#if IN_JUL19
+    user_data = NULL;
+#else
     stats::add("Created", 1.0f);
     hack_run_at_60();
+#endif
     reset();
 }
+
+#if IN_JUL19
+DECOMP_FORCEFLOAT(HUGE)
+#endif
 
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::reset()
@@ -1566,31 +1894,43 @@ void zNPCBossOmnidroid::reset()
     xEntReset(this);
 
     commonFlags.not_throw_target = true;
+#if !IN_JUL19
     commonFlags.invincible = true;
+#endif
 
     memset(&flag, 0, sizeof(flag));
     flag.face_player = true;
+#if !IN_JUL19
     flag.camera_focus = true;
+#endif
 
     phase = 0;
     hurt = 0.0f;
+#if !IN_JUL19
     balls_ache_timer = 0.0f;
     balls_hits = 0;
+#endif
 
     chkby = k_XENT_COLLTYPE_TRIG | k_XENT_COLLTYPE_PC;
     penby = k_XENT_COLLTYPE_PC;
     shadow_strength = 0.3f;
+#if !IN_JUL19
     commonFlags.old_chkby = chkby;
+#endif
 
     mat = *(xMat4x3*)model->Mat;
     facing.prev = facing.current = 0;
     facing.blend = 1.0f;
+#if !IN_JUL19
     active_model = NULL;
+#endif
 
     bound.type = k_XBOUNDTYPE_SPHERE;
     bound.sph.r = 5.0f * (1.02f * collModel->Data->boundingSphere.radius);
     model->Scale = tweak::scale[variant];
+#if !IN_JUL19
     collModel->Scale = tweak::scale[variant];
+#endif
 
     commonFlags.active = xEntIsEnabled(this);
 
@@ -1602,20 +1942,32 @@ void zNPCBossOmnidroid::reset()
         it->reset();
     }
 
+#if IN_JUL19
+    reset_sequences();
+#else
     reset_debris();
     reset_rock_grab();
     reset_bolts();
+#endif
     reset_states();
     reset_actions();
     reset_facing();
+#if IN_JUL19
+    bolt.reset();
+#else
     bolt.laser.reset();
+#endif
 
     xAnimPlaySetState(model->Anim->Single, anim_states[AS_IDLE]);
     xModelUpdate(model, 0.0f);
     xModelEval(model);
 
+#if IN_JUL19
+    ZPLAYER->pBossMeter->set_stage_count(max_phase[variant]);
+#else
     ZPLAYER->pBossMeter->set_stage_count(variant_phases[variant] / 2);
     refresh_hud();
+#endif
 }
 
 // GUESSED NAMES: locals
@@ -1627,7 +1979,11 @@ void zNPCBossOmnidroid::render_extra()
     }
 
     active_state->render_extra();
+#if IN_JUL19
+    bolt.render();
+#else
     bolt.laser.render();
+#endif
 }
 
 void zNPCBossOmnidroid::activate()
@@ -1646,18 +2002,39 @@ void zNPCBossOmnidroid::deactivate()
 // GUESSED NAMES: args
 void zNPCBossOmnidroid::damage(const zCombatDamageInfo& damageInfo)
 {
+#if IN_JUL19
+    S32 index = -1; // GUESSED NAME
+#else
     if (damageInfo.from == this) {
         return;
     }
+#endif
 
     xMat4x3 body_mat;
+#if IN_JUL19
+    xModelGetBoneMat(body_mat, *model, 3);
+#else
     xModelGetBoneMatScaled(body_mat, *model, 3);
+#endif
 
     xVec3 loc; // GUESSED NAME
     xMat4x3Tolocal(&loc, &body_mat, &damageInfo.hitLocation);
     loc.right_normalize();
 
     F32 pitch = xasin(loc.y); // GUESSED NAME
+#if IN_JUL19
+    if (pitch >= M_PI / 4.0f) {
+        index = 0;
+    } else if (pitch <= -M_PI / 4.0f) {
+        index = 1;
+    }
+
+    if (index != -1 && heads[index].protruded()) {
+        hit_head(index, damageInfo.damage, damageInfo.source);
+    } else {
+        hit_body(damageInfo.damage, damageInfo.source);
+    }
+#else
     hit_where_enum where = HIT_WHERE_BODY;
 
     if (pitch >= M_PI / 4.0f) {
@@ -1671,6 +2048,7 @@ void zNPCBossOmnidroid::damage(const zCombatDamageInfo& damageInfo)
     }
 
     hit(where, damageInfo.damage, 0);
+#endif
 }
 
 // GUESSED NAMES: from, param, param_widget, param_widget_id
@@ -1678,6 +2056,7 @@ void zNPCBossOmnidroid::event_handler(xBase* from, U32 event, const F32* param, 
                                       U32 param_widget_id)
 {
     switch (event) {
+#if !IN_JUL19
     case eEventVisible:
     case eEventFastVisible:
         flags |= k_XENT_IS_VISIBLE;
@@ -1686,6 +2065,7 @@ void zNPCBossOmnidroid::event_handler(xBase* from, U32 event, const F32* param, 
     case eEventFastInvisible:
         flags &= (U8)~k_XENT_IS_VISIBLE;
         break;
+#endif
     case eEventReset:
         reset();
         break;
@@ -1702,6 +2082,11 @@ void zNPCBossOmnidroid::update(F32 dt)
         post_reset();
     }
 
+#if IN_JUL19
+    if (flag.dead) {
+        return;
+    }
+#else
     bool hidden = !xEntIsVisible(this) || cutscene_running(); // GUESSED NAME
     if (hidden && !flag.paused) {
         pause();
@@ -1712,13 +2097,20 @@ void zNPCBossOmnidroid::update(F32 dt)
     if (flag.paused) {
         return;
     }
+#endif
 
     debug_pre_update(dt);
 
     state_time += dt;
+#if IN_JUL19
+    if (!xEntIsVisible(this)) {
+        return;
+    }
+#else
     hit_context.timer += dt;
 
     bool old_phase_locked = flag.phase_locked; // GUESSED NAME
+#endif
 
     action_type** it = actions, ** end = it + MAX_ACTION; // GUESSED NAME: it
     for (; it != end; ++it) {
@@ -1727,29 +2119,40 @@ void zNPCBossOmnidroid::update(F32 dt)
 
     update_states(dt);
 
+#if !IN_JUL19
     if (old_phase_locked != flag.phase_locked) {
         refresh_phase();
     }
 
     hit_update(dt);
+#endif
     update_auto_facing(dt);
     update_facing(dt);
     pre_animate(dt);
     xModelUpdate(model, dt);
     xModelEval(model);
     post_animate(dt);
+#if !IN_JUL19
     refresh_ground_y();
     update_targetting();
+#endif
     update_heads(dt);
     update_legs(dt);
+#if !IN_JUL19
     refresh_collision_volumes();
     post_move(dt);
+#endif
 
     clawrang_type* cit = clawrangs, * cend = cit + MAX_CLAWRANG; // GUESSED NAME
     for (; cit != cend; ++cit) {
         cit->update(dt);
     }
 
+#if IN_JUL19
+    bolt.update(dt);
+    refresh_collision_volumes();
+    zCamGetDefault()->set_secondary_target(bound.sph.center, bound.sph.r, 0.0f);
+#else
     update_bolts(dt);
     update_debris(dt);
     update_rock_grab(dt);
@@ -1761,6 +2164,7 @@ void zNPCBossOmnidroid::update(F32 dt)
     if (flag.body_damage) {
         damage_all(bound.sph, body_damage, body_knockback, zHS_GENERAL);
     }
+#endif
 
     debug_update(dt);
 
@@ -1785,13 +2189,22 @@ void zNPCBossOmnidroid::post_reset()
         it->post_reset();
     }
 
+#if !IN_JUL19
     ambience_sound =
         xSndMgrPlay(xSndMgrGetSoundGroup(HASH_omni_ambience_loop), xSnd_UNIQUE | xSnd_FOLLOW, xEntGetCenter(this));
+#endif
 }
 
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::render()
 {
+#if IN_JUL19
+    if (!xEntIsVisible(this)) {
+        return;
+    }
+
+    xEntRender(this);
+#else
     if (!xEntIsVisible(this) || cutscene_running()) {
         return;
     }
@@ -1816,6 +2229,7 @@ void zNPCBossOmnidroid::render()
     } else {
         xEntRender(this);
     }
+#endif
 
     active_state->render();
 
@@ -1896,6 +2310,11 @@ void zNPCBossOmnidroid::anim_slam_state(xAnimState* state, F32 time)
 
 void zNPCBossOmnidroid::load_waypoints()
 {
+#if IN_JUL19
+    xMovePointAsset* mp = (xMovePointAsset*)xSTFindAsset(HASH_OMNI_ARENA_MP);
+    arena.center = mp->pos;
+    arena.radius = mp->arenaRadius;
+#else
     xMovePoint* mp = (xMovePoint*)zSceneFindObject(HASH_OMNI_ARENA_MP);
     arena.center = mp->asset->pos;
     arena.radius = mp->asset->arenaRadius;
@@ -1974,6 +2393,7 @@ void zNPCBossOmnidroid::load_waypoints()
             }
         }
     }
+#endif
 
     xGroup* group = (xGroup*)zSceneFindObject(HASH_OMNI_PERCH_GROUP);
     perches_size = 0;
@@ -2010,6 +2430,7 @@ void zNPCBossOmnidroid::load_models()
 {
     collModel = camcollModel = _load_model(0xFDC8AA20, 5.0f);
 
+#if !IN_JUL19
     shadow_model = _load_model(HASH_omni_shadow_bind, tweak::scale[variant]);
     shadow_model->Mat = model->Mat;
     shadow_model->Anim = model->Anim;
@@ -2020,13 +2441,16 @@ void zNPCBossOmnidroid::load_models()
     ball_model->Mat = model->Mat;
     ball_model->Anim = model->Anim;
     ball_model->Flags |= 0x104;
+#endif
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::load_textures()
 {
     tweak::clawrangs::ribbon_center::cfg.raster = xFXRibbon::get_raster(HASH_claw_laser_trail);
     tweak::clawrangs::ribbon_wake::cfg.raster = xFXRibbon::get_raster(HASH_fx_streak1);
 }
+#endif
 
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::reset_models()
@@ -2034,12 +2458,16 @@ void zNPCBossOmnidroid::reset_models()
     xLightKit* lightkit = model->LightKit;
     clawrang_type* it = clawrangs, * end = it + MAX_CLAWRANG;
 
+#if !IN_JUL19
     shadow_model->LightKit = lightkit;
     ball_model->LightKit = lightkit;
+#endif
 
     for (; it != end; ++it) {
         xModelSetLightKit(it->claw_model, lightkit);
+#if !IN_JUL19
         xModelSetLightKit(it->blur_model, lightkit);
+#endif
     }
 }
 
@@ -2054,15 +2482,19 @@ void zNPCBossOmnidroid::set_state(state_enum state, bool force)
     active_state = states[state];
     active_state->enter();
     state_time = 0.0f;
+#if !IN_JUL19
     action_chosen.action = ACTION_INVALID;
+#endif
 }
 
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::refresh_collision_volumes()
 {
+#if !IN_JUL19
     F32 scale = 5.0f * tweak::scale[variant];
     camcollModel->Scale = scale;
     bound.sph.r = 1.05f * collModel->Data->boundingSphere.radius * scale;
+#endif
 
     xMat4x3& coll_mat = *(xMat4x3*)camcollModel->Mat;
     xModelGetBoneMat((xMat3x3&)coll_mat, *boss->model, 3);
@@ -2094,10 +2526,12 @@ void zNPCBossOmnidroid::transform_anim(xAnimPlay* play, xQuat* quat, xVec3* tran
         lit->transform_anim(play, quat, tran, boneCount);
     }
 
+#if !IN_JUL19
     clawrang_type* cit = clawrangs, * cend = cit + MAX_CLAWRANG;
     for (; cit != cend; ++cit) {
         cit->transform_anim(play, quat, tran, boneCount);
     }
+#endif
 }
 
 // GUESSED NAMES: args, locals
@@ -2118,11 +2552,13 @@ void zNPCBossOmnidroid::post_animate(F32 dt)
     active_state->post_animate(dt);
 }
 
+#if !IN_JUL19
 // GUESSED NAMES: args
 void zNPCBossOmnidroid::post_move(F32 dt)
 {
     active_state->post_move(dt);
 }
+#endif
 
 // GUESSED NAMES: play
 void zNPCBossOmnidroid::reorient_bones(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bones)
@@ -2213,7 +2649,11 @@ void zNPCBossOmnidroid::reorient_bones(xAnimPlay* play, xQuat* quat, xVec3* tran
 void zNPCBossOmnidroid::eval_leg_points(xVec3* points, S32 leg, S32 bone)
 {
     for (S32 i = 0; i < MAX_LEG; i++) {
+#if IN_JUL19
+        set_facing(i, true);
+#else
         set_facing(i, 0.0f);
+#endif
         xModelEval(model);
         S32 index = get_leg_index(leg);
         points[i] = ((xMat4x3*)model->Mat)[tweak::legs::first_bone[index] + bone].pos;
@@ -2224,13 +2664,18 @@ void zNPCBossOmnidroid::eval_leg_points(xVec3* points, S32 leg, S32 bone)
 void zNPCBossOmnidroid::eval_leg_matrices(xMat4x3* mats, S32 leg, S32 bone)
 {
     for (S32 i = 0; i < MAX_LEG; i++) {
+#if IN_JUL19
+        set_facing(i, true);
+#else
         set_facing(i, 0.0f);
+#endif
         xModelEval(model);
         S32 index = get_leg_index(leg);
         mats[i] = ((xMat4x3*)model->Mat)[tweak::legs::first_bone[index] + bone];
     }
 }
 
+#if !IN_JUL19
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::refresh_simple_shadow()
 {
@@ -2260,9 +2705,7 @@ void zNPCBossOmnidroid::pause()
         xSndMgrStop(ambience_sound);
     }
 
-#if !IN_JUL19
     rubble_system.set_visible(false);
-#endif
 }
 
 void zNPCBossOmnidroid::unpause()
@@ -2270,10 +2713,9 @@ void zNPCBossOmnidroid::unpause()
     flag.paused = false;
     ambience_sound =
         xSndMgrPlay(xSndMgrGetSoundGroup(HASH_omni_ambience_loop), xSnd_UNIQUE | xSnd_FOLLOW, xEntGetCenter(this));
-#if !IN_JUL19
     rubble_system.set_visible(true);
-#endif
 }
+#endif
 
 // GUESSED NAMES: args, locals
 bool zNPCBossOmnidroid::sphere_hits_player(const xSphere& sphere)
@@ -2347,14 +2789,112 @@ namespace
     }
 } // namespace
 
+#if IN_JUL19
+// GUESSED NAMES: dx, dz, locals
+void zNPCBossOmnidroid::hurt_player(S32 damage, F32 knockback, F32 dx, F32 dz)
+{
+    zCombatDamageInfo bramage;
+    bramage.from = boss;
+    bramage.damage = damage;
+    bramage.source = zHS_KNOCKBACK;
+    bramage.target = zHT_GENERAL;
+    bramage.hitLocation = xEntGetFrame(ZPLAYER)->pos;
+
+    F32 yaw = xatan2(dx, dz);
+    F32 xdir = isin(yaw);
+    F32 zdir = icos(yaw);
+    F32 sin_pitch = isin(DEG2RAD(40.0f));
+    F32 cos_pitch = icos(DEG2RAD(40.0f));
+    bramage.knockback.assign(cos_pitch * (knockback * xdir), knockback * sin_pitch, cos_pitch * (knockback * zdir));
+
+    ZPLAYER->Damage(bramage);
+}
+
+// GUESSED NAMES: from, locals
+void zNPCBossOmnidroid::hurt_player(S32 damage, F32 knockback, const xVec3& from)
+{
+    const xVec3& p1 = xEntGetFrame(ZPLAYER)->pos;
+    hurt_player(damage, knockback, p1.x - from.x, p1.z - from.z);
+}
+
+// GUESSED NAMES: args, locals
+void zNPCBossOmnidroid::damage_scene(const xSphere& sphere, S32 damage)
+{
+    xEnt* hits[32];
+    S32 hits_size = gather_sphere_hits(hits, 32, sphere);
+    if (hits_size > 0) {
+        F32 param[6] = { damage, zHS_GENERAL };
+        xEnt** it = hits;
+        xEnt** end = hits + hits_size;
+        for (; it != end; ++it) {
+            zEntEvent(this, *it, eEventHit, param);
+        }
+    }
+}
+
+// GUESSED NAMES: args, locals
+void zNPCBossOmnidroid::damage_scene(const xRay3& ray, S32 damage)
+{
+    xEnt* hits[32];
+    S32 hits_size = gather_ray_hits(hits, 32, ray);
+    if (hits_size > 0) {
+        F32 param[6] = { damage, zHS_GENERAL };
+        xEnt** it = hits;
+        xEnt** end = hits + hits_size;
+        for (; it != end; ++it) {
+            zEntEvent(this, *it, eEventHit, param);
+        }
+    }
+}
+
+// GUESSED NAMES: dx, dz
+void zNPCBossOmnidroid::damage_all(const xSphere& sphere, S32 damage, F32 knockback, F32 dx, F32 dz)
+{
+    if (sphere_hits_player(sphere)) {
+        hurt_player(damage, knockback, dx, dz);
+    }
+
+    damage_scene(sphere, damage);
+}
+
+// GUESSED NAMES: from
+void zNPCBossOmnidroid::damage_all(const xSphere& sphere, S32 damage, F32 knockback, const xVec3& from)
+{
+    const xVec3& p1 = xEntGetFrame(ZPLAYER)->pos;
+    damage_all(sphere, damage, knockback, p1.x - from.x, p1.z - from.z);
+}
+
+// GUESSED NAMES: args
+void zNPCBossOmnidroid::damage_all(const xBound& bound, S32 damage, F32 knockback, F32 dx, F32 dz)
+{
+    if (bound_hits_player(bound)) {
+        hurt_player(damage, knockback, dx, dz);
+    }
+}
+
+// GUESSED NAMES: ray, dx, dz
+void zNPCBossOmnidroid::damage_all(const xRay3& ray, S32 damage, F32 knockback, F32 dx, F32 dz)
+{
+    if (ray_hits_player(ray)) {
+        hurt_player(damage, knockback, dx, dz);
+    }
+
+    damage_scene(ray, damage);
+}
+
+// GUESSED NAMES: ray, from
+void zNPCBossOmnidroid::damage_all(const xRay3& ray, S32 damage, F32 knockback, const xVec3& from)
+{
+    const xVec3& p1 = xEntGetFrame(ZPLAYER)->pos;
+    damage_all(ray, damage, knockback, p1.x - from.x, p1.z - from.z);
+}
+#else
 // GUESSED NAMES: sin_pitch, cos_pitch
 bool zNPCBossOmnidroid::hurt_player(S32 damage, F32 knockback, F32 xdir, F32 zdir, zHitSource source, F32 sin_pitch,
                                     F32 cos_pitch)
 {
     zCombatDamageInfo bramage;
-#if !IN_JUL19
     bramage.flags = 1;
-#endif
     bramage.from = boss;
     bramage.damage = damage;
     bramage.source = source;
@@ -2526,6 +3066,7 @@ void zNPCBossOmnidroid::colltemp_restore()
         }
     }
 }
+#endif
 
 // GUESSED NAMES: args, locals
 bool zNPCBossOmnidroid::player_in_cylinder(F32 min_radius, F32 max_radius, F32 predict_time)
@@ -2533,7 +3074,11 @@ bool zNPCBossOmnidroid::player_in_cylinder(F32 min_radius, F32 max_radius, F32 p
     F32 x, z;
     if (predict_time > 0.0f) {
         xVec3 loc;
+#if IN_JUL19
+        ZPLAYER->Predict(&loc, predict_time, 1.0f, true);
+#else
         player_predict(loc, predict_time, 1.0f, true);
+#endif
         x = loc.x;
         z = loc.z;
     } else {
@@ -2551,11 +3096,13 @@ bool zNPCBossOmnidroid::player_in_cylinder(F32 min_radius, F32 max_radius, F32 p
 
 namespace
 {
+#if !IN_JUL19
     // GUESSED NAMES: args
     void player_predict(xVec3& loc, F32 time, F32 lead, bool turn)
     {
         ZPLAYER->Predict(&loc, time, lead, turn);
     }
+#endif
 } // namespace
 
 void zNPCBossOmnidroid::reset_facing()
@@ -2567,6 +3114,9 @@ void zNPCBossOmnidroid::reset_facing()
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::update_facing(F32 dt)
 {
+#if IN_JUL19
+    F32 dblend = 2.5f * dt;
+#else
     if (facing.blend_time <= 0.0f) {
         facing.current = facing.next;
         facing.blend = 1.0f;
@@ -2574,6 +3124,7 @@ void zNPCBossOmnidroid::update_facing(F32 dt)
     }
 
     F32 dblend = 1.0f / facing.blend_time * dt;
+#endif
     facing.blend += dblend;
     if (facing.blend >= 1.0f) {
         if (facing.next != facing.current) {
@@ -2588,6 +3139,7 @@ void zNPCBossOmnidroid::update_facing(F32 dt)
     }
 }
 
+#if !IN_JUL19
 // GUESSED NAMES: locals
 F32 zNPCBossOmnidroid::get_facing_blend_time() const
 {
@@ -2603,9 +3155,15 @@ F32 zNPCBossOmnidroid::get_facing_blend_time() const
 
     return time;
 }
+#endif
 
+#if IN_JUL19
+void zNPCBossOmnidroid::set_facing(S32 to, bool immediate)
+#else
 void zNPCBossOmnidroid::set_facing(S32 to, F32 blend_time)
+#endif
 {
+#if !IN_JUL19
     if (blend_time < 0.0f) {
         blend_time = 0.4f;
     }
@@ -2614,8 +3172,13 @@ void zNPCBossOmnidroid::set_facing(S32 to, F32 blend_time)
     if (to < 0) {
         to += MAX_LEG;
     }
+#endif
 
+#if IN_JUL19
+    if (immediate) {
+#else
     if (blend_time <= 0.0f) {
+#endif
         facing.prev = facing.current;
         facing.current = to;
         facing.next = facing.current;
@@ -2636,13 +3199,17 @@ void zNPCBossOmnidroid::set_facing(S32 to, F32 blend_time)
         facing.next = to;
     }
 
+#if !IN_JUL19
     facing.blend_time = blend_time;
+#endif
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::cancel_next_facing()
 {
     facing.next = facing.current;
 }
+#endif
 
 // GUESSED NAMES: args
 void zNPCBossOmnidroid::update_auto_facing(F32 dt)
@@ -2660,7 +3227,11 @@ void zNPCBossOmnidroid::update_auto_facing(F32 dt)
         if (new_facing < 0) {
             new_facing += MAX_LEG;
         }
+#if IN_JUL19
+        set_facing(new_facing, false);
+#else
         set_facing(new_facing, -1.0f);
+#endif
     }
 }
 
@@ -2668,14 +3239,55 @@ void zNPCBossOmnidroid::update_auto_facing(F32 dt)
 S32 zNPCBossOmnidroid::get_nearest_facing(const xVec3& target, F32 yaw_offset) const
 {
     F32 target_yaw = get_yaw_to_target(target);
+#if IN_JUL19
+    F32 yaw = yaw_offset + xatan2(mat.at.x, mat.at.z);
+    F32 facing_yaw = yaw + 2.0f * M_PI / MAX_LEG * facing.current; // GUESSED NAME
+    F32 dyaw = xrmod(M_PI + (target_yaw - facing_yaw)) - M_PI; // GUESSED NAME
+    S32 nearest = (S32)(MAX_LEG / (2.0f * M_PI) * xrmod(target_yaw - yaw) + 0.5f);
+#else
     F32 yaw = xatan2(mat.at.x, mat.at.z);
     S32 nearest = (S32)(MAX_LEG / (2.0f * M_PI) * xrmod(target_yaw - (yaw_offset + yaw)) + 0.5f);
     nearest %= MAX_LEG;
+#endif
     if (nearest < 0) {
         nearest += MAX_LEG;
     }
     return nearest;
 }
+
+#if IN_JUL19
+// GUESSED NAMES: locals
+void zNPCBossOmnidroid::setup_sequences()
+{
+    sequences[SEQUENCE_START] = &start_sequence;
+    sequences[SEQUENCE_V08_PHASE0] = &v08_phase0_sequence;
+    sequences[SEQUENCE_V08_PHASE1] = &v08_phase1_sequence;
+    sequences[SEQUENCE_V08_PHASE2] = &v08_phase2_sequence;
+    sequences[SEQUENCE_V08_PHASE3] = &v08_phase3_sequence;
+    sequences[SEQUENCE_V08_PHASE4] = &v08_phase4_sequence;
+
+    sequence_type** it = sequences;
+    sequence_type** end = it + MAX_SEQUENCE;
+    for (; it != end; ++it) {
+        (*it)->id = (sequence_enum)(it - sequences);
+        (*it)->setup();
+    }
+}
+
+// GUESSED NAMES: locals
+void zNPCBossOmnidroid::reset_sequences()
+{
+    sequence_type** it = sequences;
+    sequence_type** end = it + MAX_SEQUENCE;
+    for (; it != end; ++it) {
+        (*it)->reset();
+    }
+
+    sequence_stack[0] = sequences[SEQUENCE_START];
+    sequence_stack_size = 1;
+    sequence_stack[0]->enter();
+}
+#endif
 
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::setup_states()
@@ -2694,7 +3306,9 @@ void zNPCBossOmnidroid::setup_states()
     states[STATE_CLAW_SWING] = &claw_swing_state;
     states[STATE_STAB] = &stab_state;
     states[STATE_BEATIT] = &beatit_state;
+#if !IN_JUL19
     states[STATE_DEATH] = &death_state;
+#endif
 
     state_type** it = states;
     state_type** end = it + MAX_STATE;
@@ -2741,7 +3355,9 @@ void zNPCBossOmnidroid::setup_actions()
     actions[ACTION_CLAW_SWING] = &claw_swing_action;
     actions[ACTION_STAB] = &stab_action;
     actions[ACTION_BEATIT] = &beatit_action;
+#if !IN_JUL19
     actions[ACTION_COOLDOWN] = &cooldown_action;
+#endif
     actions[ACTION_NEAR_BEATIT] = &near_beatit_action;
     actions[ACTION_JUMP_NEAR] = &jump_near_action;
     actions[ACTION_JUMP_AWAY] = &jump_away_action;
@@ -2759,7 +3375,9 @@ void zNPCBossOmnidroid::setup_actions()
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::reset_actions()
 {
+#if !IN_JUL19
     action_chosen.action = ACTION_INVALID;
+#endif
 
     action_type** it = actions;
     action_type** end = it + MAX_ACTION;
@@ -2767,8 +3385,10 @@ void zNPCBossOmnidroid::reset_actions()
         (*it)->reset();
     }
 
+#if !IN_JUL19
     action_history_start = 0;
     action_history_size = 0;
+#endif
 }
 
 // GUESSED NAMES: locals
@@ -2844,6 +3464,7 @@ void zNPCBossOmnidroid::update_legs(F32 dt)
     }
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::reset_bolts()
 {
     bolt.hit_player_timer = 0.0f;
@@ -2866,7 +3487,6 @@ bool zNPCBossOmnidroid::allow_rubble_pickup_spawn(const xVec3& loc)
     return boss->within_arena(loc, 0.0f);
 }
 
-#if !IN_JUL19
 void zNPCBossOmnidroid::set_rubble_config(z::rubble_system_config& cfg)
 {
     static const U32 health_pickup_types[6] = {
@@ -2931,7 +3551,7 @@ void zNPCBossOmnidroid::setup_rubble()
     z::rubble_system_config cfg;
 #if IN_JUL19
     cfg.bomb_model_id = HASH_prop_rock_throw_NI_a;
-    cfg.bomb_scale = tweak::rubble_bomb::scale[variant];
+    cfg.bomb_scale = tweak::rock_bomb::scale[variant];
 
     switch (variant) {
     case VARIANT_08:
@@ -2955,6 +3575,29 @@ void zNPCBossOmnidroid::setup_rubble()
 
 void zNPCBossOmnidroid::setup_bolt_emitter()
 {
+#if IN_JUL19
+    bolt.init(64, "NPC|boss|omnidroid|laser_bolts|", false);
+    bolt.set_texture(HASH_spark_single2);
+
+    xLaserBoltEmitter::config& cfg = bolt.cfg; // GUESSED NAME
+    cfg.flags = xLaserBoltEmitter::FLAG_BRIGHT;
+    cfg.radius = 0.1f;
+    cfg.length = 2.0f;
+    cfg.vel = 40.0f;
+    cfg.fade_dist = 30.0f;
+    cfg.kill_dist = 40.0f;
+    cfg.safe_dist = 1.0f;
+    cfg.hit_radius = 0.1f;
+    cfg.rand_ang = 0.0f;
+    cfg.scar_life = 0.0f;
+    cfg.bolt_uv[0].assign(0.0f, 0.0f);
+    cfg.bolt_uv[1].assign(1.0f, 1.0f);
+    cfg.hit_interval = 1;
+    cfg.damage = 1.0f;
+    cfg.blend_src = rwBLENDONE;
+    cfg.blend_dst = rwBLENDONE;
+    bolt.refresh_config();
+#else
     static const xDecalEmitter::curve_node trail_curve[2] = {
         { 0.0f, { 0xFF, 0xFF, 0xFF, 0xFF }, 0.5f },
         { 1.0f, { 0xFF, 0xFF, 0xFF, 0x00 }, 0.0f }
@@ -2978,16 +3621,12 @@ void zNPCBossOmnidroid::setup_bolt_emitter()
     cfg.bolt_uv[1].assign(1.0f, 1.0f);
     cfg.hit_interval = 1;
     cfg.damage = 8.0f;
-#if !IN_JUL19
     cfg.knockback = 20.0f;
     cfg.knockback_pitch = DEG2RAD(40.0f);
-#endif
     cfg.blend_src = rwBLENDONE;
     cfg.blend_dst = rwBLENDONE;
     bolt.laser.refresh_config();
-#if !IN_JUL19
     bolt.laser.set_owner(this);
-#endif
 
     bolt.trail.init(255, NULL);
     bolt.trail.set_curve(trail_curve, ARRAY_LENGTH(trail_curve));
@@ -3000,29 +3639,23 @@ void zNPCBossOmnidroid::setup_bolt_emitter()
     bolt.trail.refresh_config();
     bolt.trail.add_tweaks("NPC|boss|omnidroid|bolts|trail|");
 
-#if !IN_JUL19
     bolt.launch_effect[0].type = xLaserBoltEmitter::FX_TYPE_SOUND;
     bolt.launch_effect[0].data.sound = xSndMgrGetSoundGroup(HASH_Omni_bolt_fire);
-#endif
     bolt.laser.attach_effects(xLaserBoltEmitter::FX_WHEN_LAUNCH, bolt.launch_effect, ARRAY_LENGTH(bolt.launch_effect));
 
     bolt.head_effect[0].type = xLaserBoltEmitter::FX_TYPE_DECAL_DIST;
     bolt.head_effect[0].orient = xLaserBoltEmitter::FX_ORIENT_PATH;
     bolt.head_effect[0].rate = 2.0f;
     bolt.head_effect[0].data.decal = &bolt.trail;
-#if !IN_JUL19
     bolt.head_effect[1].type = xLaserBoltEmitter::FX_TYPE_SOUND;
     bolt.head_effect[1].data.sound = xSndMgrGetSoundGroup(HASH_Omni_bolt_loop);
-#endif
     bolt.laser.attach_effects(xLaserBoltEmitter::FX_WHEN_HEAD, bolt.head_effect, ARRAY_LENGTH(bolt.head_effect));
 
     bolt.impact_effect[0].type = xLaserBoltEmitter::FX_TYPE_CALLBACK;
     bolt.impact_effect[0].data.callback.fp = bolt_impact_callback;
     bolt.impact_effect[0].data.callback.context = NULL;
-#if !IN_JUL19
     bolt.impact_effect[1].type = xLaserBoltEmitter::FX_TYPE_SOUND;
     bolt.impact_effect[1].data.sound = xSndMgrGetSoundGroup(HASH_Omni_bolt_impact);
-#endif
     bolt.laser.attach_effects(xLaserBoltEmitter::FX_WHEN_IMPACT, bolt.impact_effect, ARRAY_LENGTH(bolt.impact_effect));
 
     bolt.impact_explosion = zExplosion::find_type(HASH_Omnidroid_Bolt_Impact);
@@ -3036,25 +3669,21 @@ void zNPCBossOmnidroid::setup_bolt_emitter()
     bolt.decal_env_curve.add_tweaks("NPC|boss|omnidroid|bolts|decal_env|anim|", (const char**)xDecal::animix_labels);
 
     refresh_bolt_decals();
+#endif
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::refresh_bolt_decals()
 {
-#if !IN_JUL19
     xDecal::set_default_emit_context(bolt.decal_player);
-#endif
     bolt.decal_player.owner = IDTAG('O','M','N','1');
     bolt.decal_player.blend_mode = xDecal::BLEND_MODE_BRIGHT;
     bolt.decal_player.curve = &bolt.decal_player_curve;
     bolt.decal_player.flags = xDecal::emit_context::FLAG_ANIM_COLOR | xDecal::emit_context::FLAG_ANIM_UV;
-#if !IN_JUL19
     bolt.decal_player.hard_max_owned = 4;
     bolt.decal_player.max_owned = 0;
-#endif
     bolt.decal_player.life = 6.0f;
-#if !IN_JUL19
     bolt.decal_player.accel_aging = 0.0f;
-#endif
     bolt.decal_player.max_dist = 1.2f;
     bolt.decal_player.size.x = 0.65f;
     bolt.decal_player.size.y = 0.65f;
@@ -3064,21 +3693,15 @@ void zNPCBossOmnidroid::refresh_bolt_decals()
     bolt.decal_player.uv[1].x = 0.9f;
     bolt.decal_player.uv[1].y = 0.9f;
 
-#if !IN_JUL19
     xDecal::set_default_emit_context(bolt.decal_env);
-#endif
     bolt.decal_env.owner = IDTAG('O','M','N','2');
     bolt.decal_env.blend_mode = xDecal::BLEND_MODE_BRIGHT;
     bolt.decal_env.curve = &bolt.decal_env_curve;
     bolt.decal_env.flags = xDecal::emit_context::FLAG_ANIM_COLOR | xDecal::emit_context::FLAG_ANIM_UV;
-#if !IN_JUL19
     bolt.decal_env.hard_max_owned = 0;
     bolt.decal_env.max_owned = 0;
-#endif
     bolt.decal_env.life = 4.0f;
-#if !IN_JUL19
     bolt.decal_env.accel_aging = 0.0f;
-#endif
     bolt.decal_env.max_dist = 1.0f;
     bolt.decal_env.size.x = 2.0f;
     bolt.decal_env.size.y = 2.0f;
@@ -3339,17 +3962,13 @@ void zNPCBossOmnidroid::setup_impact_decal()
 
 void zNPCBossOmnidroid::refresh_impact_decal(xDecal::emit_context& decal, F32 scale)
 {
-#if !IN_JUL19
     xDecal::set_default_emit_context(decal);
-#endif
     scale *= tweak::scale[boss->variant];
     const impact_decal_config& cfg = tweak::impact_decal::cfg[boss->variant];
     decal.owner = IDTAG('O','M','N','3');
     decal.flags = xDecal::emit_context::FLAG_ANIM_COLOR;
     decal.priority = 0;
-#if !IN_JUL19
     decal.max_owned = 5;
-#endif
     decal.life = cfg.life;
     decal.max_dist = 0.5f;
     decal.size.x = cfg.size_x * scale;
@@ -3362,13 +3981,11 @@ void zNPCBossOmnidroid::refresh_impact_decal(xDecal::emit_context& decal, F32 sc
 
     if (cfg.pause_time >= 0.0f) {
         decal.flags |= xDecal::emit_context::FLAG_PAUSE;
-#if !IN_JUL19
         if (cfg.pause_time <= cfg.life) {
             decal.pause_time = cfg.pause_time;
         } else {
             decal.pause_time = cfg.life;
         }
-#endif
     }
 
     const xDecal::curve_node* node = (const xDecal::curve_node*)decal.curve->get_curve();
@@ -3380,9 +3997,27 @@ void zNPCBossOmnidroid::refresh_impact_decal(xDecal::emit_context& decal, F32 sc
         }
     }
 }
+#endif
 
 void zNPCBossOmnidroid::refresh_phase()
 {
+#if IN_JUL19
+    S32 phases = variant_phases[variant];
+    S32 rounds = phases / 2 + 1;
+    F32 phase_health[2] = { (tweak::max_health[variant] - 10.0f * (rounds - 1)) / rounds, 10.0f };
+    F32 health_lost = hurt;
+    S32 new_phase = 0;
+
+    for (; new_phase < phases; new_phase++) {
+        health_lost -= phase_health[new_phase & 1];
+        if (health_lost <= 0.0f) {
+            break;
+        }
+    }
+
+    phase = new_phase;
+    ZPLAYER->pBossMeter->set_stage_completed(new_phase);
+#else
     if (flag.phase_locked) {
         return;
     }
@@ -3405,8 +4040,58 @@ void zNPCBossOmnidroid::refresh_phase()
 
         active_state->phase_change();
     }
+#endif
 }
 
+#if IN_JUL19
+// GUESSED NAMES: args
+void zNPCBossOmnidroid::hit_body(F32 damage, zHitSource source)
+{
+}
+
+// GUESSED NAMES: args
+void zNPCBossOmnidroid::hit_head(S32 index, F32 damage, zHitSource source)
+{
+    if (flag.invulnerable) {
+        return;
+    }
+
+    hit_state.where = index == 0 ? HIT_WHERE_HEAD_TOP : HIT_WHERE_HEAD_BOTTOM;
+    hurt += 0.5f * damage;
+    refresh_phase();
+    set_state(STATE_HIT, true);
+}
+
+// GUESSED NAMES: args
+void zNPCBossOmnidroid::hit_leg(S32 index, F32 damage, zHitSource source)
+{
+    if (flag.invulnerable) {
+        return;
+    }
+
+    hurt += 0.25f * damage;
+    refresh_phase();
+    hit_state.where = damage >= 15.0f ? HIT_WHERE_HEAVY : HIT_WHERE_LIGHT;
+    hit_state.index = index;
+    set_state(STATE_HIT, true);
+}
+
+// GUESSED NAMES: args
+void zNPCBossOmnidroid::hit_claw(S32 index, F32 damage, zHitSource source)
+{
+    if (flag.invulnerable) {
+        return;
+    }
+
+    hurt += 0.25f * damage;
+    refresh_phase();
+    hit_state.where = damage >= 15.0f ? HIT_WHERE_HEAVY : HIT_WHERE_LIGHT;
+    hit_state.index = index;
+    set_state(STATE_HIT, true);
+}
+#endif
+
+#if !IN_JUL19
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::refresh_hud()
 {
@@ -3629,6 +4314,7 @@ bool zNPCBossOmnidroid::hit_finished() const
 {
     return hit_context.response_state == HIT_RESPONSE_NONE;
 }
+#endif
 
 // GUESSED NAMES: args, locals
 void zNPCBossOmnidroid::get_scaled_matrix(xMat4x3& scaled_mat) const
@@ -3639,7 +4325,11 @@ void zNPCBossOmnidroid::get_scaled_matrix(xMat4x3& scaled_mat) const
 }
 
 // GUESSED NAMES: args, locals
+#if IN_JUL19
+void zNPCBossOmnidroid::clamp_by_arena(xVec3& loc) const
+#else
 void zNPCBossOmnidroid::clamp_by_arena_circle(xVec3& loc) const
+#endif
 {
     F32 dx = loc.x - arena.center.x;
     F32 dz = loc.z - arena.center.z;
@@ -3653,6 +4343,7 @@ void zNPCBossOmnidroid::clamp_by_arena_circle(xVec3& loc) const
     loc.z = arena.center.z + dz * scale;
 }
 
+#if !IN_JUL19
 bool zNPCBossOmnidroid::clamp_by_arena_extent(xVec3& loc, F32 expand) const
 {
     if (boss->within_arena(loc, expand)) {
@@ -3807,6 +4498,7 @@ bool zNPCBossOmnidroid::within_arena(F32 Cx, F32 Cz, F32 expand) const
 
     return in != 0;
 }
+#endif
 
 // GUESSED NAMES: args
 F32 zNPCBossOmnidroid::get_yaw_to_target(const xVec3& target) const
@@ -3819,6 +4511,14 @@ F32 zNPCBossOmnidroid::get_body_radius() const
     return 2.4f * tweak::scale[variant];
 }
 
+#if IN_JUL19
+F32 zNPCBossOmnidroid::get_ground_y() const
+{
+    return -0.5f + arena.center.y;
+}
+#endif
+
+#if !IN_JUL19
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::refresh_ground_y()
 {
@@ -3852,6 +4552,7 @@ void zNPCBossOmnidroid::update_targetting()
     F32 min_dist = tweak::heads::target_dist_min[variant];
     flag.targetted = xsqr(dx) + xsqr(dz) < xsqr(min_dist);
 }
+#endif
 
 // GUESSED NAMES: locals
 S32 zNPCBossOmnidroid::at_perch() const
@@ -3877,14 +4578,23 @@ bool zNPCBossOmnidroid::near_player() const
     const xVec3* center = xEntGetCenter(ZPLAYER);
     F32 dx = mat.pos.x - center->x;
     F32 dz = mat.pos.z - center->z;
+#if IN_JUL19
+    return xsqr(dx) + xsqr(dz) <= xsqr(8.0f);
+#else
     F32 dist = 12.0f * tweak::scale[boss->variant];
     return xsqr(dx) + xsqr(dz) <= xsqr(dist);
+#endif
 }
 
 void zNPCBossOmnidroid::die()
 {
     flag.dead = true;
+#if IN_JUL19
+    flags &= (U8)~k_XENT_IS_VISIBLE;
+    xGridRemove(&gridb);
+#else
     flag.ready_to_die = false;
+#endif
 
     zCamPlayer* player_cam = zCamGetDefault();
     player_cam->reset_secondary_target();
@@ -3911,10 +4621,13 @@ void zNPCBossOmnidroid::die()
     }
 
     ZPLAYER->pBossMeter->set_stage_count(0);
+#if !IN_JUL19
     stats::add("Killed", 1.0f);
+#endif
     zEntEvent(this, eEventDeath);
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::get_stomp_placement(xVec3* loc, xVec3* vel, S32 size, const xVec3& center, F32 radius,
                                             F32 xzvel_min, F32 xzvel_max, F32 yvel_min, F32 yvel_max) const
 {
@@ -3968,7 +4681,6 @@ bool zNPCBossOmnidroid::check_hit_connect(xEnt& ent, zCombatDamageInfo& info) co
 // GUESSED NAMES: locals
 F32 zNPCBossOmnidroid::gimme_throw_delay() const
 {
-#if !IN_JUL19
     for (z::rubble_system::chunk_list::node_type *rc = boss->rubble_system.rubble_chunks.begin(),
                                                  *end_rc = boss->rubble_system.rubble_chunks.end();
          rc != end_rc; rc = rc->next) {
@@ -3983,16 +4695,20 @@ F32 zNPCBossOmnidroid::gimme_throw_delay() const
 
         return 0.1f + t;
     }
-#endif
 
     return 0.0f;
 }
+#endif
 
 zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::next_state()
 {
     start_choice();
     add_choices(standard_action_choices);
     add_choices(phase_action_choices[variant][phase]);
+#if IN_JUL19
+    action_type* action = actions[make_choice()];
+    action->initiate();
+#else
     action_chosen = make_choice();
 
     action_type* action = actions[action_chosen.action];
@@ -4000,10 +4716,12 @@ zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::next_state()
     if (action->historically_significant()) {
         add_action_history(action_chosen);
     }
+#endif
 
     return action->get_state();
 }
 
+#if !IN_JUL19
 // GUESSED NAMES: args
 void zNPCBossOmnidroid::add_action_history(const action_choice_data& choice)
 {
@@ -4067,6 +4785,7 @@ S32 zNPCBossOmnidroid::get_last_usage(action_enum action, S32 history) const
 
     return history;
 }
+#endif
 
 void zNPCBossOmnidroid::start_choice()
 {
@@ -4079,6 +4798,7 @@ void zNPCBossOmnidroid::add_choices(const action_choice_data* action_choices)
     for (const action_choice_data* choice = action_choices; choice->action != ACTION_INVALID; choice++) {
         action_type* action = actions[choice->action];
         action->refresh();
+#if !IN_JUL19
         if (choice->probability < 0.0f) {
             continue;
         }
@@ -4087,6 +4807,7 @@ void zNPCBossOmnidroid::add_choices(const action_choice_data* action_choices)
         if (probability < 0.0f) {
             continue;
         }
+#endif
 
         S32 priority = action->priority();
         if (priority < choice_priority) {
@@ -4103,39 +4824,59 @@ void zNPCBossOmnidroid::add_choices(const action_choice_data* action_choices)
         }
 
         choices[choices_size] = *choice;
+#if !IN_JUL19
         choices[choices_size].probability = probability;
+#endif
         choices_size++;
     }
 }
 
+#if IN_JUL19
+zNPCBossOmnidroid::action_enum zNPCBossOmnidroid::make_choice()
+#else
 zNPCBossOmnidroid::action_choice_data& zNPCBossOmnidroid::make_choice()
+#endif
 {
     action_choice_data* choice = choices;
     action_choice_data* end_choice = choices + choices_size;
     F32 total_probability = 0.0f;
     for (; choice != end_choice; choice++) {
+#if IN_JUL19
+        choice->probability = actions[choice->action]->adjust_probability(choice->probability);
+#endif
         total_probability += choice->probability;
     }
 
     F32 rval = total_probability * xurand();
     for (choice = choices; choice != end_choice; choice++) {
         if (rval <= choice->probability) {
+#if IN_JUL19
+            return choice->action;
+#else
             return *choice;
+#endif
         }
 
         rval -= choice->probability;
     }
 
+#if IN_JUL19
+    return end_choice[-1].action;
+#else
     return end_choice[-1];
+#endif
 }
 
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::head_type::setup()
 {
+#if !IN_JUL19
     S32 index = this - boss->heads;
     flags = 0;
+#endif
     eye_model = _load_model(HASH_omni_eye, tweak::scale[boss->variant]);
     setup_collision();
+#if !IN_JUL19
     flare_raster = load_raster(HASH_omni_beam_flare);
     hit_explosion.type = tweak::heads::hit_explosion[index].type == 0
                              ? -1
@@ -4156,10 +4897,12 @@ void zNPCBossOmnidroid::head_type::setup()
         } curve_bottom[4] = { { 0.0f, 1.0f }, { 0.2f, 0.0f }, { 0.7f, 0.0f }, { 1.7f, 1.0f } };
         hit_anim.curve.reset(1, curve_bottom, ARRAY_LENGTH(curve_bottom));
     }
+#endif
 }
 
 void zNPCBossOmnidroid::head_type::reset()
 {
+#if !IN_JUL19
     if (flags & 0x20) {
         zThrowableSystemRemoveTarget(&throw_target);
     }
@@ -4167,12 +4910,15 @@ void zNPCBossOmnidroid::head_type::reset()
     if (flags & 0x80) {
         hit_explosion.emitter.stop();
     }
+#endif
 
     flags = 0;
     flags |= 0x1;
     yaw_goal = 0.0f;
     pitch_goal = 0.0f;
+#if !IN_JUL19
     reset_turn_speed();
+#endif
 }
 
 void zNPCBossOmnidroid::head_type::post_reset()
@@ -4196,8 +4942,10 @@ void zNPCBossOmnidroid::head_type::update(F32 dt)
         target = *xEntGetCenter(ZPLAYER);
     }
 
+#if !IN_JUL19
     update_hit_anim(dt);
     update_hit_explosion(dt);
+#endif
     update_height(dt);
     apply_height();
     refresh_goal();
@@ -4217,6 +4965,7 @@ void zNPCBossOmnidroid::head_type::update(F32 dt)
 
     refresh_collision();
 
+#if !IN_JUL19
     bool targetable = (flags & 0x2) && !boss->flag.invulnerable && !boss->flag.targetted &&
                       this == &boss->get_top_head();
     if (targetable && !(flags & 0x20)) {
@@ -4228,6 +4977,7 @@ void zNPCBossOmnidroid::head_type::update(F32 dt)
     }
 
     xModelGetBoneLocationScaled(eye_loc, *boss->model, tweak::heads::eye_bone[this - boss->heads]);
+#endif
 }
 
 // GUESSED NAMES: locals
@@ -4266,14 +5016,20 @@ void zNPCBossOmnidroid::head_type::get_eye_surface_loc(xVec3& loc) const
     xMat4x3Toworld(&loc, &mat, &tweak::heads::eye_surface_offset);
 }
 
+#if !IN_JUL19
 // GUESSED NAMES: args
 void zNPCBossOmnidroid::head_type::get_eye_matrix(xMat3x3& mat) const
 {
     xModelGetBoneMat(mat, *boss->model, tweak::heads::eye_bone[this - boss->heads]);
 }
+#endif
 
 // GUESSED NAMES: args
+#if IN_JUL19
+void zNPCBossOmnidroid::head_type::get_eye_matrix(xMat4x3& mat) const
+#else
 void zNPCBossOmnidroid::head_type::get_eye_matrix_scaled(xMat4x3& mat) const
+#endif
 {
     xModelGetBoneMatScaled(mat, *boss->model, tweak::heads::eye_bone[this - boss->heads]);
 }
@@ -4340,6 +5096,7 @@ void zNPCBossOmnidroid::head_type::reset_height(F32 blend_time)
     }
 }
 
+#if !IN_JUL19
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::head_type::play_hit_anim()
 {
@@ -4443,6 +5200,7 @@ void zNPCBossOmnidroid::head_type::update_hit_explosion(F32 dt)
         hit_explosion.emitter.update(eye_loc, dt, 1.0f - hit_explosion.time);
     }
 }
+#endif
 
 void zNPCBossOmnidroid::head_type::update_height(F32 dt)
 {
@@ -4463,6 +5221,27 @@ void zNPCBossOmnidroid::head_type::update_height(F32 dt)
 
 void zNPCBossOmnidroid::head_type::apply_height()
 {
+#if IN_JUL19
+    if (!(flags & 0x8)) {
+        return;
+    }
+
+    if (ghog.blend <= 0.0f) {
+        return;
+    }
+
+    xMat4x3* mats = (xMat4x3*)boss->model->Mat; // GUESSED NAME
+    xMat4x3& eye_mat = mats[tweak::heads::eye_bone[this - boss->heads]];
+    xVec3& body_loc = mats[3].pos;
+    xVec3 eye_offset0 = { eye_mat.pos.x - body_loc.x, eye_mat.pos.y - body_loc.y, eye_mat.pos.z - body_loc.z };
+    F32 side = eye_mat.up.dot(eye_offset0); // GUESSED NAME
+    F32 height = 2.0f + ghog.height - 0.01f;
+    xMATCH_SIGN(height, side);
+
+    xVec3 eye_offset1 = { eye_mat.up.x * height, eye_mat.up.y * height, eye_mat.up.z * height }; // GUESSED NAME
+    lerp(eye_mat.pos, eye_offset0, eye_offset1, ghog.s);
+    eye_mat.pos += body_loc;
+#else
     if (!(flags & 0x8) && !(flags & 0x10)) {
         return;
     }
@@ -4486,6 +5265,7 @@ void zNPCBossOmnidroid::head_type::apply_height()
     eye_mat.pos.x = body_loc.x + dir.x * extend;
     eye_mat.pos.y = body_loc.y + dir.y * extend;
     eye_mat.pos.z = body_loc.z + dir.z * extend;
+#endif
 }
 
 void zNPCBossOmnidroid::head_type::refresh_goal()
@@ -4498,11 +5278,22 @@ void zNPCBossOmnidroid::head_type::refresh_goal()
 
     F32 height = xabs(eye_mat.up.dot(eye_offset)); // GUESSED NAME
     if (height < 2.0f) {
+#if IN_JUL19
+        if (flags & 0x2) {
+            flags &= ~0x2;
+            zThrowableSystemRemoveTarget(&throw_target);
+        }
+#else
         flags &= ~0x2;
+#endif
         return;
     }
 
+#if IN_JUL19
+    pitch_blend = 2.0f * (height - 2.0f);
+#else
     pitch_blend = 2.222222f * (height - 2.0f);
+#endif
     if (pitch_blend > 1.0f) {
         pitch_blend = 1.0f;
     }
@@ -4516,6 +5307,26 @@ void zNPCBossOmnidroid::head_type::refresh_goal()
     F32 dx = target.x - world_eye_loc.x;
     F32 dy = target.y - world_eye_loc.y;
     F32 dz = target.z - world_eye_loc.z;
+#if IN_JUL19
+    F32 dist2 = xsqr(dx) + xsqr(dy) + xsqr(dz); // GUESSED NAME
+    if (dist2 > 0.001f) {
+        xVec3 eye_euler; // GUESSED NAME
+        xMat3x3GetEuler(&world_eye_mat, &eye_euler);
+        F32 idist = xinvsqrt(dist2); // GUESSED NAME
+        F32 target_yaw = xatan2(dx, dz); // GUESSED NAME
+        F32 target_pitch = -xasin(dy * idist); // GUESSED NAME
+        yaw_goal = xrmod(M_PI + (target_yaw - eye_euler.x)) - M_PI;
+        pitch_goal = xrmod(M_PI + (target_pitch - eye_euler.y)) - M_PI;
+        pitch_goal = CLAMP(pitch_goal, DEG2RAD(-18.0f), DEG2RAD(20.0f));
+    }
+
+    if (!(flags & 0x2)) {
+        flags |= 0x2;
+        zThrowableSystemAddTarget(&throw_target, 0, true);
+        yaw = yaw_goal;
+        pitch = pitch_goal;
+    }
+#else
     if (xsqr(dx) + xsqr(dy) + xsqr(dz) > 0.001f) {
         xMat3x3 look_mat;
         xMat3x3LookVec5(look_mat, dx, dy, dz, world_eye_mat.up);
@@ -4536,13 +5347,20 @@ void zNPCBossOmnidroid::head_type::refresh_goal()
         pitch = pitch_goal;
         pitch_vel = 0.0f;
     }
+#endif
 }
 
 void zNPCBossOmnidroid::head_type::interpolate_rotation(F32)
 {
+#if IN_JUL19
+    F32 dyaw = xrmod(M_PI + (yaw_goal - yaw)) - M_PI; // GUESSED NAME
+    xAccelMove(yaw, yaw_vel, M_PI, globals.update_dt, yaw + dyaw, 2.0f * M_PI);
+    xAccelMove(pitch, pitch_vel, M_PI_2, globals.update_dt, pitch_goal, M_PI);
+#else
     xAccelMove(yaw, yaw_vel, yaw_accel, globals.update_dt, yaw + (xrmod(M_PI + (yaw_goal - yaw)) - M_PI),
                yaw_max_vel);
     xAccelMove(pitch, pitch_vel, pitch_accel, globals.update_dt, pitch_goal, pitch_max_vel);
+#endif
     yaw = xrmod(M_PI + yaw) - M_PI;
 }
 
@@ -4558,11 +5376,19 @@ void zNPCBossOmnidroid::head_type::apply_rotation()
 
 void zNPCBossOmnidroid::head_type::setup_collision()
 {
+#if IN_JUL19
+    init_bound_entity(bound.ent, 0, &bound.model, &bound.mat);
+#else
     init_bound_entity(bound.ent, this - boss->heads, &bound.model, &bound.mat);
+#endif
     bound.ent.eventFunc = event_handler_callback;
     bound.ent.collLev = k_XENT_COLLLEV_SPH;
     bound.ent.bound.type = k_XBOUNDTYPE_SPHERE;
+#if IN_JUL19
+    bound.ent.bound.sph.r = tweak::scale[boss->variant];
+#else
     bound.ent.bound.sph.r = 1.2f * tweak::scale[boss->variant];
+#endif
     xGridBoundInit(&bound.ent.gridb, &bound.ent);
 }
 
@@ -4579,12 +5405,17 @@ void zNPCBossOmnidroid::head_type::refresh_collision()
         xMat4x3Toworld(&bound.mat.pos, &mat, &tweak::collision::head::offset[index]);
         bound.ent.bound.sph.center = bound.mat.pos;
         xBoundUpdate(&bound.ent.bound);
+#if IN_JUL19
+        zGridUpdateEnt(&bound.ent);
+#endif
     } else {
         bound.ent.chkby = k_XENT_COLLTYPE_NONE;
         bound.ent.penby = k_XENT_COLLTYPE_NONE;
     }
 
+#if !IN_JUL19
     zGridUpdateEnt(&bound.ent);
+#endif
 }
 
 // GUESSED NAMES: from, param, param_widget, param_widget_id
@@ -4593,11 +5424,15 @@ void zNPCBossOmnidroid::head_type::event_handler(xBase* from, xBase* to, U32 eve
 {
     switch (event) {
     case eEventHit:
+#if IN_JUL19
+        boss->hit_head(this - boss->heads, param[0], (zHitSource)param[1]);
+#else
         if (from == boss) {
             break;
         }
 
         boss->hit(this - boss->heads == 0 ? HIT_WHERE_HEAD_TOP : HIT_WHERE_HEAD_BOTTOM, param[0], 0);
+#endif
         break;
     }
 }
@@ -4611,20 +5446,30 @@ void zNPCBossOmnidroid::head_type::event_handler_callback(xBase* from, xBase* to
 
 void zNPCBossOmnidroid::leg_type::setup()
 {
+#if !IN_JUL19
     memset(&flag, 0, sizeof(flag));
+#endif
     setup_collision();
+#if !IN_JUL19
     setup_stomp();
+#endif
 }
 
 void zNPCBossOmnidroid::leg_type::reset()
 {
+#if IN_JUL19
+    flags = 0;
+#else
     if (flag.targetable) {
         zThrowableSystemRemoveTarget(&throw_target);
     }
 
     memset(&flag, 0, sizeof(flag));
+#endif
     reset_collision();
+#if !IN_JUL19
     reset_stomp();
+#endif
 }
 
 // GUESSED NAMES: locals
@@ -4635,6 +5480,35 @@ void zNPCBossOmnidroid::leg_type::death()
     }
 }
 
+#if IN_JUL19
+void zNPCBossOmnidroid::leg_type::update(F32 dt)
+{
+    refresh_collision();
+
+    if (flags & 0x1) {
+        xSphere claw_sphere;
+        get_claw_sphere(claw_sphere);
+        if (hit_test_player(claw_sphere)) {
+            if (knockback_dir) {
+                xVec3 dir = { knockback_dir->x, 0.0f, knockback_dir->z };
+                dir.right_normalize();
+                boss->hurt_player(damage, knockback, dir.x, dir.z);
+            } else {
+                boss->hurt_player(damage, knockback);
+            }
+        }
+
+        if (!(flags & 0x2)) {
+            boss->damage_scene(claw_sphere, damage);
+        }
+    }
+
+    if (flags & 0x2) {
+        xMemorySetV32A128(&((xMat4x3*)boss->model->Mat)[tweak::legs::first_bone[this - boss->legs] + 7], 0,
+                          4 * sizeof(xMat4x3));
+    }
+}
+#else
 void zNPCBossOmnidroid::leg_type::update(F32 dt)
 {
     S32 leg_index = this - boss->legs;
@@ -4683,11 +5557,16 @@ void zNPCBossOmnidroid::leg_type::update(F32 dt)
         xMat4x3Toworld(&throw_target, &mat, &tweak::legs::target_offset);
     }
 }
+#endif
 
 // GUESSED NAMES: args, locals
 void zNPCBossOmnidroid::leg_type::pre_animate(F32 dt)
 {
+#if IN_JUL19
+    if (!(flags & 0x4)) {
+#else
     if (!flag.hip_pivot) {
+#endif
         return;
     }
 
@@ -4698,7 +5577,11 @@ void zNPCBossOmnidroid::leg_type::pre_animate(F32 dt)
         xQuat ident;
         xQuatIdent(&ident);
         if (xQuatEquals(&hip_pivot.end, &ident)) {
+#if IN_JUL19
+            flags &= ~0x4;
+#else
             flag.hip_pivot = false;
+#endif
         }
     }
 }
@@ -4706,7 +5589,11 @@ void zNPCBossOmnidroid::leg_type::pre_animate(F32 dt)
 // GUESSED NAMES: play, tran, boneCount
 void zNPCBossOmnidroid::leg_type::transform_anim(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 boneCount)
 {
+#if IN_JUL19
+    if (!(flags & 0x4)) {
+#else
     if (!flag.hip_pivot) {
+#endif
         return;
     }
 
@@ -4731,9 +5618,17 @@ void zNPCBossOmnidroid::leg_type::set_hip_pivot(const xQuat& rot, F32 blend_time
         xQuat ident;
         xQuatIdent(&ident);
         if (xQuatEquals(&rot, &ident)) {
+#if IN_JUL19
+            flags &= ~0x4;
+#else
             flag.hip_pivot = false;
+#endif
         } else {
+#if IN_JUL19
+            flags |= 0x4;
+#else
             flag.hip_pivot = true;
+#endif
             hip_pivot.start = hip_pivot.end = rot;
             hip_pivot.blend_rate = 0.0f;
             hip_pivot.blend = 1.0f;
@@ -4742,11 +5637,19 @@ void zNPCBossOmnidroid::leg_type::set_hip_pivot(const xQuat& rot, F32 blend_time
         return;
     }
 
+#if IN_JUL19
+    if (flags & 0x4) {
+#else
     if (flag.hip_pivot) {
+#endif
         xQuatSlerp(&hip_pivot.start, &hip_pivot.start, &hip_pivot.end, xSCurve(hip_pivot.blend));
         hip_pivot.end = rot;
     } else {
+#if IN_JUL19
+        flags |= 0x4;
+#else
         flag.hip_pivot = true;
+#endif
         xQuatIdent(&hip_pivot.start);
         hip_pivot.end = rot;
     }
@@ -4759,16 +5662,36 @@ void zNPCBossOmnidroid::leg_type::set_hip_pivot(const xQuat& rot, F32 blend_time
 void zNPCBossOmnidroid::leg_type::damage_enable(S32 damage, F32 knockback, F32 claw_radius,
                                                 const xVec3* knockback_dir)
 {
+#if IN_JUL19
+    flags |= 0x1;
+#else
     flag.touch_damage = true;
+#endif
     this->damage = damage;
     this->knockback = knockback;
     this->claw_radius = claw_radius;
     this->knockback_dir = knockback_dir;
+
+#if IN_JUL19
+    for (child_entity_bound *bound = bounds, *end_bound = bounds + 10; bound != end_bound; bound++) { // GUESSED NAMES
+        bound->ent.chkby = k_XENT_COLLTYPE_NONE;
+        bound->ent.penby = k_XENT_COLLTYPE_NONE;
+    }
+#endif
 }
 
 void zNPCBossOmnidroid::leg_type::damage_disable()
 {
+#if IN_JUL19
+    flags &= ~0x1;
+
+    for (child_entity_bound *bound = bounds, *end_bound = bounds + 10; bound != end_bound; bound++) { // GUESSED NAMES
+        bound->ent.chkby = k_XENT_COLLTYPE_PC;
+        bound->ent.penby = k_XENT_COLLTYPE_PC;
+    }
+#else
     flag.touch_damage = false;
+#endif
 }
 
 void zNPCBossOmnidroid::leg_type::setup_collision()
@@ -4831,6 +5754,7 @@ void zNPCBossOmnidroid::leg_type::refresh_collision()
     bone_index++;
 
     for (S32 seg = 0; seg < 6; seg++, bone_index++) {
+#if !IN_JUL19
         child_entity_bound& child = segment_bounds[seg];
         if (flag.disable_collision || flag.touch_damage) {
             child.ent.chkby = k_XENT_COLLTYPE_NONE;
@@ -4839,12 +5763,16 @@ void zNPCBossOmnidroid::leg_type::refresh_collision()
             child.ent.chkby = k_XENT_COLLTYPE_PC;
             child.ent.penby = k_XENT_COLLTYPE_PC;
         }
+#endif
 
         xMat4x3& bone0_mat = bone_mat[bone_mat_index];
         bone_mat_index ^= 1;
         xMat4x3& bone1_mat = bone_mat[bone_mat_index];
         xModelGetBoneMatScaled(bone1_mat, *boss->model, bone_index);
 
+#if IN_JUL19
+        child_entity_bound& child = segment_bounds[seg];
+#endif
         xBound& bound = child.ent.bound;
         xMat4x3& mat = child.mat;
         mat.at = bone1_mat.pos;
@@ -4863,6 +5791,7 @@ void zNPCBossOmnidroid::leg_type::refresh_collision()
     bone_index = tweak::legs::first_bone[leg_index] + 7;
     for (S32 claw = 0; claw < 4; claw++, bone_index++) {
         child_entity_bound& child = claw_bounds[claw];
+#if !IN_JUL19
         if (flag.hide_claw || flag.disable_collision || flag.touch_damage) {
             child.ent.chkby = k_XENT_COLLTYPE_NONE;
             child.ent.penby = k_XENT_COLLTYPE_NONE;
@@ -4870,6 +5799,7 @@ void zNPCBossOmnidroid::leg_type::refresh_collision()
             child.ent.chkby = k_XENT_COLLTYPE_PC;
             child.ent.penby = k_XENT_COLLTYPE_PC;
         }
+#endif
 
         xMat4x3& mat = child.mat;
         xMat4x3 bone_mat;
@@ -4893,7 +5823,11 @@ bool zNPCBossOmnidroid::leg_type::hit_test_player(const xSphere& claw_sphere)
     const xSphere* player_spheres[zPlayer::MAX_EXTRA_SPHERES];
     S32 player_spheres_size = ZPLAYER->GetCollisionSpheres(player_spheres);
 
+#if IN_JUL19
+    if (!(flags & 0x2)) {
+#else
     if (!flag.hide_claw) {
+#endif
         const xSphere** o = player_spheres;
         const xSphere** endo = player_spheres + player_spheres_size;
         for (; o != endo; ++o) {
@@ -4918,6 +5852,7 @@ bool zNPCBossOmnidroid::leg_type::hit_test_player(const xSphere& claw_sphere)
     return false;
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::leg_type::setup_stomp()
 {
     stomp.weak_sound = xSndMgrGetSoundGroup(HASH_omni_stomp_weak);
@@ -5076,6 +6011,7 @@ F32 zNPCBossOmnidroid::leg_type::get_stomp_rate(F32 yvel, F32 xzvel, F32 down_ve
 
     return rate;
 }
+#endif
 
 // GUESSED NAMES: from, param, param_widget, param_widget_id
 void zNPCBossOmnidroid::leg_type::event_handler(xBase* from, xBase* to, U32 event, const F32* param,
@@ -5083,11 +6019,19 @@ void zNPCBossOmnidroid::leg_type::event_handler(xBase* from, xBase* to, U32 even
 {
     switch (event) {
     case eEventHit:
+#if IN_JUL19
+        if (boss->is_claw_id(to->id)) {
+            boss->hit_claw(this - boss->legs, param[0], (zHitSource)param[1]);
+        } else {
+            boss->hit_leg(this - boss->legs, param[0], (zHitSource)param[1]);
+        }
+#else
         if (from == boss) {
             break;
         }
 
         boss->hit(boss->is_claw_id(((xEnt*)to)->id) ? HIT_WHERE_CLAW : HIT_WHERE_LEG, param[0], this - boss->legs);
+#endif
         break;
     }
 }
@@ -5103,22 +6047,37 @@ void zNPCBossOmnidroid::leg_type::event_handler_callback(xBase* from, xBase* to,
 
 void zNPCBossOmnidroid::clawrang_type::setup()
 {
+#if !IN_JUL19
     flags = 0;
+#endif
     claw_model = _load_model(HASH_omni_boomerang, tweak::scale[boss->variant]);
+#if !IN_JUL19
     blur_model = _load_model(HASH_omni_blur, tweak::scale[boss->variant]);
+#endif
     blur.create();
+#if !IN_JUL19
     blur_model->Pipe.Flags &= ~eZBUFFER_MASK;
     blur_model->Pipe.Flags |= ePIPEZBUFFER_DISABLE;
     blur_model->Pipe.Layer = 25;
+#endif
 
     S32 index = this - boss->clawrangs;
     S32 ankle_bone = tweak::legs::first_bone[index] + 6; // GUESSED NAME
+#if IN_JUL19
+    boss->set_facing(index, true);
+#else
     boss->set_facing(index, 0.0f);
+#endif
 
     xAnimState* remount_state = boss->anim_states[AS_BOOMERANG_CATCH_BEGIN];
     xAnimPlaySetState(boss->model->Anim->Single, remount_state, remount_state->Data->Duration);
     xModelUpdate(boss->model, 0.0f);
     xModelEval(boss->model);
+#if IN_JUL19
+    xMat4x3& remount_mat = ((xMat4x3*)boss->model->Mat)[ankle_bone]; // GUESSED NAME
+    xMat3x3RMulVec(&remount_loc, &remount_mat, &tweak::clawrangs::bone_offset);
+    remount_loc += remount_mat.pos;
+#else
     remount_mat = ((xMat4x3*)boss->model->Mat)[ankle_bone];
 
     ribbon_center_right.create(0);
@@ -5136,10 +6095,12 @@ void zNPCBossOmnidroid::clawrang_type::setup()
 
     spin_sound_group = xSndMgrGetSoundGroup(HASH_omni_clawrang_spin_loop);
     strafe_sound_group = xSndMgrGetSoundGroup(HASH_omni_clawrang_strafe_loop);
+#endif
 }
 
 void zNPCBossOmnidroid::clawrang_type::reset()
 {
+#if !IN_JUL19
     if (boss->flag.fake_reset) {
         if (blur.active()) {
             blur.deactivate();
@@ -5150,9 +6111,11 @@ void zNPCBossOmnidroid::clawrang_type::reset()
             flags &= ~0x4000;
         }
     }
+#endif
 
     flags = 0;
     state = STATE_INACTIVE;
+#if !IN_JUL19
     memset(&emitted, 0, sizeof(emitted));
     hurt_fader = 0.0f;
     cebound.ent.chkby = k_XENT_COLLTYPE_NONE;
@@ -5160,6 +6123,7 @@ void zNPCBossOmnidroid::clawrang_type::reset()
     zGridUpdateEnt(&cebound.ent);
     spin_sound = XSNDMGR_INVALID_SND_HANDLE;
     strafe_sound = XSNDMGR_INVALID_SND_HANDLE;
+#endif
 }
 
 void zNPCBossOmnidroid::clawrang_type::death()
@@ -5194,12 +6158,14 @@ void zNPCBossOmnidroid::clawrang_type::update(F32 dt)
     S32 index = this - boss->clawrangs;
     S32 ankle_bone = tweak::legs::first_bone[index] + 6;
 
+#if !IN_JUL19
     if (flags & 0x2000) {
         hurt_fader += 1.0f;
         if (hurt_fader > 1.0f) {
             hurt_fader = 1.0f;
         }
     }
+#endif
 
     if (flags & 0x4) {
         rot += dt * (0.5f * rot_accel * dt) + rot_vel * dt;
@@ -5207,6 +6173,34 @@ void zNPCBossOmnidroid::clawrang_type::update(F32 dt)
         rot = xrmod(M_PI + rot) - M_PI;
     }
 
+#if IN_JUL19
+    if (flags & 0x2) {
+        xModelGetBoneMatScaled(mat, *boss->model, ankle_bone);
+        xVec3 offset; // GUESSED NAME
+        xMat3x3RMulVec(&offset, &mat, &tweak::clawrangs::bone_offset);
+        mat.pos += offset;
+    }
+
+    if (flags & 0x1) {
+        xMat4x3& claw_mat = *(xMat4x3*)claw_model->Mat;
+        if (rot != 0.0f) {
+            xMat3x3 rot_mat;
+            xMat3x3RotZ(&rot_mat, rot);
+            xMat3x3Mul(&claw_mat, &rot_mat, &mat);
+            claw_mat.pos = mat.pos;
+        } else {
+            claw_mat = mat;
+        }
+    }
+
+    if (flags & 0x20) {
+        apply_damage();
+    }
+
+    if ((flags & 0x40) && blur.active()) {
+        blur.move(mat.pos);
+    }
+#else
     if (flags & 0x1) {
         xMat4x3 bank_mat;
 
@@ -5264,8 +6258,10 @@ void zNPCBossOmnidroid::clawrang_type::update(F32 dt)
     }
 
     update_sounds(dt);
+#endif
 }
 
+#if !IN_JUL19
 // GUESSED NAMES: args, locals
 void zNPCBossOmnidroid::clawrang_type::transform_anim(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 boneCount)
 {
@@ -5278,12 +6274,14 @@ void zNPCBossOmnidroid::clawrang_type::transform_anim(xAnimPlay* play, xQuat* qu
         attach_drot = xQuatGetAngle(&diff);
     }
 }
+#endif
 
 void zNPCBossOmnidroid::clawrang_type::render()
 {
     if (flags & 0x1) {
         xModelRender(claw_model);
 
+#if !IN_JUL19
         if (blur_model->Alpha >= 1.0f / 255.0f) {
             xModelRender(blur_model);
         }
@@ -5291,12 +6289,22 @@ void zNPCBossOmnidroid::clawrang_type::render()
         if (flags & 0x8000) {
             render_shadow();
         }
+#endif
     }
 }
 
+#if !IN_JUL19
 DECOMP_FORCEFLOAT(900.0f)
 DECOMP_FORCEFLOAT(1.0471976f)
+#endif
 
+#if IN_JUL19
+void zNPCBossOmnidroid::clawrang_type::replace_claw()
+{
+    boss->legs[this - boss->clawrangs].hide_claw();
+    flags |= 0x23;
+}
+#else
 // GUESSED NAMES: args
 void zNPCBossOmnidroid::clawrang_type::replace_claw(bool damage, bool hurt)
 {
@@ -5313,13 +6321,37 @@ void zNPCBossOmnidroid::clawrang_type::replace_claw(bool damage, bool hurt)
 
     scale = tweak::scale[boss->variant];
 }
+#endif
 
 void zNPCBossOmnidroid::clawrang_type::restore_claw()
 {
     boss->legs[this - boss->clawrangs].show_claw();
+#if IN_JUL19
+    flags &= ~0x23;
+#else
     flags &= ~0x40043;
+#endif
 }
 
+#if IN_JUL19
+// GUESSED NAMES: args
+void zNPCBossOmnidroid::clawrang_type::blur_begin(F32 lifetime)
+{
+    if (!(flags & 0x40)) {
+        flags |= 0x40;
+        tweak::clawrangs::blur::cfg.radius = claw_model->Data->boundingSphere.radius;
+        if (claw_model->Scale.x != 0.0f) {
+            tweak::clawrangs::blur::cfg.radius *= claw_model->Scale.x;
+        }
+
+        if (lifetime < 0.0f) {
+            lifetime = 0.1f;
+        }
+
+        blur.activate(lifetime, 1.0f, tweak::clawrangs::blur::cfg, claw_model);
+    }
+}
+#else
 // GUESSED NAMES: args
 void zNPCBossOmnidroid::clawrang_type::set_blur_config(F32 lifetime, const xModelBlur::config_data& cfg)
 {
@@ -5346,11 +6378,17 @@ void zNPCBossOmnidroid::clawrang_type::blur_begin()
         blur.activate(blur_lifetime, 1.0f, blur_cfg, claw_model);
     }
 }
+#endif
 
 void zNPCBossOmnidroid::clawrang_type::blur_end()
 {
+#if IN_JUL19
+    if (flags & 0x40) {
+        flags &= ~0x40;
+#else
     if (flags & 0x80) {
         flags &= ~0x80;
+#endif
 
         if (blur.active()) {
             blur.set_lifetime(0.0f, blur.get_lifetime_goal());
@@ -5358,6 +6396,17 @@ void zNPCBossOmnidroid::clawrang_type::blur_end()
     }
 }
 
+#if IN_JUL19
+void zNPCBossOmnidroid::clawrang_type::start()
+{
+    flags = 0;
+    spinup_time_left = flying_time_left = spindown_time_left = HUGE;
+    charges = 5;
+    start_spinup();
+    boss->legs[this - boss->clawrangs].hide_claw();
+    flags |= 0x21;
+}
+#else
 void zNPCBossOmnidroid::clawrang_type::streak_begin()
 {
     if (!(flags & 0x100)) {
@@ -5392,9 +6441,11 @@ void zNPCBossOmnidroid::clawrang_type::start(S32 charges)
     flags |= 0x8041;
     flags &= ~0x800;
 }
+#endif
 
 void zNPCBossOmnidroid::clawrang_type::stop()
 {
+#if !IN_JUL19
     if (flags & 0x4000) {
         hurt_trail_emitter.stop();
     }
@@ -5402,20 +6453,26 @@ void zNPCBossOmnidroid::clawrang_type::stop()
     if (flags & 0x20000) {
         zCamGetDefault()->reset_secondary_target();
     }
+#endif
 
     flags = 0;
     state = STATE_INACTIVE;
+#if !IN_JUL19
     cebound.ent.chkby = k_XENT_COLLTYPE_NONE;
     zGridUpdateEnt(&cebound.ent);
+#endif
     boss->legs[this - boss->clawrangs].show_claw();
 
     if (blur.active()) {
         blur.deactivate();
     }
 
+#if !IN_JUL19
     blur_model->Alpha = 0.0f;
+#endif
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::clawrang_type::return_now()
 {
     flags |= 0x800;
@@ -5424,15 +6481,95 @@ void zNPCBossOmnidroid::clawrang_type::return_now()
         flying_time_left = calc_return_time();
     }
 }
+#endif
 
 // GUESSED NAMES: args, locals
 void zNPCBossOmnidroid::clawrang_type::get_remount_loc(xVec3& loc) const
 {
+#if IN_JUL19
+    xMat4x3Toworld(&loc, &boss->mat, &remount_loc);
+#else
     xMat4x3 scaled_mat;
     boss->get_scaled_matrix(scaled_mat);
     xMat4x3Toworld(&loc, &scaled_mat, &remount_mat.pos);
+#endif
 }
 
+#if IN_JUL19
+// GUESSED NAMES: args, locals
+F32 zNPCBossOmnidroid::clawrang_type::get_orbit_goal(const xVec3& loc, const xVec3& dir) const
+{
+    xVec3 flat_dir = { dir.x, 0.0f, dir.z };
+    const xVec3& center = boss->arena.center;
+    flat_dir.right_normalize();
+
+    F32 fx = flat_dir.x;
+    F32 fz = flat_dir.z;
+    F32 dx = loc.x - center.x;
+    F32 dz = loc.z - center.z;
+    F32 b = dx * fx + dz * fz;
+    F32 disc = xsqr(25.0f) + (xsqr(b) - (xsqr(dx) + xsqr(dz)));
+    F32 t;
+    if (disc < 0.0f) {
+        t = 0.0f;
+    } else {
+        t = -b + xsqrt(disc);
+    }
+
+    F32 ang = xatan2(dx + fx * t, dz + fz * t);
+    F32 goal = xrmod(ang + DEG2RAD(60.0f) * (xurand() - 0.5f) - cyl_loc.x);
+    if (cyl_vel.x < 0.0f) {
+        goal -= 2.0f * M_PI;
+    }
+
+    return cyl_loc.x + goal;
+}
+
+// GUESSED NAMES: locals
+F32 zNPCBossOmnidroid::clawrang_type::get_return_orbit_goal() const
+{
+    xVec3 loc;
+    get_remount_loc(loc);
+    xVec3 dir = loc;
+    dir -= boss->mat.pos;
+    dir.safe_normalize(boss->mat.at);
+    return get_orbit_goal(loc, dir);
+}
+
+F32 zNPCBossOmnidroid::clawrang_type::get_charge_orbit_goal() const
+{
+    return get_orbit_goal(globals.cam->mat.pos, globals.cam->mat.at);
+}
+
+// GUESSED NAMES: locals
+void zNPCBossOmnidroid::clawrang_type::apply_damage() const
+{
+    xVec3 scale = claw_model->Scale;
+    if (scale.x == 0.0f) {
+        scale = 1.0f;
+    }
+
+    xMat4x3 mat;
+    xMat4x3& claw_mat = *(xMat4x3*)claw_model->Mat;
+    xMat3x3 rot_mat;
+    xMat3x3RotZ(&rot_mat, M_PI / 4.0f);
+    xMat3x3Mul(&mat, &rot_mat, &claw_mat);
+    mat.pos = claw_mat.pos;
+
+    xVec3 offset = tweak::clawrangs::damage_offset;
+    offset *= scale;
+    xMat3x3RMulVec(&offset, &mat, &offset);
+    mat.pos += offset;
+
+    xVec3 lower = { -1.1f * scale.x, -1.1f * scale.y, -0.25f * scale.z };
+    xVec3 upper = { 1.1f * scale.x, 1.1f * scale.y, 0.25f * scale.z };
+    xBound bound;
+    xBoundFromOBB(bound, lower, upper, &mat);
+    boss->damage_all(bound, 1, 20.0f, vel.x, vel.z);
+}
+#endif
+
+#if !IN_JUL19
 // GUESSED NAMES: args, locals
 void zNPCBossOmnidroid::clawrang_type::get_remount_dir(xQuat& dir) const
 {
@@ -5726,6 +6863,7 @@ void zNPCBossOmnidroid::clawrang_type::apply_slam_hit(S32 damage)
 
     boss->hit(HIT_WHERE_CLAWRANG, damage, this - boss->clawrangs);
 }
+#endif
 
 void zNPCBossOmnidroid::clawrang_type::start_spinup()
 {
@@ -5733,24 +6871,38 @@ void zNPCBossOmnidroid::clawrang_type::start_spinup()
     flags |= 0x6;
     rot = 0.0f;
     rot_vel = 0.0f;
+#if IN_JUL19
+    rot_accel = 8.0f * M_PI;
+#else
     rot_accel = 6.0f * M_PI;
+#endif
     spinup_time_left = 1.0f;
+#if !IN_JUL19
     spin_sound = xSndMgrFadeOn(spin_sound_group, spinup_time_left, xSnd_FOLLOW, &mat.pos, &vel, NULL, NULL, NULL);
+#endif
 }
 
 // GUESSED NAMES: args, locals
 void zNPCBossOmnidroid::clawrang_type::update_spinup(F32 dt)
 {
     spinup_time_left -= dt;
+#if !IN_JUL19
     scale = tweak::scale[boss->variant];
+#endif
 
     if (spinup_time_left <= 0.0f) {
+#if IN_JUL19
+        rot_vel = 8.0f * M_PI;
+#else
         rot_vel = 6.0f * M_PI;
+#endif
         rot_accel = 0.0f;
         start_launch();
+#if !IN_JUL19
     } else {
         F32 t = xSCurve(spinup_time_left);
         scale *= t + (1.0f - t);
+#endif
     }
 }
 
@@ -5759,7 +6911,11 @@ void zNPCBossOmnidroid::clawrang_type::start_launch()
 {
     state = STATE_LAUNCH;
     flags &= ~0x2;
+#if IN_JUL19
+    blur_begin(-1.0f);
+#else
     blur_begin();
+#endif
     vel = mat.at;
     vel.negate();
 
@@ -5767,31 +6923,54 @@ void zNPCBossOmnidroid::clawrang_type::start_launch()
     vel.x *= vscale;
     vel.y = 7.745967f;
     vel.z *= vscale;
+#if !IN_JUL19
     accel.x = accel.z = 9.036961f * vscale;
     spin_axis = mat.at;
     spin_axis_mul = 1.0f;
     streak_begin();
+#endif
 }
 
 // GUESSED NAMES: args
 void zNPCBossOmnidroid::clawrang_type::update_launch(F32 dt)
 {
     mat.pos.x += vel.x * dt;
+#if IN_JUL19
+    mat.pos.y += vel.y * dt + -10.0f * dt * dt;
+#else
     mat.pos.y += vel.y * dt + -35.0f * dt * dt;
+#endif
     mat.pos.z += vel.z * dt;
+#if IN_JUL19
+    vel.y += -20.0f * dt;
+#else
     vel.y += -70.0f * dt;
+#endif
 
     if (vel.y <= 0.0f) {
+#if IN_JUL19
+        start_charge();
+#else
         start_charge(true);
+#endif
     }
 }
 
+#if IN_JUL19
+void zNPCBossOmnidroid::clawrang_type::start_charge()
+#else
 // GUESSED NAMES: args
 void zNPCBossOmnidroid::clawrang_type::start_charge(bool first)
+#endif
 {
     state = STATE_CHARGE;
+#if IN_JUL19
+    flags &= ~0x10;
+#else
     flags &= ~0x30;
+#endif
     timer = 0.0f;
+#if !IN_JUL19
     flags |= 0x1000;
 
     if (first) {
@@ -5804,10 +6983,57 @@ void zNPCBossOmnidroid::clawrang_type::start_charge(bool first)
         charge_ymove.maxv = 25.0f;
         spin_axis_mul = -spin_axis_mul;
     }
+#endif
 
     charges--;
 }
 
+#if IN_JUL19
+// GUESSED NAMES: locals
+void zNPCBossOmnidroid::clawrang_type::update_charge(F32 dt)
+{
+    timer += dt;
+    if (timer >= 5.0f) {
+        start_orbit();
+        return;
+    }
+
+    xVec3 target = *xEntGetCenter(ZPLAYER);
+    target.y = 1.0f + boss->arena.center.y;
+    xAccelMoveRange(mat.pos.y, vel.y, -20.0f, 20.0f, dt, target.y, 20.0f);
+
+    F32 dx = target.x - mat.pos.x;
+    F32 dz = target.z - mat.pos.z;
+    F32 xzdist2 = xsqr(dx) + xsqr(dz);
+
+    if (xzdist2 <= xsqr(5.0f)) {
+        flags |= 0x10;
+    }
+
+    if (flags & 0x10) {
+        F32 xzvelmag2 = xsqr(vel.x) + xsqr(vel.z);
+        F32 xzveldot = dx * vel.x + dz * vel.z;
+
+        if (xzdist2 <= 1.0f || (xzvelmag2 >= xsqr(10.0f) && xzveldot < 0.0f)) {
+            start_orbit();
+            return;
+        }
+    }
+
+    F32 ascale = 200.0f * xinvsqrt(xzdist2);
+    vel.x += dx * ascale * dt;
+    vel.z += dz * ascale * dt;
+
+    if (xsqr(vel.x) + xsqr(vel.z) > xsqr(40.0f)) {
+        F32 vscale = 40.0f * xinvsqrt(xsqr(vel.x) + xsqr(vel.z));
+        vel.x *= vscale;
+        vel.z *= vscale;
+    }
+
+    mat.pos.x += vel.x * dt;
+    mat.pos.z += vel.z * dt;
+}
+#else
 void zNPCBossOmnidroid::clawrang_type::update_charge(F32 dt)
 {
     timer += dt;
@@ -5883,17 +7109,23 @@ void zNPCBossOmnidroid::clawrang_type::update_charge(F32 dt)
         }
     }
 }
+#endif
 
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::clawrang_type::start_orbit()
 {
     state = STATE_ORBIT;
+#if IN_JUL19
+    flags &= ~0x8;
+#else
     flags &= ~0x1008;
+#endif
     timer = 0.0f;
 
     const xVec3& center = boss->arena.center;
     cart_to_cyl_point(cyl_loc, mat.pos, center);
     cart_to_cyl_vector(cyl_vel, vel, center, mat.pos);
+#if !IN_JUL19
     orbit_accel = M_PI / 4.0f;
 
     if (xabs(cyl_vel.x) > M_PI / 8.0f) {
@@ -5901,32 +7133,57 @@ void zNPCBossOmnidroid::clawrang_type::start_orbit()
     } else if (xrand_RandomInt32() & 0x100) {
         orbit_accel = -orbit_accel;
     }
+#endif
 }
 
 void zNPCBossOmnidroid::clawrang_type::update_orbit(F32 dt)
 {
     timer += dt;
+#if IN_JUL19
+    xAccelMove(cyl_loc.y, cyl_vel.y, 20.0f, dt, 6.0f, 10.0f);
+    xAccelMove(cyl_loc.z, cyl_vel.z, 30.0f, dt, 25.0f, 30.0f);
+
+    F32 orbit_accel = M_PI / 4.0f; // GUESSED NAME
+    if (cyl_vel.x < 0.0f) {
+        orbit_accel = -orbit_accel;
+    }
+#else
     xAccelMove(cyl_loc.y, cyl_vel.y, 20.0f, dt, 8.0f, 10.0f);
     xAccelMove(cyl_loc.z, cyl_vel.z, 30.0f, dt, 30.0f, 30.0f);
+#endif
     xAccelMove(cyl_loc.x, cyl_vel.x, orbit_accel, dt, M_PI_2);
 
+#if !IN_JUL19
     xVec3 prev_vel = vel;
+#endif
     const xVec3& center = boss->arena.center;
     cyl_to_cart_point(mat.pos, cyl_loc, center);
     cyl_to_cart_vector(vel, cyl_vel, center, mat.pos);
 
+#if !IN_JUL19
     F32 idt = 1.0f / dt;
     accel.x = idt * (vel.x - prev_vel.x);
     accel.z = idt * (vel.z - prev_vel.z);
+#endif
 
     if (flags & 0x8) {
         if ((cyl_vel.x < 0.0f && cyl_loc.x <= orbit_goal) || (cyl_vel.x >= 0.0f && cyl_loc.x >= orbit_goal)) {
             if (charges <= 0) {
                 start_return();
             } else {
+#if IN_JUL19
+                start_charge();
+#else
                 start_charge(false);
+#endif
             }
         }
+#if IN_JUL19
+    } else if (cyl_loc.z >= 15.0f && timer >= 0.5f) {
+        orbit_goal = charges <= 0 ? get_return_orbit_goal() : get_charge_orbit_goal();
+        flags |= 0x8;
+    }
+#else
     } else if (timer >= 1.0f) {
         if (charges <= 0) {
             if (flags & 0x800) {
@@ -5937,8 +7194,10 @@ void zNPCBossOmnidroid::clawrang_type::update_orbit(F32 dt)
             start_charge(false);
         }
     }
+#endif
 }
 
+#if !IN_JUL19
 F32 zNPCBossOmnidroid::clawrang_type::calc_stop_time() const
 {
     switch (state) {
@@ -5987,6 +7246,7 @@ F32 zNPCBossOmnidroid::clawrang_type::calc_return_time() const
     dloc -= loc;
     return time + dloc.length() / 20.0f;
 }
+#endif
 
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::clawrang_type::start_return()
@@ -6014,6 +7274,13 @@ void zNPCBossOmnidroid::clawrang_type::update_return(F32 dt)
     xAccelStop(cyl_loc.y, cyl_vel.y, 20.0f, dt);
     xAccelStop(cyl_loc.z, cyl_vel.z, 30.0f, dt);
 
+#if IN_JUL19
+    xVec3 orbit_loc; // GUESSED NAME
+    cyl_to_cart_point(orbit_loc, cyl_loc, boss->arena.center);
+    xVec3 dest_loc; // GUESSED NAME
+    get_remount_loc(dest_loc);
+    lerp(mat.pos, orbit_loc, dest_loc, xSCurve(t));
+#else
     xVec3 prev_vel = vel;
     const xVec3& center = boss->arena.center;
     cyl_to_cart_point(mat.pos, cyl_loc, center);
@@ -6026,8 +7293,10 @@ void zNPCBossOmnidroid::clawrang_type::update_return(F32 dt)
     blend = xSCurve(t);
     get_remount_loc(blend_loc);
     get_remount_dir(blend_dir);
+#endif
 }
 
+#if !IN_JUL19
 // GUESSED NAMES: args, locals
 void zNPCBossOmnidroid::clawrang_type::apply_blend(xMat4x3& mat, const xVec3& loc, const xQuat& dir, F32 blend) const
 {
@@ -6048,13 +7317,25 @@ void zNPCBossOmnidroid::clawrang_type::apply_blend(xMat4x3& mat, const xVec3& lo
     xQuatToMat(&new_dir, &mat);
     lerp(mat.pos, mat.pos, loc, blend);
 }
+#endif
 
 void zNPCBossOmnidroid::clawrang_type::start_spindown()
 {
     state = STATE_SPINDOWN;
     flags |= 0x2;
+#if !IN_JUL19
     blend = 0.0f;
+#endif
     blur_end();
+#if IN_JUL19
+    F32 x0 = rot;
+    F32 v = rot_vel;
+    F32 a = 4.0f * -v; // GUESSED NAME
+    F32 x1 = x0 + (0.0625f * (0.5f * a) + 0.25f * v); // GUESSED NAME
+    x1 = 2.0f * M_PI * std::ceilf((1.0f / (2.0f * M_PI)) * x1);
+    rot_accel = 0.5f * v * v / (x0 - x1);
+    spindown_time_left = -v / rot_accel;
+#else
     streak_end();
 
     if (flags & 0x4000) {
@@ -6065,22 +7346,28 @@ void zNPCBossOmnidroid::clawrang_type::start_spindown()
     spindown_time_left = calc_spindown_time();
     spindown_itime = 1.0f / spindown_time_left;
     xSndMgrFadeOff(spin_sound, spindown_time_left);
+#endif
 }
 
 // GUESSED NAMES: args, locals
 void zNPCBossOmnidroid::clawrang_type::update_spindown(F32 dt)
 {
     spindown_time_left -= dt;
+#if !IN_JUL19
     scale = tweak::scale[boss->variant];
+#endif
 
     if (spindown_time_left <= 0.0f) {
         stop();
+#if !IN_JUL19
     } else {
         F32 t = xSCurve(spindown_time_left * spindown_itime);
         scale *= (1.0f - t) + t;
+#endif
     }
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::clawrang_type::update_banking(F32 dt)
 {
     xVec3 accel;
@@ -6537,6 +7824,39 @@ void zNPCBossOmnidroid::clawrang_type::emit_dust(F32 Ax, F32 Az, F32 ABx, F32 AB
     xMEMPOPTEMP(vel);
     xMEMPOPTEMP(loc);
 }
+#endif
+
+#if IN_JUL19
+zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::start_sequence_type::next_state()
+{
+    return STATE_IDLE;
+}
+
+zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::v08_phase0_sequence_type::next_state()
+{
+    return STATE_IDLE;
+}
+
+zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::v08_phase1_sequence_type::next_state()
+{
+    return STATE_IDLE;
+}
+
+zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::v08_phase2_sequence_type::next_state()
+{
+    return STATE_IDLE;
+}
+
+zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::v08_phase3_sequence_type::next_state()
+{
+    return STATE_IDLE;
+}
+
+zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::v08_phase4_sequence_type::next_state()
+{
+    return STATE_IDLE;
+}
+#endif
 
 void zNPCBossOmnidroid::idle_state_type::reset()
 {
@@ -6558,39 +7878,68 @@ void zNPCBossOmnidroid::idle_state_type::update(F32 dt)
 
 void zNPCBossOmnidroid::jump_state_type::reset()
 {
+#if IN_JUL19
+    flags = 0;
+#else
     memset(&flag, 0, sizeof(flag));
     wind_sound = XSNDMGR_INVALID_SND_HANDLE;
+#endif
 }
 
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::jump_state_type::enter()
 {
+#if IN_JUL19
+    boss->flag.invulnerable = true;
+#else
     boss->flag.legs_invulnerable = true;
+#endif
     boss->flag.face_player = false;
+#if !IN_JUL19
     flag.legs_damaging = false;
+#endif
 
+#if IN_JUL19
+    if (!(flags & 0x1)) {
+#else
     if (!flag.have_target) {
+#endif
         set_target_perimeter();
     }
 
+#if IN_JUL19
+    flags &= ~0x1;
+    substate = SS_WAIT;
+    delay = 0.4f;
+#else
     flag.have_target = false;
+#endif
     S32 facing = boss->get_nearest_facing(target, 0.0f);
+#if IN_JUL19
+    boss->set_facing(facing, false);
+    boss->anim_set_state(AS_HOP_BEGIN, -1.0f, false);
+#else
     boss->set_facing(facing, -1.0f);
     delay = boss->gimme_throw_delay();
     substate = SS_WAIT;
+#endif
 }
 
 void zNPCBossOmnidroid::jump_state_type::exit()
 {
+#if !IN_JUL19
     boss->flag.legs_invulnerable = false;
+#endif
     boss->flag.invulnerable = false;
     boss->flag.face_player = true;
+#if !IN_JUL19
     leg_damage_disable();
     boss->body_damage_disable();
 
     if (wind_sound != XSNDMGR_INVALID_SND_HANDLE) {
         xSndMgrFadeOff(wind_sound, 0.2f);
     }
+#endif
 }
 
 void zNPCBossOmnidroid::jump_state_type::update(F32 dt)
@@ -6604,6 +7953,10 @@ void zNPCBossOmnidroid::jump_state_type::update(F32 dt)
         }
 
         dt += delay;
+#if IN_JUL19
+        delay = air_time;
+        substate = SS_FLY;
+#else
         substate = SS_WINDUP;
         delay = 0.367f;
         boss->anim_set_state(AS_HOP_BEGIN, -1.0f, false);
@@ -6619,27 +7972,35 @@ void zNPCBossOmnidroid::jump_state_type::update(F32 dt)
         boss->flag.invulnerable = true;
         wind_sound = xSndMgrFadeOn(xSndMgrGetSoundGroup(HASH_omni_jump_wind_loop), 0.2f, xSnd_FOLLOW,
                                    &boss->bound.sph.center, NULL, NULL, NULL, NULL);
+#endif
 
     case SS_FLY:
+#if IN_JUL19
+        if (delay > 0.2f) {
+#else
         if (!flag.legs_damaging && air_time - delay >= 0.2f) {
             leg_damage_enable();
         }
 
         if (delay > 0.143f) {
+#endif
             apply_motion(dt);
             break;
         }
 
         substate = SS_LAND;
         boss->anim_set_state(AS_HOP_END, -1.0f, false);
+#if !IN_JUL19
         boss->body_damage_enable(6, 20.0f);
 
         if (wind_sound != XSNDMGR_INVALID_SND_HANDLE) {
             xSndMgrFadeOff(wind_sound, 0.2f);
         }
+#endif
 
     case SS_LAND:
     {
+#if !IN_JUL19
         F32 time = boss->anim_time_current();
         F32 next_time = time + dt;
 
@@ -6654,6 +8015,7 @@ void zNPCBossOmnidroid::jump_state_type::update(F32 dt)
         if (time <= 0.0f && next_time > 0.0f) {
             xCameraFXShake(1.0f, 0.5f, 0.05f, 4.0f, 30.0f, &target, NULL, true);
         }
+#endif
 
         if (delay > 0.0f) {
             apply_motion(dt);
@@ -6671,16 +8033,30 @@ void zNPCBossOmnidroid::jump_state_type::update(F32 dt)
 }
 
 // GUESSED NAMES: args
+#if IN_JUL19
+void zNPCBossOmnidroid::jump_state_type::set_target(const xVec3& target)
+#else
 void zNPCBossOmnidroid::jump_state_type::set_target(const xVec3& target, bool clamp)
+#endif
 {
+#if IN_JUL19
+    flags |= 0x1;
+#else
     flag.have_target = true;
+#endif
     this->target = target;
 
+#if !IN_JUL19
     if (clamp) {
         boss->clamp_by_arena_extent(this->target, -(9.0f * tweak::scale[boss->variant]));
     }
+#endif
 
+#if IN_JUL19
+    air_time = compute_jump_velocity(vel, target);
+#else
     air_time = compute_jump_velocity(vel, this->target);
+#endif
 }
 
 // GUESSED NAMES: locals
@@ -6693,18 +8069,30 @@ void zNPCBossOmnidroid::jump_state_type::set_target_perimeter()
 
     F32 r = boss->arena.radius;
     xVec3 target = { center.x + r * isin(ang), center.y, center.z + r * icos(ang) };
+#if IN_JUL19
+    set_target(target);
+#else
     set_target(target, true);
+#endif
 }
 
 // GUESSED NAMES: args
 void zNPCBossOmnidroid::jump_state_type::set_target_perch(S32 perch)
 {
+#if IN_JUL19
+    set_target(boss->perches[perch].mat.pos);
+#else
     set_target(boss->perches[perch].mat.pos, false);
+#endif
 }
 
 void zNPCBossOmnidroid::jump_state_type::set_target_near()
 {
+#if IN_JUL19
+    F32 near_dist = 4.0f;
+#else
     F32 near_dist = 4.0f * tweak::scale[boss->variant];
+#endif
     const xVec3& C = boss->mat.pos;
     const xVec3& center = boss->arena.center; // GUESSED NAME
     const xVec3& A = *xEntGetCenter(ZPLAYER);
@@ -6718,14 +8106,67 @@ void zNPCBossOmnidroid::jump_state_type::set_target_near()
     xVec3 target = { C.x + xdir * dist, center.y, C.z + zdir * dist };
     xVec3 vel;
     compute_jump_velocity(vel, target);
+#if IN_JUL19
+    ZPLAYER->Predict(&target, (dist - near_dist) / (vel.x * xdir + vel.z * zdir), 1.0f, true);
+#else
     player_predict(target, (dist - near_dist) / (vel.x * xdir + vel.z * zdir), 1.0f, true);
+#endif
 
+#if IN_JUL19
+    target.x -= near_dist * xdir;
+    target.y = center.y;
+    target.z -= near_dist * zdir;
+#else
     target.x -= xdir * near_dist;
     target.y = center.y;
     target.z -= zdir * near_dist;
+#endif
+#if IN_JUL19
+    boss->clamp_by_arena(target);
+    set_target(target);
+#else
     set_target(target, true);
+#endif
 }
 
+#if IN_JUL19
+// GUESSED NAMES: locals
+void zNPCBossOmnidroid::jump_state_type::set_target_away()
+{
+    const xVec3& loc = boss->mat.pos;
+    const xVec3& C = boss->arena.center;
+    const xVec3& A = *xEntGetCenter(ZPLAYER);
+    F32 r = boss->arena.radius;
+    F32 dx = loc.x - A.x;
+    F32 dz = loc.z - A.z;
+    F32 dist2 = xsqr(dx) + xsqr(dz);
+
+    if (dist2 < 0.0001f) {
+        dx = loc.x - C.x;
+        dz = loc.z - C.z;
+        dist2 = xsqr(dx) + xsqr(dz);
+    }
+
+    if (dist2 < 0.0001f) {
+        F32 ang = (2.0f * M_PI / 4294967296.0f) * xrand_RandomInt32() - M_PI;
+        dx = isin(ang);
+        dz = icos(ang);
+    } else {
+        F32 idist = xinvsqrt(dist2);
+        dx *= idist;
+        dz *= idist;
+    }
+
+    F32 t = intersect_ray_circle(C.x, C.z, r, loc.x, loc.z, dx, dz);
+    xVec3 target = { C.x + t * dx, C.y, C.z + t * dz };
+
+    if (t < 20.0f && !intersect_circle_circle(target.x, target.z, C.x, C.z, r, A.x, A.z, 20.0f)) {
+        set_target_perimeter();
+    } else {
+        set_target(target);
+    }
+}
+#else
 void zNPCBossOmnidroid::jump_state_type::set_target_away()
 {
     F32 expand = -9.0f * tweak::scale[boss->variant]; // GUESSED NAME
@@ -6791,6 +8232,7 @@ void zNPCBossOmnidroid::jump_state_type::set_target_away()
     target.assign(C.x + tx, C.y, C.z + tz);
     air_time = compute_jump_velocity(vel, target);
 }
+#endif
 
 F32 zNPCBossOmnidroid::jump_state_type::compute_jump_velocity(xVec3& vel, const xVec3& target) const
 {
@@ -6807,6 +8249,17 @@ F32 zNPCBossOmnidroid::jump_state_type::compute_jump_velocity(xVec3& vel, const 
     }
 
     F32 yvel, itime;
+#if IN_JUL19
+    if (time > 5.0f) {
+        time = 5.0f;
+        itime = 1.0f / time;
+        yvel = 22.5f * time + (y1 - y0) * itime;
+    } else if (time < 1.0f) {
+        time = 1.0f;
+        itime = 1.0f / time;
+        yvel = 22.5f * time + (y1 - y0) * itime;
+    }
+#else
     if (time > 5.0f) {
         yvel = xsqrt(2.0f * -45.0f * (y0 - (3.0f + MAX(y0, y1))));
         time = (1.0f / -45.0f) * (-yvel - xsqrt(xsqr(yvel) - 2.0f * -45.0f * (y0 - y1)));
@@ -6815,7 +8268,9 @@ F32 zNPCBossOmnidroid::jump_state_type::compute_jump_velocity(xVec3& vel, const 
         yvel = 22.5f + (y1 - y0);
         time = 1.0f;
         itime = 1.0f;
-    } else {
+    }
+#endif
+    else {
         itime = 1.0f / time;
         yvel = 25.0f;
     }
@@ -6826,6 +8281,7 @@ F32 zNPCBossOmnidroid::jump_state_type::compute_jump_velocity(xVec3& vel, const 
     return time;
 }
 
+#if !IN_JUL19
 // GUESSED NAMES: args, locals
 void zNPCBossOmnidroid::jump_state_type::scan_arena_border(F32& x, F32& z, S32 extent, F32 x0, F32 z0,
                                                            F32 min_dist2, F32 px, F32 pz, F32 away_dist2,
@@ -6892,6 +8348,7 @@ void zNPCBossOmnidroid::jump_state_type::scan_arena_border(F32& x, F32& z, S32 e
     x = bx;
     z = bz;
 }
+#endif
 
 // GUESSED NAMES: args, locals
 void zNPCBossOmnidroid::jump_state_type::apply_motion(F32 dt)
@@ -6904,6 +8361,7 @@ void zNPCBossOmnidroid::jump_state_type::apply_motion(F32 dt)
     vel.y += dvel;
 }
 
+#if !IN_JUL19
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::jump_state_type::leg_damage_disable()
 {
@@ -6923,7 +8381,96 @@ void zNPCBossOmnidroid::jump_state_type::leg_damage_enable()
         it->damage_enable(6, 20.0f, 0.6f, NULL);
     }
 }
+#endif
 
+#if IN_JUL19
+void zNPCBossOmnidroid::hit_state_type::reset()
+{
+    where = HIT_WHERE_HEAVY;
+    was_where = HIT_WHERE_HEAVY;
+}
+
+void zNPCBossOmnidroid::hit_state_type::enter()
+{
+    started = false;
+    head_shutting = false;
+    boss->flag.face_player = false;
+    boss->flag.invulnerable = true;
+
+    switch (where) {
+    case HIT_WHERE_HEAVY:
+        break;
+    case HIT_WHERE_HEAD_TOP:
+        boss->get_top_head().set_height(0.0f, 0.2f);
+        head_shutting = true;
+        break;
+    case HIT_WHERE_HEAD_BOTTOM:
+        boss->get_bottom_head().set_height(0.0f, 0.2f);
+        head_shutting = true;
+        break;
+    case HIT_WHERE_LIGHT:
+        boss->set_facing(index % MAX_LEG, false);
+        boss->anim_set_state(AS_HIT_LEG, -1.0f, true);
+        started = true;
+        break;
+    }
+
+    was_where = where;
+    ZPLAYER->pBossMeter->set_health(boss->hurt / tweak::max_health[boss->variant]);
+}
+
+void zNPCBossOmnidroid::hit_state_type::exit()
+{
+    boss->flag.face_player = true;
+    boss->flag.invulnerable = false;
+
+    switch (was_where) {
+    case HIT_WHERE_HEAD_TOP:
+        boss->get_top_head().reset_height(1.0f);
+        break;
+    case HIT_WHERE_HEAD_BOTTOM:
+        boss->get_bottom_head().reset_height(1.0f);
+        break;
+    }
+}
+
+// GUESSED NAMES: locals
+void zNPCBossOmnidroid::hit_state_type::update(F32 dt)
+{
+    anim_state_enum anims[MAX_HIT_WHERE] = { AS_HIT_BALLS, AS_HIT_LEG, AS_HIT_HEAD_TOP, AS_HIT_HEAD_BOTTOM };
+    F32 invulnerable_time[MAX_HIT_WHERE] = { 100.0f, 0.2f, 100.0f, 100.0f };
+
+    if (head_shutting) {
+        switch (was_where) {
+        case HIT_WHERE_HEAD_TOP:
+            if (boss->state_time >= 0.7f) {
+                boss->get_top_head().reset_height(1.0f);
+                head_shutting = false;
+            }
+            break;
+        case HIT_WHERE_HEAD_BOTTOM:
+            if (boss->state_time >= 0.7f) {
+                boss->get_bottom_head().reset_height(1.0f);
+                head_shutting = false;
+            }
+            break;
+        }
+    }
+
+    if (!started && !boss->blending_facing()) {
+        boss->anim_set_state(anims[was_where], -1.0f, true);
+        started = true;
+    }
+
+    if (boss->state_time >= invulnerable_time[was_where]) {
+        boss->flag.invulnerable = false;
+    }
+
+    if (started && boss->anim_time_remaining() <= dt) {
+        boss->set_state(boss->next_state(), true);
+    }
+}
+#else
 void zNPCBossOmnidroid::hit_state_type::enter()
 {
     boss->hit_respond();
@@ -6940,6 +8487,7 @@ void zNPCBossOmnidroid::hit_state_type::update(F32 dt)
         boss->set_state(boss->next_state(), true);
     }
 }
+#endif
 
 void zNPCBossOmnidroid::bitch_slap_state_type::enter()
 {
@@ -6953,7 +8501,9 @@ void zNPCBossOmnidroid::bitch_slap_state_type::exit()
 
     leg_type& leg = boss->get_leg(1);
     leg.damage_disable();
+#if !IN_JUL19
     leg.flag.invulnerable = false;
+#endif
 }
 
 void zNPCBossOmnidroid::bitch_slap_state_type::update(F32 dt)
@@ -6965,7 +8515,9 @@ void zNPCBossOmnidroid::bitch_slap_state_type::update(F32 dt)
     if (!started) {
         boss->flag.face_player = false;
         boss->anim_set_state(AS_BITCH_SLAP, -1.0f, true);
+#if !IN_JUL19
         boss->get_leg(1).flag.invulnerable = false;
+#endif
         started = true;
         return;
     }
@@ -6979,7 +8531,11 @@ void zNPCBossOmnidroid::bitch_slap_state_type::update(F32 dt)
     leg_type& leg = boss->get_leg(1); // GUESSED NAME
 
     if (!leg.damage_enabled() && time >= 0.1f && time < 0.9f) {
+#if IN_JUL19
+        leg.damage_enable(1, 20.0f, 1.0f, NULL);
+#else
         leg.damage_enable(4, 20.0f, 1.5f, NULL);
+#endif
     } else if (leg.damage_enabled() && time >= 0.9f) {
         leg.damage_disable();
     }
@@ -6990,6 +8546,7 @@ bool zNPCBossOmnidroid::bitch_slap_state_type::detect_player() const
     return boss->player_in_cylinder(6.0f * tweak::scale[boss->variant], 11.0f * tweak::scale[boss->variant], 0.1f);
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::dervish_state_type::setup()
 {
     setup_collision();
@@ -7003,19 +8560,25 @@ void zNPCBossOmnidroid::dervish_state_type::reset()
     flag.damaging = false;
     refresh_collision();
 }
+#endif
 
 void zNPCBossOmnidroid::dervish_state_type::enter()
 {
     substate = SS_WINDUP;
+#if !IN_JUL19
     memset(&flag, 0, sizeof(flag));
+#endif
     delay = 0.1f;
     track_player = false;
     yaw_vel = 0.0f;
     vel = 0.0f;
+#if !IN_JUL19
     blend_transform = 1.0f;
     spin_axis.assign(0.0f, 1.0f, 0.0f);
+#endif
     yaw = boss->get_yaw_to_target(xEntGetFrame(ZPLAYER)->pos);
 
+#if !IN_JUL19
     if (boss->action_chosen.action == ACTION_INVALID) {
         time_attack = 10.0f;
     } else {
@@ -7023,20 +8586,71 @@ void zNPCBossOmnidroid::dervish_state_type::enter()
     }
 
     flag.damaging = false;
+#endif
     damage_disable();
+#if !IN_JUL19
     boss->flag.invulnerable = true;
+#endif
     boss->anim_set_state(AS_DERVISH_BEGIN, -1.0f, true);
 }
 
 void zNPCBossOmnidroid::dervish_state_type::exit()
 {
+#if !IN_JUL19
     boss->flag.invulnerable = false;
     flag.damaging = false;
+#endif
     damage_disable();
+#if !IN_JUL19
     refresh_collision();
+#endif
     blur_end();
 }
 
+#if IN_JUL19
+void zNPCBossOmnidroid::dervish_state_type::update(F32 dt)
+{
+    delay -= dt;
+
+    switch (substate) {
+    case SS_WINDUP:
+        if (delay > 0.0f) {
+            break;
+        }
+
+        dt += delay;
+        delay = 10.0f;
+        damage_enable();
+        track_player = true;
+        blur_begin();
+        substate = SS_SPIN;
+
+    case SS_SPIN:
+        if (delay > 0.0f) {
+            break;
+        }
+
+        if (boss->anim_time_remaining() > dt) {
+            break;
+        }
+
+        substate = SS_STOP;
+        track_player = false;
+        boss->anim_set_state(AS_DERVISH_END, 0.0f, false);
+        damage_disable();
+        blur_end();
+
+    case SS_STOP:
+        if (boss->anim_get_state_id() == AS_DERVISH_END && boss->anim_time_remaining() <= dt) {
+            boss->set_state(boss->next_state(), true);
+            return;
+        }
+        break;
+    }
+
+    update_motion(dt);
+}
+#else
 void zNPCBossOmnidroid::dervish_state_type::update(F32 dt)
 {
     F32 substate_dt = dt;
@@ -7094,7 +8708,9 @@ void zNPCBossOmnidroid::dervish_state_type::update(F32 dt)
 
     update_motion(dt);
 }
+#endif
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::dervish_state_type::post_animate(F32 dt)
 {
     refresh_damage_radius();
@@ -7102,16 +8718,22 @@ void zNPCBossOmnidroid::dervish_state_type::post_animate(F32 dt)
     refresh_collision();
     apply_damage();
 }
+#endif
 
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::dervish_state_type::blur_begin()
 {
     clawrang_type* it = boss->clawrangs, * end = it + MAX_CLAWRANG;
     for (; it != end; ++it) {
+#if IN_JUL19
+        it->replace_claw();
+        it->blur_begin(0.03f);
+#else
         it->replace_claw(false, false);
         it->set_blur_config(tweak::state::dervish::blur::lifetime[boss->variant],
                             tweak::state::dervish::blur::cfg[boss->variant]);
         it->blur_begin();
+#endif
     }
 }
 
@@ -7130,7 +8752,11 @@ void zNPCBossOmnidroid::dervish_state_type::damage_disable()
 {
     leg_type* it = boss->legs, * end = it + MAX_LEG;
     for (; it != end; ++it) {
+#if IN_JUL19
+        it->damage_disable();
+#else
         it->collision_enable();
+#endif
     }
 }
 
@@ -7139,7 +8765,11 @@ void zNPCBossOmnidroid::dervish_state_type::damage_enable()
 {
     leg_type* it = boss->legs, * end = it + MAX_LEG;
     for (; it != end; ++it) {
+#if IN_JUL19
+        it->damage_enable(1, 10.0f, 1.0f, NULL);
+#else
         it->collision_disable();
+#endif
     }
 }
 
@@ -7148,14 +8778,45 @@ void zNPCBossOmnidroid::dervish_state_type::update_motion(F32 dt)
 {
     if (track_player) {
         xVec3 target = xEntGetFrame(ZPLAYER)->pos;
+#if IN_JUL19
+        boss->clamp_by_arena(target);
+#endif
         update_motion_follow(target, dt);
     } else {
         update_motion_halt(dt);
     }
 
+#if !IN_JUL19
     update_banking(dt);
+#endif
 }
 
+#if IN_JUL19
+// GUESSED NAMES: locals
+void zNPCBossOmnidroid::dervish_state_type::update_motion_follow(const xVec3& target, F32 dt)
+{
+    xVec3& loc = boss->mat.pos;
+    F32 dx = target.x - loc.x;
+    F32 dz = target.z - loc.z;
+    F32 yaw_goal = xatan2(dx, dz);
+    F32 dyaw = xrmod(M_PI + (yaw_goal - yaw)) - M_PI; // GUESSED NAME
+    xAccelMove(yaw, yaw_vel, DEG2RAD(45.0f), dt, yaw + dyaw, DEG2RAD(30.0f));
+    yaw = xrmod(M_PI + yaw) - M_PI;
+
+    F32 xdir = isin(yaw);
+    F32 zdir = icos(yaw);
+    F32 goal_dist = xdir * dx + zdir * dz;
+    if (goal_dist < 0.0f) {
+        goal_dist = 0.0f;
+    }
+
+    F32 dist = 0.0f;
+    xAccelMove(dist, vel, 5.0f, dt, goal_dist, 7.5f);
+
+    loc.x += xdir * dist;
+    loc.z += zdir * dist;
+}
+#else
 void zNPCBossOmnidroid::dervish_state_type::update_motion_follow(const xVec3& follow_target, F32 dt)
 {
     F32 turn_accel, turn_max_vel, border_dist, move_accel, move_max_vel; // FAKEMATCH: declaration order
@@ -7207,6 +8868,7 @@ void zNPCBossOmnidroid::dervish_state_type::update_motion_follow(const xVec3& fo
         vel += CLAMP(clamp_vel, 0.0f, move_max_vel);
     }
 }
+#endif
 
 // GUESSED NAMES: args, locals
 void zNPCBossOmnidroid::dervish_state_type::update_motion_halt(F32 dt)
@@ -7216,9 +8878,15 @@ void zNPCBossOmnidroid::dervish_state_type::update_motion_halt(F32 dt)
     }
 
     F32 dist = 0.0f;
+#if IN_JUL19
+    xAccelStop(yaw, yaw_vel, DEG2RAD(45.0f), dt);
+#else
     xAccelStop(yaw, yaw_vel, DEG2RAD(21.0f), dt);
+#endif
     xAccelStop(dist, vel, 30.0f, dt);
+#if !IN_JUL19
     accel = -30.0f;
+#endif
 
     F32 xdir = isin(yaw);
     F32 zdir = icos(yaw);
@@ -7227,6 +8895,7 @@ void zNPCBossOmnidroid::dervish_state_type::update_motion_halt(F32 dt)
     loc.z += dist * zdir;
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::dervish_state_type::setup_collision()
 {
     init_bound_entity(coll_ent, 0, NULL, NULL);
@@ -7429,14 +9098,34 @@ bool zNPCBossOmnidroid::dervish_state_type::detect_player() const
 {
     return boss->player_in_cylinder(15.0f * tweak::scale[boss->variant], 1000.0f, 0.0f);
 }
+#endif
 
+#if IN_JUL19
+void zNPCBossOmnidroid::ball_state_type::setup()
+{
+    blur_cfg.flags = 1;
+    blur_cfg.radius = 2.4f;
+    blur_cfg.radius *= tweak::scale[boss->variant];
+    blur_cfg.color_red = 1.5f;
+    blur_cfg.color_green = 1.5f;
+    blur_cfg.color_blue = 1.5f;
+    blur_cfg.color_alpha = 0.2f;
+    blur_cfg.card_dist = 0.3f;
+    blur_cfg.zbias = 0.0f;
+    blur_cfg.max_card_renders = 32;
+    xModelBlur::add_tweaks("NPC|boss|omnidroid|state|ball|blur|", blur_cfg);
+    blur.create();
+}
+#else
 void zNPCBossOmnidroid::ball_state_type::setup()
 {
     blur.create();
     dust_ring.create();
     refresh_dust_ring_config();
 }
+#endif
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::ball_state_type::reset()
 {
     if (boss->flag.fake_reset) {
@@ -7456,7 +9145,19 @@ void zNPCBossOmnidroid::ball_state_type::reset()
     roll_sound = XSNDMGR_INVALID_SND_HANDLE;
     dust_ring.reset();
 }
+#endif
 
+#if IN_JUL19
+void zNPCBossOmnidroid::ball_state_type::enter()
+{
+    substate = SS_WAIT;
+    delay = 0.1f;
+    track_player = false;
+    boss->flag.face_player = false;
+    roll = 0.0f;
+    boss->anim_set_state(AS_BALL_BEGIN, -1.0f, true);
+}
+#else
 void zNPCBossOmnidroid::ball_state_type::enter()
 {
     boss->flag.face_player = false;
@@ -7471,7 +9172,15 @@ void zNPCBossOmnidroid::ball_state_type::enter()
     substate = SS_WAIT;
     delay = boss->gimme_throw_delay();
 }
+#endif
 
+#if IN_JUL19
+void zNPCBossOmnidroid::ball_state_type::exit()
+{
+    blur.deactivate();
+    boss->flag.face_player = true;
+}
+#else
 void zNPCBossOmnidroid::ball_state_type::exit()
 {
     roll = 0.0f;
@@ -7491,7 +9200,68 @@ void zNPCBossOmnidroid::ball_state_type::exit()
         xSndMgrStop(roll_sound);
     }
 }
+#endif
 
+#if IN_JUL19
+void zNPCBossOmnidroid::ball_state_type::update(F32 dt)
+{
+    delay -= dt;
+
+    switch (substate) {
+    case SS_WAIT:
+        if (delay > 0.0f) {
+            break;
+        }
+
+        dt += delay;
+        delay = 5.0f;
+        begin_roll();
+        blur.activate(0.2f, 1.0f, blur_cfg, boss->model);
+        substate = SS_CHARGE;
+
+    case SS_CHARGE:
+        if (delay > 0.0f) {
+            break;
+        }
+
+        if (boss->anim_time_remaining() > dt) {
+            break;
+        }
+
+        substate = SS_STOP;
+        begin_halt();
+
+    case SS_STOP:
+        if (boss->anim_get_state_id() != AS_BALL_END && goal.dist <= 0.0f && vel <= 0.0f && yaw_vel == 0.0f) {
+            if (blur.active()) {
+                blur.set_lifetime(0.0f, 0.15f);
+                blur.set_alpha(0.0f, 0.15f);
+            }
+
+            boss->anim_set_state(AS_BALL_END, 0.0f, false);
+        }
+
+        if (boss->anim_get_state_id() == AS_BALL_END && boss->anim_time_remaining() <= dt) {
+            boss->set_state(boss->next_state(), true);
+            return;
+        }
+        break;
+    }
+
+    if (track_player) {
+        update_motion_follow(dt);
+    } else {
+        update_motion_halt(dt);
+    }
+
+    check_damage_player();
+    boss->damage_scene(boss->bound.sph, 1);
+
+    if (blur.active()) {
+        blur.move(boss->bound.sph.center);
+    }
+}
+#else
 void zNPCBossOmnidroid::ball_state_type::update(F32 dt)
 {
     delay -= dt;
@@ -7583,7 +9353,9 @@ void zNPCBossOmnidroid::ball_state_type::update(F32 dt)
 
     update_dust(dt);
 }
+#endif
 
+#if !IN_JUL19
 // GUESSED NAMES: args
 void zNPCBossOmnidroid::ball_state_type::post_move(F32 dt)
 {
@@ -7594,16 +9366,24 @@ void zNPCBossOmnidroid::ball_state_type::post_move(F32 dt)
     check_damage_player();
     boss->damage_scene(boss->bound.sph, 8, zHS_GENERAL);
 }
+#endif
 
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::ball_state_type::begin_roll()
 {
+#if IN_JUL19
+    track_player = true;
+#endif
     goal.xdir = boss->mat.at.x;
     goal.zdir = boss->mat.at.z;
     goal.yaw = xatan2(goal.xdir, goal.zdir);
 
     xVec3 target = xEntGetFrame(ZPLAYER)->pos;
+#if IN_JUL19
+    boss->clamp_by_arena(target);
+#else
     boss->clamp_by_arena_circle(target);
+#endif
     refresh_goal(target);
 
     yaw_vel = 0.0f;
@@ -7620,6 +9400,106 @@ void zNPCBossOmnidroid::ball_state_type::begin_roll()
 #endif
 }
 
+#if IN_JUL19
+// GUESSED NAMES: locals
+void zNPCBossOmnidroid::ball_state_type::begin_halt()
+{
+    track_player = false;
+
+    F32 roll_left = 2.0f * M_PI - xrmod(roll);
+    if (roll_left < 0.0f) {
+        roll_left += 2.0f * M_PI;
+    }
+
+    F32 radius = boss->get_body_radius();
+    goal.dist = roll_left * radius;
+
+    F32 stop_time = vel / 30.0f;
+    F32 stop_dist = 0.5f * -30.0f * stop_time * stop_time + vel * stop_time;
+    if (goal.dist < stop_dist) {
+        F32 circumference = 2.0f * M_PI * radius;
+        F32 laps = std::ceilf(stop_dist / circumference);
+        goal.dist += laps * circumference;
+    }
+
+    F32 x0 = boss->mat.pos.x;
+    F32 z0 = boss->mat.pos.z;
+    F32 cx = boss->arena.center.x;
+    F32 cz = boss->arena.center.z;
+    F32 cr = boss->arena.radius;
+    F32 max_dist = intersect_ray_circle(cx, cz, cr, x0, z0, goal.xdir, goal.zdir);
+    if (max_dist < 0.0f) {
+        max_dist = 0.0f;
+    }
+
+    if (goal.dist > max_dist) {
+        F32 x = x0 + max_dist * goal.xdir;
+        F32 z = z0 + max_dist * goal.zdir;
+        if (intersect_circle_circle(x, z, cx, cz, cr, x0, z0, goal.dist)) {
+            F32 idist = 1.0f / goal.dist;
+            goal.x = x;
+            goal.z = z;
+            goal.xdir = idist * (goal.x - x0);
+            goal.zdir = idist * (goal.z - z0);
+            goal.yaw = xatan2(goal.xdir, goal.zdir);
+        }
+    }
+}
+
+// GUESSED NAMES: args, locals
+void zNPCBossOmnidroid::ball_state_type::update_motion_follow(F32 dt)
+{
+    xVec3 target = xEntGetFrame(ZPLAYER)->pos;
+    boss->clamp_by_arena(target);
+    refresh_goal(target);
+
+    xAccelMove(yaw, yaw_vel, DEG2RAD(90.0f), dt, yaw + (xrmod(M_PI + (goal.yaw - yaw)) - M_PI), DEG2RAD(90.0f));
+    yaw = xrmod(M_PI + yaw) - M_PI;
+    xMat3x3RotY(&boss->mat, yaw + base_yaw);
+
+    F32 xdir = isin(yaw);
+    F32 zdir = icos(yaw);
+    F32 dist = 0.0f;
+    F32 end_dist = goal.dist * (xdir * goal.xdir + zdir * goal.zdir);
+    if (end_dist < 0.0f) {
+        end_dist = 0.0f;
+    }
+
+    xAccelMove2(dist, vel, -30.0f, 10.0f, dt, end_dist, 30.0f);
+    boss->mat.pos.x += xdir * dist;
+    boss->mat.pos.z += zdir * dist;
+
+    F32 radius = boss->get_body_radius();
+    roll = xrmod(M_PI + (roll + dist / radius)) - M_PI;
+}
+
+// GUESSED NAMES: args, locals
+void zNPCBossOmnidroid::ball_state_type::update_motion_halt(F32 dt)
+{
+    if (goal.dist <= 0.0f) {
+        xAccelStop(yaw, yaw_vel, DEG2RAD(90.0f), dt);
+    } else {
+        xAccelMove(yaw, yaw_vel, DEG2RAD(90.0f), dt, yaw + (xrmod(M_PI + (goal.yaw - yaw)) - M_PI),
+                   DEG2RAD(90.0f));
+    }
+
+    yaw = xrmod(M_PI + yaw) - M_PI;
+    xMat3x3RotY(&boss->mat, yaw + base_yaw);
+
+    F32 xdir = isin(yaw);
+    F32 zdir = icos(yaw);
+    F32 dist = 0.0f;
+    xAccelMove2(dist, vel, -30.0f, 10.0f, dt, goal.dist, 30.0f);
+    goal.dist -= dist;
+    boss->mat.pos.x += xdir * dist;
+    boss->mat.pos.z += zdir * dist;
+
+    F32 radius = boss->get_body_radius();
+    roll = xrmod(M_PI + (roll + dist / radius)) - M_PI;
+}
+#endif
+
+#if !IN_JUL19
 // GUESSED NAMES: args, locals
 void zNPCBossOmnidroid::ball_state_type::reset_roll(F32 xdir, F32 zdir)
 {
@@ -7909,6 +9789,7 @@ void zNPCBossOmnidroid::ball_state_type::begin_prepare_stop()
     track_target.z += zdir * max_dist;
     reset_roll(-xdir, -zdir);
 }
+#endif
 
 // GUESSED NAMES: args, locals
 void zNPCBossOmnidroid::ball_state_type::refresh_goal(const xVec3& target)
@@ -7933,6 +9814,14 @@ void zNPCBossOmnidroid::ball_state_type::refresh_goal(const xVec3& target)
 // GUESSED NAMES: play, tran, boneCount
 void zNPCBossOmnidroid::ball_state_type::transform_anim(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 boneCount)
 {
+#if IN_JUL19
+    if (roll != 0.0f) {
+        xQuat& tilt_quat = quat[1];
+        xQuat roll_quat;
+        xQuatFromAxisAngle(&roll_quat, &roll_axis, roll);
+        xQuatMul(&tilt_quat, &roll_quat, &tilt_quat);
+    }
+#else
     if (blend_transform <= 0.0f) {
         return;
     }
@@ -7952,13 +9841,85 @@ void zNPCBossOmnidroid::ball_state_type::transform_anim(xAnimPlay* play, xQuat* 
     } else {
         xQuatSlerp(&tilt_quat, &tilt_quat, &result_quat, blend_transform);
     }
+#endif
 }
 
 bool zNPCBossOmnidroid::ball_state_type::detect_player() const
 {
+#if IN_JUL19
+    const xVec3& player_loc = *xEntGetCenter(ZPLAYER); // GUESSED NAME
+    const xVec3& center = boss->bound.sph.center; // GUESSED NAME
+    F32 dx = player_loc.x - center.x; // GUESSED NAME
+    F32 dy = player_loc.y - center.y; // GUESSED NAME
+    F32 dz = player_loc.z - center.z; // GUESSED NAME
+
+    if (dy <= 0.0f) {
+        return true;
+    }
+
+    F32 radius = 3.0f * tweak::scale[boss->variant]; // GUESSED NAME
+    return xsqr(dx) + xsqr(dz) >= xsqr(radius);
+#else
     return boss->player_in_cylinder(12.0f * tweak::scale[boss->variant], 1000.0f, 0.0f);
+#endif
 }
 
+#if IN_JUL19
+// GUESSED NAMES: locals
+void zNPCBossOmnidroid::ball_state_type::check_damage_player()
+{
+    if (this->vel < 10.0f) {
+        return;
+    }
+
+    xSphere& body_sphere = boss->bound.sph;
+    xVec3 vel_dir = { isin(yaw), 0.0f, icos(yaw) };
+    xVec3 vel = { this->vel * vel_dir.x, 0.0f, this->vel * vel_dir.z };
+
+    const xSphere* player_spheres[zPlayer::MAX_EXTRA_SPHERES];
+    S32 player_spheres_size = ((zPlayer*)ZPLAYER)->GetCollisionSpheres(player_spheres);
+    const xSphere** o = player_spheres;
+    const xSphere** endo = player_spheres + player_spheres_size;
+    for (; o != endo; ++o) {
+        const xSphere& player_sphere = **o;
+        if (!sphere_hits_sphere(player_sphere, body_sphere)) {
+            continue;
+        }
+
+        xVec3 offset = player_sphere.center;
+        offset -= body_sphere.center;
+
+        xVec3 dir = offset;
+        dir.safe_normalize(vel_dir);
+
+        if (dir.dot(vel) < 10.0f) {
+            continue;
+        }
+
+        zCombatDamageInfo bramage;
+        bramage.from = boss;
+        bramage.damage = 1;
+        bramage.source = zHS_KNOCKBACK;
+        bramage.target = zHT_GENERAL;
+        bramage.hitLocation = player_sphere.center;
+
+        xVec3 side = { vel_dir.z, 0.0f, -vel_dir.x };
+        F32 knockyaw = DEG2RAD(55.0f);
+        if (side.dot(offset) < 0.0f) {
+            knockyaw = -knockyaw;
+        }
+
+        knockyaw += yaw;
+        F32 xdir = isin(knockyaw);
+        F32 zdir = icos(knockyaw);
+        F32 sin_pitch = isin(DEG2RAD(40.0f));
+        F32 cos_pitch = icos(DEG2RAD(40.0f));
+        bramage.knockback.assign(xdir * cos_pitch, sin_pitch, zdir * cos_pitch);
+        bramage.knockback *= 20.0f;
+        ZPLAYER->Damage(bramage);
+    }
+}
+#else
 void zNPCBossOmnidroid::ball_state_type::check_damage_player()
 {
     xSphere& body_sphere = boss->bound.sph;
@@ -8014,17 +9975,17 @@ void zNPCBossOmnidroid::ball_state_type::check_damage_player()
         flag.charge_blocked = false;
     }
 }
+#endif
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::ball_state_type::refresh_dust_ring_config()
 {
     zDustRingEmitter::load_default_config(dust_ring_cfg);
     dust_ring_cfg.radius_inner = 0.5f * tweak::scale[boss->variant];
     dust_ring_cfg.radius_outer = tweak::scale[boss->variant];
     dust_ring_cfg.intensity = 0.4f;
-#if !IN_JUL19
     dust_ring_cfg.alpha = 0.3f;
     dust_ring_cfg.rate_scale = 0.5f;
-#endif
     dust_ring.set_config(&dust_ring_cfg);
 }
 
@@ -8038,13 +9999,9 @@ void zNPCBossOmnidroid::ball_state_type::update_dust(F32 dt)
     if (boss->anim_get_state_id() == AS_BALL_BEGIN && boss->anim_time_current() >= 0.42f &&
         boss->anim_time_current() <= 0.52f) {
         force += 1.5f;
-#if !IN_JUL19
         dust_ring_cfg.rate_scale = 4.0f;
-#endif
     } else {
-#if !IN_JUL19
         dust_ring_cfg.rate_scale = 0.5f;
-#endif
     }
 
     dust_ring.set_config(&dust_ring_cfg);
@@ -8061,17 +10018,20 @@ void zNPCBossOmnidroid::ball_state_type::update_dust(F32 dt)
         dust_ring.kickup(boss->mat.pos, force, dt);
     }
 }
+#endif
 
 void zNPCBossOmnidroid::smash_rock_state_type::setup()
 {
     boss->anim_slam_state(AS_SMASH_ROCK, 2.05f);
     boss->eval_leg_points(epicenter, 0, 6);
+#if !IN_JUL19
     boss->refresh_impact_decal(decal, 6.0f);
     refresh_debris();
     grab.shrap_rate_curve.reset(1, tweak::state::smash_rock::grab::shrap_rate_curve, 5);
     grab.debris_rate_curve.reset(1, tweak::state::smash_rock::grab::debris_rate_curve, 2);
     grab.puff_rate_curve.reset(1, tweak::state::smash_rock::grab::puff_rate_curve, 2);
     grab.trail_rate_curve.reset(1, tweak::state::smash_rock::grab::trail_rate_curve, 2);
+#endif
 }
 
 void zNPCBossOmnidroid::smash_rock_state_type::enter()
@@ -8080,8 +10040,10 @@ void zNPCBossOmnidroid::smash_rock_state_type::enter()
     fling = false;
     started = false;
     bomb = boss->rubble_system.rubble_bombs.end();
+#if !IN_JUL19
     boss->start_rock_grab_effects(grab.shrap_rate_curve, grab.debris_rate_curve, grab.puff_rate_curve,
                                   grab.trail_rate_curve);
+#endif
 }
 
 // GUESSED NAMES: locals
@@ -8091,7 +10053,9 @@ void zNPCBossOmnidroid::smash_rock_state_type::exit()
 
     leg_type& leg = boss->get_leg(0);
     leg.damage_disable();
+#if !IN_JUL19
     leg.flag.invulnerable = false;
+#endif
 
     if (bomb != boss->rubble_system.rubble_bombs.end()) {
 #if IN_JUL19
@@ -8104,7 +10068,9 @@ void zNPCBossOmnidroid::smash_rock_state_type::exit()
 #endif
     }
 
+#if !IN_JUL19
     boss->stop_rock_grab_effects();
+#endif
 }
 
 void zNPCBossOmnidroid::smash_rock_state_type::update(F32 dt)
@@ -8116,7 +10082,9 @@ void zNPCBossOmnidroid::smash_rock_state_type::update(F32 dt)
     if (!started) {
         boss->flag.face_player = false;
         boss->anim_set_state(AS_SMASH_ROCK, -1.0f, true);
+#if !IN_JUL19
         boss->get_leg(0).flag.invulnerable = true;
+#endif
         started = true;
         return;
     }
@@ -8129,8 +10097,13 @@ void zNPCBossOmnidroid::smash_rock_state_type::update(F32 dt)
     F32 time = boss->anim_time_current();
     leg_type& leg = boss->get_leg(0); // GUESSED NAME
 
+#if IN_JUL19
+    if (!leg.damage_enabled() && time >= 0.1f && time < 2.2f) {
+        leg.damage_enable(1, 20.0f, 1.0f, NULL);
+#else
     if (!leg.damage_enabled() && time >= 1.1f && time < 2.2f) {
         leg.damage_enable(10, 20.0f, 1.0f, NULL);
+#endif
     } else if (leg.damage_enabled() && time >= 2.2f) {
         leg.damage_disable();
     }
@@ -8145,17 +10118,27 @@ void zNPCBossOmnidroid::smash_rock_state_type::update(F32 dt)
         stop_fling();
     }
 
+#if !IN_JUL19
     boss->update_rock_grab_effects(time, dt);
+#endif
 }
 
 bool zNPCBossOmnidroid::smash_rock_state_type::detect_player() const
 {
     xVec3 target;
+#if IN_JUL19
+    ZPLAYER->Predict(&target, 2.05f, 1.0f, true);
+#else
     player_predict(target, 2.05f, 1.0f, true);
+#endif
 
     F32 tx = target.x;
     F32 tz = target.z;
+#if IN_JUL19
+    F32 max_xzdist = 5.0f * tweak::scale[boss->variant] + ZPLAYER->bound.sph.r;
+#else
     F32 max_xzdist = 6.0f * tweak::scale[boss->variant] + ZPLAYER->bound.sph.r;
+#endif
     F32 max_xzdist2 = xsqr(max_xzdist);
 
     for (S32 i = 0; i < 5; i++) {
@@ -8179,7 +10162,9 @@ void zNPCBossOmnidroid::smash_rock_state_type::create_rock()
     rocked = true;
     boss->rubble_system.rubble_bombs.push_front();
     bomb = boss->rubble_system.rubble_bombs.begin();
-#if !IN_JUL19
+#if IN_JUL19
+    bomb->value.activate();
+#else
     bomb->value.activate(&tweak::state::smash_rock::bomb::cfg[boss->variant], &tweak::state::smash_rock::smash_ring::cfg,
                          &decal, bomb_exploded, &debris);
 #endif
@@ -8219,6 +10204,7 @@ void zNPCBossOmnidroid::smash_rock_state_type::stop_fling()
     bomb = boss->rubble_system.rubble_bombs.end();
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::smash_rock_state_type::refresh_debris()
 {
     debris.emit_min = 10;
@@ -8226,15 +10212,18 @@ void zNPCBossOmnidroid::smash_rock_state_type::refresh_debris()
     debris.radius = 2.0f * tweak::scale[boss->variant];
     debris.radius_range = 0.75f * tweak::scale[boss->variant];
 }
+#endif
 
 void zNPCBossOmnidroid::throw_rock_state_type::setup()
 {
+#if !IN_JUL19
     boss->refresh_impact_decal(decal, 4.0f);
     refresh_debris();
     grab.shrap_rate_curve.reset(1, tweak::state::throw_rock::grab::shrap_rate_curve, 5);
     grab.debris_rate_curve.reset(1, tweak::state::throw_rock::grab::debris_rate_curve, 2);
     grab.puff_rate_curve.reset(1, tweak::state::throw_rock::grab::puff_rate_curve, 2);
     grab.trail_rate_curve.reset(1, tweak::state::throw_rock::grab::trail_rate_curve, 2);
+#endif
 }
 
 void zNPCBossOmnidroid::throw_rock_state_type::enter()
@@ -8243,8 +10232,10 @@ void zNPCBossOmnidroid::throw_rock_state_type::enter()
     fling = false;
     started = false;
     bomb = boss->rubble_system.rubble_bombs.end();
+#if !IN_JUL19
     boss->start_rock_grab_effects(grab.shrap_rate_curve, grab.debris_rate_curve, grab.puff_rate_curve,
                                   grab.trail_rate_curve);
+#endif
 }
 
 void zNPCBossOmnidroid::throw_rock_state_type::exit()
@@ -8257,7 +10248,9 @@ void zNPCBossOmnidroid::throw_rock_state_type::exit()
         boss->rubble_system.rubble_bombs.erase(bomb);
     }
 
+#if !IN_JUL19
     boss->stop_rock_grab_effects();
+#endif
 }
 
 void zNPCBossOmnidroid::throw_rock_state_type::update(F32 dt)
@@ -8282,7 +10275,11 @@ void zNPCBossOmnidroid::throw_rock_state_type::update(F32 dt)
     leg_type& leg = boss->get_leg(0); // GUESSED NAME
 
     if (!leg.damage_enabled() && time >= 0.1f && time < 2.2f) {
+#if IN_JUL19
+        leg.damage_enable(1, 20.0f, 1.0f, NULL);
+#else
         leg.damage_enable(8, 20.0f, 1.0f, NULL);
+#endif
     } else if (leg.damage_enabled() && time >= 2.2f) {
         leg.damage_disable();
     }
@@ -8297,7 +10294,9 @@ void zNPCBossOmnidroid::throw_rock_state_type::update(F32 dt)
         stop_fling();
     }
 
+#if !IN_JUL19
     boss->update_rock_grab_effects(time, dt);
+#endif
 }
 
 // GUESSED NAMES: locals
@@ -8306,7 +10305,9 @@ void zNPCBossOmnidroid::throw_rock_state_type::create_rock()
     rocked = true;
     boss->rubble_system.rubble_bombs.push_front();
     bomb = boss->rubble_system.rubble_bombs.begin();
-#if !IN_JUL19
+#if IN_JUL19
+    bomb->value.activate();
+#else
     bomb->value.activate(&tweak::state::throw_rock::bomb::cfg[boss->variant], &tweak::state::throw_rock::smash_ring::cfg,
                          &decal, bomb_exploded, &debris);
 #endif
@@ -8335,16 +10336,19 @@ void zNPCBossOmnidroid::throw_rock_state_type::stop_fling()
     }
 
     fling = false;
-#if !IN_JUL19
+#if IN_JUL19
+    bomb->value.launch_at_player(30.0f);
+#else
     bomb->value.set_smash_ring_config(&tweak::state::throw_rock::smash_ring::cfg);
-#endif
 
     xVec3 target = *xEntGetCenter(ZPLAYER);
     boss->clamp_by_arena_extent(target, -0.1f * tweak::scale[boss->variant]);
     bomb->value.launch_at(target, 30.0f);
+#endif
     bomb = boss->rubble_system.rubble_bombs.end();
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::throw_rock_state_type::refresh_debris()
 {
     debris.emit_min = 6;
@@ -8363,28 +10367,48 @@ void zNPCBossOmnidroid::boomerang_state_type::reset()
         boss->clawrangs[i].stop();
     }
 }
+#endif
+
+#if IN_JUL19
+void zNPCBossOmnidroid::boomerang_state_type::setup()
+{
+}
+#endif
 
 void zNPCBossOmnidroid::boomerang_state_type::enter()
 {
+#if IN_JUL19
+    substate = SS_STARTING;
+    active_clawrang = -1;
+#else
     catch_substate = CSS_TURN;
     catch_size = 0;
     catch_first = 0;
     start_launch();
+#endif
 }
 
 void zNPCBossOmnidroid::boomerang_state_type::exit()
 {
     boss->flag.face_player = true;
+#if IN_JUL19
+    if (active_clawrang != -1) {
+        boss->get_clawrang(active_clawrang).stop();
+    }
+#else
     boss->flag.camera_focus = true;
 
     for (S32 i = 0; i < MAX_CLAWRANG; i++) {
         boss->clawrangs[i].stop();
     }
+#endif
 }
 
 void zNPCBossOmnidroid::boomerang_state_type::update(F32 dt)
 {
+#if !IN_JUL19
     launch_timer += dt;
+#endif
 
     switch (substate) {
     case SS_STARTING:
@@ -8392,6 +10416,9 @@ void zNPCBossOmnidroid::boomerang_state_type::update(F32 dt)
             break;
         }
 
+#if IN_JUL19
+        boss->flag.face_player = false;
+#endif
         boss->anim_set_state(AS_BOOMERANG_SHOOT_BEGIN, -1.0f, true);
         time = 0.0f;
         substate = SS_WARMUP;
@@ -8400,16 +10427,47 @@ void zNPCBossOmnidroid::boomerang_state_type::update(F32 dt)
         time += dt;
         if (time >= 0.65f) {
             substate = SS_SPINUP;
+#if IN_JUL19
+            active_clawrang = boss->get_clawrang_index(0);
+            boss->clawrangs[active_clawrang].start();
+#else
             clawrang_type& clawrang = boss->clawrangs[active_clawrang];
             clawrang.set_blur_config(0.15f, tweak::state::boomerang::blur::cfg);
             clawrang.start(charges);
+#endif
         }
         break;
     case SS_SPINUP:
         if (boss->clawrangs[active_clawrang].get_spinup_time_left() <= dt) {
+#if IN_JUL19
+            boss->anim_set_state(AS_BOOMERANG_SHOOT_END, 0.0f, false);
+            substate = SS_WAIT;
+#else
             start_wait();
+#endif
         }
         break;
+#if IN_JUL19
+    case SS_WAIT: {
+        F32 catch_time = boss->anim_states[AS_BOOMERANG_CATCH_BEGIN]->Data->Duration; // GUESSED NAME
+        if (boss->clawrangs[active_clawrang].get_flying_time_left() - dt <= catch_time) {
+            boss->anim_set_state(AS_BOOMERANG_CATCH_BEGIN, -1.0f, false);
+            substate = SS_SPINDOWN;
+        }
+        break;
+    }
+    case SS_SPINDOWN:
+        if (boss->clawrangs[active_clawrang].get_spindown_time_left() <= dt) {
+            boss->anim_set_state(AS_BOOMERANG_CATCH_END, -1.0f, false);
+            substate = SS_STOPPING;
+        }
+        break;
+    case SS_STOPPING:
+        if (boss->anim_time_remaining() <= dt) {
+            boss->set_state(boss->next_state(), true);
+        }
+        break;
+#else
     case SS_WAIT:
         if (launch_left > 0) {
             if (launch_timer >= 0.0f &&
@@ -8430,9 +10488,11 @@ void zNPCBossOmnidroid::boomerang_state_type::update(F32 dt)
             }
         }
         break;
+#endif
     }
 }
 
+#if !IN_JUL19
 bool zNPCBossOmnidroid::boomerang_state_type::override_hit()
 {
     F32 max_time;
@@ -8670,15 +10730,19 @@ void zNPCBossOmnidroid::boomerang_state_type::update_catching(F32 dt)
         break;
     }
 }
+#endif
 
 void zNPCBossOmnidroid::beam_state_type::setup()
 {
+#if IN_JUL19
+    RwTexture* laser_texture = (RwTexture*)xSTFindAsset(HASH_red_laser);
+#else
     RwTexture* laser_texture = (RwTexture*)xSTFindAsset(HASH_omni_laser);
+#endif
     laser_raster = !laser_texture ? NULL : RwTextureGetRaster(laser_texture);
 
 #if !IN_JUL19
     ensys.setup(&tweak::state::beam::ensys_cfg, true);
-#endif
     ensys.add_tweaks("NPC|boss|omnidroid|state|beam|");
 
     static const flare_curve_node flare_nodes[3] = {
@@ -8692,27 +10756,37 @@ void zNPCBossOmnidroid::beam_state_type::setup()
     impact_sound_group = xSndMgrGetSoundGroup(HASH_omni_beam_impact_loop);
     charge_sound_group = xSndMgrGetSoundGroup(HASH_omni_beam_charge);
     fire_sound_group = xSndMgrGetSoundGroup(HASH_FIRE_SGRP);
+#endif
 }
 
 void zNPCBossOmnidroid::beam_state_type::reset()
 {
+#if !IN_JUL19
     charge_sound = XSNDMGR_INVALID_SND_HANDLE;
     impact_sound = XSNDMGR_INVALID_SND_HANDLE;
     eye_sound = XSNDMGR_INVALID_SND_HANDLE;
+#endif
 }
 
 void zNPCBossOmnidroid::beam_state_type::enter()
 {
     substate = SS_STOP;
     flags = 0;
+#if IN_JUL19
+    charges = 0;
+#endif
     delay = 0.0f;
     path_start = 0;
     path_size = 0;
+#if !IN_JUL19
     flare.width = 0.0f;
     charges = boss->action_chosen.action == ACTION_INVALID ? 1 : boss->action_chosen.repeats;
     focus_time = 0.8f;
+#endif
     boss->get_top_head().set_height(0.5f, -1.0f);
+#if !IN_JUL19
     boss->anim_set_state(AS_IDLE, -1.0f, false);
+#endif
     lock_launch_point();
 }
 
@@ -8722,17 +10796,21 @@ void zNPCBossOmnidroid::beam_state_type::exit()
     head_type& head = boss->get_top_head();
     head.reset_height(-1.0f);
     head.face_player(false);
+#if !IN_JUL19
     xSndMgrStop(eye_sound);
     xSndMgrStop(impact_sound);
     xSndMgrStop(charge_sound);
+#endif
 }
 
 void zNPCBossOmnidroid::beam_state_type::update(F32 dt)
 {
     delay += dt;
 
+#if !IN_JUL19
     head_type& head = boss->get_top_head();
     head.get_eye_surface_loc(start_loc);
+#endif
 
     switch (substate) {
     case SS_STOP:
@@ -8753,26 +10831,37 @@ void zNPCBossOmnidroid::beam_state_type::update(F32 dt)
     }
 
     if (flags & 0x1) {
+#if IN_JUL19
+        boss->get_top_head().face_target(last_loc, true);
+#else
         head.face_target(last_loc, true);
+#endif
     }
 
     update_path(dt);
 
+#if !IN_JUL19
     if (substate == SS_FOCUS) {
         xMat4x3 eye_mat;
         head.get_eye_matrix_scaled(eye_mat);
         ensys.emit(start_loc, eye_mat, dt, NULL);
     }
+#endif
 
     if (flags & 0x2) {
         apply_beam_damage();
     }
 
+#if !IN_JUL19
     update_flare(dt);
+#endif
 }
 
 void zNPCBossOmnidroid::beam_state_type::render_extra()
 {
+#if IN_JUL19
+    render_beam();
+#else
     bool flare_visible = flare.width != 0.0f;
     bool beam_visible = path_size > 0;
 
@@ -8794,12 +10883,15 @@ void zNPCBossOmnidroid::beam_state_type::render_extra()
 
     xFXHighDynamicRangeBrighten(false);
     zRenderState(oldrs);
+#endif
 }
 
+#if !IN_JUL19
 bool zNPCBossOmnidroid::beam_state_type::detect_player() const
 {
     return boss->player_in_cylinder(12.0f * tweak::scale[boss->variant], 37.0f * tweak::scale[boss->variant], 0.8f);
 }
+#endif
 
 // GUESSED NAMES: args
 void zNPCBossOmnidroid::beam_state_type::update_stop(F32 dt)
@@ -8812,8 +10904,10 @@ void zNPCBossOmnidroid::beam_state_type::update_stop(F32 dt)
     delay = 0.0f;
     laser_alpha = 0.0f;
     ribbon_flags = 1;
+#if !IN_JUL19
     ensys.start();
     charge_sound = xSndMgrPlay(charge_sound_group, 0, &boss->get_top_head().eye_loc);
+#endif
 }
 
 // GUESSED NAMES: args
@@ -8822,26 +10916,38 @@ void zNPCBossOmnidroid::beam_state_type::update_focus(F32 dt)
     head_type& head = boss->get_top_head(); // GUESSED NAME
     aim_beam(launch_point);
 
+#if IN_JUL19
+    F32 frac = delay / 0.5f;
+#else
     F32 frac = delay / focus_time;
+#endif
     F32 frac2 = xsqr(frac);
 
     if (frac >= 1.0f) {
         laser_alpha = 1.0f;
         delay = 0.0f;
+#if !IN_JUL19
         segments_size = 0;
+#endif
         substate = SS_FIRE;
+#if !IN_JUL19
         blast_count = xrand_RandomInt32() & 3;
+#endif
         lock_target();
         refresh_beam();
         flags |= 0x2;
+#if !IN_JUL19
         ensys.end();
+#endif
     } else {
         laser_alpha = frac2;
+#if !IN_JUL19
         path_size = 1;
         segments_size = 0;
         xVec3 to = { launch_point.x, 1.0f + boss->mat.pos.y, launch_point.z };
         extend_to_ground(path[0].loc, start_loc, to);
         path[0].life = 0.25f;
+#endif
     }
 }
 
@@ -8863,16 +10969,26 @@ void zNPCBossOmnidroid::beam_state_type::update_unfocus(F32 dt)
 {
     head_type& head = boss->get_top_head();
 
+#if IN_JUL19
+    F32 frac = 1.0f - delay / 0.5f;
+#else
     F32 frac = 1.0f - 20.0f * delay;
+#endif
     F32 frac2 = xsqr(frac);
 
     if (frac <= 0.0f) {
+#if IN_JUL19
+        charges++;
+
+        if (charges < 3) {
+#else
         charges--;
         focus_time = 0.8f;
         xSndMgrStop(eye_sound);
         xSndMgrStop(impact_sound);
 
         if (charges > 0 && detect_player()) {
+#endif
             lock_launch_point();
             substate = SS_STOP;
         } else {
@@ -8880,11 +10996,14 @@ void zNPCBossOmnidroid::beam_state_type::update_unfocus(F32 dt)
         }
     } else {
         laser_alpha = frac2;
+#if !IN_JUL19
         xSndMgrSetVolume(eye_sound, frac, true);
         xSndMgrSetVolume(impact_sound, frac, true);
+#endif
     }
 }
 
+#if !IN_JUL19
 // GUESSED NAMES: args, locals
 void zNPCBossOmnidroid::beam_state_type::extend_to_ground(xVec3& loc, const xVec3& start, const xVec3& end) const
 {
@@ -8896,10 +11015,15 @@ void zNPCBossOmnidroid::beam_state_type::extend_to_ground(xVec3& loc, const xVec
     loc.y = y0 + dy * t;
     loc.z = z0 + dz * t;
 }
+#endif
 
 void zNPCBossOmnidroid::beam_state_type::lock_launch_point()
 {
+#if IN_JUL19
+    launch_point.y = boss->get_ground_y();
+#else
     launch_point.y = boss->arena.center.y;
+#endif
 
     xVec3& A = boss->mat.pos;
     const xVec3& player_loc = *xEntGetCenter(ZPLAYER); // GUESSED NAME
@@ -8926,7 +11050,11 @@ void zNPCBossOmnidroid::beam_state_type::lock_launch_point()
 
 void zNPCBossOmnidroid::beam_state_type::lock_target()
 {
+#if IN_JUL19
+    xVec3 target = *xEntGetCenter(ZPLAYER);
+#else
     xVec3 target = xEntGetFrame(ZPLAYER)->pos;
+#endif
     xVec3& center = boss->mat.pos;
 
     F32 dx0 = launch_point.x - center.x;
@@ -8941,8 +11069,13 @@ void zNPCBossOmnidroid::beam_state_type::lock_target()
         F32 radius1 = xsqrt(xsqr(dx1) + xsqr(dz1)); // GUESSED NAME
         F32 theta1 = theta0 + (xrmod(M_PI + (xatan2(dx1, dz1) - theta0)) - M_PI); // GUESSED NAME
         F32 dist = xabs(spiral_arclength(radius0, theta0, radius1, theta1)); // GUESSED NAME
+#if IN_JUL19
+        F32 time = xAccelMoveTime(dist, 120.0f, end_dist, 60.0f);
+        ZPLAYER->Predict(&target, time, 1.0f, true);
+#else
         F32 time = xAccelMoveTime(dist, 100.0f, end_dist, 50.0f);
         player_predict(target, time, 1.0f, true);
+#endif
     }
 
     F32 dx1 = target.x - center.x;
@@ -8973,11 +11106,19 @@ void zNPCBossOmnidroid::beam_state_type::aim_beam(const xVec3& target)
 void zNPCBossOmnidroid::beam_state_type::update_beam(F32 dt)
 {
     head_type& head = boss->get_top_head(); // GUESSED NAME
+#if IN_JUL19
+    start_effects(dt);
+#else
     segments_size = 0;
+#endif
 
     F32 dist = last_dist;
     F32 vel = spiral.vel;
+#if IN_JUL19
+    xAccelMove(dist, vel, 120.0f, dt, tweak::state::beam::end_dist[boss->variant], 60.0f);
+#else
     xAccelMove(dist, vel, 100.0f, dt, tweak::state::beam::end_dist[boss->variant], 50.0f);
+#endif
 
     F32 diff = dist - last_dist;
     F32 ddt;
@@ -9060,6 +11201,11 @@ void zNPCBossOmnidroid::beam_state_type::refresh_beam()
     spiral.dist = last_dist;
 
     xVec3& center = boss->mat.pos;
+#if IN_JUL19
+    last_loc.x = center.x + radius1 * isin(theta1);
+    last_loc.y = boss->get_ground_y();
+    last_loc.z = center.z + radius1 * icos(theta1);
+#else
     xVec3 to = { center.x + radius1 * isin(theta1), 1.0f + center.y, center.z + radius1 * icos(theta1) };
     extend_to_ground(last_loc, start_loc, to);
 
@@ -9072,6 +11218,7 @@ void zNPCBossOmnidroid::beam_state_type::refresh_beam()
     if (impact_sound == XSNDMGR_INVALID_SND_HANDLE) {
         impact_sound = xSndMgrPlay(impact_sound_group, xSnd_FOLLOW, &impact_sound_loc);
     }
+#endif
 }
 
 // GUESSED NAMES: args, locals
@@ -9080,6 +11227,9 @@ void zNPCBossOmnidroid::beam_state_type::add_segment(F32 dt, F32 t)
     xVec3& segment = segments[segments_size];
     segment = last_loc;
     segments_size++;
+#if IN_JUL19
+    xVec3 offset = last_loc - boss->arena.center; // GUESSED NAME
+#endif
     add_blast_effects(segment, dt);
 
     if (path_size >= 64) {
@@ -9089,9 +11239,22 @@ void zNPCBossOmnidroid::beam_state_type::add_segment(F32 dt, F32 t)
 
     path_node& node = path[(path_start + path_size) & 63];
     node.loc = last_loc;
+#if IN_JUL19
+    node.life = 0.15f + t;
+#else
     node.life = 0.25f + t;
+#endif
     path_size++;
 }
+
+#if IN_JUL19
+// GUESSED NAMES: args
+void zNPCBossOmnidroid::beam_state_type::start_effects(F32 dt)
+{
+    boss->get_top_head().get_eye_surface_loc(start_loc);
+    segments_size = 0;
+}
+#endif
 
 // GUESSED NAMES: args, locals
 void zNPCBossOmnidroid::beam_state_type::add_blast_effects(const xVec3& loc, F32 dt)
@@ -9099,23 +11262,35 @@ void zNPCBossOmnidroid::beam_state_type::add_blast_effects(const xVec3& loc, F32
     head_type& head = boss->get_top_head();
 
     static zFire::property_set fire_props;
+#if IN_JUL19
+    fire_props.damage = 0.0f;
+#else
     fire_props.damage = 4.0f;
+#endif
     fire_props.knockback = 0.0f;
 #if !IN_JUL19
     fire_props.sound_group = xSndMgrGetSoundGroup(HASH_FIRE_SGRP);
 #endif
 
     zFire::spawn_data sd;
+#if IN_JUL19
+    sd.flags = 0x61;
+#else
     sd.flags = 0x461;
     if (blast_count >= 4) {
         sd.flags |= 0x200;
     }
+#endif
 
     sd.loc = loc;
     sd.loc.y += 1.0f;
     sd.up.assign(0.0f, 1.0f, 0.0f);
     sd.radius = 0.3f;
+#if IN_JUL19
+    sd.fuel = 3.0f;
+#else
     sd.fuel = 2.0f;
+#endif
     sd.heat = 0.0f;
     sd.heat_absorb = 0.0f;
     sd.props = &fire_props;
@@ -9142,6 +11317,93 @@ void zNPCBossOmnidroid::beam_state_type::render_beam()
         return;
     }
 
+#if IN_JUL19
+    SDRenderState oldrs = zRenderStateCurrent(); // GUESSED NAME
+    zRenderState(SDRS_LaserBeam);
+    xFXHighDynamicRangeBrighten(true);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, laser_raster);
+
+    RxObjSpace3DVertex* verts = (RxObjSpace3DVertex*)xMEMPUSHTEMP(72 * sizeof(RxObjSpace3DVertex)); // GUESSED NAME
+    RxObjSpace3DVertex* vert = verts;
+    RxObjSpace3DVertex* end_vert = verts + 72; // GUESSED NAME
+
+    F32 path_dist = xfmod(0.25f - get_path_length(), 0.25f);
+    if (path_dist < 0.0f) {
+        path_dist += 0.25f;
+    }
+
+    F32 alpha_scale = 1699.9999f * laser_alpha;
+    F32 glow_min = xFXHighDynamicRangeGetBackgroundGlow();
+    F32 glow_scale = 155.0f - glow_min;
+
+    for (S32 i = 1; i < path_size; i++) {
+        path_node* p0 = &path[(i + path_start - 1) & 63];
+        path_node* p1 = &path[(i + path_start) & 63];
+        const xVec3& A = p0->loc;
+        F32 ABx = p1->loc.x - A.x;
+        F32 ABy = p1->loc.y - A.y;
+        F32 ABz = p1->loc.z - A.z;
+        F32 length = xsqrt(xsqr(ABx) + xsqr(ABy) + xsqr(ABz)); // GUESSED NAME
+        if (length < 0.001f) {
+            path_dist += length;
+            continue;
+        }
+
+        F32 idist = 1.0f / length;
+        F32 alpha0 = p0->life * alpha_scale;
+        F32 dlife = p1->life - p0->life;
+        F32 dalpha = dlife * alpha_scale;
+        F32 glow0 = p0->life * glow_scale + glow_min;
+        F32 dglow = dlife * glow_scale;
+        F32 dist = -path_dist;
+        path_dist += length;
+
+        while (true) {
+            if (path_dist < 0.25f) {
+                break;
+            }
+
+            dist += 0.25f;
+            path_dist -= 0.25f;
+
+            F32 t = dist * idist;
+            F32 alpha = dalpha * t + alpha0;
+            if (alpha < 0.0f) {
+                continue;
+            }
+
+            F32 glow = dglow * t + glow0;
+            if (alpha > 255.0f) {
+                alpha = 255.0f;
+            }
+
+            if (glow > 155.0f) {
+                glow = 155.0f;
+            }
+
+            xVec3 loc = { A.x + ABx * t, A.y + ABy * t, A.z + ABz * t }; // GUESSED NAME
+            render_beam(vert, loc, alpha, glow);
+            vert += 6;
+
+            if (vert == end_vert) {
+                RwIm3DTransform(verts, vert - verts, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+                RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+                RwIm3DEnd();
+                vert = verts;
+            }
+        }
+    }
+
+    if (vert != verts) {
+        RwIm3DTransform(verts, vert - verts, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+        RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+        RwIm3DEnd();
+    }
+
+    xMEMPOPTEMP(verts);
+    xFXHighDynamicRangeBrighten(false);
+    zRenderState(oldrs);
+#else
     F32 total_dist = get_path_length();
     S32 cards_size = std::floorf(2.5f * total_dist);
     S32 verts_size = (cards_size + 1) * 6;
@@ -9262,8 +11524,36 @@ done:
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, laser_raster);
     xIMRender(lock, NULL);
     xIMUnlock(lock);
+#endif
 }
 
+#if IN_JUL19
+// GUESSED NAMES: args, locals
+void zNPCBossOmnidroid::beam_state_type::render_beam(RxObjSpace3DVertex* verts, const xVec3& loc, F32 alpha, F32 glow)
+{
+    xVec3 dir = { loc.x - start_loc.x, loc.y - start_loc.y, loc.z - start_loc.z };
+    dir.normalize();
+
+    xVec3 start_screen_loc;
+    globals.screen->world_to_screen(start_screen_loc, start_loc);
+    xVec3 end_screen_loc;
+    globals.screen->world_to_screen(end_screen_loc, loc);
+
+    F32 screen_dz = 0.0f; // GUESSED NAME
+    xVec3 screen_dir = { end_screen_loc.x - start_screen_loc.x, end_screen_loc.y - start_screen_loc.y, screen_dz };
+    screen_dir.up_normalize();
+
+    xVec3 screen_right = { screen_dir.y, -screen_dir.x, 0.0f };
+    xVec3 right;
+    xMat3x3LMulVec(&right, (xMat3x3*)&globals.screen->icam->viewMatrix, &screen_right);
+    right.right_normalize();
+
+    xVec3 offset = { 0.1f * right.x, 0.1f * right.y, 0.1f * right.z };
+    set_beam_verts(verts, start_loc, loc, (U8)(0.5f + alpha), (U8)(0.5f + glow), offset);
+}
+#endif
+
+#if !IN_JUL19
 // GUESSED NAMES: args
 void zNPCBossOmnidroid::beam_state_type::update_flare(F32 dt)
 {
@@ -9293,6 +11583,7 @@ void zNPCBossOmnidroid::beam_state_type::update_flare(F32 dt)
         flare.width = 0.0f;
     }
 }
+#endif
 
 void zNPCBossOmnidroid::beam_state_type::apply_beam_damage()
 {
@@ -9301,6 +11592,18 @@ void zNPCBossOmnidroid::beam_state_type::apply_beam_damage()
     ray.origin = start_loc;
     ray.min_t = 0.0f;
 
+#if IN_JUL19
+    if (segments_size > 0) {
+        ray.dir = segments[segments_size - 1];
+        ray.dir -= ray.origin;
+        ray.max_t = ray.dir.length();
+
+        if (ray.max_t > EPSILON) {
+            ray.dir /= ray.max_t;
+            boss->damage_all(ray, 1, 10.0f, boss->mat.pos);
+        }
+    }
+#else
     S32 start_index = segments_size / 2;
     S32 step = segments_size - 1 - start_index;
     if (step <= 0) {
@@ -9338,8 +11641,10 @@ void zNPCBossOmnidroid::beam_state_type::apply_beam_damage()
             boss->damage_all(ray, 8, 10.0f, xdir + Sx, zdir + Sz, zHS_LASER);
         }
     }
+#endif
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::bolt_state_type::setup()
 {
     static const flare_curve_node flare_nodes[2] = {
@@ -9348,10 +11653,17 @@ void zNPCBossOmnidroid::bolt_state_type::setup()
     };
     flare_curve.reset(4, flare_nodes, ARRAY_LENGTH(flare_nodes));
 }
+#endif
 
 void zNPCBossOmnidroid::bolt_state_type::enter()
 {
     time = 0.0f;
+#if IN_JUL19
+    emitted = 0.0f;
+    xMat3x3RotX(&pitch_mat, DEG2RAD(-3.0f));
+    boss->get_bottom_head().set_height(0.5f, -1.0f);
+    boss->anim_set_state(AS_IDLE, -1.0f, false);
+#else
     flare_time = 0.0f;
     emitted = 0.0f;
     end_time = 0.5f + (boss->action_chosen.action == ACTION_INVALID ? 5.0f : boss->action_chosen.duration);
@@ -9359,10 +11671,14 @@ void zNPCBossOmnidroid::bolt_state_type::enter()
     boss->action_chosen.cooldown = 0.0f;
     waiting = true;
     delay = boss->gimme_throw_delay();
+#endif
 }
 
 void zNPCBossOmnidroid::bolt_state_type::exit()
 {
+#if IN_JUL19
+    boss->get_bottom_head().reset_height(-1.0f);
+#else
     if (!boss->get_top_head().protruded()) {
         xSndMgrPlay(xSndMgrGetSoundGroup(HASH_omni_head_extend), xSnd_FOLLOW, &boss->get_top_head().eye_loc);
     }
@@ -9376,10 +11692,23 @@ void zNPCBossOmnidroid::bolt_state_type::exit()
     boss->get_bottom_head().reset_height(-1.0f);
     boss->get_bottom_head().face_player(false);
     boss->hit_cancel();
+#endif
 }
 
 void zNPCBossOmnidroid::bolt_state_type::update(F32 dt)
 {
+#if IN_JUL19
+    time += dt;
+
+    if (time >= 2.5f) {
+        boss->set_state(boss->next_state(), true);
+        return;
+    }
+
+    if (time >= 0.5f) {
+        emit_bolts(dt);
+    }
+#else
     if (waiting) {
         delay -= dt;
         if (delay <= 0.0f) {
@@ -9412,8 +11741,10 @@ void zNPCBossOmnidroid::bolt_state_type::update(F32 dt)
     if (time >= 0.5f && time < end_time) {
         emit_bolts(dt);
     }
+#endif
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::bolt_state_type::render_extra()
 {
     if (flare_time <= 0.0f) {
@@ -9487,11 +11818,16 @@ void zNPCBossOmnidroid::bolt_state_type::refresh_target()
 
     target.y += dy;
 }
+#endif
 
 // GUESSED NAMES: args, locals
 void zNPCBossOmnidroid::bolt_state_type::emit_bolts(F32 dt)
 {
+#if IN_JUL19
+    emitted += 10.0f * dt;
+#else
     emitted += 2.0f * dt;
+#endif
 
     S32 count = (S32)emitted;
     if (count <= 0) {
@@ -9504,6 +11840,16 @@ void zNPCBossOmnidroid::bolt_state_type::emit_bolts(F32 dt)
     }
 
     head_type& head = boss->get_bottom_head();
+#if IN_JUL19
+    xMat4x3 eye_mat;
+    head.get_eye_matrix(eye_mat);
+
+    xVec3 loc = { eye_mat.pos.x + -0.2f * eye_mat.up.x, eye_mat.pos.y + -0.2f * eye_mat.up.y,
+                  eye_mat.pos.z + -0.2f * eye_mat.up.z };
+    xMat3x3 dir_mat;
+    xMat3x3Mul(&dir_mat, &pitch_mat, &eye_mat);
+    boss->bolt.emit(loc, dir_mat.at);
+#else
     xMat3x3 eye_mat;
     head.get_eye_matrix(eye_mat);
     xMat4x3 eye_mat_scaled;
@@ -9515,6 +11861,7 @@ void zNPCBossOmnidroid::bolt_state_type::emit_bolts(F32 dt)
     xMat4x3Toworld(&loc, &eye_mat_scaled, &tweak::state::bolt::offset);
     boss->bolt.laser.emit(loc, dir);
     flare_time = 0.35f;
+#endif
 }
 
 void zNPCBossOmnidroid::claw_swing_state_type::enter()
@@ -9532,7 +11879,9 @@ void zNPCBossOmnidroid::claw_swing_state_type::exit()
     leg_type& leg1 = boss->legs[index1];
     leg0.damage_disable();
     leg1.damage_disable();
+#if !IN_JUL19
     leg0.flag.invulnerable = leg1.flag.invulnerable = false;
+#endif
 
     clawrang_type& clawrang0 = boss->clawrangs[index0];
     clawrang_type& clawrang1 = boss->clawrangs[index1];
@@ -9541,7 +11890,9 @@ void zNPCBossOmnidroid::claw_swing_state_type::exit()
     clawrang1.restore_claw();
     clawrang1.blur_end();
 
+#if !IN_JUL19
     xSndMgrFadeOff(swing_sound, 0.15f);
+#endif
 }
 
 void zNPCBossOmnidroid::claw_swing_state_type::update(F32 dt)
@@ -9553,6 +11904,7 @@ void zNPCBossOmnidroid::claw_swing_state_type::update(F32 dt)
     if (!started) {
         boss->flag.face_player = false;
         boss->anim_set_state(AS_CLAW_SWING, -1.0f, true);
+#if !IN_JUL19
         swing_sound = xSndMgrPlay(xSndMgrGetSoundGroup(HASH_omni_claw_swing), 0, &boss->bound.sph.center);
 
         S32 index0 = boss->get_leg_index(0); // GUESSED NAME
@@ -9560,6 +11912,7 @@ void zNPCBossOmnidroid::claw_swing_state_type::update(F32 dt)
         leg_type& leg0 = boss->legs[index0];
         leg_type& leg1 = boss->legs[index1];
         leg0.flag.invulnerable = leg1.flag.invulnerable = true;
+#endif
         started = true;
         return;
     }
@@ -9576,8 +11929,13 @@ void zNPCBossOmnidroid::claw_swing_state_type::update(F32 dt)
     leg_type& leg1 = boss->legs[index1];
 
     if (!leg0.damage_enabled() && time >= 0.5f && time < 4.9f) {
+#if IN_JUL19
+        leg0.damage_enable(1, 20.0f, 1.0f, NULL);
+        leg1.damage_enable(1, 20.0f, 1.0f, NULL);
+#else
         leg0.damage_enable(10, 20.0f, 1.0f, NULL);
         leg1.damage_enable(10, 20.0f, 1.0f, NULL);
+#endif
     } else if (leg0.damage_enabled() && time >= 4.9f) {
         leg0.damage_disable();
         leg1.damage_disable();
@@ -9587,12 +11945,19 @@ void zNPCBossOmnidroid::claw_swing_state_type::update(F32 dt)
     clawrang_type& clawrang1 = boss->clawrangs[index1];
 
     if (!clawrang0.visible() && time >= 0.86f && time < 4.9f) {
+#if IN_JUL19
+        clawrang0.replace_claw();
+        clawrang0.blur_begin(-1.0f);
+        clawrang1.replace_claw();
+        clawrang1.blur_begin(-1.0f);
+#else
         clawrang0.replace_claw(true, true);
         clawrang0.set_blur_config(0.04f, tweak::state::claw_swing::blur::cfg);
         clawrang0.blur_begin();
         clawrang1.replace_claw(true, true);
         clawrang1.set_blur_config(0.04f, tweak::state::claw_swing::blur::cfg);
         clawrang1.blur_begin();
+#endif
     } else if (clawrang0.visible() && time >= 4.9f) {
         clawrang0.restore_claw();
         clawrang0.blur_end();
@@ -9603,12 +11968,20 @@ void zNPCBossOmnidroid::claw_swing_state_type::update(F32 dt)
 
 bool zNPCBossOmnidroid::claw_swing_state_type::detect_player() const
 {
+#if IN_JUL19
+    return boss->player_in_cylinder(4.0f * tweak::scale[boss->variant], 10.0f * tweak::scale[boss->variant], 0.5f);
+#else
     return boss->player_in_cylinder(7.0f * tweak::scale[boss->variant], 13.0f * tweak::scale[boss->variant], 0.5f);
+#endif
 }
 
 void zNPCBossOmnidroid::stab_state_type::setup()
 {
+#if IN_JUL19
+    boss->anim_slam_state(AS_STAB, 0.827f);
+#else
     boss->anim_slam_state(AS_STAB, 0.817f);
+#endif
     boss->eval_leg_matrices(pivot_mat, 0, 0);
 
     xVec3 ankle_loc[MAX_LEG];
@@ -9627,7 +12000,11 @@ void zNPCBossOmnidroid::stab_state_type::setup()
 void zNPCBossOmnidroid::stab_state_type::enter()
 {
     xVec3 target;
+#if IN_JUL19
+    ZPLAYER->Predict(&target, 1.227f, 1.0f, true);
+#else
     player_predict(target, 1.017f, 1.0f, true);
+#endif
 
     xMat4x3 root_mat;
     boss->get_scaled_matrix(root_mat);
@@ -9646,7 +12023,11 @@ void zNPCBossOmnidroid::stab_state_type::enter()
     }
 
     boss->flag.face_player = false;
+#if IN_JUL19
+    boss->set_facing(best_orientation, false);
+#else
     boss->set_facing(best_orientation, 0.2f);
+#endif
     started = false;
     aimed = false;
     returned = false;
@@ -9657,26 +12038,43 @@ void zNPCBossOmnidroid::stab_state_type::exit()
     xQuat ident_quat;
     xQuatIdent(&ident_quat);
 
+#if IN_JUL19
+    boss->get_leg(0).set_hip_pivot(ident_quat, 0.0f);
+    boss->flag.face_player = true;
+    boss->get_leg(0).damage_disable();
+#else
     leg_type& leg = boss->get_leg(0); // GUESSED NAME
     leg.set_hip_pivot(ident_quat, 0.0f);
     boss->flag.face_player = true;
     leg.damage_disable();
     leg.flag.invulnerable = false;
+#endif
 }
 
 void zNPCBossOmnidroid::stab_state_type::update(F32 dt)
 {
+#if IN_JUL19
+    if (!started && boss->state_time >= 0.4f && !boss->blending_facing()) {
+        boss->anim_set_state(AS_STAB, -1.0f, true);
+        started = true;
+    }
+#else
     if (!started && !boss->blending_facing()) {
         boss->anim_set_state(AS_STAB, -1.0f, true);
         boss->get_leg(0).flag.invulnerable = true;
         started = true;
     }
+#endif
 
     if (!started) {
         return;
     }
 
+#if IN_JUL19
+    if (boss->anim_time_remaining() <= dt) {
+#else
     if (boss->anim_time_remaining() <= 0.3f + dt) {
+#endif
         boss->set_state(boss->next_state(), true);
         return;
     }
@@ -9685,7 +12083,11 @@ void zNPCBossOmnidroid::stab_state_type::update(F32 dt)
     leg_type& leg = boss->get_leg(0); // GUESSED NAME
 
     if (!leg.damage_enabled() && time >= 0.7f && time < 1.0f) {
+#if IN_JUL19
+        leg.damage_enable(1, 20.0f, 0.6f, NULL);
+#else
         leg.damage_enable(6, 20.0f, 0.5f, NULL);
+#endif
     } else if (leg.damage_enabled() && time >= 1.0f) {
         leg.damage_disable();
     }
@@ -9704,7 +12106,11 @@ void zNPCBossOmnidroid::stab_state_type::update(F32 dt)
 
 bool zNPCBossOmnidroid::stab_state_type::detect_player() const
 {
+#if IN_JUL19
+    return boss->player_in_cylinder(4.5f * tweak::scale[boss->variant], 13.0f * tweak::scale[boss->variant], 1.227f);
+#else
     return boss->player_in_cylinder(4.5f * tweak::scale[boss->variant], 13.0f * tweak::scale[boss->variant], 1.017f);
+#endif
 }
 
 void zNPCBossOmnidroid::stab_state_type::start_aim()
@@ -9726,8 +12132,13 @@ void zNPCBossOmnidroid::stab_state_type::start_aim()
     aimed = true;
 
     time = boss->anim_time_current();
+#if IN_JUL19
+    impact_time = 0.827f - time;
+    ZPLAYER->Predict(&target, impact_time, 1.0f, true);
+#else
     impact_time = 0.817f - time;
     player_predict(target, impact_time, 1.0f, true);
+#endif
 
     facing = boss->get_facing();
     boss->get_scaled_matrix(world_mat);
@@ -9772,7 +12183,11 @@ void zNPCBossOmnidroid::beatit_state_type::enter()
     }
 
     boss->flag.face_player = false;
+#if IN_JUL19
+    boss->set_facing(best, false);
+#else
     boss->set_facing(best, -1.0f);
+#endif
     started = false;
 }
 
@@ -9781,9 +12196,13 @@ void zNPCBossOmnidroid::beatit_state_type::exit()
 {
     boss->flag.face_player = true;
 
+#if IN_JUL19
+    boss->get_leg(0).damage_disable();
+#else
     leg_type& leg = boss->get_leg(0);
     leg.damage_disable();
     leg.flag.invulnerable = false;
+#endif
 }
 
 void zNPCBossOmnidroid::beatit_state_type::update(F32 dt)
@@ -9795,7 +12214,9 @@ void zNPCBossOmnidroid::beatit_state_type::update(F32 dt)
     if (!started) {
         boss->anim_set_state(AS_BEATIT, -1.0f, true);
         started = true;
+#if !IN_JUL19
         boss->get_leg(0).flag.invulnerable = true;
+#endif
         return;
     }
 
@@ -9808,7 +12229,11 @@ void zNPCBossOmnidroid::beatit_state_type::update(F32 dt)
     leg_type& leg = boss->get_leg(0); // GUESSED NAME
 
     if (!leg.damage_enabled() && time >= 0.6f && time < 0.95f) {
+#if IN_JUL19
+        leg.damage_enable(1, 20.0f, 1.0f, &knockback_dir);
+#else
         leg.damage_enable(6, 20.0f, 1.0f, &knockback_dir);
+#endif
     } else if (leg.damage_enabled() && time >= 0.95f) {
         leg.damage_disable();
     }
@@ -9829,6 +12254,7 @@ bool zNPCBossOmnidroid::beatit_state_type::detect_player() const
     return xsqr(offset.x) + xsqr(offset.z) <= xsqr(radius);
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::death_state_type::enter()
 {
     boss->flag.face_player = false;
@@ -9860,11 +12286,14 @@ void zNPCBossOmnidroid::death_state_type::update(F32 dt)
         }
     }
 }
+#endif
 
+#if !IN_JUL19
 F32 zNPCBossOmnidroid::action_type::adjust_probability(F32 prob) const
 {
     return prob * boss->get_historical_probability(id);
 }
+#endif
 
 zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::idle_action_type::get_state() const
 {
@@ -9891,6 +12320,7 @@ zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::bitch_slap_action_type::get_sta
     return STATE_BITCH_SLAP;
 }
 
+#if !IN_JUL19
 bool zNPCBossOmnidroid::dervish_action_type::ready() const
 {
     return boss->dervish_state.detect_player();
@@ -9920,6 +12350,7 @@ F32 zNPCBossOmnidroid::dervish_action_type::adjust_probability(F32 prob) const
 
     return prob;
 }
+#endif
 
 zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::dervish_action_type::get_state() const
 {
@@ -9936,6 +12367,17 @@ zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::ball_action_type::get_state() c
     return STATE_BALL;
 }
 
+#if IN_JUL19
+bool zNPCBossOmnidroid::smash_rock_action_type::ready() const
+{
+    return boss->smash_rock_state.detect_player();
+}
+
+zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::smash_rock_action_type::get_state() const
+{
+    return STATE_SMASH_ROCK;
+}
+#else
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::smash_rock_action_type::refresh()
 {
@@ -9963,12 +12405,14 @@ F32 zNPCBossOmnidroid::smash_rock_action_type::adjust_probability(F32 prob) cons
 {
     return prob * prob_mul + prob_min;
 }
+#endif
 
 zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::throw_rock_action_type::get_state() const
 {
     return STATE_THROW_ROCK;
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::boomerang_action_type::reset()
 {
     locked = false;
@@ -9999,16 +12443,23 @@ S32 zNPCBossOmnidroid::boomerang_action_type::priority() const
 {
     return locked ? 100 : 0;
 }
+#endif
 
 zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::boomerang_action_type::get_state() const
 {
+#if IN_JUL19
+    return STATE_BOOMERANG;
+#else
     return state;
+#endif
 }
 
+#if !IN_JUL19
 bool zNPCBossOmnidroid::beam_action_type::ready() const
 {
     return boss->beam_state.detect_player();
 }
+#endif
 
 zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::beam_action_type::get_state() const
 {
@@ -10035,6 +12486,7 @@ bool zNPCBossOmnidroid::stab_action_type::ready() const
     return boss->stab_state.detect_player();
 }
 
+#if !IN_JUL19
 F32 zNPCBossOmnidroid::stab_action_type::adjust_probability(F32 prob) const
 {
     if (boss->balls_ache_timer > 0.0f) {
@@ -10045,6 +12497,7 @@ F32 zNPCBossOmnidroid::stab_action_type::adjust_probability(F32 prob) const
 
     return prob;
 }
+#endif
 
 zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::stab_action_type::get_state() const
 {
@@ -10056,6 +12509,7 @@ zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::beatit_action_type::get_state()
     return STATE_BEATIT;
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::cooldown_action_type::refresh()
 {
     cooldown = boss->action_chosen.cooldown;
@@ -10066,6 +12520,7 @@ void zNPCBossOmnidroid::cooldown_action_type::initiate(action_choice_data& choic
 {
     boss->idle_state.set_delay(cooldown);
 }
+#endif
 
 bool zNPCBossOmnidroid::near_beatit_action_type::ready() const
 {
@@ -10087,8 +12542,12 @@ void zNPCBossOmnidroid::jump_near_action_type::update(F32 dt)
     delay -= dt;
 }
 
+#if IN_JUL19
+void zNPCBossOmnidroid::jump_near_action_type::initiate()
+#else
 // GUESSED NAMES: args
 void zNPCBossOmnidroid::jump_near_action_type::initiate(action_choice_data& choice)
+#endif
 {
     delay_action();
     boss->jump_away_action.delay_action();
@@ -10097,18 +12556,28 @@ void zNPCBossOmnidroid::jump_near_action_type::initiate(action_choice_data& choi
 
 S32 zNPCBossOmnidroid::jump_near_action_type::priority() const
 {
+#if IN_JUL19
+    return boss->at_perch() == -1 ? 0 : 100;
+#else
     return boss->at_perch() == -1 ? 0 : 99;
+#endif
 }
 
 bool zNPCBossOmnidroid::jump_near_action_type::ready() const
 {
+#if IN_JUL19
+    return (delay <= 0.0f && !boss->near_player()) || boss->at_perch() != -1;
+#else
     return !boss->near_player() || boss->at_perch() != -1;
+#endif
 }
 
+#if !IN_JUL19
 F32 zNPCBossOmnidroid::jump_near_action_type::adjust_probability(F32 prob) const
 {
     return delay <= 0.0f ? prob : 0.01f;
 }
+#endif
 
 zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::jump_near_action_type::get_state() const
 {
@@ -10117,7 +12586,11 @@ zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::jump_near_action_type::get_stat
 
 void zNPCBossOmnidroid::jump_near_action_type::delay_action()
 {
+#if IN_JUL19
+    delay = 7.5f + 7.5f * (1.0f / 4294967296.0f) * xrand_RandomInt32();
+#else
     delay = 20.0f + 5.0f * (1.0f / 4294967296.0f) * xrand_RandomInt32();
+#endif
 }
 
 void zNPCBossOmnidroid::jump_away_action_type::reset()
@@ -10130,8 +12603,12 @@ void zNPCBossOmnidroid::jump_away_action_type::update(F32 dt)
     delay -= dt;
 }
 
+#if IN_JUL19
+void zNPCBossOmnidroid::jump_away_action_type::initiate()
+#else
 // GUESSED NAMES: args
 void zNPCBossOmnidroid::jump_away_action_type::initiate(action_choice_data& choice)
+#endif
 {
     delay_action();
     boss->jump_near_action.delay_action();
@@ -10140,9 +12617,14 @@ void zNPCBossOmnidroid::jump_away_action_type::initiate(action_choice_data& choi
 
 bool zNPCBossOmnidroid::jump_away_action_type::ready() const
 {
+#if IN_JUL19
+    return delay <= 0.0f && boss->near_player();
+#else
     return boss->near_player();
+#endif
 }
 
+#if !IN_JUL19
 F32 zNPCBossOmnidroid::jump_away_action_type::adjust_probability(F32 prob) const
 {
     if (boss->balls_ache_timer > 0.0f && boss->get_last_usage(ACTION_STAB, 1) == 0) {
@@ -10151,6 +12633,7 @@ F32 zNPCBossOmnidroid::jump_away_action_type::adjust_probability(F32 prob) const
 
     return delay <= 0.0f ? prob : 0.01f;
 }
+#endif
 
 zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::jump_away_action_type::get_state() const
 {
@@ -10159,7 +12642,11 @@ zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::jump_away_action_type::get_stat
 
 void zNPCBossOmnidroid::jump_away_action_type::delay_action()
 {
+#if IN_JUL19
+    delay = 10.0f + 10.0f * (1.0f / 4294967296.0f) * xrand_RandomInt32();
+#else
     delay = 15.0f + 5.0f * (1.0f / 4294967296.0f) * xrand_RandomInt32();
+#endif
 }
 
 void zNPCBossOmnidroid::intermission_action_type::reset()
@@ -10190,7 +12677,11 @@ void zNPCBossOmnidroid::intermission_action_type::refresh()
     }
 }
 
+#if IN_JUL19
+void zNPCBossOmnidroid::intermission_action_type::initiate()
+#else
 void zNPCBossOmnidroid::intermission_action_type::initiate(action_choice_data& choice)
+#endif
 {
     S32 perch = boss->at_perch(); // GUESSED NAME
     if (perch < 0) {
@@ -10220,9 +12711,14 @@ void zNPCBossOmnidroid::intermission_action_type::initiate(action_choice_data& c
         boss->jump_state.set_target_perch(next_perch);
         break;
     case STATE_THROW_ROCK:
+#if IN_JUL19
+        rock_throws = (S32)(0.5f + stage.duration);
+#else
         rock_throws = stage.repeats;
+#endif
         rock_throws--;
         break;
+#if !IN_JUL19
     case STATE_BOOMERANG:
         choice.duration = stage.duration;
         choice.difficulty = stage.difficulty;
@@ -10230,6 +12726,7 @@ void zNPCBossOmnidroid::intermission_action_type::initiate(action_choice_data& c
         boss->boomerang_state.launch_left = std::ceilf(choice.difficulty);
         boss->boomerang_state.charges = choice.repeats;
         break;
+#endif
     }
 
     stage_index++;
@@ -10243,6 +12740,32 @@ zNPCBossOmnidroid::state_enum zNPCBossOmnidroid::intermission_action_type::get_s
     return state;
 }
 
+#if IN_JUL19
+void zNPCBossOmnidroid::death_action_type::initiate()
+{
+    boss->flag.ready_to_die = true;
+}
+
+void zNPCBossOmnidroid::rubble_system_type::damage(const xVec3& pos, S32 flags)
+{
+    xSphere sphere;
+    sphere.center = pos;
+    sphere.r = 1.5f;
+
+    if (flags & 0x40) {
+        boss->damage_all(sphere, 1, 20.0f);
+    } else {
+        boss->damage_all(sphere, 1, 20.0f, pos);
+    }
+}
+
+bool zNPCBossOmnidroid::rubble_system_type::collide_with(const xEnt& ent)
+{
+    return !boss->ownedbyme(ent);
+}
+#endif
+
+#if !IN_JUL19
 // GUESSED NAMES: args, locals
 void hack_nj03_lava_damage_player(const xSurface& surface, const zCombatDamageInfo& info)
 {
@@ -10263,9 +12786,7 @@ void hack_nj03_lava_damage_player(const xSurface& surface, const zCombatDamageIn
     sd.heat_absorb = 0.0f;
     sd.driver = NULL;
     sd.props = &tweak::lava::burn::props;
-#if !IN_JUL19
     ((zFire::property_set*)sd.props)->sound_group = xSndMgrGetSoundGroup(HASH_FIRE_SGRP);
-#endif
     zFire::emit(sd);
 
     xSndMgrPlay(xSndMgrGetSoundGroup(HASH_omni_player_immolate), 0, &player_loc);
@@ -10284,3 +12805,4 @@ bool hack_omnidroid_check_hit_connect(xEnt& ent, zCombatDamageInfo& info)
 {
     return boss->check_hit_connect(ent, info);
 }
+#endif

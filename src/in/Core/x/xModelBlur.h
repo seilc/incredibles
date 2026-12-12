@@ -31,6 +31,7 @@ public:
     static void update_all(F32 dt);
     static void render_all();
     static const config_data& get_default_config();
+    static void add_tweaks(const char*, config_data&) {}
 
     void create();
     bool activate(F32 lifetime, F32 alpha, const config_data& cfg, xModelInstance* model);
