@@ -22,14 +22,18 @@ public:
     virtual bool PreRender();
     virtual void PostRender();
     virtual void Exit();
+#if !IN_JUL19
     virtual bool PreAutoMenu();
+#endif
     virtual void PreInitMotion();
     virtual void PostInitMotion();
     virtual void PreApplyMotionFrame(zUIMotionFrame* frame);
     virtual void PostApplyMotionFrame(zUIMotionFrame* frame);
     virtual bool IsSystem(zUI*) { return false; }
+#if !IN_JUL19
     virtual bool IsSignalAllowed(U32) { return true; }
     virtual bool IsForcePreUpdate() { return false; }
+#endif
 
     zUI* GetUI() const { return ui; }
 

@@ -57,11 +57,17 @@ void zUI::Signal(zUI* from, U32 event)
 void zUI::Signal(xBase* from, U32 event)
 #endif
 {
+#if IN_JUL19
+    if (gSysMessageManager_active && pSysMessageManager != this) {
+        return;
+    }
+#else
     if (gSysMessageManager_active &&
         ((pSysMessageManager != this && !pSysMessageManager_Custom->IsSystem(this)) ||
          (pSysMessageManager == this && !pSysMessageManager_Custom->IsSignalAllowed(event)))) {
         return;
     }
+#endif
 
     if (custom && !custom->HandleEvent(from, event, NULL, NULL, 0)) {
         return;
@@ -178,6 +184,7 @@ void zUI::DoHandleEvent(xBase*, U32 toEvent, const F32* toParam, xBase* toParamW
     case eEventInvisible:
         Invisible();
         break;
+#if !IN_JUL19
     case eEventUIFlipVisibility:
         if (visible) {
             Invisible();
@@ -187,6 +194,7 @@ void zUI::DoHandleEvent(xBase*, U32 toEvent, const F32* toParam, xBase* toParamW
             Signal(eEventVisible);
         }
         break;
+#endif
     case eEventUIReset:
         Reset();
         break;
@@ -216,11 +224,17 @@ void zUI::DoHandleEvent(xBase*, U32 toEvent, const F32* toParam, xBase* toParamW
 
 void zUI::DoUpdate(F32 dt)
 {
+#if IN_JUL19
+    if (bAllowInput) {
+#else
     if (bAllowInput || gTrcPad[0].state != TRC_PadInserted) {
+#endif
         if (lastFocus || GetAsset()->flags & k_ZUIASSET_ALWAYS_INPUT) {
             xPad* pad = globals.pad0;
             if (gTrcPad[0].state == TRC_PadInserted) {
+#if !IN_JUL19
                 xRegion region = xSTGetLocalizationEnum();
+#endif
 
                 bool pressedDirection = false;
                 if (pad->pressed & k_XPAD_UP) {
@@ -241,6 +255,42 @@ void zUI::DoUpdate(F32 dt)
                     pressedDirection = true;
                 }
 
+#if IN_JUL19
+                if (pad->pressed & k_XPAD_START) {
+                    Signal(eEventPadPressStart);
+                    xTRCClearPadMsg();
+                }
+                if (pad->pressed & k_XPAD_SELECT) {
+                    Signal(eEventPadPressSelect);
+                }
+                if (pad->pressed & k_XPAD_L1) {
+                    Signal(eEventPadPressL1);
+                }
+                if (pad->pressed & k_XPAD_L2) {
+                    Signal(eEventPadPressL2);
+                }
+                if (pad->pressed & k_XPAD_R1) {
+                    Signal(eEventPadPressR1);
+                }
+                if (pad->pressed & k_XPAD_R2) {
+                    Signal(eEventPadPressR2);
+                }
+                if (pad->pressed & k_XPAD_A) {
+                    Signal(eEventPadPressX);
+                }
+                if (pad->pressed & k_XPAD_B) {
+                    Signal(eEventPadPressO);
+                }
+                if (pad->pressed & k_XPAD_D) {
+                    Signal(eEventPadPressTriangle);
+                }
+                if (pad->pressed & k_XPAD_C) {
+                    Signal(eEventPadPressSquare);
+                }
+                if (pad->pressed & k_XPAD_E) {
+                    Signal(eEventPadPressE);
+                }
+#else
                 if (!pressedDirection) {
                     if (pad->pressed & k_XPAD_START) {
                         Signal(eEventPadPressStart);
@@ -267,6 +317,7 @@ void zUI::DoUpdate(F32 dt)
                         Signal(eEventPadPressR2);
                     }
                 }
+#endif
 
                 if (GetAsset()->flags & k_ZUIASSET_AUTO_MENU) {
                     if (pad->pressed & k_XPAD_UP) {
@@ -283,12 +334,20 @@ void zUI::DoUpdate(F32 dt)
                 }
             }
         }
+#if IN_JUL19
+        if (visible && motion) {
+            motionTime += dt;
+            ApplyMotion();
+        }
+    }
+#else
     }
 
     if (visible && motion) {
         motionTime += dt;
         ApplyMotion();
     }
+#endif
 }
 
 void zUI::DoExit()
@@ -628,20 +687,28 @@ void zUI::AutoMenu(U32 zUIAsset::*item, U32 event)
     zUI* ui;
     const zUIAsset* asset = GetAsset();
     U32 id = asset->*item;
+#if IN_JUL19
+    for (;;) {
+#else
     U32 autoMenuLimit = 0;
     for (; autoMenuLimit++ < 32;) {
+#endif
         if (!id)
             return;
         ui = (zUI*)zSceneFindObject(id);
         if (!ui)
             return;
+#if !IN_JUL19
         if (ui == this) {
             break;
         }
+#endif
         bool bAllowAutoMenu = ui->visible;
+#if !IN_JUL19
         if (ui->custom) {
             bAllowAutoMenu &= ui->custom->PreAutoMenu();
         }
+#endif
         if (bAllowAutoMenu)
             break;
         id = ui->GetAsset()->*item;

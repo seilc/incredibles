@@ -110,10 +110,12 @@ bool zUICustom::PreRender()
     return true;
 }
 
+#if !IN_JUL19
 bool zUICustom::PreAutoMenu()
 {
     return true;
 }
+#endif
 
 void zUICustom::PostRender()
 {
