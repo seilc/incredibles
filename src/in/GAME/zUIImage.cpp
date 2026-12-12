@@ -77,6 +77,7 @@ void zUIImage::DoHandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase
         PlayMovie(toParamWidgetID, toParam[0] != 0.0f, toParam[1] != 0.0f, toParam[2], toParam[3]);
         break;
 
+#if !IN_JUL19
     case eEventUISetBoxMapping:
     {
         F32 u0 = toParam[0], v0 = toParam[1], u1 = toParam[2], v1 = toParam[3];
@@ -92,6 +93,7 @@ void zUIImage::DoHandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase
         pAsset->v4 = v1;
         break;
     }
+#endif
     default:
         zUI::DoHandleEvent(from, toEvent, toParam, toParamWidget, toParamWidgetID);
         break;
@@ -100,10 +102,10 @@ void zUIImage::DoHandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase
 
 void zUIImage::PlayMovie(U32 id, bool loop, bool stopFrame, U32 startFrame, U32 endFrame)
 {
+#if !IN_JUL19
     if (globals.demoType == zDT_PUBLICITY)
         return;
 
-#if !IN_JUL19
     if (currentID == id)
         return;
 
@@ -160,7 +162,11 @@ void zUIImage::DoRender() const
     F32 x1 = current.x;
     F32 y1 = current.y;
     F32 x2 = current.x + current.width;
+#if IN_JUL19
+    F32 y2 = current.y + current.height;
+#else
     F32 y2 = y1 + current.height;
+#endif
 
     F32 ulx, uly, urx, ury, llx, lly, lrx, lry;
 
@@ -322,10 +328,15 @@ void zUIImage::DoRender() const
     RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, vertex, 4);
 
     if (!bBlendROP) {
+#if IN_JUL19
+        if (oldAlphaFunction)
+            RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, oldAlphaFunction);
+#else
         if (!oldAlphaFunction)
             RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONGREATEREQUAL);
         else
             RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, oldAlphaFunction);
+#endif
     }
 }
 

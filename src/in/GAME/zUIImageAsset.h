@@ -23,8 +23,10 @@ struct zUIImageAsset : zUIAsset
     xColor color2;
     xColor color3;
     xColor color4;
+#if !IN_JUL19
     U8 forceAlphaWrite;
     U8 pad[3];
+#endif
 };
 
 #endif
