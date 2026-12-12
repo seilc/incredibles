@@ -8,18 +8,26 @@
 #include <rwcore.h>
 
 RwLinkList asyncDirtyFrameList;
+#if IN_JUL19
+bool asyncThreadDone;
+#else
 bool asyncThreadDone = true;
+#endif
 OSThread asyncThread;
 static U8 ThreadStack[8192];
+#if !IN_JUL19
 OSSemaphore asyncSema;
 bool needToLock;
+#endif
 
 void iAsyncStart(void* (*func)(void*))
 {
     rwLinkListInitialize(&asyncDirtyFrameList);
     asyncThreadDone = false;
+#if !IN_JUL19
     OSInitSemaphore(&asyncSema, 1);
     needToLock = true;
+#endif
 
     OSCreateThread(&asyncThread, func, NULL, ThreadStack + sizeof(ThreadStack), sizeof(ThreadStack), 10,
                    OS_THREAD_ATTR_DETACH);
@@ -30,7 +38,9 @@ void iAsyncStart(void* (*func)(void*))
 #endif
 
     OSResumeThread(&asyncThread);
+#if !IN_JUL19
     OSCheckActiveThreads();
+#endif
 }
 
 S32 iAsyncIsDone()
@@ -40,22 +50,30 @@ S32 iAsyncIsDone()
 
 void iAsyncTerminate()
 {
+#if !IN_JUL19
     OSCancelAlarms(IDTAG('A','S','Y','N'));
+#endif
     asyncThreadDone = true;
+#if !IN_JUL19
     needToLock = false;
 
     OSCheckActiveThreads();
+#endif
 }
 
 void iAsyncBeginUpdate()
 {
+#if !IN_JUL19
     OSCancelAlarms(IDTAG('A','S','Y','N'));
     xPadUpdate(0, 0.0f);
+#endif
 }
 
 void iAsyncEndUpdate()
 {
+#if !IN_JUL19
     iSystemSleep(50, IDTAG('A','S','Y','N'));
+#endif
 }
 
 void iAsyncSuspend()
