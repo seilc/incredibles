@@ -1718,7 +1718,9 @@ namespace zNPC
                         }
                     }
 
+#if !IN_JUL19
                     sphere_damage(owner, sws.worldContact, 0.5f, 0, 5, 0, 0.0f, 0.0f);
+#endif
 
                     if (len > EPSILON) {
                         F32 newParComp;

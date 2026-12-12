@@ -12,6 +12,9 @@
 #include "xString.h"
 #include "xstransvc.h"
 #include "zCombat.h"
+#if IN_JUL19
+#include "zCommonPlayer.h"
+#endif
 #include "zEnt.h"
 #include "zEnv.h"
 #include "zGlobals.h"
@@ -65,7 +68,9 @@ namespace
 
     U32 CollideCB(xEnt* thrown, xEnt*, const xVec3* point, const xVec3*, void*)
     {
+#if !IN_JUL19
         xVec3Copy(&thrown->frame->mat.pos, point);
+#endif
         return 1;
     }
 
@@ -247,7 +252,11 @@ namespace z
             }
         }
 
+#if IN_JUL19
+        if (time < 0.0f) {
+#else
         if (time < 0.0f && zThrowableSystemFindRunningThrow(this) == -1) {
+#endif
             detonate();
         }
 
@@ -278,38 +287,55 @@ namespace z
         switch (toEvent) {
         case eEventPickup:
             time += 3.0f;
+#if !IN_JUL19
             is_carried = true;
+#endif
             break;
         }
     }
 
     void bomb::detonate()
     {
+#if !IN_JUL19
         is_carried = false;
+#endif
         xSndMgrStop(warning_sound);
         set_used(false);
         xGridRemove(&gridb);
 
+#if !IN_JUL19
         S32 playerDamage = 10;
         if (weak_bombs) {
             playerDamage = 1;
         }
+#endif
 
-#if !IN_JUL19
+#if IN_JUL19
+        if (((zCommonPlayer*)ZPLAYER)->Carrying() == this) {
+#else
         if (!globals.player.ControlOff && ZPLAYER->GetCarriedEntity() == this) {
+#endif
             xVec3 knockback;
             xVec3Sub(&knockback, xEntGetPos(ZPLAYER), &frame->mat.pos);
             knockback.y = 0.0f;
             knockback.safe_normalize(xVec3::m_Null);
             xVec3ScaleC(knockback, 7.0f);
             knockback.y = 15.0f;
+#if IN_JUL19
+            zCombatDamage(ZPLAYER, zCombatDamageInfo(this, 10, zHS_THROW, zHT_GENERAL, knockback, frame->mat.pos,
+                                                     xVec3::m_Null));
+#else
             zCombatDamage(ZPLAYER, zCombatDamageInfo(this, playerDamage, zHS_THROW, zHT_GENERAL, knockback,
                                                      frame->mat.pos, xVec3::m_Null));
             playerDamage = 0;
-        }
 #endif
+        }
 
+#if IN_JUL19
+        sphere_damage(this, frame->mat.pos, 2.0f, 10, 20, 7.0f, 15.0f);
+#else
         sphere_damage(this, frame->mat.pos, 2.0f, playerDamage, 20, 7.0f, 15.0f);
+#endif
 
         if (shrapnel) {
             set_model_matrix();
@@ -347,7 +373,11 @@ namespace z
 
     bomb::bomb(const xVec3& position, const xVec3& velocity, F32 time, const xBallPhysicsProperties& physics_properties)
         : xBallPhysics(physics_properties, velocity, g_O3, xVec3::m_UnitAxisY, 0.24f, true),
-          lightweight<bomb, 20>(true), thrown(false), alert_on(false), is_carried(false), alert_time(0.8f),
+          lightweight<bomb, 20>(true), thrown(false), alert_on(false),
+#if !IN_JUL19
+          is_carried(false),
+#endif
+          alert_time(0.8f),
           max_timer(time), time(time), emit_remaining(0.0f), position(position), warning_sound(ISNDHANDLE_INVALID)
     {
         baseType = eBaseTypeProjBomb;
@@ -391,7 +421,9 @@ namespace z
         position = b.position;
         time = b.time;
         thrown = b.thrown;
+#if !IN_JUL19
         is_carried = b.is_carried;
+#endif
         alert_on = b.alert_on;
         alert_time = b.alert_time;
         max_timer = b.max_timer;
@@ -475,9 +507,17 @@ namespace
         bool operator()(xEnt& ent)
         {
             xVec3 hit_pos;
+#if IN_JUL19
+            if (boundHitsBound(*bound, ent.bound, hit_pos)) {
+#else
             if (from != &ent && boundHitsBound(*bound, ent.bound, hit_pos)) {
+#endif
                 xVec3 hit = getKnockback(bound, *xEntGetPos(&ent), away_speed, up_speed);
+#if IN_JUL19
+                zCombatDamage(&ent, zCombatDamageInfo(from, damage, zHS_THROW, zHT_GENERAL, hit, hit_pos, xVec3::m_Null));
+#else
                 zCombatDamage(&ent, zCombatDamageInfo(from, damage, zHS_EXPLOSION, zHT_GENERAL, hit, hit_pos, xVec3::m_Null));
+#endif
             }
 
             return true;
@@ -485,11 +525,26 @@ namespace
     };
 } // namespace
 
+#if IN_JUL19
+void bound_damage(xBound& bound, xEnt* fromEnt, S32 player_damage, S32 npc_damage, F32 awayKnockback, F32 upKnockback)
+#else
 void bound_damage(xBound& bound, xEnt* fromEnt, S32 player_damage, S32 obj_damage, S32 npc_damage, F32 awayKnockback,
                   F32 upKnockback)
+#endif
 {
     xQuickCullForBound(&bound.qcd, &bound);
 
+#if IN_JUL19
+    damage_callback cb(fromEnt, &bound, npc_damage, awayKnockback, upKnockback);
+    xGridCheckBound(colls_grid, bound, bound.qcd, cb);
+    xGridCheckBound(colls_oso_grid, bound, bound.qcd, cb);
+
+    if (npc_damage > 0) {
+        xGridCheckBound(npcs_grid, bound, bound.qcd, cb);
+    }
+
+    if (player_damage) {
+#else
     if (obj_damage > 0) {
         damage_callback cb(fromEnt, &bound, obj_damage, awayKnockback, upKnockback);
 
@@ -503,11 +558,21 @@ void bound_damage(xBound& bound, xEnt* fromEnt, S32 player_damage, S32 obj_damag
     }
 
     if (player_damage > 0) {
+#endif
         xVec3 hit_pos;
+#if IN_JUL19
+        if (boundHitsBound(bound, ZPLAYER->bound, hit_pos)) {
+#else
         if (!globals.player.ControlOff && boundHitsBound(bound, ZPLAYER->bound, hit_pos)) {
+#endif
             xVec3 hit = getKnockback(&bound, *xEntGetPos(ZPLAYER), awayKnockback, upKnockback);
+#if IN_JUL19
+            zCombatDamage(ZPLAYER, zCombatDamageInfo(fromEnt, player_damage, zHS_THROW, zHT_GENERAL, hit, hit_pos,
+                                                     xVec3::m_Null));
+#else
             zCombatDamage(ZPLAYER, zCombatDamageInfo(fromEnt, player_damage, zHS_EXPLOSION, zHT_GENERAL, hit, hit_pos,
                                                      xVec3::m_Null));
+#endif
         }
 
         const xSphere* player_spheres[zPlayer::MAX_EXTRA_SPHERES];
@@ -519,10 +584,19 @@ void bound_damage(xBound& bound, xEnt* fromEnt, S32 player_damage, S32 obj_damag
             xQuickCullForBound(&test_bound.qcd, &test_bound);
 
             xVec3 hit_pos;
+#if IN_JUL19
+            if (boundHitsBound(bound, test_bound, hit_pos)) {
+#else
             if (!globals.player.ControlOff && boundHitsBound(bound, test_bound, hit_pos)) {
+#endif
                 xVec3 hit = getKnockback(&bound, *xEntGetPos(ZPLAYER), awayKnockback, upKnockback);
+#if IN_JUL19
+                zCombatDamage(ZPLAYER, zCombatDamageInfo(fromEnt, player_damage, zHS_THROW, zHT_GENERAL, hit,
+                                                         hit_pos, xVec3::m_Null));
+#else
                 zCombatDamage(ZPLAYER, zCombatDamageInfo(fromEnt, player_damage, zHS_EXPLOSION, zHT_GENERAL, hit,
                                                          hit_pos, xVec3::m_Null));
+#endif
             }
         }
     }
@@ -539,12 +613,21 @@ void cylinder_damage(xEnt* fromEnt, const xVec3& epicenter, F32 blastRadius, F32
     bound_damage(bound, fromEnt, player_damage, npc_damage, awayKnockback, upKnockback);
 }
 
+#if IN_JUL19
+void sphere_damage(xEnt* fromEnt, const xVec3& epicenter, F32 blastRadius, S32 player_damage, S32 npc_damage,
+                   F32 awayKnockback, F32 upKnockback)
+#else
 void sphere_damage(xEnt* fromEnt, const xVec3& epicenter, F32 blastRadius, S32 player_damage, S32 obj_damage,
                    S32 npc_damage, F32 awayKnockback, F32 upKnockback)
+#endif
 {
     xBound bound;
     bound.type = k_XBOUNDTYPE_SPHERE;
     bound.sph.center = epicenter;
     bound.sph.r = blastRadius;
+#if IN_JUL19
+    bound_damage(bound, fromEnt, player_damage, npc_damage, awayKnockback, upKnockback);
+#else
     bound_damage(bound, fromEnt, player_damage, obj_damage, npc_damage, awayKnockback, upKnockback);
+#endif
 }

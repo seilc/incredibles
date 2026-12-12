@@ -11,24 +11,34 @@
 
 struct zShrapnelAsset;
 
+#if IN_JUL19
+void bound_damage(xBound& bound, xEnt* fromEnt, S32 player_damage, S32 npc_damage, F32 awayKnockback, F32 upKnockback);
+#else
 void bound_damage(xBound& bound, xEnt* fromEnt, S32 player_damage, S32 obj_damage, S32 npc_damage, F32 awayKnockback, F32 upKnockback);
+#endif
 void cylinder_damage(xEnt* fromEnt, const xVec3& epicenter, F32 blastRadius, F32 blastHeight_2, S32 player_damage, S32 npc_damage, F32 awayKnockback, F32 upKnockback);
+#if IN_JUL19
+void sphere_damage(xEnt* fromEnt, const xVec3& epicenter, F32 blastRadius, S32 player_damage, S32 npc_damage, F32 awayKnockback, F32 upKnockback);
+#else
 void sphere_damage(xEnt* fromEnt, const xVec3& epicenter, F32 blastRadius, S32 player_damage, S32 obj_damage, S32 npc_damage, F32 awayKnockback, F32 upKnockback);
 
 inline void bound_damage(xBound& bound, xEnt* fromEnt, S32 player_damage, S32 npc_damage, F32 awayKnockback, F32 upKnockback)
 {
     bound_damage(bound, fromEnt, player_damage, npc_damage, npc_damage, awayKnockback, upKnockback);
 }
+#endif
 
 inline void cylinder_damage(xEnt* fromEnt, const xVec3& epicenter, F32 blastRadius, F32 blastHeight_2, S32 damage, F32 awayKnockback, F32 upKnockback)
 {
     cylinder_damage(fromEnt, epicenter, blastRadius, blastHeight_2, damage, damage, awayKnockback, upKnockback);
 }
 
+#if !IN_JUL19
 inline void sphere_damage(xEnt* fromEnt, const xVec3& epicenter, F32 blastRadius, S32 player_damage, S32 npc_damage, F32 awayKnockback, F32 upKnockback)
 {
     sphere_damage(fromEnt, epicenter, blastRadius, player_damage, npc_damage, npc_damage, awayKnockback, upKnockback);
 }
+#endif
 
 inline void sphere_damage(xEnt* fromEnt, const xVec3& epicenter, F32 blastRadius, S32 damage, F32 awayKnockback, F32 upKnockback)
 {
@@ -43,7 +53,9 @@ namespace z
         bool thrown;
         bool alert_on;
         bool collided_last_frame;
+#if !IN_JUL19
         bool is_carried;
+#endif
         F32 dust_emit_time;
         F32 dust_emit_remaining;
         F32 alert_time;
@@ -91,10 +103,12 @@ namespace z
         void reset();
         bool collided(const xSweptSphere& sws);
 
+#if !IN_JUL19
         bool carried()
         {
             return is_carried;
         }
+#endif
     };
 } // namespace z
 

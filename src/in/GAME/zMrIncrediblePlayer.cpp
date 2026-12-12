@@ -91,8 +91,10 @@ namespace
         switch (ent->baseType) {
         case eBaseTypeNPC:
             return ((zNPC::common*)ent)->carried();
+#if !IN_JUL19
         case eBaseTypeProjBomb:
             return ((z::bomb*)ent)->carried();
+#endif
         default:
             return true;
         }
