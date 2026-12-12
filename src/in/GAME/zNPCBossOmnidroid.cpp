@@ -2342,7 +2342,9 @@ bool zNPCBossOmnidroid::hurt_player(S32 damage, F32 knockback, F32 xdir, F32 zdi
                                     F32 cos_pitch)
 {
     zCombatDamageInfo bramage;
+#if !IN_JUL19
     bramage.flags = 1;
+#endif
     bramage.from = boss;
     bramage.damage = damage;
     bramage.source = source;

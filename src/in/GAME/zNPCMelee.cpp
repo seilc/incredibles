@@ -2237,8 +2237,10 @@ namespace zNPC
                 F32 upVel = sProjDropVelMag * isin(sProjDropVelAngle);
                 xVec3SMulBy(&hitVel, atVel / len);
                 hitVel.y += upVel;
+#if !IN_JUL19
                 zCombatDamage(npc, zCombatDamageInfo(player, 0, zHS_THROW, zHT_GENERAL, hitVel, xVec3::m_Null,
                                                      xVec3::m_Null));
+#endif
                 ((projectile*)npc->get_behavior(xStrHash("projectile")))->reset_position(true);
                 npc->chkby |= k_XENT_COLLTYPE_PC;
                 return false;

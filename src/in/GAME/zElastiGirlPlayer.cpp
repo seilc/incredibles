@@ -2296,8 +2296,10 @@ void zElastiGirlPlayer::PunchRetractBefore(xAnimPlay*, xAnimState*)
         xVec3SMulBy(&hitVel, attack->velocityAway);
         hitVel.y = attack->velocityUp;
 
+#if !IN_JUL19
         zCombatDamage(targetToPunch, zCombatDamageInfo(this, attack->damage, (zHitSource)attack->source, zHT_GENERAL,
                                                        hitVel, xVec3::m_Null, xVec3::m_Null));
+#endif
         targetToPunch = NULL;
     }
 

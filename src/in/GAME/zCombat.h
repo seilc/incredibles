@@ -187,13 +187,21 @@ struct zAttackStateRunTimeData
 
 struct zCombatDamageInfo
 {
+#if IN_JUL19
+    zCombatDamageInfo() {}
+    zCombatDamageInfo(xBase* from, S32 damage, zHitSource source, zHitTarget target, const xVec3& knockback, const xVec3& hitLocation, const xVec3& direction)
+        : from(from), damage(damage), source(source), target(target), knockback(knockback), hitLocation(hitLocation), direction(direction)
+#else
     zCombatDamageInfo() : flags(0) {}
     zCombatDamageInfo(xBase* from, S32 damage, zHitSource source, zHitTarget target, const xVec3& knockback, const xVec3& hitLocation, const xVec3& direction, S32 flags = 0)
         : flags(flags), from(from), damage(damage), source(source), target(target), knockback(knockback), hitLocation(hitLocation), direction(direction)
+#endif
     {
     }
 
+#if !IN_JUL19
     S32 flags;
+#endif
     xBase* from;
     S32 damage;
     zHitSource source;

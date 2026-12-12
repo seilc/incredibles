@@ -1038,7 +1038,11 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
     }
 
     zHitSource hitSource = damageInfo.source;
+#if IN_JUL19
+    bool force_knockback = hitSource == zHS_KNOCKBACK;
+#else
     bool force_knockback = (damageInfo.flags & 0x1) || hitSource == zHS_KNOCKBACK;
+#endif
     bool noJuggleDamage = true;
     if (hitSource == zHS_LASERBEAM) {
         hitJuggleCount = 0;

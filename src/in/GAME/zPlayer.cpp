@@ -1517,7 +1517,9 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
         }
 
         xVec3 direction = { 0.0f, 1.0f, 0.0f };
+#if !IN_JUL19
         Damage(zCombatDamageInfo(NULL, amount, source, zHT_GENERAL, direction, xVec3::m_Null, xVec3::m_Null));
+#endif
         break;
     }
     case eEventPlayerDeath:
