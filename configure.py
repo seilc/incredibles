@@ -653,7 +653,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zCamMarker.cpp"),
             GameObject(Matching, "in/GAME/zCamPlayer.cpp"),
             GameObject(Matching, "in/GAME/zCamSwing.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zCheat.cpp"),
+            GameObject(Matching, "in/GAME/zCheat.cpp"),
             GameObject(Matching, "in/GAME/zCollGeom.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zCombat.cpp"),
             GameObject(Matching, "in/GAME/zCombatCombo.cpp"),

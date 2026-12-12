@@ -408,8 +408,8 @@ struct zPlayer : zEnt
     xVec3 trigLastFramePos;
     xOneLinerManager* pOneLinerSys;
 #if IN_JUL19
-    F32 idleAnimationTimer;
-    U8 unkF8[4];
+    F32 chronosTimer; // GUESSED NAME
+    F32 unkF8;
 #endif
     zHud::Incredimeter* pIncredimeter;
     zHud::BossMeter* pBossMeter;

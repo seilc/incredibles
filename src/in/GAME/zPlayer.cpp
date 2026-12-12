@@ -131,7 +131,11 @@ void zPlayer::Init(xEntAsset* asset)
     Set_refract(false);
     Set_reflect(false);
 
+#if IN_JUL19
+    chronosTimer = 0.0f;
+#else
     idleAnimationTimer = 0.0f;
+#endif
     DASH_LEVEL = 0;
 
     fire_trail::setup();
@@ -1563,6 +1567,7 @@ void zPlayer::Update(F32 dt)
         Set_nearEnemyPrevious(bNearEnemy);
     }
 
+#if !IN_JUL19
     if (xEntGetAnimFlags(this) & 0x2000000) {
         idleAnimationTimer += dt;
     } else {
@@ -1570,6 +1575,7 @@ void zPlayer::Update(F32 dt)
     }
 
     pOneLinerSys->Inform(eOL_IDLE, idleAnimationTimer > 0.0f, -1.0f);
+#endif
 
     Set_wasRendered(false);
     Set_wasUpdated(true);

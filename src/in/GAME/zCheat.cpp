@@ -36,6 +36,7 @@ bool Dash();
 bool Violet();
 void newDiscoColor();
 
+#if !IN_JUL19
 void zCheatRemoveTimed()
 {
     gCheats.halfDamage = false;
@@ -46,7 +47,18 @@ void zCheatRemoveTimed()
     gCheats.noFriction = false;
     cheatTimer = 0.0f;
 }
+#endif
 
+#if IN_JUL19
+bool Cheat_DanielTheFlash()
+{
+    globals.player.g.TakeDamage = FALSE;
+    ZPLAYER->chronosTimer = 1000.0f;
+    ZPLAYER->unkF8 = 0.0f;
+    gInfinitePower = true;
+    return true;
+}
+#else
 zCheatStatus Cheat_DanielTheFlash()
 {
     if (MrI() || MrsI()) {
@@ -62,6 +74,7 @@ zCheatStatus Cheat_DanielTheFlash()
     }
     return zCheatStatus_Bad;
 }
+#endif
 
 bool MrsI()
 {
@@ -77,6 +90,7 @@ bool MrI()
            ZPLAYER->brain_id == PLAYER_TYPE_MR_INCREDIBLE_OLD_FIT;
 }
 
+#if !IN_JUL19
 zCheatStatus Cheat_HalfDamage()
 {
     if (MrI() || MrsI() || IncrediBall()) {
@@ -87,14 +101,26 @@ zCheatStatus Cheat_HalfDamage()
     }
     return zCheatStatus_Bad;
 }
+#endif
 
 bool IncrediBall()
 {
     return ZPLAYER->brain_id == PLAYER_TYPE_INCREDI_BALL;
 }
 
-zCheatStatus Cheat_JustinBailey();
+bool Cheat_JustinBailey()
+{
+    return false;
+}
 
+#if IN_JUL19
+bool Cheat_Kronos()
+{
+    ZPLAYER->chronosTimer = 180.0f;
+    ZPLAYER->unkF8 = 0.0f;
+    return true;
+}
+#else
 zCheatStatus Cheat_Kronos()
 {
     if (MrI() || MrsI()) {
@@ -105,7 +131,15 @@ zCheatStatus Cheat_Kronos()
     }
     return zCheatStatus_Bad;
 }
+#endif
 
+#if IN_JUL19
+bool Cheat_Smartbomb()
+{
+    sphere_damage(ZPLAYER, ZPLAYER->frame->mat.pos, 25.0f, 0, 1000, 5.0f, 1.0f);
+    return true;
+}
+#else
 zCheatStatus Cheat_Smartbomb()
 {
     if (MrI() || MrsI()) {
@@ -121,13 +155,32 @@ zCheatStatus Cheat_Smartbomb()
     }
     return zCheatStatus_Bad;
 }
+#endif
 
+#if IN_JUL19
+bool Cheat_Labombe()
+#else
 zCheatStatus Cheat_Labombe()
+#endif
 {
     z::bomb::weak_bombs = true;
+#if IN_JUL19
+    return true;
+#else
     return zCheatStatus_Ok;
+#endif
 }
 
+#if IN_JUL19
+bool Cheat_DashLikes()
+{
+    if (ZPLAYER->brain_id == PLAYER_TYPE_DASH_REGULAR || ZPLAYER->brain_id == PLAYER_TYPE_DASH_COSTUMED) {
+        ZPLAYER->GiveHealth(10000);
+        return true;
+    }
+    return false;
+}
+#else
 zCheatStatus Cheat_DashLikes()
 {
     if (Dash()) {
@@ -138,6 +191,7 @@ zCheatStatus Cheat_DashLikes()
     }
     return zCheatStatus_Bad;
 }
+#endif
 
 bool Dash()
 {
@@ -150,26 +204,53 @@ zCheatStatus Cheat_UnlockMarketting()
     return zCheatStatus_Ok;
 }
 
+#if IN_JUL19
+bool Cheat_UnlockScenes()
+#else
 zCheatStatus Cheat_UnlockScenes()
+#endif
 {
+#if !IN_JUL19
     if (!globals.bAllowMasterCheats) {
         return zCheatStatus_Bad;
     }
+#endif
 
     zUIIncrediblesUnlock(Unlock_Scenes);
+#if IN_JUL19
+    return true;
+#else
     return zCheatStatus_Ok;
+#endif
 }
 
-zCheatStatus Cheat_Fly();
+bool Cheat_Fly()
+{
+    globals.player.bCheatMode = 1;
+    return true;
+}
 
+#if IN_JUL19
+bool Cheat_HUD()
+#else
 zCheatStatus Cheat_HUD()
+#endif
 {
     zPlayerGlobals::ENABLE_HUD = !zPlayerGlobals::ENABLE_HUD;
+#if IN_JUL19
+    return true;
+#else
     return zCheatStatus_Ok;
+#endif
 }
 
-zCheatStatus Cheat_NoFly();
+bool Cheat_NoFly()
+{
+    globals.player.bCheatMode = 0;
+    return true;
+}
 
+#if !IN_JUL19
 zCheatStatus Cheat_IncrediPower()
 {
     if (!Dash() && !IncrediBall()) {
@@ -180,7 +261,22 @@ zCheatStatus Cheat_IncrediPower()
     }
     return zCheatStatus_Bad;
 }
+#endif
 
+#if IN_JUL19
+bool Cheat_Showtime()
+{
+    if (ZPLAYER->brain_id == PLAYER_TYPE_MR_INCREDIBLE_DISGUISED ||
+        ZPLAYER->brain_id == PLAYER_TYPE_MR_INCREDIBLE_YOUNG ||
+        ZPLAYER->brain_id == PLAYER_TYPE_MR_INCREDIBLE_OLD_FAT_BLUE ||
+        ZPLAYER->brain_id == PLAYER_TYPE_MR_INCREDIBLE_OLD_FAT_RED ||
+        ZPLAYER->brain_id == PLAYER_TYPE_MR_INCREDIBLE_OLD_FIT) {
+        gInfinitePower = !gInfinitePower;
+        return true;
+    }
+    return false;
+}
+#else
 zCheatStatus Cheat_Showtime()
 {
     if (MrI()) {
@@ -188,7 +284,18 @@ zCheatStatus Cheat_Showtime()
     }
     return zCheatStatus_Bad;
 }
+#endif
 
+#if IN_JUL19
+bool Cheat_Flexible()
+{
+    if (ZPLAYER->brain_id == PLAYER_TYPE_ELASTI_GIRL_YOUNG || ZPLAYER->brain_id == PLAYER_TYPE_ELASTI_GIRL_OLD) {
+        gInfinitePower = !gInfinitePower;
+        return true;
+    }
+    return false;
+}
+#else
 zCheatStatus Cheat_Flexible()
 {
     if (MrsI()) {
@@ -196,7 +303,18 @@ zCheatStatus Cheat_Flexible()
     }
     return zCheatStatus_Bad;
 }
+#endif
 
+#if IN_JUL19
+bool Cheat_TonyLoaf()
+{
+    if (ZPLAYER->brain_id == PLAYER_TYPE_VIOLET) {
+        gInfinitePower = !gInfinitePower;
+        return true;
+    }
+    return false;
+}
+#else
 zCheatStatus Cheat_TonyLoaf()
 {
     if (Violet()) {
@@ -204,6 +322,7 @@ zCheatStatus Cheat_TonyLoaf()
     }
     return zCheatStatus_Bad;
 }
+#endif
 
 bool Violet()
 {
@@ -235,6 +354,7 @@ zCheatStatus Cheat_InvertCameraX()
     return zCheatStatus_Ok;
 }
 
+#if !IN_JUL19
 zCheatStatus Cheat_KonamiCode()
 {
     if (!Violet() && !Dash()) {
@@ -247,6 +367,7 @@ zCheatStatus Cheat_KonamiCode()
     }
     return zCheatStatus_Bad;
 }
+#endif
 
 zCheatStatus Cheat_NoDashDamage(); // UNUSED
 
@@ -284,6 +405,7 @@ zCheatStatus Cheat_SlowMo()
 }
 #endif
 
+#if !IN_JUL19
 zCheatStatus Cheat_Gazerbeam()
 {
     if (MrI()) {
@@ -294,6 +416,7 @@ zCheatStatus Cheat_Gazerbeam()
     }
     return zCheatStatus_Bad;
 }
+#endif
 
 zCheatStatus Cheat_HeadRescale(F32 scale)
 {
@@ -418,52 +541,72 @@ zCheatStatus Cheat_CreditCode()
 struct Cheat
 {
     const char* name;
+#if IN_JUL19
+    bool (*callback)();
+#else
     zCheatStatus (*callback)();
+#endif
 };
 
 Cheat cheats[] = {
-    { "AthletesFoot", Cheat_FlamingFeet },
-    { "bHUD", Cheat_HUD },
-    { "BoaPlace", Cheat_BoaPlace },
 #if !IN_JUL19
-    { "BWTheMovie", Cheat_SlowMo },
+    { "AthletesFoot", Cheat_FlamingFeet },
 #endif
+    { "bHUD", Cheat_HUD },
+#if !IN_JUL19
+    { "BoaPlace", Cheat_BoaPlace },
+    { "BWTheMovie", Cheat_SlowMo },
     { "Dandruff", Cheat_ExtraShrapnel },
+#endif
     { "DanielTheFlash", Cheat_DanielTheFlash },
     { "DashLikes", Cheat_DashLikes },
+#if !IN_JUL19
     { "DeEvolve", Cheat_SmallHeadMode },
     { "DiscoRules", Cheat_DiscoMode },
     { "Einsteinium", Cheat_BigHeadMode },
     { "EMode", Cheat_Ethereal },
+#endif
     { "Flexible", Cheat_Flexible },
+#if IN_JUL19
+    { "Fly", Cheat_Fly },
+    { "JustinBailey", Cheat_JustinBailey },
+#else
     { "GazerBeam", Cheat_Gazerbeam },
     { "HI", Cheat_HILogo },
     { "", Cheat_UnlockMarketting },
     { "InvertCameraX", Cheat_InvertCameraX },
     { "InvertCameraY", Cheat_InvertCameraY },
     { "InvertTurret", Cheat_InvertTurret },
+#endif
     { "Kronos", Cheat_Kronos },
     { "Labombe", Cheat_Labombe },
+#if IN_JUL19
+    { "NoFly", Cheat_NoFly },
+#else
     { "McTravis", Cheat_IncrediPower },
     { "PinkSlip", Cheat_FlamingPlants },
     { "RotAIDalg", Cheat_UnlockBattle },
-#if !IN_JUL19
     { "SassMode", Cheat_FastMo },
 #endif
     { "Showtime", Cheat_Showtime },
     { "SmartBomb", Cheat_Smartbomb },
+#if !IN_JUL19
     { "SpringBreak", Cheat_BouncyHenchmen },
     { "TheDudeAbides", Cheat_HalfDamage },
+#endif
     { "TonyLoaf", Cheat_TonyLoaf },
     { "Unlock", Cheat_UnlockScenes },
+#if !IN_JUL19
     { "UUDDLRLRBAS", Cheat_KonamiCode },
     { "YourNameInLights", Cheat_CreditCode },
+#endif
 };
 
 #define NUM_CHEATS (sizeof(cheats) / sizeof(cheats[0]))
 
 } // namespace
 
+#if !IN_JUL19
 void zCheatInit()
 {
     U32 UNLOCK_INDEX = 0;
@@ -574,6 +717,7 @@ F32 zCheatGetHeadScale()
 {
     return headScale;
 }
+#endif
 
 #if IN_JUL19
 bool zCheatProcess(const char* name)

@@ -223,7 +223,7 @@ public:
     F32 extraAttackVel;
     F32 extraIdleTimer;
 #if IN_JUL19
-    U8 unkF7C[4];
+    F32 idleAnimationTimer;
 #endif
     F32 walkLerp;
     S16 defaultMaxHitpoints;
@@ -600,5 +600,8 @@ public:
 };
 
 extern F32 CENTER_OF_MASS_HEIGHT;
+#if IN_JUL19
+extern bool gInfinitePower;
+#endif
 
 #endif
