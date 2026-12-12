@@ -33,7 +33,7 @@ void zReticle_Render();
 #if IN_JUL19
 void zReticle_NewActive(const xVec3* pos, F32 radius);
 #else
-void zReticle_NewActive(const xVec3* pos, F32 radius, xColor* color);
+void zReticle_NewActive(const xVec3* pos, F32 radius, xColor* color = NULL);
 #endif
 void zReticle_ActiveOff();
 void zReticle_MoveActive(const xVec3* pos);

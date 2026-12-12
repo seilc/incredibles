@@ -556,7 +556,7 @@ void zMrIncrediblePlayer::LedgeTestEnemyAbove(xEnt* ent)
     xVec3 pos = ledge_grab_entity->frame->mat.pos;
     pos.y += 1.0f;
 #if !IN_JUL19
-    zReticle_NewActive(&pos, 1.0f, NULL);
+    zReticle_NewActive(&pos, 1.0f);
 #endif
 }
 
@@ -3397,11 +3397,7 @@ void zMrIncrediblePlayer::GetThrowTargets()
         }
 
         if (carry.currentTarget != newTarget) {
-#if IN_JUL19
             zReticle_NewActive(&reticle_pos, 1.5f);
-#else
-            zReticle_NewActive(&reticle_pos, 1.5f, NULL);
-#endif
         } else {
             zReticle_MoveActive(&reticle_pos, 1.5f);
         }

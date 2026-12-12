@@ -490,11 +490,7 @@ void zReticle_ActiveOff()
 void zReticle_MoveActive(const xVec3* pos)
 {
     if (activeReticle < 0) {
-#if IN_JUL19
         zReticle_NewActive(pos, 1.0f);
-#else
-        zReticle_NewActive(pos, 1.0f, NULL);
-#endif
     } else {
         xVec3Copy(&reticle[activeReticle].pos, pos);
     }
@@ -503,11 +499,7 @@ void zReticle_MoveActive(const xVec3* pos)
 void zReticle_MoveActive(const xVec3* pos, F32 radius)
 {
     if (activeReticle < 0) {
-#if IN_JUL19
         zReticle_NewActive(pos, radius);
-#else
-        zReticle_NewActive(pos, radius, NULL);
-#endif
     } else {
         xVec3Copy(&reticle[activeReticle].pos, pos);
         reticle[activeReticle].radius = radius;

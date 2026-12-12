@@ -2325,7 +2325,7 @@ namespace zNPC
                     xVec3Copy(&finalTarget.center, &boss.headPosition);
                     finalTarget.center.y += finalTarget.r;
 #if !IN_JUL19
-                    zReticle_NewActive(&finalTarget.center, finalTarget.r, NULL);
+                    zReticle_NewActive(&finalTarget.center, finalTarget.r);
 #endif
                 }
 
@@ -2456,7 +2456,7 @@ namespace zNPC
                         } else {
                             state = eTargetting;
 #if !IN_JUL19
-                            zReticle_NewActive(&finalTarget.center, finalTarget.r, NULL);
+                            zReticle_NewActive(&finalTarget.center, finalTarget.r);
 #endif
                         }
                     }
