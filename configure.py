@@ -539,7 +539,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xColor.cpp"),
             GameObject(Matching, "in/Core/x/xCounter.cpp"),
             GameObject(Matching, "in/Core/x/xCurveAsset.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xCutscene.cpp"),
+            GameObject(Matching, "in/Core/x/xCutscene.cpp"),
             GameObject(Matching, "in/Core/x/xDebug.cpp"),
             GameObject(Matching, "in/Core/x/xDecal.cpp"),
             GameObject(Matching, "in/Core/x/xEnt.cpp"),
