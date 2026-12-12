@@ -23,7 +23,11 @@
 
 namespace
 {
+#if IN_JUL19
+    namespace tweak
+#else
     namespace melee_bot_tweak
+#endif
     {
         namespace scan
         {
@@ -32,7 +36,11 @@ namespace
         } // namespace scan
 
         void add_tweaks() {}
+#if IN_JUL19
+    } // namespace tweak
+#else
     } // namespace melee_bot_tweak
+#endif
 
     DECOMP_FORCEFLOAT(0.0f)
     DECOMP_FORCEFLOAT(1.0f)
@@ -102,7 +110,11 @@ namespace
         { 1.0f, 1000.0f, 0.01f, 0.1f, 0.0f, 0.0f, 0.0f },
     };
 
+#if IN_JUL19
+    zDustRingEmitter::config_type dust_config = { 1.0f, 1.2f, 0.0f, 0.0f, 0.4f };
+#else
     zDustRingEmitter::config_type melee_bot_dust_config = { 1.0f, 1.2f, 0.4f, 0.4f, 1.0f };
+#endif
 
     S32 model_atomics;
     RpAtomic* flat_laser_atomic;
@@ -293,7 +305,11 @@ namespace zNPC
     void melee_bot::type_setup()
     {
         physics_death::static_setup();
+#if IN_JUL19
+        tweak::add_tweaks();
+#else
         melee_bot_tweak::add_tweaks();
+#endif
     }
 
     void melee_bot::type_reset()
@@ -415,7 +431,9 @@ namespace zNPC
         }
 
         render_with_simple_shadow();
+#if !IN_JUL19
         manager.render();
+#endif
     }
 
     void melee_bot::render_extra()
@@ -570,6 +588,9 @@ namespace zNPC
         xModelCloneAtomic(&flat_laser_atomic, 1, laser_atomic);
 
         RpGeometry* geom = RpAtomicGetGeometry(flat_laser_atomic);
+#if IN_JUL19
+        RpAtomicSetFrame(flat_laser_atomic, RwFrameCreate());
+#endif
         RpGeometrySetFlags(geom, rpGEOMETRYPRELIT | rpGEOMETRYMODULATEMATERIALCOLOR);
         RpGeometryLock(geom, rpGEOMETRYLOCKPRELIGHT);
         S32 vert_size = RpGeometryGetNumVertices(geom);
@@ -658,7 +679,11 @@ namespace zNPC
     void melee_bot::setup_dust()
     {
         fx->dust_ring.create();
+#if IN_JUL19
+        fx->dust_ring.set_config(&dust_config);
+#else
         fx->dust_ring.set_config(&melee_bot_dust_config);
+#endif
     }
 
     void melee_bot::setup_blur()
@@ -822,14 +847,25 @@ namespace zNPC
         fx->scan_values.t = 0.0f;
         fx->scan_age_rate = 2.0f;
         fx->scan_state = SCAN_SHOW;
+#if IN_JUL19
+        fx->laser_light_volume.color = tweak::scan::light_color;
+#else
         fx->laser_light_volume.color = melee_bot_tweak::scan::light_color;
+#endif
         fx->laser_light_volume.activate();
 
         fx->laser_model->Flags |= ModelInstance_ExternalColor;
+#if IN_JUL19
+        fx->laser_model->RedMultiplier = (1.0f / 255.0f) * tweak::scan::laser_color.r;
+        fx->laser_model->GreenMultiplier = (1.0f / 255.0f) * tweak::scan::laser_color.g;
+        fx->laser_model->BlueMultiplier = (1.0f / 255.0f) * tweak::scan::laser_color.b;
+        fx->laser_model->Alpha = (1.0f / 255.0f) * tweak::scan::laser_color.a;
+#else
         fx->laser_model->RedMultiplier = (1.0f / 255.0f) * melee_bot_tweak::scan::laser_color.r;
         fx->laser_model->GreenMultiplier = (1.0f / 255.0f) * melee_bot_tweak::scan::laser_color.g;
         fx->laser_model->BlueMultiplier = (1.0f / 255.0f) * melee_bot_tweak::scan::laser_color.b;
         fx->laser_model->Alpha = (1.0f / 255.0f) * melee_bot_tweak::scan::laser_color.a;
+#endif
     }
 
     void melee_bot::stop_scan()
@@ -891,10 +927,17 @@ namespace zNPC
             intensity = 1.0f;
         }
 
+#if IN_JUL19
+        fx->laser_light_volume.color.r = (U8)(tweak::scan::light_color.r * intensity + 0.5f);
+        fx->laser_light_volume.color.g = (U8)(tweak::scan::light_color.g * intensity + 0.5f);
+        fx->laser_light_volume.color.b = (U8)(tweak::scan::light_color.b * intensity + 0.5f);
+        fx->laser_light_volume.color.a = (U8)((tweak::scan::light_color.a - 128.0f) * intensity + 128.5f);
+#else
         fx->laser_light_volume.color.r = (U8)(melee_bot_tweak::scan::light_color.r * intensity + 0.5f);
         fx->laser_light_volume.color.g = (U8)(melee_bot_tweak::scan::light_color.g * intensity + 0.5f);
         fx->laser_light_volume.color.b = (U8)(melee_bot_tweak::scan::light_color.b * intensity + 0.5f);
         fx->laser_light_volume.color.a = (U8)((melee_bot_tweak::scan::light_color.a - 128.0f) * intensity + 128.5f);
+#endif
     }
 
     void melee_bot::prepare_render_scan()
@@ -926,6 +969,15 @@ namespace zNPC
         volume_atomic->worldBoundingSphere = laser_atomic->worldBoundingSphere;
 
         fx->laser_model->Flags |= ModelInstance_ExternalColor;
+#if IN_JUL19
+        fx->laser_model->RedMultiplier =
+            (1.0f / 255.0f) * tweak::scan::laser_color.r * fx->scan_values.intensity;
+        fx->laser_model->GreenMultiplier =
+            (1.0f / 255.0f) * tweak::scan::laser_color.g * fx->scan_values.intensity;
+        fx->laser_model->BlueMultiplier =
+            (1.0f / 255.0f) * tweak::scan::laser_color.b * fx->scan_values.intensity;
+        fx->laser_model->Alpha = (1.0f / 255.0f) * tweak::scan::laser_color.a * fx->scan_values.glow;
+#else
         fx->laser_model->RedMultiplier =
             (1.0f / 255.0f) * melee_bot_tweak::scan::laser_color.r * fx->scan_values.intensity;
         fx->laser_model->GreenMultiplier =
@@ -933,6 +985,7 @@ namespace zNPC
         fx->laser_model->BlueMultiplier =
             (1.0f / 255.0f) * melee_bot_tweak::scan::laser_color.b * fx->scan_values.intensity;
         fx->laser_model->Alpha = (1.0f / 255.0f) * melee_bot_tweak::scan::laser_color.a * fx->scan_values.glow;
+#endif
 
         if (fx->laser_model->RedMultiplier > 1.0f) {
             fx->laser_model->RedMultiplier = 1.0f;
