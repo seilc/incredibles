@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Draw a treemap of the Game units as a PNG, for the Discord progress post and the README.
+This file is the same in every game's repo. The game's own facts are in progress.json beside it.
 
 Usage:
     treemap.py CUR_DIR OUT.png [PREV_DIR]
@@ -13,6 +14,7 @@ A panel holds its version's files, its folders in order of size overall, each un
 With one row the folders are stacked.
 With more, the rows are shorter, so each top folder gets a column instead, its folders stacked, Core on the right.
 Files without code are left out, and so is a version without any.
+Where wadmap.json lists a unity Wad's files, the Wad shows as those files (progress.split_wads).
 
 There is one box per file, sized by its code bytes.
 Each panel and column is as wide as its own code within its row, so a byte takes about the same area in all of them.
@@ -37,7 +39,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 import progress
-from progress import CATEGORY, VERSIONS, pct
+from progress import CATEGORY, VERSIONS, pct, split_wads
 
 WIDTH, HEIGHT = 1000, 420  # HEIGHT with one row of panels
 ROW_HEIGHT, ROWS_EXTRA = 200, 60  # the height with more rows: 460 for two, 860 for four
@@ -70,7 +72,7 @@ def load(d, ver):
     if not path.exists():
         return None
     units = {}
-    for unit in json.loads(path.read_text())["units"]:
+    for unit in split_wads(json.loads(path.read_text())["units"]):
         if CATEGORY in unit.get("metadata", {}).get("progress_categories", []):
             units[unit["name"].split("/", 1)[-1]] = unit
     return units

@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Print a Discord message (JSON payload) with each version's Game progress, from objdiff reports.
+This file is the same in every game's repo. The game's own facts are in progress.json beside it.
 
 Usage:
     progress.py CUR_DIR [PREV_DIR]
     progress.py --badges OUT_DIR CUR_DIR
 
 Each directory holds <VERSION>_report/report.json, as downloaded from the Build workflow's artifacts.
+progress.json gives the game's name, its versions in order, the Discord username and, optionally, short names for
+versions in a changed file's line ("abbrevs").
 The Game files are the units in objdiff's CATEGORY progress category.
+Where wadmap.json lists a unity Wad's files, the Wad counts as those files, each measured from its functions.
 
 The message starts with one line for all versions together. It shows:
 - the code matched, as every version's fuzzy-matched code over every version's code
@@ -17,6 +21,7 @@ The second line lists each version's percentage, the names in bold, with its cha
 A version takes a 🎉 only when it reached 100% since PREV_DIR, as the versions mostly pass the other multiples of 10% together.
 
 With PREV_DIR, the Game files whose match changed come next. A file not yet complete also lists its changed functions.
+A file's line shows its change in the first version that has one, and names the versions when not all of them changed.
 Newly matched files come first, then rising ones, then falling ones, each group sorted by bytes changed, biggest first.
 More than COLLAPSE functions of one file now at 100.00% become one count line.
 
@@ -35,22 +40,61 @@ They are published to GitHub Pages with treemap.py's image, for the README.
 """
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
-GAME = "Incredibles"
-VERSIONS = ["US", "FR", "EU", "DE", "JP", "SEP13", "SEP12", "JUL19"]
-MAIN_VERSIONS = VERSIONS[:1]  # a changed file's line shows its change in these versions, when it has one there
-USERNAME = "Mr. Incredible"
+CONFIG = json.loads((Path(__file__).resolve().parent / "progress.json").read_text())
+GAME = CONFIG["game"]
+VERSIONS = CONFIG["versions"]
+USERNAME = CONFIG["username"]
+ABBREVS = CONFIG.get("abbrevs", {})
 CATEGORY = "game"
-ABBREVS = {"DEBUG": "D", "RELEASE": "R", "MASTERDEBUG": "MD", "MASTER": "M"}
 MAX_CONTENT = 1000  # kept short (Discord's own limit is 2000)
 COLLAPSE = 3  # more functions of one file now at 100.00% than this become one count line
 BADGE_COLORS = ("3987e5", "1fa84f")  # treemap.py's PARTIAL and MATCHED
+WADMAP = Path(__file__).resolve().parent / "wadmap.json"  # which file each Wad function comes from
+
+
+def split_wads(units):
+    """The report's units with each unity Wad replaced by the files it holds, as wadmap.json lists their functions.
+    A file's measures come from its functions, so they count code only.
+    The report gives data per section, not per symbol.
+    A file is complete when every function is. Functions the map doesn't name stay with the Wad's own file."""
+    if not WADMAP.exists():
+        return units
+    wads = json.loads(WADMAP.read_text())["wads"]
+    out, split = [], {}  # split: unit name -> (metadata, functions), merged when two pieces share a name
+    taken = {u["name"] for u in units if u.get("metadata", {}).get("source_path") not in wads}
+    for u in units:
+        meta = u.get("metadata", {})
+        files = wads.get(meta.get("source_path"))
+        if files is None:
+            out.append(u)
+            continue
+        folder, own = meta["source_path"].rsplit("/", 1)
+        where = {f: name for name, funcs in files.items() for f in funcs}
+        prefix = u["name"].rsplit("/", 1)[0]
+        for f in u.get("functions", []):
+            file = where.get(f["name"], own)
+            name = f"{prefix}/{file.rsplit('.', 1)[0]}"
+            if name in taken:  # a standalone object of that name: keep both apart
+                name += f" ({own})"
+            split.setdefault(name, ({**meta, "source_path": f"{folder}/{file}"}, []))[1].append(f)
+    for name, (meta, funcs) in split.items():
+        size = sum(int(f["size"]) for f in funcs)
+        done = [f for f in funcs if float(f.get("fuzzy_match_percent", 0.0)) == 100.0]
+        fuzzy = sum(int(f["size"]) * float(f.get("fuzzy_match_percent", 0.0)) for f in funcs) / size if size else 0.0
+        out.append({"name": name, "functions": funcs, "metadata": {**meta, "complete": len(done) == len(funcs)},
+                    "measures": {"fuzzy_match_percent": fuzzy, "total_code": str(size),
+                                 "matched_code": str(sum(int(f["size"]) for f in done)),
+                                 "total_functions": len(funcs), "matched_functions": len(done)}})
+    return out
 
 
 def func_name(name):
-    """A demangled name without its argument list."""
+    """A demangled name without its argument list (and without an anonymous namespace, `@unnamed@xWad2_cpp@::`)."""
+    name = re.sub(r"@unnamed@\w+@::", "", name)
     if name.endswith(" const"):
         name = name[:-len(" const")]
     if not name.endswith(")"):
@@ -72,7 +116,7 @@ def load(d, ver):
     if m is None:
         return None
     units = {}
-    for u in r.get("units", []):
+    for u in split_wads(r.get("units", [])):
         meta = u.get("metadata", {})
         if CATEGORY not in meta.get("progress_categories", []):
             continue
@@ -221,8 +265,7 @@ def main():
     vers = [ver for ver, _, prev in rows if prev]
     items = []
     for key, per_ver in changes.items():
-        main_changes = [change for ver, change in per_ver if ver in MAIN_VERSIONS] or [change for _, change in per_ver]
-        rank, gained, line, funcs = main_changes[-1]  # the latest main build with the change
+        rank, gained, line, funcs = per_ver[0][1]  # the first version in VERSIONS order with the change
         builds = [ver for ver, _ in per_ver]
         if builds != vers:
             line += f" ({', '.join(ABBREVS.get(b, b) for b in builds)})"
