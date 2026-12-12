@@ -14,13 +14,18 @@
 
 namespace zHud
 {
+#if !IN_JUL19
     DashMeter* DashMeter::pDashMeter;
+#endif
 
     DashMeter::DashMeter()
-        : hud_element(), m_pImageWidget(NULL), m_start_scale(1.0f), m_final_scale(2.0f), m_delta_scale(1.0f),
-          m_start_alpha(255.0f), m_end_alpha(20.0f), m_countdown_red_on_time(1.0f),
-          m_countdown_red_fade_time(0.2f), m_countdown_red_total_time(0.075f)
+        : hud_element(), m_pImageWidget(NULL)
+#if !IN_JUL19
+          , m_start_scale(1.0f), m_final_scale(2.0f), m_delta_scale(1.0f), m_start_alpha(255.0f), m_end_alpha(20.0f),
+          m_countdown_red_on_time(1.0f), m_countdown_red_fade_time(0.2f), m_countdown_red_total_time(0.075f)
+#endif
     {
+#if !IN_JUL19
         m_countdown_red_color = g_RED;
         m_mission_text_start_time = 0.3f;
         m_mission_text_stop_time = 5.0f + m_mission_text_start_time;
@@ -33,6 +38,7 @@ namespace zHud
         m_countdown_total_time = 0.0f;
         m_countdown_color = g_CLEAR;
         m_last_time = 0.0f;
+#endif
 
         m_IconPos[PROGRESS].fMin = 0.0f;
         m_IconPos[PROGRESS].fCur = 0.0f;
@@ -40,42 +46,65 @@ namespace zHud
         m_IconPos[DASH].fMin = 140.0f;
         m_IconPos[DASH].fCur = 0.0f;
         m_IconPos[DASH].fMax = -140.0f;
-        m_IconPos[VELOCIPOD].fMin = 130.0f;
+#if IN_JUL19
+        m_IconPos[VELOCIPOD].fMin = 140.0f;
         m_IconPos[VELOCIPOD].fCur = 0.0f;
-        m_IconPos[VELOCIPOD].fMax = -130.0f;
+        m_IconPos[VELOCIPOD].fMax = -140.0f;
+        m_IconPos[BUS].fMin = 148.0f;
+        m_IconPos[BUS].fCur = 0.0f;
+        m_IconPos[BUS].fMax = -148.0f;
+#endif
+        m_IconPos[STARTFINISH].fMin = 130.0f;
+        m_IconPos[STARTFINISH].fCur = 0.0f;
+        m_IconPos[STARTFINISH].fMax = -130.0f;
         m_IconPos[CHECKPOINT_NEXT].fMin = 144.0f;
         m_IconPos[CHECKPOINT_NEXT].fCur = 0.0f;
         m_IconPos[CHECKPOINT_NEXT].fMax = -144.0f;
+#if !IN_JUL19
         m_IconPos[CHECKPOINT_PREV].fMin = 144.0f;
         m_IconPos[CHECKPOINT_PREV].fCur = 0.0f;
         m_IconPos[CHECKPOINT_PREV].fMax = -144.0f;
 
         pDashMeter = this;
+#endif
     }
 
     void DashMeter::reset()
     {
         m_pImageWidget->clear_motives();
+#if !IN_JUL19
         m_pCountDownWidget->clear_motives();
+#endif
     }
 
     void DashMeter::setup()
     {
         m_SpeedMeterText = xTextFindString("DASH_HUD_SPEEDMETER");
 
+#if IN_JUL19
+        U32 meterID = xStrHash("DashMeter"), countdownTimerID = xStrHash("countdown_timer"),
+            levelpercentID = xStrHash("LEVELPERCENT"), speedmeterID = xStrHash("SPEEDMETER");
+#else
         U32 meterID = xStrHash("DashMeter"), countdownTimerID = xStrHash("countdown_timer"),
             levelpercentID = xStrHash("LEVELPERCENT"), speedmeterID = xStrHash("SPEEDMETER"),
             checkpointID = xStrHash("CHECKPOINT"), missionTextID = xStrHash("MISSIONTEXT");
+#endif
         RwTexCoords upperleft, lowerright;
 
         m_pCountDownWidget = (xhud::text_widget*)&((xhud::widget_chunk*)zSceneFindObject(countdownTimerID))->w;
         m_pSpeedMeterWidget = (xhud::text_widget*)&((xhud::widget_chunk*)zSceneFindObject(speedmeterID))->w;
         m_pLevelPercentWidget = (xhud::text_widget*)&((xhud::widget_chunk*)zSceneFindObject(levelpercentID))->w;
+#if !IN_JUL19
         m_pCheckPointWidget = (xhud::text_widget*)&((xhud::widget_chunk*)zSceneFindObject(checkpointID))->w;
         m_pMissionTextWidget = (xhud::text_widget*)&((xhud::widget_chunk*)zSceneFindObject(missionTextID))->w;
+#endif
         m_pImageWidget = (xhud::image_widget*)&((xhud::widget_chunk*)zSceneFindObject(meterID))->w;
 
+#if IN_JUL19
+        m_pImageWidget->init_layers(NUM_LAYERS, 28, 42);
+#else
         m_pImageWidget->init_layers(NUM_LAYERS, 24, 36);
+#endif
 
         upperleft.u = 0.0f;
         upperleft.v = 0.0f;
@@ -96,16 +125,39 @@ namespace zHud
         m_pImageWidget->set_layer_type(PROGRESS, xhud::image_widget::VARIABLE_TOP, xhud::image_widget::BLEND);
         m_pImageWidget->set_layer_value(PROGRESS, 0.0f);
 
-        upperleft.u = 0.5f;
-        upperleft.v = 0.5f;
-        lowerright.u = 0.75f;
-        lowerright.v = 0.75f;
+#if IN_JUL19
+        upperleft.u = 0.75f;
+        upperleft.v = 0.0f;
+        lowerright.u = 1.0f;
+        lowerright.v = 0.25f;
 
         m_pImageWidget->set_layer_uvs(VELOCIPOD, upperleft, lowerright);
         m_pImageWidget->set_layer_type(VELOCIPOD, xhud::image_widget::OFFSET_CENTERPT,
                                        xhud::image_widget::BLEND);
         m_pImageWidget->set_layer_offset(VELOCIPOD, 0.0f, 0.0f);
-        m_pImageWidget->set_layer_alpha(VELOCIPOD, 0.0f);
+        m_pImageWidget->set_layer_value(VELOCIPOD, 0.0f);
+
+        upperleft.u = 0.75f;
+        upperleft.v = 0.25f;
+        lowerright.u = 1.0f;
+        lowerright.v = 0.5f;
+
+        m_pImageWidget->set_layer_uvs(BUS, upperleft, lowerright);
+        m_pImageWidget->set_layer_type(BUS, xhud::image_widget::OFFSET_CENTERPT, xhud::image_widget::BLEND);
+        m_pImageWidget->set_layer_offset(BUS, 0.0f, 0.0f);
+        m_pImageWidget->set_layer_value(BUS, 0.0f);
+#endif
+
+        upperleft.u = 0.5f;
+        upperleft.v = 0.5f;
+        lowerright.u = 0.75f;
+        lowerright.v = 0.75f;
+
+        m_pImageWidget->set_layer_uvs(STARTFINISH, upperleft, lowerright);
+        m_pImageWidget->set_layer_type(STARTFINISH, xhud::image_widget::OFFSET_CENTERPT,
+                                       xhud::image_widget::BLEND);
+        m_pImageWidget->set_layer_offset(STARTFINISH, 0.0f, 0.0f);
+        m_pImageWidget->set_layer_alpha(STARTFINISH, 0.0f);
 
         upperleft.u = 0.5f;
         upperleft.v = 0.25f;
@@ -117,6 +169,12 @@ namespace zHud
                                        xhud::image_widget::BLEND);
         m_pImageWidget->set_layer_offset(CHECKPOINT_NEXT, 0.0f, 0.0f);
 
+#if IN_JUL19
+        upperleft.u = 0.5f;
+        upperleft.v = 0.0f;
+        lowerright.u = 0.75f;
+        lowerright.v = 0.25f;
+#else
         m_pImageWidget->set_layer_uvs(CHECKPOINT_PREV, upperleft, lowerright);
         m_pImageWidget->set_layer_type(CHECKPOINT_PREV, xhud::image_widget::OFFSET_CENTERPT,
                                        xhud::image_widget::BLEND);
@@ -133,6 +191,7 @@ namespace zHud
             lowerright.u = 0.75f;
             lowerright.v = 0.25f;
         }
+#endif
 
         m_pImageWidget->set_layer_uvs(DASH, upperleft, lowerright);
         m_pImageWidget->set_layer_type(DASH, xhud::image_widget::OFFSET_CENTERPT, xhud::image_widget::BLEND);
@@ -142,19 +201,40 @@ namespace zHud
         m_pSpeedMeterWidget->setup();
         m_pLevelPercentWidget->setup();
         m_pImageWidget->setup();
+#if !IN_JUL19
         m_pCheckPointWidget->setup();
         m_pMissionTextWidget->setup();
+#endif
 
         m_pCountDownWidget->set_text("00:00:00");
+#if IN_JUL19
+        m_pSpeedMeterWidget->set_text(m_SpeedMeterText);
+#else
         setSpeed(0);
+#endif
         m_pLevelPercentWidget->set_text("0%");
+
+#if IN_JUL19
+        // GUESSED NAMES
+        F32 fX = 640.0f * (m_pLevelPercentWidget->start_rc.loc.x - m_pImageWidget->start_rc.loc.x) +
+                 m_pImageWidget->start_rc.loc.x * FB_XRES;
+        F32 fY = 480.0f * (m_pLevelPercentWidget->start_rc.loc.y - m_pImageWidget->start_rc.loc.y) +
+                 m_pImageWidget->start_rc.loc.y * FB_YRES;
+
+        m_pLevelPercentWidget->rc.loc.x = fX / FB_XRES;
+        m_pLevelPercentWidget->rc.loc.y = fY / FB_YRES;
+        m_pLevelPercentWidget->start_rc.loc.x = fX / FB_XRES;
+        m_pLevelPercentWidget->start_rc.loc.y = fY / FB_YRES;
+#endif
 
         m_pCountDownWidget->enable();
         m_pSpeedMeterWidget->enable();
         m_pLevelPercentWidget->enable();
         m_pImageWidget->enable();
+#if !IN_JUL19
         m_pCheckPointWidget->disable();
         m_pMissionTextWidget->disable();
+#endif
 
         reset();
     }
@@ -194,17 +274,23 @@ namespace zHud
 
     void DashMeter::update(F32)
     {
+#if !IN_JUL19
         if (zGameIsPaused()) {
             return;
         }
+#endif
 
         m_pImageWidget->set_layer_value(PROGRESS, m_IconPos[PROGRESS].fCur);
         m_pImageWidget->set_layer_offset(DASH, 0.0f, m_IconPos[DASH].fCur);
+#if IN_JUL19
         m_pImageWidget->set_layer_offset(VELOCIPOD, 0.0f, m_IconPos[VELOCIPOD].fCur);
+        m_pImageWidget->set_layer_offset(BUS, 0.0f, m_IconPos[BUS].fCur);
+#endif
+        m_pImageWidget->set_layer_offset(STARTFINISH, 0.0f, m_IconPos[STARTFINISH].fCur);
         m_pImageWidget->set_layer_offset(CHECKPOINT_NEXT, 0.0f, m_IconPos[CHECKPOINT_NEXT].fCur);
+#if !IN_JUL19
         m_pImageWidget->set_layer_offset(CHECKPOINT_PREV, 0.0f, m_IconPos[CHECKPOINT_PREV].fCur);
 
-#if !IN_JUL19
         if (m_last_time < m_countdown_flash_start_time &&
             globals.player.ControlOnTime > m_countdown_flash_start_time) {
             setCountdownFlashing(m_countdown_flash_stop_time);
@@ -221,13 +307,13 @@ namespace zHud
         } else {
             m_flashing = false;
         }
-#endif
 
         if (m_flashing) {
             m_pMissionTextWidget->enable();
         } else {
             m_pMissionTextWidget->disable();
         }
+#endif
     }
 
     void DashMeter::show()
@@ -245,9 +331,11 @@ namespace zHud
         m_pCountDownWidget->disable();
         m_pSpeedMeterWidget->disable();
         m_pLevelPercentWidget->disable();
+#if !IN_JUL19
         m_pMissionTextWidget->disable();
         m_pCheckPointWidget->clear_motives();
         m_pCheckPointWidget->disable();
+#endif
     }
 
     void DashMeter::setOffset(eDashMeterLayer eIcon, F32 fOffset)
@@ -263,11 +351,18 @@ namespace zHud
 
     void DashMeter::setSpeed(U32 uSpeed)
     {
+#if IN_JUL19
+        char buffer[12]; // GUESSED NAME
+
+        sprintf(buffer, m_SpeedMeterText, uSpeed);
+        m_pSpeedMeterWidget->set_text(buffer);
+#else
         char buffer0[12], buffer1[12];
 
         sprintf(buffer0, "%d\n", uSpeed);
         sprintf(buffer1, m_SpeedMeterText, buffer0);
         m_pSpeedMeterWidget->set_text(buffer1);
+#endif
     }
 
     void DashMeter::setPercentText(U32 uPercent)

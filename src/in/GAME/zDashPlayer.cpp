@@ -1518,6 +1518,7 @@ namespace zDash
         }
     }
 
+#if !IN_JUL19
     void timer::set_checkpoint()
     {
         if (time > 0.0f) {
@@ -1527,6 +1528,7 @@ namespace zDash
             }
         }
     }
+#endif
 
     void timer::set_offset(zHud::DashMeter::eDashMeterLayer layer, F32 offset)
     {
@@ -1547,7 +1549,9 @@ namespace zDash
 
         if (time < 10.0f) {
             if (!xSndMgrIsPlaying(dash_low_on_time_sound)) {
+#if !IN_JUL19
                 dash_meter->setCountdownFlashingRed(100.0f);
+#endif
                 dash_low_on_time_sound = xSndMgrPlay(dash_low_on_time_soundgroup, 0, NULL);
             }
         } else if (xSndMgrIsPlaying(dash_low_on_time_sound)) {
@@ -1600,10 +1604,14 @@ namespace zDash
             return;
         }
 
-        dash_meter->setOffset(zHud::DashMeter::VELOCIPOD, -1.0f);
-        set_offset(zHud::DashMeter::VELOCIPOD, 0.0f);
-        set_offset(zHud::DashMeter::VELOCIPOD, 1.0f);
+        dash_meter->setOffset(zHud::DashMeter::STARTFINISH, -1.0f);
+        set_offset(zHud::DashMeter::STARTFINISH, 0.0f);
+        set_offset(zHud::DashMeter::STARTFINISH, 1.0f);
         dash_meter->setOffset(zHud::DashMeter::CHECKPOINT_NEXT, -1.0f);
+#if IN_JUL19
+        set_offset(zHud::DashMeter::CHECKPOINT_NEXT, reached_point);
+        set_offset(zHud::DashMeter::CHECKPOINT_NEXT, next_point);
+#else
         dash_meter->setOffset(zHud::DashMeter::CHECKPOINT_PREV, -1.0f);
 
         if (reached_point > 0.0f && reached_point < 1.0f) {
@@ -1613,6 +1621,7 @@ namespace zDash
         if (next_point > 0.0f && next_point < 1.0f) {
             set_offset(zHud::DashMeter::CHECKPOINT_NEXT, next_point);
         }
+#endif
 
         set_offset(zHud::DashMeter::PROGRESS, dash_position);
         dash_meter->setPercentText(100.0f * dash_position);

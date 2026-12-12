@@ -14,23 +14,34 @@ namespace zHud
         {
             BASEBACKGROUND,
             PROGRESS,
+#if IN_JUL19
             VELOCIPOD,
+            BUS,
+#endif
+            STARTFINISH,
             CHECKPOINT_NEXT,
+#if !IN_JUL19
             CHECKPOINT_PREV,
+#endif
             DASH,
             NUM_LAYERS
         };
 
+#if !IN_JUL19
         static DashMeter* pDashMeter;
+#endif
 
     private:
         xhud::image_widget* m_pImageWidget;
         xhud::text_widget* m_pCountDownWidget;
         xhud::text_widget* m_pSpeedMeterWidget;
         xhud::text_widget* m_pLevelPercentWidget;
+#if !IN_JUL19
         xhud::text_widget* m_pMissionTextWidget;
         xhud::text_widget* m_pCheckPointWidget;
+#endif
         const char* m_SpeedMeterText;
+#if !IN_JUL19
         F32 m_start_scale;
         F32 m_final_scale;
         F32 m_delta_scale;
@@ -51,6 +62,7 @@ namespace zHud
         F32 m_last_time;
         U8 m_flashing_red;
         bool m_flashing;
+#endif
         struct
         {
             F32 fMin;
@@ -63,9 +75,11 @@ namespace zHud
 
         void reset();
         void setup();
+#if !IN_JUL19
         void setCheckpoint();
         void setCountdownFlashing(F32 fTime);
         void setCountdownFlashingRed(F32 fTime);
+#endif
         void destroy();
         void update(F32 dt);
         void show();
