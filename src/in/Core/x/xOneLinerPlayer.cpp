@@ -109,10 +109,19 @@ public:
     {
         S32 replaceIndex = -1;
         F32 leastTimeLeft = 999.0f;
+#if IN_JUL19
+        S32 i;
+        for (i = 0; i < MAX_TRACKED; i++) {
+#else
         for (S32 i = 0; i < MAX_TRACKED; i++) {
+#endif
             if (m_Uniqueness[i] == uniqueness) {
                 m_fHitTimeCountdown[i] = data.secondParam;
+#if IN_JUL19
+                break;
+#else
                 return;
+#endif
             }
             if (m_Uniqueness[i] == NULL) {
                 leastTimeLeft = 0.0f;
@@ -123,11 +132,20 @@ public:
                 replaceIndex = i;
             }
         }
+#if IN_JUL19
+        if (i < MAX_TRACKED) {
+            return;
+        }
+#else
         if (m_Uniqueness[replaceIndex] == NULL) {
             m_nUniqueCount++;
         }
+#endif
         m_fHitTimeCountdown[replaceIndex] = data.secondParam;
         m_Uniqueness[replaceIndex] = uniqueness;
+#if IN_JUL19
+        m_nUniqueCount++;
+#endif
     }
 
     bool Age(F32 fHowLong)
@@ -197,13 +215,18 @@ public:
 
     bool Test(testerPlayer& data)
     {
+#if IN_JUL19
+        return m_nHappenedCount > data.firstParam;
+#else
         return m_nHappenedCount >= data.firstParam;
+#endif
     }
 
     F32 m_fHappenTimeCountdown[MAX_TRACKED];
     S32 m_nHappenedCount;
 };
 
+#if !IN_JUL19
 class CUniqueAmountGreaterThanX : public BasicInform
 {
 public:
@@ -228,6 +251,7 @@ public:
     F32 m_fDuration;
     S32 m_nUniqueAmount;
 };
+#endif
 
 bool xOneLiner::Init()
 {
@@ -271,15 +295,19 @@ bool xOneLiner::Init()
     case eOL_ON_TURRET:
     case eOL_TURNING:
     case eOL_LEDGE_MOVE:
+#if !IN_JUL19
     case eOL_INVISIBLE:
+#endif
         m_pData = new (eMemStaticType_0, 0) CTrueForYLong;
         return true;
     case eOL_ZAPPED:
     case eOL_BOOMED:
     case eOL_BURNT:
     case eOL_HIT:
+#if !IN_JUL19
     case eOL_INVISIBLE_LOW:
     case eOL_BALL_METER:
+#endif
         m_pData = new (eMemStaticType_0, 0) CUniqueAmountLessThanX;
         return true;
     case eOL_STRUCK_ROBOTS:
@@ -291,12 +319,14 @@ bool xOneLiner::Init()
     case eOL_STRIKE_BREAKS:
         m_pData = new (eMemStaticType_0, 0) CHappensXTimesWithinY;
         return true;
+#if !IN_JUL19
     case eOL_BALL_SPEED:
     case eOL_DASH_SPEED:
     case eOL_DASH_FRICTION:
     case eOL_STOP_RUNNING:
         m_pData = new (eMemStaticType_0, 0) CUniqueAmountGreaterThanX;
         return true;
+#endif
     }
 }
 
