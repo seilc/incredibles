@@ -20,18 +20,22 @@ F32 INVIS_POWER_REQUIRED = 0.3f;
 F32 INVIS_POWER_INITIAL = 0.1f;
 F32 INVIS_POWER_ONGOING = 0.01f;
 F32 INCREDIPOWER_RECOVERY = 0.2f;
+#if !IN_JUL19
 F32 DEFAULT_INVISIBILITY_POWER = 1.0f;
 
 const S32 headBones[] = {
     6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, -1
 };
+#endif
 
 } // namespace
 
+#if !IN_JUL19
 S32* zVioletPlayer::GetHeadBones()
 {
     return (S32*)headBones;
 }
+#endif
 
 void zVioletPlayer::Init(xEntAsset* asset)
 {
@@ -64,11 +68,19 @@ void zVioletPlayer::Exit()
 xHierarchyBoundInitData* zVioletPlayer::GetHierarchyBoundInitData() const
 {
     static xHierarchyBoundInitData bounds[] = {
+#if IN_JUL19
+        { 8, 0.2f, zHT_FRONT },
+        { 5, 0.3f, zHT_FRONT },
+        { 2, 0.3f, zHT_FRONT },
+        { 53, 0.3f, zHT_FRONT },
+        { 57, 0.3f, zHT_FRONT },
+#else
         { 7, 0.2f, zHT_FRONT },
         { 4, 0.3f, zHT_FRONT },
         { 1, 0.3f, zHT_FRONT },
         { 52, 0.3f, zHT_FRONT },
         { 56, 0.3f, zHT_FRONT },
+#endif
         { -2, 0.0f, 0 },
     };
 
@@ -84,15 +96,21 @@ void zVioletPlayer::Reset()
 {
     zCommonPlayer::Reset();
 
+#if IN_JUL19
+    invisPower = 1.0f;
+#else
     stats::add("Enemies Avoided", -stats::get("Enemies Avoided"));
 
     invisPower = DEFAULT_INVISIBILITY_POWER;
+#endif
     invisState = eVisible;
     alpha = 1.0f;
     isDead = false;
 
+#if !IN_JUL19
     Set_nearEnemyPrevious(false);
     Set_nearEnemy(false);
+#endif
 }
 
 void zVioletPlayer::BoundUpdate(xVec3* pos)
@@ -104,7 +122,11 @@ void zVioletPlayer::BoundUpdate(xVec3* pos)
     xVec3AddScaled(&bound.sph.center, (xVec3*)&model->Mat->up, bound.sph.r - 0.2f);
 
     xSphere* midSphere = &extraSpheres[0];
+#if IN_JUL19
+    midSphere->center = get_bone_world_position(5);
+#else
     midSphere->center = get_bone_world_position(4);
+#endif
     midSphere->r = 0.5f;
     numExtraSpheres = 1;
 }
@@ -113,44 +135,68 @@ void zVioletPlayer::Update(F32 dt)
 {
     zCommonPlayer::Update(dt);
 
+#if IN_JUL19
+    stepfx.Update_StepFX(dt, 55, 56, 59, 60, this);
+#else
     stepfx.Update_StepFX(dt, 54, 55, 58, 59, this);
 
     pOneLinerSys->Inform(eOL_INVISIBLE, invisState == eInvisible, -1.0f);
+#endif
 
     if (invisState != eVisible) {
         stats::add("Invisible Time", dt);
 
+#if !IN_JUL19
         if (!gCheats.incredipower) {
+#endif
             invisPower -= dt * INVIS_POWER_ONGOING;
+#if !IN_JUL19
         }
 
         pOneLinerSys->Inform(eOL_INVISIBLE_LOW, (S32)(100.0f * invisPower), -1.0f);
+#endif
 
         if (invisPower < 0.0f || globals.player.ControlOff || !(globals.pad0->on & k_XPAD_C)) {
+#if !IN_JUL19
             xSndMgrPlay(xSndMgrGetSoundGroup("VIOLET_TURN_VISIBLE_SGRP"), 0, NULL);
+#endif
             invisState = eVisible;
             stats::add("Luck", 5.0f * xurand());
 
+#if !IN_JUL19
             if (!IsEnemyNear()) {
                 pOneLinerSys->Inform(eOL_GO_VISIBLE, (void*)NULL, -1.0f);
             }
+#endif
         }
     } else {
         invisPower += dt * INCREDIPOWER_RECOVERY;
 
+#if IN_JUL19
+        if (invisPower > 1.0f) {
+            invisPower = 1.0f;
+        }
+#else
         if (invisPower > DEFAULT_INVISIBILITY_POWER) {
             invisPower = DEFAULT_INVISIBILITY_POWER;
         }
+#endif
 
         if (invisPower >= INVIS_POWER_REQUIRED && alpha == 1.0f && !globals.player.ControlOff &&
             (globals.pad0->pressed & k_XPAD_C)) {
             invisState = eTurningInvisible;
+#if !IN_JUL19
             xSndMgrPlay(xSndMgrGetSoundGroup("VIOLET_TURN_INVISIBLE_SGRP"), 0, NULL);
+#endif
             invisTimer = 0.0f;
 
+#if !IN_JUL19
             if (!gCheats.incredipower) {
+#endif
                 invisPower -= INVIS_POWER_INITIAL;
+#if !IN_JUL19
             }
+#endif
         }
     }
 
@@ -187,8 +233,10 @@ void zVioletPlayer::Update(F32 dt)
 
 void zVioletPlayer::Render()
 {
+#if !IN_JUL19
     zLightAddLocal(this);
     xShadow_ListAdd(this);
+#endif
 
     iDrawSetFBMSK(0xFFFFFFFF, 0xFFFFFF);
     for (xModelInstance* m = model; m; m = m->Next) {
@@ -201,16 +249,20 @@ void zVioletPlayer::Render()
     }
 }
 
+#if !IN_JUL19
 bool zVioletPlayer::IsVisible() const
 {
     return invisState == eVisible && globals.player.ControlOffTimer <= 0.0f;
 }
+#endif
 
 bool zVioletPlayer::Damage(const zCombatDamageInfo& damageInfo)
 {
     if (zCommonPlayer::Damage(damageInfo)) {
         isDead = true;
+#if !IN_JUL19
         zEntEvent(NULL, this, eEventPlayerDeath, NULL, NULL, 0);
+#endif
         return true;
     }
 
