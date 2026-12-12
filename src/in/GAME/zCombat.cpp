@@ -11,7 +11,9 @@
 #include "xSndMgr.h"
 #include "xSurface.h"
 #include "xstransvc.h"
+#if !IN_JUL19
 #include "zBulletTime.h"
+#endif
 #include "zCheat.h"
 #include "zCombatCombo.h"
 #include "zCombo.h"
@@ -168,12 +170,18 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
     if (animationState != curState) {
         animationState = curState;
         if (animationState->UserFlags & 0x08000000) {
+#if !IN_JUL19
             if (!runningAttack) {
                 resetSphere = true;
             }
+#endif
 
             const zAttackTableState* temp = FindAttackState(animationState->ID);
+#if IN_JUL19
+            if (temp) {
+#else
             if (!runningAttack || temp) {
+#endif
                 runningAttackTimer = ent->model->Anim->Single->Time;
                 needToContinue = true; runningAttack = temp;
                 currentDamage = runningAttack->damage;
@@ -192,9 +200,9 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
             hitEnv = false;
 #if !IN_JUL19
             hitObject = false;
-#endif
             if (ent == ZPLAYER)
                 hasAddedToCount = false;
+#endif
             runningAttack = NULL;
             disableMovement = false;
             runningEffect = false;
@@ -204,6 +212,13 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
             if (animationState->UserFlags & 0x04000000) {
                 runningAttackTimer = ent->model->Anim->Single->Time;
                 runningAttack = FindAttackState(animationState->ID);
+#if IN_JUL19
+                if (runningAttack && runningAttack->drainRate > 0.0f) {
+                    stats::add("Incredi Moves", 1.0f);
+                } else {
+                    stats::add("Normal Attacks", 1.0f);
+                }
+#endif
 
                 if (!runningAttack) {
                 } else {
@@ -276,10 +291,12 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
 
     if (runningAttackTimer >= runningAttack->attackStart &&
         (runningAttack->attackEnd <= runningAttack->attackStart || runningAttackTimer <= runningAttack->attackEnd)) {
+#if !IN_JUL19
         if (ent == ZPLAYER && !hasAddedToCount && ((zCommonPlayer*)ZPLAYER)->Get_usingPower()) {
             hasAddedToCount = true;
             stats::add("Incredi Moves", 1.0f);
         }
+#endif
 
         if (runningAttack->damage >= 0) {
             CheckForHit(ent);
@@ -303,7 +320,11 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
     UpdateBlur(ent, dt);
 }
 
+#if IN_JUL19
+#define MAX_DAMAGE_INFO_STACK 2
+#else
 #define MAX_DAMAGE_INFO_STACK 4
+#endif
 
 namespace {
 
@@ -368,7 +389,11 @@ void zCombatDamage(xEnt* ent, const zCombatDamageInfo& damageInfo)
         break;
     case eBaseTypeStatic:
         if (zReactiveIsReactive(*ent)) {
+#if IN_JUL19
+            zReactiveDamage(*(zEntSimpleObj*)ent, zHS_GENERAL, 0.0f);
+#else
             zReactiveDamage(*(zEntSimpleObj*)ent, damageInfo.source, 0.0f);
+#endif
         }
     default:
         F32 params[4] = { damageInfo.damage, damageInfo.source, damageInfo.knockback.x, damageInfo.knockback.z };
@@ -415,13 +440,19 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
         hitObjects[hitObjectCount++] = target;
     }
 
+#if !IN_JUL19
     bool connect = false;
+#endif
 
     if (target) {
         xVec3 dir;
         if (runningAttack->velocityAway > EPSILON || runningAttack->velocityAway < -EPSILON ||
             runningAttack->velocityUp > EPSILON || runningAttack->velocityUp < -EPSILON) {
+#if IN_JUL19
+            dir = *xEntGetPos(target) - *xEntGetPos(attacker);
+#else
             dir = *xEntGetCenter(target) - *xEntGetCenter(attacker);
+#endif
             dir.y = 0.0f;
             dir.safe_normalize(xVec3::m_Null);
             dir *= runningAttack->velocityAway;
@@ -434,7 +465,11 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
         zCombatDamageInfo params(attacker, currentDamage, (zHitSource)runningAttack->source, hitTarget, dir, *hit_loc, *direction);
 
         if (attacker == ZPLAYER) {
+#if IN_JUL19
+            if (ZPLAYER->chronosTimer > 0.0f) {
+#else
             if (gCheats.chronos) {
+#endif
                 params.damage = 1000;
             }
 
@@ -455,15 +490,16 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
 #endif
             }
 
+#if IN_JUL19
+            stats::add("Attack Hits", 1.0f);
+#else
             if (hitEffect) {
                 if (target->baseType == eBaseTypeNPC)
                     connect = !((zNPC::common*)target)->commonFlags.invincible;
                 else if (zDestructibleGetFromEntity(target))
                     connect = true;
-#if !IN_JUL19
                 else if (target->baseType == eBaseTypeRubbleChunk)
                     connect = true;
-#endif
                 else if (target->baseType == eBaseTypeOmnidroidal)
                     connect = hack_omnidroid_check_hit_connect(*target, params);
                 else
@@ -473,6 +509,7 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
             if (connect) {
                 stats::add("Attack Hits", 1.0f);
             }
+#endif
         }
 
         zCombatDamage(target, params);
@@ -596,7 +633,11 @@ void zCombat::CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphe
         bool hitEffect = true;
         if (target->baseType == eBaseTypeNPC) {
             lastNPCDamaged = target;
+#if IN_JUL19
+        } else if (target->baseType == eBaseTypeStatic && ((zEntSimpleObj*)target)->reactiveAnimationData) {
+#else
         } else if (!(target->penby & k_XENT_COLLTYPE_PC)) {
+#endif
             hitEffect = false;
 #if IN_JUL19
         } else if (!zDestructibleGetFromEntity(target) && target->baseType != eBaseTypeNPCAdditionalObj) {
@@ -632,6 +673,18 @@ void zCombat::CheckForCollisionEnv(xEnt* attacker, xEnv* env, xSweptSphere* sphe
         xVec3 hdng;
         xVec3Sub(hdng, sphere->worldContact, sphere->worldPos);
         xVec3Normalize(&hdng, &hdng);
+#if IN_JUL19
+        xSurface* pXSurface = zSurfaceGetSurface(sphere);
+        SendObjectHit(attacker, NULL, pXSurface, zHT_ENV, &hdng, &sphere->worldContact, &sphere->worldNormal, hitDirection, true);
+        zSurfaceProps* prop = (zSurfaceProps*)pXSurface->moprops;
+        if (prop && prop->asset) {
+            zSurfAssetIN* pZSurface = prop->asset;
+            if (pZSurface->impact_sound) {
+                xSndGroupHandle pSmackSound = xSndMgrGetSoundGroup(pZSurface->impact_sound);
+                xSndMgrPlay(pSmackSound, 0, &sphere->worldContact);
+            }
+        }
+#endif
         if (attacker == ZPLAYER) {
 #if IN_JUL19
             ZPLAYER->AttackHit();
@@ -640,11 +693,14 @@ void zCombat::CheckForCollisionEnv(xEnt* attacker, xEnv* env, xSweptSphere* sphe
 #endif
         }
 
+#if !IN_JUL19
         bool oldHitEnv = hitEnv;
+#endif
         if (!(runningAttack->flags & zASF_USE_ENV_COLLISION_CB) || envCollisionCB(attacker, sphere, env)) {
             hitEnv = true;
         }
 
+#if !IN_JUL19
         bool firstContact = !oldHitEnv && hitEnv;
         if (firstContact) {
             xSurface* pXSurface = zSurfaceGetSurface(sphere);
@@ -658,6 +714,7 @@ void zCombat::CheckForCollisionEnv(xEnt* attacker, xEnv* env, xSweptSphere* sphe
                 }
             }
         }
+#endif
 
         xSweptSphereResetCollision(sphere);
     }
@@ -684,7 +741,11 @@ void zCombat::SweepSphere(xEnt* attacker, xVec3* pos1, xVec3* pos2, F32 radius)
     xSweptSphere swept;
 
     xSweptSpherePrepare(&swept, pos1, pos2, radius);
+#if IN_JUL19
+    swept.detect_initial_penetration = true;
+#else
     xSweptSphereDetectInitialPenetration(swept);
+#endif
 
     xSphere previousSphere, sphere;
     previousSphere.center = *pos1;
