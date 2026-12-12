@@ -79,7 +79,11 @@ namespace zNPC
                 npc->update_npc(dt);
 
                 if (npc->commonFlags.cast_shadow && !npc->commonFlags.complex_shadow &&
+#if IN_JUL19
+                    npc->simpShadow_embedded.alpha != 0) {
+#else
                     npc->simpShadow->alpha != 0) {
+#endif
                     xShadowSimple_Add(npc->simpShadow, npc, npc->shadow_radius);
                 }
             }
@@ -150,15 +154,21 @@ namespace zNPC
 
     bool common::can_attack()
     {
+#if IN_JUL19
+        if (globals.player.ControlOff) {
+#else
         if (globals.player.ControlOff && invincible) {
+#endif
             return false;
         }
 
+#if !IN_JUL19
         return can_attack_cinematic();
     }
 
     bool common::can_attack_cinematic()
     {
+#endif
         if (group_data) {
             return group_data->can_attack();
         }
@@ -213,15 +223,19 @@ namespace zNPC
 
         apply_anim_physics();
 
+#if !IN_JUL19
         if (!alive()) {
             return;
         }
+#endif
 
         manager.update(dt);
 
+#if !IN_JUL19
         if (!alive()) {
             return;
         }
+#endif
 
         if (navigation_behavior) {
             navigation_behavior->collide(dt);
@@ -231,8 +245,12 @@ namespace zNPC
 
         base::update_npc(dt);
 
+#if IN_JUL19
+        if (senses.targetDist <= near_target_radius) {
+#else
         if (senses.targetDist <= near_target_radius &&
             (!get_combat() || get_combat()->currentHitPoints > 0)) {
+#endif
             ZPLAYER->SetEnemyIsNear(true);
         }
     }
@@ -287,16 +305,20 @@ namespace zNPC
 
         if (ZPLAYER == damageInfo.from) {
             if (is_human()) {
-                ZPLAYER->pOneLinerSys->Inform(0x1B, this, -1.0f);
+                ZPLAYER->pOneLinerSys->Inform(eOL_STRUCK_HUMANS, this, -1.0f);
             } else {
-                ZPLAYER->pOneLinerSys->Inform(0x1A, this, -1.0f);
+                ZPLAYER->pOneLinerSys->Inform(eOL_STRUCK_ROBOTS, this, -1.0f);
             }
         }
     }
 
     bool common::valid_damage(const zCombatDamageInfo& damageInfo)
     {
+#if IN_JUL19
+        if (invincible) {
+#else
         if (commonFlags.invincible) {
+#endif
             return false;
         }
 
@@ -348,7 +370,9 @@ namespace zNPC
     void common::init_npc(xEntAsset* asset)
     {
         duplicator = NULL;
+#if !IN_JUL19
         shadow_cache_fudge_factor = 1.5f;
+#endif
 
         xEntInit(this, asset);
 
@@ -404,6 +428,7 @@ namespace zNPC
 
         bool tempBool;
 
+#if !IN_JUL19
         get_parameter("Collision", &tempBool, true);
         get_parameter("NoAttackDuringCinematic", &invincible, true);
 
@@ -411,6 +436,7 @@ namespace zNPC
             chkby &= (U8)~k_XENT_COLLTYPE_PC;
             commonFlags.old_chkby = chkby;
         }
+#endif
 
         simpShadow = NULL;
         entShadow = NULL;
@@ -420,6 +446,21 @@ namespace zNPC
 
         get_parameter("ComplexShadow", &tempBool, false);
         commonFlags.complex_shadow = tempBool;
+
+#if IN_JUL19
+        if (commonFlags.cast_shadow) {
+            simpShadow = (xShadowSimpleCache*)xMEMALLOC(sizeof(xShadowSimpleCache), 0);
+
+            if (commonFlags.complex_shadow) {
+                entShadow = (xEntShadow*)xMEMALLOC(sizeof(xEntShadow), 0);
+
+                xVec3Copy(&entShadow->pos, &asset->pos);
+                xVec3Init(&entShadow->vec, 0.0f, 1.0f, 0.0f);
+
+                entShadow->shadowModel = NULL;
+            }
+        }
+#endif
 
         manager.init();
     }
@@ -433,7 +474,9 @@ namespace zNPC
     {
         commonFlags.active = true;
         chkby = commonFlags.old_chkby;
+#if !IN_JUL19
         penby = k_XENT_COLLTYPE_PC;
+#endif
 
         xGridAdd(&npcs_grid, this);
         xEntShow(this);
@@ -447,7 +490,9 @@ namespace zNPC
 
         commonFlags.active = false;
         chkby = k_XENT_COLLTYPE_NONE;
+#if !IN_JUL19
         penby = k_XENT_COLLTYPE_NONE;
+#endif
 
         xGridRemove(&gridb);
         xEntHide(this);
@@ -474,9 +519,11 @@ namespace zNPC
     void common::kill(bool still_collide)
 #endif
     {
+#if !IN_JUL19
         if (commonFlags.active && get_type() != NPC_TYPE_MINE) {
             stats::add("Killed", 1.0f);
         }
+#endif
 
         imminent_death();
 
@@ -493,15 +540,21 @@ namespace zNPC
         manager.exit_states();
         manager.kill();
 
+#if IN_JUL19
+        stats::add("Killed", 1.0f);
+#else
         if (navigation_behavior) {
             navigation_behavior->remove();
         }
+#endif
 
         zEntEvent(this, eEventDeath);
 
         commonFlags.dying = false;
         commonFlags.shouldGivePower = true;
+#if !IN_JUL19
         commonFlags.carried = false;
+#endif
     }
 
     bool common::alive()
@@ -557,6 +610,7 @@ namespace zNPC
         }
 
         switch (to_event) {
+#if !IN_JUL19
         case eEventThrown:
         case eEventDrop:
         {
@@ -568,6 +622,7 @@ namespace zNPC
             commonFlags.carried = true;
             break;
         }
+#endif
         case eEventSetSpeed:
         {
             move_speed_multiply = to_param[0];
@@ -645,12 +700,20 @@ namespace zNPC
         }
         case eEventNPCTakeNoDamageOn:
         {
+#if IN_JUL19
+            invincible = true;
+#else
             commonFlags.invincible = true;
+#endif
             break;
         }
         case eEventNPCTakeNoDamageOff:
         {
+#if IN_JUL19
+            invincible = false;
+#else
             commonFlags.invincible = false;
+#endif
             break;
         }
         case eEventKill:
@@ -709,19 +772,34 @@ namespace zNPC
             shadow_strength = 0.3f * percent;
         } else {
             if (xeq(percent, 1.0f, EPSILON)) {
+#if IN_JUL19
+                simpShadow_embedded.alpha = 80;
+#else
                 simpShadow->alpha = 80;
+#endif
             } else {
+#if IN_JUL19
+                simpShadow_embedded.alpha = 0;
+#else
                 simpShadow->alpha = 0;
+#endif
             }
         }
     }
 
     void common::setup()
     {
+#if !IN_JUL19
         if (!duplicator && get_type() != NPC_TYPE_MINE) {
+#endif
             stats::add("Created", 1.0f);
+#if !IN_JUL19
         }
+#endif
 
+#if IN_JUL19
+        invincible = false;
+#else
         commonFlags.invincible = false;
 
         if (commonFlags.cast_shadow) {
@@ -736,6 +814,7 @@ namespace zNPC
                 entShadow->shadowModel = NULL;
             }
         }
+#endif
 
         xEntSetup(this);
 
@@ -772,7 +851,11 @@ namespace zNPC
 
                 get_parameter("ShadowRadius", &shadow_radius, 1.25f * s.r);
 
+#if IN_JUL19
+                simpShadow_embedded.alpha = 80;
+#else
                 simpShadow->alpha = 80;
+#endif
             }
         }
 
@@ -808,8 +891,10 @@ namespace zNPC
         senses.Setup(this);
         manager.setup();
 
-        commonFlags.active = xEntIsEnabled(this);
+        commonFlags.active = xEntIsEnabled(this) != 0;
+#if !IN_JUL19
         commonFlags.carried = false;
+#endif
 
         get_parameter("NearPlayerRadius", &near_target_radius, 15.0f);
 
@@ -852,6 +937,9 @@ namespace zNPC
 
     void common::reset()
     {
+#if IN_JUL19
+        invincible = false;
+#endif
         xEntReset(this);
 
         if (navigation_behavior) {
@@ -870,18 +958,28 @@ namespace zNPC
         initialize_bounds(scale);
 
         chkby = commonFlags.old_chkby;
+#if !IN_JUL19
         penby = k_XENT_COLLTYPE_PC;
+#endif
 
         if (commonFlags.cast_shadow) {
             if (commonFlags.complex_shadow) {
                 shadow_strength = 0.3f;
             } else {
+#if IN_JUL19
+                simpShadow_embedded.alpha = 80;
+#else
                 simpShadow->alpha = 80;
+#endif
             }
         }
 
         if (get_combat()) {
+#if IN_JUL19
+            get_parameter("HitPoints", &get_combat()->currentHitPoints, 50);
+#else
             get_combat()->currentHitPoints = get_combat()->maximumHitPoints;
+#endif
         }
 
         senses.Reset(this);
@@ -891,8 +989,10 @@ namespace zNPC
         commonFlags.dying = false;
         commonFlags.shouldGivePower = true;
         commonFlags.not_throw_target = false;
+#if !IN_JUL19
         commonFlags.carried = false;
         commonFlags.invincible = false;
+#endif
 
         if (!alive() || (npc_asset->npcFlags & 0x1)) {
             deactivate();

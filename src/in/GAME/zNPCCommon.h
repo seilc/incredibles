@@ -106,7 +106,9 @@ namespace zNPC
 
         void apply_anim_physics();
         bool can_attack();
+#if !IN_JUL19
         bool can_attack_cinematic();
+#endif
         void check_transient_damage();
         zCombat* get_combat();
 
