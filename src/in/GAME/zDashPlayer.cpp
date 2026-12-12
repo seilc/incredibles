@@ -1510,7 +1510,9 @@ namespace zDash
 
                     z::laser new_laser(NULL, start, direction, 70.0f, 2.0f, 0.25f, 10, 0.2f, 150.0f, 5.0f, 0, true,
                                        LASER_COLOR);
+#if !IN_JUL19
                     new_laser.make_explosive(explosion[(S32)(3.0f * xurand())]);
+#endif
                     z::laser::add(new_laser);
                     next_shot_time = 0.05f;
                 }

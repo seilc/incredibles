@@ -33,7 +33,9 @@ namespace z
         F32 knockback_speed;
         S32 damage;
         S32 glare_id;
+#if !IN_JUL19
         S32 explosion_id;
+#endif
         xVec3 start;
         xVec3 direction;
         xVec3 velocity;
@@ -62,10 +64,12 @@ namespace z
         void entity_hit_effects();
         void destroy();
 
+#if !IN_JUL19
         void make_explosive(S32 type)
         {
             explosion_id = type;
         }
+#endif
 
         void update(F32 dt);
         static void post_render_start();

@@ -9,7 +9,9 @@
 #include "xIm3DHelper.h"
 #include "xOneLinerManager.h"
 #include "xstransvc.h"
+#if !IN_JUL19
 #include "zBulletTime.h"
+#endif
 #include "zCam.h"
 #include "zCombatLaser.h"
 #include "zCommonPlayer.h"
@@ -79,14 +81,18 @@ static void zTurret_Reset(zTurret* turret);
 
 void zTurret_Damage(zTurret* turret, S32 damage)
 {
+#if !IN_JUL19
     if (globals.player.g.TakeDamage) {
+#endif
         turret->currentHitPoints -= damage;
         if (turret->currentHitPoints <= 0) {
             zTurret_Dismount(turret);
             zEntEvent(ZPLAYER, eEventTurretDestroyed);
             turret->currentHitPoints = turret->asset->hitPoints;
         }
+#if !IN_JUL19
     }
+#endif
 }
 
 void zTurret_SceneEnter()
@@ -338,7 +344,11 @@ S32 zTurret_Update(zTurret* turret, F32 dt)
 {
     if (turret->heatFraction >= 0.0f && turret->heatFraction < 1.0f) {
         turret->heatFraction -= dt * turret->asset->coolingSpeed;
+#if IN_JUL19
+    } else {
+#else
     } else if (turret->asset->overheatTime > 0.0f) {
+#endif
         turret->heatFraction += dt;
         if (turret->heatFraction >= 1.0f + turret->asset->overheatTime) {
             turret->heatFraction = 0.0f;
@@ -348,20 +358,30 @@ S32 zTurret_Update(zTurret* turret, F32 dt)
     zTurret_UpdateFiring(turret, dt);
     zTurret_UpdatePosOrient(turret, dt);
 
+#if !IN_JUL19
     if (ZPLAYER->brain_id != PLAYER_TYPE_ELASTI_GIRL_OLD) {
+#endif
         if (turret->heatFraction < 1.0f) {
             ZPLAYER->pIncredimeter->set((F32)ZPLAYER->GetCurrentHitPoints() / ZPLAYER->GetMaximumHitPoints(),
                                         (F32)turret->currentHitPoints / (F32)turret->asset->hitPoints,
                                         turret->heatFraction, false);
+#if IN_JUL19
+        } else {
+#else
         } else if (turret->asset->overheatTime != 0.0f) {
+#endif
             ZPLAYER->pIncredimeter->set((F32)ZPLAYER->GetCurrentHitPoints() / ZPLAYER->GetMaximumHitPoints(),
                                         (F32)turret->currentHitPoints / (F32)turret->asset->hitPoints,
                                         1.0f - (turret->heatFraction - 1.0f) / turret->asset->overheatTime, false);
+#if !IN_JUL19
         } else {
             ZPLAYER->pIncredimeter->set((F32)ZPLAYER->GetCurrentHitPoints() / ZPLAYER->GetMaximumHitPoints(),
                                         (F32)turret->currentHitPoints / (F32)turret->asset->hitPoints, 1.0f, false);
+#endif
         }
+#if !IN_JUL19
     }
+#endif
 
     xVec3Copy((xVec3*)&ZPLAYER->model->Mat->pos, &turretCamera.coord.cart);
     ZPLAYER->frame->mat.pos = turretCamera.coord.cart;
@@ -381,7 +401,11 @@ void zTurret_RenderTarget(zTurret* turret)
 
         RwIm2DVertex vertex[4];
         RwReal z = RwIm2DGetNearScreenZ();
+#if IN_JUL19
+        F32 cooz = 1.0f / z;
+#else
         F32 cooz = 1.0f / MAX(EPSILON, z);
+#endif
         F32 shiftX = turret->asset->targetTextureSizeX / 2.0f * FB_XRES * (1.0f / 640.0f);
         F32 shiftY = turret->asset->targetTextureSizeY / 2.0f * FB_YRES * (1.0f / 480.0f);
         F32 centerX = FB_XRES / 2.0f, centerY = FB_YRES / 2.0f;
@@ -400,14 +424,21 @@ void zTurret_RenderTarget(zTurret* turret)
 
 void zTurret_Mount(zTurret* turret)
 {
+#if !IN_JUL19
     zBulletTime_Stop();
+#endif
     if (globals.player.bCheatMode) {
         return;
     }
 
     zCommonPlayer* player = (zCommonPlayer*)ZPLAYER;
     player->turret = turret;
+#if IN_JUL19
+    player->Set_turretTime(true);
+    player->SetTakeDamage(false);
+#else
     player->Set_turretTime();
+#endif
 
     zCamAdd(turretCamera, false);
     turretCamera.cfg_common.blend_time = 0.0f;
@@ -440,7 +471,9 @@ void zTurret_Mount(zTurret* turret)
         turret->gunEnt->eventFunc = zTurretEnt_GunEventCB;
     }
 
+#if !IN_JUL19
     if (ZPLAYER->brain_id != PLAYER_TYPE_ELASTI_GIRL_OLD) {
+#endif
         oldInnerTexFlashCB = ZPLAYER->pIncredimeter->m_DotFlasher.getCallback();
         oldInnerCallbackData = ZPLAYER->pIncredimeter->m_DotFlasher.getContext();
         oldOuterTexFlashCB = ZPLAYER->pIncredimeter->m_HealthFlasher.getCallback();
@@ -448,9 +481,11 @@ void zTurret_Mount(zTurret* turret)
         ZPLAYER->pIncredimeter->blueIncredipower(false);
         ZPLAYER->pIncredimeter->m_DotFlasher.setCallback(overheated, turret);
         ZPLAYER->pIncredimeter->m_HealthFlasher.setCallback(lowHealth, turret);
+#if !IN_JUL19
     } else {
         zHud::hud_system::instance().hide();
     }
+#endif
 
     oldPlayerPos.m_RwV3d = ZPLAYER->model->Mat->pos;
     ZPLAYER->model->Mat->pos = turretCamera.coord.cart.m_RwV3d;
@@ -466,6 +501,9 @@ void zTurret_Dismount(zTurret* turret)
     zCommonPlayer* player = (zCommonPlayer*)ZPLAYER;
     if (player->turret) {
         player->turret = NULL;
+#if IN_JUL19
+        player->SetTakeDamage(true);
+#endif
         zCamRemove(turretCamera, false);
         xEntShow(ZPLAYER);
 
@@ -479,22 +517,34 @@ void zTurret_Dismount(zTurret* turret)
         if (turret->gunEnt) {
             turret->gunEnt->eventFunc = gunFunc;
 
+#if IN_JUL19
+            ZPLAYER->model->Mat->at = turret->gunEnt->model->Mat->at;
+            xVec3Cross((xVec3*)&ZPLAYER->model->Mat->right, (xVec3*)&ZPLAYER->model->Mat->at,
+                       (xVec3*)&ZPLAYER->model->Mat->up);
+#else
             xVec3* at = (xVec3*)&ZPLAYER->model->Mat->at;
             xVec3Copy(at, (xVec3*)&turret->gunEnt->model->Mat->at);
             at->y = 0.0f;
             at->safe_normalize(xVec3::m_UnitAxisZ);
             xVec3Cross((xVec3*)&ZPLAYER->model->Mat->right, (xVec3*)&ZPLAYER->model->Mat->up, at);
+#endif
         }
 
+#if !IN_JUL19
         if (ZPLAYER->brain_id != PLAYER_TYPE_ELASTI_GIRL_OLD) {
+#endif
             ZPLAYER->pIncredimeter->m_DotFlasher.setCallback(oldInnerTexFlashCB, oldInnerCallbackData);
             ZPLAYER->pIncredimeter->m_HealthFlasher.setCallback(oldOuterTexFlashCB, oldOuterCallbackData);
             ZPLAYER->pIncredimeter->blueIncredipower(true);
+#if IN_JUL19
+        player->Set_turretTime(false);
+#else
         } else {
             zHud::hud_system::instance().show();
         }
 
         player->Clear_turretTime();
+#endif
 
         if (turret->finalPointer && turret->finalPointer->valid()) {
             xMat3x3Euler((xMat3x3*)ZPLAYER->model->Mat, DEG2RAD(turret->finalPointer->yaw),

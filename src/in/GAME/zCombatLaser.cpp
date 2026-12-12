@@ -112,7 +112,11 @@ namespace z
                  bool use_glare, const xColor& color)
         : lightweight<laser, MAX_LASERS>(true), have_returned_hit(false), has_emit_splash(false), hit_character(false),
           max_length(length), current_length(length), speed(speed), thickness(thickness), time_till_ray_check(0.0f),
-          shake(shake), knockback_speed(knockback_speed), damage(damage), explosion_id(-1), start(start),
+          shake(shake), knockback_speed(knockback_speed), damage(damage),
+#if !IN_JUL19
+          explosion_id(-1),
+#endif
+          start(start),
           direction(direction), firing_entity(firing_entity), hitmarktextureid(markID), color(color)
     {
         has_emit_hit_fx = false;
@@ -253,10 +257,12 @@ namespace z
                     xSndMgrPlay(laser_splash_soundgroup, 0, &impact_point);
                 } else {
                     xSndMgrPlay(impact_laser_soundgroup, 0, &impact_point);
+#if !IN_JUL19
                     if (explosion_id != -1) {
                         zExplosion::emit(explosion_id, impact_point);
                         has_emit_hit_fx = true;
                     }
+#endif
                 }
             }
 
@@ -374,10 +380,12 @@ namespace z
                         xSndMgrPlay(laser_splash_soundgroup, 0, &impact_point);
                     } else {
                         xSndMgrPlay(impact_laser_soundgroup, 0, &impact_point);
+#if !IN_JUL19
                         if (explosion_id != -1) {
                             zExplosion::emit(explosion_id, impact_point);
                             has_emit_hit_fx = true;
                         }
+#endif
                     }
                 }
 
