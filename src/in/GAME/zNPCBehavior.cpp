@@ -36,12 +36,19 @@ public:
 
     static void setup()
     {
+#if !IN_JUL19
         need_setup = true;
     }
 
     static void static_setup()
     {
+#endif
         RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash("fx_teeth"));
+#if IN_JUL19
+        if (!texture) {
+            return;
+        }
+#endif
 
         xParticleBatchSystem batch_system;
         batch_system.context = NULL;
@@ -54,16 +61,20 @@ public:
         batch_system.stride = sizeof(particle);
 
         system_id = xPARTICLEBATCHADDSYSTEM(batch_system);
+#if !IN_JUL19
         need_setup = false;
+#endif
     }
 
     static void emit(const xVec3& position, const xVec3& velocity)
     {
         S32 emit = number;
 
+#if !IN_JUL19
         if (need_setup) {
             static_setup();
         }
+#endif
 
         while (emit > 0) {
             particle* p;
@@ -151,7 +162,9 @@ public:
     static F32 speed;
     static S32 number;
     static F32 gravity;
+#if !IN_JUL19
     static bool need_setup;
+#endif
     static xColor color;
 };
 
@@ -159,11 +172,21 @@ S32 teeth::system_id = -1;
 F32 teeth::rot_delta = 1.0f;
 F32 teeth::life = 2.0f;
 F32 teeth::fade_start = 2.0f;
+#if IN_JUL19
+F32 teeth::size = 0.1f;
+#else
 F32 teeth::size = 0.03f;
+#endif
 F32 teeth::speed = 10.0f;
+#if IN_JUL19
+S32 teeth::number = 4;
+#else
 S32 teeth::number = 6;
+#endif
 F32 teeth::gravity = 15.0f;
+#if !IN_JUL19
 bool teeth::need_setup = true;
+#endif
 xColor teeth::color = { 255, 255, 255, 255 };
 
 bool move::is_facing_player(F32 min_facing_cos)
@@ -278,7 +301,9 @@ void setup_teeth()
 void take_damage::add_states(xAnimTable* table)
 {
     xAnimTableNewState(table, "TD_T_Hit01", AnimState_CopyOnWrite | AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, zCombatHitChooser);
+#if !IN_JUL19
     xAnimTableNewState(table, "TD_T_HitMelee01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#endif
 }
 
 void take_damage::enter_state(const behavior_implementation<common>*)
