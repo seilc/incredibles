@@ -301,6 +301,7 @@ namespace
                     };
                 } // namespace smash_ring
 
+#if !IN_JUL19
                 namespace bomb
                 {
                     xTWEAKABLE z::rubble_bomb::config_type cfg[zNPCBossOmnidroid::MAX_VARIANT] = {
@@ -318,6 +319,7 @@ namespace
                         }
                     };
                 } // namespace bomb
+#endif
 
                 namespace grab
                 {
@@ -358,6 +360,7 @@ namespace
                     };
                 } // namespace smash_ring
 
+#if !IN_JUL19
                 namespace bomb
                 {
                     xTWEAKABLE z::rubble_bomb::config_type cfg[zNPCBossOmnidroid::MAX_VARIANT] = {
@@ -375,6 +378,7 @@ namespace
                         }
                     };
                 } // namespace bomb
+#endif
 
                 namespace grab
                 {
@@ -439,53 +443,55 @@ namespace
 
         namespace rubble_system
         {
+#if IN_JUL19
+            xTWEAKABLE z::rubble_chunk_config type0[3] = {
+                { HASH_prop_rock_throw_NI_b, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, "Melee Bot Splash" } },
+                { HASH_prop_rock_throw_NI_c, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, "Melee Bot Splash" } },
+                { HASH_prop_rock_throw_NI_d, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, "Melee Bot Splash" } }
+            };
+
+            xTWEAKABLE z::rubble_chunk_config type1[3] = {
+                { HASH_prop_rock_throw_NI_b, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, "Melee Bot Splash" } },
+                { HASH_prop_rock_throw_NI_c, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, "Melee Bot Splash" } },
+                { HASH_prop_rock_throw_NI_d, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, "Melee Bot Splash" } }
+            };
+#else
             xTWEAKABLE z::rubble_chunk_config type0[3] = {
                 { HASH_prop_rock_throw_NI_b, 1.4f, 0.5f, 6, { 0.0f, 0.35f, 0.0f }, { 0.0f, 1.0f, 0.0f },
                   { 5, 10, 2.0f, 4.0f, 0.2f, 0.8f, 0.75f, 1.0f, 0.5f, 0.7f, 0.3f },
-#if !IN_JUL19
                   { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, 1.0f, "Melee Bot Splash", HASH_omni_chunk_bounce,
                     HASH_omni_chunk_roll_loop, 1.0f, 5.0f }
-#endif
                 },
                 { HASH_prop_rock_throw_NI_c, 1.6f, 0.5f, 6, { 0.0f, 0.23f, 0.0f }, { 0.86603f, 0.5f, 0.0f },
                   { 5, 10, 2.0f, 4.0f, 0.2f, 0.8f, 0.75f, 1.0f, 0.5f, 0.7f, 0.3f },
-#if !IN_JUL19
                   { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, 1.0f, "Melee Bot Splash", HASH_omni_chunk_bounce,
                     HASH_omni_chunk_roll_loop, 1.0f, 5.0f }
-#endif
                 },
                 { HASH_prop_rock_throw_NI_d, 1.4f, 0.5f, 6, { 0.0f, 0.3f, 0.0f }, { 0.0f, 0.0f, 1.0f },
                   { 5, 10, 2.0f, 4.0f, 0.2f, 0.8f, 0.75f, 1.0f, 0.5f, 0.7f, 0.3f },
-#if !IN_JUL19
                   { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, 1.0f, "Melee Bot Splash", HASH_omni_chunk_bounce,
                     HASH_omni_chunk_roll_loop, 1.0f, 5.0f }
-#endif
                 }
             };
 
             xTWEAKABLE z::rubble_chunk_config type1[3] = {
                 { HASH_prop_rock_throw_NI_b, 1.4f, 0.5f, 6, { 0.0f, 0.35f, 0.0f }, { 0.0f, 1.0f, 0.0f },
                   { 5, 10, 2.0f, 4.0f, 0.2f, 0.8f, 0.75f, 1.0f, 0.5f, 0.7f, 0.3f },
-#if !IN_JUL19
                   { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, 1.0f, "Melee Bot Splash", HASH_omni_chunk_bounce,
                     HASH_omni_chunk_roll_loop, 1.0f, 5.0f }
-#endif
                 },
                 { HASH_prop_rock_throw_NI_c, 1.6f, 0.5f, 6, { 0.0f, 0.23f, 0.0f }, { 0.86603f, 0.5f, 0.0f },
                   { 5, 10, 2.0f, 4.0f, 0.2f, 0.8f, 0.75f, 1.0f, 0.5f, 0.7f, 0.3f },
-#if !IN_JUL19
                   { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, 1.0f, "Melee Bot Splash", HASH_omni_chunk_bounce,
                     HASH_omni_chunk_roll_loop, 1.0f, 5.0f }
-#endif
                 },
                 { HASH_prop_rock_throw_NI_d, 1.4f, 0.5f, 6, { 0.0f, 0.3f, 0.0f }, { 0.0f, 0.0f, 1.0f },
                   { 5, 10, 2.0f, 4.0f, 0.2f, 0.8f, 0.75f, 1.0f, 0.5f, 0.7f, 0.3f },
-#if !IN_JUL19
                   { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, 1.0f, "Melee Bot Splash", HASH_omni_chunk_bounce,
                     HASH_omni_chunk_roll_loop, 1.0f, 5.0f }
-#endif
                 }
             };
+#endif
         } // namespace rubble_system
     } // namespace tweak
 } // namespace
@@ -2254,7 +2260,9 @@ void zNPCBossOmnidroid::pause()
         xSndMgrStop(ambience_sound);
     }
 
+#if !IN_JUL19
     rubble_system.set_visible(false);
+#endif
 }
 
 void zNPCBossOmnidroid::unpause()
@@ -2262,7 +2270,9 @@ void zNPCBossOmnidroid::unpause()
     flag.paused = false;
     ambience_sound =
         xSndMgrPlay(xSndMgrGetSoundGroup(HASH_omni_ambience_loop), xSnd_UNIQUE | xSnd_FOLLOW, xEntGetCenter(this));
+#if !IN_JUL19
     rubble_system.set_visible(true);
+#endif
 }
 
 // GUESSED NAMES: args, locals
@@ -2856,6 +2866,7 @@ bool zNPCBossOmnidroid::allow_rubble_pickup_spawn(const xVec3& loc)
     return boss->within_arena(loc, 0.0f);
 }
 
+#if !IN_JUL19
 void zNPCBossOmnidroid::set_rubble_config(z::rubble_system_config& cfg)
 {
     static const U32 health_pickup_types[6] = {
@@ -2912,13 +2923,34 @@ void zNPCBossOmnidroid::set_rubble_config(z::rubble_system_config& cfg)
     cfg.owner = this;
     cfg.ymin = arena.center.y + -5.0f;
 }
+#endif
 
 // GUESSED NAMES: locals
 void zNPCBossOmnidroid::setup_rubble()
 {
     z::rubble_system_config cfg;
+#if IN_JUL19
+    cfg.bomb_model_id = HASH_prop_rock_throw_NI_a;
+    cfg.bomb_scale = tweak::rubble_bomb::scale[variant];
+
+    switch (variant) {
+    case VARIANT_08:
+        cfg.chunk_types = tweak::rubble_system::type0;
+        cfg.chunk_type_count = ARRAY_LENGTH(tweak::rubble_system::type0);
+        break;
+    case VARIANT_09:
+        cfg.chunk_types = tweak::rubble_system::type1;
+        cfg.chunk_type_count = ARRAY_LENGTH(tweak::rubble_system::type1);
+        break;
+    }
+
+    cfg.owner = this;
+    cfg.ymin = arena.center.y + -5.0f;
+    rubble_system.setup(cfg);
+#else
     set_rubble_config(cfg);
     rubble_system.setup(cfg, &tweak::rubble_bomb::shrap_cfg, &tweak::rubble_chunk::shrap_cfg);
+#endif
 }
 
 void zNPCBossOmnidroid::setup_bolt_emitter()
@@ -3936,6 +3968,7 @@ bool zNPCBossOmnidroid::check_hit_connect(xEnt& ent, zCombatDamageInfo& info) co
 // GUESSED NAMES: locals
 F32 zNPCBossOmnidroid::gimme_throw_delay() const
 {
+#if !IN_JUL19
     for (z::rubble_system::chunk_list::node_type *rc = boss->rubble_system.rubble_chunks.begin(),
                                                  *end_rc = boss->rubble_system.rubble_chunks.end();
          rc != end_rc; rc = rc->next) {
@@ -3950,6 +3983,7 @@ F32 zNPCBossOmnidroid::gimme_throw_delay() const
 
         return 0.1f + t;
     }
+#endif
 
     return 0.0f;
 }
@@ -8060,9 +8094,14 @@ void zNPCBossOmnidroid::smash_rock_state_type::exit()
     leg.flag.invulnerable = false;
 
     if (bomb != boss->rubble_system.rubble_bombs.end()) {
+#if IN_JUL19
+        bomb->value.deactivate();
+        boss->rubble_system.rubble_bombs.erase(bomb);
+#else
         bomb->value.blur_end();
         bomb->value.set_smash_ring_config(&tweak::state::smash_rock::smash_ring::cfg);
         bomb->value.explode(-HUGE);
+#endif
     }
 
     boss->stop_rock_grab_effects();
@@ -8140,8 +8179,10 @@ void zNPCBossOmnidroid::smash_rock_state_type::create_rock()
     rocked = true;
     boss->rubble_system.rubble_bombs.push_front();
     bomb = boss->rubble_system.rubble_bombs.begin();
+#if !IN_JUL19
     bomb->value.activate(&tweak::state::smash_rock::bomb::cfg[boss->variant], &tweak::state::smash_rock::smash_ring::cfg,
                          &decal, bomb_exploded, &debris);
+#endif
     S32 leg = boss->get_leg_index(0);
     bomb->value.track_bone(tweak::legs::first_bone[leg] + 6, tweak::state::smash_rock::rock_offset);
     bomb->value.show();
@@ -8165,9 +8206,16 @@ void zNPCBossOmnidroid::smash_rock_state_type::stop_fling()
     }
 
     fling = false;
+#if IN_JUL19
+    bomb->value.damage_disable();
+#endif
     bomb->value.blur_end();
+#if IN_JUL19
+    bomb->value.explode(&boss->rubble_system);
+#else
     bomb->value.set_smash_ring_config(&tweak::state::smash_rock::smash_ring::cfg);
     bomb->value.explode(boss->mat.pos.y);
+#endif
     bomb = boss->rubble_system.rubble_bombs.end();
 }
 
@@ -8258,8 +8306,10 @@ void zNPCBossOmnidroid::throw_rock_state_type::create_rock()
     rocked = true;
     boss->rubble_system.rubble_bombs.push_front();
     bomb = boss->rubble_system.rubble_bombs.begin();
+#if !IN_JUL19
     bomb->value.activate(&tweak::state::throw_rock::bomb::cfg[boss->variant], &tweak::state::throw_rock::smash_ring::cfg,
                          &decal, bomb_exploded, &debris);
+#endif
 
     S32 leg = boss->get_leg_index(0);
     bomb->value.track_bone(tweak::legs::first_bone[leg] + 6, tweak::state::throw_rock::rock_offset);
@@ -8285,7 +8335,9 @@ void zNPCBossOmnidroid::throw_rock_state_type::stop_fling()
     }
 
     fling = false;
+#if !IN_JUL19
     bomb->value.set_smash_ring_config(&tweak::state::throw_rock::smash_ring::cfg);
+#endif
 
     xVec3 target = *xEntGetCenter(ZPLAYER);
     boss->clamp_by_arena_extent(target, -0.1f * tweak::scale[boss->variant]);

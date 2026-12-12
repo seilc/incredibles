@@ -49,6 +49,40 @@ namespace zNPC
         const F32 kThrowPredictTime[5] = { 0.6f, 0.6f, 0.6f, 0.6f, 0.6f };
         const S32 kArmBonesStart[5] = { 7, 16, 34, 43, 52 };
 
+#if IN_JUL19
+        const z::rubble_chunk_config rubbleChunkTypes0[4] = {
+            { HASH_concrete_throw_medA_hs, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 20.0f, "Melee Bot Splash" } },
+            { HASH_concrete_throw_medB_hs, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 20.0f, "Melee Bot Splash" } },
+            { HASH_concrete_throw_smallA_hs, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 20.0f, "Melee Bot Splash" } },
+            { HASH_concrete_throw_smallB_hs, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 20.0f, "Melee Bot Splash" } }
+        };
+
+        z::rubble_system_config rubbleSystemConfig0 = {
+            HASH_concrete_omnithrow_hs, 1.25f, rubbleChunkTypes0, ARRAY_LENGTH(rubbleChunkTypes0), NULL, -5.0f
+        };
+
+        const z::rubble_chunk_config rubbleChunkTypes1[4] = {
+            { HASH_car_taxi_throw_medA_hs, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 20.0f, "Melee Bot Splash" } },
+            { HASH_car_taxi_throw_medB_hs, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 20.0f, "Melee Bot Splash" } },
+            { HASH_car_taxi_throw_smallA_hs, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 20.0f, "Melee Bot Splash" } },
+            { HASH_car_taxi_throw_smallB_hs, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 20.0f, "Melee Bot Splash" } }
+        };
+
+        z::rubble_system_config rubbleSystemConfig1 = {
+            HASH_car_taxi_damga_hs, 1.25f, rubbleChunkTypes1, ARRAY_LENGTH(rubbleChunkTypes1), NULL, -5.0f
+        };
+
+        const z::rubble_chunk_config rubbleChunkTypes2[4] = {
+            { HASH_car01_throw_medA_hs, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 20.0f, "Melee Bot Splash" } },
+            { HASH_car01_throw_medB_hs, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 20.0f, "Melee Bot Splash" } },
+            { HASH_car01_throw_smallA_hs, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 20.0f, "Melee Bot Splash" } },
+            { HASH_car01_throw_smallB_hs, 1.0f, 0.35f, { 0.7f, 1.0f, 10.0f, 0.85f, 20.0f, "Melee Bot Splash" } }
+        };
+
+        z::rubble_system_config rubbleSystemConfig2 = {
+            HASH_car01_Damg_hs, 1.25f, rubbleChunkTypes2, ARRAY_LENGTH(rubbleChunkTypes2), NULL, -5.0f
+        };
+#else
         const U32 bomb_shrap_models0[6] = {
             HASH_shrapnel_concrete_ShrapA_hs_dff, HASH_shrapnel_concrete_ShrapB_hs_dff,
             HASH_shrapnel_concrete_ShrapC_hs_dff, HASH_shrapnel_concrete_ShrapD_hs_dff,
@@ -77,24 +111,18 @@ namespace zNPC
         const z::rubble_chunk_config rubbleChunkTypes0[3] = {
             { HASH_concrete_throw_medA_hs_dff, 1.4f, 0.5f, 6, { 0.0f, 0.35f, 0.0f }, { 0.0f, 1.0f, 0.0f },
               { 5, 10, 2.0f, 4.0f, 0.2f, 0.8f, 0.75f, 1.0f, 0.5f, 0.7f, 0.3f },
-#if !IN_JUL19
               { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, 1.0f, "Melee Bot Splash", HASH_omni_chunk_bounce,
                 HASH_omni_chunk_roll_loop, 3.0f, 15.0f }
-#endif
             },
             { HASH_concrete_throw_medB_hs_dff, 1.6f, 0.5f, 6, { 0.0f, 0.23f, 0.0f }, { 0.86603f, 0.5f, 0.0f },
               { 5, 10, 2.0f, 4.0f, 0.2f, 0.8f, 0.75f, 1.0f, 0.5f, 0.7f, 0.3f },
-#if !IN_JUL19
               { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, 1.0f, "Melee Bot Splash", HASH_omni_chunk_bounce,
                 HASH_omni_chunk_roll_loop, 3.0f, 15.0f }
-#endif
             },
             { HASH_concrete_throw_medC_hs_dff, 1.4f, 0.5f, 6, { 0.0f, 0.3f, 0.0f }, { 0.0f, 0.0f, 1.0f },
               { 5, 10, 2.0f, 4.0f, 0.2f, 0.8f, 0.75f, 1.0f, 0.5f, 0.7f, 0.3f },
-#if !IN_JUL19
               { 0.7f, 1.0f, 10.0f, 0.85f, 25.0f, 1.0f, "Melee Bot Splash", HASH_omni_chunk_bounce,
                 HASH_omni_chunk_roll_loop, 3.0f, 15.0f }
-#endif
             }
         };
 
@@ -168,6 +196,7 @@ namespace zNPC
               { 0.8f, 0.6f, 0.05f, 2.0f, 25.0f, false, true },
               { 30, 35, 4.0f, 6.0f, 0.5f, 0.5f, 1.0f, 1.8f, 0.8f, 1.2f, 0.5f } }
         };
+#endif
 
         bool boundHitsBound(const xBound& a, const xBound& b, xVec3& hit);
     } // namespace
@@ -703,7 +732,9 @@ namespace zNPC
                         arm.clawHit = false;
                         xVec3 pos = { arm.clawPos.x, 0.0f, arm.clawPos.z };
                         xSndMgrPlay(impactGroup, 0, &pos);
+#if !IN_JUL19
                         arm.body->rubbleSystems[0].spawn_chunks(pos);
+#endif
                         pauseTimer = 1.0f;
                         phase = eRecover;
                     } else {
@@ -1302,6 +1333,7 @@ namespace zNPC
             }
         }
 
+#if !IN_JUL19
         struct bomb_explode_cfg
         {
             z::rubble_bomb::config_type bomb_config;
@@ -1318,6 +1350,7 @@ namespace zNPC
                 frag->initCB(frag, bomb.get_model(), &vel, NULL);
             }
         }
+#endif
 
         struct Throw : Om10::Action
         {
@@ -1328,10 +1361,13 @@ namespace zNPC
             bool thrown;
             bool targeted;
             xVec3 target;
+#if !IN_JUL19
             bomb_explode_cfg explode_cfg[3];
+#endif
 
             Throw(Om10& boss)
             {
+#if !IN_JUL19
                 for (S32 i = 0; i < 3; i++) {
                     explode_cfg[i].frag = NULL;
                     const char* name;
@@ -1344,6 +1380,7 @@ namespace zNPC
                     explode_cfg[i].explodecb = ExplodeCB;
                     explode_cfg[i].bomb_config = bomb_cfg[i];
                 }
+#endif
             }
 
             virtual bool IsRunnable(const Om10& boss, xEnt* target) const
@@ -1434,8 +1471,12 @@ namespace zNPC
                 thrown = true;
                 boss.rubbleSystems[rubbleType].rubble_bombs.push_front();
                 bomb = boss.rubbleSystems[rubbleType].rubble_bombs.begin();
+#if IN_JUL19
+                bomb->value.activate();
+#else
                 bomb_explode_cfg& cfg = explode_cfg[rubbleType];
                 bomb->value.activate(&cfg.bomb_config, NULL, cfg.decal, cfg.explodecb, &cfg);
+#endif
                 bomb->value.track_bone(0x39, kThrowOffset);
                 bomb->value.show();
             }
@@ -2561,9 +2602,15 @@ namespace zNPC
         rubbleSystemConfig0.owner = this;
         rubbleSystemConfig1.owner = this;
         rubbleSystemConfig2.owner = this;
+#if IN_JUL19
+        rubbleSystems[0].setup(rubbleSystemConfig0);
+        rubbleSystems[1].setup(rubbleSystemConfig1);
+        rubbleSystems[2].setup(rubbleSystemConfig2);
+#else
         rubbleSystems[0].setup(rubbleSystemConfig0, &bomb_shrap_cfg0, &chunk_shrap_cfg0);
         rubbleSystems[1].setup(rubbleSystemConfig1, &bomb_shrap_cfg1, &chunk_shrap_cfg1);
         rubbleSystems[2].setup(rubbleSystemConfig2, &bomb_shrap_cfg2, &chunk_shrap_cfg2);
+#endif
 
         incrediball = (common*)zSceneFindObject(xStrHash("INCREDIBALL_SPLINE_NPC"));
         frozone = (common*)zSceneFindObject(xStrHash("FROZONE_SPLINE_NPC"));
@@ -2986,20 +3033,24 @@ namespace zNPC
                 arms[i].flags |= k_XENT_IS_VISIBLE;
             }
 
+#if !IN_JUL19
             for (S32 i = 0; i < 3; i++) {
                 rubbleSystems[i].set_visible(true);
             }
+#endif
             break;
         case eEventInvisible:
             for (S32 i = 0; i < 5; i++) {
                 arms[i].flags &= (U8)~k_XENT_IS_VISIBLE;
             }
 
+#if !IN_JUL19
             if (curStage < 5) {
                 for (S32 i = 0; i < 3; i++) {
                     rubbleSystems[i].set_visible(false);
                 }
             }
+#endif
             break;
         case eEventFire:
         {
@@ -3164,9 +3215,11 @@ namespace zNPC
         } else {
             kill();
             xEntShow(this);
+#if !IN_JUL19
             for (S32 i = 0; i < 3; i++) {
                 rubbleSystems[i].set_visible(true);
             }
+#endif
         }
     }
 

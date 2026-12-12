@@ -15,6 +15,9 @@
 #include "xScrFx.h"
 #include "xSndMgr.h"
 #include "xstransvc.h"
+#if IN_JUL19
+#include "zBomb.h"
+#endif
 #include "zCombat.h"
 #include "zFire.h"
 #include "zGlobals.h"
@@ -53,21 +56,106 @@ namespace
             {
                 xModelBlur::config_data cfg = { 1, 1.5f, 1.5f, 1.5f, 1.5f, 0.2f, 0.3f, 0.0f, 32 };
             } // namespace blur
+#if IN_JUL19
+            const F32 gravity = 30.0f; // GUESSED NAME
+#endif
         } // namespace rubble_bomb
 
+#if !IN_JUL19
         namespace rubble_chunk
         {
             namespace burn
             {
-#if IN_JUL19
-                const zFire::property_set props = { 0.0f, 0.0f };
-#else
                 const zFire::property_set props = { 0.0f, 0.0f, ISND_INVALID_SND_GROUP_HANDLE };
-#endif
             } // namespace burn
         } // namespace rubble_chunk
+#endif
     } // namespace tweak
 
+#if IN_JUL19
+    struct cb_collide_sphere_statics
+    {
+        const xSphere& sphere;
+        xCollis& coll;
+        S32 hit_calc;
+        z::rubble_system* rubsys;
+
+        cb_collide_sphere_statics(const xSphere& sphere, xCollis& coll, z::rubble_system* rubsys)
+            : sphere(sphere), coll(coll), hit_calc(coll.flags & ~k_HIT_IT), rubsys(rubsys)
+        {
+        }
+
+        bool operator()(xEnt& ent)
+        {
+            if (!(ent.chkby & k_XENT_COLLTYPE_PC)) {
+                return true;
+            }
+
+            if (!(ent.collType & (k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN))) {
+                return true;
+            }
+
+            if (!rubsys->collide_with(ent)) {
+                return true;
+            }
+
+            xCollis c; // GUESSED NAME
+            c.flags = ent.collLev == k_XENT_COLLLEV_MODEL ? k_HIT_CALC_DIST : hit_calc;
+            xSphereHitsBound(&sphere, &ent.bound, &c);
+            if (!(c.flags & k_HIT_IT)) {
+                return true;
+            }
+
+            if (c.dist > coll.dist) {
+                return true;
+            }
+
+            if (ent.collLev == k_XENT_COLLLEV_MODEL) {
+                c.flags = hit_calc;
+                xSphereHitsModel(&sphere, ent.model, &c);
+                if (!(c.flags & k_HIT_IT)) {
+                    return true;
+                }
+
+                if (c.dist > coll.dist) {
+                    return true;
+                }
+            }
+
+            memcpy(&coll, &c, sizeof(xCollis));
+            coll.oid = ent.id;
+            coll.optr = &ent;
+            coll.mptr = ent.model;
+            return true;
+        }
+    };
+
+    bool collide_sphere_statics(const xSphere& sphere, xCollis& coll, z::rubble_system* rubsys)
+    {
+        coll.dist = HUGE;
+        coll.flags = (coll.flags & ~k_HIT_IT) | k_HIT_CALC_DIST;
+        cb_collide_sphere_statics cb(sphere, coll, rubsys); // GUESSED NAME
+
+        xBound bound; // GUESSED NAME
+        bound.type = k_XBOUNDTYPE_SPHERE;
+        bound.sph = sphere;
+        xQuickCullForSphere(&bound.qcd, &sphere);
+        xGridCheckBound(colls_grid, bound, bound.qcd, cb);
+        xGridCheckBound(colls_oso_grid, bound, bound.qcd, cb);
+
+        xCollis env_coll; // GUESSED NAME
+        env_coll.flags = coll.flags;
+        env_coll.dist = HUGE;
+        xSphereHitsEnv(&sphere, globals.sceneCur->env, &env_coll);
+        if (env_coll.dist < coll.dist) {
+            xMemoryCopyUpA32(&coll, &env_coll, sizeof(xCollis));
+            coll.optr = NULL;
+            coll.mptr = NULL;
+        }
+
+        return coll.flags & k_HIT_IT;
+    }
+#else
     void collide_swept_sphere_statics_callback(xScene*, xRay3* ray, xQCData* qcd, xEnt* ent, void* context)
     {
         xSweptSphere* sws = (xSweptSphere*)context;
@@ -85,12 +173,10 @@ namespace
         xSweptSphereToEnv(&sws, scene->env);
 
         xRay3 ray;
-#if !IN_JUL19
         ray.dir = sws.dir;
         ray.origin.x = sws.start.x - sws.dir.x * sws.radius;
         ray.origin.y = sws.start.y - sws.dir.y * sws.radius;
         ray.origin.z = sws.start.z - sws.dir.z * sws.radius;
-#endif
         ray.min_t = 0.0f;
         ray.max_t = sws.curdist + 2.0f * sws.radius;
         ray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;
@@ -99,6 +185,7 @@ namespace
         xRayHitsGrid(&colls_oso_grid, scene, &ray, collide_swept_sphere_statics_callback, &sws.qcd, &sws);
         return sws.curdist < sws.dist;
     }
+#endif
 
     void random_direction(xVec3& dir)
     {
@@ -108,6 +195,7 @@ namespace
         dir.assign(r * icos(yaw), r * isin(yaw), z);
     }
 
+#if !IN_JUL19
     void hit_entity(xBase& from, xEnt& ent, F32 damage, zHitSource source)
     {
         if (zReactiveIsReactive(ent)) {
@@ -260,13 +348,27 @@ namespace
             return true;
         }
     };
+#endif
 
 } // namespace
 
 namespace z
 {
+#if IN_JUL19
+    bool rubble_system::collide_with(const xEnt& ent)
+    {
+        return &ent != config.owner;
+    }
+
+    void rubble_system::damage(const xVec3& loc, S32) // GUESSED NAME
+    {
+        sphere_damage(config.owner, loc, 1.5f, 1, 1, 20.0f, 10.0f);
+    }
+#endif
+
     void rubble_system::reset()
     {
+#if !IN_JUL19
         visible = true;
 
         bomb_shrap_emitter.reset();
@@ -278,6 +380,7 @@ namespace z
         if (chunk_shrap_cfg) {
             chunk_shrap_emitter.activate(*chunk_shrap_cfg);
         }
+#endif
 
         for (bomb_list::node_type *rb = rubble_bombs.begin(), *end_rb = rubble_bombs.end(); rb != end_rb;
              rb = rb->next) {
@@ -292,8 +395,10 @@ namespace z
         rubble_chunks.reset();
 
         need_post_reset = true;
+#if !IN_JUL19
         spawn_index = 0;
         pickup_time = 0.0f;
+#endif
     }
 
     void rubble_system::post_reset()
@@ -311,22 +416,30 @@ namespace z
 
     void rubble_system::update(F32 dt)
     {
+#if !IN_JUL19
         U32 old_filter_flags;
         if (!config.collide_dynamic) {
             old_filter_flags = xClumpColl_SetFilterFlags(0, 0xc, 0xc);
         }
+#endif
 
         if (need_post_reset) {
             post_reset();
         }
 
+#if !IN_JUL19
         pickup_time += dt;
+#endif
 
         bomb_list::node_type* rb = rubble_bombs.begin();
         bomb_list::node_type* end_rb = rubble_bombs.end();
         while (rb != end_rb) {
             bomb_list::node_type* next_rb = rb->next;
+#if IN_JUL19
+            rb->value.update(this, dt);
+#else
             rb->value.update(dt);
+#endif
             rb = next_rb;
         }
 
@@ -334,20 +447,28 @@ namespace z
         chunk_list::node_type* end_rc = rubble_chunks.end();
         while (rc != end_rc) {
             chunk_list::node_type* next_rc = rc->next;
+#if IN_JUL19
+            rc->value.update(this, dt);
+#else
             rc->value.update(dt);
+#endif
             rc = next_rc;
         }
 
+#if !IN_JUL19
         if (!config.collide_dynamic) {
             xClumpColl_RestoreFilterFlags(old_filter_flags);
         }
+#endif
     }
 
     void rubble_system::render() const
     {
+#if !IN_JUL19
         if (!visible) {
             return;
         }
+#endif
 
         for (bomb_list::node_type *rb = rubble_bombs.begin(), *end_rb = rubble_bombs.end(); rb != end_rb;
              rb = rb->next) {
@@ -360,6 +481,7 @@ namespace z
         }
     }
 
+#if !IN_JUL19
     void rubble_system::post_render_3d() const
     {
         if (!visible) {
@@ -371,6 +493,7 @@ namespace z
             rc->value.post_render();
         }
     }
+#endif
 
     void rubble_system::scene_setup()
     {
@@ -391,27 +514,43 @@ namespace z
         }
     }
 
+#if IN_JUL19
+    void rubble_system::setup(const rubble_system_config& config)
+#else
     void rubble_system::setup(const rubble_system_config& config,
                               const zShrapnelEmitterSphere::config_type* bomb_shrap_cfg,
                               const zShrapnelEmitterSphere::config_type* chunk_shrap_cfg)
+#endif
     {
+#if IN_JUL19
+        this->config = config;
+#else
         set_config(config);
+#endif
         rubble_bombs.create(MAX_RUBBLE_BOMBS, NULL);
         rubble_chunks.create(MAX_RUBBLE_CHUNKS, NULL);
 
         bomb_list::node_type* rb = rubble_bombs.get_buffer();
         bomb_list::node_type* end_rb = rb + rubble_bombs.max_size();
         for (; rb != end_rb; ++rb) {
+#if IN_JUL19
+            rb->value.setup(config.bomb_model_id, config.bomb_scale);
+#else
             rb->value.setup(this, config.bomb_model_id, config.bomb_scale);
+#endif
         }
 
         S32 types = config.chunk_type_count;
+#if !IN_JUL19
         if (types < 1) {
             rubble_chunk_assets = NULL;
         } else {
+#endif
             rubble_chunk_assets = new (eMemStaticType_0, 0) xEntAsset[types];
             xMemorySetV32A32(rubble_chunk_assets, 0, types * sizeof(xEntAsset));
+#if !IN_JUL19
         }
+#endif
 
         for (S32 i = 0; i < types; i++) {
             rubble_chunk_assets[i].modelInfoID = config.chunk_types[i].model;
@@ -425,14 +564,17 @@ namespace z
 
         lightweight_manager::register_lightweight(this);
 
+#if !IN_JUL19
         this->bomb_shrap_cfg = bomb_shrap_cfg;
         bomb_shrap_emitter.create();
         this->chunk_shrap_cfg = chunk_shrap_cfg;
         chunk_shrap_emitter.create();
+#endif
 
         reset();
     }
 
+#if !IN_JUL19
     void rubble_system::set_config(const rubble_system_config& config)
     {
         this->config = config;
@@ -512,21 +654,32 @@ namespace z
         cfg.damage = 1;
         rubble_system::set_default_dust_config(cfg.dust);
     }
+#endif
 
+#if IN_JUL19
+    void rubble_bomb::setup(U32 model_id, F32 scale)
+#else
     void rubble_bomb::setup(rubble_system* rubsys, U32 model_id, F32 scale)
+#endif
     {
+#if !IN_JUL19
         this->rubsys = rubsys;
+#endif
         model = load_model(model_id, 1.0f);
         mat = g_I3;
         this->scale = scale;
+#if !IN_JUL19
         flags = 0;
+#endif
         blur.create();
+#if !IN_JUL19
         smash_ring_cfg = NULL;
         smash_ring.create();
         shadow_mat = g_I3;
         xShadowSimple_CacheInit_Expert(&shadow_cache, NULL, 150);
         shadow_cache.flags |= 0x8;
         refresh_shadow();
+#endif
     }
 
     void rubble_bomb::post_reset(xLightKit* kit)
@@ -538,12 +691,19 @@ namespace z
     {
     }
 
+#if IN_JUL19
+    void rubble_bomb::activate()
+#else
     void rubble_bomb::activate(const config_type* cfg, const zSmashRingEmitter::config_type* smash_ring_cfg,
                                const xDecal::emit_context* explode_decal, explode_notify_callback explode_notify,
                                void* explode_notify_context)
+#endif
     {
+#if !IN_JUL19
         flags = 0;
+#endif
         motion_state = MOTION_NONE;
+#if !IN_JUL19
         loop_sound = XSNDMGR_INVALID_SND_HANDLE;
 
         if (cfg) {
@@ -556,25 +716,41 @@ namespace z
         this->explode_decal = explode_decal;
         this->explode_notify = explode_notify;
         this->explode_notify_context = explode_notify_context;
+#endif
     }
 
     void rubble_bomb::deactivate()
     {
+#if !IN_JUL19
         if (loop_sound != XSNDMGR_INVALID_SND_HANDLE) {
             xSndMgrFadeOff(loop_sound, 0.1f);
         }
+#endif
 
         if (blur.active()) {
             blur.deactivate();
         }
+
+#if IN_JUL19
+        flags = 0;
+#endif
     }
 
+#if IN_JUL19
+    void rubble_bomb::update(rubble_system* rubsys, F32 dt)
+#else
     void rubble_bomb::update(F32 dt)
+#endif
     {
+#if IN_JUL19
+        if (flags & 0x20) {
+#else
         if (flags & 0x40) {
+#endif
             if (!blur.active()) {
                 deactivate();
-                rubsys->rubble_bombs.erase(rubsys->rubble_bombs.get_iterator(this));
+                rubble_system::bomb_list::node_type* it = rubsys->rubble_bombs.get_iterator(this);
+                rubsys->rubble_bombs.erase(it);
             }
             return;
         }
@@ -588,7 +764,11 @@ namespace z
             update_motion_bind(rubsys->config.owner, dt);
             break;
         case MOTION_PARABOLA:
+#if IN_JUL19
+            update_motion_parabola(rubsys, dt);
+#else
             update_motion_parabola(dt);
+#endif
             break;
         }
 
@@ -599,6 +779,7 @@ namespace z
             flags |= 0x8;
         }
 
+#if !IN_JUL19
         if (flags & 0x10) {
             explode(ground_y);
         } else if (flags & 0x20) {
@@ -609,6 +790,7 @@ namespace z
             flags &= ~(0x20 | 0x4);
             flags |= 0x40;
         }
+#endif
 
         if (flags & 0x8) {
             if ((flags & 0x2) && blur.active()) {
@@ -617,6 +799,11 @@ namespace z
 
             if (flags & 0x4) {
                 xSphere sphere;
+#if IN_JUL19
+                sphere.center = mat.pos;
+                sphere.r = 1.5f;
+                rubsys->damage(mat.pos, flags);
+#else
                 if (flags & 0x20) {
                     F32 t = splode_time / cfg.explode_time;
                     sphere.r = 1.5f * (1.0f - t) + t * cfg.explode_radius;
@@ -628,8 +815,15 @@ namespace z
 
                 const xVec3& from = (flags & 0x80) ? xEntGetFrame(rubsys->config.owner)->pos : mat.pos;
                 rubsys->damage_all(sphere, cfg.damage, 20.0f, from, zHS_KNOCKBACK);
+#endif
             }
         }
+
+#if IN_JUL19
+        if (flags & 0x10) {
+            explode(rubsys);
+        }
+#endif
 
         xMat4x3& model_mat = *(xMat4x3*)model->Mat;
         xMat3x3MulScaleC(&model_mat, &mat, scale, scale, scale);
@@ -642,7 +836,9 @@ namespace z
     {
         if (flags & 0x1) {
             xModelRender(model);
+#if !IN_JUL19
             render_shadow();
+#endif
         }
     }
 
@@ -653,6 +849,7 @@ namespace z
         motion.bind.offset = offset;
     }
 
+#if !IN_JUL19
     void rubble_bomb::show()
     {
         if (!(flags & 0x1)) {
@@ -664,14 +861,26 @@ namespace z
             }
         }
     }
+#endif
 
     void rubble_bomb::damage_enable(bool knockback_from_boss)
     {
         flags |= 0x4;
         if (knockback_from_boss) {
+#if IN_JUL19
+            flags |= 0x40;
+#else
             flags |= 0x80;
+#endif
         }
     }
+
+#if IN_JUL19
+    void rubble_bomb::damage_disable()
+    {
+        flags &= ~0x4;
+    }
+#endif
 
     void rubble_bomb::blur_begin()
     {
@@ -715,7 +924,11 @@ namespace z
         rot_vel /= prev_dt;
 
         xVec3 vel;
+#if IN_JUL19
+        F32 g = -tweak::rubble_bomb::gravity;
+#else
         F32 g = -rubsys->config.gravity;
+#endif
         F32 dx = target.x - mat.pos.x, dy = target.y - mat.pos.y, dz = target.z - mat.pos.z;
         F32 det = xsqrt(xsqr(dx) + xsqr(dz));
         F32 t;
@@ -740,14 +953,32 @@ namespace z
         launch(vel, rot_axis, rot_vel);
     }
 
+#if IN_JUL19
+    void rubble_bomb::launch_at_player(F32 xzvel)
+    {
+        launch_at(*xEntGetCenter(ZPLAYER), xzvel);
+    }
+#endif
+
+#if IN_JUL19
+    void rubble_bomb::explode(rubble_system* rubsys)
+#else
     void rubble_bomb::explode(F32 ground_y)
+#endif
     {
         motion_state = MOTION_NONE;
         flags |= 0x20;
+#if IN_JUL19
+        flags &= ~0x1;
+#else
         flags &= ~(0x10 | 0x1);
         splode_time = 0.0f;
+#endif
         blur_end();
 
+#if IN_JUL19
+        spawn_chunks(rubsys);
+#else
         xVec3 center = mat.pos;
         if (ground_y > -HUGE) {
             center.y = ground_y;
@@ -799,6 +1030,7 @@ namespace z
         if (explode_notify) {
             explode_notify(*this, ground_y, explode_notify_context);
         }
+#endif
     }
 
     void rubble_bomb::update_motion_bind(xEnt* owner, F32)
@@ -810,22 +1042,34 @@ namespace z
         xMat4x3Toworld(&mat.pos, &bone_mat, &motion.bind.offset);
     }
 
+#if IN_JUL19
+    void rubble_bomb::update_motion_parabola(rubble_system* rubsys, F32 dt)
+#else
     void rubble_bomb::update_motion_parabola(F32 dt)
+#endif
     {
+#if !IN_JUL19
         xVec3 last_loc = mat.pos;
+#endif
 
         motion.parabola.age += dt;
         F32 t = motion.parabola.age;
         if (t >= 10.0f) {
             t = 10.0f;
             flags |= 0x10;
+#if !IN_JUL19
             ground_y = -HUGE;
+#endif
         }
 
         const xVec3& p = motion.parabola.start_mat.pos;
         const xVec3& v = motion.parabola.start_vel;
         mat.pos.x = p.x + v.x * t;
+#if IN_JUL19
+        mat.pos.y = p.y + v.y * t + -0.5f * tweak::rubble_bomb::gravity * t * t;
+#else
         mat.pos.y = p.y + v.y * t + -0.5f * rubsys->config.gravity * t * t;
+#endif
         mat.pos.z = p.z + v.z * t;
 
         F32 rot = motion.parabola.rot_vel * t;
@@ -834,6 +1078,17 @@ namespace z
         xMat3x3Rot(&rot_mat, &motion.parabola.rot_axis, rot);
         xMat3x3Mul(&mat, &motion.parabola.start_mat, &rot_mat);
 
+#if IN_JUL19
+        xSphere sphere;
+        sphere.center = mat.pos;
+        sphere.r = 1.0f;
+        xCollis coll;
+        coll.flags = k_HIT_CALC_DEPEN;
+        if (collide_sphere_statics(sphere, coll, rubsys)) {
+            mat.pos += coll.depen;
+            flags |= 0x10;
+        }
+#else
         xSweptSphere sws;
         xSweptSpherePrepare(&sws, &last_loc, &mat.pos, scale);
         if (collide_swept_sphere_statics(sws)) {
@@ -842,8 +1097,42 @@ namespace z
             ground_y = sws.worldContact.y;
             flags |= 0x10;
         }
+#endif
     }
 
+#if IN_JUL19
+    void rubble_bomb::spawn_chunks(rubble_system* rubsys)
+    {
+        S32 emit = 7 + xrand_RandomInt32() % 2;
+        if (emit <= 0) {
+            return;
+        }
+
+        F32 dyaw = 2.0f * M_PI / emit;
+        F32 rscale_yaw = (1.0f / 4294967296.0f) * (dyaw * 0.5f);
+        F32 yaw_min = 0.0f;
+        for (; emit > 0; emit--) {
+            F32 yaw = yaw_min + rscale_yaw * xrand_RandomInt32();
+            F32 pitch = DEG2RAD(20.0f) + (1.0f / 4294967296.0f) * (DEG2RAD(50.0f) - DEG2RAD(20.0f)) * xrand_RandomInt32();
+            F32 radius = 1.2f + (1.0f / 4294967296.0f) * (1.5f - 1.2f) * xrand_RandomInt32();
+            F32 velmag = 10.0f + (1.0f / 4294967296.0f) * (20.0f - 10.0f) * xrand_RandomInt32();
+            F32 rot_vel = (2.0f * M_PI / 4294967296.0f) * xrand_RandomInt32();
+
+            F32 sin_yaw = isin(yaw);
+            F32 cos_yaw = icos(yaw);
+            F32 sin_pitch = isin(pitch);
+            F32 cos_pitch = icos(pitch);
+            xVec3 dir = { sin_yaw * cos_pitch, sin_pitch, cos_yaw * cos_pitch };
+            xVec3 loc = { mat.pos.x + radius * dir.x, mat.pos.y + radius * dir.y, mat.pos.z + radius * dir.z };
+            xVec3 vel = { velmag * dir.x, velmag * dir.y, velmag * dir.z };
+            xVec3 rot_axis;
+            random_direction(rot_axis);
+            rubsys->spawn_rubble_chunk(loc, vel, rot_axis, rot_vel);
+
+            yaw_min += dyaw;
+        }
+    }
+#else
     void rubble_bomb::spawn_chunks()
     {
         rubsys->spawn_chunks(mat.pos);
@@ -911,6 +1200,7 @@ namespace z
         shadow_mat.pos = mat.pos;
         xShadowSimple_Add_Expert(&shadow_cache, &shadow_mat, 150, 2.5f * scale, 50.0f, 1.0f);
     }
+#endif
 
     bool rubble_chunk::ball_physics::collided(const xSweptSphere&)
     {
@@ -919,7 +1209,9 @@ namespace z
 
     void rubble_chunk::setup(rubble_system* rubsys)
     {
+#if !IN_JUL19
         this->rubsys = rubsys;
+#endif
         cfg = NULL;
         physics = new (eMemStaticType_0, 0) ball_physics;
         physics->use_cheaper_collision = true;
@@ -933,8 +1225,13 @@ namespace z
 #else
         ent.baseType = eBaseTypeRubbleChunk;
 #endif
+#if IN_JUL19
+        ent.collType = k_XENT_COLLTYPE_STAT;
+        ent.chkby = k_XENT_COLLTYPE_PC;
+#else
         ent.collType = k_XENT_COLLTYPE_DYN;
         ent.chkby = k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC;
+#endif
         ent.penby = k_XENT_COLLTYPE_PC;
         ent.baseFlags = k_XBASE_IS_ENABLED | k_XBASE_IS_ENTITY;
         ent.moreFlags = k_MORE_FLAGS_HITTABLE;
@@ -952,27 +1249,42 @@ namespace z
         deactivate();
     }
 
+#if IN_JUL19
+    void rubble_chunk::update(rubble_system* rubsys, F32 dt)
+#else
     void rubble_chunk::update(F32 dt)
+#endif
     {
         if (flags & 0x2) {
+#if IN_JUL19
+            remove(rubsys);
+#else
             motivate_above();
             remove();
+#endif
             return;
         }
 
+#if !IN_JUL19
         bounce_time += dt;
+#endif
         if (physics->live) {
+#if IN_JUL19
+            xMat4x3& mat = *xEntGetFrame(&ent); // GUESSED NAME
+            physics->update_rotation(mat, mat.pos, dt);
+            physics->update_position(&ent, mat.pos, dt);
+            ent.bound.sph.center = mat.pos;
+#else
             physics->update_rotation(mat, *xBoundCenter(&ent.bound), dt);
             physics->update_position(&ent, mat.pos, dt);
-#if !IN_JUL19
             if (check_surface_damage()) {
                 return;
             }
-#endif
 
             xMat4x3& model_mat = *(xMat4x3*)ent.model->Mat;
             xMat3x3MulScaleC(&model_mat, &mat, cfg->scale, cfg->scale, cfg->scale);
             model_mat.pos = mat.pos;
+#endif
             xBoundUpdate(&ent.bound);
             zGridUpdateEnt(&ent);
 
@@ -993,6 +1305,16 @@ namespace z
                     settle_loc = mat.pos;
                     settle_time = 0.0f;
                 }
+#if IN_JUL19
+            } else {
+                ent.moreFlags |= k_MORE_FLAGS_THROWABLE;
+            }
+        }
+
+        if (!(flags & 0x1) && xEntGetFrame(&ent)->pos.y < rubsys->config.ymin) {
+            remove(rubsys);
+        }
+#else
             } else if (bounce_time < 0.3f) {
                 F32 t = bounce_time;
                 motivate();
@@ -1012,6 +1334,7 @@ namespace z
         if (!(flags & 0x1) && mat.pos.y < rubsys->config.ymin) {
             remove();
         }
+#endif
     }
 
     void rubble_chunk::render()
@@ -1021,17 +1344,31 @@ namespace z
         }
     }
 
+#if !IN_JUL19
     void rubble_chunk::post_render()
     {
     }
+#endif
 
     void rubble_chunk::activate(xLightKit* kit, const rubble_chunk_config& cfg, xEntAsset& asset)
     {
         flags = 0;
         this->cfg = &cfg;
+#if IN_JUL19
+        physics->properties = &cfg.physics;
+        physics->radius = cfg.radius;
+#endif
         settle_time = 0.0f;
         ent.asset = &asset;
         ent.moreFlags = k_MORE_FLAGS_HITTABLE;
+#if IN_JUL19
+        ent.model = load_model(cfg.model, cfg.scale);
+        ent.model->Object = &ent;
+        xModelSetLightKit(ent.model, kit);
+        ent.collModel = ent.model;
+        ent.bound.sph.r = cfg.radius;
+        xGridBoundInit(&ent.gridb, &ent);
+#else
         ent.model = load_model(cfg.model, 1.0f);
         ent.model->Object = &ent;
         ent.collModel = ent.model;
@@ -1051,6 +1388,7 @@ namespace z
             radius = MIN(radius, corner_dist.z);
             physics->radius = 0.5f * radius * cfg.scale;
         }
+#endif
     }
 
     void rubble_chunk::deactivate()
@@ -1062,36 +1400,61 @@ namespace z
 
     void rubble_chunk::launch(const xVec3& loc, const xVec3& vel, const xVec3& rot_axis, F32 rot_vel)
     {
+#if IN_JUL19
+        physics->live = true;
+        physics->splashed = false;
+        physics->ground_normal.assign(0.0f, 1.0f, 0.0f);
+#else
         bounce_time = 0.0f;
         physics->reset_physics();
+#endif
         physics->velocity = vel;
         physics->rotation_velocity.cross_ypos(rot_axis);
         physics->rotation_velocity.right_normalize();
         physics->rotation_velocity *= cfg->radius * rot_vel;
 
         ent.flags = k_XENT_IS_VISIBLE;
+#if IN_JUL19
+        ent.chkby = k_XENT_COLLTYPE_PC;
+#else
         ent.chkby = k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC;
+#endif
         ent.penby = k_XENT_COLLTYPE_PC;
+#if IN_JUL19
+        xMat4x3& mat = *xEntGetFrame(&ent); // GUESSED NAME
+#endif
         mat = g_I3;
         mat.pos = loc;
 
+#if IN_JUL19
+        ent.bound.sph.center = mat.pos;
+#else
         xMat4x3& model_mat = *(xMat4x3*)ent.model->Mat;
         xMat3x3MulScaleC(&model_mat, &mat, cfg->scale, cfg->scale, cfg->scale);
         model_mat.pos = mat.pos;
+#endif
         xBoundUpdate(&ent.bound);
         zGridUpdateEnt(&ent);
 
         settle_loc = mat.pos;
         settle_time = 0.0f;
+#if !IN_JUL19
         spawn_index = rubsys->spawn_index;
+#endif
     }
 
+#if IN_JUL19
+    void rubble_chunk::remove(rubble_system* rubsys)
+#else
     void rubble_chunk::remove()
+#endif
     {
         deactivate();
-        rubsys->rubble_chunks.erase(rubsys->rubble_chunks.get_iterator(this));
+        rubble_system::chunk_list::node_type* it = rubsys->rubble_chunks.get_iterator(this);
+        rubsys->rubble_chunks.erase(it);
     }
 
+#if !IN_JUL19
     void rubble_chunk::vanish()
     {
         if (!(flags & 0x2)) {
@@ -1113,8 +1476,13 @@ namespace z
 
         smash(true);
     }
+#endif
 
+#if IN_JUL19
+    void rubble_chunk::smash()
+#else
     void rubble_chunk::smash(bool reward)
+#endif
     {
         if (flags & 0x2) {
             return;
@@ -1122,6 +1490,7 @@ namespace z
 
         flags |= 0x2;
         ent.flags = 0;
+#if !IN_JUL19
         ent.moreFlags = 0;
         ent.chkby = k_XENT_COLLTYPE_NONE;
         ent.penby = k_XENT_COLLTYPE_NONE;
@@ -1145,8 +1514,10 @@ namespace z
         if (reward) {
             rubsys->try_spawn_pickup(center, cfg->radius == -1.0f ? 0.5f : cfg->radius);
         }
+#endif
     }
 
+#if !IN_JUL19
     void rubble_chunk::motivate()
     {
         if (!(flags & 0x3)) {
@@ -1185,7 +1556,6 @@ namespace z
         xGridCheckBound(colls_grid, bound, bound.qcd, cb);
     }
 
-#if !IN_JUL19
     bool rubble_chunk::check_surface_damage()
     {
         if (!physics->had_collision()) {
@@ -1217,9 +1587,7 @@ namespace z
             hellspawn.heat_absorb = 0.0f;
             hellspawn.driver = NULL;
             hellspawn.props = &tweak::rubble_chunk::burn::props;
-#if !IN_JUL19
             ((zFire::property_set*)hellspawn.props)->sound_group = xSndMgrGetSoundGroup(xStrHash("FIRE_SGRP"));
-#endif
             zFire::emit(hellspawn);
 
             if (rubsys->burn_sound != ISND_INVALID_SND_GROUP_HANDLE) {
@@ -1232,9 +1600,16 @@ namespace z
     }
 #endif
 
+#if IN_JUL19
+    void rubble_chunk::bound_update_callback(xEnt* ent, xVec3* pos) // GUESSED NAME
+#else
     void rubble_chunk::bound_update_callback(xEnt* ent, xVec3*)
+#endif
     {
         get_chunk(ent);
+#if IN_JUL19
+        ent->bound.sph.center = *pos;
+#endif
         xBoundUpdate(&ent->bound);
         zGridUpdateEnt(ent);
     }
@@ -1247,7 +1622,9 @@ namespace z
     {
         rubble_chunk* chunk = get_chunk(ent);
         chunk->flags &= ~0x1;
-#if !IN_JUL19
+#if IN_JUL19
+        chunk->smash();
+#else
         if (impact) {
             chunk->smash(false);
         } else {
@@ -1257,7 +1634,11 @@ namespace z
         return 0;
     }
 
+#if IN_JUL19
+    void rubble_chunk::event_handler_callback(xBase*, xBase* to, U32 event, const F32*, xBase*, U32)
+#else
     void rubble_chunk::event_handler_callback(xBase* from, xBase* to, U32 event, const F32*, xBase*, U32)
+#endif
     {
         rubble_chunk* chunk = get_chunk(to);
         switch (event) {
@@ -1269,12 +1650,18 @@ namespace z
                 zThrowableSystemDestroy(&chunk->ent, true);
 #endif
             } else {
+#if IN_JUL19
+                chunk->smash();
+#else
                 chunk->hitby(from);
+#endif
             }
             break;
         case eEventPickup:
             chunk->flags |= 0x1;
+#if !IN_JUL19
             chunk->motivate_above();
+#endif
             break;
         }
     }
@@ -1282,7 +1669,12 @@ namespace z
     rubble_system::chunk_list::node_type* rubble_system::find_stale_chunk() const
     {
         const xMat4x3& cam_mat = globals.cam->mat;
+#if IN_JUL19
+        F32 px = cam_mat.at.x, py = cam_mat.at.y, pz = cam_mat.at.z;
+        F32 pdist = cam_mat.pos.x * px + cam_mat.pos.y * py + cam_mat.pos.z * pz;
+#else
         F32 px = cam_mat.pos.x, py = cam_mat.pos.y, pz = cam_mat.pos.z;
+#endif
         chunk_list::node_type* farthest = rubble_chunks.end();
         F32 farthest_dist2 = -HUGE;
 
@@ -1294,11 +1686,21 @@ namespace z
                 break;
             }
 
+#if IN_JUL19
+            if (chunk.locked() || chunk.moving()) {
+#else
             if (chunk.throw_locked() || chunk.moving()) {
+#endif
                 continue;
             }
 
             const xVec3& center = chunk.get_center();
+#if IN_JUL19
+            F32 dist2 = center.x * px + center.y * py + center.z * pz;
+            if (dist2 < pdist) {
+                break;
+            }
+#else
             F32 radius = chunk.get_radius();
             RwSphere sphere;
             sphere.center = (const RwV3d&)center;
@@ -1309,6 +1711,7 @@ namespace z
 
             F32 dx = center.x - px, dy = center.y - py, dz = center.z - pz;
             F32 dist2 = xsqr(dx) + xsqr(dy) + xsqr(dz);
+#endif
             if (dist2 > farthest_dist2) {
                 farthest = it;
                 farthest_dist2 = dist2;
@@ -1348,6 +1751,7 @@ namespace z
         chunk.launch(loc, vel, rot_axis, rot_vel);
     }
 
+#if !IN_JUL19
     void rubble_system::count_pickups(S32& health_pickups, S32& power_pickups) const
     {
         health_pickups = power_pickups = 0;
@@ -1436,5 +1840,6 @@ namespace z
             pickup_time = 0.0f;
         }
     }
+#endif
 
 } // namespace z
