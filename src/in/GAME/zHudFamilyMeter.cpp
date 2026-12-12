@@ -6,8 +6,10 @@
 
 namespace zHud
 {
+#if !IN_JUL19
     static F32 fMinHealthBar = 0.0f;
     static F32 fMaxHealthBar = 1.0f;
+#endif
 
     FamilyMeter::FamilyMeter()
         : hud_element(), m_pHealthImage(NULL), m_pHeadImage(NULL), m_fHealthCurrent(1.0f),
@@ -52,7 +54,11 @@ namespace zHud
                                        xhud::image_widget::BLEND);
         m_pHealthImage->set_layer_value(1, 1.0f);
         m_pHealthImage->set_layer_alpha(1, 1.0f);
+#if IN_JUL19
+        m_pHealthImage->set_layer_minmax(1, 0.06f, 0.94f);
+#else
         m_pHealthImage->set_layer_minmax(1, fMinHealthBar, fMaxHealthBar);
+#endif
 
         m_pHeadImage->init_layers(HEAD_NUM_LAYERS, 12, 18);
 
@@ -147,31 +153,41 @@ namespace zHud
             m_pHeadImage->set_layer_alpha(HEAD_FROZONE, 1.0f);
             m_pHeadImage->set_layer_alpha(HEAD_MRS_I, 0.0f);
             m_pHeadImage->set_layer_alpha(HEAD_DASH_VIOLET, 0.0f);
+#if !IN_JUL19
             fMinHealthBar = 0.08f;
             fMaxHealthBar = 0.94f;
             m_pHealthImage->set_layer_minmax(1, fMinHealthBar, fMaxHealthBar);
+#endif
             break;
         case HEAD_MRS_I:
             m_pHeadImage->set_layer_alpha(HEAD_FROZONE, 0.0f);
             m_pHeadImage->set_layer_alpha(HEAD_MRS_I, 1.0f);
             m_pHeadImage->set_layer_alpha(HEAD_DASH_VIOLET, 0.0f);
+#if !IN_JUL19
             fMinHealthBar = 0.14f;
             fMaxHealthBar = 0.94f;
             m_pHealthImage->set_layer_minmax(1, fMinHealthBar, fMaxHealthBar);
+#endif
             break;
         case HEAD_DASH_VIOLET:
             m_pHeadImage->set_layer_alpha(HEAD_FROZONE, 0.0f);
             m_pHeadImage->set_layer_alpha(HEAD_MRS_I, 0.0f);
             m_pHeadImage->set_layer_alpha(HEAD_DASH_VIOLET, 1.0f);
+#if !IN_JUL19
             fMinHealthBar = 0.16f;
             fMaxHealthBar = 0.94f;
             m_pHealthImage->set_layer_minmax(1, fMinHealthBar, fMaxHealthBar);
+#endif
             break;
         }
     }
 
     void FamilyMeter::set_health(F32 HealthPercent)
     {
+#if IN_JUL19
+        m_pHealthImage->set_layer_value(1, 1.0f - HealthPercent);
+#else
         m_pHealthImage->set_layer_value(1, HealthPercent);
+#endif
     }
 } // namespace zHud
