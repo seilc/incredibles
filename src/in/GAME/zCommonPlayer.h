@@ -105,7 +105,11 @@ struct zCommonPlayer : zPlayer
     };
 
     bool has_picked_up_incredimeter;
+#if IN_JUL19
+    bool has_grabbed_ledge;
+#else
     bool has_picked_up_health;
+#endif
     bool has_grabbed_zipline;
     zTurret* turret;
     zKaboomMinigame* kaboomMinigame;
@@ -202,7 +206,42 @@ public:
     F32 hitTimer;
     S32 hitJuggleCount;
 #if IN_JUL19
-    U8 unk8F4[0x638];
+    // GUESSED NAMES
+    xVec3 ledgeIdleTran;
+    F32 ledgeUpForward;
+    xVec3 ledgeUpTran[120];
+    S32 ledgeUpTranCount;
+    F32 ledgeTimer;
+
+    struct
+    {
+        F32 characterHeight;
+        F32 characterForward;
+        xVec3 playerToLedge;
+        S32 shimmyDir; // GUESSED NAME
+        F32 shimmySpeed;
+        // GUESSED NAMES
+        xVec3 flipUpStart;
+        F32 turnTime;
+        F32 flipUpTime;
+
+        F32 delay;
+        F32 flipUpForward; // GUESSED NAME
+        xVec3 startPos; // GUESSED NAME
+        xVec3 grab_position;
+        // GUESSED NAMES
+        xVec3 landPos;
+        F32 startYaw;
+        F32 endYaw;
+        xVec3 animPos;
+
+        U16 allowedToMove;
+        U8 inLedgeAnim;
+        U8 landingValid; // GUESSED NAME
+        U8 foundValidLedge;
+    } ledge;
+    F32 ledgeAwayJumpHorizontalSpeed;
+    xEnt* ledge_grab_entity;
 #endif
 
 private:
@@ -306,6 +345,60 @@ public:
     }
 
 #if IN_JUL19
+    void Init_Ledge();
+    bool LedgeMove(F32 dt);
+    void LedgeTestEnemyAboveNone();
+    void LedgeTestEnemyAbove(xEnt* enemy);
+    void Update_LedgeTestEnemyAbove(F32 dt);
+    bool LedgeTestLandingPosition(F32 dt);
+    void Update_Ledge(F32 dt);
+    void Update_LedgeFlipUp(F32 dt);
+    bool Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3& centerPos, xVec3& horizontalDirection);
+    void Update_MiscDamage(F32 dt);
+    void LedgeMatrixManipulator(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone);
+    void LedgeJumpMatrixManipulator(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone);
+    void LedgeGrabMatrixManipulator(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone);
+    void LedgeDownMatrixManipulator(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone);
+    void LedgeUpMatrixManipulator(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone);
+    U32 LedgeUpCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeJumpAwayCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeDownCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeThrowCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeThrowGrabCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeDownCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeJumpUpCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeJumpAwayCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeThrowCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeThrowDoneCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeGrabUpCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeLeftCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeLeftDoneCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeRightCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeRightDoneCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LedgeJumpUpCheck(xAnimTransition* tran, xAnimSingle* anim);
+
+    static void anLedgeMatrixManipulator(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone) { ((zCommonPlayer*)play->Object)->LedgeMatrixManipulator(play, quat, tran, bone); }
+    static void anLedgeJumpMatrixManipulator(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone) { ((zCommonPlayer*)play->Object)->LedgeJumpMatrixManipulator(play, quat, tran, bone); }
+    static void anLedgeGrabMatrixManipulator(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone) { ((zCommonPlayer*)play->Object)->LedgeGrabMatrixManipulator(play, quat, tran, bone); }
+    static void anLedgeDownMatrixManipulator(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone) { ((zCommonPlayer*)play->Object)->LedgeDownMatrixManipulator(play, quat, tran, bone); }
+    static void anLedgeUpMatrixManipulator(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone) { ((zCommonPlayer*)play->Object)->LedgeUpMatrixManipulator(play, quat, tran, bone); }
+    static U32 anLedgeUpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeUpCheck(tran, anim); }
+    static U32 anLedgeJumpAwayCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeJumpAwayCheck(tran, anim); }
+    static U32 anLedgeDownCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeDownCheck(tran, anim); }
+    static U32 anLedgeThrowCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeThrowCheck(tran, anim); }
+    static U32 anLedgeThrowGrabCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeThrowGrabCheck(tran, anim); }
+    static U32 anLedgeDownCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeDownCB(tran, anim); }
+    static U32 anLedgeJumpUpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeJumpUpCB(tran, anim); }
+    static U32 anLedgeJumpAwayCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeJumpAwayCB(tran, anim); }
+    static U32 anLedgeThrowCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeThrowCB(tran, anim); }
+    static U32 anLedgeThrowDoneCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeThrowDoneCB(tran, anim); }
+    static U32 anLedgeGrabUpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeGrabUpCB(tran, anim); }
+    static U32 anLedgeLeftCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeLeftCheck(tran, anim); }
+    static U32 anLedgeLeftDoneCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeLeftDoneCheck(tran, anim); }
+    static U32 anLedgeRightCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeRightCheck(tran, anim); }
+    static U32 anLedgeRightDoneCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeRightDoneCheck(tran, anim); }
+    static U32 anLedgeJumpUpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeJumpUpCheck(tran, anim); }
+
     void LedgeThrowHandPos(xVec3& pos);
     xEnt* GetLedgeThrownNPC() { return ledgeThrownNPC; }
     void NPCLedgeThrown() { ledgeThrownNPC = NULL; }
@@ -333,7 +426,9 @@ public:
     virtual void PostRenderCleanup();
     virtual void Move(xScene* s, F32 dt, xEntFrame* frame);
     bool GotoInteraction(zInteraction* action, pointer_asset* pointer);
+#if !IN_JUL19
     void StopInteraction(zInteraction* action);
+#endif
     void FindAttackAimTarget();
     virtual void HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
     virtual void StoreCheckPoint();
@@ -347,7 +442,11 @@ public:
     virtual S16 GetMaximumIncrediPower() const { return 100; }
     virtual S32 EnvCollision(xSweptSphere* sphere, xEnv*);
     virtual bool Damage(const zCombatDamageInfo& damageInfo);
+#if IN_JUL19
+    virtual bool CanTakeDamage() const;
+#else
     virtual bool CanTakeDamage() const { return globals.player.g.TakeDamage != 0; }
+#endif
     bool IsBadlyHurt() const { return GetCombat()->currentHitPoints <= GetCombat()->maximumHitPoints / 4; }
 #if IN_JUL19
     virtual bool GiveHealth(S32 hitPoints);
@@ -568,8 +667,17 @@ public:
 #endif
     void Set_usingPower() { uCommonPlayerFlags |= (1 << 8); }
 #if IN_JUL19
+    void Set_upCloseAndPersonal(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 0)) : (uCommonPlayerFlags &= ~(1 << 0)); }
+    void Set_turning(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 1)) : (uCommonPlayerFlags &= ~(1 << 1)); }
+    void Set_nearEnemy(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 2)) : (uCommonPlayerFlags &= ~(1 << 2)); }
+    void Set_nearEnemyPrevious(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 3)) : (uCommonPlayerFlags &= ~(1 << 3)); }
+    void Set_comboDispatched(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 4)) : (uCommonPlayerFlags &= ~(1 << 4)); }
+    void Set_comboFirst(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 5)) : (uCommonPlayerFlags &= ~(1 << 5)); }
+    void Set_stopping(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 6)) : (uCommonPlayerFlags &= ~(1 << 6)); }
+    void Set_stopAiming(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 7)) : (uCommonPlayerFlags &= ~(1 << 7)); }
     void Set_buttonHolding(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 8)) : (uCommonPlayerFlags &= ~(1 << 8)); }
     void Set_chargeStarted(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 9)) : (uCommonPlayerFlags &= ~(1 << 9)); }
+    void Set_usingPower(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 10)) : (uCommonPlayerFlags &= ~(1 << 10)); }
     void Set_turretTime(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 11)) : (uCommonPlayerFlags &= ~(1 << 11)); }
     void Set_needStandUpSpeed(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 12)) : (uCommonPlayerFlags &= ~(1 << 12)); }
 #else

@@ -280,4 +280,16 @@ inline F32 xAnimFileRawTime(xAnimFile* afile, F32 time)
     return afile->TimeOffset + time;
 }
 
+#if IN_JUL19
+inline F32 xAnimGetCurrentTimePercent(xAnimSingle* single)
+{
+    return single->Time / single->State->Data->Duration;
+}
+
+inline F32 xAnimGetCurrentTimePercent(xAnimPlay* play)
+{
+    return xAnimGetCurrentTimePercent(play->Single);
+}
+#endif
+
 #endif

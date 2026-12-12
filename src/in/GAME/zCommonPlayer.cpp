@@ -21,12 +21,22 @@
 #include "zNPCCommon.h"
 #include "zOtherAsset.h"
 #include "zPickup.h"
+#if IN_JUL19
+#include "zReticle.h"
+#endif
 #include "zRocket.h"
 #include "zScene.h"
 #include "zSurface.h"
 #include "zThrowableSystem.h"
 #include "zTurret.h"
+#if IN_JUL19
+#include "zTransient.h"
+#endif
 #include "zUIIncredibles.h"
+#if IN_JUL19
+#include "iAnim.h"
+#include "iAnimSKB.h"
+#endif
 #include "xCM.h"
 #include "xCollideSweptSphere.h"
 #include "xDecal.h"
@@ -124,6 +134,59 @@ xRumble::effect** SetupRumbleEffects(const RumbleParams* params, S32 count)
     return effects;
 }
 
+#if IN_JUL19
+class BoundHitsObject
+{
+    const xSphere* sphere;
+    bool* done;
+
+public:
+    BoundHitsObject(const xSphere* _sphere, bool* _done) : sphere(_sphere), done(_done) {}
+
+    bool operator()(xEnt& ent) const
+    {
+        if (ent.baseType != eBaseTypePlayer && (ent.chkby & k_XENT_COLLTYPE_PC)) {
+            xCollis collis;
+            collis.flags = 0;
+            xSphereHitsBound(sphere, &ent.bound, &collis);
+            if (collis.flags & k_HIT_IT) {
+                *done = true;
+                return false;
+            }
+        }
+
+        return true;
+    }
+};
+
+bool SphereCollideCheck(const xSphere* sphere)
+{
+    xCollis collis;
+    collis.flags = 0;
+    xSphereHitsEnv(sphere, globals.sceneCur->env, &collis);
+    if (collis.flags & k_HIT_IT) {
+        return true;
+    }
+
+    xBound tempBound;
+    tempBound.type = k_XBOUNDTYPE_SPHERE;
+    xQuickCullForSphere(&tempBound.qcd, sphere);
+    tempBound.sph = *sphere;
+
+    bool hitIt = false;
+    BoundHitsObject callback(sphere, &hitIt);
+    xGridCheckBound(npcs_grid, tempBound, tempBound.qcd, callback);
+    if (!hitIt) {
+        xGridCheckBound(colls_grid, tempBound, tempBound.qcd, callback);
+    }
+    if (!hitIt) {
+        xGridCheckBound(colls_oso_grid, tempBound, tempBound.qcd, callback);
+    }
+
+    return hitIt;
+}
+#endif
+
 bool lowHealth(void* context, zHud::TextureFlasher* pFlasher)
 {
     zCommonPlayer* pPlayer = (zCommonPlayer*)context;
@@ -145,6 +208,31 @@ S32 envCollisionCB(xEnt* ent, xSweptSphere* sphere, xEnv* env)
 }
 } // namespace
 
+#if IN_JUL19
+void jump_ledge::Init(zCommonPlayer* p, const char* n)
+{
+    jump::Init(p, n);
+
+    char temp[100];
+    sprintf(temp, "%sJumpCheckDelay", name);
+    player->GetParameter(temp, &check_delay, 0.25f);
+}
+
+bool jump_ledge::Check()
+{
+    return (xEntGetAnimFlags(player) & 0x400) && jump::Check();
+}
+
+bool jump_ledge::ShouldCheckLedge()
+{
+    return time > check_delay;
+}
+#endif
+
+#if IN_JUL19
+bool gInfinitePower;
+static zNPC::light_dust::config ledge_dirt_config;
+#endif
 static zNPC::light_dust::config dust_config;
 static z::smoke_trail::smoke_config smoke_settings;
 
@@ -202,6 +290,9 @@ void zCommonPlayer::Init(xEntAsset* asset)
     smoke_settings.START_ALPHA = 0.2f;
     smoke_settings.VELOCITY_RANDOM = 2.0f;
 
+#if IN_JUL19
+    zNPC::light_dust::setup();
+#endif
     dust_config = zNPC::light_dust::default_config;
     dust_config.emit_rate = 300.0f;
     dust_config.fade_start = 0.2f;
@@ -216,6 +307,23 @@ void zCommonPlayer::Init(xEntAsset* asset)
     dust_config.velocity_min = 9.0f;
     dust_config.velocity_max = 7.0f;
 
+#if IN_JUL19
+    ledge_dirt_config = zNPC::light_dust::default_config;
+    ledge_dirt_config.emit_rate = 100.0f;
+    ledge_dirt_config.glow = 1.0f;
+    ledge_dirt_config.gravity = 2.0f;
+    ledge_dirt_config.max_life = 0.7f;
+    ledge_dirt_config.max_rot = 15.0f;
+    ledge_dirt_config.max_size = 0.1f;
+    ledge_dirt_config.min_life = 0.5f;
+    ledge_dirt_config.min_rot = -15.0f;
+    ledge_dirt_config.min_size = 0.1f;
+    ledge_dirt_config.size_delta = 0.5f;
+    ledge_dirt_config.slow = 0.0f;
+    ledge_dirt_config.velocity_min = 0.5f;
+    ledge_dirt_config.velocity_max = 0.5f;
+#endif
+
     pIncredimeter->m_DotFlasher.setCallback(lowHealth, this);
     pIncredimeter->m_HealthFlasher.setCallback(lowHealth, this);
 
@@ -225,6 +333,11 @@ void zCommonPlayer::Init(xEntAsset* asset)
     normal_jump.Init(this, "Normal");
     slide_jump.Init(this, "Slide");
     swing_jump.Init(this, "Swing");
+#if IN_JUL19
+    ledge_up_jump.Init(this, "LedgeUp");
+    ledge_away_jump.Init(this, "LedgeAway");
+    ledge_away_jump.SetButton(k_XPAD_B);
+#endif
     SetJump(NULL);
 
     Init_AttackTable();
@@ -232,10 +345,18 @@ void zCommonPlayer::Init(xEntAsset* asset)
         zAnimCacheCreateData(attackTableStates, attackTableStateCount, model->Anim);
     }
     Init_Combat();
+#if IN_JUL19
+    Init_Ledge();
+#endif
 
     stepfx.Init_StepFX();
 
     collisionMasterRadius = 0.55f;
+#if IN_JUL19
+    left_hand_bone_index = 0;
+    ledgeThrownNPC = NULL;
+    gInfinitePower = false;
+#endif
 }
 
 void zCommonPlayer::SceneSetup()
@@ -248,6 +369,10 @@ void zCommonPlayer::SceneSetup()
 
 void zCommonPlayer::Reset()
 {
+#if IN_JUL19
+    ledge_dirt_time = 0.0f;
+    ledge_dirt_wait = 0.0f;
+#endif
     dust_emit_time = 0.1f;
     dust_time = 0.0f;
     dust_emit_remaining = 0.0f;
@@ -269,8 +394,13 @@ void zCommonPlayer::Reset()
     incrediPower = 0;
     powerToTake = 0.0f;
     comboWorkingInput = (zAttackTableInput)0;
+#if IN_JUL19
+    Set_comboDispatched(false);
+    Set_comboFirst(true);
+#else
     Clear_comboDispatched();
     Set_comboFirst();
+#endif
     comboWaitAnimation = NULL;
     comboCurrentState = NULL;
     comboSectionStart = 0;
@@ -285,12 +415,19 @@ void zCommonPlayer::Reset()
     speed = 0;
     Set_nearEnemy(false);
     extraIdleTimer = 0.0f;
+#if IN_JUL19
+    idleAnimationTimer = 0.0f;
+#endif
     walkLerp = 0.0f;
     runTimer = 0.0f;
     turnInPlaceTimer = 0.0f;
     lastMag = 0.0f;
     lastAngle = 0.0f;
+#if IN_JUL19
+    Set_stopping(false);
+#else
     Clear_stopping();
+#endif
 
     numExtraSpheres = 0;
 
@@ -324,21 +461,40 @@ void zCommonPlayer::Reset()
 
     BoundUpdate(&frame->mat.pos);
 
+#if IN_JUL19
+    Set_upCloseAndPersonal(true);
+#else
     Set_upCloseAndPersonal();
+#endif
     zCamGetDefault()->set_rest_dist(3.5f, false, 0.0f);
 
     lockTurnTimer = 0.0f;
     attackAimTarget = NULL;
     extraAttackVel = 0.0f;
+#if IN_JUL19
+    Set_stopAiming(false);
+#else
     Clear_stopAiming();
+#endif
     triggeredAnimIndex = 4;
 
     currAction = NULL;
 
     has_picked_up_incredimeter = false;
+#if IN_JUL19
+    has_grabbed_ledge = false;
+#else
     has_picked_up_health = false;
+#endif
     has_grabbed_zipline = false;
 }
+
+#if IN_JUL19
+void zCommonPlayer::AttackHit()
+{
+    RumbleForDamage(GetCombat()->runningAttack->damage);
+}
+#endif
 
 void zCommonPlayer::RumbleForDamage(S32 damage)
 {
@@ -350,20 +506,20 @@ void zCommonPlayer::RumbleForDamage(S32 damage)
     }
 }
 
-#if IN_JUL19
-void zCommonPlayer::AttackHit()
-#else
+#if !IN_JUL19
 void zCommonPlayer::AttackHit(bool)
-#endif
 {
     RumbleForDamage(GetCombat()->runningAttack->damage);
 }
+#endif
 
 void zCommonPlayer::Update(F32 dt)
 {
+#if !IN_JUL19
     if (incrediPower < 0) {
         incrediPower = 0;
     }
+#endif
 
     if ((globals.player.ControlOff & ~CONTROL_OWNER_INTERACTION) || globals.cmgr) {
         globals.player.ControlOffTimer = 1.0f;
@@ -382,6 +538,18 @@ void zCommonPlayer::Update(F32 dt)
     }
 
     last_dt = dt;
+#if IN_JUL19
+    bool nearEnemy = Get_nearEnemy(); // GUESSED NAME
+    bool nearEnemyPrevious = Get_nearEnemyPrevious(); // GUESSED NAME
+    if (nearEnemy != nearEnemyPrevious) {
+        if (nearEnemy) {
+            pOneLinerSys->Inform(eOL_ENEMY_IN_RANGE, (void*)NULL, -1.0f);
+        } else {
+            pOneLinerSys->Inform(eOL_ENEMY_OUT_OF_RANGE, (void*)NULL, -1.0f);
+        }
+        Set_nearEnemyPrevious(nearEnemy);
+    }
+#endif
     Update_CommonTimers(dt);
 
     zPickup::TryBeGrabbedAll();
@@ -389,6 +557,9 @@ void zCommonPlayer::Update(F32 dt)
     Update_MoveSupression(dt);
 
     zPlayer::Update(dt);
+#if IN_JUL19
+    Update_MiscDamage(dt);
+#endif
 
     if (!turret) {
         pIncredimeter->set((F32)GetCurrentHitPoints() / GetMaximumHitPoints(),
@@ -401,19 +572,48 @@ void zCommonPlayer::Update(F32 dt)
     zCombat* combat = GetCombat();
     zAttackTableState* attack = combat->FindAttackState(model->Anim->Single->State->ID);
     if (!combat->runningAttack && !attack) {
+#if IN_JUL19
+        Set_usingPower(false);
+#else
         Clear_usingPower();
+#endif
     } else if ((combat->runningAttack &&
                 (combat->runningAttack->drainRate > 0.00001f || (combat->runningAttack->flags & 0x40))) ||
                (attack && (attack->drainRate > 0.00001f || (attack->flags & 0x40)))) {
+#if IN_JUL19
+        Set_usingPower(true);
+#else
         Set_usingPower();
+#endif
     }
+
+#if IN_JUL19
+    if ((&ledge_up_jump != GetJump() || ledge_up_jump.ShouldCheckLedge()) &&
+        (&ledge_away_jump != GetJump() || ledge_away_jump.ShouldCheckLedge())) {
+        Update_Ledge(dt);
+    }
+#endif
 
     if (!IsBadlyHurt()) {
         extraIdleTimer += dt;
     }
 
+#if IN_JUL19
+    if (xEntGetAnimFlags(this) & 0x2000000) {
+        idleAnimationTimer += dt;
+    } else {
+        idleAnimationTimer = 0.0f;
+    }
+
+    pOneLinerSys->Inform(eOL_IDLE, idleAnimationTimer > 0.0f, -1.0f);
+#endif
+
+#if IN_JUL19
+    bool running = (MoveInfo() & 0x4) != 0;
+#else
     U32 playerMove = MoveInfo();
     bool running = (playerMove & 0x4) != 0;
+#endif
 #if !IN_JUL19
     static F32 run_timer = 0.0f;
     if (model->Anim->Single->State->ID == xStrHash("Idle05") || model->Anim->Single->State->ID == xStrHash("Idle06")) {
@@ -464,16 +664,27 @@ bool HackSurfDamageCheck(const xSurface& surface, const zCombatDamageInfo& info)
     return false;
 }
 
+#if IN_JUL19
+inline void SurfDamageCheckSurface(zCommonPlayer* player, xSurface* surface, S32& max_damage, zHitSource& max_damage_type,
+                            S32& max_damage_entity, S32 entity)
+#else
 inline bool SurfDamageCheckSurface(zCommonPlayer* player, xSurface* surface, S32& max_damage, zHitSource& max_damage_type,
                             S32& max_damage_entity, S32 entity)
+#endif
 {
+#if IN_JUL19
+    if (surface->moprops) {
+#else
     if (surface && surface->moprops) {
+#endif
         zSurfAssetIN* surface_asset = ((zSurfaceProps*)surface->moprops)->asset;
         if (surface_asset && surface_asset->damage_amount > max_damage) {
             max_damage = surface_asset->damage_amount;
             max_damage_type = surface_asset->damage_type;
             max_damage_entity = entity;
+#if !IN_JUL19
             return true;
+#endif
         }
     }
 
@@ -481,10 +692,14 @@ inline bool SurfDamageCheckSurface(zCommonPlayer* player, xSurface* surface, S32
         max_damage = INSTANT_KILL_DAMAGE;
         max_damage_type = zHS_GENERAL;
         max_damage_entity = entity;
+#if !IN_JUL19
         return true;
+#endif
     }
 
+#if !IN_JUL19
     return false;
+#endif
 }
 } // namespace
 
@@ -500,46 +715,74 @@ void zCommonPlayer::SurfDamageCheck(F32)
 
     SurfDamageCheckSurface(this, floor_surface, max_damage, max_damage_type, max_damage_entity, 0);
     if (max_damage > 0) {
+#if IN_JUL19
+        zCombatDamage(this, zCombatDamageInfo(floor_surface, max_damage, max_damage_type, (zHitTarget)0, xVec3::m_Null,
+                                              frame->mat.pos, xVec3::m_Null));
+        hitTimer = 0.0f;
+#else
         zCombatDamageInfo dam(floor_surface, max_damage, max_damage_type, (zHitTarget)0, xVec3::m_Null, frame->mat.pos,
                               xVec3::m_Null);
         if (!HackSurfDamageCheck(*floor_surface, dam)) {
             zCombatDamage(this, dam);
             hitTimer = 0.0f;
         }
+#endif
     } else {
+#if !IN_JUL19
         xSurface* surface;
         xSurface* best_surface = NULL;
+#endif
 
         for (S32 i = collis->dyn_sidx; i < collis->dyn_eidx; i++) {
+#if IN_JUL19
+            SurfDamageCheckSurface(this, zSurfaceGetSurface(&collis->colls[i]), max_damage, max_damage_type,
+                                   max_damage_entity, i);
+#else
             surface = zSurfaceGetSurface(&collis->colls[i]);
             if (SurfDamageCheckSurface(this, surface, max_damage, max_damage_type, max_damage_entity, i)) {
                 best_surface = surface;
             }
+#endif
         }
 
         for (S32 i = collis->stat_sidx; i < collis->stat_eidx; i++) {
+#if IN_JUL19
+            SurfDamageCheckSurface(this, zSurfaceGetSurface(&collis->colls[i]), max_damage, max_damage_type,
+                                   max_damage_entity, i);
+#else
             surface = zSurfaceGetSurface(&collis->colls[i]);
             if (SurfDamageCheckSurface(this, surface, max_damage, max_damage_type, max_damage_entity, i)) {
                 best_surface = surface;
             }
+#endif
         }
 
         for (S32 i = collis->env_sidx; i < collis->env_eidx; i++) {
+#if IN_JUL19
+            SurfDamageCheckSurface(this, zSurfaceGetSurface(&collis->colls[i]), max_damage, max_damage_type,
+                                   max_damage_entity, i);
+#else
             surface = zSurfaceGetSurface(&collis->colls[i]);
             if (SurfDamageCheckSurface(this, surface, max_damage, max_damage_type, max_damage_entity, i)) {
                 best_surface = surface;
             }
+#endif
         }
 
         if (max_damage > 0) {
             xVec3 knockback = collis->colls[max_damage_entity].depen;
             knockback.normalize();
             knockback *= 4.0f;
+#if IN_JUL19
+            Damage(zCombatDamageInfo((xBase*)collis->colls[max_damage_entity].optr, max_damage, max_damage_type,
+                                     (zHitTarget)0, knockback, frame->mat.pos, xVec3::m_Null));
+#else
             zCombatDamageInfo dam((xBase*)collis->colls[max_damage_entity].optr, max_damage, max_damage_type,
                                   (zHitTarget)0, knockback, frame->mat.pos, xVec3::m_Null);
             if (!HackSurfDamageCheck(*best_surface, dam)) {
                 Damage(dam);
             }
+#endif
         }
     }
 }
@@ -630,7 +873,11 @@ void zCommonPlayer::Render()
 
 void zCommonPlayer::RenderCustomUI()
 {
+#if IN_JUL19
+    if (turret) {
+#else
     if (turret && !globals.cmgr) {
+#endif
         zTurret_RenderTarget(turret);
     }
 }
@@ -699,8 +946,13 @@ void zCommonPlayer::Move(xScene* s, F32 dt, xEntFrame* frame)
         }
     }
 
+#if IN_JUL19
+    if (!globals.player.bCheatMode && !Get_gravityDisabled() && (!Get_floor_collision() || floor_normal.y < 0.85f) &&
+        !(globals.player.SlideTrackSliding & 0x2) && !(xEntGetAnimFlags(this) & 0x400) && !GetJump() &&
+#else
     if (!globals.player.bCheatMode && !Get_gravityDisabled() && (!Get_floor_collision() || floor_normal.y < 0.85f) &&
         !(xEntGetAnimFlags(this) & 0x400) && !GetJump() &&
+#endif
         !(model->Anim->Single->State->Data->FileFlags & AnimFile_PhysicsKillVelY)) {
         frame->mode |= k_XENT_SET_VEL;
         frame->vel.y += globals.sceneCur->gravity * dt;
@@ -710,7 +962,13 @@ void zCommonPlayer::Move(xScene* s, F32 dt, xEntFrame* frame)
         ApplyAnimPhysics(dt);
     }
 
+#if IN_JUL19
+    if (!(globals.player.SlideTrackSliding & 0x2)) {
+        xEntApplyPhysics(this, sc, dt);
+    }
+#else
     xEntApplyPhysics(this, sc, dt);
+#endif
 
     xEnt* enemy = GetEnemyStandingOn(get_floor_entity());
     static bool pushed_player_last_frame = false;
@@ -731,7 +989,23 @@ void zCommonPlayer::Move(xScene* s, F32 dt, xEntFrame* frame)
 
     pushed_player_last_frame = shouldPushThisFrame;
 
+#if IN_JUL19
+    bool isHanging = xEntGetAnimFlags(this) & 0x400;
+    bool bLedgeMoving = false;
+    if (isHanging) {
+        bLedgeMoving = LedgeMove(dt);
+    }
+
+    if (bLedgeMoving) {
+        pOneLinerSys->Inform(eOL_LEDGE_MOVE, true, -1.0f);
+    } else {
+        pOneLinerSys->Inform(eOL_LEDGE_MOVE, 0, -1.0f);
+    }
+
+    if (!(xEntGetAnimFlags(this) & 0x400) && !(globals.player.SlideTrackSliding & 0x2)) {
+#else
     if (!(xEntGetAnimFlags(this) & 0x400)) {
+#endif
         Collide(sc, dt, 10.0f, 1.0f, 0.9f);
     }
 }
@@ -746,7 +1020,11 @@ bool zCommonPlayer::GotoInteraction(zInteraction* action, pointer_asset* pointer
 
     currAction = action;
 
+#if IN_JUL19
+    F32 toParam[4] = { 2.0f, 0.2f, 0.0f, 0.0f };
+#else
     F32 toParam[4] = { 2.0f, 0.5f, 0.0f, 0.0f };
+#endif
     zEntEvent(NULL, 0, this, eEventMoveToTarget, toParam, (xBase*)pointer);
 
 #if !IN_JUL19
@@ -756,6 +1034,7 @@ bool zCommonPlayer::GotoInteraction(zInteraction* action, pointer_asset* pointer
     return true;
 }
 
+#if !IN_JUL19
 void zCommonPlayer::StopInteraction(zInteraction* action)
 {
     if (action == currAction) {
@@ -765,6 +1044,7 @@ void zCommonPlayer::StopInteraction(zInteraction* action)
         currAction = NULL;
     }
 }
+#endif
 
 struct AttackAimCheckCB
 {
@@ -797,7 +1077,11 @@ struct AttackAimCheckCB
             return -1.0f;
         }
 
+#if IN_JUL19
+        if (xVec3Dot(&delta, dir) / dist < 0.8f) {
+#else
         if (xVec3Dot(&delta, dir) / dist < 0.75f) {
+#endif
             return -1.0f;
         }
 
@@ -818,9 +1102,13 @@ struct AttackAimCheckCB
             if (!((zNPC::common*)&ent)->punchable()) {
                 return true;
             }
+#if IN_JUL19
+        }
+#else
         } else if (ent.baseType != eBaseTypeOmnidroidal) {
             return true;
         }
+#endif
 
         F32 util = AimUtility((xVec3*)&ent.model->Mat->pos);
         if (util < bestUtil) {
@@ -889,18 +1177,24 @@ void zCommonPlayer::FindAttackAimTarget()
     xBound bound;
     xBoundFromSphere(bound, *(xVec3*)&model->Mat->pos, distLeft);
     xGridCheckBound(npcs_grid, bound, bound.qcd, checkCB);
+#if !IN_JUL19
     xGridCheckBound(colls_grid, bound, bound.qcd, checkCB);
+#endif
 
     if (checkCB.result) {
         attackAimTarget = checkCB.result;
 
         xVec3 delta;
+#if IN_JUL19
+        xVec3Sub(&delta, (xVec3*)&attackAimTarget->model->Mat->pos, (xVec3*)&model->Mat->pos);
+#else
         xVec3 climaxPos;
         xMat3x3RMulVec(&climaxPos, &frame->mat, &attack->climaxOffset);
         xVec3AddTo(&climaxPos, &frame->mat.pos);
 
         xVec3Sub(&delta, &climaxPos, (xVec3*)&attackAimTarget->model->Mat->pos);
         delta.y = 0.0f;
+#endif
 
         F32 leftOver = xVec3Length(&delta) - distLeft;
         leftOver += 5.0f * timeToClimax;
@@ -974,13 +1268,21 @@ void zCommonPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xB
         has_picked_up_incredimeter = true;
         return;
 
+#if !IN_JUL19
     case eEventFirstHealthPickup:
         has_picked_up_health = true;
         return;
+#endif
 
     case eEventFirstZipLine:
         has_grabbed_zipline = true;
         return;
+
+#if IN_JUL19
+    case eEventFirstLedgeGrab:
+        has_grabbed_ledge = true;
+        return;
+#endif
     }
 
     zPlayer::HandleEvent(from, toEvent, toParam, toParamWidget, toParamWidgetID);
@@ -1007,10 +1309,12 @@ S32 zCommonPlayer::EnvCollision(xSweptSphere* sphere, xEnv*)
 
     xSweptSphereGetResults(sphere);
 
+#if !IN_JUL19
     static xTWEAKABLE F32 up_thresh = 0.707f;
 
     if (xabs(sphere->worldNormal.y) > up_thresh)
         return FALSE;
+#endif
     if (floor_oid) {
         return sphere->oid != floor_oid;
     }
@@ -1023,13 +1327,19 @@ S32 zCommonPlayer::EnvCollision(xSweptSphere* sphere, xEnv*)
 
 bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
 {
+#if IN_JUL19
+    if (GetCurrentHitPoints() <= 0 || globals.player.bCheatMode || !globals.player.g.TakeDamage || globals.cmgr) {
+#else
     if (GetCurrentHitPoints() <= 0 || globals.player.bCheatMode || !globals.player.g.TakeDamage || Get_turretTime()) {
+#endif
         return false;
     }
 
+#if !IN_JUL19
     if (globals.sceneCur->sceneID == IDTAG('H','S','0','1') && zNPC::curHp <= 0 && damageInfo.damage < 100) {
         return false;
     }
+#endif
 
 #if IN_JUL19
     if (globals.player.ControlOffTimer > 0.0f) {
@@ -1040,17 +1350,17 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
     }
 
     zHitSource hitSource = damageInfo.source;
-#if IN_JUL19
-    bool force_knockback = hitSource == zHS_KNOCKBACK;
-#else
+#if !IN_JUL19
     bool force_knockback = (damageInfo.flags & 0x1) || hitSource == zHS_KNOCKBACK;
-#endif
     bool noJuggleDamage = true;
+#endif
     if (hitSource == zHS_LASERBEAM) {
         hitJuggleCount = 0;
+#if !IN_JUL19
         if (currentHitType == eHitType_None) {
             noJuggleDamage = false;
         }
+#endif
     }
 
     S32 damage = damageInfo.damage;
@@ -1065,7 +1375,6 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
         }
 #if !IN_JUL19
     }
-#endif
 
     if (xCMisRunning()) {
         damage = 0;
@@ -1074,12 +1383,15 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
     } else if (gCheats.halfDamage) {
         damage = 0.5f * damage;
     }
+#endif
 
     if (hitTimer > 0.0f) {
         if (hitJuggleCount >= MAX_JUGGLE_COUNT) {
             return false;
         }
+#if !IN_JUL19
         if (noJuggleDamage)
+#endif
             damage = 0;
         hitJuggleCount++;
     } else {
@@ -1117,6 +1429,14 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
     }
 
     switch (hitSource) {
+#if IN_JUL19
+    case zHS_MELEE_HIGH:
+    case zHS_MELEE_MID:
+    case zHS_MELEE_LOW:
+        pOneLinerSys->Inform(eOL_HIT, damage, -1.0f);
+        pOneLinerSys->Inform(eOL_HIT_BY_ENEMIES, damageInfo.from, -1.0f);
+        break;
+#endif
     case zHS_PROJECTILE:
         isLightHit = false;
         break;
@@ -1128,27 +1448,45 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
     case zHS_LASER:
     case zHS_LASERBEAM:
         smoke_emit_timer = MIN(MAX(smoke_emit_increment, smoke_emit_timer + smoke_emit_increment), max_smoke_emit_time);
+#if IN_JUL19
+        pOneLinerSys->Inform(eOL_ZAPPED, damage, -1.0f);
+#endif
         break;
 
     case zHS_EXPLOSION:
+#if IN_JUL19
+        pOneLinerSys->Inform(eOL_BOOMED, damage, -1.0f);
+#endif
         isLightHit = false;
         break;
 
     case zHS_FIRE:
+#if IN_JUL19
+        pOneLinerSys->Inform(eOL_BURNT, damage, -1.0f);
+#else
         smoke_emit_timer = MIN(MAX(smoke_emit_increment, smoke_emit_timer + smoke_emit_increment), max_smoke_emit_time);
+#endif
         break;
+#if IN_JUL19
+    case zHS_KNOCKBACK:
+        isLightHit = false;
+        break;
+#endif
     }
 
+#if !IN_JUL19
     if (force_knockback) {
         isLightHit = false;
     }
+#endif
 
 #if IN_JUL19
     if (globals.player.ControlOffTimer <= 0.0f && !turret) {
+        if (damageInfo.source != zHS_KNOCKBACK && damageInfo.from && xBaseIsEntity(damageInfo.from)) {
 #else
     if (globals.player.ControlOffTimer <= 0.0f && !turret && hitSource != zHS_INFINITE_FALL) {
-#endif
         if (!force_knockback && damageInfo.from && xBaseIsEntity(damageInfo.from)) {
+#endif
             xVec3Sub(&damageVec, (xVec3*)&model->Mat->pos, (xVec3*)&((xEnt*)damageInfo.from)->model->Mat->pos);
         } else {
             xVec3Copy(&damageVec, &damageInfo.knockback);
@@ -1168,7 +1506,11 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
             }
 
             xVec3Copy(&frame->vel, &damageVec);
+#if IN_JUL19
+            if (damageInfo.source != zHS_KNOCKBACK) {
+#else
             if (!force_knockback) {
+#endif
                 frame->vel.y = 0.0f;
                 F32 horiz = xVec3Length(&frame->vel);
                 if (horiz > EPSILON) {
@@ -1234,6 +1576,18 @@ bool zCommonPlayer::NeedsHealth() const
     return combat->currentHitPoints < combat->maximumHitPoints;
 }
 
+#if IN_JUL19
+void zCommonPlayer::SetTakeDamage(bool takeDamage)
+{
+    globals.player.g.TakeDamage = takeDamage;
+}
+
+bool zCommonPlayer::CanTakeDamage() const
+{
+    return hitTimer <= 0.0f && globals.player.ControlOffTimer <= 0.0f && globals.player.g.TakeDamage;
+}
+#endif
+
 bool zCommonPlayer::NeedsIncrediPower() const
 {
     return incrediPower < 100;
@@ -1280,6 +1634,12 @@ void zCommonPlayer::GiveIncrediPower(S16 amount, bool from_pickup)
 void zCommonPlayer::ParseIni()
 {
     zPlayer::ParseIni();
+#if IN_JUL19
+    GetParameter("Ledge.characterHeight", &ledge.characterHeight, 0.0f);
+    GetParameter("Ledge.characterForward", &ledge.characterForward, 0.9f);
+    ledge.characterForward = 0.55f;
+    GetParameter("Ledge.shimmySpeed", &ledge.shimmySpeed, 1.0f);
+#endif
 
     GetParameter("SurfAccelWalk", &surfAccelWalk, 4.0f);
     GetParameter("SurfAccelRun", &surfAccelRun, 8.0f);
@@ -1308,6 +1668,9 @@ void zCommonPlayer::ParseIni()
     GetParameterList("AnimRun", animRun, ARRAY_LENGTH(DEFAULT_ANIM), DEFAULT_ANIM);
     GetParameterList("AnimCrouch", animCrouch, ARRAY_LENGTH(DEFAULT_ANIM), DEFAULT_ANIM);
     GetParameterList("AnimSwim", animSwim, ARRAY_LENGTH(DEFAULT_ANIM), DEFAULT_ANIM);
+#if IN_JUL19
+    GetParameter("LedgeAwayJumpHorizontalSpeed", &ledgeAwayJumpHorizontalSpeed, 5.0f);
+#endif
 
     GetParameter("MoveAcceleration", &moveAcceleration, 10000.0f);
     GetParameter("MoveDeceleration", &moveDeceleration, 10000.0f);
@@ -1318,6 +1681,13 @@ void zCommonPlayer::ParseIni()
 
     GetParameter("MinimumRunTime", &minimumRunTime, -1.0f);
 }
+
+#if IN_JUL19
+void zCommonPlayer::SetEnemyIsNear(bool isNear)
+{
+    Set_nearEnemy(isNear);
+}
+#endif
 
 bool zCommonPlayer::IsSneaking() const
 {
@@ -1370,15 +1740,29 @@ bool zCommonPlayer::AdjustIncredimeter(F32 dt)
         continuous = false;
     }
 
+#if IN_JUL19
+    if (!zCombo_GetPowerMult()) {
+        powerToTake = 0.0f;
+        incrediPower = 100;
+        return false;
+    }
+#endif
+
     if (!zCombo_GetPowerMult()) {
         powerToTake = 0.0f;
         incrediPower = 100;
         return false;
     }
 
+#if IN_JUL19
+    if ((attack && (attack->drainRate > EPSILON || attack->drainRate < -EPSILON) && !(attack->flags & zASF_DRAIN_POWER)) ||
+        gInfinitePower) {
+        if (gInfinitePower) {
+#else
     if ((attack && (attack->drainRate > EPSILON || attack->drainRate < -EPSILON) && !(attack->flags & zASF_DRAIN_POWER)) ||
         gCheats.incredipower) {
         if (gCheats.incredipower) {
+#endif
             if (powerToTake < 0.0f) {
                 powerToTake = 0.0f;
             }
@@ -1433,8 +1817,13 @@ void zCommonPlayer::Update_Combo(F32 dt)
 {
     if (globals.player.ControlOff) {
         comboWorkingInput = zATI_NONE;
+#if IN_JUL19
+        Set_comboDispatched(false);
+        Set_comboFirst(true);
+#else
         Clear_comboDispatched();
         Set_comboFirst();
+#endif
         comboWaitAnimation = NULL;
         comboCurrentState = NULL;
         comboSectionStart = 0;
@@ -1443,7 +1832,11 @@ void zCommonPlayer::Update_Combo(F32 dt)
         comboCount = 0;
         attackAimTarget = NULL;
         extraAttackVel = 0.0f;
+#if IN_JUL19
+        Set_stopAiming(false);
+#else
         Clear_stopAiming();
+#endif
         return;
     }
 
@@ -1456,9 +1849,13 @@ void zCommonPlayer::Update_Combo(F32 dt)
         if (comboRunDelayTimer <= 0.0f) {
             comboRunDelayTimer = 0.0f;
             comboRunDelayFinished = true;
+#if IN_JUL19
+        }
+#else
         } else {
             sectionID = 1;
         }
+#endif
     }
 
     if ((sectionID == 3 || sectionID == 6) && jumpAttackDelayTimer > 0.0f) {
@@ -1472,7 +1869,11 @@ void zCommonPlayer::Update_Combo(F32 dt)
         comboCurrentState = astate;
         attackAimTarget = NULL;
         extraAttackVel = 0.0f;
+#if IN_JUL19
+        Set_stopAiming(false);
+#else
         Clear_stopAiming();
+#endif
 
         if ((comboCurrentState->UserFlags & 0x20000) && comboCurrentState->CallbackData &&
             *(F32*)comboCurrentState->CallbackData > model->Anim->Single->Time) {
@@ -1480,7 +1881,11 @@ void zCommonPlayer::Update_Combo(F32 dt)
         }
 
         if (sectionID != 2) {
+#if IN_JUL19
+            if (sectionID != 0 && sectionID != 3 && sectionID != 6) {
+#else
             if (sectionID != 3 && sectionID != 6) {
+#endif
                 comboRunDelayTimer = 0.25f;
             } else {
                 comboRunDelayTimer = 0.0f;
@@ -1500,8 +1905,13 @@ void zCommonPlayer::Update_Combo(F32 dt)
                 comboSectionCount = section->count;
             }
 
+#if IN_JUL19
+            Set_comboFirst(true);
+            Set_comboDispatched(false);
+#else
             Set_comboFirst();
             Clear_comboDispatched();
+#endif
             comboCount = 0;
             comboWaitAnimation = NULL;
         }
@@ -1531,7 +1941,11 @@ void zCommonPlayer::Update_Combo(F32 dt)
         }
 
         if (comboWorkingInput == zATI_NONE) {
+#if IN_JUL19
+            Set_comboFirst(false);
+#else
             Clear_comboFirst();
+#endif
         }
 
         if (!(globals.pad0->on & k_XPAD_D)) {
@@ -1611,8 +2025,352 @@ void zCommonPlayer::Update_CriticalCollisionCheck(F32)
     }
 }
 
-void zCommonPlayer::Update_CommonTimers(F32)
+#if IN_JUL19
+void zCommonPlayer::Update_Ledge(F32 dt)
 {
+    if (globals.player.bCheatMode) {
+        return;
+    }
+
+    Update_LedgeTestEnemyAbove(dt);
+
+    bool on_ledge_now = (xEntGetAnimFlags(this) & 0x400) != 0;
+    if (ledge.inLedgeAnim != on_ledge_now) {
+        if (on_ledge_now == true) {
+            zCamGetDefault()->track_target();
+        } else {
+            zCamGetDefault()->track_ground();
+        }
+
+        ledge.inLedgeAnim = on_ledge_now;
+    }
+
+    if (ledge.delay > 0.0f) {
+        Update_LedgeFlipUp(dt);
+        return;
+    }
+
+    if (ledgeTimer > 0.0f) {
+        ledgeTimer -= dt;
+        return;
+    }
+
+    U32 animFlags = xEntGetAnimFlags(this);
+    U32 animType = animFlags & 0xF; // GUESSED NAME
+    if (animType != 4 && animType != 7 && !(animFlags & 0x400)) {
+        return;
+    }
+
+    if (animFlags & 0x2000) {
+        return;
+    }
+
+    ledge.shimmyDir = 0;
+    if (xEntGetAnimFlags(this) & 0x400) {
+        if (globals.pad0->analog1.x < -64) {
+            ledge.shimmyDir = 1;
+        } else if (globals.pad0->analog1.x > 64) {
+            ledge.shimmyDir = 2;
+        }
+    }
+
+    ledge.allowedToMove = 0;
+    ledge.landingValid = 0;
+    if (xEntGetAnimFlags(this) & 0x400) {
+        ledge.landingValid = LedgeTestLandingPosition(dt);
+        if (!ledge.shimmyDir) {
+            return;
+        }
+    }
+
+    bool shimmying = ledge.shimmyDir != 0; // GUESSED NAME
+    xVec3 centerPos = frame->mat.pos - frame->mat.at * ledge.characterForward;
+    if (shimmying) {
+        centerPos -= frame->mat.up * ledge.characterHeight * 0.5f;
+    }
+
+    xVec3 horizontalDirection;
+    xVec3 oldPos = frame->mat.pos; // GUESSED NAME
+    if (ledge.shimmyDir) {
+        xVec3Copy(&horizontalDirection, &frame->mat.right);
+        xVec3SMul(&horizontalDirection, &horizontalDirection,
+                  dt * (ledge.shimmyDir == 1 ? ledge.shimmySpeed : -ledge.shimmySpeed));
+
+        xVec3 up = frame->mat.up; // GUESSED NAME
+        xVec3SMul(&up, &up, 0.6f);
+        xVec3Add(&up, &horizontalDirection, &up);
+        xVec3Add(&centerPos, &centerPos, &up);
+    }
+
+    xNearFloorPoly nfpoly;
+    nfpoly.box.upper.x = centerPos.x + 2.0f;
+    nfpoly.box.upper.y = centerPos.y + 2.8f;
+    nfpoly.box.upper.z = centerPos.z + 2.0f;
+    nfpoly.box.lower.x = centerPos.x - 2.0f;
+    nfpoly.box.lower.y = centerPos.y + 1.0f;
+    nfpoly.box.lower.z = centerPos.z - 2.0f;
+    nfpoly.floorDot = 0.866f;
+    nfpoly.facingDot = -1.0f;
+    nfpoly.facingVec = frame->mat.at;
+    xVec3Lerp(&nfpoly.center, &nfpoly.box.upper, &nfpoly.box.lower, 0.5f);
+
+    if (xSceneNearestFloorPoly(sc, &nfpoly, 0x10, 0x26)) {
+        if (!Update_LedgeHandleDetect(nfpoly, centerPos, horizontalDirection)) {
+            nfpoly.box.upper.x += 0.2f * frame->mat.at.x - 0.2f;
+            nfpoly.box.upper.z += 0.2f * frame->mat.at.z - 0.2f;
+            nfpoly.box.lower.x += 0.2f * frame->mat.at.x + 0.2f;
+            nfpoly.box.lower.z += 0.2f * frame->mat.at.z + 0.2f;
+            nfpoly.center.x += 0.2f * frame->mat.at.x;
+            nfpoly.center.z += 0.2f * frame->mat.at.z;
+
+            if (xSceneNearestFloorPoly(sc, &nfpoly, 0x10, 0x26)) {
+                Update_LedgeHandleDetect(nfpoly, centerPos, horizontalDirection);
+            }
+        }
+    }
+
+    if (ledge_dirt_time > 0.0f) {
+        if (ledge_dirt_time - dt <= 0.0f && ledge_dirt_wait < 0.0f) {
+            ledge_dirt_wait = ledge_dirt_wait_time;
+        }
+
+        ledge_dirt_wait -= dt;
+        if (ledge_dirt_wait < 0.0f) {
+            xVec3 velocity = (frame->mat.pos - frame->oldmat.pos) / dt;
+            xVec3 position = frame->mat.pos;
+            position.y += ledge.characterHeight;
+            position += frame->mat.at * ledge.characterForward;
+            position += frame->mat.right * ledge_dirt_offset;
+            zNPC::light_dust::emit(position, g_Y3, ledge_dirt_emit_remaining1, velocity, dt, &ledge_dirt_config);
+
+            position -= frame->mat.right * ledge_dirt_offset * 2.0f;
+            zNPC::light_dust::emit(position, g_Y3, ledge_dirt_emit_remaining2, velocity, dt, &ledge_dirt_config);
+        }
+    }
+
+    ledge_dirt_time -= dt;
+    if (!ledge.allowedToMove) {
+        frame->mat.pos = oldPos;
+    }
+}
+
+inline void xMat3x3RotateVec(xVec3& o, const xVec3& dir, const xVec3& v)
+{
+    o.x = dir.x * v.z;
+    o.z = dir.z * v.z;
+    o.x += dir.z * v.x;
+    o.z -= dir.x * v.z; // BUG: v.x intended
+    o.y = v.y;
+}
+
+// GUESSED NAMES: locals
+void zCommonPlayer::Update_LedgeFlipUp(F32 dt)
+{
+    F32 time = ledge.delay + dt;
+    if (dt > ledge.flipUpTime - ledge.delay) {
+        ledge.delay = 0.0f;
+    } else {
+        ledge.delay = time;
+    }
+
+    F32 t = MIN(time, ledge.flipUpTime) / ledge.flipUpTime;
+    F32 forward = ledge.characterForward * t;
+    ledge.flipUpForward = ledge.characterForward - forward;
+
+    if (ledgeUpTranCount) {
+        xStricmp(model->Anim->Single->State->Name, "LedgeUp01");
+
+        xVec3 dir;
+        xVec3Sub(dir, ledge.grab_position, ledge.startPos);
+        F32 len = xsqrt(dir.x * dir.x + dir.z * dir.z);
+        dir.x /= len;
+        dir.z /= len;
+
+        t *= ledgeUpTranCount - 1;
+        F32 frac = std::floorf(t);
+        S32 i = frac;
+        frac = t - frac;
+        if (i >= ledgeUpTranCount - 1) {
+            frac = 1.0f;
+            i--;
+        }
+
+        xVec3 tran;
+        xVec3Lerp(&tran, &ledgeUpTran[i], &ledgeUpTran[i + 1], frac);
+        tran.z += forward;
+        tran -= ledgeIdleTran;
+
+        xVec3 offset;
+        xMat3x3RotateVec(offset, ledge.playerToLedge, tran);
+        xVec3Add(frame->mat.pos, ledge.flipUpStart, offset);
+    } else {
+        xVec3Lerp(&frame->mat.pos, &ledge.startPos, &ledge.landPos, t);
+        frame->mat.pos.y += isin(M_PI * t);
+    }
+
+    frame->vel.x = 0.0f;
+    frame->vel.y = 0.0f;
+    frame->vel.z = 0.0f;
+
+    F32 turn = MIN(time / ledge.turnTime, 1.0f);
+    frame->rot.angle = ledge.startYaw + turn * (ledge.endYaw - ledge.startYaw);
+    xMat3x3Rot(&frame->mat, &frame->rot.axis, frame->rot.angle);
+}
+
+bool zCommonPlayer::Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3& centerPos, xVec3& horizontalDirection)
+{
+    xSurface* surface = nfpoly.optr ? nfpoly.mptr->Surf : zSurfaceGetSurface(nfpoly.oid);
+    if (!surface || !(((zSurfaceProps*)surface->moprops)->asset->phys_flags & k_ZSURFASSETBASE_GRABBABLE)) {
+        return false;
+    }
+
+    S32 firstPoint = nfpoly.nearedge % 3;
+    S32 secondPoint = (firstPoint + 1) % 3;
+    S32 thirdPoint = (secondPoint + 1) % 3;
+
+    xVec3 closestEdge;
+    xVec3Sub(&closestEdge, &nfpoly.vert[firstPoint], &nfpoly.vert[secondPoint]);
+    xVec3Normalize(&closestEdge, &closestEdge);
+
+    xVec3 up = { 0.0f, 1.0f, 0.0f }; // GUESSED NAME
+    xVec3Cross(&ledge.playerToLedge, &closestEdge, &up);
+
+    F32 neardx = nfpoly.nearpt.x - centerPos.x, neardz = nfpoly.nearpt.z - centerPos.z;
+    F32 nearmag = xsqrt(xsqr(neardx) + xsqr(neardz));
+    if (nearmag > 0.0000001f && (neardx * nfpoly.facingVec.x + neardz * nfpoly.facingVec.z) / nearmag > 0.2588f) {
+        S32 start = 0, end = 3;
+        if (ledge.shimmyDir == 1) {
+            start = 1;
+        } else if (ledge.shimmyDir == 2) {
+            end = 2;
+        }
+
+        xVec3 right_offset = up.cross(ledge.playerToLedge);
+        right_offset.safe_normalize(frame->mat.right);
+
+        bool failed = false;
+        for (S32 i = start; !failed && i < end; i++) {
+            xRay3 groundray;
+            xCollis groundcoll;
+            groundray.origin.x = centerPos.x;
+            groundray.origin.y = centerPos.y + ledge.characterHeight;
+            groundray.origin.z = centerPos.z;
+            groundray.origin += ledge.playerToLedge * ledge.characterForward;
+            right_offset *= (i - 1) * bound.sph.r;
+            groundray.origin += right_offset;
+            groundray.dir.x = 0.0f;
+            groundray.dir.y = -1.0f;
+            groundray.dir.z = 0.0f;
+            groundray.min_t = 0.0f;
+            groundray.max_t = 0.1f + 2.6f;
+            groundray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;
+
+            groundcoll.flags = 0;
+            groundcoll.dist = HUGE;
+            groundcoll.optr = NULL;
+            groundcoll.mptr = NULL;
+
+            xRayHitsSceneFlags(sc, &groundray, &groundcoll, 0x10, 0x26);
+
+            if (groundcoll.dist < HUGE) {
+                failed = true;
+            }
+        }
+
+        if (failed) {
+            return true;
+        }
+
+        xVec3 point = nfpoly.nearpt;
+        right_offset = nfpoly.vert[secondPoint] - nfpoly.vert[firstPoint];
+        right_offset.safe_normalize(frame->mat.right);
+        right_offset *= 0.4f;
+
+        xVec3 box_width = { 0.1f, 0.1f, 0.1f };
+        nfpoly.box.upper = point + right_offset + box_width;
+        nfpoly.box.lower = point + right_offset - box_width;
+        nfpoly.floorDot = 0.866f;
+        nfpoly.facingDot = -1.0f;
+        nfpoly.facingVec = frame->mat.at;
+        xVec3Lerp(&nfpoly.center, &nfpoly.box.upper, &nfpoly.box.lower, 0.5f);
+
+        if (!xSceneNearestFloorPoly(sc, &nfpoly, 0x10, 0x26)) {
+            return true;
+        }
+
+        surface = nfpoly.optr ? nfpoly.mptr->Surf : zSurfaceGetSurface(nfpoly.oid);
+        if (!surface || !(((zSurfaceProps*)surface->moprops)->asset->phys_flags & k_ZSURFASSETBASE_GRABBABLE)) {
+            return true;
+        }
+
+        nfpoly.box.upper = point - right_offset + box_width;
+        nfpoly.box.lower = point - right_offset - box_width;
+        nfpoly.floorDot = 0.866f;
+        nfpoly.facingDot = -1.0f;
+        nfpoly.facingVec = frame->mat.at;
+        xVec3Lerp(&nfpoly.center, &nfpoly.box.upper, &nfpoly.box.lower, 0.5f);
+
+        if (!xSceneNearestFloorPoly(sc, &nfpoly, 0x10, 0x26)) {
+            return true;
+        }
+
+        surface = nfpoly.optr ? nfpoly.mptr->Surf : zSurfaceGetSurface(nfpoly.oid);
+        if (!surface || !(((zSurfaceProps*)surface->moprops)->asset->phys_flags & k_ZSURFASSETBASE_GRABBABLE)) {
+            return true;
+        }
+
+        xVec3AddScaled(ledge.landPos, nfpoly.nearpt, ledge.playerToLedge, ledgeUpForward);
+        ledge.startPos = *xEntGetPos(this);
+        ledge.grab_position = point;
+        ledge.endYaw = xatan2(ledge.playerToLedge.x, ledge.playerToLedge.z);
+
+        xVec3 toFirst, toSecond, toThird;
+        xVec3Sub(&toFirst, &nfpoly.vert[firstPoint], &centerPos);
+        xVec3Sub(&toSecond, &nfpoly.vert[secondPoint], &centerPos);
+        xVec3Sub(&toThird, &nfpoly.vert[thirdPoint], &centerPos);
+
+        S32 count = (xsignbit(xVec3Dot(&toFirst, &ledge.playerToLedge))) +
+                    (xsignbit(xVec3Dot(&toSecond, &ledge.playerToLedge))) +
+                    (xsignbit(xVec3Dot(&toThird, &ledge.playerToLedge)));
+
+        if (count != 0 && count != 3) {
+            return true;
+        }
+
+        if (count > 0) {
+            xVec3Sub(&ledge.playerToLedge, &g_O3, &ledge.playerToLedge);
+        }
+
+        ledge.foundValidLedge = 1;
+        ledge.allowedToMove = ledge.shimmyDir != 0;
+        if (ledge.shimmyDir) {
+            frame->mode |= k_XENT_SET_POS;
+            frame->mat.pos += horizontalDirection;
+            if (ledge_dirt_time <= 0.0f) {
+                ledge_dirt_time = ledge_dirt_drop_time;
+            }
+        }
+
+        return true;
+    }
+
+    return false;
+}
+#endif
+
+#if IN_JUL19
+void zCommonPlayer::Update_CommonTimers(F32 dt)
+#else
+void zCommonPlayer::Update_CommonTimers(F32)
+#endif
+{
+#if IN_JUL19
+    if (globals.player.ControlOffTimer > 0.0f) {
+        globals.player.ControlOffTimer -= dt;
+        if (globals.player.ControlOffTimer < 0.0f)
+            globals.player.ControlOffTimer = 0.0f;
+    }
+#endif
 }
 
 void zCommonPlayer::EGenUpdate(F32)
@@ -1636,16 +2394,27 @@ void zCommonPlayer::BeginUpdate(F32 dt)
     Update_FlyCheatMode(dt);
     zPlayer::BeginUpdate(dt);
 
+#if !IN_JUL19
     xEntDriveUpdate(GetDrive(), sc, dt);
 
     BoundUpdate((xVec3*)&model->Mat->pos);
+#endif
 
     Update_Motion(dt);
 
     xVec3Sub(&update_motion, &frame->mat.pos, &frame->oldmat.pos);
     UpdatePlayerDrive(dt);
+#if IN_JUL19
+    xEntDriveUpdate(GetDrive(), sc, dt);
+#endif
 
+#if IN_JUL19
+    if (!(globals.player.SlideTrackSliding & 0x2)) {
+        Update_CriticalCollisionCheck(dt);
+    }
+#else
     Update_CriticalCollisionCheck(dt);
+#endif
 }
 
 void zCommonPlayer::Update_Camera(F32)
@@ -1660,11 +2429,19 @@ void zCommonPlayer::Update_Camera(F32)
     if (Get_upCloseAndPersonal()) {
         if (idleAnimationTimer < 2.0f) {
             cam->set_rest_dist(cam->get_rest_dist_default(), true, 0.0f);
+#if IN_JUL19
+            Set_upCloseAndPersonal(false);
+#else
             Clear_upCloseAndPersonal();
+#endif
         }
     } else if (idleAnimationTimer >= 2.0f) {
         cam->set_rest_dist(3.5f, false, 5.0f);
+#if IN_JUL19
+        Set_upCloseAndPersonal(true);
+#else
         Set_upCloseAndPersonal();
+#endif
     }
 }
 
@@ -1677,6 +2454,37 @@ void zCommonPlayer::Update_TurretState(F32 dt)
     }
 }
 
+#if IN_JUL19
+namespace {
+void box_from_spheres(xBox& box, const xSphere** spheres, S32 spheres_size)
+{
+    const xSphere** end_spheres = spheres + spheres_size;
+
+    box.lower.x = spheres[0]->center.x - spheres[0]->r;
+    box.lower.y = spheres[0]->center.y - spheres[0]->r;
+    box.lower.z = spheres[0]->center.z - spheres[0]->r;
+    box.upper.x = spheres[0]->center.x + spheres[0]->r;
+    box.upper.y = spheres[0]->center.y + spheres[0]->r;
+    box.upper.z = spheres[0]->center.z + spheres[0]->r;
+
+    for (++spheres; spheres != end_spheres; ++spheres) {
+        if (box.lower.x > (*spheres)->center.x - (*spheres)->r)
+            box.lower.x = (*spheres)->center.x - (*spheres)->r;
+        else if (box.upper.x < (*spheres)->center.x + (*spheres)->r)
+            box.upper.x = (*spheres)->center.x + (*spheres)->r;
+        if (box.lower.y > (*spheres)->center.y - (*spheres)->r)
+            box.lower.y = (*spheres)->center.y - (*spheres)->r;
+        else if (box.upper.y < (*spheres)->center.y + (*spheres)->r)
+            box.upper.y = (*spheres)->center.y + (*spheres)->r;
+        if (box.lower.z > (*spheres)->center.z - (*spheres)->r)
+            box.lower.z = (*spheres)->center.z - (*spheres)->r;
+        else if (box.upper.z < (*spheres)->center.z + (*spheres)->r)
+            box.upper.z = (*spheres)->center.z + (*spheres)->r;
+    }
+}
+} // namespace
+#endif
+
 xVec3 zCommonPlayer::get_target()
 {
     if (turret) {
@@ -1685,11 +2493,62 @@ xVec3 zCommonPlayer::get_target()
 
     if (numExtraSpheres > 0) {
         xVec3 target = extraSpheres[0].center;
+#if IN_JUL19
+        if (xEntGetAnimFlags(this) & 0x400) {
+            target += frame->mat.at * ledge.characterForward;
+        }
+#endif
         return target;
     }
 
     return *xEntGetCenter(this);
 }
+
+#if IN_JUL19
+void zCommonPlayer::Update_MiscDamage(F32)
+{
+    xSphere* spheres[MAX_EXTRA_SPHERES + 1];
+    S32 spheres_size = GetCollisionSpheres((const xSphere**)spheres);
+
+    xBox box;
+    box_from_spheres(box, (const xSphere**)spheres, spheres_size);
+
+    zTransient::damage_result hits[32];
+    S32 hits_found = zTransient::check_damage(hits, box, 32, k_XENT_COLLTYPE_PC, k_ZTRANSIENT_TYPE_ALL);
+
+    zTransient::damage_result* hit = hits;
+    zTransient::damage_result* end_hit = hit + hits_found;
+    for (; hit != end_hit; ++hit) {
+        const xSphere** o = (const xSphere**)spheres;
+        const xSphere** endo = o + spheres_size;
+        for (; o != endo; ++o) {
+            if (xSphereHitsBound((*o)->center, (*o)->r, hit->bound))
+                break;
+        }
+        if (o == endo) {
+            continue;
+        }
+
+        const xVec3& hitcenter = *xBoundCenter(&hit->bound);
+        xVec3 hitdir = { 0.0f, 0.0f, 0.0f };
+        xVec3SubMacro(&hitdir, &(*o)->center, &hitcenter);
+        hitdir.up_normalize();
+
+        zCombatDamageInfo info;
+        info.from = NULL;
+        info.damage = hit->damage;
+        info.source = hit->source;
+        info.target = zHT_GENERAL;
+        info.knockback.x = hitdir.x * hit->knockback;
+        info.knockback.y = hitdir.y * hit->knockback;
+        info.knockback.z = hitdir.z * hit->knockback;
+        info.hitLocation.x = (*o)->center.x - hitdir.x * (*o)->r;
+        info.hitLocation.y = (*o)->center.y - hitdir.y * (*o)->r;
+        info.hitLocation.z = (*o)->center.z - hitdir.z * (*o)->r;
+        Damage(info);
+    }
+}
+#endif
 
 void zCommonPlayer::ApplyAnimPhysics(F32 dt)
 {
@@ -1718,9 +2577,13 @@ void zCommonPlayer::ApplyAnimPhysics(F32 dt)
     }
 
     if (model->Anim->Single->State->Data->FileFlags & AnimFile_PhysicsKillVelY) {
+#if IN_JUL19
+        SetJump(NULL);
+#else
         if (GetJump()) {
             SetJump(NULL);
         }
+#endif
 
         frame->vel.y = 0.0f;
     }
@@ -1871,6 +2734,11 @@ void zCommonPlayer::Init_AttackTable()
     U16 sectionCount = 0;
     zAttackTableSection* sections = NULL;
 
+#if IN_JUL19
+    ledge_dirt_drop_time = 0.1f;
+    ledge_dirt_offset = 0.5f;
+    ledge_dirt_wait_time = 0.5f;
+#endif
     comboEntries = NULL;
     comboTransitions = NULL;
     attackTableStates = NULL;
@@ -1951,6 +2819,46 @@ void zCommonPlayer::Init_Combat()
     combat->envCollisionCB = envCollisionCB;
 }
 
+#if IN_JUL19
+// GUESSED NAMES: locals
+void zCommonPlayer::Init_Ledge()
+{
+    xAnimState* idle = xAnimTableGetState(model->Anim->Table, "Idle01");
+    xAnimState* state = xAnimTableGetState(model->Anim->Table, "LedgeUp01");
+
+    xVec3 tran[64];
+    xQuat quat[64];
+    iAnimEval(idle->Data->RawData[0], 0.0f, 0, tran, quat);
+    ledgeIdleTran = tran[1];
+
+    if (state && !(state->UserFlags & 0x40000000)) {
+        if (!((iAnimSKBHeader*)state->Data->RawData[0])->ExtractedData) {
+            ledgeUpTranCount = _iAnimSKBExtractTranslate((iAnimSKBHeader*)state->Data->RawData[0], 1, ledgeUpTran, 120);
+            ledgeUpForward = ledgeUpTran[ledgeUpTranCount - 1].z;
+            _iAnimSKBAdjustTranslate((iAnimSKBHeader*)state->Data->RawData[0], 1, (F32*)&tran[1], (F32*)&tran[1]);
+            ((iAnimSKBHeader*)state->Data->RawData[0])->ExtractedData = &ledgeIdleTran;
+        }
+        state->Data->FileFlags &= ~0x777;
+        xAnimFileSetTime(state->Data, state->Data->Duration, state->Data->TimeOffset);
+        ledge.flipUpTime = state->Data->Duration / state->Speed;
+    } else {
+        ledge.flipUpTime = 0.5f;
+        ledgeUpTranCount = 0;
+        ledgeUpForward = 0.1f;
+    }
+
+    ledgeTimer = 0.0f;
+    ledge.turnTime = 0.2f;
+    ledge.delay = 0.0f;
+    ledge.foundValidLedge = false;
+    xVec3Init(ledge.startPos, 0.0f, 0.0f, 0.0f);
+    xVec3Init(ledge.landPos, 0.0f, 0.0f, 0.0f);
+    ledge.shimmyDir = 0;
+    ledge.allowedToMove = false;
+    ledge.inLedgeAnim = false;
+}
+#endif
+
 const char* zCommonPlayer::GetComboSection(S32 section) const
 {
     const char* SECTIONS[5] = { NULL, "Basic", "Run", "Jump", NULL };
@@ -2012,6 +2920,18 @@ bool zCommonPlayer::TryDispatchAttack(zAttackTableInput input)
 
 void zCommonPlayer::RunAttack(zAttackTableEntry* entry, const zAttackTableTransition* transitionInfo)
 {
+#if IN_JUL19
+    if (!gInfinitePower) {
+        incrediPower -= entry->power;
+    }
+
+    if (entry->power) {
+        Set_usingPower(true);
+    } else {
+        Set_usingPower(false);
+    }
+#endif
+
     xAnimTransition* transition = xAnimTempTransitionAlloc();
     transition->Dest = entry->animationState;
 
@@ -2065,6 +2985,7 @@ void zCommonPlayer::RunAttack(zAttackTableEntry* entry, const zAttackTableTransi
 
 void zCommonPlayer::RunAttackFinish(zAttackTableEntry* entry)
 {
+#if !IN_JUL19
     if (!gCheats.incredipower) {
         incrediPower -= entry->power;
     }
@@ -2076,6 +2997,7 @@ void zCommonPlayer::RunAttackFinish(zAttackTableEntry* entry)
     }
 
     stats::add("Calories", 3.0f + entry->power);
+#endif
 
     comboSectionStart = entry->start;
     comboSectionCount = entry->count;
@@ -2094,7 +3016,11 @@ void zCommonPlayer::RunAttackFinish(zAttackTableEntry* entry)
     comboCount++;
     attackAimTarget = NULL;
     extraAttackVel = 0.0f;
+#if IN_JUL19
+    Set_stopAiming(false);
+#else
     Clear_stopAiming();
+#endif
 }
 
 DECOMP_FORCEACTIVE("%s|%d", "|Power Required", "|Minimum Time Offset", "|Input", "|On Flags", "|Off Flags",
@@ -2105,18 +3031,125 @@ U16 zCommonPlayer::GetAttackFlags() const
     return GetCombat()->hitObjectCount ? 1 : 0;
 }
 
+#if IN_JUL19
+bool zCommonPlayer::LedgeMove(F32 dt)
+{
+    xEntTurnToFace(this, &ledge.playerToLedge, 10.0f, dt);
+    frame->setDpos().assign(0.0f);
+    frame->dvel.assign(0.0f);
+    frame->vel.assign(0.0f);
+
+    if (ledge.delay > 0.0f) {
+        return false;
+    }
+
+    xVec3 dest = ledge.grab_position;
+    dest.y -= ledge.characterHeight;
+    xVec3 diff = ledge.playerToLedge * ledge.characterForward;
+    dest -= diff;
+
+    xVec3 working = dest - frame->mat.pos;
+    F32 len = xsqrt(working.length2()); // GUESSED NAME
+    F32 maxSpeed = 15.0f * dt;
+    if (len > maxSpeed) {
+        working *= maxSpeed / len;
+        frame->mat.pos += working;
+    } else {
+        frame->mat.pos = dest;
+    }
+    frame->mode |= k_XENT_SET_POS;
+    return len > 0.00001f;
+}
+
+void zCommonPlayer::LedgeTestEnemyAboveNone()
+{
+    if (ledge_grab_entity) {
+        ledge_grab_entity = NULL;
+        zReticle_ActiveOff();
+    }
+}
+
+// GUESSED NAMES: locals
+void zCommonPlayer::LedgeTestEnemyAbove(xEnt* enemy)
+{
+    if (ledge_grab_entity) {
+        if (enemy == ledge_grab_entity) {
+            xVec3 pos = enemy->frame->mat.pos;
+            pos.y += 1.0f;
+            zReticle_MoveActive(&pos);
+            return;
+        }
+        LedgeTestEnemyAboveNone();
+    }
+
+    ledge_grab_entity = enemy;
+    xVec3 pos = ledge_grab_entity->frame->mat.pos;
+    pos.y += 1.0f;
+    zReticle_NewActive(&pos, 1.0f);
+}
+
+// GUESSED NAMES: locals
+void zCommonPlayer::Update_LedgeTestEnemyAbove(F32)
+{
+    if (!(xEntGetAnimFlags(this) & 0x400)) {
+        LedgeTestEnemyAboveNone();
+        return;
+    }
+
+    xVec3 start;
+    LedgeThrowHandPos(start);
+    start.y += 1.0f;
+    xVec3 end;
+    xVec3AddScaled(end, start, frame->mat.at, 1.0f);
+
+    xSweptSphere sws;
+    xSweptSpherePrepare(&sws, &start, &end, 0.5f, false);
+    if (!xSweptSphereToNPC(&sws, globals.sceneCur, this, 0xFF)) {
+        LedgeTestEnemyAboveNone();
+        return;
+    }
+
+    LedgeTestEnemyAbove((xEnt*)sws.optr);
+}
+
+// GUESSED NAMES: locals
+bool zCommonPlayer::LedgeTestLandingPosition(F32)
+{
+    F32 radius = 1.2f * collisionMasterRadius;
+
+    xSphere sph;
+    sph.center = ledge.landPos;
+    sph.r = radius;
+    sph.center.y += 0.25f + radius;
+
+    return !SphereCollideCheck(&sph);
+}
+#endif
+
 void zCommonPlayer::Update_Velocity(F32 dt)
 {
+#if IN_JUL19
+    if (globals.player.SlideTrackSliding) {
+        return;
+    }
+#endif
+
     xVec3* v = &frame->vel;
     if (globals.player.bCheatMode == 1) {
         xVec3Init(v, 0.0f, 0.0f, 0.0f);
         return;
     }
 
+#if !IN_JUL19
     bool knocked = currentHitType == eHitType_FrontAir || currentHitType == eHitType_BackAir;
+#endif
 
     if (!(globals.player.SlideTimer > 0.0f || surfSlickRatio || globals.player.SlipFadeTimer > 0.0f)) {
+#if IN_JUL19
+        if (Get_floor_collision()) {
+#else
         if (!knocked && Get_floor_collision()) {
+#endif
             v->x = 0.0f;
             v->y = 0.0f;
             v->z = 0.0f;
@@ -2411,17 +3444,25 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
         lastAngle = angle = xatan2(frame->mat.at.x, frame->mat.at.z);
     }
 
+#if IN_JUL19
+    Set_stopping(false);
+#else
     Clear_stopping();
+#endif
     if (!globals.player.bCheatMode && autoMoveMode != eAutoMoveInterp) {
         if (lastMag != mag) {
             if (lastMag > mag) {
                 F32 maxDecel, decellerp;
 
+#if IN_JUL19
+                Set_stopping(mag <= 0.001f);
+#else
                 if (mag <= 0.001f) {
                     Set_stopping();
                 } else {
                     Clear_stopping();
                 }
+#endif
 
                 if ((animUserFlag & 0xF) == 10) {
                     F32 animTime = model->Anim->Single->Time;
@@ -2469,7 +3510,11 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
     bool largeTurn = false;
     dir_dp = 0.0f;
     speed = 0;
+#if IN_JUL19
+    Set_turning(false);
+#else
     Clear_turning();
+#endif
 
     if (absmag < 0.2f) {
         stickFlickMinTimer = 0.0f;
@@ -2616,7 +3661,11 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
             }
 
             if (diffAngle <= -MIN_ANIMATE_MOVEMENT_ANGLE || diffAngle >= MIN_ANIMATE_MOVEMENT_ANGLE) {
+#if IN_JUL19
+                Set_turning(true);
+#else
                 Set_turning();
+#endif
             }
 
             dir_dp = icos(diffAngle);
@@ -2643,7 +3692,11 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
 
             if (attackAimTarget && combat->lastNPCDamaged == attackAimTarget) {
                 attackAimTarget = NULL;
+#if IN_JUL19
+                Set_stopAiming(true);
+#else
                 Set_stopAiming();
+#endif
             }
 
             if (attackAimTarget) {
@@ -3031,6 +4084,11 @@ bool zCommonPlayer::DampenControls(F32* angle, F32* mag, F32 x, F32 y, F32)
 {
     *angle = xatan2(x, y);
 
+#if IN_JUL19
+    if (globals.pad0->on & k_XPAD_R2) {
+        x = y = 0.0f;
+    } else {
+#endif
     if (x > -globals.player.g.AnalogMin && x < globals.player.g.AnalogMin) {
         x = 0.0f;
     }
@@ -3038,6 +4096,9 @@ bool zCommonPlayer::DampenControls(F32* angle, F32* mag, F32 x, F32 y, F32)
     if (y > -globals.player.g.AnalogMin && y < globals.player.g.AnalogMin) {
         y = 0.0f;
     }
+#if IN_JUL19
+    }
+#endif
 
     if (!x && !y) {
         *angle = 0.0f;
@@ -3483,6 +4544,23 @@ void zCommonPlayer::AddStates(xAnimTable* table)
     xAnimTableNewState(table, "Land02", AnimState_EndTransition, 0x800C, 1.0f, NULL, NULL, 0.0f, NULL, NULL, anLandBeforeEnter);
     xAnimTableNewState(table, "LandHigh01", AnimState_EndTransition, 0x4000, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "LandHigh02", AnimState_EndTransition, 0x4000, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#if IN_JUL19
+    xAnimTableNewState(table, "LedgeGrab01", AnimState_EndTransition, 0x400, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeGrabMatrixManipulator);
+    xAnimTableNewStateMany(table, "LedgeIdle01", 2, AnimState_EndLoop, 0x400, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeMatrixManipulator);
+    xAnimTableNewState(table, "LedgeLeft01", AnimState_EndLoop, 0x400, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeMatrixManipulator);
+    xAnimTableNewState(table, "LedgeRight01", AnimState_EndLoop, 0x400, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeMatrixManipulator);
+    xAnimTableNewState(table, "LedgeThrowReach01", AnimState_EndTransition, 0x2400, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeMatrixManipulator);
+    xAnimTableNewState(table, "LedgeThrowAbort01", AnimState_EndTransition, 0x2400, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeMatrixManipulator);
+    xAnimTableNewState(table, "LedgeThrowToss01", AnimState_EndTransition, 0x2400, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeMatrixManipulator);
+    xAnimTableNewState(table, "LedgeDown01", AnimState_EndTransition, 0x40, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeDownMatrixManipulator);
+    xAnimTableNewState(table, "LedgeUp01", AnimState_EndTransition, 0x440, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeUpMatrixManipulator);
+    xAnimTableNewState(table, "LedgeJumpUp01", AnimState_EndTransition, 0x4, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeJumpMatrixManipulator);
+    xAnimTableNewState(table, "LedgeJumpUpCycle01", AnimState_EndLoop, 0x4, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, NULL);
+    xAnimTableNewState(table, "LedgeJumpUpGrab01", AnimState_EndTransition, 0x400, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeMatrixManipulator);
+    xAnimTableNewState(table, "LedgeJumpAway01", AnimState_EndTransition, 0x4, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeJumpMatrixManipulator);
+    xAnimTableNewState(table, "LedgeDeath01", AnimState_EndTransition, 0x240, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeDownMatrixManipulator);
+    xAnimTableNewState(table, "LedgeHit01", AnimState_EndLoop, 0x400, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeMatrixManipulator);
+#endif
     triggeredAnims[0] = xAnimTableNewState(table, "Triggered01", AnimState_EndTransition, 0x40, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     triggeredAnims[1] = xAnimTableNewState(table, "Triggered02", AnimState_EndTransition, 0x40, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     triggeredAnims[2] = xAnimTableNewState(table, "Triggered03", AnimState_EndTransition, 0x40, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
@@ -3516,6 +4594,31 @@ void zCommonPlayer::AddTransitions(xAnimTable* table)
     xAnimTableNewTransition(table, "Land02", "Idle02", anIdleEnemyCheck, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
     xAnimTableNewTransition(table, "Land02", "Run01", anRunNormalCheck, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
     xAnimTableNewTransition(table, "Land02", "Run02", anRunEnemyCheck, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
+#if IN_JUL19
+    xAnimTableNewTransition(table, "Ledge*Grab*", "LedgeIdle01", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "LedgeIdle01", "LedgeIdle02", anInactiveCheck, anInactiveCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "LedgeIdle#", "LedgeUp01", anLedgeUpCheck, anLedgeGrabUpCB, 0, 0, 0.0f, 0.0f, 1001, 0, 0.0f);
+    xAnimTableNewTransition(table, "LedgeGrab01 LedgeLeft01 LedgeRight01 LedgeJumpUpGrab01", "LedgeUp01", anLedgeUpCheck, anLedgeGrabUpCB, 0, 0, 0.0f, 0.0f, 1001, 0, 0.08f);
+    xAnimTableNewTransition(table, "Ledge*Grab* LedgeIdle#", "LedgeDown01", anLedgeDownCheck, anLedgeDownCB, 0, 0, 0.0f, 0.0f, 1001, 0, 0.0f);
+    xAnimTableNewTransition(table, "LedgeLeft01 LedgeRight01", "LedgeDown01", anLedgeDownCheck, anLedgeDownCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.08f);
+    xAnimTableNewTransition(table, "Ledge*Grab* LedgeIdle#", "LedgeLeft01", anLedgeLeftCheck, NULL, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "LedgeLeft01", "LedgeIdle01", anLedgeLeftDoneCheck, NULL, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "Ledge*Grab* LedgeIdle#", "LedgeRight01", anLedgeRightCheck, NULL, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "LedgeRight01", "LedgeIdle01", anLedgeRightDoneCheck, NULL, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "Ledge*", "LedgeJumpUp01", anLedgeJumpUpCheck, anLedgeJumpUpCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.1f);
+    xAnimTableNewTransition(table, "Ledge*", "LedgeJumpAway01", anLedgeJumpAwayCheck, anLedgeJumpAwayCB, 0, 0, 0.0f, 0.0f, 1001, 0, 0.1f);
+    xAnimTableNewTransition(table, "LedgeJumpUp01", "LedgeJumpUpCycle01", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "LedgeJumpUp01", "LedgeJumpUpGrab01", anLedgeGrabCheck, anLedgeGrabCB, 0, 0, 0.0f, 0.0f, 1001, 0, 0.0f);
+    xAnimTableNewTransition(table, "LedgeJumpUpCycle01", "LedgeJumpUpGrab01", anLedgeGrabCheck, anLedgeGrabCB, 0, 0, 0.0f, 0.0f, 1001, 0, 0.0f);
+    xAnimTableNewTransition(table, "LedgeIdle# LedgeLeft01 LedgeRight01 LedgeGrab01", "LedgeThrowReach01", anLedgeThrowCheck, anLedgeThrowCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "LedgeThrowReach01", "LedgeThrowAbort01", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "LedgeThrowReach01", "LedgeThrowToss01", anLedgeThrowGrabCheck, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "LedgeThrowAbort01", "LedgeIdle01", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "LedgeThrowToss01", "LedgeIdle01", NULL, anLedgeThrowDoneCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "Ledge<*;(Up#|Grab#)>", "LedgeHit01", anHitAnyCheck, anHitCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "LedgeHit01", "LedgeIdle01", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "Ledge<*;(Up#|Grab#)>", "LedgeDeath01", anDeathCheck, anDeathCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+#endif
     xAnimTableNewTransition(table, "Idle* Run# Walk# Move# Land#", "Triggered01", anTriggeredAnimCheck, NULL, 0, 0, 0.0f, 0.0f, 2000, 0, 0.15f);
     xAnimTableNewTransition(table, "Idle* Run# Walk# Move# Land#", "Triggered02", anTriggeredAnimCheck, NULL, 0, 0, 0.0f, 0.0f, 2000, 0, 0.15f);
     xAnimTableNewTransition(table, "Idle* Run# Walk# Move# Land#", "Triggered03", anTriggeredAnimCheck, NULL, 0, 0, 0.0f, 0.0f, 2000, 0, 0.15f);
@@ -3645,7 +4748,11 @@ U32 zCommonPlayer::DeathCB(xAnimTransition*, xAnimSingle*)
 
 U32 zCommonPlayer::ControlOffCheck(xAnimTransition*, xAnimSingle*)
 {
+#if IN_JUL19
+    return globals.player.ControlOff != 0;
+#else
     return globals.player.ControlOff || Get_cutsceneReady();
+#endif
 }
 
 U32 zCommonPlayer::TriggeredAnimCheck(xAnimTransition* tran, xAnimSingle*)
@@ -3670,6 +4777,227 @@ U32 zCommonPlayer::TurretEndCheck(xAnimTransition*, xAnimSingle*)
 {
     return !Get_turretTime();
 }
+
+#if IN_JUL19
+void zCommonPlayer::LedgeMatrixManipulator(xAnimPlay*, xQuat*, xVec3* tran, S32)
+{
+    tran->z += ledge.characterForward;
+}
+
+// GUESSED NAMES: locals
+void zCommonPlayer::LedgeJumpMatrixManipulator(xAnimPlay* play, xQuat*, xVec3* tran, S32)
+{
+    xVec3 pos = *(xVec3*)&model->Mat->pos;
+    F32 percent = xAnimGetCurrentTimePercent(play);
+    xVec3 delta = ledge.animPos - pos;
+    xMat3x3LMulVec(&delta, (xMat3x3*)model->Mat, &delta);
+    if (percent > 0.8f) {
+        F32 t = (percent - 0.8f) / (1.0f - 0.8f);
+        F32 dist = MIN(20.0f * last_dt, delta.length());
+        xVec3 dir = -delta;
+        dir.safe_normalize(g_O3);
+        dir *= dist;
+        delta += dir;
+        ledge.animPos += dir;
+        tran->z += (1.0f - t) * ledge.characterForward;
+    } else {
+        tran->z += ledge.characterForward;
+    }
+    *tran += delta;
+}
+
+// GUESSED NAMES: locals
+void zCommonPlayer::LedgeGrabMatrixManipulator(xAnimPlay* play, xQuat*, xVec3* tran, S32)
+{
+    xVec3 pos = *(xVec3*)&model->Mat->pos;
+    F32 percent = xAnimGetCurrentTimePercent(play);
+    xVec3 delta = frame->mat.pos - pos;
+    xMat3x3LMulVec(&delta, (xMat3x3*)model->Mat, &delta);
+    if (percent < 0.15f) {
+        F32 t = percent / 0.15f;
+        F32 y = MIN(MAX(-2.99f, delta.y), 20.0f * last_dt + delta.y);
+        delta.y = y;
+        ledge.animPos.y = y + pos.y;
+        tran->z += t * ledge.characterForward;
+    } else {
+        tran->z += ledge.characterForward;
+    }
+    *tran += delta;
+}
+
+// GUESSED NAMES: locals
+void zCommonPlayer::LedgeDownMatrixManipulator(xAnimPlay* play, xQuat*, xVec3* tran, S32)
+{
+    xVec3 pos = *(xVec3*)&model->Mat->pos;
+    F32 percent = xAnimGetCurrentTimePercent(play);
+    xVec3 delta = ledge.animPos - pos;
+    xMat3x3LMulVec(&delta, (xMat3x3*)model->Mat, &delta);
+    if (percent > 0.5f) {
+        F32 t = (percent - 0.5f) / 0.5f;
+        F32 y = MIN(MAX(-2.99f, delta.y), 20.0f * last_dt + delta.y);
+        delta.y = y;
+        ledge.animPos.y = y + pos.y;
+        tran->z += (1.0f - t) * ledge.characterForward;
+    } else {
+        tran->z += ledge.characterForward;
+    }
+    *tran += delta;
+}
+
+void zCommonPlayer::LedgeUpMatrixManipulator(xAnimPlay*, xQuat*, xVec3* tran, S32)
+{
+    tran->z += ledge.flipUpForward;
+}
+
+U32 zCommonPlayer::LedgeUpCheck(xAnimTransition*, xAnimSingle*)
+{
+    if (!ledge.landingValid) {
+        return 0;
+    }
+    if (globals.pad0->analog1.y >= -64) {
+        return 0;
+    }
+    return (!globals.player.ControlOff && (globals.pad0->pressed & k_XPAD_A)) ? 1 : 0;
+}
+
+U32 zCommonPlayer::LedgeJumpAwayCheck(xAnimTransition*, xAnimSingle*)
+{
+    return 0;
+}
+
+U32 zCommonPlayer::LedgeDownCheck(xAnimTransition*, xAnimSingle*)
+{
+    return globals.pad0->analog1.y > 64 && !globals.player.ControlOff && (globals.pad0->pressed & k_XPAD_A);
+}
+
+U32 zCommonPlayer::LedgeGrabCheck(xAnimTransition*, xAnimSingle*)
+{
+    return (&ledge_up_jump != GetJump() || ledge_up_jump.ShouldCheckLedge()) && ledge.foundValidLedge == true;
+}
+
+U32 zCommonPlayer::LedgeThrowCheck(xAnimTransition*, xAnimSingle*)
+{
+    return !globals.player.ControlOff && (globals.pad0->pressed & k_XPAD_C);
+}
+
+U32 zCommonPlayer::LedgeThrowGrabCheck(xAnimTransition*, xAnimSingle*)
+{
+    if (!ledge_grab_entity) {
+        return 0;
+    }
+    ledgeThrownNPC = ledge_grab_entity;
+    return 1;
+}
+
+void zCommonPlayer::LedgeThrowHandPos(xVec3& pos)
+{
+    xMat4x3Toworld(&pos, (xMat4x3*)model->Mat, (xVec3*)&model->Mat[left_hand_bone_index + 1].pos);
+}
+
+U32 zCommonPlayer::LedgeDownCB(xAnimTransition*, xAnimSingle*)
+{
+    ledgeTimer = 0.4f;
+    ledge.foundValidLedge = false;
+    ledge.delay = 0.0f;
+    ledge.animPos = frame->mat.pos;
+    pOneLinerSys->Inform(eOL_LEDGE_JUMP_DOWN, (void*)NULL, -1.0f);
+    return 0;
+}
+
+U32 zCommonPlayer::LedgeJumpUpCB(xAnimTransition*, xAnimSingle*)
+{
+    SetJump(&ledge_up_jump);
+    ledge.foundValidLedge = false;
+    ledge.delay = 0.0f;
+    ledge.animPos = frame->mat.pos;
+    pOneLinerSys->Inform(eOL_LEDGE_JUMP_UP, (void*)NULL, -1.0f);
+    return 0;
+}
+
+U32 zCommonPlayer::LedgeJumpAwayCB(xAnimTransition*, xAnimSingle*)
+{
+    SetJump(&ledge_away_jump);
+    ledge.foundValidLedge = false;
+    ledge.delay = 0.0f;
+    frame->vel = -frame->mat.at * ledgeAwayJumpHorizontalSpeed;
+    frame->mode = k_XENT_SET_VEL;
+    ledge.animPos = frame->mat.pos;
+    return 0;
+}
+
+U32 zCommonPlayer::LedgeJumpAwayDoneCB(xAnimTransition*, xAnimSingle*)
+{
+    frame->mat.at = -frame->mat.at;
+    frame->mat.right = -frame->mat.right;
+    frame->mode |= 0x40;
+    return 0;
+}
+
+U32 zCommonPlayer::LedgeGrabCB(xAnimTransition*, xAnimSingle*)
+{
+    ledge.animPos = frame->mat.pos;
+    SetJump(NULL);
+    ledge.foundValidLedge = false;
+    ledge.delay = 0.0f;
+    if (!has_grabbed_ledge) {
+        zEntEvent(this, eEventFirstLedgeGrab);
+    }
+    pOneLinerSys->Inform(eOL_LEDGE_GRAB, (void*)NULL, -1.0f);
+    return 0;
+}
+
+U32 zCommonPlayer::LedgeThrowCB(xAnimTransition*, xAnimSingle*)
+{
+    return 0;
+}
+
+U32 zCommonPlayer::LedgeThrowDoneCB(xAnimTransition*, xAnimSingle*)
+{
+    ledgeThrownNPC = NULL;
+    return 0;
+}
+
+U32 zCommonPlayer::LedgeGrabUpCB(xAnimTransition*, xAnimSingle*)
+{
+    ledge.delay = 0.00001f;
+    pOneLinerSys->Inform(eOL_LEDGE_FLIP, (void*)NULL, -1.0f);
+    ledge.startYaw = frame->rot.angle;
+    if (ledge.startYaw > ledge.endYaw + M_PI) {
+        ledge.startYaw -= 2.0f * M_PI;
+    } else if (ledge.startYaw < ledge.endYaw - M_PI) {
+        ledge.startYaw += 2.0f * M_PI;
+    }
+    ledgeTimer = 1.0f;
+    xVec3Copy(&ledge.flipUpStart, xEntGetPos(this));
+    return 0;
+}
+
+U32 zCommonPlayer::LedgeFinishCB(xAnimTransition*, xAnimSingle*)
+{
+    extraIdleTimer = 0.0f;
+    return 0;
+}
+
+U32 zCommonPlayer::LedgeLeftCheck(xAnimTransition*, xAnimSingle*)
+{
+    return ledge.shimmyDir == 1 && ledge.allowedToMove;
+}
+
+U32 zCommonPlayer::LedgeLeftDoneCheck(xAnimTransition*, xAnimSingle*)
+{
+    return ledge.shimmyDir != 1 || !ledge.allowedToMove;
+}
+
+U32 zCommonPlayer::LedgeRightCheck(xAnimTransition*, xAnimSingle*)
+{
+    return ledge.shimmyDir == 2 && ledge.allowedToMove;
+}
+
+U32 zCommonPlayer::LedgeRightDoneCheck(xAnimTransition*, xAnimSingle*)
+{
+    return ledge.shimmyDir != 2 || !ledge.allowedToMove;
+}
+#endif
 
 void zCommonPlayer::IdleBeforeHandler12(xAnimPlay*, xAnimState* state)
 {
@@ -3773,13 +5101,24 @@ U32 zCommonPlayer::WalkAnyCheck(xAnimTransition*, xAnimSingle*)
 
 U32 zCommonPlayer::WalkNormalCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
+#if IN_JUL19
+    return WalkAnyCheck(tran, anim) && !Get_nearEnemy();
+#else
     return WalkAnyCheck(tran, anim);
+#endif
 }
 
+#if IN_JUL19
+U32 zCommonPlayer::WalkEnemyCheck(xAnimTransition* tran, xAnimSingle* anim)
+{
+    return WalkAnyCheck(tran, anim) && Get_nearEnemy();
+}
+#else
 U32 zCommonPlayer::WalkEnemyCheck(xAnimTransition*, xAnimSingle*)
 {
     return 0;
 }
+#endif
 
 U32 zCommonPlayer::RunAnyCheck(xAnimTransition*, xAnimSingle*)
 {
@@ -3788,13 +5127,24 @@ U32 zCommonPlayer::RunAnyCheck(xAnimTransition*, xAnimSingle*)
 
 U32 zCommonPlayer::RunNormalCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
+#if IN_JUL19
+    return RunAnyCheck(tran, anim) && !Get_nearEnemy() && surfSlickRatio == 0.0f;
+#else
     return RunAnyCheck(tran, anim) && surfSlickRatio == 0.0f;
+#endif
 }
 
+#if IN_JUL19
+U32 zCommonPlayer::RunEnemyCheck(xAnimTransition* tran, xAnimSingle* anim)
+{
+    return RunAnyCheck(tran, anim) && Get_nearEnemy() && surfSlickRatio == 0.0f;
+}
+#else
 U32 zCommonPlayer::RunEnemyCheck(xAnimTransition*, xAnimSingle*)
 {
     return 0;
 }
+#endif
 
 U32 zCommonPlayer::SlipCheck(xAnimTransition*, xAnimSingle*)
 {
@@ -3813,10 +5163,24 @@ U32 zCommonPlayer::AnyStopCheck(xAnimTransition*, xAnimSingle*)
 
 U32 zCommonPlayer::JumpCheck(xAnimTransition*, xAnimSingle*)
 {
+#if IN_JUL19
+    return !GetJump() && normal_jump.Check();
+#else
     return !GetJump() && normal_jump.Check() &&
            (Get_floor_collision() || (fallingTime < 0.2f && !Get_floor_is_npc())) &&
            (!GetFloorEntity() || GetFloorEntity()->baseType != eBaseTypeNPC);
+#endif
 }
+
+#if IN_JUL19
+U32 zCommonPlayer::LedgeJumpUpCheck(xAnimTransition*, xAnimSingle*)
+{
+    if (GetJump() || !ledge_up_jump.Check()) {
+        return 0;
+    }
+    return !(ledge.delay > 0.0f) ? 1 : 0;
+}
+#endif
 
 U32 zCommonPlayer::JumpCB(xAnimTransition*, xAnimSingle*)
 {
@@ -3825,7 +5189,9 @@ U32 zCommonPlayer::JumpCB(xAnimTransition*, xAnimSingle*)
     }
 
     SetJump(&normal_jump);
+#if !IN_JUL19
     stats::add("Calories", 2.5f);
+#endif
     return 0;
 }
 
@@ -3848,7 +5214,11 @@ U32 zCommonPlayer::LandCheck(xAnimTransition*, xAnimSingle*)
 {
     if (GetJump() && !GetJump()->State())
         return 0;
+#if IN_JUL19
+    return Get_floor_collision();
+#else
     return Get_floor_collision() && !Get_floor_is_npc();
+#endif
 }
 
 void zCommonPlayer::LandBeforeEnter(xAnimPlay*, xAnimState* state)
@@ -3869,7 +5239,11 @@ void zCommonPlayer::LandBeforeEnter(xAnimPlay*, xAnimState* state)
 
 U32 zCommonPlayer::FallCheck(xAnimTransition*, xAnimSingle*)
 {
+#if IN_JUL19
+    return !Get_floor_collision() && fallingTime > 0.2f;
+#else
     return (!Get_floor_collision() || Get_floor_is_npc()) && fallingTime > 0.2f;
+#endif
 }
 
 U32 zCommonPlayer::JumpSpringCheck(xAnimTransition*, xAnimSingle*)
