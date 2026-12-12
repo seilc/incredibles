@@ -13,8 +13,13 @@ enum eFMVFile
     eFMVFile_THQLOGO,
     eFMVFile_AttractMode,
     eFMVFile_FMVOM01,
+#if !IN_JUL19
     eFMVFile_FMVOM03,
+#endif
     eFMVFile_FMVOM03a,
+#if IN_JUL19
+    eFMVFile_FMVOM04,
+#endif
     eFMVFile_FMVLD01a,
     eFMVFile_FMVNJO2,
     eFMVFile_FMVNJ03,
@@ -43,8 +48,14 @@ enum eFMVFile
     eFMVFile_PROMO1,
     eFMVFile_PROMO2,
     eFMVFile_PROMO3,
+#if IN_JUL19
+    eFMVFile_PROMO4, // GUESSED NAME
+    eFMVFile_PROMO5, // GUESSED NAME
+    eFMVFile_PROMO6, // GUESSED NAME
+#else
     eFMVFile_FMVNJ01b,
     eFMVFile_FMVNJ01,
+#endif
     eFMVFileCount
 };
 
@@ -52,12 +63,21 @@ struct zFMVFile
 {
     eFMVFile fmvCode;
     const char* fileName;
+#if !IN_JUL19
     U32 subtitleID;
+#endif
 };
 
+#if !IN_JUL19
 const zFMVFile* zFMVFileGetFile(eFMVFile fmvId);
+#endif
 const char* zFMVFileGetName(eFMVFile fmvId);
+#if IN_JUL19
+U32 zFMVPlay(const char* name, U32 buttons, F32 time, U32 uSubtitlesAID = 0, bool skippable = true,
+             bool lockController = false);
+#else
 U32 zFMVPlay(const char* name, U32 buttons, F32 time, U32 uSubtitlesAID = 0, bool skippable = true,
              bool lockController = false, bool displayDemoBlink = false);
+#endif
 
 #endif

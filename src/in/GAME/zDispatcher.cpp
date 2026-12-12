@@ -592,6 +592,9 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
 
         if (globals.demoType == zDT_NONE) {
             zUIIncrediblesPlayedMovie(fmv);
+#if IN_JUL19
+            zFMVPlay(zFMVFileGetName(fmv), k_XPAD_A | k_XPAD_START, 0.1f, 0, true, false);
+#else
             const zFMVFile* file = zFMVFileGetFile(fmv);
             if (file) {
                 U32 buttons = k_XPAD_A | k_XPAD_START;
@@ -605,6 +608,7 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
 
                 zFMVPlay(pMovieFileName, buttons, 0.1f, file->subtitleID, true, true);
             }
+#endif
         }
         break;
     }

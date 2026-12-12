@@ -246,7 +246,11 @@ U32 zMenuLoop(S32 force_draw_black)
                     zMenuFirstBootSet(FALSE);
                 } else {
                     const char* fname = zFMVFileGetName(eFMVFile_AttractMode);
+#if IN_JUL19
+                    zMenuFMVPlay(fname, k_XPAD_ANY, 0.1f, 0, true, globals.firstStartPressed);
+#else
                     zMenuFMVPlay(fname, k_XPAD_ANY, 0.1f, 0, true, globals.firstStartPressed, true);
+#endif
                 }
 
                 zGameStateSwitch(eTitleState_Start);
@@ -516,14 +520,23 @@ U32 zMenuGetBadCard()
     return card + 1;
 }
 
+#if IN_JUL19
+void zMenuFMVPlay(const char* filename, U32 buttons, F32 time, U32 uSubtitlesAID, bool skippable,
+                  bool lockController)
+#else
 void zMenuFMVPlay(const char* filename, U32 buttons, F32 time, U32 uSubtitlesAID, bool skippable,
                   bool lockController, bool displayDemoBlink)
+#endif
 {
     if (!filename) {
         return;
     }
 
+#if IN_JUL19
+    zFMVPlay(filename, buttons, time, uSubtitlesAID, skippable, lockController);
+#else
     zFMVPlay(filename, buttons, time, uSubtitlesAID, skippable, lockController, displayDemoBlink);
+#endif
     time_last = iTimeGet();
     time_current = time_last;
     sAttractMode_timer = ATTRACTMODE_WAITTIME;

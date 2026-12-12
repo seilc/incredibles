@@ -13,8 +13,13 @@ U32 zMenuLoop(S32 force_draw_black);
 S32 zMenuGetCorruptFile(char (*fileName)[64]);
 S32 zMenuCardCheckStartup(S32* bytesNeeded, S32* availOnDisk, S32* neededFiles);
 U32 zMenuGetBadCard();
+#if IN_JUL19
+void zMenuFMVPlay(const char* filename, U32 buttons, F32 time, U32 uSubtitlesAID, bool skippable,
+                  bool lockController);
+#else
 void zMenuFMVPlay(const char* filename, U32 buttons, F32 time, U32 uSubtitlesAID, bool skippable,
                   bool lockController, bool displayDemoBlink);
+#endif
 S32 zMenuIsFirstBoot();
 void zMenuFirstBootSet(S32 val);
 void zMenuPause(bool bPause);

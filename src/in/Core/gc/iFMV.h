@@ -31,7 +31,11 @@ void iFMVScenePostInit();
 void iFMVSceneExit();
 MOVIE* iFMVOpen(PKRAssetTOCInfo& rAssetInfo);
 void iFMVClose(MOVIE*& pMovie);
+#if IN_JUL19
+U32 iFMVPlay(const char* filename, U32 buttons, F32 time, U32 uSubtitlesAID, bool skippable, bool lockController);
+#else
 U32 iFMVPlay(const char* filename, U32 buttons, F32 time, U32 uSubtitlesAID, bool skippable, bool lockController, bool displayDemoBlink);
+#endif
 void iFMVSuspend();
 void iFMVResume();
 void iFMVResetCallback();

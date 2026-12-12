@@ -447,7 +447,11 @@ void main(S32 argc, char** argv)
         globals.screen = &local_screen;
         globals.screen->create(FB_XRES, FB_YRES);
 
+#if IN_JUL19
+        zFMVPlay(zFMVFileGetName(eFMVFile_AttractMode), -1, 0.1f, 0, true, false);
+#else
         zFMVPlay(zFMVFileGetName(eFMVFile_AttractMode), -1, 0.1f, 0, true, false, true);
+#endif
 
         globals.screen->destroy();
 
