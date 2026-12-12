@@ -760,7 +760,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zVar.cpp"),
             GameObject(Matching, "in/GAME/zVioletPlayer.cpp"),
             GameObject(Matching, "in/GAME/zVolume.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zWaterhose.cpp"),
+            GameObject(Matching, "in/GAME/zWaterhose.cpp"),
             GameObject(Matching, "in/GAME/zActionLine.cpp", sym="on"),
             GameObject(Matching, "in/Core/x/xCollideCache.cpp", sym="on"),
             GameObject(Matching, "in/Core/x/xCollideSpherePolygon.cpp", sym="on"),

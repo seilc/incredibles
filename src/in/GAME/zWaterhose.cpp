@@ -146,9 +146,11 @@ void zWaterhose::Init()
     nextParticle = 0;
     particles = (Particle*)(((U32)particleMem + 15) & ~15);
 
+#if !IN_JUL19
     for (S32 p = 0; p < WATERHOSE_MAX_PARTICLES; p++) {
         particles[p].isActive = false;
     }
+#endif
 
     for (i = 0; i < WATERHOSE_MAX_SEGMENTS; i++) {
         crossCardMesh.segmentAngle[i] = 0.0f;
@@ -957,11 +959,13 @@ zWaterhose* zWaterhoseMgr::GetMem(size_t size)
         mem->next = NULL;
     }
 
+#if !IN_JUL19
     if (!freeList) {
         freeList = (zWaterhose*)xMEMALLOC(size, 0);
         freeList->prev = NULL;
         freeList->next = NULL;
     }
+#endif
 
     zWaterhose* mem = freeList;
     if (freeList->next) {
