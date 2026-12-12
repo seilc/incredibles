@@ -68,12 +68,23 @@ namespace zNPC
         return position;
     }
 
+#if IN_JUL19
+    xVec3 jump::get_direction() const
+    {
+        static xVec3 direction;
+        direction = target - source;
+        direction.y = 0.0f;
+        direction.safe_normalize(xVec3::m_Null);
+        return direction;
+    }
+#else
     void jump::get_direction(xVec3& direction) const
     {
         xVec3Sub(direction, target, source);
         direction.y = 0.0f;
         direction.safe_normalize(xVec3::m_Null);
     }
+#endif
 
     bool jump::is_active() const
     {
@@ -90,7 +101,9 @@ namespace zNPC
     void navigate::reset()
     {
         dpos_apply = true;
+#if !IN_JUL19
         spawn_point = NULL;
+#endif
 
         if (full_mesh != NULL) {
             full_mesh->remove_circle(&my_circle);
@@ -145,8 +158,13 @@ namespace zNPC
         return center_pos;
     }
 
+#if IN_JUL19
+    bool navigate::static_depenetration(navigation_mesh* mesh, S32& submesh, S32& triangle, xVec3& position, F32,
+                                        circle* circle_root)
+#else
     bool navigate::static_depenetration(navigation_mesh* mesh, S32& submesh, S32& triangle, xVec3& position, F32,
                                         circle* circle_root, bool& off_mesh)
+#endif
     {
         static static_collision_record record[5];
         static S32 collision_count;
@@ -175,10 +193,12 @@ namespace zNPC
             position.z += record[collision_count - 1].depenetration.y;
 
             triangle = sub_mesh->get_triangle(position, triangle);
+#if !IN_JUL19
             if (triangle == NO_TRIANGLE) {
                 off_mesh = true;
                 return true;
             }
+#endif
         }
 
         bool moved = false;
@@ -199,15 +219,28 @@ namespace zNPC
         xVec3 position = npc->frame->mat.pos;
         full_mesh->get_triangle(position, sub_mesh_index, current_triangle);
 
+#if IN_JUL19
+        static_depenetration(full_mesh, sub_mesh_index, current_triangle, position, my_circle.base_radius,
+                             circle_root);
+#else
         bool off_mesh = false;
         static_depenetration(full_mesh, sub_mesh_index, current_triangle, position, my_circle.base_radius,
                              circle_root, off_mesh);
+#endif
 
         xVec2 dpos = { npc->frame->getDpos().x, npc->frame->getDpos().z };
+#if IN_JUL19
+        if (!xfeq0(dpos.length())) {
+#else
         F32 len = dpos.length();
         if (!xfeq0(len)) {
+#endif
             swept_circle_collide(full_mesh, sub_mesh_index, current_triangle, circle_root, position, dpos);
+#if IN_JUL19
+            if (dpos.length() / dt < 0.75f) {
+#else
             if (dpos.length() / dt < 1.0f) {
+#endif
                 stuck = true;
             }
         }
@@ -259,14 +292,18 @@ namespace zNPC
                                         const xVec3& position_3d, xVec2& dpos)
     {
         xVec2 position = { position_3d.x, position_3d.z };
+#if !IN_JUL19
         if (dpos.length2() < EPSILON) {
             return false;
         }
+#endif
 
         S32 depth = 0;
         bool collision = true;
+#if !IN_JUL19
         xVec2 direction = dpos;
         direction.safe_normalize(g_X2);
+#endif
 
         while (collision && depth < 5.0f) {
             xVec2 normal;
@@ -284,8 +321,13 @@ namespace zNPC
             if (collision) {
                 position += dpos * t;
                 dpos *= 1.0f - t;
+#if IN_JUL19
+                dpos.length();
+                dpos -= normal * dpos.dot(normal);
+#else
                 xVec2 slide = direction * dpos.length();
                 dpos = slide - normal * slide.dot(normal);
+#endif
             }
         }
 
@@ -348,9 +390,14 @@ namespace zNPC
         }
 
         circle* circle_root = full_mesh->get_nearby_circles(npc, npc->frame->mat.pos, my_circle.base_radius, 2.0f);
+#if IN_JUL19
+        if (static_depenetration(full_mesh, sub_mesh_index, current_triangle, npc->frame->mat.pos,
+                                 my_circle.base_radius, circle_root)) {
+#else
         bool off_mesh = false;
         if (static_depenetration(full_mesh, sub_mesh_index, current_triangle, npc->frame->mat.pos,
                                  my_circle.base_radius, circle_root, off_mesh)) {
+#endif
             full_mesh = NULL;
             return false;
         }
@@ -369,6 +416,7 @@ namespace zNPC
         return triangle != NO_TRIANGLE;
     }
 
+#if !IN_JUL19
     void navigate::jump_on_spawn(xMovePoint* point)
     {
         spawn_point = NULL;
@@ -391,6 +439,7 @@ namespace zNPC
         jump_on_spawn(spawn_point);
         return spawn_point != NULL;
     }
+#endif
 
     void navigate::setup_jump(xVec3& target_position, xVec3& direction)
     {
@@ -406,7 +455,11 @@ namespace zNPC
 
         if (target_mesh == NULL) {
             current_jump = jump(npc->frame->mat.pos, target_position, jump_gravity, jump_height);
+#if IN_JUL19
+            direction = current_jump.get_direction();
+#else
             current_jump.get_direction(direction);
+#endif
         } else {
             xVec2 target_position_2d = { target_position.x, target_position.z };
             target_position.y = target_mesh->get_height(sub_mesh_index, current_triangle, target_position_2d);
@@ -429,15 +482,27 @@ namespace zNPC
 
         circle* circle_root = target_mesh->get_nearby_circles(npc, target_position, my_circle.base_radius, 3.0f);
         S32 depth = 0;
+#if IN_JUL19
+        bool depenetrated = true;
+        while (depenetrated && depth < 6) {
+            depth++;
+            depenetrated = static_depenetration(target_mesh, target_sub_mesh_index, target_triangle, target_position,
+                                                my_circle.base_radius, circle_root);
+#else
         bool depenetrated = true, off_mesh = false;
         while (depenetrated && !off_mesh && depth < 6) {
             depth++;
             depenetrated = static_depenetration(target_mesh, target_sub_mesh_index, target_triangle, target_position,
                                                 my_circle.base_radius, circle_root, off_mesh);
+#endif
             target_triangle = target_mesh->get_triangle(target_sub_mesh_index, target_position, target_triangle);
         }
 
+#if IN_JUL19
+        if (depth >= 6) {
+#else
         if (depth >= 6 || off_mesh) {
+#endif
             stuck = true;
             direction = npc->frame->mat.at;
         } else {
@@ -450,14 +515,22 @@ namespace zNPC
             sub_mesh_index = target_sub_mesh_index;
             current_triangle = target_triangle;
             current_jump = jump(npc->frame->mat.pos, target_position, jump_gravity, jump_height);
+#if IN_JUL19
+            direction = current_jump.get_direction();
+#else
             current_jump.get_direction(direction);
+#endif
         }
     }
 
     void navigate::get_direction(xVec3 destination, F32 speed, xVec3& ret_direction)
     {
         if (current_jump.is_active()) {
+#if IN_JUL19
+            ret_direction = current_jump.get_direction();
+#else
             current_jump.get_direction(ret_direction);
+#endif
             return;
         }
 
@@ -494,8 +567,12 @@ namespace zNPC
         }
 
         S32 destination_triangle = full_mesh->get_triangle(sub_mesh_index, destination, current_triangle);
+#if IN_JUL19
+        if (destination_triangle == NO_TRIANGLE) {
+#else
         xAsset::navigation_mesh::sub_mesh* sub_mesh = full_mesh->get_sub_mesh(sub_mesh_index);
         if (destination_triangle == NO_TRIANGLE || (full_mesh->get_flags(sub_mesh_index, destination_triangle) & 0x3)) {
+#endif
             destination_off_mesh = true;
             xVec2 new_destination = full_mesh->get_closest_point(destination, sub_mesh_index, destination_triangle);
             if (destination_triangle == NO_TRIANGLE) {
@@ -757,7 +834,15 @@ namespace zNPC
     {
         switch (toEvent) {
         case eEventJumpTo:
+#if IN_JUL19
+        {
+            xVec3 jump_dir;
+            xVec3 jump_pos = *((xMovePoint*)toParamWidget)->pos;
+            owner->navigation_behavior->setup_jump(jump_pos, jump_dir);
+        }
+#else
             owner->navigation_behavior->jump_on_spawn((xMovePoint*)toParamWidget);
+#endif
             return true;
         }
 
@@ -771,10 +856,12 @@ namespace zNPC
 
     void npc_move::check_movement(F32 dt)
     {
+#if !IN_JUL19
         if (owner->navigation_behavior->wait_on_spawn_jump()) {
             return;
         }
 
+#endif
         if (has_mesh()) {
             const xVec3& dpos = owner->frame->getDpos();
             move_to(*owner->navigation_behavior->get_destination(), dt, owner->navigation_behavior->get_move_away(),
@@ -801,10 +888,12 @@ namespace zNPC
 
     void npc_move::move_to(const xVec3& destination, F32 dt, bool move_away, bool face_dir, bool change_anim_speed)
     {
+#if !IN_JUL19
         if (owner->navigation_behavior->wait_on_spawn_jump()) {
             return;
         }
 
+#endif
         xVec3 desired_facing;
         owner->navigation_behavior->get_direction(destination, speed, desired_facing);
         if (face_dir) {
@@ -877,8 +966,12 @@ namespace zNPC
             return;
         }
 
+#if IN_JUL19
+        xVec3 dir = current_jump->get_direction();
+#else
         xVec3 dir;
         current_jump->get_direction(dir);
+#endif
         dir.y = 0.0f;
         if (face_jump_dir && !xfeq0(dir.x) && !xfeq0(dir.z)) {
             turn_to_face(&dir, dt);
@@ -902,9 +995,15 @@ namespace zNPC
 
     bool npc_move::is_stuck(const xVec3& destination, bool move_away) const
     {
+#if IN_JUL19
+        if (owner->navigation_behavior == NULL) {
+            return false;
+        }
+#else
         if (owner->navigation_behavior == NULL || owner->navigation_behavior->get_mesh() == NULL) {
             return true;
         }
+#endif
 
         if (move_away != owner->navigation_behavior->get_move_away()) {
             return false;

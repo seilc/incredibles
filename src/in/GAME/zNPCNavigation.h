@@ -28,7 +28,11 @@ namespace zNPC
         bool past_apex() const;
         void update(common*, F32 dt);
         const xVec3& get_position() const;
+#if IN_JUL19
+        xVec3 get_direction() const;
+#else
         void get_direction(xVec3& direction) const;
+#endif
         bool is_active() const;
 
         void reset()
@@ -57,14 +61,21 @@ namespace zNPC
         F32 jump_height;
         const xVec3* last_destination;
         bool move_away;
+#if !IN_JUL19
         xMovePoint* spawn_point;
+#endif
 
         navigate(common* npc);
 
         void reset();
         xVec3 pick_random_pos(const xVec3& center_pos, F32 radius) const;
+#if IN_JUL19
+        bool static_depenetration(navigation_mesh* mesh, S32& submesh, S32& triangle, xVec3& position, F32,
+                                  circle* circle_root);
+#else
         bool static_depenetration(navigation_mesh* mesh, S32& submesh, S32& triangle, xVec3& position, F32,
                                   circle* circle_root, bool& off_mesh);
+#endif
         void collide(F32 dt);
         void apply_dpos(F32 dt);
         bool swept_circle_collide(navigation_mesh* nmesh, S32& submesh, S32& triangle, circle* circle_root,
@@ -75,8 +86,10 @@ namespace zNPC
         void remove();
         bool add();
         bool pos_on_mesh(const xVec3& pos);
+#if !IN_JUL19
         void jump_on_spawn(xMovePoint* point);
         bool wait_on_spawn_jump();
+#endif
         void setup_jump(xVec3& target_position, xVec3& direction);
         void setup_jump(navigation_mesh* target_mesh, xVec3& target_position, xVec2& target_position_2d,
                         S32 target_triangle, xVec3& direction);
@@ -130,7 +143,11 @@ namespace zNPC
 
         bool is_stuck() const
         {
+#if IN_JUL19
+            return reported_stuck;
+#else
             return reported_stuck || full_mesh == NULL;
+#endif
         }
 
         S32 get_triangle()
