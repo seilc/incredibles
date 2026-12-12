@@ -166,7 +166,13 @@ void flush_vert_buffer()
             vert_indices_set = index_size;
         }
 
+#if IN_JUL19
+        RwIm3DTransform(vert_buffer, vert_size, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+        RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, index_buffer, index_size);
+        RwIm3DEnd();
+#else
         xIMRenderIndexedLegacy(vert_buffer, vert_size, NULL, rwPRIMTYPETRILIST, index_buffer, index_size);
+#endif
     }
 }
 
@@ -427,6 +433,18 @@ void zLaserBeam::activate(F32 time)
         subdiv = 1;
         isubdiv = 1.0f;
         motion[0].start = get_start_loc();
+#if IN_JUL19
+        if (path.type == PT_DIRECT) {
+            update_target(0.0f);
+            motion[0].end = path.target_loc;
+            motion[0].heading = motion[0].end - motion[0].start;
+            motion[0].heading.normalize();
+            path.loc = path.target_loc;
+        } else {
+            motion[0].end = path.loc;
+            motion[0].heading = path.heading;
+        }
+#else
         if (path.type == PT_MOVEPOINT) {
             next_point(0.0f);
             motion[0].end = path.loc;
@@ -438,6 +456,7 @@ void zLaserBeam::activate(F32 time)
             motion[0].heading.safe_normalize(xVec3::m_UnitAxisZ);
             path.loc = path.target_loc;
         }
+#endif
 
         prev_ribbon_flags = 0;
         ribbon_flags = 1;
@@ -1018,7 +1037,9 @@ void zLaserBeam::collide(motion_data& m)
                 if ((temp_coll.flags & k_HIT_IT) && (!(coll.flags & k_HIT_IT) || temp_coll.dist < coll.dist)) {
                     coll.flags |= k_HIT_IT;
                     coll.optr = ZPLAYER;
+#if !IN_JUL19
                     coll.dist = temp_coll.dist;
+#endif
                     ray.max_t = temp_coll.dist;
                 }
             }
@@ -1058,6 +1079,10 @@ void zLaserBeam::collide(motion_data& m)
     }
 
     if (coll.flags & k_HIT_IT) {
+#if IN_JUL19
+        m.dist = coll.dist;
+        m.end = m.start + m.dir * m.dist;
+#endif
         apply_damage(m, (xEnt*)coll.optr);
     }
 }

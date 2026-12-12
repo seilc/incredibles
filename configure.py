@@ -694,7 +694,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zHudTextureFlasher.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zIncrediBallPlayer.cpp"),
             GameObject(Matching, "in/GAME/zKaboomMinigame.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zLaserBeam.cpp"),
+            GameObject(Matching, "in/GAME/zLaserBeam.cpp"),
             GameObject(Matching, "in/GAME/zLight.cpp"),
             GameObject(Matching, "in/GAME/zLightEffect.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zLightning.cpp"),
