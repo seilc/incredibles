@@ -55,17 +55,23 @@ struct xMemFreeLink
     void* param;
 };
 
+#if IN_JUL19
+typedef struct xHeapState_tag
+#else
 struct xHeapState
+#endif
 {
     U32 curr;
     U16 blk_ct;
     U16 pad;
     U32 used;
     U32 wasted;
-#if !IN_JUL19
+#if IN_JUL19
+} xHeapState;
+#else
     xMemFreeLink* free_funcs;
-#endif
 };
+#endif
 
 struct xMemBlock
 {
@@ -76,7 +82,11 @@ struct xMemBlock
 
 #define XMEM_MAX_OPP_HEAPS 2
 
+#if IN_JUL19
+typedef struct xMemHeap_tag
+#else
 struct xMemHeap
+#endif
 {
     U32 flags;
     U32 hard_base;
@@ -87,7 +97,11 @@ struct xMemHeap
     U16 max_blks;
     xMemBlock* blk;
     xMemBlock* lastblk;
+#if IN_JUL19
+} xMemHeap;
+#else
 };
+#endif
 
 extern xMemInfo gMemInfo;
 extern U32 gActiveHeap;

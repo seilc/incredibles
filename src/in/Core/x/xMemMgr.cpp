@@ -15,7 +15,11 @@ enum
     eMemHeapBlockList = 0x10000,
 };
 
+#if IN_JUL19
+typedef struct xMemBlkInfo_tag
+#else
 struct xMemBlkInfo
+#endif
 {
     xMemBlock* header;
     U32 pre;
@@ -24,7 +28,11 @@ struct xMemBlkInfo
     U32 curr;
     U32 waste;
     U32 total;
+#if IN_JUL19
+} xMemBlkInfo;
+#else
 };
+#endif
 
 xMemInfo gMemInfo;
 U32 gActiveHeap;
