@@ -221,6 +221,9 @@ public:
 
     void UpdatePlayerText();
     void RenderLines();
+#if IN_JUL19
+    void RenderText();
+#endif
 
 private:
     U32 controlCount;
@@ -237,7 +240,9 @@ public:
 
     virtual void Init();
     virtual void Setup();
+#if !IN_JUL19
     virtual void PostUpdate(F32 dt);
+#endif
     virtual bool PreRender();
     virtual bool HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
     virtual void Reset();
@@ -287,7 +292,9 @@ public:
 
 private:
     void UpdateImages();
+#if !IN_JUL19
     void AddArtworkIndex(char* buffer, S32 index);
+#endif
 
     S32 numItems;
     zUIImage** items;
@@ -344,13 +351,17 @@ void zUIIncrediblesPlayedMovie(S32 index);
 void zUIIncrediblesOpenBonus(S32 index);
 void zUIIncrediblesFlagLevel();
 void zUIIncrediblesSave(xSerial* serial);
-ePauseType zUIIncrediblesGetPauseType();
 #if IN_JUL19
+S32 zUIIncrediblesGetPauseType();
 void zUIIncrediblesSetPauseType(S32 type);
 #else
+ePauseType zUIIncrediblesGetPauseType();
 void zUIIncrediblesSetPauseType(ePauseType type);
 #endif
 void zUIIncrediblesLoad(xSerial* serial);
+#if IN_JUL19
+void zUIIncrediblesSetLatestSceneToCur();
+#endif
 void zUIIncrediblesSetUpdateUnlock();
 void zUIIncrediblesSetLatestSceneFromSave();
 U32 zUIIncrediblesGetGameProgress();

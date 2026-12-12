@@ -49,8 +49,13 @@
 
 #define MAX_CHECKPOINTS 8
 #define VOLUME_BAR_COUNT 11
+#if IN_JUL19
+#define TOTAL_BONUS ((U32)30)
+#define MOVIES_COUNT 41
+#else
 #define TOTAL_BONUS ((U32)69)
 #define MOVIES_COUNT 40
+#endif
 
 struct Scene
 {
@@ -147,13 +152,22 @@ namespace
     S32 numScenes;
     S32 latestScene;
     bool unlockCheatOn;
+    bool updateUnlock;
     bool unlockedMovies[MOVIES_COUNT];
     U8 battleModeBonusCount;
     bool isBM01;
     U32 stageBeforeBattleMode;
+#if IN_JUL19
+    bool unlockedBonus[30];
+#else
     bool unlockedBonus[70];
+#endif
     U32 MOVIE_MANAGER_FMV_LIST[] = {
+#if IN_JUL19
+        7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+#else
         7, 8, 9, 34, 10, 39, 11, 12, 13, 29, 14, 30, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 31, 27, 28,
+#endif
     };
     U32 BONUS_FMV_LIST[] = { 8, 29, 31 };
     char sceneBaseImage[32];
@@ -163,13 +177,24 @@ namespace
     U32 sceneCheckPointHit;
 
     // Scene::flags
+#if IN_JUL19
+    const U32 SCENEFLAGS_VISITED = 0x1;
+    const U32 SCENEFLAGS_BONUS = 0x2;
+#else
     const U32 SCENEFLAGS_COMPLETED = 0x1;
+#endif
 
+#if IN_JUL19
+    U32 GetSceneNumber(const char* str, U32 size)
+#else
     U32 GetSceneNumber(const char* str, U32 size, bool* isBM01)
+#endif
     {
+#if !IN_JUL19
         if (isBM01) {
             *isBM01 = false;
         }
+#endif
 
         if (size == 7 && imemcmp(str, "current", 7) == 0) {
             return sceneCurrent;
@@ -191,6 +216,10 @@ namespace
         } else {
             U32 id = xStrHash(str, size);
             xBase* base = zSceneFindObject(id);
+#if IN_JUL19
+            if (!base || base->baseType != eBaseTypeCounter)
+                return 0;
+#else
             if (!base) {
                 return 0;
             }
@@ -210,6 +239,7 @@ namespace
 
             if (base->baseType != eBaseTypeCounter)
                 return 0;
+#endif
             sceneNumber = ((xCounter*)base)->count;
         }
 
@@ -226,6 +256,9 @@ namespace
             return;
         }
 
+#if IN_JUL19
+        U32 sceneNumber = GetSceneNumber(ti.value.text, ti.value.size);
+#else
         U32 sceneNumber = GetSceneNumber(ti.value.text, ti.value.size, NULL);
 
         j.context = NULL;
@@ -239,10 +272,13 @@ namespace
         }
 
         if (!j.context) {
+#endif
             Scene* sceneCur = &scenes[sceneNumber];
             j.context = (void*)sceneCur->levelName;
             j.context_size = sceneCur->levelNameLength;
+#if !IN_JUL19
         }
+#endif
 
         j.flag.insert = true;
     }
@@ -255,7 +291,11 @@ namespace
             return;
         }
 
+#if IN_JUL19
+        U32 sceneNumber = GetSceneNumber(ti.value.text, ti.value.size);
+#else
         U32 sceneNumber = GetSceneNumber(ti.value.text, ti.value.size, NULL);
+#endif
         Scene* sceneCur = &scenes[sceneNumber];
         j.context = (void*)sceneCur->levelDescription;
         j.context_size = sceneCur->levelDescriptionLength;
@@ -270,6 +310,12 @@ namespace
             return;
         }
 
+#if IN_JUL19
+        U32 sceneNumber = GetSceneNumber(ti.value.text, ti.value.size);
+        const char* status = scenes[sceneNumber].flags & SCENEFLAGS_BONUS ? SCENE_STATUS_BONUS : ""; // GUESSED NAME
+        j.context = (void*)status;
+        j.context_size = strlen(status);
+#else
         bool isBM01 = false;
         U32 sceneNumber = GetSceneNumber(ti.value.text, ti.value.size, &isBM01);
 
@@ -287,6 +333,7 @@ namespace
             j.context = (void*)"";
             j.context_size = 0;
         }
+#endif
 
         j.flag.insert = true;
     }
@@ -308,6 +355,7 @@ namespace
         j.flag.invisible = j.flag.ethereal = true;
     }
 
+#if !IN_JUL19
     void ParseTagSpace(xtextbox::jot& j, const xtextbox&, const xtextbox&, const xtextbox::split_tag&)
     {
         j.reset_flags();
@@ -316,15 +364,20 @@ namespace
         j.context_size = 1;
         j.flag.insert = true;
     }
+#endif
 
     xtextbox::tag_type newTags[] = {
+#if !IN_JUL19
         { { "loadingscenename", 16 }, ParseTagLoadingSceneName, NULL, NULL },
+#endif
         { { "scenedesc", 9 }, ParseTagSceneDescription, NULL, NULL },
         { { "scenename", 9 }, ParseTagSceneName, NULL, NULL },
         { { "scenestatus", 11 }, ParseTagSceneStatus, NULL, NULL },
+#if !IN_JUL19
         { { "tlh", 3 }, ParseTagIgnore, NULL, NULL },
         { { "tli", 3 }, ParseTagIgnore, NULL, NULL },
         { { "tls", 3 }, ParseTagSpace, NULL, NULL },
+#endif
     };
 
     void RenderQuadList(RwIm2DVertex* vertex, U32 count)
@@ -345,11 +398,25 @@ namespace
 
     char* BreakString(char*& dest, const char* baseString)
     {
+#if !IN_JUL19
         if (!baseString) {
             return NULL;
         }
+#endif
 
         S32 totalLength = strlen(baseString);
+#if IN_JUL19
+        S32 breakPoint = -1;
+        for (const char* it = baseString; *it; it++) {
+            if (*it == ' ') {
+                breakPoint = it - baseString;
+            }
+
+            if (breakPoint >= totalLength * 2 / 5) {
+                break;
+            }
+        }
+#else
         S32 breakPoint = -1, afterBreakPoint;
         bool addHypen = false;
 
@@ -381,6 +448,7 @@ namespace
                 }
             }
         }
+#endif
 
         char* ret = dest;
         if (breakPoint == -1) {
@@ -389,6 +457,12 @@ namespace
         } else {
             memcpy(dest, baseString, breakPoint);
             dest += breakPoint;
+#if IN_JUL19
+            strcpy(dest, "{n}");
+            dest += 3;
+            strcpy(dest, baseString + breakPoint + 1);
+            dest += totalLength - (breakPoint + 1);
+#else
             if (addHypen) {
                 *dest++ = '-';
             }
@@ -400,6 +474,7 @@ namespace
                 strcpy(dest, baseString);
                 dest += strlen(baseString);
             }
+#endif
         }
 
         dest++;
@@ -431,7 +506,11 @@ void zUICustomNumberScroller::Reset()
 void zUICustomNumberScroller::PreUpdate(F32 dt)
 {
     static S32 numbers[] = {
+#if IN_JUL19
+        120960, 111073, 70573, 12676, 10780, 10303, 11804, 30647, 72446, 91076,
+#else
         120970, 111073, 70573, 12676, 10780, 10303, 11804, 30647, 72446, 91076,
+#endif
         210779, 111473, 11234, 71336, 50278, 40881, 62282, 42879, 100579,
     };
 
@@ -487,6 +566,7 @@ void zUICustomSceneImage::UpdateTexture()
         scene = 0;
     }
 
+#if !IN_JUL19
     if (scene == 0) {
         char full[64], sceneStr[8];
         SCENEIDSTR(xglobals->sceneCur->sceneID, sceneStr);
@@ -494,8 +574,11 @@ void zUICustomSceneImage::UpdateTexture()
         U32 imageID = xStrHash(full);
         ((zUIImage*)ui)->SetTexture(imageID);
     } else {
+#endif
         ((zUIImage*)ui)->SetTexture(scenes[scene].imageID);
+#if !IN_JUL19
     }
+#endif
 }
 
 zUICustomCheckpoints::zUICustomCheckpoints(zUI* ui) : zUICustom(ui)
@@ -606,6 +689,7 @@ void zUICustomLevelManager::Init()
 bool zUICustomLevelManager::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase*, U32)
 {
     switch (toEvent) {
+#if !IN_JUL19
     case eEventPadPressX:
     {
         pSysMessageManager->Signal(ui, eEventUISysMsgWaitResponse);
@@ -616,16 +700,27 @@ bool zUICustomLevelManager::HandleEvent(xBase* from, U32 toEvent, const F32* toP
             toParams[0] = sceneList[sceneListDisplay + activeItem + 1];
         }
 
-#if !IN_JUL19
         ((zUICustomSysMessageManager*)pSysMessageManager_Custom)->ShowSystemMessage(
             ZDSP_elcb_event, eEventUISysMsgWaitResponse, eEventWarpGo, toParams, from, NULL, 0,
             xTextFindString(xStrHash("UI TXT SYS MSG CHANGE MISSION")));
-#endif
 
         ((zUI*)from)->Signal(ui, eEventUIFocusOff_Unselect);
         break;
     }
+#endif
     case eEventUISignalActivateScreen:
+#if IN_JUL19
+        sceneListCount = 0;
+        for (S32 i = 1; i < numScenes; i++) {
+            if (scenes[i].flags & SCENEFLAGS_VISITED || i == sceneCurrent) {
+                sceneList[sceneListCount] = i;
+                if (i == sceneCurrent) {
+                    sceneListDisplay = sceneListCount;
+                }
+                sceneListCount++;
+            }
+        }
+#else
         if (APPLE_DEMO) {
             sceneList[1] = 1;
             sceneList[2] = 2;
@@ -641,6 +736,7 @@ bool zUICustomLevelManager::HandleEvent(xBase* from, U32 toEvent, const F32* toP
                 sceneListCount++;
             }
         }
+#endif
 
         if (sceneListCount == 0) {
             sceneList[sceneListCount++] = 1;
@@ -687,11 +783,15 @@ bool zUICustomLevelManager::HandleEvent(xBase* from, U32 toEvent, const F32* toP
 
     case eEventUISelect:
         activeItem = toParam[0];
+#if !IN_JUL19
         if (APPLE_DEMO) {
             counter->count = sceneList[sceneListDisplay + activeItem + 1];
         } else {
+#endif
             counter->count = sceneList[sceneListDisplay + activeItem];
+#if !IN_JUL19
         }
+#endif
         break;
 
     case eEventUISignalSyncToCurrent:
@@ -710,7 +810,11 @@ void zUICustomLevelManager::UpdateText()
     for (S32 i = 0; i < numItems; i++) {
         if (sceneListDisplay + i < sceneListCount) {
             S32 realItem = sceneList[sceneListDisplay + i];
+#if IN_JUL19
+            items[i]->SetText(BreakString(dest, scenes[realItem].levelName));
+#else
             items[i]->SetText(BreakString(dest, scenes[APPLE_DEMO ? realItem + 1 : realItem].levelName));
+#endif
             items[i]->visible = true;
         } else {
             items[i]->SetText("");
@@ -832,7 +936,7 @@ void zUICustomDescriptionScroller::Reset()
     running = baseText != NULL;
 }
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
 namespace {
 
 S32 descstrlen(const char* baseText)
@@ -894,15 +998,18 @@ void zUICustomDescriptionScroller::PreUpdate(F32 dt)
 {
     if (running) {
         S32 numCharacters = currentTime * DESCRIPTION_SCROLLER_SPEED;
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
         S32 length = textstrlen(baseText);
 #else
         S32 length = descstrlen(baseText);
 #endif
 
+#if !IN_JUL19
         char* outDest = buffer;
+#endif
         const S32 CHARS = DESCRIPTION_SCROLLER_FADE_CHARS;
 
+#if !IN_JUL19
         xRegion region = xSTGetLocalizationEnum();
 #if IN_SEP12 || IN_SEP13
         if (region == eRegionKR) {
@@ -912,16 +1019,24 @@ void zUICustomDescriptionScroller::PreUpdate(F32 dt)
             strcpy(outDest, "{w*1.3}{h*1.3}");
             outDest += strlen(outDest);
         }
+#endif
 
         if (numCharacters >= length + CHARS) {
+#if IN_JUL19
+            strcpy(buffer, baseText);
+#else
             strcpy(outDest, baseText);
+#endif
             running = false;
             return;
         }
 
+#if IN_JUL19
+        char* outDest = buffer;
+#endif
         const char* outSource = baseText;
         if (numCharacters > CHARS)
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
             textstrncpy(outDest, baseText, numCharacters - CHARS, &outDest, &outSource);
 #else
             descstrncpy(outDest, baseText, numCharacters - CHARS, &outDest, &outSource);
@@ -932,14 +1047,14 @@ void zUICustomDescriptionScroller::PreUpdate(F32 dt)
             const F32 alpha = 1.0f - 1.0f / CHARS;
             sprintf(outDest, "{a=%.2f}{sa=%.2f}", alpha, alpha);
             outDest += strlen(outDest);
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
             textstrncpy(outDest, outSource, 1, &outDest, &outSource);
 #else
             descstrncpy(outDest, outSource, 1, &outDest, &outSource);
 #endif
         }
         strcpy(outDest, "{a=0}{sa=0}");
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
         strcat(outDest, outSource);
 #endif
 
@@ -980,7 +1095,11 @@ bool zUICustomVolume::PreRender()
     RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
 
+#if IN_JUL19
+    S32 volume = GetVolume() * 10.0f + 0.25f;
+#else
     S32 volume = GetVolume() * 11.0f + 0.25f;
+#endif
 
     RwIm2DVertex vertex[VOLUME_BAR_COUNT * 4];
     F32 widthPerItem = ui->current.width / VOLUME_BAR_COUNT;
@@ -991,7 +1110,11 @@ bool zUICustomVolume::PreRender()
         F32 rightX = leftX + VOLUME_WIDTH_PERCENTAGE * widthPerItem * FB_XRES * (1.0f / SCREEN_WIDTH);
         F32 topY = (ui->current.y + ui->current.height * (1.0f - i / 10.0f) * VOLUME_HEIGHT_PERCENTAGE) * FB_YRES * (1.0f / SCREEN_HEIGHT);
         F32 bottomY = (ui->current.y + ui->current.height) * FB_YRES * (1.0f / SCREEN_HEIGHT);
+#if IN_JUL19
+        xColor* color = (S32)i <= volume ? &activeColor : &ui->current.color;
+#else
         xColor* color = (S32)i < volume ? &activeColor : &ui->current.color;
+#endif
 
         RwIm2DVertexSetScreenX(&vertex[i * 4 + 0], leftX);
         RwIm2DVertexSetScreenY(&vertex[i * 4 + 0], topY);
@@ -1018,7 +1141,11 @@ bool zUICustomVolume::HandleEvent(xBase*, U32 toEvent, const F32*, xBase*, U32)
     case eEventIncrement: {
         F32 oldVol = GetVolume();
         F32 vol = oldVol;
+#if IN_JUL19
+        vol += 1.0f / 10.0f;
+#else
         vol += 1.0f / 11.0f;
+#endif
         if (vol > 1.0f)
             vol = 1.0f;
         SetVolume(vol);
@@ -1028,7 +1155,11 @@ bool zUICustomVolume::HandleEvent(xBase*, U32 toEvent, const F32*, xBase*, U32)
     case eEventDecrement: {
         F32 oldVol = GetVolume();
         F32 vol = oldVol;
+#if IN_JUL19
+        vol -= 1.0f / 10.0f;
+#else
         vol -= 1.0f / 11.0f;
+#endif
         if (vol < 0.0f)
             vol = 0.0f;
         SetVolume(vol);
@@ -1042,19 +1173,35 @@ bool zUICustomVolume::HandleEvent(xBase*, U32 toEvent, const F32*, xBase*, U32)
 
 F32 zUICustomVolume::GetVolume() const
 {
+#if IN_JUL19
+    return xSndMgrGetVolume(category == xSndCat_ALL_BUT_MUSIC ? (S16)xSndCat_GAME_3D : category);
+#else
     return xSndMgrGetUserVolume(category == xSndCat_ALL_BUT_MUSIC ? (S16)xSndCat_GAME_3D : category);
+#endif
 }
 
 void zUICustomVolume::SetVolume(F32 volume)
 {
     if (category == xSndCat_ALL_BUT_MUSIC) {
+#if IN_JUL19
+        xSndMgrSetVolume(xSndCat_GAME_3D, volume);
+        xSndMgrSetVolume(xSndCat_GAME_2D, volume);
+        xSndMgrSetVolume(xSndCat_DIALOG, volume);
+        xSndMgrSetVolume(xSndCat_CUTSCENE, volume);
+        xSndMgrSetVolume(xSndCat_UI, volume);
+#else
         xSndMgrSetUserVolume(xSndCat_GAME_3D, volume);
         xSndMgrSetUserVolume(xSndCat_GAME_2D, volume);
         xSndMgrSetUserVolume(xSndCat_DIALOG, volume);
         xSndMgrSetUserVolume(xSndCat_CUTSCENE, volume);
         xSndMgrSetUserVolume(xSndCat_UI, volume);
+#endif
     } else {
+#if IN_JUL19
+        xSndMgrSetVolume(category, volume);
+#else
         xSndMgrSetUserVolume(category, volume);
+#endif
     }
 }
 
@@ -1254,10 +1401,17 @@ void zUICustomWireframe::Init()
     strcpy(wireframeName, "UI WIREFRAME ");
 
     char* ID = (char*)&loadSceneID;
+#if IN_JUL19
+    sceneName[0] = ID[3];
+    sceneName[1] = ID[2];
+    sceneName[2] = ID[1];
+    sceneName[3] = ID[0];
+#else
     sceneName[0] = ID[0];
     sceneName[1] = ID[1];
     sceneName[2] = ID[2];
     sceneName[3] = ID[3];
+#endif
     sceneName[4] = '\0';
     strcat(wireframeName, sceneName);
 
@@ -1273,8 +1427,12 @@ void zUICustomWireframe::Init()
         return;
     }
 
+#if IN_JUL19
+    wireframeAsset = (zWireframeAsset*)zUIAllocStaticMemory(info.size);
+#else
     U32 size = (info.size + 31) & ~31;
     wireframeAsset = (zWireframeAsset*)zUIAllocStaticMemory(size);
+#endif
     const char* hipFilename = xST_xAssetID_HIPFullPath(info.aid);
 
     bool error = false;
@@ -1284,7 +1442,11 @@ void zUICustomWireframe::Init()
         if (err == 0) {
             err = iFileSeek(&hipFile, info.plus_offset + info.sector * iFileGetSectorSize(XFILE_DRIVE_CDVD), 0);
             if (err > -1) {
+#if IN_JUL19
+                err = iFileRead(&hipFile, wireframeAsset, info.size);
+#else
                 err = iFileRead(&hipFile, wireframeAsset, size);
+#endif
                 if (err) {
                     err = iFileClose(&hipFile);
                     if (err)
@@ -1321,7 +1483,9 @@ void zUICustomWireframe::Init()
     dX = 2.0f * dx;
     dY = 2.0f * dy;
 
+#if !IN_JUL19
     dY *= 1.333f;
+#endif
 }
 
 bool zUICustomWireframe::PreRender()
@@ -1367,30 +1531,42 @@ bool zUICustomWireframe::PreRender()
 
         RwIm2DVertexSetScreenX(&vertices[i], (ui->current.x + currVert.x * scale + ui->current.width / 2.0f) * FB_XRES * (1.0f / SCREEN_WIDTH));
         RwIm2DVertexSetScreenY(&vertices[i], (ui->current.y + currVert.y * -scale + ui->current.height / 2.0f) * FB_YRES * (1.0f / SCREEN_HEIGHT));
+#if IN_JUL19
+        RwIm2DVertexSetScreenZ(&vertices[i], 1.0f);
+#else
         RwIm2DVertexSetScreenZ(&vertices[i], 0.0f);
+#endif
         RwIm2DVertexSetRecipCameraZ(&vertices[i], zRecip);
         RwIm2DVertexSetIntRGBA(&vertices[i], 255, 255, 255, 255);
     }
 
     RwShadeMode oldShadeMode;
     RwBool oldAlphaEnable;
+#if !IN_JUL19
     RwCullMode oldCullMode;
+#endif
     RwRenderStateGet(rwRENDERSTATESHADEMODE, &oldShadeMode);
     RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &oldAlphaEnable);
+#if !IN_JUL19
     RwRenderStateGet(rwRENDERSTATECULLMODE, &oldCullMode);
+#endif
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
     RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEFLAT);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+#if !IN_JUL19
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
 
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+#endif
 
     RwIm2DRenderIndexedPrimitive(rwPRIMTYPELINELIST, vertices, wireframeAsset->vertexCount, indices, wireframeAsset->lineCount * 2);
 
     RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)oldShadeMode);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)oldAlphaEnable);
+#if !IN_JUL19
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)oldCullMode);
+#endif
 
     return false;
 }
@@ -1426,10 +1602,47 @@ void zUICustomControlOverlay::Init()
 {
     controlCount = 10;
     currPlayer = 0;
+
+#if IN_JUL19
+    xColor tcolor, scolor;
+    for (U32 i = 0; i < controlCount; i++) {
+        tbs[i] = xtextbox::create(xfont::create(0, 0.021875f, 0.0375f, 0.0f), screen_bounds, 0);
+        tcolor.r = 195;
+        tcolor.g = 124;
+        tcolor.b = 255;
+        tcolor.a = 255;
+        scolor.r = scolor.g = scolor.b = 0;
+        scolor.a = 255;
+        tbs[i].font.color = tcolor;
+        tbs[i].font.shadowColor = scolor;
+        tbs[i].font.shadowOffsetX = 2.0f;
+        tbs[i].font.shadowOffsetY = 2.0f;
+        tbs[i].font.space = 0.005f;
+    }
+
+    tbs[2].flags |= 0x2;
+    tbs[1].flags |= 0x2;
+    tbs[6].flags |= 0x2;
+    tbs[4].flags |= 0x1;
+    tbs[0].flags |= 0x1;
+#endif
 }
 
 void zUICustomControlOverlay::UpdatePlayerText()
 {
+#if IN_JUL19
+    xTextFindString(xStrHash("PLY TXT LEFTSTICK"));
+    tbs[0].set_text(xTextFindString(xStrHash("PLY TXT LEFTSTICK")));
+    tbs[1].set_text(xTextFindString(xStrHash("PLY TXT RIGHTSTICK")));
+    tbs[2].set_text(xTextFindString(xStrHash("PLY TXT LTRIGGER")));
+    tbs[3].set_text(xTextFindString(xStrHash("PLY TXT RTRIGGER")));
+    tbs[4].set_text(xTextFindString(xStrHash("PLY TXT START")));
+    tbs[5].set_text(xTextFindString(xStrHash("PLY TXT Y")));
+    tbs[6].set_text(xTextFindString(xStrHash("PLY TXT X")));
+    tbs[7].set_text(xTextFindString(xStrHash("PLY TXT A")));
+    tbs[8].set_text(xTextFindString(xStrHash("PLY TXT B")));
+    tbs[9].set_text(xTextFindString(xStrHash("PLY TXT WHITE")));
+#else
     zUIText* text = (zUIText*)zSceneFindObject(xStrHash("UI PLY LSTICK TEXT"));
     text->SetText(xTextFindString(xStrHash("PLY TXT LEFTSTICK")));
 
@@ -1459,6 +1672,7 @@ void zUICustomControlOverlay::UpdatePlayerText()
 
     text = (zUIText*)zSceneFindObject(xStrHash("UI PLY WHITE TEXT"));
     text->SetText(xTextFindString(xStrHash("PLY TXT WHITE")));
+#endif
 }
 
 void zUICustomControlOverlay::PreUpdate(F32)
@@ -1472,6 +1686,9 @@ void zUICustomControlOverlay::PreUpdate(F32)
 bool zUICustomControlOverlay::PreRender()
 {
     RenderLines();
+#if IN_JUL19
+    RenderText();
+#endif
     return false;
 }
 
@@ -1480,6 +1697,18 @@ void zUICustomControlOverlay::RenderLines()
     RwIm2DVertex vertices[80];
     RwImVertexIndex indices[120];
     zUICustomControlOverlayLineList lineList[10] = {
+#if IN_JUL19
+        { 234.0f, 215.0f, 195.0f, 214.0f, -1.0f, -1.0f },
+        { 357.0f, 301.0f, 355.0f, 343.0f, -1.0f, -1.0f },
+        { 220.0f, 144.0f, 188.0f, 135.0f, -1.0f, -1.0f },
+        { 412.0f, 134.0f, 429.0f, 127.0f, -1.0f, -1.0f },
+        { 320.0f, 209.0f, 315.0f, 185.0f, -1.0f, -1.0f },
+        { 407.0f, 176.0f, 436.0f, 161.0f, -1.0f, -1.0f },
+        { 363.0f, 247.0f, 348.0f, 253.0f, -1.0f, -1.0f },
+        { 406.0f, 234.0f, 451.0f, 252.0f, -1.0f, -1.0f },
+        { 433.0f, 209.0f, 448.0f, 208.0f, -1.0f, -1.0f },
+        { -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f },
+#else
         { 130.0f, 210.0f, 130.0f, 130.0f, 385.0f, 130.0f },
         { 245.0f, 280.0f, 245.0f, 290.0f, 385.0f, 290.0f },
         { -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f },
@@ -1494,6 +1723,7 @@ void zUICustomControlOverlay::RenderLines()
         { 280.0f, 220.0f, 280.0f, 370.0f, 385.0f, 370.0f },
         { 312.0f, 220.0f, 312.0f, 250.0f, 385.0f, 250.0f },
         { -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f },
+#endif
     };
 
     F32 lineHalfWidth = 1.5f;
@@ -1505,8 +1735,13 @@ void zUICustomControlOverlay::RenderLines()
         z = (z >= 0.0f) ? EPSILON : -EPSILON;
 
     RwReal zRecip = 1.0f / z;
+#if IN_JUL19
+    F32 scaleX = ui->current.width / 256.0f;
+    F32 scaleY = ui->current.height / 256.0f;
+#else
     F32 scaleX = ui->current.width / FB_XRES;
     F32 scaleY = ui->current.height / FB_YRES;
+#endif
 
     for (U32 i = 0; i < controlCount; i++) {
         if (lineList[i].x2 == -1.0f || lineList[i].y2 == -1.0f)
@@ -1514,12 +1749,21 @@ void zUICustomControlOverlay::RenderLines()
 
         if (lineList[i].x1 != -1.0f && lineList[i].y1 != -1.0f) {
             xVec3 p1, p2, dir;
+#if IN_JUL19
+            p1.x = (ui->current.x + scaleX * (lineList[i].x1 - 192.0f)) * FB_XRES * (1.0f / SCREEN_WIDTH);
+            p1.y = (ui->current.y + scaleY * (lineList[i].y1 - 112.0f)) * FB_YRES * (1.0f / SCREEN_HEIGHT);
+            p1.z = 0.0f;
+            p2.x = (ui->current.x + scaleX * (lineList[i].x2 - 192.0f)) * FB_XRES * (1.0f / SCREEN_WIDTH);
+            p2.y = (ui->current.y + scaleY * (lineList[i].y2 - 112.0f)) * FB_YRES * (1.0f / SCREEN_HEIGHT);
+            p2.z = 0.0f;
+#else
             p1.x = lineList[i].x1 * FB_XRES * (1.0f / SCREEN_WIDTH);
             p1.y = lineList[i].y1 * FB_YRES * (1.0f / SCREEN_HEIGHT);
             p1.z = 0.0f;
             p2.x = lineList[i].x2 * FB_XRES * (1.0f / SCREEN_WIDTH);
             p2.y = lineList[i].y2 * FB_YRES * (1.0f / SCREEN_HEIGHT);
             p2.z = 0.0f;
+#endif
 
             xVec3Sub(&dir, &p2, &p1);
             xVec3Normalize(&dir, &dir);
@@ -1569,12 +1813,21 @@ void zUICustomControlOverlay::RenderLines()
 
         if (lineList[i].x3 != -1.0f && lineList[i].y3 != -1.0f) {
             xVec3 p1, p2, dir;
+#if IN_JUL19
+            p1.x = (ui->current.x + scaleX * (lineList[i].x3 - 192.0f)) * FB_XRES * (1.0f / SCREEN_WIDTH);
+            p1.y = (ui->current.y + scaleY * (lineList[i].y3 - 112.0f)) * FB_YRES * (1.0f / SCREEN_HEIGHT);
+            p1.z = 0.0f;
+            p2.x = (ui->current.x + scaleX * (lineList[i].x2 - 192.0f)) * FB_XRES * (1.0f / SCREEN_WIDTH);
+            p2.y = (ui->current.y + scaleY * (lineList[i].y2 - 112.0f)) * FB_YRES * (1.0f / SCREEN_HEIGHT);
+            p2.z = 0.0f;
+#else
             p1.x = lineList[i].x3 * FB_XRES * (1.0f / SCREEN_WIDTH);
             p1.y = lineList[i].y3 * FB_YRES * (1.0f / SCREEN_HEIGHT);
             p1.z = 0.0f;
             p2.x = lineList[i].x2 * FB_XRES * (1.0f / SCREEN_WIDTH);
             p2.y = lineList[i].y2 * FB_YRES * (1.0f / SCREEN_HEIGHT);
             p2.z = 0.0f;
+#endif
 
             xVec3Sub(&dir, &p2, &p1);
             xVec3Normalize(&dir, &dir);
@@ -1590,28 +1843,44 @@ void zUICustomControlOverlay::RenderLines()
             RwIm2DVertexSetScreenY(&vertices[vertexCount], p1.y - dir.y);
             RwIm2DVertexSetScreenZ(&vertices[vertexCount], z);
             RwIm2DVertexSetRecipCameraZ(&vertices[vertexCount], zRecip);
+#if IN_JUL19
+            RwIm2DVertexSetIntRGBA(&vertices[vertexCount], 255, 255, 255, 255);
+#else
             RwIm2DVertexSetIntRGBA(&vertices[vertexCount], 89, 197, 236, 255);
+#endif
             vertexCount++;
 
             RwIm2DVertexSetScreenX(&vertices[vertexCount], p1.x + dir.x);
             RwIm2DVertexSetScreenY(&vertices[vertexCount], p1.y + dir.y);
             RwIm2DVertexSetScreenZ(&vertices[vertexCount], z);
             RwIm2DVertexSetRecipCameraZ(&vertices[vertexCount], zRecip);
+#if IN_JUL19
+            RwIm2DVertexSetIntRGBA(&vertices[vertexCount], 255, 255, 255, 255);
+#else
             RwIm2DVertexSetIntRGBA(&vertices[vertexCount], 89, 197, 236, 255);
+#endif
             vertexCount++;
 
             RwIm2DVertexSetScreenX(&vertices[vertexCount], p2.x + dir.x);
             RwIm2DVertexSetScreenY(&vertices[vertexCount], p2.y + dir.y);
             RwIm2DVertexSetScreenZ(&vertices[vertexCount], z);
             RwIm2DVertexSetRecipCameraZ(&vertices[vertexCount], zRecip);
+#if IN_JUL19
+            RwIm2DVertexSetIntRGBA(&vertices[vertexCount], 255, 255, 255, 255);
+#else
             RwIm2DVertexSetIntRGBA(&vertices[vertexCount], 89, 197, 236, 255);
+#endif
             vertexCount++;
 
             RwIm2DVertexSetScreenX(&vertices[vertexCount], p2.x - dir.x);
             RwIm2DVertexSetScreenY(&vertices[vertexCount], p2.y - dir.y);
             RwIm2DVertexSetScreenZ(&vertices[vertexCount], z);
             RwIm2DVertexSetRecipCameraZ(&vertices[vertexCount], zRecip);
+#if IN_JUL19
+            RwIm2DVertexSetIntRGBA(&vertices[vertexCount], 255, 255, 255, 255);
+#else
             RwIm2DVertexSetIntRGBA(&vertices[vertexCount], 89, 197, 236, 255);
+#endif
             vertexCount++;
 
             indices[indexCount++] = oldCount;
@@ -1638,6 +1907,33 @@ void zUICustomControlOverlay::RenderLines()
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)oldAlphaEnable);
 }
 
+#if IN_JUL19
+// GUESSED NAMES: locals
+void zUICustomControlOverlay::RenderText()
+{
+    F32 scaleX = ui->current.width / 256.0f;
+    F32 height = ui->current.height;
+    F32 scaleY = height / 256.0f;
+    xVec2 textPos[10] = {
+        { 100.0f, 285.0f }, { 310.0f, 470.0f }, { 143.0f, 158.0f }, { 434.0f, 170.0f }, { 240.0f, 230.0f },
+        { 441.0f, 208.0f }, { 257.0f, 337.0f }, { 454.0f, 339.0f }, { 455.0f, 280.0f }, { 275.0f, 120.0f },
+    };
+    F32 fontHeight = (1.0f / SCREEN_HEIGHT) * (17.9f * (height / 240.0f) + 0.1f);
+
+    for (U32 i = 0; i < controlCount; i++) {
+        tbs[i].font.height = fontHeight;
+        tbs[i].bounds = screen_bounds;
+        if (i != 9) {
+            tbs[i].bounds.contract(0.0f, 0.0f, (1.0f / SCREEN_WIDTH) * 500.0f, (1.0f / SCREEN_HEIGHT) * 462.0f);
+        }
+
+        tbs[i].bounds.move((1.0f / SCREEN_WIDTH) * (ui->current.x + scaleX * (textPos[i].x - 192.0f)),
+                           (1.0f / SCREEN_WIDTH) * (ui->current.y + scaleY * (textPos[i].y - 112.0f)));
+        tbs[i].render(false);
+    }
+}
+#endif
+
 zUICustomSecretsScreenControl::zUICustomSecretsScreenControl(zUI* ui) : zUICustom(ui), input(NULL)
 {
 }
@@ -1651,6 +1947,7 @@ void zUICustomSecretsScreenControl::Setup()
     input = zSceneFindObject(ui->asset->customWidget);
 }
 
+#if !IN_JUL19
 void zUICustomSecretsScreenControl::PostUpdate(F32 dt)
 {
     zUICustom::PostUpdate(dt);
@@ -1660,6 +1957,7 @@ void zUICustomSecretsScreenControl::PostUpdate(F32 dt)
         brightness = 255;
     ui->current.brightness = brightness;
 }
+#endif
 
 bool zUICustomSecretsScreenControl::PreRender()
 {
@@ -1722,20 +2020,28 @@ bool zUICustomSecretsScreenControl::PreRender()
     RwIm2DVertexSetScreenX(&vertices[3], x2);
     RwIm2DVertexSetScreenY(&vertices[3], y2);
 
+#if !IN_JUL19
     xprintf("ui alpha:  %d\n", ui->current.color.a);
 
     U8 alpha = 0;
     alpha = 255;
+#endif
     for (S32 i = 0; i < 4; i++) {
         RwIm2DVertexSetScreenZ(&vertices[i], z);
         RwIm2DVertexSetRecipCameraZ(&vertices[i], zRecip);
+#if IN_JUL19
+        RwIm2DVertexSetIntRGBA(&vertices[i], 0, 0, 0, ui->current.color.a);
+#else
         RwIm2DVertexSetIntRGBA(&vertices[i], 0, 0, 0, alpha);
+#endif
     }
 
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+#if !IN_JUL19
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONALWAYS);
+#endif
     RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, vertices, 4);
     return false;
 }
@@ -1851,16 +2157,27 @@ void zUIIncrediblesUnlock(UnlockFeature feature)
 {
     switch (feature) {
     case Unlock_Scenes:
+#if IN_JUL19
+        for (S32 i = 0; i < numScenes; i++) {
+#else
         for (S32 i = 1; i < numScenes; i++) {
+#endif
             Scene* scene = &scenes[i];
+#if IN_JUL19
+            scene->flags = SCENEFLAGS_VISITED;
+#else
             scene->flags = SCENEFLAGS_COMPLETED;
+#endif
         }
+#if !IN_JUL19
         unlockCheatOn = true;
         latestScene = numScenes;
+#endif
         break;
     }
 }
 
+#if !IN_JUL19
 void zUIIncrediblesAdvanceStage()
 {
     for (S32 i = 1; i < numScenes; i++) {
@@ -1873,6 +2190,7 @@ void zUIIncrediblesAdvanceStage()
         }
     }
 }
+#endif
 
 zUICustomMovieManager::zUICustomMovieManager(zUI* ui) : zUICustom(ui)
 {
@@ -1945,8 +2263,16 @@ bool zUICustomMovieManager::HandleEvent(xBase* from, U32 toEvent, const F32*, xB
                 continue;
 
             selectedMovie = displayIndex + i;
+#if IN_JUL19
+            char buffer[32]; // GUESSED NAME
+            sprintf(buffer, "UI IMAGE BONUS VIDEO %d", movies[selectedMovie]);
+            U32 id = xStrHash(buffer); // GUESSED NAME
+            activeItem = i;
+            control->SetTexture(id);
+#else
             activeItem = i;
             UpdateMovie();
+#endif
             return false;
         }
 
@@ -1985,14 +2311,18 @@ bool zUICustomMovieManager::HandleEvent(xBase* from, U32 toEvent, const F32*, xB
             if (from != items[i])
                 continue;
 
+#if !IN_JUL19
             activeItem = i;
             control->StopMovie();
+#endif
 
             F32 params[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
             params[0] = movies[displayIndex + i];
             zEntEvent(ui, dispatcher, eEventPlayMovie, params, NULL, 0);
 
+#if !IN_JUL19
             UpdateMovie();
+#endif
             break;
         }
         break;
@@ -2048,8 +2378,8 @@ void zUICustomArtworkManager::Init()
     xGroup* group = (xGroup*)zSceneFindObject(ui->asset->customWidget);
 
     items = NULL;
-    control = NULL;
 #if !IN_JUL19
+    control = NULL;
     bigControl = NULL;
     bigTextControl = NULL;
     nextDescription = NULL;
@@ -2070,7 +2400,11 @@ void zUICustomArtworkManager::Init()
 
         zUIImage* ui = (zUIImage*)b;
 
+#if IN_JUL19
+        if (ui->asset->customWidget) {
+#else
         if (ui->asset->customWidget == 1) {
+#endif
             control = ui;
             continue;
         }
@@ -2110,15 +2444,15 @@ void zUICustomArtworkManager::Init()
 bool zUICustomArtworkManager::HandleEvent(xBase* from, U32 toEvent, const F32*, xBase*, U32)
 {
     switch (toEvent) {
+#if !IN_JUL19
     case eEventInvisible:
     case eEventUISignalDeactivateScreen:
     case eEventUISignalDeactivatedScreen:
         timeBeforeScroll = 0.0f;
         delayScroll = false;
-#if !IN_JUL19
         nextDescription = NULL;
-#endif
         break;
+#endif
 
     case eEventUISignalActivateScreen:
         selectedArtwork = 0;
@@ -2135,11 +2469,19 @@ bool zUICustomArtworkManager::HandleEvent(xBase* from, U32 toEvent, const F32*, 
 
             selectedArtwork = displayIndex + i;
 
+#if IN_JUL19
+            char buffer[32];
+            if (unlockedBonus[selectedArtwork])
+                sprintf(buffer, "UI BONUS %d", selectedArtwork + 1);
+            else
+                strcpy(buffer, "UI BONUS NO");
+#else
             char buffer[32], textBuffer[48];
             strcpy(buffer, "UI BONUS ");
             AddArtworkIndex(buffer, selectedArtwork);
             strcpy(textBuffer, "UI TXT BONUS DESCRIPTION ");
             AddArtworkIndex(textBuffer, selectedArtwork);
+#endif
             activeItem = i;
 
             control->SetTexture(xStrHash(buffer));
@@ -2220,7 +2562,11 @@ void zUICustomArtworkManager::PreUpdate(F32 dt)
         timeBeforeScroll -= dt;
         if (timeBeforeScroll <= 0.0f) {
             timeBeforeScroll = 0.0f;
+#if IN_JUL19
+            if (delayScroll) {
+#else
             if (delayScroll && items[0]->visible) {
+#endif
                 HandleEvent(NULL, lastScrollUp ? eEventUISignalUp : eEventUISignalDown, NULL, NULL, 0);
                 delayScroll = false;
             }
@@ -2243,16 +2589,27 @@ void zUICustomArtworkManager::UpdateImages()
         S32 realItem = i + displayIndex;
         char buffer[32];
 
+#if IN_JUL19
+        if (unlockedBonus[realItem])
+            sprintf(buffer, "UI BONUS THUMB %d", realItem + 1);
+        else
+            strcpy(buffer, "UI BONUS THUMB NO");
+#else
         strcpy(buffer, "UI BONUS THUMB ");
         AddArtworkIndex(buffer, realItem);
+#endif
 
         items[i]->SetTexture(xStrHash(buffer));
+#if IN_JUL19
+        items[i]->visible = true;
+#endif
     }
 
     ui->Signal(displayIndex > 0 ? eEventUISignalLess : eEventUISignalNoLess);
     ui->Signal(displayIndex + numItems < TOTAL_BONUS ? eEventUISignalMore : eEventUISignalNoMore);
 }
 
+#if !IN_JUL19
 void zUICustomArtworkManager::AddArtworkIndex(char* buffer, S32 index)
 {
     static S32 translationTable[TOTAL_BONUS] = {
@@ -2283,6 +2640,7 @@ void zUICustomArtworkManager::AddArtworkIndex(char* buffer, S32 index)
             sprintf(buffer, "NO %d", index % 2 + 1);
     }
 }
+#endif
 
 namespace
 {
@@ -2297,11 +2655,19 @@ void zUIIncrediblesInitINI(xIniFile* ini)
     sceneUnlockAll = xIniGetInt(ini, "UnlockAll", 0) != 0;
 
     strcpy(scenes[0].levelCode, "XXXX");
+#if IN_JUL19
+    scenes[0].flags = SCENEFLAGS_VISITED;
+#else
     scenes[0].flags = SCENEFLAGS_COMPLETED;
+#endif
     scenes[0].mapX = 0;
     scenes[0].mapY = 0;
 
+#if IN_JUL19
+    numScenes = 1;
+#else
     numScenes = APPLE_DEMO ? 2 : 1;
+#endif
 
     for (S32 i = 1;; i++) {
         char buffer[32];
@@ -2406,6 +2772,9 @@ void zUIIncrediblesInit()
         const char* lc = scenes[i].levelCode;
         if (globals.sceneCur->sceneID == IDTAG(lc[0], lc[1], lc[2], lc[3])) {
             sceneCurrent = (S16)i;
+#if IN_JUL19
+            scenes[i].flags |= SCENEFLAGS_VISITED;
+#endif
             if (i > latestScene) {
                 latestScene = i;
             }
@@ -2413,7 +2782,11 @@ void zUIIncrediblesInit()
         }
     }
 
+#if IN_JUL19
+    sceneCheckPointTotal = 0;
+#else
     isBM01 = globals.sceneCur->sceneID == IDTAG('B','M','0','1');
+#endif
     sceneCheckPointHit = 0;
 
 #if !IN_JUL19
@@ -2421,9 +2794,9 @@ void zUIIncrediblesInit()
         sceneCheckPointTotal = globals.sceneCur->parameters->numCheckpoints;
         return;
     }
-#endif
 
     sceneCheckPointTotal = 0;
+#endif
 
     for (S32 i = 0; i < scene->num_trigs; i++) {
         xEnt* trigger = scene->trigs[i];
@@ -2448,14 +2821,22 @@ void zUIIncrediblesInit()
 
 void zUIIncrediblesResetGame()
 {
+#if !IN_JUL19
     unlockCheatOn = false;
+#endif
 
     for (S32 i = 1; i < numScenes; i++) {
+#if IN_JUL19
+        scenes[i].flags = sceneUnlockAll ? SCENEFLAGS_VISITED | SCENEFLAGS_BONUS : 0;
+#else
         scenes[i].flags = sceneUnlockAll ? SCENEFLAGS_COMPLETED : 0;
         scenes[i].bonusCount = 0;
+#endif
     }
 
+#if !IN_JUL19
     battleModeBonusCount = 0;
+#endif
 
     for (S32 i = 0; i < MOVIES_COUNT; i++)
         unlockedMovies[i] = sceneUnlockAll;
@@ -2463,7 +2844,11 @@ void zUIIncrediblesResetGame()
     for (S32 i = 0; i < ARRAY_LENGTH(unlockedBonus); i++)
         unlockedBonus[i] = sceneUnlockAll;
 
+#if IN_JUL19
+    latestScene = 1;
+#else
     latestScene = sceneUnlockAll ? numScenes : 1;
+#endif
 }
 
 void zUIIncrediblesSceneSetup()
@@ -2515,12 +2900,16 @@ void zUIIncrediblesWarp(U32 sceneCode)
     if (sceneCode != SCENE_ID_MNU_START)
         zGameStateSwitchEvent(eEventDispatcher_SetGameState_SceneSwitch);
     else {
+#if !IN_JUL19
         if (globals.sceneCur->sceneID != IDTAG('H','S','0','1') || !zNPC::gOm10Defeated) {
+#endif
             zGameStateSwitchEvent(eEventDispatcher_SetGameState_Exit);
+#if !IN_JUL19
             zUIIncrediblesResetGame();
         } else {
             gExitAfterPause = true;
         }
+#endif
     }
 }
 
@@ -2537,6 +2926,7 @@ void zUIIncrediblesPlayedMovie(S32 index)
 
 void zUIIncrediblesOpenBonus(S32 index)
 {
+#if !IN_JUL19
     if (!unlockedBonus[index]) {
         if (isBM01) {
             battleModeBonusCount++;
@@ -2544,26 +2934,52 @@ void zUIIncrediblesOpenBonus(S32 index)
             scenes[sceneCurrent].bonusCount++;
         }
     }
+#endif
     unlockedBonus[index] = true;
 
+#if !IN_JUL19
     if (index >= ARRAY_LENGTH(unlockedBonus) - ARRAY_LENGTH(BONUS_FMV_LIST)) {
         zUIIncrediblesPlayedMovie(BONUS_FMV_LIST[index - (ARRAY_LENGTH(unlockedBonus) - ARRAY_LENGTH(BONUS_FMV_LIST))]);
     }
+#endif
 }
+
+#if IN_JUL19
+void zUIIncrediblesFlagLevel()
+{
+    scenes[sceneCurrent].flags |= SCENEFLAGS_BONUS;
+}
+#endif
 
 void zUIIncrediblesSave(xSerial* serial)
 {
+#if IN_JUL19
+    for (S32 i = 0; i < numScenes; i++) {
+#else
     for (S32 i = 1; i < numScenes; i++) {
+#endif
         serial->Write(scenes[i].flags);
+#if !IN_JUL19
         serial->Write(scenes[i].bonusCount);
+#endif
     }
 
+#if IN_JUL19
+    U32 movies = 0;
+    for (S32 i = 0; i < MOVIES_COUNT; i++) {
+        if (unlockedMovies[i]) {
+            movies |= 1 << i;
+        }
+    }
+    serial->Write(movies);
+#else
     serial->Write(battleModeBonusCount);
 
     for (U32 i = 0; i < MOVIES_COUNT; i++) {
         U8 b = unlockedMovies[i] ? (U8)1 : (U8)0;
         serial->Write(b);
     }
+#endif
 
     const U32 TOTAL_BONUS_CONST = ARRAY_LENGTH(unlockedBonus);
     const U32 INDEX_COUNT = (TOTAL_BONUS_CONST + 31) / 32;
@@ -2582,34 +2998,72 @@ void zUIIncrediblesSave(xSerial* serial)
         serial->Write(index[i]);
     }
 
+#if !IN_JUL19
     serial->Write_b1((U32)globals.invertJoystick);
     serial->Write_b1((U32)globals.invertCameraX);
     serial->Write_b1((U32)globals.invertCameraY);
     serial->Write(curr_content_sceneID);
     serial->Write(curr_content_playerID);
     serial->Write((U32)gBattleCheat);
+#endif
 }
 
+#if IN_JUL19
+static S32 pause_type;
+
+S32 zUIIncrediblesGetPauseType() { return pause_type; }
+
+void zUIIncrediblesSetPauseType(S32 type)
+#else
 static ePauseType pause_type;
 
 ePauseType zUIIncrediblesGetPauseType() { return pause_type; }
 
 void zUIIncrediblesSetPauseType(ePauseType type)
+#endif
 {
     pause_type = type;
 }
 
+#if IN_JUL19
+static void zUIIncrediblesUnlockUpToLatest()
+{
+    for (S32 i = 1; i < numScenes; i++) {
+        if (sceneUnlockAll || i <= latestScene) {
+            scenes[i].flags |= SCENEFLAGS_VISITED;
+        } else {
+            scenes[i].flags = 0;
+        }
+    }
+}
+#endif
+
 void zUIIncrediblesLoad(xSerial* serial)
 {
+#if !IN_JUL19
     if (!zUIIncrediblesIsBattleMode(globals.sceneCur->sceneID)) {
         stageBeforeBattleMode = globals.sceneCur->sceneID;
     }
+#endif
 
+#if IN_JUL19
+    for (S32 i = 0; i < numScenes; i++) {
+#else
     for (S32 i = 1; i < numScenes; i++) {
+#endif
         serial->Read(&scenes[i].flags);
+#if !IN_JUL19
         serial->Read(&scenes[i].bonusCount);
+#endif
     }
 
+#if IN_JUL19
+    U32 movies;
+    serial->Read(&movies);
+    for (S32 i = 0; i < MOVIES_COUNT; i++) {
+        unlockedMovies[i] = movies & (1 << i);
+    }
+#else
     serial->Read(&battleModeBonusCount);
 
     for (U32 i = 0; i < MOVIES_COUNT; i++) {
@@ -2617,6 +3071,7 @@ void zUIIncrediblesLoad(xSerial* serial)
         serial->Read(&b);
         unlockedMovies[i] = b;
     }
+#endif
 
     const U32 TOTAL_BONUS_CONST = ARRAY_LENGTH(unlockedBonus);
     const U32 INDEX_COUNT = (TOTAL_BONUS_CONST + 31) / 32;
@@ -2629,6 +3084,14 @@ void zUIIncrediblesLoad(xSerial* serial)
         unlockedBonus[i] = index[i >> 5] & (1 << (i & 31));
     }
 
+#if IN_JUL19
+    if (updateUnlock) {
+        zUIIncrediblesSetLatestSceneToCur();
+        updateUnlock = false;
+    }
+
+    zUIIncrediblesUnlockUpToLatest();
+#else
     S32 val = 0;
     serial->Read_b1(&val);
     globals.invertJoystick = val ? true : false;
@@ -2644,8 +3107,29 @@ void zUIIncrediblesLoad(xSerial* serial)
     serial->Read(&cheat);
     gBattleCheat = cheat;
     zUIIncrediblesSetLatestSceneFromSave();
+#endif
 }
 
+#if IN_JUL19
+// GUESSED NAMES: locals
+void zUIIncrediblesSetLatestSceneToCur()
+{
+    for (S32 i = 1; i < numScenes; i++) {
+        const char* lc = scenes[i].levelCode;
+        if (globals.sceneCur->sceneID == IDTAG(lc[0], lc[1], lc[2], lc[3])) {
+            latestScene = i;
+            return;
+        }
+    }
+}
+#endif
+
+void zUIIncrediblesSetUpdateUnlock()
+{
+    updateUnlock = true;
+}
+
+#if !IN_JUL19
 void zUIIncrediblesSetLatestSceneFromSave()
 {
     for (latestScene = 1; latestScene < numScenes; latestScene++) {
@@ -2654,12 +3138,14 @@ void zUIIncrediblesSetLatestSceneFromSave()
         }
     }
 }
+#endif
 
 U32 zUIIncrediblesGetGameProgress()
 {
     return 100.0f * ((F32)(latestScene - 1) / (numScenes - 1)) + 0.5f;
 }
 
+#if !IN_JUL19
 bool zUIIncrediblesSceneIsCompleted(const char* level)
 {
     for (S32 i = 1; i < numScenes; i++) {
@@ -2669,6 +3155,7 @@ bool zUIIncrediblesSceneIsCompleted(const char* level)
     }
     return false;
 }
+#endif
 
 U32 zUIIncrediblesGetAutoSaveStage()
 {
