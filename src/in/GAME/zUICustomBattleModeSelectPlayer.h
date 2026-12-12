@@ -67,6 +67,10 @@ public:
     S32 numItems;
 #endif
     zUIText* removeButton;
+#if JAPANESE && IN_RETAIL
+    zUIText* selectText; // GUESSED NAME
+    zUIText* backText; // GUESSED NAME
+#endif
 #if !IN_JUL19
     zUIText* playerDescription;
 #endif

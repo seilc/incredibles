@@ -39,7 +39,7 @@ import sys
 from pathlib import Path
 
 GAME = "Incredibles"
-VERSIONS = ["US", "FR", "EU", "DE", "SEP13", "SEP12", "JUL19"]
+VERSIONS = ["US", "FR", "EU", "DE", "JP", "SEP13", "SEP12", "JUL19"]
 MAIN_VERSIONS = VERSIONS[:1]  # a changed file's line shows its change in these versions, when it has one there
 USERNAME = "Mr. Incredible"
 CATEGORY = "game"

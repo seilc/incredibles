@@ -718,7 +718,15 @@ void zEntGetShadowParams(xEnt* ent, xVec3* center, F32* radius, F32* strength, x
 
 #if !IN_JUL19
         if (ent->model->modelID == HASH_vi_ball_bind_dff) {
+#if JAPANESE && IN_RETAIL
+            if (xglobals->sceneCur->sceneID == IDTAG('F','T','0','3')) {
+                *radius *= 2.0f;
+            } else {
+                *radius *= 1.5f;
+            }
+#else
             *radius *= 1.5f;
+#endif
             *strength *= 0.5f;
         }
 #endif

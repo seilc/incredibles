@@ -299,7 +299,13 @@ void uber_laser::update_ring(F32 dt)
     for (S32 i = 0; i < cfg->use_num_trails; i++) {
         xVec3 direction = { icos(angle), 0.0f, isin(angle) };
         xVec3 trail_position = ring_start + direction * ring_size;
+#if JAPANESE && IN_RETAIL
+        if (trail[i].type != -1) {
+            trail[i].update(trail_position, dt, intensity);
+        }
+#else
         trail[i].update(trail_position, dt, intensity);
+#endif
         angle += angle_delta;
     }
 }

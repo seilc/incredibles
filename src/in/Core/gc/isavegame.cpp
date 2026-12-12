@@ -1307,7 +1307,7 @@ static S32 iSG_curKosher(CARDStat* stat, CARDFileInfo* finf)
                 isok = 0;
             }
 
-#if FRENCH
+#if FRENCH || (JAPANESE && IN_RETAIL)
             U8 game_name[32] = { 0 };
             if (xSTGetLocalizationEnum() == eRegionFR)
                 strcpy((char*)game_name, "Les Indestructibles");
@@ -1470,7 +1470,7 @@ static char* iSG_bfr_icondata(char* buffer, CARDStat*, char* label, S32 sectsize
 
     sprintf(block.integchk, "The Incredibles");
 
-#if FRENCH
+#if FRENCH || (JAPANESE && IN_RETAIL)
     U8 game_name[32] = { 0 };
     if (xSTGetLocalizationEnum() == eRegionFR)
         strcpy((char*)game_name, "Les Indestructibles");

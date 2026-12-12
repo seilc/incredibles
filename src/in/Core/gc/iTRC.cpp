@@ -75,7 +75,7 @@ char* diskNotIdentifiedMessage[eRegionCount] = {
     "",
 #if IN_SEP12 || IN_SEP13
     "Bitte waren... Die Unglaublichen-Disc wird gepr\374ft.",
-#elif FRENCH || GERMAN
+#elif FRENCH || GERMAN || JAPANESE
     "Bitte warten... Die Die Unglaublichen-Disc wird gelesen.",
 #else
     "Bitte warten... Die Unglaublichen-Disc wird gepr\374ft.",
@@ -142,7 +142,11 @@ char* diskNoDiskMessage[eRegionCount] = {
 #else
     "Veuillez ins\351rer le disque Les Indestructibles.",
 #endif
+#if JAPANESE && IN_RETAIL
+    "Inserisci il disco di gioco Gli Incredibili.",
+#else
     "nserisci il disco di gioco Gli Incredibili.",
+#endif
     "Mr. \203C\203\223\203N\203\214\203f\203B\203u\203\213\202\314\203f\203B\203X\203N\202\360 \203Z\203b\203g\202\265\202\304\202\255\202\276\202\263\202\242\201B",
     "",
     "Plaats de spel-disc met The Incredibles.",
@@ -161,7 +165,7 @@ char* diskWrongDiskMessage[eRegionCount] = {
     "",
     "",
     "",
-#if IN_SEP12 || IN_SEP13 || PAL
+#if IN_SEP12 || IN_SEP13 || PAL || (JAPANESE && IN_RETAIL)
     "Bitte legen Sie die Die Unglaublichen-Disc ein.",
 #else
     "Bitte legen Sie die \"Die Unglaublichen - The Incredibles\" Disc ein.",

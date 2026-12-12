@@ -203,7 +203,7 @@ static BINK* iFMVOpen(const char* fullFile, U32 uBinkFlags)
 
 #if IN_RETAIL
     xRegion reg = xSTGetLocalizationEnum();
-#if FRENCH || GERMAN
+#if FRENCH || GERMAN || JAPANESE
     if ((reg == eRegionFR || reg == eRegionDE || reg == eRegionNL) && hBinkMovie->Frames == 0x512) {
 #else
     // BUG: always true, || instead of &&

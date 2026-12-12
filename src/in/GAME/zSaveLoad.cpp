@@ -364,7 +364,11 @@ void HidePrompt(S32 prompt, bool wait)
     if (promptActive) {
         if (prompt == SL_UI_LOADSAVE_PROMPT_CONTROLLER && wait) {
             S64 now = iTimeGet();
+#if JAPANESE && IN_RETAIL
+            while (iTimeDiffSec(promptStartTime, now) < 2.0f) {
+#else
             while (iTimeDiffSec(promptStartTime, now) < 3.0f) {
+#endif
                 zSaveLoad_Tick();
                 now = iTimeGet();
             }
@@ -720,6 +724,10 @@ S32 zSaveLoad_CardPrompt(S32 mode)
         UnselectGameSlot(false);
 #endif
     }
+#if JAPANESE && IN_RETAIL
+    zSaveLoad_UIEvent(SL_UI_LOADSAVE_PROMPT_CONTROLLER, eEventInvisible);
+    HidePrompt(SL_UI_LOADSAVE_PROMPT_CONTROLLER, false);
+#endif
     saveLoadPromptSel = -1;
     while (saveLoadPromptSel == -1) {
         zSaveLoad_Tick();
@@ -752,6 +760,8 @@ S32 zSaveLoad_CardPromptFormat(S32 mode)
         zSaveLoad_Tick();
 #if IN_JUL19
         zSaveLoad_poll(3);
+#elif JAPANESE && IN_RETAIL
+        zSaveLoad_poll(4);
 #else
         if (zSaveLoad_poll(4)) {
             g_promptUserSelection = 2;
@@ -763,7 +773,9 @@ S32 zSaveLoad_CardPromptFormat(S32 mode)
 #else
     HidePrompt(SL_UI_LOADSAVE_YESNO_PROMPT_CONTROLLER, true);
 #endif
+#if !(JAPANESE && IN_RETAIL)
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOn);
+#endif
     return saveLoadPromptSel;
 }
 
@@ -771,15 +783,20 @@ S32 zSaveLoad_CardPromptSpace(S32 mode)
 {
 #if IN_JUL19
     DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, SL_UI_SAVE_NOSPACE, true);
-#else
+#elif !(JAPANESE && IN_RETAIL)
     DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, SL_UI_SAVE_NOSPACE, false);
+#endif
+#if !IN_JUL19
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff);
 #endif
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOff);
+#if JAPANESE && IN_RETAIL
+    DisplayPrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, SL_UI_SAVE_NOSPACE, false);
+#endif
     saveLoadPromptSel = -1;
     while (saveLoadPromptSel == -1) {
         zSaveLoad_Tick();
-#if IN_JUL19
+#if IN_JUL19 || (JAPANESE && IN_RETAIL)
         zSaveLoad_poll(3);
 #endif
     }
@@ -1045,6 +1062,9 @@ S32 zSaveLoad_ErrorFormatPrompt(S32 mode)
         zSaveLoad_Tick();
     }
     HidePrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, true);
+#if JAPANESE && IN_RETAIL
+    zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_MC_GROUP, eEventInvisible);
+#endif
 #if !IN_JUL19
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventInvisible);
     zSaveLoad_UIEvent(SL_UI_SAVE_DISKFREE_2, eEventInvisible);
@@ -1069,6 +1089,9 @@ S32 zSaveLoad_ErrorFormatCardYankedPrompt(S32 mode)
     HidePrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, true);
 #if !IN_JUL19
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventInvisible);
+#if JAPANESE && IN_RETAIL
+    zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_MC_GROUP, eEventInvisible);
+#endif
     zSaveLoad_UIEvent(SL_UI_SAVE_DISKFREE_2, eEventInvisible);
 #endif
     return 6;
@@ -1270,7 +1293,16 @@ S32 zSaveLoad_CardCheckSlotEmpty_hasGame_doCheck(st_XSAVEGAME_DATA* xsgdata, S32
     rc = xSGTgtSelect(xsgdata, num);
     rc = xSGGameIsEmpty(xsgdata, game);
     if (rc) {
+#if JAPANESE && IN_RETAIL
+        S32 bytesNeeded, availOnDisk, neededFiles; // GUESSED NAME
+        if (!xSGTgtHaveRoomStartup(xsgdata, num, 0xCC00, game, &bytesNeeded, &availOnDisk, &neededFiles)) {
+            rc = 10;
+        } else {
+            rc = 0;
+        }
+#else
         rc = 0;
+#endif
     }
     else if (rc == 0) {
         rc = 1;
@@ -1363,7 +1395,9 @@ S32 zSaveLoad_CardCheckFormatted(S32 cardNumber, S32 mode)
         }
         sAccessType = 3;
         result = format(cardNumber, mode);
+#if !(JAPANESE && IN_RETAIL)
         sAccessType = 2;
+#endif
         if (result != 1) {
             return result;
         }
@@ -1459,6 +1493,11 @@ S32 zSaveLoad_CardCheckSlotOverwrite(S32 cardNumber, S32 gameNumber)
     S32 result = zSaveLoad_CardCheckSlotOverwrite_Free(cardNumber, gameNumber);
     while (result != 1 || result == 10) {
         if (result == -1 || result == 10) {
+#if JAPANESE && IN_RETAIL
+            if (result == 10) {
+                zSaveLoad_CardPromptSpace(0);
+            }
+#endif
             return result;
         }
         if (IsValidName(zSaveLoadGameTable[gameNumber].label)) {
@@ -1482,6 +1521,10 @@ S32 zSaveLoad_CardPick(S32 mode)
     currentCard = -1; saveLoadPromptSel = -1; done = SL_FALSE;
 
     formatDone = false;
+#if JAPANESE && IN_RETAIL
+    zSaveLoad_UIEvent(SL_UI_SV_MC_1, eEventUIFocusOff);
+    zSaveLoad_UIEvent(SL_UI_SV_MC_2, eEventUIFocusOff);
+#endif
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventVisible);
 #if IN_JUL19
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_1 : SL_UI_SV_MC_1, eEventUIFocusOn_Select);
@@ -1521,6 +1564,10 @@ S32 zSaveLoad_CardPick(S32 mode)
                 EnablePSH();
                 zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_1 : SL_UI_SV_MC_1, eEventUIFocusOn_Select);
 #else
+#if JAPANESE && IN_RETAIL
+                zSaveLoad_UIEvent(SL_UI_SV_MC_1, eEventUIFocusOff);
+                zSaveLoad_UIEvent(SL_UI_SV_MC_2, eEventUIFocusOff);
+#endif
                 if (currentCard >= 0)
                     zSaveLoad_UIEvent(currentCard + SL_UI_SV_MC_1, eEventUIFocusOn_Select);
                 else
@@ -1699,7 +1746,11 @@ static void BuildIt(char* build_txt, S32 i)
     if (zSaveLoadGameTable[i].size == 1) {
         switch (region) {
         case eRegionDE:
+#if JAPANESE
+            strcpy(displaySizeUnit, "BL\201\326CKE");
+#else
             strcpy(displaySizeUnit, "BL\326CKE");
+#endif
             break;
         case eRegionFR:
             strcpy(displaySizeUnit, "bloc");
@@ -1714,7 +1765,7 @@ static void BuildIt(char* build_txt, S32 i)
     } else {
         switch (region) {
         case eRegionDE:
-#if FRENCH || GERMAN
+#if FRENCH || GERMAN || JAPANESE
             strcpy(displaySizeUnit, "BL\201\326CKE");
 #else
             strcpy(displaySizeUnit, "BL\326CKE");
@@ -1726,6 +1777,16 @@ static void BuildIt(char* build_txt, S32 i)
         case eRegionNL:
             strcpy(displaySizeUnit, "blokken");
             break;
+#if JAPANESE
+        case eRegionJP:
+        {
+            const char* diskfree = xTextFindString(xStrHash("UI TXT LOAD DISKFREE")); // GUESSED NAME
+            if (diskfree) {
+                strncpy(displaySizeUnit, diskfree + strlen(diskfree) - 10, 10);
+                break;
+            }
+        }
+#endif
         default:
             strcpy(displaySizeUnit, "blocks");
             break;
@@ -1866,13 +1927,27 @@ S32 zSaveLoad_GameSelect(S32 mode)
 
         while (done == 0 && saveLoadPromptSel == -1) {
             zSaveLoad_Tick();
+#if JAPANESE && IN_RETAIL
+            zSaveLoad_poll(4);
+#else
             zSaveLoad_poll(3);
+#endif
 
             if (saveLoadPromptSel == 4) {
                 done = saveLoadPromptSel;
+#if JAPANESE && IN_RETAIL
+                currentGame = -1;
+#endif
             }
 
             if (currentGame != -1) {
+#if JAPANESE && IN_RETAIL
+                if (mode == 0) {
+                    sAccessType = 2;
+                } else if (mode == 1) {
+                    sAccessType = 1;
+                }
+#endif
 #if !IN_JUL19
                 prevSelectGame = currentGame;
 #endif
@@ -2281,6 +2356,13 @@ S32 zSaveLoad_SaveGame()
 
 S32 zSaveLoad_LoadGame()
 {
+#if JAPANESE && IN_RETAIL
+    const char* damaged_save_name = xTextFindString(xStrHash("UI TXT SAVE DAMAGED SAVE NAME"));
+    if (strcmp(zSaveLoadGameTable[currentGame].label, damaged_save_name) == 0) {
+        return 7;
+    }
+#endif
+
     S32 success = FALSE, teststat = TRUE, rc;
     en_XSGASYNC_STATUS asstat = XSG_ASTAT_NOOP;
     st_XSAVEGAME_DATA* ldinst;
@@ -2381,6 +2463,9 @@ U32 zSaveLoad_LoadLoop()
     sIsLoading = true;
 
     loadState = 0;
+#if JAPANESE && IN_RETAIL
+    currentCard = -1;
+#endif
     while (loadState != 6) {
 #if !IN_JUL19
         g_promptUserSelection = -1;
@@ -2456,6 +2541,9 @@ U32 zSaveLoad_LoadLoop()
                 loadState = 1;
 #else
                 loadState = 0;
+#endif
+#if JAPANESE && IN_RETAIL
+                currentCard = -1;
 #endif
 #if IN_JUL19
                 zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventUIFocusOff_Unselect_Invisible);
@@ -2562,6 +2650,9 @@ U32 zSaveLoad_SaveLoop()
     saveSuccess = FALSE;
 
     saveState = 0;
+#if JAPANESE && IN_RETAIL
+    currentCard = -1;
+#endif
     while (saveState != 6) {
 #if !IN_JUL19
         g_promptUserSelection = -1;
@@ -2627,7 +2718,9 @@ U32 zSaveLoad_SaveLoop()
         }
         case 2:
         {
+#if !(JAPANESE && IN_RETAIL)
             sAccessType = 2;
+#endif
             S32 tmp = zSaveLoad_GameSelect(0);
             switch (tmp) {
             case 2:
@@ -2657,7 +2750,7 @@ U32 zSaveLoad_SaveLoop()
                 break;
             case 12:
                 break;
-#if !IN_JUL19
+#if !IN_JUL19 && !(JAPANESE && IN_RETAIL)
             case 11:
                 saveState = 10;
                 currentGame = 0;
@@ -2726,6 +2819,13 @@ U32 zSaveLoad_SaveLoop()
                 break;
             }
             saveState = 1;
+#if JAPANESE && IN_RETAIL
+            zSaveLoad_UIEvent(SL_UI_SV_GAMESLOT_GROUP, eEventInvisible);
+            zSaveLoad_UIEvent(SL_UI_SAVE_DISKFREE_2, eEventInvisible);
+            if (currentGame >= 0) {
+                zSaveLoad_UIEvent(currentGame + SL_UI_SV_SLOT0, eEventUIFocusOff);
+            }
+#endif
             break;
         }
         case 6:

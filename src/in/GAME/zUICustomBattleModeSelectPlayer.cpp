@@ -80,6 +80,14 @@ void zUICustomBattleModeSelectPlayerManager::Init()
     removeButton = NULL;
     removeButton = (zUIText*)zSceneFindObject(xStrHash("UI BATTLE MODE REMOVE TEXT"));
 
+#if JAPANESE && IN_RETAIL
+    selectText = NULL;
+    selectText = (zUIText*)zSceneFindObject(xStrHash("UI BATTLE MODE SELECT TEXT"));
+
+    backText = NULL;
+    backText = (zUIText*)zSceneFindObject(xStrHash("UI BATTLE MODE BACK TEXT"));
+#endif
+
     imagePlayer = NULL;
     imagePlayer = (zUIImage*)zSceneFindObject(xStrHash("UI BATTLE MODE PLAYER IMAGE"));
     imagePlayer->visible = false;
