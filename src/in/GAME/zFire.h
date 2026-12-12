@@ -98,7 +98,11 @@ struct zFlame
     U8 pad2;
     U8 pad3;
 
+#if IN_JUL19
+    F32 get_damage() const { return props->damage; }
+#else
     F32 get_damage() const;
+#endif
     bool hits_bound(const xBound& bound) const { return xSphereHitsBound(mat.pos, radius, bound); }
     F32 get_knockback() const { return props->knockback; }
     void get_bound(xBound& bound) const { xBoundFromSphere(bound, mat.pos, radius); }

@@ -28,10 +28,12 @@ void get_world_box(xBox& world_box)
         xBoxUnion(world_box, world_box, box);
     }
 
+#if !IN_JUL19
     const xBox* jspbox = globals.sceneCur->env->geom->jsp_bound;
     const xBox* const end_jspbox = jspbox + globals.sceneCur->env->geom->jsp_count;
     for (; jspbox != end_jspbox; ++jspbox)
         xBoxUnion(world_box, world_box, *jspbox);
+#endif
 }
 
 struct check_damage_data
@@ -130,7 +132,9 @@ void reset()
 {
     xTransient::reset();
     zFire::reset();
+#if !IN_JUL19
     zExplosion::reset();
+#endif
     zFlameEmitter::fire_reset();
 }
 
@@ -155,7 +159,9 @@ S32 check_damage(damage_result* results, const xBox& box, S32 max_results, S32 c
     data.type_filter = type_filter & k_ZTRANSIENT_TYPE_ALL;
     data.max_results = max_results;
     data.total = 0;
+#if !IN_JUL19
     data.coll_type = coll_type;
+#endif
     xBoundFromBox(data.bound, box);
     xTransient::space_tree.intersect_rect(box.lower.x, box.lower.z, box.upper.x, box.upper.z, cb_check_damage, &data);
 

@@ -1148,6 +1148,7 @@ namespace zFire {
 
 }
 
+#if !IN_JUL19
 F32 zFlame::get_damage() const
 {
     if (flags & 0x800) {
@@ -1158,6 +1159,7 @@ F32 zFlame::get_damage() const
 
     return props->damage;
 }
+#endif
 
 void zFlame::refuel(F32 fuel, S32 flags)
 {
