@@ -202,7 +202,11 @@ namespace {
 
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)!(context.flags & ptank_pool::FLAG_NOZTEST));
 
+#if IN_JUL19
+        U32 oldtest = xFXHighDynamicRangeBrightenPtank(context.ptank, (context.flags & ptank_pool::FLAG_BRIGHT) != 0);
+#else
         U32 oldtest = xFXHighDynamicRangeBrightenPtank(context.ptank, (context.flags & ptank_pool::FLAG_BRIGHT) != 0, -1);
+#endif
 
         RpAtomicRender(context.ptank);
 

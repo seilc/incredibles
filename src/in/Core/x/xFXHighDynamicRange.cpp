@@ -221,20 +221,32 @@ void xFXHighDynamicRangeRender(RwCamera*)
     zRenderState(SDRS_Fill);
 
     U16 curSizeX = FB_XRES / 2, curSizeY = FB_YRES / 2;
+#if !IN_JUL19
     sizes[0][1] = FB_YRES / 2;
+#endif
 
 #if !IN_SEP12 && !IN_SEP13
     iXFBreset();
 #endif
 
+#if IN_JUL19
+    sX = curSizeX;
+    sY = curSizeY;
+#endif
     for (i = 0; i < MAX_TEXDATA; i++) {
+#if !IN_JUL19
         sX = sizes[i][0];
         sY = sizes[i][1];
+#endif
 #if IN_SEP12 || IN_SEP13
         texDataRaw[i] = xMEMPUSHTEMP(sX * sY * 4 + 31);
         texData[i] = (void*)(((U32)texDataRaw[i] + 31) & ~31);
 #else
         texData[i] = iXFBalloc(sX * sY * 4);
+#endif
+#if IN_JUL19
+        sX >>= 1;
+        sY >>= 1;
 #endif
     }
 
@@ -275,7 +287,11 @@ void xFXHighDynamicRangeRender(RwCamera*)
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
 
     GXSetNumChans(0);
+#if IN_JUL19
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
+#else
     RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+#endif
     GXSetCullMode(GX_CULL_NONE);
 
     GXSetNumTevStages(5);
@@ -287,7 +303,11 @@ void xFXHighDynamicRangeRender(RwCamera*)
 
     resamples = 5;
     resample_alpha = 1.0f / resamples;
+#if IN_JUL19
+    alpha = (1.0f - resample_alpha) * (0.0625f * overbrighten) + resample_alpha;
+#else
     alpha = (1.0f - resample_alpha) * (3.0f * overbrighten) + resample_alpha;
+#endif
     overbrighten *= tweak::overbrighten_decay;
 
     scaleColor.r = 255 / resamples;
@@ -339,6 +359,10 @@ void xFXHighDynamicRangeRender(RwCamera*)
     for (S32 i = 1; i < tweak::downsamples; i++) {
         GXLoadTexObj(&texObject, GX_TEXMAP0);
 
+#if IN_JUL19
+        F32 isizex = 2.5f / curSizeX;
+        F32 isizey = 2.5f / curSizeY;
+#else
         F32 isizex = 1.0f / curSizeX;
         F32 isizey = 1.0f / curSizeY;
 
@@ -348,20 +372,37 @@ void xFXHighDynamicRangeRender(RwCamera*)
             { -2.5f, 2.5f },
             { 2.5f, 2.5f }
         };
+#endif
 
         F32 matrix[2][4] = { { 1.0f, 0.0f, 0.0f, 0.0f },
                              { 0.0f, 1.0f, 0.0f, 0.0f } };
 
+#if IN_JUL19
+        matrix[0][3] = -isizex; matrix[1][3] = -isizey;
+#else
         matrix[0][3] = offsets[0][0] * isizex; matrix[1][3] = offsets[0][1] * isizey;
+#endif
         GXLoadTexMtxImm(matrix, GX_TEXMTX0, GX_MTX2x4);
 
+#if IN_JUL19
+        matrix[0][3] = isizex; matrix[1][3] = -isizey;
+#else
         matrix[0][3] = offsets[1][0] * isizex; matrix[1][3] = offsets[1][1] * isizey;
+#endif
         GXLoadTexMtxImm(matrix, GX_TEXMTX1, GX_MTX2x4);
 
+#if IN_JUL19
+        matrix[0][3] = -isizex; matrix[1][3] = isizey;
+#else
         matrix[0][3] = offsets[2][0] * isizex; matrix[1][3] = offsets[2][1] * isizey;
+#endif
         GXLoadTexMtxImm(matrix, GX_TEXMTX2, GX_MTX2x4);
 
+#if IN_JUL19
+        matrix[0][3] = isizex; matrix[1][3] = isizey;
+#else
         matrix[0][3] = offsets[3][0] * isizex; matrix[1][3] = offsets[3][1] * isizey;
+#endif
         GXLoadTexMtxImm(matrix, GX_TEXMTX3, GX_MTX2x4);
 
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
@@ -375,7 +416,11 @@ void xFXHighDynamicRangeRender(RwCamera*)
         GXTexCoord2f32(1.0f, 1.0f);
         GXEnd();
 
+#if IN_JUL19
+        alpha = (1.0f - resample_alpha) * (0.0625f * overbrighten) + resample_alpha;
+#else
         alpha = (1.0f - resample_alpha) * (3.0f * overbrighten) + resample_alpha;
+#endif
         overbrighten *= tweak::overbrighten_decay;
         if (overbrighten < 0.0f)
             overbrighten = 0.0f;
@@ -431,9 +476,15 @@ void xFXHighDynamicRangeRender(RwCamera*)
 
     GXSetBlendMode(GX_BM_BLEND, hdr_src, hdr_dst, GX_LO_SET);
 
+#if IN_JUL19
+    scaleColor.r = 255;
+    scaleColor.g = 255;
+    scaleColor.b = 255;
+#else
     scaleColor.r = 128;
     scaleColor.g = 128;
     scaleColor.b = 128;
+#endif
     scaleColor.a = 255;
     GXSetTevColor(GX_TEVREG0, scaleColor);
 
@@ -453,7 +504,9 @@ void xFXHighDynamicRangeRender(RwCamera*)
     GXTexCoord2f32(1.0f, 1.0f);
     GXEnd();
 
+#if !IN_JUL19
     GXDrawDone();
+#endif
 
 #if IN_SEP12 || IN_SEP13
     xMEMPOPTEMP(unaligned_frame);
@@ -465,7 +518,11 @@ void xFXHighDynamicRangeRender(RwCamera*)
     hdr_dump_efb = FALSE;
 }
 
+#if IN_JUL19
+U32 xFXHighDynamicRangeBrightenPtank(RpAtomic* ptank, bool bright)
+#else
 U32 xFXHighDynamicRangeBrightenPtank(RpAtomic* ptank, bool bright, S32)
+#endif
 {
     return 0;
 }
@@ -510,7 +567,9 @@ void xFXHighDynamicRangeGetConfiguration(xFXHighDynamicRangeConfiguration& confi
 void xFXHighDynamicRangeSetGlowClamp(S32 glow_min, bool dest_test)
 {
     RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_GEQUAL, CLAMP(glow_min, 0, 255));
+#if !IN_JUL19
     _rwDlRenderStateSetZCompLoc(FALSE);
+#endif
 }
 
 void xFXHighDynamicRangeResetGlowClamp()
