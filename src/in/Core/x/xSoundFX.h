@@ -10,7 +10,9 @@ struct xSoundFX : xBase
 {
     xSoundFXAsset* asset;
     iSndHandle sndHandle;
-    //F32 cachedOuterDistSquared;
+#if IN_JUL19
+    F32 cachedOuterDistSquared;
+#endif
 };
 
 void xSoundFXEnvironmentalStreamSceneExit();

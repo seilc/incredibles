@@ -25,12 +25,14 @@ void zConditionalInit(xBase* b, zCondAsset* asset)
         c->link = NULL;
     }
 
+#if !IN_JUL19
     for (S32 i = 0; i < eVarEntryCount; i++) {
         if (c->asset->expr1 == zVarEntryTable[i].varNameID) {
             c->varEntry = &zVarEntryTable[i];
             break;
         }
     }
+#endif
 }
 
 void zConditionalReset(zConditional* c)
@@ -90,6 +92,28 @@ U32 zConditional_Evaluate(zConditional* c)
     U32 temp;
     void* context = NULL;
 
+#if IN_JUL19
+    zVarEntry* v = NULL;
+    for (S32 i = 0; i < eVarEntryCount; i++) {
+        if (c->asset->expr1 == zVarEntryTable[i].varNameID) {
+            v = &zVarEntryTable[i];
+            if (i == eVarEntryCounterValue || i == eVarEntryIsEnabled || i == eVarEntryIsVisible ||
+                i == eVarEntryIsReferenceNULL) {
+                U32 id = c->asset->value_asset;
+
+                if (id) {
+                    context = zSceneFindObject(id);
+                }
+            }
+        }
+    }
+
+    if (!v) {
+        return FALSE;
+    }
+
+    temp = v->varCB(context);
+#else
     if (!c->varEntry) {
         return FALSE;
     }
@@ -104,6 +128,7 @@ U32 zConditional_Evaluate(zConditional* c)
     }
 
     temp = c->varEntry->varCB(context);
+#endif
 
     switch (c->asset->op) {
     case ZCOND_EQ:

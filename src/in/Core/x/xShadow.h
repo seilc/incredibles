@@ -33,7 +33,9 @@ extern RwCamera* ShadowCamera;
 extern S32 SHADOW_CACHE_POLY_MAX;
 
 void xShadowInit();
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19
+void xShadowManager_Init(S32 numEnts);
+#elif IN_SEP12 || IN_SEP13
 void xShadowManager_Init(S32 numEnts, S32 maxPolys);
 #else
 void xShadowManager_Init(S32 numEnts, S32 maxPolys, S32 maxCaches);

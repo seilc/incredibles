@@ -20,10 +20,14 @@ struct xModelBucket
     xModelPipe Pipe;
 };
 
+#if IN_JUL19
+U32 xModelBucket_HackPipeFlags(RpAtomic* data, U32 pipeFlags, U32 aid);
+#else
 inline U32 xModelBucket_HackPipeFlags(RpAtomic* data, U32 pipeFlags, U32 aid)
 {
     return pipeFlags;
 }
+#endif
 
 void xModelBucket_PreCountReset();
 void xModelBucket_PreCountBucket(RpAtomic* data, xModelPipe& pipe, U32 subObjects);

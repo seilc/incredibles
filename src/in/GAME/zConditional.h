@@ -9,7 +9,9 @@ struct zVarEntry;
 typedef struct _zConditional : xBase
 {
     zCondAsset* asset;
+#if !IN_JUL19
     zVarEntry* varEntry;
+#endif
 } zConditional;
 
 void zConditionalInit(void* b, void* asset);

@@ -22,6 +22,9 @@ struct zSceneParameters : xDynAsset
     U32 flags;
     F32 waterTileWidth;
     F32 lodFadeDistance;
+#if IN_JUL19
+    U32 pad[4];
+#else
     F32 waterTileOffsetX;
     F32 waterTileOffsetZ;
     U8 numCheckpoints;
@@ -34,6 +37,7 @@ struct zSceneParameters : xDynAsset
     U32 maxDesignMem;
     U32 maxProgrammingMem;
     U32 pad[3];
+#endif
 };
 
 struct zScene : xScene

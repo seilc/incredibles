@@ -2396,10 +2396,12 @@ void zUIIncrediblesInit()
     isBM01 = globals.sceneCur->sceneID == IDTAG('B','M','0','1');
     sceneCheckPointHit = 0;
 
+#if !IN_JUL19
     if (globals.sceneCur && globals.sceneCur->parameters && globals.sceneCur->parameters->numCheckpoints) {
         sceneCheckPointTotal = globals.sceneCur->parameters->numCheckpoints;
         return;
     }
+#endif
 
     sceneCheckPointTotal = 0;
 

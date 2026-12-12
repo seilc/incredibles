@@ -193,12 +193,14 @@ static inline void IncrementTweakReloadIndex()
 {
 }
 
+#if !IN_JUL19
 static bool sLoadingPackFile;
 
 bool zSceneIsLoadingPackFile()
 {
     return sLoadingPackFile;
 }
+#endif
 
 inline void add_scene_tweaks()
 {
@@ -260,8 +262,13 @@ static zSceneObjectInstanceDesc sInitTable[] =
     { "CutSceneMgr", eBaseTypeCutsceneMgr, 'CSNM', sizeof(zCutsceneMgr), zSceneInitFunc_Default, zCutsceneMgrInit, NULL },
     { "Script", eBaseTypeScript, 'SCRP', sizeof(zScript), zSceneInitFunc_Default, zScriptInit, NULL },
     { "NPC", eBaseTypeNPC, 'VIL ', 0, zSceneInitFunc_SBNPC, NULL, NULL },
-    { "Duplicator", eBaseTypeDuplicator, 'DUPC', sizeof(zDuplicator), zSceneInitFunc_Duplicator, NULL, zDuplicatorQuerySubObjects },
+#if IN_JUL19
     { "Zip Line", eBaseTypeZipLine, 'ZLIN', sizeof(zZipLine), zSceneInitFunc_Default, zZipLineInit, NULL },
+#endif
+    { "Duplicator", eBaseTypeDuplicator, 'DUPC', sizeof(zDuplicator), zSceneInitFunc_Duplicator, NULL, zDuplicatorQuerySubObjects },
+#if !IN_JUL19
+    { "Zip Line", eBaseTypeZipLine, 'ZLIN', sizeof(zZipLine), zSceneInitFunc_Default, zZipLineInit, NULL },
+#endif
     { "Progress Script", eBaseTypeProgressScript, 'PGRS', sizeof(zProgressScript), zSceneInitFunc_Default, zProgressScript_Init, NULL },
     { NULL }
 };
@@ -302,7 +309,9 @@ const dynamic_type_data dynamic_types[] =
     { "game_object:flame_emitter", eBaseTypeFlameEmitter, sizeof(zFlameEmitter), false, zFlameEmitter::load },
     { "effect:smoke_emitter", eBaseTypeSmokeEmitter, sizeof(zSmokeEmitter), false, zSmokeEmitter::load },
     { "JSP Extra Data", eBaseTypeJSPExtraData, sizeof(zJSPExtraData), false, zJSPExtraData::Load },
+#if !IN_JUL19
     { "effect:water_body", eBaseTypeWaterBody, sizeof(zWaterBody), false, zWaterBody::load },
+#endif
     { "effect:Lightning", eBaseTypeLightning, sizeof(zLightningWidget), false, zLightningWidget::Init },
     { "effect:spotlight", eBaseTypeSpotlight, sizeof(zSpotlight), false, zSpotlight::load },
     { "effect:spark_emitter", eBaseTypeSparkEmitter, sizeof(zSparkEmitter), false, zSparkEmitter::Load },
@@ -760,6 +769,9 @@ static void PipeForAllSceneModels(void (*pipeCB)(RpAtomic*, xModelPipe&, U32))
             PKRAssetTOCInfo ainfo;
             U32 numSubObjects, remainSubObjBits, currSubObjBits;
             RpAtomic* tempmodel;
+#if IN_JUL19
+            static xModelPipe zeroPipe = { 0 };
+#endif
 
             xSTGetAssetInfoByType('MODL', i, &ainfo);
             sPipeSceneAssetID = ainfo.aid;
@@ -797,7 +809,11 @@ static void PipeForAllSceneModels(void (*pipeCB)(RpAtomic*, xModelPipe&, U32))
             }
 
             if (remainSubObjBits) {
+#if IN_JUL19
+                pipeCB(model, zeroPipe, remainSubObjBits);
+#else
                 pipeCB(model, modelDefaultPipe, remainSubObjBits);
+#endif
             }
         }
     next_model:;
@@ -826,18 +842,25 @@ static U32 BaseTypeNeedsUpdate(U8 baseType)
 struct iAnimFile;
 
 U32 gTransitionSceneID;
+#if !IN_JUL19
 bool gInSceneResetOrInit;
+#endif
 
 #define SCOBJ_HASHTABLE_SIZE (1 << 12)
 
 static void zSceneObjHashtableInit(S32 nobj);
 static S32 zSceneObjHashtableUsage();
+#if IN_JUL19
+static void zSceneAutoSave();
+#endif
 static void zSceneObjHashtableExit();
 static xBase* zSceneExitSoundIteratorCB(xBase* b, zScene*, void*);
 
 void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 {
+#if !IN_JUL19
     gInSceneResetOrInit = true;
+#endif
 
     xDebugGraphSceneEnter();
 
@@ -904,8 +927,12 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     s->parameters = NULL;
     S32 numDynAsset = xSTAssetCountByType('DYNA');
     for (i = 0; i < numDynAsset; i++) {
+#if IN_JUL19
+        xDynAsset* asset = (xDynAsset*)xSTFindAssetByType('DYNA', i, NULL);
+#else
         U32 asset_size;
         xDynAsset* asset = (xDynAsset*)xSTFindAssetByType('DYNA', i, &asset_size);
+#endif
         if (asset->type == HASH_Property_Scene) {
             s->parameters = (zSceneParameters*)asset;
             break;
@@ -921,7 +948,9 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
         s->parameters->hdrDarken = 80;
         s->parameters->uDefaultMusicHash = 0;
         s->parameters->flags = 0;
+#if !IN_JUL19
         s->parameters->lodFadeDistance = 4.0f;
+#endif
     }
 
     s->parameters->idle03Extras = (xAnimFile**)((U32)s->parameters + sizeof(xDynAsset) + (U32)s->parameters->idle03Extras);
@@ -980,14 +1009,18 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     add_scene_tweaks();
 
+#if !IN_JUL19
     iTRC_CHECK();
+#endif
 
     xModelBucket_PreCountReset();
     PipeForAllSceneModels(xModelBucket_PreCountBucket);
     xModelBucket_PreCountAlloc(512);
     PipeForAllSceneModels(xModelBucket_InsertBucket);
     xModelBucket_Init();
+#if !IN_JUL19
     iTRC_CHECK();
+#endif
 
     xRenderSceneEnter();
     xScrFX_PulseGlaresReset();
@@ -995,7 +1028,9 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     xPTankPoolSceneEnter();
     xParticleBatchSceneEnter();
+#if !IN_JUL19
     zParticleCustomSceneEnter();
+#endif
 
     xhud::widget::scene_enter();
 
@@ -1037,9 +1072,11 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     zDustSceneEnter();
 
     zLaserBeam::scene_enter();
+#if !IN_JUL19
     zSmashRingSceneEnter();
     zShrapnelEmitterSceneEnter();
     zTransientModelSceneEnter();
+#endif
     zFrozoneIceSceneEnter();
 
     xCounterInit();
@@ -1047,7 +1084,9 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     xDrawTextInit(0, 0);
 
+#if !IN_JUL19
     iTRC_CHECK();
+#endif
 
     xModelInstStaticAlloc = TRUE;
 
@@ -1069,13 +1108,17 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     }
 
     add_dynamic_types(*s);
+#if !IN_JUL19
     iTRC_CHECK();
+#endif
 
     zAnimCacheClear();
 
     z::lightweight_manager::setup();
 
+#if !IN_JUL19
     iTRC_CHECK();
+#endif
 
     S32 total_npcs = xSTAssetCountByType('VIL ');
     S32 duplicator_number = xSTAssetCountByType('DUPC');
@@ -1089,7 +1132,9 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     zNPCMgr_scenePrepare(total_npcs);
 
+#if !IN_JUL19
     iTRC_CHECK();
+#endif
 
     xAnimTempTransitionInit(total_npcs * 2 + 16);
     xAnimTempStateInit(total_npcs * 2 + 16);
@@ -1116,13 +1161,17 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     xPartitionReset();
 
     xFXRibbon::scene_enter();
+#if !IN_JUL19
     zSmokeSceneEnter();
+#endif
 
     zCamMarkerSceneEnter();
 
     S32 base_idx = 0;
 
+#if !IN_JUL19
     iTRC_CHECK();
+#endif
 
     i = 0;
     while (sInitTable[i].name) {
@@ -1132,10 +1181,14 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
         i++;
     }
+#if !IN_JUL19
     iTRC_CHECK();
+#endif
 
     base_idx = init_dynamic_types(*s, base_idx);
+#if !IN_JUL19
     iTRC_CHECK();
+#endif
 
     s->num_update_base = 0;
     for (i = 0; i < s->num_base; i++) {
@@ -1154,7 +1207,9 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     xModelInstStaticAlloc = FALSE;
 
+#if !IN_JUL19
     iTRC_CHECK();
+#endif
 
     zGameScreenTransitionEnd();
 
@@ -1179,7 +1234,9 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     zCombo_Setup();
 
+#if !IN_JUL19
     zBulletTime_Init();
+#endif
 
     xScrFxLensFlare_SceneEnter();
 
@@ -1187,6 +1244,9 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     zActionLineInit();
 
+#if IN_JUL19
+    xShadowManager_Init(total_npcs + 10);
+#else
     xScrFxLetterboxReset();
 
     S32 maxPolys, maxCaches;
@@ -1221,12 +1281,18 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 #endif
 
     iTRC_CHECK();
+#endif
 
     xQuickCullInit(xEntGetAllEntsBox());
     zGridInit(s);
+#if !IN_JUL19
     iTRC_CHECK();
+#endif
     zTransient::scene_enter();
     xLightVolume::scene_enter();
+#if IN_JUL19
+    zSmokeSceneEnter();
+#endif
     zSplashSceneEnter();
     zFlameEmitter::scene_enter();
     zSpotlight::scene_enter();
@@ -1259,16 +1325,21 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
         zPlatform_ReReset(pobj, s);
     }
 
+#if !IN_JUL19
     zScene_SetMinVSync();
+#endif
 
     globals.sceneCur->enableDrawing = true;
 
     iSndSuspendCD(FALSE);
 
+#if !IN_JUL19
     iTRC_CHECK();
     gInSceneResetOrInit = false;
+#endif
 }
 
+#if !IN_JUL19
 void zScene_SetMinVSync()
 {
     if (zGameIsPaused()) {
@@ -1301,18 +1372,23 @@ void zScene_SetMinVSync()
         break;
     }
 }
+#endif
 
 void zSceneExit(S32 beginReload)
 {
+#if !IN_JUL19
     if (globals.cmgr) {
         zCutsceneMgrFinishExit(globals.cmgr);
     }
+#endif
 
     xLightKit_Enable(NULL, xglobals->currWorld);
 
     zLaserBeam::additional_lasers = NULL;
     zScene* s = globals.sceneCur;
+#if !IN_JUL19
     zHud::DashMeter::pDashMeter = NULL;
+#endif
 
     zGridExit(s);
 
@@ -1320,7 +1396,7 @@ void zSceneExit(S32 beginReload)
 
     z::lightweight_manager::exit();
 
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
     iFMVSceneExit();
 #endif
 
@@ -1379,9 +1455,11 @@ void zSceneExit(S32 beginReload)
 
     zLaserBeam::scene_exit();
     zFrozoneIceSceneExit();
+#if !IN_JUL19
     zSmashRingSceneExit();
     zShrapnelEmitterSceneExit();
     zTransientModelSceneExit();
+#endif
     xModelWarpSceneExit();
     xModelBlur::scene_exit();
     zSplashSceneExit();
@@ -1439,18 +1517,30 @@ void zSceneExit(S32 beginReload)
     xSceneExit(s);
 }
 
+#if IN_JUL19
+void zSceneUpdateSFXWidgets()
+{
+    zScene* s = globals.sceneCur;
+    xSoundFXUpdateEnvironmentalStreamSounds((xSoundFX*)s->baseList[eBaseTypeSoundFX], s->baseCount[eBaseTypeSoundFX]);
+}
+#endif
+
 void zSceneSwitch(zPortal* p, S32 forceSameScene)
 {
     globals.sceneCur->pendingPortal = p;
 
+#if !IN_JUL19
     globals.sceneFirst = 0;
+#endif
 
     xPortalAsset* passet = globals.sceneCur->pendingPortal->passet;
 
+#if !IN_JUL19
     if (globals.sceneCur->sceneID != globals.sceneCur->pendingPortal->passet->sceneID || forceSameScene) {
         zUIIncrediblesSetPauseType(PAUSE_STATS);
         zGamePause();
     }
+#endif
 
     if (zSceneLeavingLevel()) {
         gLevelChanged = TRUE;
@@ -1488,6 +1578,9 @@ void zSceneSwitch(zPortal* p, S32 forceSameScene)
                 xMat4x3Copy((xMat4x3*)ZPLAYER->model->Mat, &frame->mat);
 
                 zCamReset(frame->mat);
+#if IN_JUL19
+                ZPLAYER->SetCamera();
+#endif
             } else {
                 U32 size;
                 xMarkerAsset* m = (xMarkerAsset*)xSTFindAsset(PlayerMarkerStartID, &size);
@@ -1505,6 +1598,9 @@ void zSceneSwitch(zPortal* p, S32 forceSameScene)
                 *(xMat3x3*)ZPLAYER->model->Mat = frame->mat;
 
                 zCamReset(frame->mat);
+#if IN_JUL19
+                ZPLAYER->SetCamera();
+#endif
             }
         }
 
@@ -1539,7 +1635,9 @@ void zSceneSave(zScene* ent)
 
     s->Write_b1(1);
 
+#if !IN_JUL19
     zUIIncrediblesSave(s);
+#endif
 
     zGameExtras_Save(s);
 
@@ -1678,11 +1776,19 @@ void zSceneSave(zScene* ent)
         }
     }
 
+#if IN_JUL19
+    zUIIncrediblesSave(s);
+#endif
+
     DBG_Persist::LogFinalStats(s, serialSceneID, 1);
 }
 
 void zSceneLoad(zScene* ent)
 {
+#if IN_JUL19
+    zBulletTime_Init();
+#endif
+
     xSerial xser;
     xSerial* s = &xser;
 
@@ -1703,7 +1809,9 @@ void zSceneLoad(zScene* ent)
     s->Read_b1(&sceneExist);
 
     if (sceneExist) {
+#if !IN_JUL19
         zUIIncrediblesLoad(s);
+#endif
 
         zGameExtras_Load(s);
     }
@@ -1841,6 +1949,10 @@ void zSceneLoad(zScene* ent)
                 DBG_Persist::LogEachItem(s, b->id);
             }
         }
+
+#if IN_JUL19
+        zUIIncrediblesLoad(s);
+#endif
     }
 
     DBG_Persist::LogFinalStats(s, serialSceneID, 0);
@@ -1848,7 +1960,9 @@ void zSceneLoad(zScene* ent)
 
 void zSceneReset()
 {
+#if !IN_JUL19
     gInSceneResetOrInit = true;
+#endif
 
     zScene* s = globals.sceneCur;
 
@@ -1856,9 +1970,11 @@ void zSceneReset()
 
     gOccludeCount = 0;
 
+#if !IN_JUL19
     if (!zHud::hud_system::instance().is_shown()) {
         zHud::hud_system::instance().show();
     }
+#endif
 
     globals.player.ControlOff = 0;
 
@@ -1866,28 +1982,38 @@ void zSceneReset()
     xScrFX_PulseGlaresReset();
     xScreenWarp::reset();
 
+#if !IN_JUL19
     xDecal::reset();
 
     xScrFxLetterboxReset();
+#endif
 
     zParticleReset();
     xParticleBatchReset();
 
     zFXRibbonPool_SceneReset();
+#if !IN_JUL19
     zFX_SceneReset();
+#endif
 
     zMusicKill();
 
     xModelBlur::reset_all();
 
+#if !IN_JUL19
     zPickup::ResetAll();
+#endif
     zThrowableSystemReset();
+#if !IN_JUL19
     zSmashRingReset();
+#endif
 
     zShrapnel_Reset();
 
+#if !IN_JUL19
     zShrapnelEmitterReset();
     zTransientModelReset();
+#endif
 
     ztalkbox::reset_all();
 
@@ -1899,9 +2025,11 @@ void zSceneReset()
 
     zTransient::reset();
 
+#if !IN_JUL19
     if (globals.cmgr) {
         zCutsceneMgrReset(globals.cmgr);
     }
+#endif
     globals.cmgr = NULL;
 
     zEntEventAll(NULL, 0, eEventRoomEnd);
@@ -1910,15 +2038,25 @@ void zSceneReset()
 
     zSceneSave(s);
 
+#if IN_JUL19
+    zSceneAutoSave();
+
+    xSndMgrStopSounds(-3);
+#else
     xSndMgrStopSounds(-3, false);
+#endif
     xSndMgrUpdate();
 
+#if !IN_JUL19
     xRumble::Manager::Get().Reset();
 
     zPlayerReset(ZPLAYER);
+#endif
     zPlayer_LoadCheckPoint();
 
+#if !IN_JUL19
     zCamReset(*xEntGetFrame(ZPLAYER));
+#endif
 
     for (S32 i = 0; i < s->num_base; i++)
         if (s->base[i]) {
@@ -1931,6 +2069,11 @@ void zSceneReset()
             case eBaseTypeCounter:
                 xCounterReset(s->base[i]);
                 break;
+#if IN_JUL19
+            case eBaseTypePlayer:
+                zPlayerReset((zEnt*)s->base[i]);
+                break;
+#endif
             case eBaseTypePlatform:
                 zPlatform_Reset((zPlatform*)s->base[i], globals.sceneCur);
                 break;
@@ -1971,14 +2114,18 @@ void zSceneReset()
 
     zInteraction_SceneReset(globals.sceneCur);
     zIcon_Reset();
+#if !IN_JUL19
     zCheatReset();
+#endif
     zHangable_Reset();
     zGrapple_Reset();
     zCombo_Setup();
 
+#if !IN_JUL19
     zFlameThrowerMgr::Reset();
     zIncrediSlamMgr::Reset();
     zWaterhoseMgr::Reset();
+#endif
 
     xLightVolume::reset_all();
 
@@ -2011,10 +2158,18 @@ void zSceneReset()
 
     zGameExtras_SceneReset();
 
+#if IN_JUL19
+    zPlayer_LoadCheckPoint();
+#endif
     xEntLoadCheckPoint();
+#if IN_JUL19
+    zPlayer_LoadCheckPoint();
+#endif
     zCamPreset::apply_on_reset();
 
+#if !IN_JUL19
     gInSceneResetOrInit = false;
+#endif
 }
 
 void zSceneStoreCheckPoint(U32 initialCameraID)
@@ -2063,7 +2218,9 @@ void zSceneSetup()
 
     zThrowableSystemStartScenePrepare();
 
+#if !IN_JUL19
     zCheatReset();
+#endif
 
     zUIMgrInit(s);
 
@@ -2077,6 +2234,10 @@ void zSceneSetup()
         zVolumeSetup();
     }
 
+#if IN_JUL19
+    U32 dontcaresize;
+    xCutscene_Init(xSTFindAssetByType('CTOC', 0, &dontcaresize));
+#else
 #if !IN_SEP12 && !IN_SEP13
     iFMVScenePostInit();
 #endif
@@ -2089,6 +2250,7 @@ void zSceneSetup()
         xCutscene_InitTOC(xSTFindAssetByType('CTOC', i, &dontcaresize));
     }
     xCutscene_InitEnd();
+#endif
 
     gCurEnv = NULL;
     for (S32 i = 0; i < s->num_base; i++) {
@@ -2206,7 +2368,11 @@ void zSceneSetup()
 
     enableScreenAdj = 0;
 
+#if IN_JUL19
+    zLOD_Setup();
+#else
     zLOD_Setup(s->parameters->lodFadeDistance);
+#endif
 
     for (S32 i = 0; i < s->num_base; i++) {
         if (s->base[i] && s->base[i]->baseType == eBaseTypeNPC) {
@@ -2258,7 +2424,13 @@ void zSceneSetup()
 
     {
         xEnt** entList = &s->act_ents[s->baseCount[eBaseTypeTrigger] + s->baseCount[eBaseTypePickup]];
+#if IN_JUL19
+        S32 entCount = s->baseCount[eBaseTypeStatic] + s->baseCount[eBaseTypePlatform] + s->baseCount[eBaseTypePendulum] +
+                       s->baseCount[eBaseTypeHangable] + s->baseCount[eBaseTypeDestructObj] + s->baseCount[eBaseTypeBoulder] +
+                       s->baseCount[eBaseTypeNPC] + s->baseCount[eBaseTypeButton] + s->baseCount[eBaseTypeEGenerator];
+#else
         S32 entCount = s->num_act_ents - s->baseCount[eBaseTypeTrigger] - s->baseCount[eBaseTypePickup];
+#endif
         S32 i, j;
         U32 k, numPrimeMovers = 0, numDriven = 0;
 
@@ -2529,7 +2701,9 @@ void zSceneUpdate(F32 elapsedSec)
 
     gSceneUpdateTime = elapsedSec;
 
+#if !IN_JUL19
     zScene_SetMinVSync();
+#endif
 
     ZPLAYER->SetEnemyIsNear(false);
     zCombatSystemFrameStart();
@@ -2620,7 +2794,11 @@ void zSceneUpdate(F32 elapsedSec)
     zUIMgrUpdate(elapsedSec);
 
     if (!isPaused) {
+#if IN_JUL19
+        zHangable_Update(elapsedSec);
+#else
         zCheatUpdate(elapsedSec);
+#endif
 
         zInteraction_Update(elapsedSec);
 
@@ -2664,6 +2842,12 @@ void zSceneUpdate(F32 elapsedSec)
                 ((xEnt*)bob)->update((xEnt*)bob, pScene, elapsedSec);
             }
             break;
+#if IN_JUL19
+        case eBaseTypeZipLine:
+            if (((xEnt*)bob)->update && !isPaused)
+                ((xEnt*)bob)->update((xEnt*)bob, pScene, elapsedSec);
+            break;
+#endif
         case eBaseTypeTrigger:
         case eBaseTypePickup:
         case eBaseTypePlatform:
@@ -2746,15 +2930,19 @@ void zSceneUpdate(F32 elapsedSec)
         }
     }
 
+#if !IN_JUL19
     if (ZPLAYER->Get_nearEnemy()) {
         zBulletTime_Stop();
     }
+#endif
 
     if (!isPaused) {
         zEntSimpleObj_MgrCustomUpdate(pScene, elapsedSec);
     }
 
+#if !IN_JUL19
     xCMupdate(elapsedSec);
+#endif
 
     if (!isPaused) {
         xFXHighDynamicRangeUpdate(elapsedSec);
@@ -2763,11 +2951,15 @@ void zSceneUpdate(F32 elapsedSec)
         zSpotlight::update_all(elapsedSec);
 
         zFrozoneIceUpdate(elapsedSec);
+#if !IN_JUL19
         zSmashRingUpdate(elapsedSec);
         zShrapnelEmitterUpdate(elapsedSec);
         zTransientModelUpdate(elapsedSec);
+#endif
         zLaserBeam::update_all(elapsedSec);
+#if !IN_JUL19
         zHangable_Update(elapsedSec);
+#endif
         zFlameEmitter::update_all(elapsedSec);
 
         zSmokeUpdate(elapsedSec);
@@ -2793,7 +2985,9 @@ void zSceneUpdate(F32 elapsedSec)
         zLOD_Update(sSuddenMove ? 100 : 5);
 
         zParticleUpdate(elapsedSec);
+#if !IN_JUL19
         zParticleCustomUpdate(elapsedSec);
+#endif
 
         xDecal::update(elapsedSec);
         xDecalUpdate(elapsedSec);
@@ -2804,19 +2998,27 @@ void zSceneUpdate(F32 elapsedSec)
 
         timehandler_mgr.update(elapsedSec);
         xScreenWarp::update(elapsedSec);
+#if IN_JUL19
+        xCMupdate(elapsedSec);
+#endif
 
         z::lightweight_manager::update(elapsedSec);
 
         if (pScene->pendingPortal) {
+#if IN_JUL19
+            zGameStateSwitch(eGameState_SceneSwitch);
+#else
             if (pScene->pendingPortal->passet->sceneID == SCENE_ID_MNU_START) {
                 zGameStateSwitch(eGameState_Exit);
             } else {
                 zGameStateSwitch(eGameState_SceneSwitch);
             }
+#endif
         }
     }
 }
 
+#if !IN_JUL19
 #define NUM_CALLBACKS 2
 
 static void (*zSceneSpecialRender_curFunc[NUM_CALLBACKS])() = { NULL, NULL };
@@ -2846,6 +3048,7 @@ static void zSceneSpecialRenderGo()
         zSceneSpecialRender_numFuncs = 0;
     }
 }
+#endif
 
 void zSceneRenderPreFX()
 {
@@ -2861,7 +3064,7 @@ void zSceneRenderPreFX()
     xLightKit_Enable(NULL, globals.currWorld);
 
     if (!gGCwaterDisable) {
-#if !IN_SEP12 && !IN_SEP13
+#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
         zRenderState(SDRS_GCWaterBumpGen);
 #endif
         iWaterBumpGen();
@@ -2909,10 +3112,12 @@ void zSceneRenderPreFX()
     }
 
     zRubbleGeneratorRender();
+#if !IN_JUL19
     zShrapnelEmitterRender();
     zTransientModelRender();
 
     z::lightweight_manager::render();
+#endif
 
     zShrapnel_Render();
 
@@ -2922,13 +3127,19 @@ void zSceneRenderPreFX()
         xLightKit_Enable(NULL, globals.currWorld);
     }
 
+#if IN_JUL19
+    z::lightweight_manager::render();
+#endif
+
     xModelBucket_RenderOpaqueBegin();
     xModelBucket_RenderOpaque(-1);
 
     zGrass::render();
     zDustRender();
 
+#if !IN_JUL19
     zPickup::RenderAll();
+#endif
 
     xModelBucket_RenderAlphaBegin();
 
@@ -2938,6 +3149,10 @@ void zSceneRenderPreFX()
     }
 
     xLightKit_Enable(NULL, globals.currWorld);
+
+#if IN_JUL19
+    zPickup::RenderAll();
+#endif
 
     if (xModelBucket_RenderAny(5)) {
         zRenderState(SDRS_AlphaModels);
@@ -2998,12 +3213,17 @@ void zSceneRenderPreFX()
 
     zCombatSystemRenderEffects();
 
+#if IN_JUL19
+    zLaserBeam::render_all();
+#endif
     zSpotlight::render_all();
     zSplashRender();
 
+#if !IN_JUL19
     if (globals.cmgr && globals.cmgr->csn->Ready) {
         xModelBucket_RenderAlphaBegin();
     }
+#endif
 
     if (xModelBucket_RenderAny(13)) {
         zRenderState(SDRS_AlphaModels);
@@ -3012,12 +3232,18 @@ void zSceneRenderPreFX()
 
     zRenderState(SDRS_AlphaModels);
 
+#if !IN_JUL19
     zRenderState(SDRS_Environment);
+#endif
 
     xEnvRender(s->env, true);
 
+#if IN_JUL19
+    xModelBucket_RenderAlphaLayer(24);
+#else
     zRenderState(SDRS_AlphaModels);
     xModelBucket_RenderAlphaLayer(23);
+#endif
 
     xLightKit_Enable(NULL, globals.currWorld);
 
@@ -3031,7 +3257,9 @@ void zSceneRenderPreFX()
 
     zNPCMgr_scenePostRender();
 
+#if !IN_JUL19
     zLaserBeam::render_all();
+#endif
     zFlameEmitter::render_all();
 
     zTransient::render();
@@ -3047,6 +3275,10 @@ void zSceneRenderPreFX()
 
     if (xModelBucket_RenderAny(26)) {
         zRenderState(SDRS_AlphaModels);
+#if IN_JUL19
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+#endif
         xModelBucket_RenderAlphaLayer(26);
     }
 
@@ -3055,14 +3287,22 @@ void zSceneRenderPreFX()
         xModelBucket_RenderAlphaLayer(28);
     }
 
+#if IN_JUL19
+    z::lightweight_manager::post_render_3d();
+#endif
+
     zWaterhoseMgr::Render();
 
     zIncrediSlamMgr::Render();
+#if !IN_JUL19
     zSmashRingRender();
+#endif
     xModelBlur::render_all();
 
+#if !IN_JUL19
     z::lightweight_manager::post_render_3d();
     z::lightweight_manager::post_render_2d();
+#endif
 
     ZPLAYER->RenderEffects();
 
@@ -3071,7 +3311,9 @@ void zSceneRenderPreFX()
         xModelBucket_RenderAlphaLayer(31);
     }
 
+#if !IN_JUL19
     zSceneSpecialRenderGo();
+#endif
 
     xModelBucket_RenderAlphaEnd();
 }
@@ -3079,7 +3321,9 @@ void zSceneRenderPreFX()
 static void zSceneRenderPlayerAgain()
 {
     if (globals.draw_player_after_fx) {
+#if !IN_JUL19
         ZPLAYER->Set_wasUpdated(true);
+#endif
 
         zRenderState(SDRS_OpaqueModels);
 
@@ -3090,6 +3334,16 @@ static void zSceneRenderPlayerAgain()
 
 static void zSceneRenderPostFX()
 {
+#if IN_JUL19
+    if (globals.sceneCur->enableDrawing) {
+        zRenderState(SDRS_Glare);
+        xScrFXGlareRender(globals.cam->mat);
+        xScrFX_PulseGlaresRender(globals.cam->mat);
+        z::lightweight_manager::post_render_2d();
+        xScrFXFullScreenGlareRender();
+    }
+#endif
+
     if (zGameModeGet() == eGameMode_Intro) {
         if (zGameStateGet() == eIntroState_Sony || zGameStateGet() == eIntroState_Publisher) {
             render_mem_card_no_space(bytesNeeded, availOnDisk, neededFiles, zGameStateGet() == eIntroState_Sony);
@@ -3111,9 +3365,11 @@ static void zSceneRenderPostFX()
 
     RwCameraEndUpdate(globals.screen->icam);
 
+#if !IN_JUL19
     if (gGameMode != eGameMode_Game) {
         RwCameraClear(globals.screen->icam, NULL, rwCAMERACLEARZ);
     }
+#endif
 
     RwCameraBeginUpdateWrapper(globals.screen->icam);
     zRenderState(SDRS_Font);
@@ -3127,6 +3383,12 @@ static void zSceneRenderPostFX()
 
     if (zPlayerGlobals::ENABLE_HUD) {
         eGameMode mode = (eGameMode)zGameModeGet();
+
+#if IN_JUL19
+        if (mode != eGameMode_Game) {
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+        }
+#endif
 
         switch (mode) {
         case eGameMode_Load:
@@ -3168,15 +3430,21 @@ void zSceneRender()
     if (globals.sceneCur->enableDrawing) {
         zSceneRenderPreFX();
 
+#if !IN_JUL19
         zRenderState(SDRS_Glare);
         xScrFXGlareRender(globals.cam->mat);
         xScrFX_PulseGlaresRender(globals.cam->mat);
         xScrFXFullScreenGlareRender();
+#endif
 
         xScrFxRender(globals.screen->icam);
     }
 
+#if IN_JUL19
+    if (globals.sceneCur->enableDrawing) {
+#else
     if (globals.sceneCur->enableDrawing && ZPLAYER->Get_wasRendered()) {
+#endif
         zSceneRenderPlayerAgain();
     }
 
@@ -3391,7 +3659,11 @@ U32 zSceneGetLevelIndex()
 
 U32 zSceneCalcProgress()
 {
+#if IN_JUL19
+    return 0;
+#else
     return zUIIncrediblesGetGameProgress();
+#endif
 }
 
 void zScene_UpdateFlyToInterface(F32 dt)
@@ -3438,11 +3710,19 @@ void zSceneSetOldScreenAdj()
 
 U32 zScene_ScreenAdjustMode() { return enableScreenAdj; }
 
+#if IN_JUL19
+static void zSceneAutoSave()
+{
+}
+#endif
+
 #define HIP_ASSET_VERSION 0xA000F
 
 bool zSceneLoadPackFile(U32 id, S32 options, bool noLocalized, const char* filename)
 {
+#if !IN_JUL19
     sLoadingPackFile = true;
+#endif
 
     S32 versionNumber;
     if (filename)
@@ -3451,7 +3731,9 @@ bool zSceneLoadPackFile(U32 id, S32 options, bool noLocalized, const char* filen
         versionNumber = xSTPreLoadScene(id, NULL, options, 0, NULL);
 
     if (!versionNumber && (options & XST_OPTS_MASKHH)) {
+#if !IN_JUL19
         sLoadingPackFile = false;
+#endif
         return false;
     }
 
@@ -3490,6 +3772,8 @@ bool zSceneLoadPackFile(U32 id, S32 options, bool noLocalized, const char* filen
         }
     }
 
+#if !IN_JUL19
     sLoadingPackFile = false;
+#endif
     return true;
 }

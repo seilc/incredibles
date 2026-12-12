@@ -20,7 +20,11 @@ struct zLODTable
 // zLODTable::flags
 #define k_ZLODTABLE_IGNORE_SCALE 0x1
 
+#if IN_JUL19
+void zLOD_Setup();
+#else
 void zLOD_Setup(F32 fadeDistance);
+#endif
 void zLOD_Update(U32 percent_update);
 zLODTable* zLOD_Get(xEnt* ent);
 
