@@ -10,6 +10,9 @@
 #include "xParticleBatch.h"
 #include "xPtankPool.h"
 #include "xRand.h"
+#if IN_JUL19
+#include "xRenderBuffer.h"
+#endif
 #include "xRenderState.h"
 #include "xSndMgr.h"
 #include "xString.h"
@@ -28,7 +31,11 @@ namespace
 {
     enum
     {
+#if IN_JUL19
+        MAX_SPLASH_EMITTERS = 128,
+#else
         MAX_SPLASH_EMITTERS = 64,
+#endif
         MAX_PLUME_EMITTERS = 16,
         MAX_BUBBLE_EMITTERS = 16,
         MAX_CHAIN_EMITTERS = 32
@@ -36,8 +43,12 @@ namespace
 
     namespace tweak
     {
+#if IN_JUL19
+        xTWEAKABLE F32 emit_y_bias = 0.01f;
+#else
         xTWEAKABLE F32 emit_y_bias = 0.085f;
         xTWEAKABLE F32 zbias = 5.0f;
+#endif
 
         namespace plume
         {
@@ -230,6 +241,9 @@ namespace
     S32 plume_system_id;
     S32 trail_system_id;
     S32 drips_system_id;
+#if IN_JUL19
+    xVec2* unit_circle;
+#endif
 
     enum type_enum
     {
@@ -254,7 +268,9 @@ namespace
             F32 dy_airtime;
             S32 alpha_birth;
             S32 alpha_death;
+#if !IN_JUL19
             U32 sound_group_id;
+#endif
         } cone;
         struct
         {
@@ -496,7 +512,9 @@ namespace
         read_value(cfg.cone.dy_airtime, "cone.dy_airtime", values, values_size);
         read_value(cfg.cone.alpha_birth, "cone.alpha_birth", values, values_size);
         read_value(cfg.cone.alpha_death, "cone.alpha_death", values, values_size);
+#if !IN_JUL19
         read_hashed_text(cfg.cone.sound_group_id, "cone.sound_group", values, values_size);
+#endif
 
         read_value(cfg.mist.rate, "mist.rate", values, values_size);
         read_value(cfg.mist.size_min, "mist.size_min", values, values_size);
@@ -746,7 +764,9 @@ namespace
                 splash = plan.splash.initial;
                 splash.center = loc;
                 splash.u = xurand();
+#if !IN_JUL19
                 xSndMgrPlay(xSndMgrGetSoundGroup(plan.splash.cone.sound_group_id), 0, &loc);
+#endif
             }
             break;
         case TYPE_PLUME:
@@ -1308,9 +1328,56 @@ namespace
         zRenderState(SDRS_SplashCones);
         RwRaster* raster = !cone_texture ? NULL : RwTextureGetRaster(cone_texture);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
+#if !IN_JUL19
         xRenderStateSetZBias(tweak::zbias);
+#endif
     }
 
+#if IN_JUL19
+    // GUESSED NAMES: args, locals
+    void render_cone(F32 cx, F32 cy, F32 cz, F32 radius, F32 dxz, F32 dy, F32 u, F32 alpha)
+    {
+        U8 a = alpha;
+        F32 du = (1.0f / 11.0f) * cone_texture_repeats;
+        const xVec2* p = unit_circle;
+        RwIm3DVertex* vert = gRenderBuffer.m_vertex, *end_vert = vert + 24;
+        while (vert != end_vert) {
+            F32 c = p->x, s = p->y;
+            p++;
+            F32 x = radius * c + cx, y = cy, z = radius * s + cz;
+            RwIm3DVertexSetPos(vert, x, y, z);
+            RwIm3DVertexSetU(vert, 0.0f);
+            RwIm3DVertexSetV(vert, u);
+            RwIm3DVertexSetRGBA(vert, 255, 255, 255, a);
+            vert++;
+            x += dxz * c;
+            y += dy;
+            z += dxz * s;
+            RwIm3DVertexSetPos(vert, x, y, z);
+            RwIm3DVertexSetU(vert, 1.0f);
+            RwIm3DVertexSetV(vert, u);
+            RwIm3DVertexSetRGBA(vert, 255, 255, 255, a);
+            vert++;
+            u += du;
+        }
+
+        RwIm3DTransform(gRenderBuffer.m_vertex, 24, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+        RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
+        RwIm3DEnd();
+    }
+
+    void render_cones()
+    {
+        begin_render_cones();
+
+        const splash_emitter* splash = splash_emitters;
+        const splash_emitter* end_splash = splash + splash_emitters_size;
+        for (; splash != end_splash; splash++) {
+            render_cone(splash->center.x, splash->center.y, splash->center.z, splash->radius, splash->dxz, splash->dy,
+                        splash->u, splash->alpha_start + splash->alpha_delta * splash->age);
+        }
+    }
+#else
     void end_render_cones()
     {
         xRenderStateResetZBias();
@@ -1388,6 +1455,7 @@ namespace
 
         end_render_cones();
     }
+#endif
 
     void init_globals()
     {
@@ -1401,6 +1469,98 @@ namespace
 
 static const xColor emitterColor = { 255, 255, 255, 0 };
 
+#if IN_JUL19
+void zEmitSwimRings(F32& emitted, xVec3& pos, F32 speed, F32 dt)
+{
+    emitted += dt * (4.0f * (328.0f * speed * speed) + 2.0f);
+
+    S32 emit = emitted;
+    if (emit <= 0)
+        return;
+
+    emitted -= emit;
+
+    while (emit > 0) {
+        U8* mem;
+        S32 have = xParticleBatchEmit(trail_system_id, emit, &mem);
+        if (!have) {
+            break;
+        }
+
+        ring_particle* p = (ring_particle*)mem, *endp = p + have;
+        for (; p != endp; p++) {
+            p->loc.x = pos.x + 0.25f * xurand();
+            p->loc.y = pos.y;
+            p->loc.z = pos.z + 0.25f * xurand();
+            p->age = 0.0f;
+            p->age_rate = (0.5f + speed / 0.28f) * (0.2f * xurand() + 0.75f);
+            p->size = 0.15f * xurand() + 0.8f;
+            p->size_vel = p->age_rate * (3.0f * p->size - p->size);
+            p->color = emitterColor;
+            p->alpha = 255.99f;
+
+            F32 rot = 2.0f * M_PI * xurand();
+            p->rx = icos(rot);
+            p->rz = isin(rot);
+
+            p->fade_in = 1;
+        }
+
+        emit -= have;
+    }
+}
+
+void zEmitSwimRings(F32& emitted, const xVec3& pos, const xVec3& velocity, F32 dt, F32 rate)
+{
+    F32 speed = velocity.length();
+    xVec3 direction; // GUESSED NAME
+    if (speed > 0.01f) {
+        direction = velocity / speed;
+    } else {
+        direction = g_Z3;
+    }
+
+    F32 emit_rate = speed * rate;
+    emitted += emit_rate * dt;
+
+    S32 emit = emitted;
+    if (emit <= 0)
+        return;
+
+    emitted -= emit;
+
+    F32 time_passed = emitted / emit_rate;
+    xVec3 last_position = pos - velocity * dt;
+
+    while (emit > 0) {
+        U8* mem;
+        S32 have = xParticleBatchEmit(trail_system_id, emit, &mem);
+        if (!have) {
+            break;
+        }
+
+        ring_particle* p = (ring_particle*)mem, *endp = p + have;
+        for (; p != endp; p++) {
+            p->loc.x = last_position.x + 0.25f * xurand();
+            p->loc.y = last_position.y;
+            p->loc.z = last_position.z + 0.25f * xurand();
+            p->loc += velocity * time_passed;
+            p->age = 0.0f;
+            p->age_rate = MAX(1.0f, speed / 10.0f);
+            p->size = 0.2f;
+            p->size_vel = 20.0f;
+            p->color = emitterColor;
+            p->alpha = 255.99f;
+            time_passed += 1.0f / emit_rate;
+            p->rx = direction.z;
+            p->rz = -direction.x;
+            p->fade_in = 1;
+        }
+
+        emit -= have;
+    }
+}
+#else
 void zEmitSwimRings(F32& emitted, xVec3& pos, const xVec3& velocity, F32 speed, F32 dt)
 {
     xVec3 direction;
@@ -1454,6 +1614,7 @@ void zEmitSwimRings(F32& emitted, xVec3& pos, const xVec3& velocity, F32 speed, 
         emit -= have;
     }
 }
+#endif
 
 void zEmitSwimSplashes(SwimEmitter& emitter, F32& emitted, xVec3& pos, F32, F32 dt)
 {
@@ -1586,6 +1747,18 @@ void zSplashSceneEnter()
         plume_emitters = new (eMemStaticType_0, 0) plume_emitter[MAX_PLUME_EMITTERS];
         bubble_emitters = new (eMemStaticType_0, 0) bubble_emitter[MAX_BUBBLE_EMITTERS];
         chain_emitters = new (eMemStaticType_0, 0) chain_emitter[MAX_CHAIN_EMITTERS];
+#if IN_JUL19
+        unit_circle = new (eMemStaticType_0, 0) xVec2[12];
+
+        // GUESSED NAMES
+        F32 ang = 0.0f;
+        xVec2* p = unit_circle, *end_p = p + 12;
+        for (; p != end_p; p++) {
+            p->x = icos(ang);
+            p->y = isin(ang);
+            ang += 2.0f * M_PI / 11;
+        }
+#endif
     } else {
         splash_emitters = NULL;
     }
