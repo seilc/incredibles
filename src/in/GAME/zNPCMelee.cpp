@@ -2286,9 +2286,15 @@ namespace zNPC
             if (!info) {
                 return true;
             }
+#if IN_JUL19
+            zParticleFXCommon_EmitEnergyPulse(50.0f, info->hitLocation, info->direction, 1.5f, 0.5f, 0.15f);
+            zParticleFXCommon_EmitEnergyPulse(20.0f, info->hitLocation, info->direction, 1.05f, 0.5f, 1.05f);
+            zParticleFXCommon_EmitEnergyPulse(10.0f, info->hitLocation, info->direction, 0.15f, 0.5f, 1.5f);
+#else
             zParticleFXCommon_EmitEnergyPulse(50.0f, info->hitLocation, info->direction, 1.5f, 0.5f, 0.15f, 0.4f);
             zParticleFXCommon_EmitEnergyPulse(20.0f, info->hitLocation, info->direction, 1.05f, 0.5f, 1.05f, 0.4f);
             zParticleFXCommon_EmitEnergyPulse(10.0f, info->hitLocation, info->direction, 0.15f, 0.5f, 1.5f, 0.4f);
+#endif
             return true;
         }
         }

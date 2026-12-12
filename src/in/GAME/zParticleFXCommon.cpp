@@ -19,17 +19,29 @@ class EnergyPulseSystem : public RegisterOnFirstEmitSystem<zParticleUVStaticTile
 
 static EnergyPulseSystem energy_pulse_system;
 
+#if IN_JUL19
+void zParticleFXCommon_EmitEnergyPulse(F32 num_particles, const xVec3& pos, const xVec3& dir, F32 base_radius, F32 base_time, F32 base_rise)
+#else
 void zParticleFXCommon_EmitEnergyPulse(F32 num_particles, const xVec3& pos, const xVec3& dir, F32 base_radius, F32 base_time, F32 base_rise, F32 radius)
+#endif
 {
     EnergyPulseSystem::EmitState emit_state;
 
+#if IN_JUL19
+    emit_state.radius = 0.4f;
+#else
     emit_state.radius = radius;
+#endif
     emit_state.start = pos;
     emit_state.life = 0.7f * base_time;
     emit_state.life_rand = 0.3f * base_time;
     emit_state.dist = 0.0f;
     emit_state.dist_rand = base_radius;
+#if IN_JUL19
+    xMat3x3LookVec(emit_state.dir, emit_state.plane_x, emit_state.plane_y); // BUG: dir not set yet
+#else
     xMat3x3LookVec(dir, emit_state.plane_x, emit_state.plane_y);
+#endif
     emit_state.dir = dir;
     emit_state.out = 0.7f * base_rise;
     emit_state.out_rand = 0.3f * base_rise;

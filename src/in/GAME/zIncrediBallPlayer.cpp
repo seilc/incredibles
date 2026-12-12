@@ -981,8 +981,13 @@ namespace zIncrediBall
                     num_sparks = 75.0f;
                 }
 
+#if IN_JUL19
+                zParticleFXCommon_EmitEnergyPulse(num_sparks, scene_collide.contact, scene_collide.normal, 2.0f, 0.4f,
+                                                  0.3f);
+#else
                 zParticleFXCommon_EmitEnergyPulse(num_sparks, scene_collide.contact, scene_collide.normal, 2.0f, 0.4f,
                                                   0.3f, 0.4f);
+#endif
 
                 xSurface* surface =
                     !scene_collide.mptr ? zSurfaceGetSurface(scene_collide.oid) : scene_collide.mptr->Surf;

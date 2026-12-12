@@ -378,7 +378,11 @@ public:
 };
 
 void zParticleFXCommon_SceneInit();
+#if IN_JUL19
+void zParticleFXCommon_EmitEnergyPulse(F32 num_particles, const xVec3& pos, const xVec3& dir, F32 base_radius, F32 base_time, F32 base_rise);
+#else
 void zParticleFXCommon_EmitEnergyPulse(F32 num_particles, const xVec3& pos, const xVec3& dir, F32 base_radius, F32 base_time, F32 base_rise, F32 radius);
+#endif
 void zParticleFXCommon_EmitRubble(F32 num_particles, const xVec3& pos, const xVec3& normal, F32 vel, F32 gravity, F32 angle, F32 lifetime, F32 start_radius, F32 end_radius);
 void zParticleFXCommon_EmitFlameCone(F32 num_particles, const xVec3& pos, const xVec3& normal, F32 vel, F32 angle, F32 lifetime);
 void zParticleFXCommon_EmitLavaDrip(F32& num_particles, const xVec3& pos, const xVec3& normal, F32 lifetime);

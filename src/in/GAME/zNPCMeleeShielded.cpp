@@ -137,7 +137,11 @@ namespace zNPC
 
         xVec3 damage_pos, damage_dir;
         get_hit_position(damage_pos, damage_dir);
+#if IN_JUL19
+        zParticleFXCommon_EmitEnergyPulse(200.0f, damage_pos, damage_dir, 2.0f, 0.4f, 0.2f);
+#else
         zParticleFXCommon_EmitEnergyPulse(200.0f, damage_pos, damage_dir, 2.0f, 0.4f, 0.2f, 0.4f);
+#endif
     }
 
     void shield::ent_system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
