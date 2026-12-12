@@ -60,6 +60,11 @@ static void zCinFX_Particle_Upd(const zCutsceneMgr*, NCINEntry* fxrec, S32 killi
     }
 
     if (fxrec->flg_stat & NCIN_FXF_START) {
+#if IN_JUL19
+        dust_settings* settings = (dust_settings*)fxrec->userFXData;
+        settings->emit_remaining = 0.0f;
+        settings->birth = true;
+#else
         if (fxrec->info.fxTypeID == 1) {
             dust_settings* settings = (dust_settings*)fxrec->userFXData;
             settings->emit_remaining = 0.0f;
@@ -71,6 +76,7 @@ static void zCinFX_Particle_Upd(const zCutsceneMgr*, NCINEntry* fxrec, S32 killi
         } else {
             *(F32*)fxrec->userFXData = 0.0f;
         }
+#endif
     }
 }
 
@@ -137,6 +143,10 @@ static void zCinFX_Smoke_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, Rw
             position = fxrec->basic.pos_B[0];
         }
 
+#if IN_JUL19
+        z::smoke_trail::emit(*(F32*)fxrec->userFXData, position, g_O3, globals.update_dt,
+                             (z::smoke_trail::smoke_config*)fxrec->input.fxparm);
+#else
         dust_settings* settings = (dust_settings*)fxrec->userFXData;
 
         if (settings->birth) {
@@ -151,6 +161,7 @@ static void zCinFX_Smoke_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, Rw
                              (z::smoke_trail::smoke_config*)fxrec->input.fxparm);
 
         settings->last_position = position;
+#endif
     }
 }
 
@@ -322,9 +333,11 @@ static void zCinFX_ModelBlur_AR(const zCutsceneMgr* csnmgr, NCINEntry* fxrec, Rp
                 tmpModel = iModelFile_RWMultiAtomic(tmpModel);
             }
 
+#if !IN_JUL19
             if (!settings->model->LightKit) {
                 xModelSetLightKit(settings->model, ZPLAYER->model->LightKit);
             }
+#endif
 
             if (!blur.activate(settings->lifetime, settings->alpha, settings->config, settings->model)) {
                 fxrec->flg_stat |= NCIN_FXF_DONE;
@@ -343,7 +356,7 @@ static void zCinFX_ModelBlur_AR(const zCutsceneMgr* csnmgr, NCINEntry* fxrec, Rp
 
         F32 time_to_end = fxrec->info.tym_end - csnmgr->csn->Time;
 
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
         if (time_to_end < settings->fade_time) {
 #else
         if (time_to_end < settings->fade_time && 0.0f != settings->fade_time) {
@@ -438,6 +451,7 @@ static void zCinFX_Violet_AR(const zCutsceneMgr* csnmgr, NCINEntry* fxrec, RpAto
     }
 }
 
+#if !IN_JUL19
 static void zCinFX_IB_Twk(const char*, NCINEntry*)
 {
 }
@@ -567,18 +581,12 @@ static void zCinFX_Incrediball_Update(const zCutsceneMgr*, NCINEntry* fxrec, S32
 }
 
 static void zCinFX_Incrediball_AR(const zCutsceneMgr* csnmgr, NCINEntry* fxrec, RpAtomic* model, RwMatrix* animMat,
-#if IN_JUL19
-                                  U32 animIndex, U32)
-#else
                                   U32 animIndex, U32, U32& visFlags)
-#endif
 {
     incrediball_params* params = (incrediball_params*)fxrec->input.fxparm;
 
     if (animIndex == params->ball_index) {
-#if !IN_JUL19
         visFlags = 0;
-#endif
 
         xMat4x3 mat;
         mat = *(const xMat4x3*)animMat;
@@ -650,9 +658,7 @@ static void zCinFX_Incrediball_AR(const zCutsceneMgr* csnmgr, NCINEntry* fxrec, 
             }
         }
 
-#if !IN_JUL19
         visFlags = 0;
-#endif
 
         if (!params->runtime.models_inside[inside_model_index]) {
             params->runtime.models_inside[inside_model_index] = model;
@@ -685,6 +691,7 @@ static void zCinFX_Incrediball_Render(const zCutsceneMgr*, NCINEntry*)
 {
     zIncrediBallUpdate(xglobals->update_dt);
 }
+#endif
 
 struct blade
 {
@@ -776,7 +783,11 @@ static void zCinFX_Blade_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic* mod
         }
 
         xMat3x3Mul(blade_mat, &rot, blade_mat);
+#if IN_JUL19
+        xModelRender(settings->blade_model);
+#else
         xModelBucket_Add(settings->blade_model);
+#endif
     }
 }
 
@@ -794,10 +805,12 @@ struct zCinFX_SparkDisk_param
 class CinSparkDiskSystem : public RegisterOnFirstEmitSystem<zParticleEmitterConeSurface<zParticleColorWhiteFadeOut<zParticleMoverGravity<zParticleRadiusConst<zParticlePoolType<ptank_pool__pos_color_size, zParticleBase> > > > >, CinSparkDiskSystem>
 {
 public:
+#if !IN_JUL19
     CinSparkDiskSystem()
     {
         SceneInit();
     }
+#endif
 
     void Register()
     {
@@ -927,6 +940,14 @@ static void zCinFX_Model_AR(const zCutsceneMgr*, NCINEntry* fxrec, RpAtomic*, Rw
     }
 }
 
+static blade bv_hench1_fly_blade = {
+    1440.0f, "hench_bv_fly_blur", { 0.0f, 1.0f, 0.0f }, { 0.0f, 5.924f, -1.22f }, 14, 13
+};
+
+static blade bv_hench2_fly_blade = {
+    1440.0f, "hench_bv_fly_blur", { 0.0f, 1.0f, 0.0f }, { 0.0f, 5.924f, -1.22f }, 14, 13
+};
+
 static blade bv_hench3_fly_blade = {
     1440.0f, "hench_bv_fly_blur", { 0.0f, 1.0f, 0.0f }, { 0.0f, 5.924f, -1.22f }, 14, 13
 };
@@ -936,11 +957,19 @@ static blade bv_hench4_fly_blade = {
 };
 
 static blade bv_helicopter_main_blade = {
+#if IN_JUL19
+    1440.0f, "helicopter_BV_rotor_main", { 0.0f, 1.0f, 0.0f }, { 0.0f, 5.924f, -1.22f }, 3, 1
+#else
     1440.0f, "helicopter_BV_rotor_main", { 0.0f, 1.0f, 0.0f }, { 0.0f, 5.924f, -1.22f }, 2, 1, { 0.0f, 1.4f, 0.0f }
+#endif
 };
 
 static blade bv_helicopter_tail_blade = {
+#if IN_JUL19
+    1440.0f, "helicopter_BV_rotor_tail", { 1.0f, 0.0f, 0.0f }, { 0.037f, 3.6f, -11.081f }, 4, 1
+#else
     1440.0f, "helicopter_BV_rotor_tail", { 1.0f, 0.0f, 0.0f }, { 0.037f, 3.6f, -11.081f }, 3, 1, { 0.2f, 0.3f, -5.2f }
+#endif
 };
 
 static blade bv_helicopter_tail_blade_2 = {
@@ -974,11 +1003,19 @@ static blade bv_police_helicopter_tail_blade_2 = {
 };
 
 zNPC::light_dust::config cinfx_om04_opening_bv_dust = {
-    0.7f, 0.7f, 0.1f, 0.2f, 2.0f, 4.0f, 800.0f, 0.0f, 0.2f, 0.1f, 255, 255, 255, 1, 0.1f, 0.05f, -5.0f, 5.0f, 0.6f
+    0.7f, 0.7f, 0.1f, 0.2f, 2.0f, 4.0f, 800.0f, 0.0f, 0.2f, 0.1f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.05f, -5.0f, 5.0f, 0.6f
 };
 
 zNPC::light_dust::config cinfx_om04_opening_bv_bounce_dust = {
-    0.6f, 0.6f, 0.1f, 0.2f, 0.0f, 1.2f, 800.0f, 0.0f, 0.2f, 0.1f, 255, 255, 255, 1, 0.1f, 0.03f, -5.0f, 5.0f, 0.3f
+    0.6f, 0.6f, 0.1f, 0.2f, 0.0f, 1.2f, 800.0f, 0.0f, 0.2f, 0.1f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.03f, -5.0f, 5.0f, 0.3f
 };
 
 z::smoke_trail::smoke_config cinfx_om04_opening_bv_smoke = {
@@ -989,11 +1026,17 @@ z::smoke_trail::smoke_config cinfx_om04_ending_bv_helicopter_smoke = {
     -10000.0f, -0.4f, 7.0f, 3.0f, { 0.0f, 1.0f, 0.0f }, 400.0f, -2.0f, 2.0f, 0.3f, 15.0f, 0.7f
 };
 
+#if !IN_JUL19
 static bomb_glow cinfx_om04_bomb_glow = { 0.4f, 0.8f, 0.05f, "prop_bomb_bv_glow", { 2.445f, 2.445f, 2.445f } };
+#endif
 
 static dust_settings cinfx_om04_opening_bv_dust_settings;
 
+static F32 cinfx_om04_opening_bv_smoke_1_emit_remaining;
+
 static dust_settings cinfx_om04_opening_bv_smoke_1_settings;
+
+static F32 cinfx_om04_opening_bv_smoke_2_emit_remaining;
 
 static dust_settings cinfx_om04_opening_bv_smoke_2_settings;
 
@@ -1002,11 +1045,13 @@ static dust_settings cinfx_om04_opening_bv_bounce_1_dust_settings;
 static dust_settings cinfx_om04_opening_bv_bounce_2_dust_settings;
 
 NCINEntry cinfx_om04_opening_bv[] = {
+#if !IN_JUL19
     { { 10, 4.5f, 1000.0f, "Bomb Glow" },
       { zCinFX_Bomb_Glow_Upd, zCinFX_Bomb_Glow_AR, NULL, zCinFX_Bomb_Glow_Twk },
       { 4 },
       { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_om04_bomb_glow },
+#endif
     { { 1, 3.35f, 3.5f, "Mr I Land" },
       { zCinFX_Particle_Upd, zCinFX_LightDust_AR, NULL, zCinFX_LightDust_Twk },
       { 0, -1 },
@@ -1027,53 +1072,99 @@ NCINEntry cinfx_om04_opening_bv[] = {
       &cinfx_om04_opening_bv_bounce_1_dust_settings },
     { { 2, 7.0f, 1000.0f, "Bomb Explode" },
       { zCinFX_CycleOnce_Upd, zCinFX_Shrapnel_AR, NULL, NULL },
+#if IN_JUL19
+      { 2 },
+#else
       { 4 },
+#endif
       { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       (void*)"big_bomb_shrapnel" },
     { { 6, 0.0f, 1000.0f, "Helicopter Main Blade" },
       { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
       { 5 },
       { { { 0.0f, -4.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
+#if IN_JUL19
+      &bv_helicopter_main_blade },
+#else
       &bv_boss_helicopter_main_blade },
+#endif
     { { 6, 0.0f, 1000.0f, "Helicopter Tail Blade" },
       { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
       { 5 },
       { { { 0.0f, -4.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
+#if IN_JUL19
+      &bv_helicopter_tail_blade },
+#else
       &bv_boss_helicopter_tail_blade },
+#endif
     { { 3, 7.0f, 1000.0f, "Bomb Smoke 1" },
       { zCinFX_Particle_Upd, zCinFX_Smoke_AR, NULL, zCinFX_Smoke_Twk },
       { 0, -1 },
       { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { -0.3f, 73.0f, 128.7f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_om04_opening_bv_smoke,
+#if IN_JUL19
+      &cinfx_om04_opening_bv_smoke_1_emit_remaining },
+#else
       &cinfx_om04_opening_bv_smoke_1_settings },
+#endif
     { { 3, 7.0f, 1000.0f, "Bomb Smoke 2" },
       { zCinFX_Particle_Upd, zCinFX_Smoke_AR, NULL, zCinFX_Smoke_Twk },
       { 0, -1 },
       { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { -4.0f, 72.9f, 126.5f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_om04_opening_bv_smoke,
+#if IN_JUL19
+      &cinfx_om04_opening_bv_smoke_2_emit_remaining },
+#else
       &cinfx_om04_opening_bv_smoke_2_settings },
+#endif
     { 0 }
 };
+
+static F32 cinfx_om04_ending_bv_helicopter_smoke_emit_remaining;
 
 static dust_settings cinfx_om04_ending_bv_helicopter_smoke_settings;
 
 NCINEntry cinfx_om04_ending_bv[] = {
     { { 6, 0.0f, 1000.0f, "Helicopter Main Blade" },
       { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
+#if IN_JUL19
+      { 0 },
+#else
       { 1, 11 },
+#endif
       { { { 0.0f, -4.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
+#if IN_JUL19
+      &bv_helicopter_main_blade },
+#else
       &bv_boss_helicopter_main_blade },
+#endif
     { { 6, 0.0f, 1000.0f, "Helicopter Tail Blade" },
       { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
+#if IN_JUL19
+      { 0 },
+#else
       { 1, 11 },
+#endif
       { { { 0.0f, -4.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
+#if IN_JUL19
+      &bv_helicopter_tail_blade },
+#else
       &bv_boss_helicopter_tail_blade },
+#endif
     { { 3, 0.0f, 1000.0f, "Helicopter Smoke Trail" },
       { zCinFX_Particle_Upd, zCinFX_Smoke_AR, NULL, zCinFX_Smoke_Twk },
+#if IN_JUL19
+      { 0, 14 },
+#else
       { 1, 11 },
+#endif
       { { { 0.0f, 1.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_om04_ending_bv_helicopter_smoke,
+#if IN_JUL19
+      &cinfx_om04_ending_bv_helicopter_smoke_emit_remaining },
+#else
       &cinfx_om04_ending_bv_helicopter_smoke_settings },
+#endif
     { 0 }
 };
 
@@ -1089,7 +1180,11 @@ void zCineFX_Register_SceneOM04()
 }
 
 zNPC::light_dust::config cinfx_om01_opening_dust = {
-    1.5f, 0.7f, 3.0f, 4.0f, 160.0f, 180.0f, 300.0f, 900.0f, 1.0f, 1.0f, 255, 255, 255, 1, 0.1f, 0.12f, -5.0f, 5.0f,
+    1.5f, 0.7f, 3.0f, 4.0f, 160.0f, 180.0f, 300.0f, 900.0f, 1.0f, 1.0f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.12f, -5.0f, 5.0f,
     5.0f, { 5.0f, 5.0f, 5.0f }
 };
 
@@ -1332,14 +1427,26 @@ const cinfx_frobridge_context frotext_om01_heli_escape3 = {
 NCINEntry cinfx_om01_heli_escape[] = {
     { { 6, 0.0f, 1000.0f, "Helicopter Main Blade" },
       { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
+#if IN_JUL19
+      { 0 },
+#else
       { 2 },
+#endif
       { { { 0.0f, -4.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &bv_helicopter_main_blade },
     { { 6, 0.0f, 1000.0f, "Helicopter Tail Blade" },
       { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
+#if IN_JUL19
+      { 0 },
+#else
       { 2 },
+#endif
       { { { 0.0f, -4.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
+#if IN_JUL19
+      &bv_helicopter_tail_blade },
+#else
       &bv_helicopter_tail_blade_2 },
+#endif
     { { 7, 10.45f, 1000.0f, "" },
       { zCinFX_CycleOnce_Upd, NULL, zCinFX_Rocket_Once, NULL },
       { 0 },
@@ -1358,6 +1465,7 @@ NCINEntry cinfx_om01_heli_escape[] = {
       { 0, -1 },
       { { { -41.1f, 66.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       (void*)"Default Fire Large" },
+#if !IN_JUL19
     { { 1, 0.0f, 7.7f, "om01_heli_escape Ice 1" },
       { cinfx_frobridge_update, cinfx_frobridge_animate, cinfx_frobridge_render, cinfx_frobridge_add_tweaks },
       { 0, 51 },
@@ -1373,11 +1481,16 @@ NCINEntry cinfx_om01_heli_escape[] = {
       { 0, 51 },
       { 0 },
       (void*)&frotext_om01_heli_escape3 },
+#endif
     { 0 }
 };
 
 zNPC::light_dust::config cinfx_om01_towers_dust = {
-    1.5f, 0.7f, 2.0f, 4.0f, 24.0f, 40.0f, 800.0f, 40.0f, 0.2f, 0.1f, 255, 255, 255, 1, 0.1f, 0.05f, -5.0f, 5.0f, 10.0f,
+    1.5f, 0.7f, 2.0f, 4.0f, 24.0f, 40.0f, 800.0f, 40.0f, 0.2f, 0.1f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.05f, -5.0f, 5.0f, 10.0f,
     { 5.0f, 5.0f, 5.0f }
 };
 
@@ -1491,6 +1604,7 @@ NCINEntry cinfx_om01_frozone_chase[] = {
       { 0, -1 },
       { { { -76.3f, 64.3f, 129.1f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       (void*)"Default Fire Large" },
+#if !IN_JUL19
     { { 1, 0.0f, 3.93f, "om01_frozone_chase Ice 1" },
       { cinfx_frobridge_update, cinfx_frobridge_animate, cinfx_frobridge_render, cinfx_frobridge_add_tweaks },
       { 0, 51 },
@@ -1501,12 +1615,15 @@ NCINEntry cinfx_om01_frozone_chase[] = {
       { 0, 51 },
       { 0 },
       (void*)&frotext_om01_frozone_chase2 },
+#endif
     { 0 }
 };
 
 z::smoke_trail::smoke_config cinfx_om01_opening_bv_rocket_smoke = {
     -10000.0f, -0.5f, 0.7f, 0.7f, { 0.0f, 0.0f, 0.0f }, 3.0f, -2.0f, 2.0f, 0.7f, 0.5f, 1.0f, true
 };
+
+static F32 cinfx_om01_towers_smoke_emit_remaining;
 
 static dust_settings cinfx_om01_towers_smoke_settings;
 
@@ -1519,6 +1636,12 @@ static dust_settings cinfx_om01_opening_bv_rocket_1_smoke_settings;
 static dust_settings cinfx_om01_opening_bv_rocket_2_smoke_settings;
 
 NCINEntry cinfx_om01_opening[] = {
+#if IN_JUL19
+    { { 7, 18.43f, 1000.0f, "Rocket Fire" },
+      { zCinFX_CycleOnce_Upd, NULL, zCinFX_Rocket_Once, NULL },
+      { 0 },
+      { { { -12.4f, 85.0f, -80.1f }, { 0.2f, -0.1f, 1.0f } }, { { -3.0f, 78.0f, -52.0f }, { 14.0f, 0.0f, 0.0f } } } },
+#else
     { { 3, 17.8f, 1000.0f, "Rocket 1 smoke" },
       { zCinFX_Particle_Upd, zCinFX_Smoke_AR, NULL, zCinFX_Smoke_Twk },
       { 3 },
@@ -1541,6 +1664,7 @@ NCINEntry cinfx_om01_opening[] = {
       { 0, -1 },
       { { { -1.4f, 73.0f, -102.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       (void*)"Velocipod Explosion" },
+#endif
     { { 1, 23.0f, 25.0f, "Tower Land Dust" },
       { zCinFX_Particle_Upd, zCinFX_LightDust_AR, NULL, zCinFX_LightDust_Twk },
       { 0, -1 },
@@ -1549,12 +1673,20 @@ NCINEntry cinfx_om01_opening[] = {
       &cinfx_om01_opening_dust_settings },
     { { 6, 0.0f, 1000.0f, "Helicopter Main Blade" },
       { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
+#if IN_JUL19
+      { 0 },
+#else
       { 1 },
+#endif
       { { { 0.0f, -4.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &bv_helicopter_main_blade },
     { { 6, 0.0f, 1000.0f, "Helicopter Tail Blade" },
       { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
+#if IN_JUL19
+      { 0 },
+#else
       { 1 },
+#endif
       { { { 0.0f, -4.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &bv_helicopter_tail_blade },
     { 0 }
@@ -1588,7 +1720,11 @@ NCINEntry cinfx_om01_towers[] = {
       { 2 },
       { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_om01_towers_smoke,
+#if IN_JUL19
+      &cinfx_om01_towers_smoke_emit_remaining },
+#else
       &cinfx_om01_towers_smoke_settings },
+#endif
     { { 1, 1.6f, 1.7f, "Tower Land Dust" },
       { zCinFX_Particle_Upd, zCinFX_LightDust_AR, NULL, zCinFX_LightDust_Twk },
       { 2 },
@@ -1623,6 +1759,7 @@ void zCineFX_Register_SceneOM01()
         { NULL, NULL, 0 }
     };
 
+#if !IN_JUL19
     char* code = xSTGetLocalizationCode();
     if ((code[1] == 'U' && code[2] == 'S') || (code[1] == 'U' && code[2] == 'K') ||
         (code[1] == 'D' && code[2] == 'E') || (code[1] == 'D' && code[2] == 'K') ||
@@ -1634,12 +1771,17 @@ void zCineFX_Register_SceneOM01()
         cutmap[2].cinfxtab[0].index.idx_anim = 3;
         cutmap[2].cinfxtab[1].index.idx_anim = 3;
     }
+#endif
 
     zCineFXRegisterTable(cutmap);
 }
 
 zNPC::light_dust::config cinfx_ld04_opening_dash_dust = {
-    0.3f, 0.5f, 0.2f, 0.2f, 2.0f, 2.0f, 100.0f, 40.0f, 0.2f, 0.1f, 255, 255, 255, 1, 0.1f, 0.07f, -5.0f, 5.0f, 2.0f,
+    0.3f, 0.5f, 0.2f, 0.2f, 2.0f, 2.0f, 100.0f, 40.0f, 0.2f, 0.1f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.07f, -5.0f, 5.0f, 2.0f,
     { 0.0f, 2.0f, 0.0f }
 };
 
@@ -1651,6 +1793,8 @@ z::smoke_trail::smoke_config cinfx_ld04_opening_dash_smoke = {
 
 static dust_settings cinfx_ld04_opening_dash_dust_settings;
 
+static F32 cinfx_ld04_opening_dash_smoke_emit_remaining;
+
 static dust_settings cinfx_ld04_opening_dash_smoke_settings;
 
 NCINEntry cinfx_ld04_opening_dash[] = {
@@ -1659,13 +1803,22 @@ NCINEntry cinfx_ld04_opening_dash[] = {
       { 1 },
       { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_ld04_opening_dash_blur },
+#if IN_JUL19
+    { { 3, 0.0f, 3.0f, "Bus Exhaust" },
+#else
     { { 3, 9.0f, 11.0f, "Bus Exhaust" },
+#endif
       { zCinFX_Particle_Upd, zCinFX_Smoke_AR, NULL, zCinFX_Smoke_Twk },
       { 0 },
       { { { 6.0f, 0.0f, 1.1f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_ld04_opening_dash_smoke,
+#if IN_JUL19
+      &cinfx_ld04_opening_dash_smoke_emit_remaining },
+    { { 1, 7.8f, 1000.0f, "Dash run dust" },
+#else
       &cinfx_ld04_opening_dash_smoke_settings },
     { { 1, 16.0f, 1000.0f, "Dash run dust" },
+#endif
       { zCinFX_Particle_Upd, zCinFX_LightDust_AR, NULL, zCinFX_LightDust_Twk },
       { 1 },
       { { { 0.0f, -0.4f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
@@ -1685,7 +1838,11 @@ NCINEntry cinfx_ld04_ending_dash[] = {
       { 1 },
       { { { 4.0f, 0.0f, -4.8f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_ld04_opening_dash_smoke,
+#if IN_JUL19
+      &cinfx_ld04_opening_dash_smoke_emit_remaining },
+#else
       &cinfx_ld04_opening_dash_smoke_settings },
+#endif
     { { 1, 1.9f, 2.6f, "Dash run dust" },
       { zCinFX_Particle_Upd, zCinFX_LightDust_AR, NULL, zCinFX_LightDust_Twk },
       { 0 },
@@ -1706,39 +1863,64 @@ void zCineFX_Register_SceneLD04()
     zCineFXRegisterTable(cutmap);
 }
 
+#if !IN_JUL19
 static incrediball_params cinfx_hs01_incrediball_intro_ball = {
     7, 1.0f, 1.0f, 3, { 4, 5, 6 }, 0, 0.0f, 0, 0.05f, 0.1f, 0.4f, 0.2f, 10.0f, 0.1f, 0.15f, 1.015f, 0.15f
 };
+#endif
 
+#if IN_JUL19
+static zCinFX_Rubble_param cinfx_hs01_incrediball_intro_rubble = { 200.0f, 0.0f, -6.0f, 2.0f, 5.0f };
+#else
 static zCinFX_Rubble_param cinfx_hs01_incrediball_intro_rubble = { 200.0f, 0.0f, -15.0f, 2.0f, 12.0f };
+#endif
 
 NCINEntry cinfx_hs01_incrediball_intro[] = {
+#if !IN_JUL19
     { { 13, 0.0f, 1000.0f, "Incrediball Effect" },
       { zCinFX_Incrediball_Update, zCinFX_Incrediball_AR, zCinFX_Incrediball_Render, zCinFX_IB_Twk },
       { 0 },
       { 0 },
       &cinfx_hs01_incrediball_intro_ball },
+#endif
     { { 9, 2.233f, 1000.0f, "" },
       { zCinFX_CycleOnce_Upd, NULL, zCinFX_Rubble_Once, NULL },
       { 0 },
       { { { 8.4f, 0.0f, 61.6f }, { 0.0f, 1.0f, 0.0f } } },
       NULL,
       &cinfx_hs01_incrediball_intro_rubble },
+#if IN_JUL19
+    { { 9, 2.233f, 1000.0f, "" },
+#else
     { { 9, 3.2366f, 1000.0f, "" },
+#endif
       { zCinFX_CycleOnce_Upd, NULL, zCinFX_Rubble_Once, NULL },
       { 0 },
+#if IN_JUL19
+      { { { 8.4f, 0.0f, 61.6f }, { 0.0f, 1.0f, 0.0f } } },
+#else
       { { { 22.15f, 0.0f, 53.57f }, { 0.0f, 1.0f, 0.0f } } },
+#endif
       NULL,
       &cinfx_hs01_incrediball_intro_rubble },
+#if IN_JUL19
+    { { 9, 2.233f, 1000.0f, "" },
+#else
     { { 9, 3.7f, 1000.0f, "" },
+#endif
       { zCinFX_CycleOnce_Upd, NULL, zCinFX_Rubble_Once, NULL },
       { 0 },
+#if IN_JUL19
+      { { { 8.4f, 0.0f, 61.6f }, { 0.0f, 1.0f, 0.0f } } },
+#else
       { { { 19.65f, 0.0f, 45.3f }, { 0.0f, 1.0f, 0.0f } } },
+#endif
       NULL,
       &cinfx_hs01_incrediball_intro_rubble },
     { 0 }
 };
 
+#if !IN_JUL19
 NCINEntry cinfx_hs01_ending[] = {
     { { 3, 0.0f, 1000.0f, "Rocket 1 smoke" },
       { zCinFX_Particle_Upd, zCinFX_Smoke_AR, NULL, zCinFX_Smoke_Twk },
@@ -1781,6 +1963,7 @@ NCINEntry cinfx_hs01_incrediball_ending[] = {
       (void*)"Default Fire Large" },
     { 0 }
 };
+#endif
 
 namespace {
 
@@ -1896,6 +2079,7 @@ const cinfx_frobridge_context frotext_hs01_frozone2 = { 0, record_hs01_frozone, 
 
 } // namespace
 
+#if !IN_JUL19
 NCINEntry cinfx_hs01_frozone[] = {
     { { 1, 0.0f, 1.3f, "hs01_frozone Ice 1" },
       { cinfx_frobridge_update, cinfx_frobridge_animate, cinfx_frobridge_render, cinfx_frobridge_add_tweaks },
@@ -1909,9 +2093,14 @@ NCINEntry cinfx_hs01_frozone[] = {
       (void*)&frotext_hs01_frozone2 },
     { 0 }
 };
+#endif
 
 zNPC::light_dust::config cinfx_hs01_elastigirl_dust = {
-    0.7f, 0.7f, 3.0f, 2.0f, 6.0f, 9.0f, 800.0f, 0.0f, 0.2f, 0.1f, 255, 255, 255, 1, 0.1f, 0.05f, -5.0f, 5.0f, 0.6f,
+    0.7f, 0.7f, 3.0f, 2.0f, 6.0f, 9.0f, 800.0f, 0.0f, 0.2f, 0.1f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.05f, -5.0f, 5.0f, 0.6f,
     { 0.0f, 2.0f, 0.0f }
 };
 
@@ -1974,6 +2163,7 @@ blur_settings cinfx_hs01_car_blur = { 0.1f, 0.15f, 0.0f, { 8, 15.0f, 1.0f, 1.0f,
 
 static dust_settings cinfx_hs01_elastigirl_dust_settings;
 
+#if !IN_JUL19
 NCINEntry cinfx_hs01_elastigirl[] = {
     { { 1, 0.0f, 5.0f, "hs01_elastigirl Ice 1" },
       { cinfx_frobridge_update, cinfx_frobridge_animate, cinfx_frobridge_render, cinfx_frobridge_add_tweaks },
@@ -1998,15 +2188,18 @@ NCINEntry cinfx_hs01_elastigirl[] = {
       &cinfx_hs01_elastigirl_dust_settings },
     { 0 }
 };
+#endif
 
 void zCineFX_Register_SceneHS01()
 {
     static NCINMap cutmap[] = {
         { "hs01_incrediball_intro", cinfx_hs01_incrediball_intro, 0 },
+#if !IN_JUL19
         { "hs01_incrediball_ending", cinfx_hs01_incrediball_ending, 0 },
         { "hs01_frozone", cinfx_hs01_frozone, 0 },
         { "hs01_elastigirl", cinfx_hs01_elastigirl, 0 },
         { "hs01_ending", cinfx_hs01_ending, 0 },
+#endif
         { NULL, NULL, 0 }
     };
 
@@ -2014,23 +2207,43 @@ void zCineFX_Register_SceneHS01()
 }
 
 zNPC::light_dust::config cinfx_nj02_opening_dust = {
-    0.7f, 0.8f, 0.25f, 0.25f, 9.0f, 7.0f, 300.0f, 40.0f, 0.5f, 0.1f, 255, 255, 255, 1, 0.1f, 0.1f, -5.0f, 5.0f, 2.5f
+    0.7f, 0.8f, 0.25f, 0.25f, 9.0f, 7.0f, 300.0f, 40.0f, 0.5f, 0.1f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.1f, -5.0f, 5.0f, 2.5f
 };
 
 zNPC::light_dust::config cinfx_nj02_turret_pickup_dust = {
-    0.7f, 0.8f, 0.25f, 0.25f, 9.0f, 7.0f, 300.0f, 40.0f, 0.5f, 0.1f, 255, 255, 255, 1, 0.1f, 0.1f, -5.0f, 5.0f, 2.5f
+    0.7f, 0.8f, 0.25f, 0.25f, 9.0f, 7.0f, 300.0f, 40.0f, 0.5f, 0.1f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.1f, -5.0f, 5.0f, 2.5f
 };
 
 zNPC::light_dust::config cinfx_nj02_ending_dust = {
-    0.7f, 0.8f, 0.25f, 0.25f, 9.0f, 7.0f, 300.0f, 40.0f, 0.5f, 0.1f, 255, 255, 255, 1, 0.1f, 0.1f, -5.0f, 5.0f, 2.5f
+    0.7f, 0.8f, 0.25f, 0.25f, 9.0f, 7.0f, 300.0f, 40.0f, 0.5f, 0.1f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.1f, -5.0f, 5.0f, 2.5f
 };
 
 zNPC::light_dust::config cinfx_nj02_rolling_omni_dust = {
-    1.0f, 4.3f, 0.1f, 2.0f, 8.0f, 12.0f, 500.0f, 10.0f, 2.5f, 0.1f, 255, 255, 255, 1, 0.1f, 0.2f, -5.0f, 5.0f, 4.2f
+    1.0f, 4.3f, 0.1f, 2.0f, 8.0f, 12.0f, 500.0f, 10.0f, 2.5f, 0.1f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.2f, -5.0f, 5.0f, 4.2f
 };
 
 zNPC::light_dust::config cinfx_nj02_opening_omni_dust = {
-    1.0f, 4.3f, 0.1f, 2.0f, 18.0f, 22.0f, 400.0f, 10.0f, 2.5f, 0.1f, 255, 255, 255, 1, 0.1f, 0.2f, -5.0f, 5.0f, 4.2f
+    1.0f, 4.3f, 0.1f, 2.0f, 18.0f, 22.0f, 400.0f, 10.0f, 2.5f, 0.1f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.2f, -5.0f, 5.0f, 4.2f
 };
 
 static dust_settings cinfx_nj02_opening_dust_settings;
@@ -2074,14 +2287,22 @@ NCINEntry cinfx_nj02_turret_dropoff[] = {
 };
 
 NCINEntry cinfx_nj02_ending[] = {
+#if IN_JUL19
+    { { 1, 1.4f, 1.7f, "Attack Miss Dust" },
+#else
     { { 5, 4.0f, 20.0f, "Mr I Blur" },
       { zCinFX_ModelBlur_Upd, zCinFX_ModelBlur_AR, NULL, zCinFX_ModelBlur_Twk },
       { 1 },
       { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_ld04_opening_dash_blur },
     { { 1, 1.8f, 2.1f, "Attack Miss Dust" },
+#endif
       { zCinFX_Particle_Upd, zCinFX_LightDust_AR, NULL, zCinFX_LightDust_Twk },
+#if IN_JUL19
+      { 0, -1 },
+#else
       { 0, 25 },
+#endif
       { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { -156.1f, 6.25f, -17.7f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_nj02_ending_dust,
       &cinfx_nj02_ending_dust_settings },
@@ -2089,17 +2310,45 @@ NCINEntry cinfx_nj02_ending[] = {
 };
 
 NCINEntry cinfx_nj02_opening[] = {
+#if !IN_JUL19
     { { 5, 0.0f, 10.0f, "Mr I Blur" },
       { zCinFX_ModelBlur_Upd, zCinFX_ModelBlur_AR, NULL, zCinFX_ModelBlur_Twk },
       { 2 },
       { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_ld04_opening_dash_blur },
+#endif
     { { 1, 0.6f, 1.0f, "Impact Dust" },
       { zCinFX_Particle_Upd, zCinFX_LightDust_AR, NULL, zCinFX_LightDust_Twk },
+#if IN_JUL19
+      { 0 },
+#else
       { 2 },
+#endif
       { { { 0.0f, -1.2f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_nj02_opening_dust,
       &cinfx_nj02_opening_dust_settings },
+#if IN_JUL19
+    { { 8, 4.2f, 1000.0f, "Tree Hit 1" },
+      { zCinFX_CycleOnce_Upd, zCinFX_Explosion_AR, NULL, NULL },
+      { 0, -1 },
+      { { { -228.0f, 32.0f, -143.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
+      (void*)"Default Fire Large" },
+    { { 8, 4.5f, 1000.0f, "Tree Hit 2" },
+      { zCinFX_CycleOnce_Upd, zCinFX_Explosion_AR, NULL, NULL },
+      { 0, -1 },
+      { { { -230.0f, 28.0f, -152.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
+      (void*)"Default Fire Large" },
+    { { 8, 5.2f, 1000.0f, "Tree Hit 3" },
+      { zCinFX_CycleOnce_Upd, zCinFX_Explosion_AR, NULL, NULL },
+      { 0, -1 },
+      { { { -228.0f, 29.0f, -150.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
+      (void*)"Default Fire Large" },
+    { { 8, 5.6f, 1000.0f, "Tree Hit 3" },
+      { zCinFX_CycleOnce_Upd, zCinFX_Explosion_AR, NULL, NULL },
+      { 0, -1 },
+      { { { -228.0f, 29.0f, -147.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
+      (void*)"Default Fire Large" },
+#endif
     { 0 }
 };
 
@@ -2109,6 +2358,7 @@ static dust_settings cinfx_nj02_opening_omni_dust_settings;
 
 static dust_settings cinfx_nj02_omni_trees_smoke_settings;
 
+#if !IN_JUL19
 NCINEntry cinfx_nj02_omni_trees[] = {
     { { 1, 0.8f, 1.4f, "Rolling Omni" },
       { zCinFX_Particle_Upd, zCinFX_LightDust_AR, NULL, zCinFX_LightDust_Twk },
@@ -2142,6 +2392,7 @@ NCINEntry cinfx_nj02_omni_trees[] = {
       &cinfx_nj02_omni_trees_smoke_settings },
     { 0 }
 };
+#endif
 
 void zCineFX_Register_SceneNJ02()
 {
@@ -2150,7 +2401,9 @@ void zCineFX_Register_SceneNJ02()
         { "nj02_turret_pickup", cinfx_nj02_turret_pickup, 0 },
         { "nj02_turret_dropoff", cinfx_nj02_turret_dropoff, 0 },
         { "nj02_ending", cinfx_nj02_ending, 0 },
+#if !IN_JUL19
         { "nj02_omni_trees", cinfx_nj02_omni_trees, 0 },
+#endif
         { NULL, NULL, 0 }
     };
 
@@ -2158,7 +2411,11 @@ void zCineFX_Register_SceneNJ02()
 }
 
 zNPC::light_dust::config cinfx_ni03_opening_omni_dust3 = {
-    1.0f, 2.0f, 4.0f, 6.0f, 9.0f, 11.0f, 300.0f, 2.0f, 0.5f, 0.1f, 255, 255, 255, 1, 0.1f, 0.15f, -5.0f, 5.0f, 2.5f
+    1.0f, 2.0f, 4.0f, 6.0f, 9.0f, 11.0f, 300.0f, 2.0f, 0.5f, 0.1f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.15f, -5.0f, 5.0f, 2.5f
 };
 
 static dust_settings cinfx_ni03_opening_omni_dust1_settings;
@@ -2186,14 +2443,17 @@ NCINEntry cinfx_ni03_opening_omni[] = {
       { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 41.7f, -7.5f, 71.7f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_ni03_opening_omni_dust3,
       &cinfx_ni03_opening_omni_dust3_settings },
+#if !IN_JUL19
     { { 14, 3.0f, 10.0f, "Omnidroid Eyeball" },
       { zCinFX_Model_Upd, zCinFX_Model_AR, NULL, zCinFX_Model_Twk },
       { 1, 5 },
       { { { 0.0f, -0.08f, 0.01f }, { 2.0f, 2.0f, 2.0f } } },
       (void*)HASH_omni_eye },
+#endif
     { 0 }
 };
 
+#if !IN_JUL19
 NCINEntry cinfx_ni03_ending[] = {
     { { 14, 0.0f, 2.0f, "Omnidroid Eyeball" },
       { zCinFX_Model_Upd, zCinFX_Model_AR, NULL, zCinFX_Model_Twk },
@@ -2202,12 +2462,15 @@ NCINEntry cinfx_ni03_ending[] = {
       (void*)HASH_omni_eye },
     { 0 }
 };
+#endif
 
 void zCineFX_Register_SceneNI03()
 {
     static NCINMap cutmap[] = {
         { "ni03_opening_omni", cinfx_ni03_opening_omni, 0 },
+#if !IN_JUL19
         { "ni03_ending", cinfx_ni03_ending, 0 },
+#endif
         { NULL, NULL, 0 }
     };
 
@@ -2215,7 +2478,11 @@ void zCineFX_Register_SceneNI03()
 }
 
 zNPC::light_dust::config cinfx_ft01_dash_vine_dust = {
-    1.2f, 1.8f, 0.25f, 0.25f, 4.0f, 8.0f, 300.0f, 40.0f, 0.8f, 0.1f, 255, 255, 255, 1, 0.1f, 0.07f, -5.0f, 5.0f, 2.0f
+    1.2f, 1.8f, 0.25f, 0.25f, 4.0f, 8.0f, 300.0f, 40.0f, 0.8f, 0.1f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.07f, -5.0f, 5.0f, 2.0f
 };
 
 blur_settings cinfx_ft01_dash_vine_blur = { 0.1f, 0.1f, 0.9f, { 8, 15.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.02f, 0.0f, 32 } };
@@ -2424,24 +2691,69 @@ const cinfx_frobridge_context frotext_om03_opening1 = { 0, record_om03_opening, 
 } // namespace
 
 NCINEntry cinfx_om03_opening[] = {
+#if IN_JUL19
+    { { 6, 0.0f, 1000.0f, "Police Helicopter Main Blade" },
+      { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
+      { 7 },
+      { { { 0.0f, -4.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
+      &bv_police_helicopter_main_blade },
+    { { 6, 0.0f, 1000.0f, "Police Helicopter Tail Blade" },
+      { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
+      { 7 },
+      { { { 0.0f, -4.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
+      &bv_police_helicopter_tail_blade },
+#endif
     { { 6, 0.0f, 1000.0f, "Helicopter Main Blade" },
       { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
+#if IN_JUL19
+      { 6 },
+#else
       { 1 },
+#endif
       { { { 0.0f, -4.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &bv_boss_helicopter_main_blade },
     { { 6, 0.0f, 1000.0f, "Helicopter Tail Blade" },
       { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
+#if IN_JUL19
+      { 6 },
+#else
+      { 1 },
+#endif
+      { { { 0.0f, -4.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
+#if IN_JUL19
+      &bv_boss_helicopter_tail_blade },
+    { { 6, 0.0f, 1000.0f, "Henchmen Blade 1" },
+      { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
+      { 0 },
+      { { { 0.0f, -4.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
+      &bv_hench1_fly_blade },
+    { { 6, 0.0f, 1000.0f, "Henchmen Blade 2" },
+      { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
       { 1 },
       { { { 0.0f, -4.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
+      &bv_hench2_fly_blade },
+    { { 6, 0.0f, 1000.0f, "Henchmen Blade 3" },
+      { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
+      { 2 },
+      { { { 0.0f, -4.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
+      &bv_hench3_fly_blade },
+    { { 6, 0.0f, 1000.0f, "Henchmen Blade 4" },
+      { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
+      { 3 },
+      { { { 0.0f, -4.0f, 34.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
+      &bv_hench4_fly_blade },
+#else
       &bv_boss_helicopter_tail_blade_2 },
     { { 1, 0.0f, CINFX_FRAMES(1000000000), "om03_opening Ice" },
       { cinfx_frobridge_update, cinfx_frobridge_animate, cinfx_frobridge_render, cinfx_frobridge_add_tweaks },
       { 4, 51 },
       { 0 },
       (void*)&frotext_om03_opening1 },
+#endif
     { 0 }
 };
 
+#if !IN_JUL19
 NCINEntry cinfx_om03_ending[] = {
     { { 6, 0.0f, 1000.0f, "Police Helicopter Main Blade" },
       { zCinFX_Blade_Upd, zCinFX_Blade_AR, NULL, zCinFX_Blade_Twk },
@@ -2537,26 +2849,35 @@ NCINEntry cinfx_om03_copter_ride_01[] = {
       &bv_police_helicopter_tail_blade_2 },
     { 0 }
 };
+#endif
 
 void zCineFX_Register_SceneOM03()
 {
     static NCINMap cutmap[] = {
         { "om03_opening", cinfx_om03_opening, 0 },
+#if !IN_JUL19
         { "om03_ending", cinfx_om03_ending, 0 },
         { "om03_copter_ride_01", cinfx_om03_copter_ride_01, 0 },
         { "om03_copter_ride_02", cinfx_om03_copter_ride_02, 0 },
+#endif
         { NULL, NULL, 0 }
     };
 
     zCineFXRegisterTable(cutmap);
 }
 
+#if !IN_JUL19
 static incrediball_params cinfx_ft03_ending_ball = {
     0, 1.3f, -0.2f, 2, { 2, 4, 0 }, 0, 0.0f, 0, 0.05f, 0.1f, 0.4f, 0.2f, 10.0f, 0.1f, 0.2f, 1.015f, 0.2f
 };
+#endif
 
 zNPC::light_dust::config cinfx_ft04_ending_dust = {
-    1.2f, 1.8f, 1.5f, 2.0f, 0.0f, 1.0f, 300.0f, 40.0f, 0.8f, 0.1f, 255, 255, 255, 1, 0.1f, 0.03f, -5.0f, 5.0f, 5.0f
+    1.2f, 1.8f, 1.5f, 2.0f, 0.0f, 1.0f, 300.0f, 40.0f, 0.8f, 0.1f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.03f, -5.0f, 5.0f, 5.0f
 };
 
 static dust_settings cinfx_ft04_ending_dust_settings;
@@ -2585,11 +2906,13 @@ NCINEntry cinfx_ft04_ending[] = {
       { { { 0.0f, -3.1f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_ft04_ending_dust,
       &cinfx_ft04_ending_dust_settings },
+#if !IN_JUL19
     { { 13, 0.0f, 1000.0f, "Incrediball Effect" },
       { zCinFX_Incrediball_Update, zCinFX_Incrediball_AR, zCinFX_Incrediball_Render, zCinFX_IB_Twk },
       { 0 },
       { 0 },
       &cinfx_ft03_ending_ball },
+#endif
     { 0 }
 };
 
@@ -2614,11 +2937,13 @@ NCINEntry cinfx_rs01_opening_mr_i[] = {
       { 0 },
       { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_rs01_opening_mr_i_blur },
+#if !IN_JUL19
     { { 12, 0.0f, 1000.0f, "" },
       { zCinFX_Violet_Update, zCinFX_Violet_AR, NULL, NULL },
       { 3 },
       { 0 },
       &cinfx_rs01_opening_mr_i_violet },
+#endif
     { 0 }
 };
 
@@ -2632,24 +2957,38 @@ void zCineFX_Register_SceneRS01()
     zCineFXRegisterTable(cutmap);
 }
 
+#if IN_JUL19
+NCINEntry cinfx_rs02_opening_elastigirl[] = {
+#else
 NCINEntry cinfx_rs01_opening_elastigirl[] = {
+#endif
     { { 5, 0.0f, 1000.0f, "Dash Blur" },
       { zCinFX_ModelBlur_Upd, zCinFX_ModelBlur_AR, NULL, zCinFX_ModelBlur_Twk },
+#if IN_JUL19
+      { 1 },
+#else
       { 0 },
+#endif
       { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_rs01_opening_mr_i_blur },
+#if !IN_JUL19
     { { 12, 0.0f, 1000.0f, "Violet Invisibility" },
       { zCinFX_Violet_Update, zCinFX_Violet_AR, NULL, NULL },
       { 3 },
       { 0 },
       &cinfx_rs01_opening_mr_i_violet },
+#endif
     { 0 }
 };
 
 void zCineFX_Register_SceneRS02()
 {
     static NCINMap cutmap[] = {
+#if IN_JUL19
+        { "rs01_opening_elastigirl", cinfx_rs02_opening_elastigirl, 0 },
+#else
         { "rs01_opening_elastigirl", cinfx_rs01_opening_elastigirl, 0 },
+#endif
         { NULL, NULL, 0 }
     };
 
@@ -2657,16 +2996,26 @@ void zCineFX_Register_SceneRS02()
 }
 
 zNPC::light_dust::config cinfx_nj01_opening_dust = {
-    1.0f, 4.3f, 0.1f, 1.0f, 8.0f, 12.0f, 300.0f, 10.0f, 2.5f, 0.1f, 255, 255, 255, 1, 0.1f, 0.1f, -5.0f, 5.0f, 4.2f
+    1.0f, 4.3f, 0.1f, 1.0f, 8.0f, 12.0f, 300.0f, 10.0f, 2.5f, 0.1f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.1f, -5.0f, 5.0f, 4.2f
 };
 
 blur_settings cinfx_nj01_opening_blur = { 0.6f, 0.08f, 0.0f, { 8, 13.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 32 } };
+
+#if IN_JUL19
+static F32 cinfx_nj01_opening_dust_emit_remaining;
+#endif
 
 static dust_settings cinfx_nj01_opening_dust_settings;
 
 z::smoke_trail::smoke_config cinfx_nj01_break_open_smoke = {
     -10000.0f, -0.05f, 1.0f, 1.5f, { 0.0f, 0.0f, 0.0f }, 400.0f, -2.0f, 2.0f, 0.7f, 6.0f, 0.15f
 };
+
+static F32 cinfx_nj01_break_open_smoke_emit_remaining;
 
 static dust_settings cinfx_nj01_break_open_smoke_settings;
 
@@ -2681,13 +3030,21 @@ NCINEntry cinfx_nj01_opening[] = {
       { 0 },
       { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_nj01_opening_dust,
+#if IN_JUL19
+      &cinfx_nj01_opening_dust_emit_remaining },
+#else
       &cinfx_nj01_opening_dust_settings },
+#endif
     { { 3, 9.3f, 9.5f, "Smash Open Smoke (Left)" },
       { zCinFX_Particle_Upd, zCinFX_Smoke_AR, NULL, zCinFX_Smoke_Twk },
       { 0 },
       { { { 0.0f, 1.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_nj01_break_open_smoke,
+#if IN_JUL19
+      &cinfx_nj01_break_open_smoke_emit_remaining },
+#else
       &cinfx_nj01_break_open_smoke_settings },
+#endif
     { 0 }
 };
 
@@ -2702,16 +3059,32 @@ void zCineFX_Register_SceneNJ01()
 }
 
 zNPC::light_dust::config cinfx_nj03_opening_hard_landing_dust = {
-    0.7f, 0.7f, 0.1f, 0.2f, 2.0f, 4.0f, 800.0f, 0.0f, 0.2f, 0.1f, 255, 255, 255, 1, 0.1f, 0.05f, -5.0f, 5.0f, 0.6f
+    0.7f, 0.7f, 0.1f, 0.2f, 2.0f, 4.0f, 800.0f, 0.0f, 0.2f, 0.1f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.05f, -5.0f, 5.0f, 0.6f
 };
 
 zNPC::light_dust::config cinfx_nj03_opening_omni_landing_dust = {
-    1.0f, 4.3f, 0.1f, 1.0f, 8.0f, 12.0f, 300.0f, 10.0f, 2.5f, 0.1f, 255, 255, 255, 1, 0.1f, 0.1f, -5.0f, 5.0f, 4.2f
+    1.0f, 4.3f, 0.1f, 1.0f, 8.0f, 12.0f, 300.0f, 10.0f, 2.5f, 0.1f, 255, 255, 255,
+#if !IN_JUL19
+    1,
+#endif
+    0.1f, 0.1f, -5.0f, 5.0f, 4.2f
 };
 
 blur_settings cinfx_nj03_opening_blur = { 0.4f, 0.2f, 0.0f, { 8, 13.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.1f, 0.0f, 32 } };
 
+#if IN_JUL19
+static F32 cinfx_nj03_opening_hard_landing_dust_emit_remaining;
+#endif
+
 static dust_settings cinfx_nj03_opening_hard_landing_dust_settings;
+
+#if IN_JUL19
+static F32 cinfx_nj03_opening_omni_landing_emit_remaining;
+#endif
 
 static dust_settings cinfx_nj03_opening_omni_landing_dust_settings;
 
@@ -2726,18 +3099,26 @@ NCINEntry cinfx_nj03_opening[] = {
       { 1, -1 },
       { { { 0.0f, -0.2f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { -92.38f, -7.74f, 162.77f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_nj03_opening_hard_landing_dust,
+#if IN_JUL19
+      &cinfx_nj03_opening_hard_landing_dust_emit_remaining },
+#else
       &cinfx_nj03_opening_hard_landing_dust_settings },
+#endif
     { { 1, 5.05f, 5.3f, "Omni Landing Dust" },
       { zCinFX_Particle_Upd, zCinFX_LightDust_AR, NULL, zCinFX_LightDust_Twk },
       { 0, -1 },
       { { { 0.0f, -2.5f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { -82.06f, -7.35f, 185.9f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_nj03_opening_omni_landing_dust,
+#if IN_JUL19
+      &cinfx_nj03_opening_omni_landing_emit_remaining },
+#else
       &cinfx_nj03_opening_omni_landing_dust_settings },
     { { 14, 0.0f, 10.0f, "Omnidroid Eyeball" },
       { zCinFX_Model_Upd, zCinFX_Model_AR, NULL, zCinFX_Model_Twk },
       { 0, 5 },
       { { { 0.0f, 0.0f, 0.01f }, { 1.0f, 1.0f, 1.0f } } },
       (void*)HASH_omni_eye },
+#endif
     { 0 }
 };
 
@@ -2752,8 +3133,14 @@ void zCineFX_Register_SceneNJ03()
 }
 
 z::smoke_trail::smoke_config cinfx_ni01_damaged_velocipod_smoke = {
+#if IN_JUL19
+    -10000.0f, -0.4f, 6.0f, 2.0f, { 0.0f, 0.0f, 0.0f }, 800.0f, -2.0f, 2.0f, 0.3f, 20.0f, 0.15f
+#else
     -10000.0f, -0.4f, 6.0f, 2.0f, { 0.0f, 0.0f, 0.0f }, 100.0f, -2.0f, 2.0f, 0.3f, 20.0f, 0.15f
+#endif
 };
+
+static F32 cinfx_ni01_damaged_velocipod_smoke_emit_remaining;
 
 static dust_settings cinfx_ni01_damaged_velocipod_smoke_settings;
 
@@ -2763,7 +3150,11 @@ NCINEntry cinfx_ni01_velocipodin[] = {
       { 1 },
       { { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_ni01_damaged_velocipod_smoke,
+#if IN_JUL19
+      &cinfx_ni01_damaged_velocipod_smoke_emit_remaining },
+#else
       &cinfx_ni01_damaged_velocipod_smoke_settings },
+#endif
     { 0 }
 };
 
@@ -2773,7 +3164,11 @@ NCINEntry cinfx_ni01_velocipodout[] = {
       { 1 },
       { { { 0.0f, 1.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } },
       &cinfx_ni01_damaged_velocipod_smoke,
+#if IN_JUL19
+      &cinfx_ni01_damaged_velocipod_smoke_emit_remaining },
+#else
       &cinfx_ni01_damaged_velocipod_smoke_settings },
+#endif
     { { 8, 3.0f, 1000.0f, "" },
       { zCinFX_CycleOnce_Upd, zCinFX_Explosion_AR, NULL, NULL },
       { 1, -1 },

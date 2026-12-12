@@ -30,7 +30,9 @@ namespace zNPC
             U8 r;
             U8 g;
             U8 b;
+#if !IN_JUL19
             U8 cinematic_only;
+#endif
             F32 system_emit_time;
             F32 glow;
             F32 min_rot;
