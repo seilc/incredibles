@@ -1,13 +1,22 @@
 #include "xCommon.h"
 #include "xNavigationMeshAsset.h"
 
+#if IN_JUL19
+#include "xMath2.h"
+#endif
+
 namespace xAsset
 {
     S32 navigation_mesh::sub_mesh::get_triangle(const xVec3& point, S32 current_triangle) const
     {
         if (current_triangle != NO_TRIANGLE) {
             if (in_triangle(current_triangle, point)) {
+#if IN_JUL19
+                xVec2 point_2d = { point.x, point.z };
+                F32 triangleHeight = get_height(current_triangle, point_2d);
+#else
                 F32 triangleHeight = get_height(current_triangle, point.x, point.z);
+#endif
                 if (point.y + 3.0f > triangleHeight && point.y - 3.0f < triangleHeight) {
                     return current_triangle;
                 }
@@ -16,7 +25,12 @@ namespace xAsset
                 S32 triangle = portal[current_triangle*3+i];
                 if (triangle != NO_TRIANGLE)
                     if (in_triangle(portal[current_triangle*3+i], point)) {
+#if IN_JUL19
+                        xVec2 point_2d = { point.x, point.z };
+                        F32 triangleHeight = get_height(triangle, point_2d);
+#else
                         F32 triangleHeight = get_height(triangle, point.x, point.z);
+#endif
                         if (point.y + 3.0f > triangleHeight && point.y - 3.0f < triangleHeight) {
                             return triangle;
                         }
@@ -26,7 +40,12 @@ namespace xAsset
 
         for (S32 i = 0; i < num_triangles; i++) {
             if (in_triangle(i, point)) {
+#if IN_JUL19
+                xVec2 point_2d = { point.x, point.z };
+                F32 triangleHeight = get_height(i, point_2d);
+#else
                 F32 triangleHeight = get_height(i, point.x, point.z);
+#endif
                 if (point.y + 3.0f > triangleHeight && point.y - 3.0f < triangleHeight) {
                     return i;
                 }
@@ -35,6 +54,26 @@ namespace xAsset
 
         return NO_TRIANGLE;
     }
+
+#if IN_JUL19
+    F32 navigation_mesh::sub_mesh::get_height(S32 triangle, const xVec2& A) const
+    {
+        if (triangle == NO_TRIANGLE) {
+            return 99999.0f;
+        }
+
+        xVec3* a = &vertices[triangles[triangle].a];
+        xVec3* b = &vertices[triangles[triangle].b];
+        xVec3 N = (*b - *a).cross(vertices[triangles[triangle].c] - *a);
+        F32 d = a->dot(N); // GUESSED NAME
+
+        if (N.y) {
+            return (d - N.x * A.x - N.z * A.y) / N.y;
+        }
+
+        return 0.0f;
+    }
+#endif
 
     bool navigation_mesh::sub_mesh::in_triangle(S32 triangle_index, const xVec3& point) const
     {
