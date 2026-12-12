@@ -82,6 +82,9 @@ static void ZDSP_instInitDep(st_ZDISPATCH_DATA*, zScene*);
 static void ZDSP_instReset(st_ZDISPATCH_DATA* dspdata, zScene* zscn);
 static void ZDSP_readAsset(st_ZDISPATCH_DATA*);
 static S32 ZDSP_doCommand(st_ZDISPATCH_DATA*, st_ZDISPATCH_CONTEXT* cmdCtxt);
+#if IN_JUL19
+static void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
+#endif
 static void WRAP_xsnd_setMusicVolume(S32 volLevel);
 static void WRAP_xsnd_setSFXVolume(S32 volLevel);
 
@@ -302,6 +305,9 @@ static S32 ZDSP_doCommand(st_ZDISPATCH_DATA*, st_ZDISPATCH_CONTEXT* cmdCtxt)
     case ZDSP_CMD_CTRL_VIBESET:
         iv = *(S32*)indata;
         globals.option_vibration = iv;
+#if IN_JUL19
+        xPadRumbleEnable(0, iv);
+#else
         xPadRumbleEnable(globals.currentActivePad, iv);
 
         if (iv) {
@@ -317,6 +323,7 @@ static S32 ZDSP_doCommand(st_ZDISPATCH_DATA*, st_ZDISPATCH_CONTEXT* cmdCtxt)
             static xRumble::effect effect(&effectAsset);
             xRumble::Manager::Get().Add(globals.pad0, &effect);
         }
+#endif
         break;
     case ZDSP_CMD_CTRL_SUBTSET:
         globals.option_subtitles = iv = *(S32*)indata;
@@ -426,9 +433,11 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
     case eEventMusicTempSongStop:
         zMusicTempSongStopEvent();
         break;
+#if !IN_JUL19
     case eEventDispatcher_DisableAutoSave:
         globals.autoSaveFeature = false;
         break;
+#endif
     case eEventDispatcher_PadCfg_PresetA:
         ZDSP_injectCmd(dspdata, ZDSP_CMD_CTRL_CFGSET, 0);
         break;
@@ -443,11 +452,15 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
         break;
     case eEventDispatcher_PadVibrateOn:
     {
+#if !IN_JUL19
         S32 old_vibration = globals.option_vibration;
+#endif
         ZDSP_injectCmd(dspdata, ZDSP_CMD_CTRL_VIBESET, 1);
+#if !IN_JUL19
         if (toParamWidget && !old_vibration) {
             zEntEvent(toParamWidget, eEventStartRumbleEffect, globals.currentActivePad);
         }
+#endif
         break;
     }
     case eEventDispatcher_PadVibrateOff:
@@ -546,19 +559,21 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
     case eEventDispatcher_UserSelectNo:
     case eEventDispatcher_UserSelectBack:
     case eEventDispatcher_UserSelectionReset:
+#if !IN_JUL19
     case eEventDispatcher_LoadSavePromptDead:
     case eEventDispatcher_PromptExiting:
     case eEventDispatcher_PromptForceExit:
+#endif
         zSaveLoad_DispatchCB(toEvent, toParam);
         break;
     case eEventDispatcher_StoreCheckPoint:
     {
+        pointer_asset* pointerAsset = (pointer_asset*)toParamWidget;
         if (dspdata->last_checkpoint_hit != toParamWidget) {
             zUIIncrediblesHitCheckPoint();
             dspdata->last_checkpoint_hit = toParamWidget;
         }
 
-        pointer_asset* pointerAsset = (pointer_asset*)toParamWidget;
         if (!pointerAsset->valid()) {
             xSTAssetName(from->id);
         } else {
@@ -593,7 +608,7 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
         if (globals.demoType == zDT_NONE) {
             zUIIncrediblesPlayedMovie(fmv);
 #if IN_JUL19
-            zFMVPlay(zFMVFileGetName(fmv), k_XPAD_A | k_XPAD_START, 0.1f, 0, true, false);
+            zFMVPlay(zFMVFileGetName(fmv), k_XPAD_A | k_XPAD_START, 0.1f);
 #else
             const zFMVFile* file = zFMVFileGetFile(fmv);
             if (file) {
@@ -656,21 +671,31 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
         }
         break;
     case eEventWarpGo:
+#if IN_JUL19
+        if (toParamWidget && toParamWidget->baseType == eBaseTypeCounter)
+#else
         if (toParam[1] != 0.0f)
             zUIIncrediblesWarp(*(U32*)toParam);
         else if (toParamWidget && toParamWidget->baseType == eBaseTypeCounter)
+#endif
             zUIIncrediblesWarp((xCounter*)toParamWidget);
         else if (toParam[0] != 0.0f)
             zUIIncrediblesWarpDirect(toParam[0]);
         else {
+#if !IN_JUL19
             xRumble::Manager::Get().Reset();
+#endif
             zUIIncrediblesWarp(SCENE_ID_MNU_START);
         }
         break;
     case eEventSceneEnableDraw:
+#if IN_JUL19
+        zSceneEnableDrawing(globals.sceneCur, true);
+#else
         if (!globals.sceneCur->pendingPortal || globals.sceneCur->pendingPortal->passet->sceneID == globals.sceneCur->sceneID) {
             zSceneEnableDrawing(globals.sceneCur, true);
         }
+#endif
         break;
     case eEventSceneDisableDraw:
         zSceneEnableDrawing(globals.sceneCur, false);
@@ -697,26 +722,41 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
         if (globals.autoSaveFeature)
             zSaveLoad_TriggerAutoSave();
         break;
+#if !IN_JUL19
     case eEventUIXboxDemoExitToLauncher:
         if (GCN_DEMO_PARAM) {
             ResetButton::ResetSystem();
         }
         break;
+#endif
     case eEventOpenBonus:
+#if IN_JUL19
+        zUIIncrediblesOpenBonus(toParam[0]);
+#else
         if (toParam[0] < 0.0f)
             zUIIncrediblesPlayedMovie(-toParam[0]);
         else
             zUIIncrediblesOpenBonus(toParam[0]);
+#endif
         break;
     case eEventFlagLevel:
+#if IN_JUL19
+        zUIIncrediblesFlagLevel();
+#endif
         break;
     case eEventUIResetUnlockables:
         zUIIncrediblesResetGame();
         break;
     case eEventUIGetBattleScenes:
+#if IN_JUL19
+        ((zUICustomBattleModeSelectSceneManager*)pBattleSceneManager)->getBattleScenes();
+        ((zUICustomBattleModeSelectSceneManager*)pBattleSceneManager)->fromUIText = (zUIText*)toParamWidget;
+#else
         ((zUICustomBattleModeSelectSceneManager*)pBattleSceneManager)->fromUIText = (zUIText*)toParamWidget;
         ((zUICustomBattleModeSelectSceneManager*)pBattleSceneManager)->getBattleScenes();
+#endif
         break;
+#if !IN_JUL19
     case eEventUIIsBattleScene:
         zUIIncredibles_IsBattleScene((zUI*)toParamWidget);
         break;
@@ -726,6 +766,7 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
     case eEventUILock:
         ((zUI*)toParamWidget)->locked = true;
         break;
+#endif
     case eEventEnable:
     case eEventDisable:
     case eEventSceneBegin:
@@ -742,30 +783,52 @@ static void WRAP_xsnd_setMusicVolume(S32 volLevel)
 {
     F32 flt_snd = 0.1f * volLevel;
     flt_snd = CLAMP(flt_snd, 0.0f, 1.0f);
+#if IN_JUL19
+    xSndMgrSetVolume(xSndCat_MUSIC, flt_snd);
+#else
     xSndMgrSetUserVolume(xSndCat_MUSIC, flt_snd);
+#endif
 }
 
 static void WRAP_xsnd_setSFXVolume(S32 volLevel)
 {
     F32 flt_snd = 0.1f * volLevel;
     flt_snd = CLAMP(flt_snd, 0.0f, 1.0f);
+#if IN_JUL19
+    xSndMgrSetVolume(xSndCat_GAME_3D, flt_snd);
+    xSndMgrSetVolume(xSndCat_GAME_2D, flt_snd);
+    xSndMgrSetVolume(xSndCat_UI, flt_snd);
+#else
     xSndMgrSetUserVolume(xSndCat_ALL_BUT_MUSIC, flt_snd);
+#endif
 }
 
 void zDispatcher_FindWorldTask(U32 sceneID, S32& world, S32& task)
 {
+#if IN_JUL19
+    char c0 = sceneID >> 24; // GUESSED NAME
+    char c1 = (sceneID >> 16) & 0xFF; // GUESSED NAME
+    char c2 = (sceneID >> 8) & 0xFF; // GUESSED NAME
+    char c3 = sceneID & 0xFF; // GUESSED NAME
+#else
     char sceneName[4];
     sceneName[0] = sceneID >> 24;
     sceneName[1] = (sceneID >> 16) & 0xFF;
     sceneName[2] = (sceneID >> 8) & 0xFF;
     sceneName[3] = sceneID & 0xFF;
+#endif
 
     world = 0;
     task = 0;
 
     for (S32 i = 0; i < MAX_WORLDS; i++) {
         for (S32 j = 0; j < MAX_TASKS; j++) {
+#if IN_JUL19
+            if (c0 == worlds[i].tasks[j].id[0] && c1 == worlds[i].tasks[j].id[1] && c2 == worlds[i].tasks[j].id[2] &&
+                c3 == worlds[i].tasks[j].id[3]) {
+#else
             if (*(U32*)sceneName == *(U32*)worlds[i].tasks[j].id) {
+#endif
                 world = i + 1;
                 task = j + 1;
                 return;

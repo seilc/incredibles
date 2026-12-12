@@ -59,7 +59,9 @@ void zDispatcher_Load(st_ZDISPATCH_DATA* dspdata, xSerial* s);
 void ZDSP_injectCmd(st_ZDISPATCH_DATA* dspdata, en_DISPATCH_COMMAND cmd);
 void ZDSP_injectCmd(st_ZDISPATCH_DATA* dspdata, en_DISPATCH_COMMAND cmd, S32 indata);
 void ZDSP_injectCmd(st_ZDISPATCH_DATA* dspdata, en_DISPATCH_COMMAND cmd, void* indata, void* inxtra, void* result);
+#if !IN_JUL19
 void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam = NULL, xBase* toParamWidget = NULL, U32 toParamWidgetID = 0);
+#endif
 void zDispatcher_FindWorldTask(U32 sceneID, S32& world, S32& task);
 
 #endif

@@ -351,14 +351,18 @@ bool zUICustomStatBox::HandleEvent(xBase* from, U32 toEvent, const F32* toParam,
 
                 F32 toParams[4] = { 0 };
 
+#if !IN_JUL19
                 ((zUICustomSysMessageManager*)pSysMessageManager_Custom)->ShowSystemMessage(
                     ZDSP_elcb_event, eEventUISysMsgWaitConfirm, eEventDispatcher_SetGameState_SceneSwitch, toParams, from,
                     NULL, 0, xTextFindString(xStrHash("UI TXT BATTLEMODE UNLOCKED")));
+#endif
 
                 ((zUI*)from)->Signal(ui, eEventUIFocusOff_Unselect);
             } else {
+#if !IN_JUL19
                 ZDSP_elcb_event(from, from, eEventDispatcher_SetGameState_SceneSwitch, toParam, toParamWidget,
                                 toParamWidgetID);
+#endif
             }
         }
         break;

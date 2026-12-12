@@ -666,7 +666,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zCutsceneMgr.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zDashPlayer.cpp"),
             GameObject(Matching, "in/GAME/zDestructible.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zDispatcher.cpp"),
+            GameObject(Matching, "in/GAME/zDispatcher.cpp"),
             GameObject(Matching, "in/GAME/zDuplicator.cpp"),
             GameObject(Matching, "in/GAME/zEGenerator.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zElastiGirlPlayer.cpp"),

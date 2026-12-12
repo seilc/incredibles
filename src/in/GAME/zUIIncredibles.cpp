@@ -616,9 +616,11 @@ bool zUICustomLevelManager::HandleEvent(xBase* from, U32 toEvent, const F32* toP
             toParams[0] = sceneList[sceneListDisplay + activeItem + 1];
         }
 
+#if !IN_JUL19
         ((zUICustomSysMessageManager*)pSysMessageManager_Custom)->ShowSystemMessage(
             ZDSP_elcb_event, eEventUISysMsgWaitResponse, eEventWarpGo, toParams, from, NULL, 0,
             xTextFindString(xStrHash("UI TXT SYS MSG CHANGE MISSION")));
+#endif
 
         ((zUI*)from)->Signal(ui, eEventUIFocusOff_Unselect);
         break;
