@@ -911,7 +911,9 @@ namespace zFire {
 
             xRay3 ray;
             ray.origin = sws.start;
+#if !IN_JUL19
             ray.dir = sws.dir;
+#endif
             ray.min_t = 0.0f;
             ray.max_t = sws.curdist;
             ray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;

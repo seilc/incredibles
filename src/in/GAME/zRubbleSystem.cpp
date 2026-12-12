@@ -85,10 +85,12 @@ namespace
         xSweptSphereToEnv(&sws, scene->env);
 
         xRay3 ray;
+#if !IN_JUL19
         ray.dir = sws.dir;
         ray.origin.x = sws.start.x - sws.dir.x * sws.radius;
         ray.origin.y = sws.start.y - sws.dir.y * sws.radius;
         ray.origin.z = sws.start.z - sws.dir.z * sws.radius;
+#endif
         ray.min_t = 0.0f;
         ray.max_t = sws.curdist + 2.0f * sws.radius;
         ray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;

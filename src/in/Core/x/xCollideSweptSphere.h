@@ -36,8 +36,9 @@ struct xSweptSphere
     xVec3 end;
     F32 radius;
     F32 dist;
+#if !IN_JUL19
     xVec3 dir;
-#if IN_JUL19
+#else
     xiMat4x3Union basis;
     xiMat4x3Union invbasis;
 #endif
@@ -73,12 +74,23 @@ struct xSweptSphere
 
     xSweptSphere() {}
 
+#if IN_JUL19
+    xSweptSphere(const xVec3& start, const xVec3& end, F32 radius, bool detect_initial_penetration = false);
+#else
     xSweptSphere(const xVec3& start, const xVec3& end, F32 radius)
     {
         xSweptSpherePrepare(this, &start, &end, radius);
     }
+#endif
 
 #if IN_JUL19
+    void SetContactWorldSpace(const xVec3& c) // GUESSED NAME
+    {
+        worldSpaceContact = c;
+        contactInSphereSpace = false;
+        contactInWorldSpace = true;
+    }
+
     void SetContactWorldSpace()
     {
         contactInSphereSpace = false;
@@ -134,9 +146,13 @@ S32 xSweptSphereToNonMoving(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collT
 S32 xSweptSphereToStatDyn(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collType, S32 penby);
 S32 xSweptSphereToNPC(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collType, S32 penby = 0);
 
+#if IN_JUL19
+S32 xSweptSphereToSphere(xSweptSphere* sws, const xSphere* sph);
+#else
 inline S32 xSweptSphereToSphere(xSweptSphere* sws, const xSphere* sph)
 {
     return xSweptSphereToSphere(*sws, sph->center, sph->r);
 }
+#endif
 
 #endif

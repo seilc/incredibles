@@ -3,6 +3,9 @@
 
 #include "xClumpColl.h"
 #include "xCollide.h"
+#if IN_JUL19
+#include "xCollideCache.h"
+#endif
 #include "xCollideFast.h"
 #include "xCollideSphereBox.h"
 #include "xCollideSpherePolygon.h"
@@ -12,6 +15,10 @@
 #include "zEntSimpleObj.h"
 #include "zGrid.h"
 #include "zReactiveAnimation.h"
+
+#if IN_JUL19
+#include "decomp.h"
+#endif
 
 #include <rpcollis.h>
 
@@ -48,7 +55,11 @@ namespace {
         sws->oid = coll->oid;
     }
 
+#if IN_JUL19
+    inline bool GrossCullTri(xSweptSphere* sws, RwV3d* v0, RwV3d* v1, RwV3d* v2)
+#else
     inline bool GrossCullTri(xSweptSphere* sws, xVec3* v0, xVec3* v1, xVec3* v2)
+#endif
     {
         F32 minX = MIN(v0->x, v1->x), maxX = MAX(v0->x, v1->x);
         minX = MIN(minX, v2->x), maxX = MAX(maxX, v2->x);
@@ -72,6 +83,14 @@ namespace {
     }
 }
 
+#if IN_JUL19
+// GUESSED NAMES: detect_initial_penetration
+xSweptSphere::xSweptSphere(const xVec3& start, const xVec3& end, F32 radius, bool detect_initial_penetration)
+{
+    xSweptSpherePrepare(this, &start, &end, radius, detect_initial_penetration);
+}
+#endif
+
 void xSweptSphereDetectInitialPenetration(xSweptSphere& sws)
 {
     sws.detect_initial_penetration = true;
@@ -84,6 +103,10 @@ void xSweptSpherePrepare(xSweptSphere& sws, const xVec3& start, const xVec3& dir
     sws.jsp = NULL;
     sws.bspTriangle = NULL;
     sws.type = exCOLLIDESPHEREHITTYPE_UNKNOWN;
+#if IN_JUL19
+    sws.contactInWorldSpace = false;
+    sws.contactInSphereSpace = false;
+#endif
 
     sws.start = start;
     xVec3AddScaled(sws.end, start, dir, dist);
@@ -98,7 +121,24 @@ void xSweptSpherePrepare(xSweptSphere& sws, const xVec3& start, const xVec3& dir
         return;
     }
 
+#if IN_JUL19
+    sws.basis.xm.at = dir;
+    if (xabs(dir.z) > xabs(dir.x) && xabs(dir.z) > xabs(dir.y)) {
+        sws.basis.xm.up.x = 0.0f;
+        sws.basis.xm.up.y = dir.z;
+        sws.basis.xm.up.z = -dir.y;
+    } else {
+        sws.basis.xm.up.x = -dir.y;
+        sws.basis.xm.up.y = dir.x;
+        sws.basis.xm.up.z = 0.0f;
+    }
+    sws.basis.xm.up.normalize();
+    xVec3Cross(&sws.basis.xm.right, &sws.basis.xm.up, &sws.basis.xm.at);
+    sws.basis.xm.pos = start;
+    xMat4x3OrthoInv(&sws.invbasis.xm, &sws.basis.xm);
+#else
     sws.dir = dir;
+#endif
 
     sws.curdist = sws.dist;
     sws.init_collide = false;
@@ -110,13 +150,30 @@ void xSweptSpherePrepare(xSweptSphere& sws, const xVec3& start, const xVec3& dir
     tmpC.r = radius;
     xBoxInitBoundCapsule(&sws.box, &tmpC);
     xQuickCullForBox(&sws.qcd, &sws.box);
+#if IN_JUL19
+    sws.boxsize = MAX(sws.box.upper.x - sws.box.lower.x, sws.box.upper.y - sws.box.lower.y);
+    sws.boxsize = MAX(sws.box.upper.z - sws.box.lower.z, sws.boxsize);
+#endif
 }
 
+#if IN_JUL19
+// GUESSED NAMES: detect_initial_penetration
+void xSweptSpherePrepare(xSweptSphere* sws, const xVec3* start, const xVec3* end, F32 radius, bool detect_initial_penetration)
+#else
 void xSweptSpherePrepare(xSweptSphere* sws, const xVec3* start, const xVec3* end, F32 radius)
+#endif
 {
+#if IN_JUL19
+    sws->detect_initial_penetration = detect_initial_penetration;
+#endif
+
     sws->jsp = NULL;
     sws->bspTriangle = NULL;
     sws->type = exCOLLIDESPHEREHITTYPE_UNKNOWN;
+#if IN_JUL19
+    sws->contactInWorldSpace = false;
+    sws->contactInSphereSpace = false;
+#endif
 
     sws->start = *start;
     sws->end = *end;
@@ -124,14 +181,41 @@ void xSweptSpherePrepare(xSweptSphere* sws, const xVec3* start, const xVec3* end
     sws->optr = NULL;
     sws->mptr = NULL;
 
+#if IN_JUL19
+    F32 dx = end->x - start->x, dy = end->y - start->y, dz = end->z - start->z;
+    sws->dist = xsqrt(dx * dx + dy * dy + dz * dz);
+#else
     xVec3Sub(sws->dir, sws->end, sws->start);
     sws->dist = xVec3NormalizeSafe(sws->dir);
+#endif
 
     if (sws->dist < 0.0001f) {
         sws->dist = 0.0f;
         sws->curdist = 0.0f;
         return;
     }
+
+#if IN_JUL19
+    F32 invmag = 1.0f / sws->dist;
+    sws->basis.xm.at.x = dx * invmag;
+    sws->basis.xm.at.y = dy * invmag;
+    sws->basis.xm.at.z = dz * invmag;
+    if (xabs(dz) > xabs(dx) && xabs(dz) > xabs(dy)) {
+        sws->basis.xm.up.x = 0.0f;
+        sws->basis.xm.up.y = dz;
+        sws->basis.xm.up.z = -dy;
+    } else {
+        sws->basis.xm.up.x = -dy;
+        sws->basis.xm.up.y = dx;
+        sws->basis.xm.up.z = 0.0f;
+    }
+    sws->basis.xm.up.safe_normalize(g_Y3);
+    xVec3Cross(&sws->basis.xm.right, &sws->basis.xm.up, &sws->basis.xm.at);
+    sws->basis.xm.pos.x = start->x;
+    sws->basis.xm.pos.y = start->y;
+    sws->basis.xm.pos.z = start->z;
+    xMat4x3OrthoInv(&sws->invbasis.xm, &sws->basis.xm);
+#endif
 
     sws->curdist = sws->dist;
     sws->init_collide = false;
@@ -143,6 +227,10 @@ void xSweptSpherePrepare(xSweptSphere* sws, const xVec3* start, const xVec3* end
     tmpC.r = radius;
     xBoxInitBoundCapsule(&sws->box, &tmpC);
     xQuickCullForBox(&sws->qcd, &sws->box);
+#if IN_JUL19
+    sws->boxsize = MAX(sws->box.upper.x - sws->box.lower.x, sws->box.upper.y - sws->box.lower.y);
+    sws->boxsize = MAX(sws->box.upper.z - sws->box.lower.z, sws->boxsize);
+#endif
 }
 
 void xSweptSphereResetCollision(xSweptSphere* sws)
@@ -173,21 +261,42 @@ void xSweptSphereGetResults(xSweptSphere* sws)
 
     sws->hitIt = TRUE;
 
+#if IN_JUL19
+    if (sws->contactInWorldSpace == true) {
+        sws->worldContact = sws->worldSpaceContact;
+    } else if (sws->contactInSphereSpace == true) {
+        xMat4x3Toworld(&sws->worldContact, &sws->basis.xm, &sws->contact);
+    }
+
+    xVec3AddScaled(sws->worldPos, sws->start, sws->basis.xm.at, sws->curdist);
+#else
     xVec3AddScaled(sws->worldPos, sws->start, sws->dir, sws->curdist);
+#endif
 
     sws->worldNormal.x = sws->worldPos.x - sws->worldContact.x;
     sws->worldNormal.y = sws->worldPos.y - sws->worldContact.y;
     sws->worldNormal.z = sws->worldPos.z - sws->worldContact.z;
     xVec3Normalize(&sws->worldNormal, &sws->worldNormal);
 
+#if IN_JUL19
+    xVec3Cross(&tanplane, &sws->basis.xm.at, &sws->worldNormal);
+    if (xVec3Length2(&tanplane) < 0.0000001f) {
+        xVec3Cross(&tanplane, &sws->basis.xm.up, &sws->worldNormal);
+    }
+#else
     xVec3Cross(&tanplane, &sws->dir, &sws->worldNormal);
     if (xVec3Length2(&tanplane) < 0.0000001f) {
         xVec3 in_plane;
         xMat3x3LookVec(sws->dir, in_plane, tanplane);
     }
+#endif
     xVec3Cross(&sws->worldTangent, &tanplane, &sws->worldNormal);
     xVec3Normalize(&sws->worldTangent, &sws->worldTangent);
+#if IN_JUL19
+    tandot = v3dot(sws->worldTangent., sws->basis.xm.at.);
+#else
     tandot = v3dot(sws->worldTangent., sws->dir.);
+#endif
     if (tandot < 0.0f) {
         sws->worldTangent.x = -sws->worldTangent.x;
         sws->worldTangent.y = -sws->worldTangent.y;
@@ -232,7 +341,11 @@ static S32 SweptSphereLeafNodeCB(xClumpCollBSPTriangle* triangles, void* data)
         xPlane surface;
 
         if (TestSingleEnvTri(sws, triangles, tri_collide, surface) == true) {
+#if IN_JUL19
+            sws->SetContactWorldSpace(tri_collide.contact);
+#else
             sws->worldContact = tri_collide.contact;
+#endif
             sws->tri_plane = surface;
             sws->curdist = tri_collide.dist;
             sws->oid = triangles->matIndex;
@@ -385,7 +498,12 @@ static RwBool SweptSphereModelCB(RwInt32 numTriangles, RwInt32 triOffset, void* 
         xCollideSphereToPolygonResults tri_collide;
 
         if (xSweptSphereToTriangleDoubleSidedUnprocessed(*sws, *(xVec3*)v0, *(xVec3*)v1, *(xVec3*)v2, tri_collide, sws->tri_plane) == true) {
+#if IN_JUL19
+            xMat4x3Toworld(&sws->worldSpaceContact, sSwsGlobal.modelMat, &tri_collide.contact);
+            sws->SetContactWorldSpace();
+#else
             xMat4x3Toworld(&sws->worldContact, sSwsGlobal.modelMat, &tri_collide.contact);
+#endif
             sws->curdist = tri_collide.dist;
             sws->type = tri_collide.type;
             sSwsGlobal.hitFound = TRUE;
@@ -578,20 +696,33 @@ S32 xSweptSphereToModel(xSweptSphere* sws, RpAtomic* model, const RwMatrix* mat)
 
     xVec3 old_start = sws->start;
     xVec3 old_end = sws->end;
+#if IN_JUL19
+    xVec3 old_dir = sws->basis.xm.at;
+#else
     xVec3 old_dir = sws->dir;
+#endif
     F32 old_radius = sws->radius;
     xBox old_box = sws->box;
     F32 old_dist = sws->dist;
     F32 model_scale = ((const xMat4x3*)mat)->at.length();
     xMat4x3Tolocal(&sws->start, (const xMat4x3*)mat, &old_start);
     xMat4x3Tolocal(&sws->end, (const xMat4x3*)mat, &old_end);
+#if IN_JUL19
+    xVec3Sub(sws->basis.xm.at, sws->end, sws->start);
+    sws->dist = Normalize(sws->basis.xm.at);
+#else
     xVec3Sub(sws->dir, sws->end, sws->start);
     sws->dist = Normalize(sws->dir);
+#endif
 
     if (sws->dist == 0.0f) {
         sws->start = old_start;
         sws->end = old_end;
+#if IN_JUL19
+        sws->basis.xm.at = old_dir;
+#else
         sws->dir = old_dir;
+#endif
         sws->dist = old_dist;
         return FALSE;
     }
@@ -624,6 +755,21 @@ S32 xSweptSphereToModel(xSweptSphere* sws, RpAtomic* model, const RwMatrix* mat)
         RwV3d* vert = geom->morphTarget->verts;
 
         for (S32 i = 0; i < geom->numTriangles; i++) {
+#if IN_JUL19
+            if (!GrossCullTri(sws, &vert[tri->vertIndex[0]], &vert[tri->vertIndex[1]], &vert[tri->vertIndex[2]])) {
+                xCollideSphereToPolygonResults tri_collide;
+                static xCollideProcessedTri sxSweptSphereToModel_triangle;
+
+                if (xCollideCacheProcessNonCached((xVec3*)&vert[tri->vertIndex[0]], (xVec3*)&vert[tri->vertIndex[1]], (xVec3*)&vert[tri->vertIndex[2]], sxSweptSphereToModel_triangle) == true &&
+                    xSweptSphereToTriangleDoubleSided(*sws, sxSweptSphereToModel_triangle, tri_collide) == true) {
+                    xMat4x3Toworld(&sws->worldSpaceContact, sSwsGlobal.modelMat, &tri_collide.contact);
+                    sws->SetContactWorldSpace();
+                    sws->curdist = tri_collide.dist;
+                    sws->type = tri_collide.type;
+                    sSwsGlobal.hitFound = TRUE;
+                }
+            }
+#else
             xVec3* p0 = (xVec3*)&vert[tri->vertIndex[0]];
             xVec3* p1 = (xVec3*)&vert[tri->vertIndex[1]];
             xVec3* p2 = (xVec3*)&vert[tri->vertIndex[2]];
@@ -639,6 +785,7 @@ S32 xSweptSphereToModel(xSweptSphere* sws, RpAtomic* model, const RwMatrix* mat)
                     sSwsGlobal.hitFound = TRUE;
                 }
             }
+#endif
 
             tri++;
         }
@@ -646,7 +793,11 @@ S32 xSweptSphereToModel(xSweptSphere* sws, RpAtomic* model, const RwMatrix* mat)
 
     sws->start = old_start;
     sws->end = old_end;
+#if IN_JUL19
+    sws->basis.xm.at = old_dir;
+#else
     sws->dir = old_dir;
+#endif
     sws->radius = old_radius;
     sws->dist = old_dist;
 
@@ -660,6 +811,65 @@ S32 xSweptSphereToModel(xSweptSphere* sws, RpAtomic* model, const RwMatrix* mat)
     return sSwsGlobal.hitFound;
 }
 
+#if IN_JUL19
+S32 xSweptSphereToSphere(xSweptSphere* sws, const xSphere* sph)
+{
+    if (sws->curdist <= 0.0f) {
+        return FALSE;
+    }
+
+    xVec3 center_to_center;
+    xVec3Sub(center_to_center, sph->center, sws->start);
+
+    F32 dist_along = center_to_center.dot(sws->basis.xm.at);
+
+    if (dist_along < 0.001f) {
+        return FALSE;
+    }
+
+    xVec3 along;
+    xVec3SMul(along, sws->basis.xm.at, dist_along);
+
+    xVec3 out;
+    xVec3Sub(out, center_to_center, along);
+
+    F32 out_dist_squ = out.length2();
+
+    F32 combined_raidus = sws->radius + sph->r;
+    F32 combined_radius_squ = xsqr(combined_raidus);
+
+    if (0.0001f + out_dist_squ >= combined_radius_squ) {
+        return FALSE;
+    }
+
+    F32 stop_dist = xsqrt(combined_radius_squ - out_dist_squ);
+    F32 dist_to_collide = dist_along - stop_dist;
+
+    if (dist_to_collide < 0.0001f) {
+        sws->curdist = 0.0f;
+
+        F32 dist_between = Normalize(center_to_center);
+
+        xVec3AddScaled(sws->worldSpaceContact, sph->center, center_to_center, -dist_between * (sph->r / combined_raidus));
+        sws->SetContactWorldSpace();
+
+        return TRUE;
+    }
+
+    if (sws->curdist <= dist_to_collide) {
+        return FALSE;
+    }
+
+    sws->curdist = dist_to_collide;
+
+    F32 ratio = sws->radius / combined_raidus;
+    xVec3AddScaled(sws->worldSpaceContact, sws->start, out, ratio);
+    xVec3AddScaled(sws->worldSpaceContact, sws->basis.xm.at, ratio * stop_dist + sws->curdist);
+    sws->SetContactWorldSpace();
+
+    return TRUE;
+}
+#else
 S32 xSweptSphereToSphere(xSweptSphere& sws, const xVec3& center, F32 radius)
 {
     if (sws.curdist <= 0.0f) {
@@ -715,6 +925,7 @@ S32 xSweptSphereToSphere(xSweptSphere& sws, const xVec3& center, F32 radius)
 
     return TRUE;
 }
+#endif
 
 S32 xSweptSphereToBound(xSweptSphere* sws, const xBound* bound)
 {
@@ -773,7 +984,112 @@ static void SweptSphereHitsEntCB(xScene*, xRay3* ray, xQCData* qcd, xEnt* ent, v
         }
     }
 
+#if IN_JUL19
+    F32 testdist = sws->curdist;
+
+    if (ent->collLev == k_XENT_COLLLEV_MODEL) {
+        U32 result = FALSE;
+
+        switch (ent->bound.type) {
+        case k_XBOUNDTYPE_SPHERE: {
+            F32 oldrad = ent->bound.sph.r;
+            ent->bound.sph.r += sws->radius;
+            result = xRayHitsSphereFast(ray, &ent->bound.sph);
+            ent->bound.sph.r = oldrad;
+        }
+            break;
+        case k_XBOUNDTYPE_BOX: {
+            xBox tmpbox;
+            tmpbox.upper.x = ent->bound.box.box.upper.x + sws->radius,
+            tmpbox.upper.y = ent->bound.box.box.upper.y + sws->radius,
+            tmpbox.upper.z = ent->bound.box.box.upper.z + sws->radius,
+            tmpbox.lower.x = ent->bound.box.box.lower.x - sws->radius,
+            tmpbox.lower.y = ent->bound.box.box.lower.y - sws->radius,
+            tmpbox.lower.z = ent->bound.box.box.lower.z - sws->radius;
+            result = xRayHitsBoxFast(ray, &tmpbox);
+        }
+            break;
+        case k_XBOUNDTYPE_OBB: {
+            xBox tmpbox;
+            xRay3 lr;
+            xMat3x3 mn;
+            F32 ms = xVec3Length(&ent->bound.mat->right);
+            xMat3x3Normalize(&mn, ent->bound.mat);
+            xMat4x3Tolocal(&lr.origin, ent->bound.mat, &ray->origin);
+            xMat3x3Tolocal(&lr.dir, &mn, &ray->dir);
+            lr.max_t = ray->max_t / ms,
+            lr.min_t = ray->min_t / ms,
+            lr.flags = ray->flags,
+            tmpbox.upper.x = ent->bound.box.box.upper.x + sws->radius / ms,
+            tmpbox.upper.y = ent->bound.box.box.upper.y + sws->radius / ms,
+            tmpbox.upper.z = ent->bound.box.box.upper.z + sws->radius / ms,
+            tmpbox.lower.x = ent->bound.box.box.lower.x - sws->radius / ms,
+            tmpbox.lower.y = ent->bound.box.box.lower.y - sws->radius / ms,
+            tmpbox.lower.z = ent->bound.box.box.lower.z - sws->radius / ms;
+            result = xRayHitsBoxFast(&lr, &tmpbox);
+        }
+            break;
+        }
+
+        if (result == FALSE) {
+            return;
+        }
+
+        xModelInstance* collmod = ent->collModel ? ent->collModel : ent->model;
+
+        if (collmod->Flags & ModelInstance_AnimColl) {
+            xModelAnimCollApply(*collmod);
+        }
+
+        if (xSweptSphereToModel(sws, collmod->Data, collmod->Mat)) {
+            sSweptSphereEntFound = TRUE;
+            if (sws->curdist < testdist) {
+                sws->mptr = ent->model;
+                sws->oid = ent->id;
+                sws->optr = ent;
+            }
+        }
+
+        if (collmod->Flags & ModelInstance_AnimColl) {
+            xModelAnimCollRestore(*collmod);
+        }
+    } else {
+        switch (ent->bound.type) {
+        case k_XBOUNDTYPE_SPHERE:
+            if (xSweptSphereToSphere(sws, &ent->bound.sph)) {
+                sSweptSphereEntFound = TRUE;
+                if (sws->curdist < testdist) {
+                    sws->mptr = ent->model;
+                    sws->oid = ent->id;
+                    sws->optr = ent;
+                }
+            }
+            break;
+        case k_XBOUNDTYPE_BOX:
+            if (xSweptSphereToBox(sws, &ent->bound.box.box)) {
+                sSweptSphereEntFound = TRUE;
+                if (sws->curdist < testdist) {
+                    sws->mptr = ent->model;
+                    sws->oid = ent->id;
+                    sws->optr = ent;
+                }
+            }
+            break;
+        case k_XBOUNDTYPE_OBB:
+            if (xSweptSphereToOBB(sws, &ent->bound.box.box, ent->bound.mat)) {
+                sSweptSphereEntFound = TRUE;
+                if (sws->curdist < testdist) {
+                    sws->mptr = ent->model;
+                    sws->oid = ent->id;
+                    sws->optr = ent;
+                }
+            }
+            break;
+        }
+    }
+#else
     sSweptSphereEntFound |= xSweptSphereToEnt(sws, ent, ray);
+#endif
 }
 
 #define xSweptSphereInitRay(ray, sws)                                                             \
@@ -788,6 +1104,7 @@ MACRO_START                                                                     
 }                                                                                                 \
 MACRO_STOP
 
+#if !IN_JUL19
 S32 xSweptSphereToEnt(xSweptSphere* sws, xEnt* ent)
 {
     xRay3 ray;
@@ -910,12 +1227,15 @@ S32 xSweptSphereToEnt(xSweptSphere* sws, xEnt* ent, xRay3* ray)
 
     return FALSE;
 }
+#endif
 
 S32 xSweptSphereToScene(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collType, S32 penby)
 {
+#if !IN_JUL19
     if (sws->curdist < 0.0001f) {
         return FALSE;
     }
+#endif
 
     sSweptSphereEntFound = FALSE;
     sSweptSphereMover = mover;
@@ -934,6 +1254,36 @@ S32 xSweptSphereToScene(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collType,
     xRayHitsGrid(&colls_grid, sc, &ray, SweptSphereHitsEntCB, &sws->qcd, sws);
     xRayHitsGrid(&colls_oso_grid, sc, &ray, SweptSphereHitsEntCB, &sws->qcd, sws);
     xRayHitsGrid(&npcs_grid, sc, &ray, SweptSphereHitsEntCB, &sws->qcd, sws);
+
+    return sSweptSphereEntFound || envcollfound;
+}
+
+S32 xSweptSphereToNonMoving(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collType, S32 penby)
+{
+    sSweptSphereEntFound = FALSE;
+    sSweptSphereMover = mover;
+    sSweptSphereCollType = collType;
+    sSweptSpherePenby = penby;
+
+    S32 envcollfound = xSweptSphereToEnv(sws, sc->env);
+
+    xVec3 diff;
+    diff = sws->end - sws->start;
+    if (diff.length() <= EPSILON) {
+        return envcollfound;
+    }
+
+    xRay3 ray = { 0 };
+    xSweptSphereInitRay(ray, sws);
+    if (!(ray.flags & XRAY3_USE_MIN)) {
+        ray.flags |= XRAY3_USE_MIN;
+        ray.min_t = 0.0f;
+    }
+
+    sSweptSphereIgnoreMovers = TRUE;
+    xRayHitsGrid(&colls_grid, sc, &ray, SweptSphereHitsEntCB, &sws->qcd, sws);
+    xRayHitsGrid(&colls_oso_grid, sc, &ray, SweptSphereHitsEntCB, &sws->qcd, sws);
+    sSweptSphereIgnoreMovers = FALSE;
 
     return sSweptSphereEntFound || envcollfound;
 }
@@ -984,3 +1334,10 @@ S32 xSweptSphereToNPC(xSweptSphere* sws, xScene* sc, xEnt* mover, U8 collType, S
 
     return sSweptSphereEntFound;
 }
+
+#if IN_JUL19
+DECOMP_FORCEBLOCK((xSweptSphere* sws, const xVec3& c) {
+    sws->SetContactSphereSpace(c);
+    sws->SetContactSphereSpace();
+})
+#endif
