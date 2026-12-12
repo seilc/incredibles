@@ -282,6 +282,7 @@ void zElastiGirlPlayer::Init(xEntAsset* asset)
     swingCam.create();
     swingCam.yawSpeed = 2.0f;
     swingCam.unlockedLag = 1.0f;
+#if !IN_JUL19
     swingCam.pref[0].dist = 5.0f;
     swingCam.pref[0].height = 3.0f;
     swingCam.pref[0].pitchCorrect = 0.2f;
@@ -298,6 +299,7 @@ void zElastiGirlPlayer::Init(xEntAsset* asset)
     swingCam.heightSpeed = 1.0f;
     swingCam.lockFactorSpeed = 3.0f;
     swingCam.unlockFactorSpeed = 1.0f;
+#endif
     swingCam.cfg_common.blend_time = 0.5f;
     swingCam.camSwingFlags = k_ZCAMSWING_UNLOCKED;
 
@@ -754,7 +756,9 @@ bool zElastiGirlPlayer::CollisionResponse(const xVec3&, const SphereCollisionRes
 S32 zElastiGirlPlayer::SwingUpdate(F32 mag, F32 angle, F32 dt)
 {
     if (!currGrapple || !egirlFlags.swinging) {
+#if !IN_JUL19
         swingCam.smooth_pref_factor(0.0f, dt);
+#endif
         return 0;
     }
 
@@ -935,7 +939,9 @@ S32 zElastiGirlPlayer::SwingUpdate(F32 mag, F32 angle, F32 dt)
 
     xVec3Copy(&grapLastPos, &grapPos);
     xVec3Sub(&frame->dpos, &pos, &frame->mat.pos);
+#if !IN_JUL19
     swingCam.set_pref_factor(&targUp, dt);
+#endif
     return 1;
 }
 

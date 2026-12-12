@@ -183,6 +183,7 @@ void zMrIncrediblePlayer::Init(xEntAsset* asset)
     swingCam.create();
     swingCam.yawSpeed = 2.0f;
     swingCam.unlockedLag = 1.0f;
+#if !IN_JUL19
     swingCam.pref[0].dist = 5.0f;
     swingCam.pref[0].height = 3.0f;
     swingCam.pref[0].pitchCorrect = 0.2f;
@@ -199,6 +200,7 @@ void zMrIncrediblePlayer::Init(xEntAsset* asset)
     swingCam.heightSpeed = 1.0f;
     swingCam.lockFactorSpeed = 3.0f;
     swingCam.unlockFactorSpeed = 1.0f;
+#endif
     swingCam.cfg_common.blend_time = 0.5f;
     swingCam.camSwingFlags = k_ZCAMSWING_UNLOCKED;
 
@@ -2631,7 +2633,9 @@ S32 zMrIncrediblePlayer::SwingUpdate(F32 mag, F32 angle, F32 dt)
         if (lastHangTimer > 0.0f) {
             lastHangTimer -= dt;
         }
+#if !IN_JUL19
         swingCam.smooth_pref_factor(0.0f, dt);
+#endif
         return 0;
     }
 
@@ -2646,7 +2650,9 @@ S32 zMrIncrediblePlayer::SwingUpdate(F32 mag, F32 angle, F32 dt)
     xVec3Sub(&disp, &hangObj->handle, &pivot);
     xVec3Normalize(&disp, &disp);
     xVec3Inv(&targUp, &disp);
+#if !IN_JUL19
     swingCam.set_pref_factor(&targUp, dt);
+#endif
 
     xVec3 dir;
     xVec3Init(&dir, isin(angle), 0.0f, icos(angle));

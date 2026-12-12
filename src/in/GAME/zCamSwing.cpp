@@ -14,6 +14,9 @@ void zCamSwing::create()
     coord_type = XCAM_COORD_CYLINDER;
     orient_type = XCAM_ORIENT_EULER;
     cfg_common.priority = 129;
+#if IN_JUL19
+    xVec3Copy(&coord.cylinder.origin, (xVec3*)&ZPLAYER->model->Mat->pos);
+#else
     get_target(&coord.cylinder.origin);
     losbar.cfg.rail_ymin = 0.0f;
     losbar.cfg.rail_ymax = 0.0f;
@@ -21,8 +24,10 @@ void zCamSwing::create()
     losbar.cfg.compress_bar_radius = 0.2f;
     losbar.cfg.compress_ball_radius = 0.495f;
     losbar.cfg.compress_dist_min = 1.0f;
+#endif
 }
 
+#if !IN_JUL19
 void zCamSwing::get_target(xVec3* target)
 {
     xVec3Copy(target, (xVec3*)&ZPLAYER->model->Mat->pos);
@@ -163,10 +168,21 @@ F32 zCamSwing::get_pitchCorrect()
     }
     return pitchCorrect;
 }
+#endif
 
 void zCamSwing::start()
 {
     xCam::start();
+#if IN_JUL19
+    xVec3 dir; // GUESSED NAME
+    xVec3Inv(&dir, &mat.at);
+    coord.cylinder.theta = xatan2(dir.x, dir.z);
+    orient.euler.yaw = coord.cylinder.theta + M_PI;
+    if (orient.euler.yaw > M_PI) {
+        orient.euler.yaw -= 2.0f * M_PI;
+    }
+    xVec3Copy(&coord.cylinder.origin, (xVec3*)&ZPLAYER->model->Mat->pos);
+#else
     prefFactor = 0.0f;
     refresh_from_other_mat();
     heightOffset = coord.cylinder.height - pref[0].height;
@@ -174,16 +190,23 @@ void zCamSwing::start()
     refresh_mat();
     losbar.reset(coord.cylinder.origin, mat.pos);
     cfg_common.priority = 129;
+#endif
 }
 
 void zCamSwing::update(xScene&, F32 dt)
 {
+#if IN_JUL19
+    xVec3 delta;
+    xVec3Sub(&delta, (xVec3*)&ZPLAYER->model->Mat->pos, &coord.cylinder.origin);
+    xVec3Copy(&coord.cylinder.origin, (xVec3*)&ZPLAYER->model->Mat->pos);
+#else
     xVec3 target;
     get_target(&target);
 
     xVec3 delta;
     xVec3Sub(&delta, &target, &coord.cylinder.origin);
     xVec3Copy(&coord.cylinder.origin, &target);
+#endif
 
     coord.cylinder.theta += yawSpeed * analog.offset.x * dt;
     if (coord.cylinder.theta > M_PI) {
@@ -192,6 +215,7 @@ void zCamSwing::update(xScene&, F32 dt)
         coord.cylinder.theta += 2.0f * M_PI;
     }
 
+#if !IN_JUL19
     zCamSwingPrefs prefs;
     get_height_and_dist(&prefs);
 
@@ -220,6 +244,7 @@ void zCamSwing::update(xScene&, F32 dt)
         }
     }
     coord.cylinder.dist = prefs.dist + distOffset;
+#endif
 
     if (camSwingFlags & k_ZCAMSWING_UNLOCKED) {
         xVec3 offset;
@@ -245,6 +270,7 @@ void zCamSwing::update(xScene&, F32 dt)
 
     refresh_mat();
 
+#if !IN_JUL19
     losbar.begin_update(coord.cylinder.origin);
     losbar.precollide();
     losbar.stern_loc = mat.pos;
@@ -259,4 +285,5 @@ void zCamSwing::update(xScene&, F32 dt)
     heightOffset = coord.cylinder.height - prefs.height;
     distOffset = coord.cylinder.dist - prefs.dist;
     refresh_mat();
+#endif
 }

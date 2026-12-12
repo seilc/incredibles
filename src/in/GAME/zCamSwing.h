@@ -4,6 +4,7 @@
 #include "xCam.h"
 #include "xCamSupport.h"
 
+#if !IN_JUL19
 struct zCamSwingPrefs
 {
     F32 height;
@@ -11,6 +12,7 @@ struct zCamSwingPrefs
     F32 pitchCorrect;
     F32 targetHeight;
 };
+#endif
 
 // zCamSwing::camSwingFlags
 #define k_ZCAMSWING_UNLOCKED 0x1
@@ -19,9 +21,12 @@ class zCamSwing : public xCam
 {
 public:
     S32 camSwingFlags;
+#if !IN_JUL19
     F32 prefFactor;
+#endif
     F32 yawSpeed;
     F32 unlockedLag;
+#if !IN_JUL19
     zCamSwingPrefs pref[3];
     F32 distOffset;
     F32 distSpeed;
@@ -40,6 +45,7 @@ public:
     void get_height_and_dist(zCamSwingPrefs* prefs);
     F32 get_targetHeight();
     F32 get_pitchCorrect();
+#endif
 
     virtual void create();
     virtual void start();
