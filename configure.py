@@ -669,7 +669,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zDispatcher.cpp"),
             GameObject(Matching, "in/GAME/zDuplicator.cpp"),
             GameObject(Matching, "in/GAME/zEGenerator.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zElastiGirlPlayer.cpp"),
+            GameObject(Matching, "in/GAME/zElastiGirlPlayer.cpp"),
             GameObject(Matching, "in/GAME/zEnt.cpp"),
             GameObject(Matching, "in/GAME/zEntButton.cpp"),
             GameObject(Matching, "in/GAME/zEntHangable.cpp"),

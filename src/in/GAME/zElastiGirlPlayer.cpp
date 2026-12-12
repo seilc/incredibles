@@ -83,12 +83,15 @@ static F32 sRetractVel = 17.5f;
 static F32 sMinHoldMag = 0.5f;
 static F32 sKickOutVel = 6.0f;
 static F32 sKickUpVel = 9.0f;
+#if !IN_JUL19
 static U8 sGrappleReticleRed = 125;
 static U8 sGrappleReticleGreen = 225;
 static U8 sGrappleReticleBlue = 100;
+#endif
 static xVec3 sRetractPos = { -0.15f, 2.5f, 1.0f };
 static F32 sNPCRotSpeed = 2.0f * M_PI;
 static F32 sNPCPrefAng = M_PI_2;
+static F32 sNPCTossBackAng = 2.6012f;
 static F32 sNPCTossForwardAng = 0.5404f;
 static F32 sGrabRotSpeed = M_PI;
 static F32 sMaxTargetDist = 20.0f;
@@ -193,12 +196,14 @@ void zElastiGirlPlayer::Init(xEntAsset* asset)
 {
     zCommonPlayer::Init(asset);
 
+#if !IN_JUL19
     if (globals.sceneCur->sceneID == IDTAG('B','M','0','1')) {
         new zIncrediSlam;
         new zIncrediSlam;
     }
 
     InitAtomicRenderOrder();
+#endif
 
     collisionMasterRadius = 0.53f;
 
@@ -282,7 +287,11 @@ void zElastiGirlPlayer::Init(xEntAsset* asset)
     swingCam.create();
     swingCam.yawSpeed = 2.0f;
     swingCam.unlockedLag = 1.0f;
-#if !IN_JUL19
+#if IN_JUL19
+    swingCam.orient.euler.pitch = 0.075f;
+    swingCam.coord.cylinder.dist = 5.0f;
+    swingCam.coord.cylinder.height = 2.0f;
+#else
     swingCam.pref[0].dist = 5.0f;
     swingCam.pref[0].height = 3.0f;
     swingCam.pref[0].pitchCorrect = 0.2f;
@@ -310,14 +319,22 @@ void zElastiGirlPlayer::Init(xEntAsset* asset)
     rightFoot.bone = 61;
     xVec3Init(&rightFoot.lockPos, 0.0f, 0.0f, 0.0f);
 
+#if IN_JUL19
+    hAttackSpinLoopGroup = xSndMgrGetSoundGroup(xStrHash("Spin_Loop"));
+    hAttackWheelLoopGroup = xSndMgrGetSoundGroup(xStrHash("Wheel_Loop"));
+    hAttackSpinLoop = ISNDHANDLE_INVALID;
+    hAttackWheelLoop = ISNDHANDLE_INVALID;
+#else
     hSwingGrabReleaseGroup = xSndMgrGetSoundGroup(xStrHash("EG_Swing_Grab_Release_SGRP"));
     hSwingForwardGroup = xSndMgrGetSoundGroup(xStrHash("EG_Swing_Forward_sgrp"));
     hSwingBackGroup = xSndMgrGetSoundGroup(xStrHash("EG_Swing_Back_sgrp"));
+#endif
 
     spinInfo.numSpins = 0;
     spinInfo.maxSpins = 1;
 }
 
+#if !IN_JUL19
 void zElastiGirlPlayer::InitAtomicRenderOrder()
 {
     atomics_count = 0;
@@ -344,6 +361,7 @@ void zElastiGirlPlayer::InitAtomicRenderOrder()
         param = zParamGetNext(param, &size);
     }
 }
+#endif
 
 void zElastiGirlPlayer::SceneSetup()
 {
@@ -363,7 +381,9 @@ void zElastiGirlPlayer::Reset()
     lastTarget = NULL;
     spinInfo.numSpins = 0;
     spinInfo.maxSpins = 1;
+#if !IN_JUL19
     currGrapple = NULL;
+#endif
 
     xModelInstance* hair = GetAtomic(eEA_Hair);
     hair->sortBias = -2;
@@ -377,9 +397,15 @@ void zElastiGirlPlayer::BoundUpdate(xVec3*)
 
     GetBonePos(&extraSpheres[0].center, 8, &g_O3, (xMat4x3*)model->Mat);
     extraSpheres[0].r = 0.4f;
+#if IN_JUL19
+    if (extraSpheres[0].center.y < bound.sph.center.y) {
+        extraSpheres[0].center.y = bound.sph.center.y;
+    }
+#else
     if (extraSpheres[0].center.y - extraSpheres[0].r < bound.sph.center.y - bound.sph.r) {
         extraSpheres[0].center.y = extraSpheres[0].r + (bound.sph.center.y - bound.sph.r);
     }
+#endif
 
     numExtraSpheres = 1;
 
@@ -405,6 +431,7 @@ void zElastiGirlPlayer::BoundUpdate(xVec3*)
     zGridUpdateEnt(this);
 }
 
+#if !IN_JUL19
 void zElastiGirlPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget,
                                     U32 toParamWidgetID)
 {
@@ -416,6 +443,7 @@ void zElastiGirlPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam
 
     zCommonPlayer::HandleEvent(from, toEvent, toParam, toParamWidget, toParamWidgetID);
 }
+#endif
 
 void zElastiGirlPlayer::Update(F32 dt)
 {
@@ -454,20 +482,32 @@ void zElastiGirlPlayer::Update(F32 dt)
 
         if (Get_needStandUpSpeed()) {
             upSpeed = 2.0f * M_PI;
+#if IN_JUL19
+            Set_needStandUpSpeed(false);
+#else
             Clear_needStandUpSpeed();
+#endif
         }
     }
 
     if (egirlFlags.swinging && !swingCam.started()) {
+#if IN_JUL19
+        zCamAdd(swingCam, false);
+#else
         swingCam.cfg_common.priority = 0x82;
         zCamAdd(swingCam, fpCam.started());
+#endif
     }
 
     grappleTarget = FindGrappleTarget();
 
+#if IN_JUL19
+    if (grabTarget) {
+#else
     bool canTarget = (xEntGetAnimFlags(this) & 0xF) != 4;
 
     if (grabTarget && canTarget) {
+#endif
         if (egirlFlags.grabbing != 3) {
             xVec3 retPos;
             if (grabTarget->baseType == eBaseTypeNPC) {
@@ -496,7 +536,11 @@ void zElastiGirlPlayer::Update(F32 dt)
             zReticle_ActiveOff();
             lastTarget = NULL;
         }
+#if IN_JUL19
+    } else if (punchTarget) {
+#else
     } else if (punchTarget && canTarget) {
+#endif
         xVec3 retPos;
         xVec3Copy(&retPos, xBoundCenter(&punchTarget->bound));
 
@@ -533,12 +577,14 @@ void zElastiGirlPlayer::Update(F32 dt)
     Update_Control();
 }
 
+#if !IN_JUL19
 void zElastiGirlPlayer::AttackHit(bool hitEnv)
 {
     if (!hitEnv || !(xEntGetAnimFlags(this) & 0x800)) {
         RumbleForDamage(GetCombat()->runningAttack->damage);
     }
 }
+#endif
 
 S32 zElastiGirlPlayer::CalcTangentPoint(xVec3* result, xVec3* p, xVec3* vel, xVec3* center, F32 radius)
 {
@@ -702,11 +748,18 @@ F32 zElastiGirlPlayer::CalcSwingLerp(xVec3* pos, F32 mag)
         factor = 1.0f;
     }
 
+#if IN_JUL19
+    factor = factor * (highLim - lowLim) + lowLim;
+
+    drivingLerp = LerpTableEval(factor, drivingLerpTable, 12);
+    reactionLerp = LerpTableEval(factor, reactionLerpTable, 12);
+#else
     lastLerp = currLerp;
     currLerp = factor * (highLim - lowLim) + lowLim;
 
     drivingLerp = LerpTableEval(currLerp, drivingLerpTable, 12);
     reactionLerp = LerpTableEval(currLerp, reactionLerpTable, 12);
+#endif
 
     drivingLerp = 1.0f + (drivingLerp - 1.0f) * driveMult;
     reactionLerp = 1.0f + (reactionLerp - 1.0f) * reactMult;
@@ -931,6 +984,7 @@ S32 zElastiGirlPlayer::SwingUpdate(F32 mag, F32 angle, F32 dt)
             model->Anim->Single->Blend->BilinearLerp[0] += lerpVel * dt;
             sForcedLerp = model->Anim->Single->BilinearLerp[0];
 
+#if !IN_JUL19
             if (lastLerp <= 0.575f * M_PI && lastLerp > 0.575f * M_PI - M_PI_2 && currLerp > 0.575f * M_PI &&
                 currLerp < 0.575f * M_PI + M_PI_2) {
                 xSndMgrPlay(hSwingBackGroup, 0x800, NULL, NULL, this);
@@ -938,6 +992,7 @@ S32 zElastiGirlPlayer::SwingUpdate(F32 mag, F32 angle, F32 dt)
                        currLerp < 1.575f * M_PI + M_PI_2) {
                 xSndMgrPlay(hSwingForwardGroup, 0x800, NULL, NULL, this);
             }
+#endif
         }
     }
 
@@ -991,6 +1046,12 @@ struct zElastigirlTargetCB
             }
         } else {
             grab = false;
+#if IN_JUL19
+            zDestructible* dest = zDestructibleGetFromEntity(&ent);
+            if (dest && (dest->hit_filter & 0x2) && dest->cur_hit_pts < dest->hit_pts) {
+                valid = true;
+            }
+#endif
             if (ent.moreFlags & k_MORE_FLAGS_THROWABLE) {
                 valid = true;
                 grab = true;
@@ -998,6 +1059,7 @@ struct zElastigirlTargetCB
                 valid = true;
             }
 
+#if !IN_JUL19
             zDestructible* dest = zDestructibleGetFromEntity(&ent);
             if (dest) {
                 if ((dest->hit_filter & 0x1002) && dest->cur_hit_pts < dest->hit_pts) {
@@ -1006,6 +1068,7 @@ struct zElastigirlTargetCB
                     valid = false;
                 }
             }
+#endif
         }
 
         if (!valid) {
@@ -1120,16 +1183,49 @@ void zElastiGirlPlayer::FindGrabTarget()
 
     if (grabTarget && grabTarget->baseType == eBaseTypeNPC) {
         npcGrabBone = ((zNPC::common*)grabTarget)->grabOffset(&npcGrabOffset);
+#if !IN_JUL19
     } else if (punchTarget && punchTarget->baseType == eBaseTypeNPC) {
         npcGrabBone = ((zNPC::common*)punchTarget)->grabOffset(&npcGrabOffset);
+#endif
     }
 }
 
 void zElastiGirlPlayer::FindThrowTargets()
 {
+#if IN_JUL19
+    xVec3* newTarget = throwTargetPos;
+    xEnt* newTargetEnt = throwTarget;
+    bool lobAtMe = egirlFlags.throwTargetLob;
+#endif
     zThrowableSystemTarget targets[32];
 
     S32 numTargets = zThrowableSystemFindTargets(grabTarget, (xVec3*)&model->Mat->at, targets, throwTarget, 32);
+#if IN_JUL19
+    if (newTarget) {
+        S32 currentTarget;
+        for (currentTarget = 0; currentTarget < numTargets; currentTarget++) {
+            if (targets[currentTarget].ent == newTargetEnt) {
+                break;
+            }
+        }
+
+        if (currentTarget >= numTargets) {
+            newTarget = NULL;
+            newTargetEnt = NULL;
+            lobAtMe = false;
+        }
+    }
+
+    if (!newTarget && numTargets > 0) {
+        newTarget = (xVec3*)targets[0].target;
+        newTargetEnt = (xEnt*)targets[0].ent;
+        lobAtMe = targets[0].lobAtMe;
+    }
+
+    throwTargetPos = newTarget;
+    throwTarget = newTargetEnt;
+    egirlFlags.throwTargetLob = lobAtMe;
+#else
     if (numTargets > 0) {
         throwTargetPos = (xVec3*)targets[0].target;
         throwTarget = (xEnt*)targets[0].ent;
@@ -1139,6 +1235,7 @@ void zElastiGirlPlayer::FindThrowTargets()
         throwTarget = NULL;
         egirlFlags.throwTargetLob = false;
     }
+#endif
 }
 
 void zElastiGirlPlayer::GrabUpdate(F32 dt)
@@ -1268,6 +1365,7 @@ void zElastiGirlPlayer::GrabEndUpdate(F32 dt)
     }
 }
 
+#if !IN_JUL19
 void zElastiGirlPlayer::StopGrabbing()
 {
     if (grabTarget && egirlFlags.grabbing) {
@@ -1291,6 +1389,7 @@ bool zElastiGirlPlayer::Damage(const zCombatDamageInfo& damageInfo)
     }
     return zCommonPlayer::Damage(damageInfo);
 }
+#endif
 
 void zElastiGirlPlayer::StretchRangeUpdate(F32 dt)
 {
@@ -1338,6 +1437,7 @@ void zElastiGirlPlayer::EndUpdate(F32 dt)
     GrabEndUpdate(dt);
 }
 
+#if !IN_JUL19
 namespace {
 
 const S32 headBones[] = { 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, -1 };
@@ -1348,6 +1448,7 @@ S32* zElastiGirlPlayer::GetHeadBones()
 {
     return (S32*)headBones;
 }
+#endif
 
 void zElastiGirlPlayer::Render()
 {
@@ -1428,16 +1529,34 @@ void zElastiGirlPlayer::AddStates(xAnimTable* table)
     zCommonPlayer::AddStates(table);
 
     xAnimTableNewStateMany(table, "JumpStart01", 2, AnimState_EndTransition, 0xC004, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#if IN_JUL19
+    xAnimTableNewState(table, "JumpStart04", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+    xAnimTableNewState(table, "JumpStart06", AnimState_EndTransition, 0xC004, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#endif
     xAnimTableNewStateMany(table, "Fall01", 2, AnimState_EndTransition, 0xC004, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#if IN_JUL19
+    xAnimTableNewState(table, "Fall04", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#endif
     xAnimTableNewStateMany(table, "FallHigh01", 2, AnimState_EndLoop, 0xC004, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#if IN_JUL19
+    xAnimTableNewState(table, "FallHigh04", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+    xAnimTableNewState(table, "FallHigh06", AnimState_EndLoop, 0xC004, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+    xAnimTableNewState(table, "SlideSlide01", AnimState_EndLoop, 0x120, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+    xAnimTableNewState(table, "SlideStart01", AnimState_EndTransition, 4, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+    xAnimTableNewState(table, "SlideLand01", AnimState_EndTransition, 0x100, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#endif
     xAnimTableNewState(table, "HitFront01", AnimState_EndTransition, 0x200040, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "HitBack01", AnimState_EndTransition, 0x200040, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "LaunchFront01", AnimState_EndLoop, 0x200040, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "LaunchBack01", AnimState_EndLoop, 0x200040, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "LaunchLandFront01", AnimState_EndTransition, 0x200040, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "LaunchLandBack01", AnimState_EndTransition, 0x200040, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#if IN_JUL19
+    xAnimTableNewStateMany(table, "Death01", 3, AnimState_EndStop, 0x240, 1.0f, NULL, NULL, 0.0f, NULL, NULL, zCombatHitChooser);
+#else
     xAnimTableNewStateMany(table, "Death01", 2, AnimState_EndStop, 0x240, 1.0f, NULL, NULL, 0.0f, NULL, NULL, zCombatHitChooser);
     xAnimTableNewState(table, "Death03", AnimState_EndLoop, 0x240, 1.0f, NULL, NULL, 0.0f, NULL, NULL, zCombatHitChooser);
+#endif
     xAnimTableNewState(table, "DeathLandFront01", AnimState_EndStop, 0x240, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "DeathLandBack01", AnimState_EndStop, 0x240, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "FirstPerson01", AnimState_EndLoop, 0x40, 1.0f, NULL, NULL, 0.0f, NULL, NULL, anLimbPicker);
@@ -1468,11 +1587,19 @@ void zElastiGirlPlayer::AddStates(xAnimTable* table)
     xAnimTableNewState(table, "AttackButterfly01", AnimState_EndTransition, 0x4000008, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "AttackCartwheel01", AnimState_EndTransition, 0x4000008, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "AttackBackThrust01", AnimState_EndTransition, 0x4000008, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#if IN_JUL19
+    xAnimTableNewState(table, "AttackWheelIntro01", AnimState_EndTransition, 0x4000008, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+    xAnimTableNewState(table, "AttackWheelLoop01", AnimState_EndLoop, 0x8002008, 1.0f, NULL, NULL, 0.0f, NULL, NULL, anWheelBefore);
+    xAnimTableNewState(table, "AttackWheelOutro01", AnimState_EndTransition, 0x8002008, 1.0f, NULL, NULL, 0.0f, NULL, NULL, anWheelEndBefore);
+    xAnimTableNewState(table, "AttackWheelIntro02", AnimState_EndTransition, 0x4000008, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+    xAnimTableNewState(table, "AttackWheelOutro02", AnimState_EndTransition, 0x8002008, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#else
     xAnimTableNewState(table, "AttackWheelIntro01", AnimState_EndTransition, 0x4000808, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "AttackWheelLoop01", AnimState_EndLoop, 0x8002808, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "AttackWheelOutro01", AnimState_EndTransition, 0x8002808, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "AttackWheelIntro02", AnimState_EndTransition, 0x4000808, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "AttackWheelOutro02", AnimState_EndTransition, 0x8002808, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#endif
     xAnimTableNewState(table, "AttackJumpFlip01", AnimState_EndTransition, 0x4000009, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "AttackJumpStomp01", AnimState_EndLoop, 0x8002009, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "AttackJumpLand01", AnimState_EndTransition, 0x8000040, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
@@ -1490,6 +1617,9 @@ void zElastiGirlPlayer::AddStates(xAnimTable* table)
     xAnimTableNewState(table, "GrabExtendBegin01", AnimState_EndTransition, 0x40, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "GrabExtendLoop01", AnimState_EndLoop, 0x40, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "GrabRetract01", AnimState_EndTransition, 0x40, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#if IN_JUL19
+    xAnimTableNewState(table, "GrabTossBack01", AnimState_EndTransition, 0x40, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#endif
     xAnimTableNewState(table, "GrabTossBackRecover01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "GrabTossForward01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "GrabTossForwardRecover01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
@@ -1514,16 +1644,34 @@ void zElastiGirlPlayer::AddTransitions(xAnimTable* table)
     xAnimTableNewTransition(table, "Land# LandHigh02", "Run02", anRunEnemyCheck, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
     xAnimTableNewTransition(table, "Land# LandHigh02", "Move01", anSlipCheck, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 1100, 0, 0.0f);
     xAnimTableNewTransition(table, "LandHigh01", "LandHigh02", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+#if IN_JUL19
+    xAnimTableNewTransition(table, "Idle* Walk# Move# Run#", "JumpStart04", anJumpSpringCheck, NULL, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "JumpStart04", "Fall04", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+#endif
     xAnimTableNewTransition(table, "Walk# Move#", "Fall01", anFallCheck, NULL, 0, 0, 0.0f, 0.0f, 1000, 0, 0.1f);
     xAnimTableNewTransition(table, "Run#", "Fall02", anFallCheck, NULL, 0, 0, 0.0f, 0.0f, 1000, 0, 0.1f);
+#if IN_JUL19
+    xAnimTableNewTransition(table, "LedgeUp01", "Idle01", anIdleNormalCheck, anLedgeFinishCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.05f);
+    xAnimTableNewTransition(table, "LedgeUp01", "Idle03", anIdleEnemyCheck, anLedgeFinishCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.05f);
+    xAnimTableNewTransition(table, "LedgeUp01", "Walk01", anWalkNormalCheck, anLedgeFinishCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.05f);
+    xAnimTableNewTransition(table, "LedgeUp01", "Walk02", anWalkEnemyCheck, anLedgeFinishCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.05f);
+    xAnimTableNewTransition(table, "LedgeUp01", "Run01", anRunNormalCheck, anLedgeFinishCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.05f);
+    xAnimTableNewTransition(table, "LedgeUp01", "Run02", anRunEnemyCheck, anLedgeFinishCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.05f);
+    xAnimTableNewTransition(table, "LedgeUp01", "Move01", anSlipCheck, anLedgeFinishCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1100, 0, 0.05f);
+#endif
     xAnimTableNewTransition(table, "Idle* Fall* Jump* Land* Attack* FirstPerson01 Grab* Hit*", "Death01", anDeathCheck, anEGirlDeathCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
 #if !IN_JUL19
     xAnimTableNewTransition(table, "<*;Death#>", "Death03", anInfiniteFallDeathCheck, anEGirlDeathCB, 0, 0, 0.0f, 0.0f, 1100, 0, 0.15f);
 #endif
     xAnimTableNewTransition(table, "Walk# Run# Hit* Move#", "Death02", anDeathCheck, anEGirlDeathCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
     xAnimTableNewTransition(table, "Grapple*", "Death01", anDeathCheck, anEGirlDeathCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
+#if IN_JUL19
+    xAnimTableNewTransition(table, "Idle* Fall* Jump* Land* Walk# Move# Run# Attack* FirstPerson01 LaunchLand* Grab*", "HitFront01", anHitFrontCheck, anEGirlTakeDamageCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
+    xAnimTableNewTransition(table, "Idle* Fall* Jump* Land* Walk# Move# Run# Attack* FirstPerson01 LaunchLand* Grab*", "HitBack01", anHitBackCheck, anEGirlTakeDamageCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
+#else
     xAnimTableNewTransition(table, "Idle* Fall* Jump* Land* Walk# Move# Run# Attack* FirstPerson01 LaunchLand* Grab* HitBack01", "HitFront01", anHitFrontCheck, anEGirlTakeDamageCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
     xAnimTableNewTransition(table, "Idle* Fall* Jump* Land* Walk# Move# Run# Attack* FirstPerson01 LaunchLand* Grab* HitFront01", "HitBack01", anHitBackCheck, anEGirlTakeDamageCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
+#endif
     xAnimTableNewTransition(table, "Idle* Fall* Jump* Land* Walk# Move# Run# Attack* Hit* LaunchBack01 FirstPerson01 Grab*", "LaunchFront01", anLaunchFrontCheck, anEGirlTakeDamageCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
     xAnimTableNewTransition(table, "Idle* Fall* Jump* Land* Walk# Move# Run# Attack* Hit* LaunchFront01 FirstPerson01 Grab*", "LaunchBack01", anLaunchBackCheck, anEGirlTakeDamageCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
     xAnimTableNewTransition(table, "LaunchFront01", "DeathLandFront01", anLandDeadCheck, anHitLandCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
@@ -1560,7 +1708,11 @@ void zElastiGirlPlayer::AddTransitions(xAnimTable* table)
     xAnimTableNewTransition(table, "LaunchLandBack01", "Move01", anSlipCheck, anHitCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1100, 0, 0.0f);
     xAnimTableNewTransition(table, "Idle* Walk# Run# Move# Land*", "FirstPerson01", anFirstPersonCheck, anFirstPersonCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
     xAnimTableNewTransition(table, "FirstPerson01", "Idle01", anFirstPersonCancelCheck, anFirstPersonCancelCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
+#if IN_JUL19
+    xAnimTableNewTransition(table, "FirstPerson01", "Turret01", anTurretStartCheck, anFirstPersonCancelCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+#else
     xAnimTableNewTransition(table, "<*;Turret01>", "Turret01", anTurretStartCheck, anEGirlEmergencyExitCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+#endif
     xAnimTableNewTransition(table, "FirstPerson01", "AttackPunchLongLeftBegin01", anFPPunchLeftCheck, NULL, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
     xAnimTableNewTransition(table, "FirstPerson01", "AttackPunchLongRightBegin01", anFPPunchRightCheck, NULL, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
     xAnimTableNewTransition(table, "Idle* Walk# Run# Move# Land* FirstPerson01", "GrappleExtend01", anGrappleExtendCheck, anGrappleExtendGroundCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
@@ -1574,6 +1726,10 @@ void zElastiGirlPlayer::AddTransitions(xAnimTable* table)
     xAnimTableNewTransition(table, "Grapple*", "LaunchFront01", anHitEitherFrontCheck, anEGirlTakeDamageCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
     xAnimTableNewTransition(table, "Grapple*", "LaunchBack01", anHitEitherBackCheck, anEGirlTakeDamageCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
     xAnimTableNewTransition(table, "Grapple*", "Fall01", anGrappleEndCheck, anGrappleEndCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
+#if IN_JUL19
+    xAnimTableNewTransition(table, "LedgeJumpUpCycle01", "FallHigh01", anJumpFallCheck, NULL, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
+    xAnimTableNewTransition(table, "LedgeJumpAway01", "FallHigh01", NULL, anLedgeJumpAwayDoneCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
+#endif
     xAnimTableNewTransition(table, "AttackPunchLeft01", "Idle01", anIdleNormalCheck, anIdleCB, AnimTransition_Default, 0, 0.0f, 0.0f, 900, 0, 0.15f);
     xAnimTableNewTransition(table, "AttackPunchLeft01", "Idle03", anIdleEnemyCheck, anIdleCB, AnimTransition_Default, 0, 0.0f, 0.0f, 900, 0, 0.15f);
     xAnimTableNewTransition(table, "AttackPunchLeft01", "Walk01", anWalkNormalCheck, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 900, 0, 0.15f);
@@ -1714,10 +1870,19 @@ void zElastiGirlPlayer::AddTransitions(xAnimTable* table)
     xAnimTableNewTransition(table, "Idle* Walk# Move# Run# Land# LandHigh02", "GrabExtendBegin01", anGrabBeginCheck, anGrabBeginCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f);
     xAnimTableNewTransition(table, "GrabExtendBegin01", "GrabExtendLoop01", NULL, anGrabExtendCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
     xAnimTableNewTransition(table, "GrabExtendLoop01", "GrabRetract01", anGrabRetractCheck, anGrabRetractCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.05f);
+#if IN_JUL19
+    xAnimTableNewTransition(table, "GrabRetract01", "GrabTossBack01", NULL, anGrabTossBackCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "GrabRetract01", "GrabTossForward01", anGrabTossForwardCheck, anGrabTossForwardCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "GrabTossBack01", "GrabTossBackRecover01", NULL, anGrabDoneBackCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+    xAnimTableNewTransition(table, "GrabTossBackRecover01", "Idle01", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+#else
     xAnimTableNewTransition(table, "GrabRetract01", "GrabTossForward01", NULL, anGrabTossForwardCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.0f);
+#endif
     xAnimTableNewTransition(table, "GrabTossForward01", "GrabTossForwardRecover01", NULL, anGrabDoneForwardCB, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.05f);
     xAnimTableNewTransition(table, "GrabTossForwardRecover01", "Idle01", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 1000, 0, 0.05f);
+#if !IN_JUL19
     xAnimTableNewTransition(table, "Grab*", "Idle01", anGrabIsNullCheck, anGrabIsNullCB, 0, 0, 0.0f, 0.0f, 1001, 0, 0.1f);
+#endif
     xAnimTableNewTransition(table, "Attack*", "GrabExtendBegin01", anGrabBeginCombatCheck, anGrabBeginCB, AnimTransition_HoldSpeed, 0, 0.0f, 0.15f, 1000, 0, 0.05f);
 }
 
@@ -1771,8 +1936,12 @@ zGrapplePoint* zElastiGirlPlayer::FindGrappleTarget()
             if (dot > bestdot &&
                 (dist < sSwingTargetRadius || (!(grapple->grap->flags & 0x2) && dist < sSwingReelTargetRadius))) {
                 xRayHitsSceneFlags(&scene, &ray, &coll, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV);
+#if IN_JUL19
+                if ((coll.flags & k_HIT_IT) && coll.optr != grapple->optr && ray.max_t - coll.dist > 0.5f) {
+#else
                 if ((coll.flags & k_HIT_IT) && (coll.optr != grapple->optr || (grapple->grap->flags & 0x4)) &&
                     ray.max_t - coll.dist > 0.5f) {
+#endif
                     continue;
                 }
 
@@ -1782,8 +1951,12 @@ zGrapplePoint* zElastiGirlPlayer::FindGrappleTarget()
         } else if (xVec3Dot(&disp, (xVec3*)&model->Mat->at) > 0.707f && dist < bestdist &&
                    (!(grapple->grap->flags & 0x2) || dist < sSwingTargetRadius)) {
             xRayHitsSceneFlags(&scene, &ray, &coll, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV);
+#if IN_JUL19
+            if ((coll.flags & k_HIT_IT) && coll.optr != grapple->optr && ray.max_t - coll.dist > 0.5f) {
+#else
             if ((coll.flags & k_HIT_IT) && (coll.optr != grapple->optr || (grapple->grap->flags & 0x4)) &&
                 ray.max_t - coll.dist > 0.5f) {
+#endif
                 continue;
             }
 
@@ -1854,7 +2027,9 @@ U32 zElastiGirlPlayer::FirstPersonCheck(xAnimTransition*, xAnimSingle*)
 
 U32 zElastiGirlPlayer::FirstPersonCB(xAnimTransition*, xAnimSingle*)
 {
+#if !IN_JUL19
     fpCam.cfg_common.priority = 0x82;
+#endif
     zCamAdd(fpCam, true);
     egirlFlags.firstPerson = 1;
     GetAtomic(eEA_Head)->Flags &= (U16)~ModelInstance_Render;
@@ -1881,7 +2056,11 @@ U32 zElastiGirlPlayer::FPPunchRightCheck(xAnimTransition*, xAnimSingle*)
 
 U32 zElastiGirlPlayer::FirstPersonCancelCheck(xAnimTransition*, xAnimSingle*)
 {
+#if IN_JUL19
+    return !globals.player.ControlOff && (globals.pad0->pressed & k_XPAD_L1);
+#else
     return (!globals.player.ControlOff && (globals.pad0->pressed & k_XPAD_L1)) || globals.player.ControlOff;
+#endif
 }
 
 U32 zElastiGirlPlayer::FirstPersonCancelCB(xAnimTransition*, xAnimSingle*)
@@ -1898,9 +2077,11 @@ U32 zElastiGirlPlayer::GrappleExtendCheck(xAnimTransition*, xAnimSingle*)
     if (!globals.player.ControlOff && (globals.pad0->pressed & k_XPAD_R1) && grappleTarget &&
         grappleTarget == lastTarget) {
         currGrapple = grappleTarget;
+#if !IN_JUL19
         xSndMgrPlay(hSwingGrabReleaseGroup, 0x800, NULL, NULL, this);
         lastLerp = 0.0f;
         currLerp = 0.0f;
+#endif
         return TRUE;
     }
     return FALSE;
@@ -2003,8 +2184,12 @@ U32 zElastiGirlPlayer::GrappleGrabGroundCB(xAnimTransition*, xAnimSingle*)
     grapDist = xVec3Length(&disp);
 
     if (!swingCam.started()) {
+#if IN_JUL19
+        zCamAdd(swingCam, false);
+#else
         swingCam.cfg_common.priority = 0x82;
         zCamAdd(swingCam, fpCam.started());
+#endif
     }
     swingCam.camSwingFlags &= ~k_ZCAMSWING_UNLOCKED;
 
@@ -2018,8 +2203,12 @@ U32 zElastiGirlPlayer::GrappleGrabGroundCB(xAnimTransition*, xAnimSingle*)
 U32 zElastiGirlPlayer::GrappleGrabAirCB(xAnimTransition*, xAnimSingle*)
 {
     if (!swingCam.started()) {
+#if IN_JUL19
+        zCamAdd(swingCam, false);
+#else
         swingCam.cfg_common.priority = 0x82;
         zCamAdd(swingCam, fpCam.started());
+#endif
     }
     swingCam.camSwingFlags &= ~k_ZCAMSWING_UNLOCKED;
     return 0;
@@ -2084,9 +2273,14 @@ U32 zElastiGirlPlayer::GrappleHoldDoneCheck(xAnimTransition*, xAnimSingle*)
 
 U32 zElastiGirlPlayer::GrappleEndCheck(xAnimTransition*, xAnimSingle*)
 {
+#if IN_JUL19
+    return !currGrapple || !(!globals.player.ControlOff && (globals.pad0->on & k_XPAD_R1)) ||
+           !(currGrapple->grap->flags & 0x1);
+#else
     return !currGrapple ||
            (!(!globals.player.ControlOff && (globals.pad0->on & k_XPAD_R1)) && !globals.player.ControlOff) ||
            !(currGrapple->grap->flags & 0x1);
+#endif
 }
 
 U32 zElastiGirlPlayer::EGirlDeathCB(xAnimTransition* tran, xAnimSingle* anim)
@@ -2110,14 +2304,20 @@ U32 zElastiGirlPlayer::GrappleEndCB(xAnimTransition* tran, xAnimSingle*)
     }
 
     zEntEvent(currGrapple->grap, eEventDismount);
+#if !IN_JUL19
     if (currGrapple->grap->flags & 0x2) {
         SetJump(&swing_jump);
     }
+#endif
 
     currGrapple = NULL;
     egirlFlags.swinging = 0;
     xVec3Init(&frame->vel, 0.0f, 0.0f, 0.0f);
+#if IN_JUL19
+    SetJump(&swing_jump);
+#else
     xSndMgrPlay(hSwingGrabReleaseGroup, 0x800, NULL, NULL, this);
+#endif
 
     if (fpCam.group == globals.cam) {
         zCamRemove(fpCam, true);
@@ -2129,7 +2329,11 @@ U32 zElastiGirlPlayer::GrappleEndCB(xAnimTransition* tran, xAnimSingle*)
 
     xVec3Init(&targUp, 0.0f, 1.0f, 0.0f);
     upSpeed = M_PI_2;
+#if IN_JUL19
+    Set_needStandUpSpeed(true);
+#else
     Set_needStandUpSpeed();
+#endif
 
     xModelInstance* m = GetAtomic(eEA_Head);
     m->Flags |= ModelInstance_Render;
@@ -2156,12 +2360,16 @@ void zElastiGirlPlayer::PunchLeftBefore(xAnimPlay* play, xAnimState*)
 
     xVec3 punchPoint;
     if (punchTarget) {
+#if !IN_JUL19
         if (punchTarget->baseType == eBaseTypeNPC && npcGrabBone >= 0) {
             GetBonePos(&punchPoint, npcGrabBone, &npcGrabOffset, (xMat4x3*)punchTarget->model->Mat);
         } else {
+#endif
             xVec3Copy(&punchPoint, xBoundCenter(&punchTarget->bound));
+#if !IN_JUL19
         }
         targetToPunch = punchTarget;
+#endif
     } else {
         F32 range = GetStretchRange();
         xVec3Copy(&punchPoint, (xVec3*)&model->Mat->pos);
@@ -2212,12 +2420,16 @@ void zElastiGirlPlayer::PunchRightBefore(xAnimPlay* play, xAnimState*)
 
     xVec3 punchPoint;
     if (punchTarget) {
+#if !IN_JUL19
         if (punchTarget->baseType == eBaseTypeNPC && npcGrabBone >= 0) {
             GetBonePos(&punchPoint, npcGrabBone, &npcGrabOffset, (xMat4x3*)punchTarget->model->Mat);
         } else {
+#endif
             xVec3Copy(&punchPoint, xBoundCenter(&punchTarget->bound));
+#if !IN_JUL19
         }
         targetToPunch = punchTarget;
+#endif
     } else {
         F32 range = GetStretchRange();
         xVec3Copy(&punchPoint, (xVec3*)&model->Mat->pos);
@@ -2285,6 +2497,7 @@ void zElastiGirlPlayer::PunchRetractBefore(xAnimPlay*, xAnimState*)
     limb->factorSpeed = -1.0f / limb->targTime;
     limb->flags |= 0x2;
 
+#if !IN_JUL19
     const zAttackTableState* attack = GetCombat()->runningAttack;
     if (targetToPunch && attack) {
         xVec3 hitVel;
@@ -2300,12 +2513,11 @@ void zElastiGirlPlayer::PunchRetractBefore(xAnimPlay*, xAnimState*)
         xVec3SMulBy(&hitVel, attack->velocityAway);
         hitVel.y = attack->velocityUp;
 
-#if !IN_JUL19
         zCombatDamage(targetToPunch, zCombatDamageInfo(this, attack->damage, (zHitSource)attack->source, zHT_GENERAL,
                                                        hitVel, xVec3::m_Null, xVec3::m_Null));
-#endif
         targetToPunch = NULL;
     }
+#endif
 
     StretchRangeDecrease();
 }
@@ -2368,10 +2580,28 @@ U32 zElastiGirlPlayer::GrabRetractCB(xAnimTransition*, xAnimSingle* anim)
         xVec3Init(&hitVel, 0.0f, 10.0f, 0.0f);
         zCombatDamage(grabTarget, zCombatDamageInfo(this, throwDamage, zHS_THROW, zHT_GENERAL, hitVel, xVec3::m_Null,
                                                     xVec3::m_Null));
+#if IN_JUL19
+        zEntEvent(grabTarget, eEventControlOff);
+#else
         zEntEvent(this, 0, grabTarget, eEventControlOff, NULL, grabTarget, grabTarget->id);
+#endif
     }
     return 0;
 }
+
+#if IN_JUL19
+U32 zElastiGirlPlayer::GrabTossBackCB(xAnimTransition*, xAnimSingle*)
+{
+    rightArm.factorSpeed = -20.0f;
+    rightArm.flags |= 0x2;
+    return 0;
+}
+
+U32 zElastiGirlPlayer::GrabTossForwardCheck(xAnimTransition*, xAnimSingle*)
+{
+    return egirlFlags.stillHolding;
+}
+#endif
 
 U32 zElastiGirlPlayer::GrabTossForwardCB(xAnimTransition*, xAnimSingle*)
 {
@@ -2380,13 +2610,44 @@ U32 zElastiGirlPlayer::GrabTossForwardCB(xAnimTransition*, xAnimSingle*)
     return 0;
 }
 
+#if IN_JUL19
+// GUESSED NAMES: locals
+U32 zElastiGirlPlayer::GrabDoneBackCB(xAnimTransition*, xAnimSingle*)
+{
+    egirlFlags.grabbing = 0;
+
+    F32 angle = sNPCTossBackAng;
+    xVec3 hitVel;
+    xVec3Copy(&hitVel, (xVec3*)&model->Mat->at);
+
+    F32 throwVelMag = zThrowableSystemGetLaunchVelocity(grabTarget);
+    F32 atVel = throwVelMag * icos(angle);
+    F32 upVel = throwVelMag * isin(angle);
+    xVec3SMulBy(&hitVel, atVel);
+    hitVel.y += upVel;
+
+    if (IsStaticCarry(grabTarget)) {
+        zThrowableSystemLaunchWithVelocity(grabTarget, &hitVel);
+    } else {
+        F32 params[6] = { hitVel.x, hitVel.y, hitVel.z };
+        zEntEvent(this, grabTarget, eEventControlOn, params);
+    }
+
+    grabTarget = NULL;
+    throwTarget = NULL;
+    return 0;
+}
+#endif
+
 U32 zElastiGirlPlayer::GrabDoneForwardCB(xAnimTransition*, xAnimSingle*)
 {
     egirlFlags.grabbing = 0;
+#if !IN_JUL19
     if (!grabTarget) {
         throwTarget = NULL;
         return 0;
     }
+#endif
 
     F32 angle;
     xVec3 hitVel;
@@ -2412,7 +2673,11 @@ U32 zElastiGirlPlayer::GrabDoneForwardCB(xAnimTransition*, xAnimSingle*)
         zThrowableSystemLaunchWithVelocity(grabTarget, &hitVel);
     } else {
         F32 params[6] = { hitVel.x, hitVel.y, hitVel.z };
+#if IN_JUL19
+        zEntEvent(this, grabTarget, eEventControlOn, params);
+#else
         zEntEvent(this, 0, grabTarget, eEventControlOn, params, grabTarget, grabTarget->id);
+#endif
     }
 
     grabTarget = NULL;
@@ -2420,6 +2685,7 @@ U32 zElastiGirlPlayer::GrabDoneForwardCB(xAnimTransition*, xAnimSingle*)
     return 0;
 }
 
+#if !IN_JUL19
 U32 zElastiGirlPlayer::GrabIsNullCheck(xAnimTransition*, xAnimSingle*)
 {
     return !grabTarget;
@@ -2435,6 +2701,7 @@ U32 zElastiGirlPlayer::GrabIsNullCB(xAnimTransition*, xAnimSingle*)
     egirlFlags.grabbing = 0;
     return 0;
 }
+#endif
 
 void zElastiGirlPlayer::LimbPicker(xAnimPlay*, xAnimState* state)
 {
@@ -2518,6 +2785,11 @@ void zElastiGirlPlayer::SpinBefore(xAnimPlay*, xAnimState* state)
         xVec3Copy(&asData->bonePosVel[1].oldPos, &asData->bonePosVel[1].currPos);
         xVec3Copy(&asData->bonePosVel[1].oldVel, &asData->bonePosVel[1].currVel);
 
+#if IN_JUL19
+        if (hAttackSpinLoop == ISNDHANDLE_INVALID) {
+            hAttackSpinLoop = xSndMgrPlay(hAttackSpinLoopGroup, xSnd_FOLLOW, NULL, NULL, this);
+        }
+#endif
         spinInfo.numSpins = 1;
 
         zCombat* combat = GetCombat();
@@ -2543,6 +2815,11 @@ void zElastiGirlPlayer::SpinEndBefore(xAnimPlay* play, xAnimState* state)
     }
     leftArm.factorSpeed = speed;
     rightArm.factorSpeed = speed;
+#if IN_JUL19
+    if (hAttackSpinLoop != ISNDHANDLE_INVALID) {
+        xSndMgrStop(hAttackSpinLoop);
+    }
+#endif
     spinInfo.numSpins = 0;
 }
 
@@ -2648,6 +2925,22 @@ void zElastiGirlPlayer::SpinState(xAnimState*, xAnimSingle* single)
     xVec3AddTo(&asData->bonePosVel[1].currVel, &spinInfo.vel);
 }
 
+#if IN_JUL19
+void zElastiGirlPlayer::WheelBefore(xAnimPlay*, xAnimState*)
+{
+    if (hAttackWheelLoop == ISNDHANDLE_INVALID) {
+        hAttackWheelLoop = xSndMgrPlay(hAttackWheelLoopGroup, xSnd_FOLLOW, NULL, NULL, this);
+    }
+}
+
+void zElastiGirlPlayer::WheelEndBefore(xAnimPlay*, xAnimState*)
+{
+    if (hAttackWheelLoop != ISNDHANDLE_INVALID) {
+        xSndMgrStop(hAttackWheelLoop);
+    }
+}
+#endif
+
 U32 zElastiGirlPlayer::EGirlTakeDamageCB(xAnimTransition* tran, xAnimSingle*)
 {
     leftArm.flags |= 0x2;
@@ -2674,18 +2967,38 @@ U32 zElastiGirlPlayer::EGirlTakeDamageCB(xAnimTransition* tran, xAnimSingle*)
         egirlFlags.swinging = 0;
         xVec3Init(&targUp, 0.0f, 1.0f, 0.0f);
         upSpeed = M_PI_2;
+#if IN_JUL19
+        Set_needStandUpSpeed(true);
+#else
         Set_needStandUpSpeed();
         xSndMgrPlay(hSwingGrabReleaseGroup, 0x800, NULL, NULL, this);
+#endif
     }
 
+#if IN_JUL19
+    if (grabTarget) {
+        if (IsStaticCarry(grabTarget)) {
+            zThrowableSystemLaunchWithVelocity(grabTarget, &grabTargetVel);
+        } else {
+            F32 params[6] = { grabTargetVel.x, grabTargetVel.y, grabTargetVel.z }; // GUESSED NAME
+            zEntEvent(this, grabTarget, eEventControlOn, params);
+        }
+
+        egirlFlags.grabbing = 0;
+        grabTarget = NULL;
+        throwTarget = NULL;
+    }
+#else
     StopGrabbing();
     grabTarget = NULL;
     grappleTarget = NULL;
     punchTarget = NULL;
     targetToPunch = NULL;
+#endif
     return 0;
 }
 
+#if !IN_JUL19
 U32 zElastiGirlPlayer::EGirlEmergencyExitCB(xAnimTransition* tran, xAnimSingle* anim)
 {
     EGirlTakeDamageCB(tran, anim);
@@ -2693,6 +3006,7 @@ U32 zElastiGirlPlayer::EGirlEmergencyExitCB(xAnimTransition* tran, xAnimSingle* 
     LimbTurnOff(&rightArm);
     return 0;
 }
+#endif
 
 U32 zElastiGirlPlayer::CombatWalkNormalCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
@@ -3170,6 +3484,9 @@ void zElastiGirlPlayer::LimbRender(zElasticLimb* limb)
             i -= 6;
         }
     } while (i != bestStart);
+#if IN_JUL19
+    RwIm3DTransform(vert, currVert, NULL, rwIM3D_VERTEXUV | rwIM3D_ALLOPAQUE | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+#endif
 
     S32 numSections = currVert / 6;
     U16* indx = gRenderArr.m_index;
@@ -3185,9 +3502,16 @@ void zElastiGirlPlayer::LimbRender(zElasticLimb* limb)
             indx[currIndx] = p2 + j * 6;
             currIndx++;
         }
+#if IN_JUL19
+        RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRISTRIP, indx, currIndx);
+#else
         xIMRenderIndexedLegacy(vert, currVert, NULL, rwPRIMTYPETRISTRIP, indx, currIndx);
+#endif
         currIndx = 0;
     }
+#if IN_JUL19
+    RwIm3DEnd();
+#endif
 
     limb->numVerts = currVert;
     limb->numTris = numSections * 12;

@@ -76,8 +76,10 @@ struct zElastiGirlPlayer : zCommonPlayer
         bool throwTargetLob : 1;
         U32 dummy : 23;
     } egirlFlags;
+#if !IN_JUL19
     U32* atomics_order;
     U32 atomics_count;
+#endif
     zElasticLimb leftArm;
     zElasticLimb rightArm;
     U32 activeLimbID;
@@ -99,25 +101,42 @@ struct zElastiGirlPlayer : zCommonPlayer
     zGrapplePoint* grappleTarget;
     void* lastTarget;
     xEnt* punchTarget;
+#if !IN_JUL19
     xEnt* targetToPunch;
+#endif
     zElasticSpin spinInfo;
     S32 throwDamage;
+#if !IN_JUL19
     F32 lastLerp;
     F32 currLerp;
+#endif
     F32 lerpVel;
+#if IN_JUL19
+    xSndGroupHandle hAttackSpinLoopGroup;
+    xSndGroupHandle hAttackWheelLoopGroup;
+    iSndHandle hAttackSpinLoop;
+    iSndHandle hAttackWheelLoop;
+#else
     xSndGroupHandle hSwingGrabReleaseGroup;
     xSndGroupHandle hSwingForwardGroup;
     xSndGroupHandle hSwingBackGroup;
+#endif
 
     virtual void ParseIni();
     virtual void Init(xEntAsset* asset);
+#if !IN_JUL19
     void InitAtomicRenderOrder();
+#endif
     virtual void SceneSetup();
     virtual void Reset();
     virtual void BoundUpdate(xVec3*);
+#if !IN_JUL19
     virtual void HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
+#endif
     virtual void Update(F32 dt);
+#if !IN_JUL19
     virtual void AttackHit(bool hitEnv);
+#endif
     S32 CalcTangentPoint(xVec3* result, xVec3* p, xVec3* vel, xVec3* center, F32 radius);
     F32 CalcSwingLerp(xVec3* pos, F32 mag);
     virtual bool CollisionResponse(const xVec3&, const SphereCollisionResults& scene_collide, xVec3& response_dpos);
@@ -126,13 +145,17 @@ struct zElastiGirlPlayer : zCommonPlayer
     void FindThrowTargets();
     void GrabUpdate(F32 dt);
     void GrabEndUpdate(F32 dt);
+#if !IN_JUL19
     void StopGrabbing();
     virtual bool Damage(const zCombatDamageInfo& damageInfo);
+#endif
     void StretchRangeUpdate(F32 dt);
     void StretchRangeDecrease();
     F32 GetStretchRange();
     virtual void EndUpdate(F32 dt);
+#if !IN_JUL19
     virtual S32* GetHeadBones();
+#endif
     virtual void Render();
     virtual void Move(xScene* s, F32 dt, xEntFrame* frame);
     virtual xHierarchyBoundInitData* GetHierarchyBoundInitData() const;
@@ -174,10 +197,19 @@ struct zElastiGirlPlayer : zCommonPlayer
     U32 GrabExtendCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 GrabRetractCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 GrabRetractCB(xAnimTransition* tran, xAnimSingle* anim);
+#if IN_JUL19
+    U32 GrabTossBackCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 GrabTossForwardCheck(xAnimTransition* tran, xAnimSingle* anim);
+#endif
     U32 GrabTossForwardCB(xAnimTransition* tran, xAnimSingle* anim);
+#if IN_JUL19
+    U32 GrabDoneBackCB(xAnimTransition* tran, xAnimSingle* anim);
+#endif
     U32 GrabDoneForwardCB(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19
     U32 GrabIsNullCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 GrabIsNullCB(xAnimTransition* tran, xAnimSingle* anim);
+#endif
     void LimbPicker(xAnimPlay* play, xAnimState* state);
     void LeftLimbPicker(xAnimPlay* play, xAnimState* state);
     U32 SpinAgainCheck(xAnimTransition* tran, xAnimSingle* anim);
@@ -186,8 +218,14 @@ struct zElastiGirlPlayer : zCommonPlayer
     void SpinBefore(xAnimPlay* play, xAnimState* state);
     void SpinEndBefore(xAnimPlay* play, xAnimState* state);
     void SpinState(xAnimState* state, xAnimSingle* single);
+#if IN_JUL19
+    void WheelBefore(xAnimPlay* play, xAnimState* state);
+    void WheelEndBefore(xAnimPlay* play, xAnimState* state);
+#endif
     U32 EGirlTakeDamageCB(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19
     U32 EGirlEmergencyExitCB(xAnimTransition* tran, xAnimSingle* anim);
+#endif
     U32 CombatWalkNormalCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 CombatWalkEnemyCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 CombatSlipCheck(xAnimTransition* tran, xAnimSingle* anim);
@@ -203,10 +241,19 @@ struct zElastiGirlPlayer : zCommonPlayer
     void LimbTurnOff(zElasticLimb* limb);
 
     static U32 anGrabBeginCombatCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabBeginCombatCheck(tran, anim); }
+#if !IN_JUL19
     static U32 anGrabIsNullCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabIsNullCB(tran, anim); }
     static U32 anGrabIsNullCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabIsNullCheck(tran, anim); }
+#endif
     static U32 anGrabDoneForwardCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabDoneForwardCB(tran, anim); }
+#if IN_JUL19
+    static U32 anGrabDoneBackCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabDoneBackCB(tran, anim); }
+#endif
     static U32 anGrabTossForwardCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabTossForwardCB(tran, anim); }
+#if IN_JUL19
+    static U32 anGrabTossForwardCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabTossForwardCheck(tran, anim); }
+    static U32 anGrabTossBackCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabTossBackCB(tran, anim); }
+#endif
     static U32 anGrabRetractCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabRetractCB(tran, anim); }
     static U32 anGrabRetractCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabRetractCheck(tran, anim); }
     static U32 anGrabExtendCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabExtendCB(tran, anim); }
@@ -242,19 +289,29 @@ struct zElastiGirlPlayer : zCommonPlayer
     static U32 anFirstPersonCancelCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->FirstPersonCancelCheck(tran, anim); }
     static U32 anFirstPersonCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->FirstPersonCB(tran, anim); }
     static U32 anFirstPersonCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->FirstPersonCheck(tran, anim); }
+#if !IN_JUL19
     static U32 anEGirlEmergencyExitCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->EGirlEmergencyExitCB(tran, anim); }
+#endif
     static U32 anEGirlTakeDamageCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->EGirlTakeDamageCB(tran, anim); }
     static U32 anEGirlDeathCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->EGirlDeathCB(tran, anim); }
     static void anPunchRightBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->PunchRightBefore(play, state); }
     static void anPunchRetractBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->PunchRetractBefore(play, state); }
     static void anPunchLeftBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->PunchLeftBefore(play, state); }
+#if IN_JUL19
+    static void anWheelEndBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->WheelEndBefore(play, state); }
+    static void anWheelBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->WheelBefore(play, state); }
+#endif
     static void anSpinEndBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->SpinEndBefore(play, state); }
     static void anSpinState(xAnimState* state, xAnimSingle* single, void* object) { ((zElastiGirlPlayer*)object)->SpinState(state, single); }
     static void anSpinBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->SpinBefore(play, state); }
     static void anLeftLimbPicker(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->LeftLimbPicker(play, state); }
     static void anLimbPicker(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->LimbPicker(play, state); }
 
+#if IN_JUL19
+    virtual xEnt* Carrying() { return grabTarget; }
+#else
     virtual xEnt* GetCarriedEntity() { return !egirlFlags.grabbing ? NULL : grabTarget; }
+#endif
 };
 
 #endif
