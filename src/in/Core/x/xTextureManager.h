@@ -8,11 +8,20 @@
 
 struct MOVIE;
 
+#if IN_JUL19
+const U32 maxStreamingTextures = 64;
+#else
 const U32 maxStreamingTextures = 192;
+#endif
 const U32 maxStreamingMovies = 4;
 
+#if IN_JUL19
+#define XTEXMGR_MAX_FILES 8
+#define XTEXMGR_MAX_CLEAR_IDS 8
+#else
 #define XTEXMGR_MAX_FILES 4
 #define XTEXMGR_MAX_CLEAR_IDS 4
+#endif
 
 struct xInternalTextureNode
 {
@@ -24,19 +33,34 @@ struct xInternalTextureNode
     };
 
     PKRAssetTOCInfo info;
+#if IN_JUL19
+    void* pAssetMemory;
+    RwTexture* pTexture;
+#else
     union
     {
         void* pAssetMemory;
         RwTexture* pTexture;
     };
+#endif
     U16 LRU;
     U8 refCount;
+#if IN_JUL19
+    S8 used;
+#else
     S8 state;
     bool used;
+#endif
 
+#if IN_JUL19
+    bool Ready() { return pTexture != NULL; }
+    bool Loading() { return pTexture == NULL && pAssetMemory != NULL; }
+    bool Unloaded() { return pTexture == NULL && pAssetMemory == NULL; }
+#else
     bool Ready() { return state == LOADED; }
     bool Loading() { return state == LOADING; }
     bool Unloaded() { return state == UNLOADED; }
+#endif
     void FreeMemory();
 };
 
@@ -99,7 +123,9 @@ public:
     void AddMovie(xTextureHandle* handle, PKRAssetTOCInfo* pInfo);
     void reload(xTextureHandle* pHandle);
     void freeNode(xInternalTextureNode* pNode);
+#if !IN_JUL19
     void clearNode(xInternalTextureNode* pNode);
+#endif
     void freeNode(xInternalMovieNode*& pNode);
     bool freeElement(xInternalTextureNode* pPrevNode);
     void FreeMemory();

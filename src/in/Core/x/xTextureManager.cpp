@@ -182,17 +182,28 @@ void fileCallback(xFile* file)
     for (U32 i = 0; i < XTEXMGR_MAX_CLEAR_IDS; i++) {
         if (pNode->info.aid == xTextureManager::Get().m_clearIDs[i]) {
             xTextureManager::Get().m_clearIDs[i] = 0;
+#if IN_JUL19
+            xTextureManager::Get().freeNode(pNode);
+            xTextureManager::Get();
+#else
             RwFree(pNode->pAssetMemory);
             xTextureManager::Get().clearNode(pNode);
+#endif
             return;
         }
     }
 
     U32 size;
+#if IN_JUL19
+    xTextureManager::Get();
+#else
     void* assetMem = pNode->pAssetMemory;
+#endif
     pNode->pTexture = (RwTexture*)RWTX_Read(NULL, pNode->info.aid, pNode->pAssetMemory, pNode->info.size, &size);
+#if !IN_JUL19
     RwFree(assetMem);
     pNode->state = xInternalTextureNode::LOADED;
+#endif
 }
 
 xTextureManager& xTextureManager::Get()
@@ -205,7 +216,11 @@ xTextureManager::xTextureManager()
 {
     m_lru = 0;
     m_currentPoolSize = 0;
+#if IN_JUL19
+    m_maxPoolSize = 0x80000;
+#else
     m_maxPoolSize = 0x60000;
+#endif
 
     for (U32 i = 0; i < XTEXMGR_MAX_FILES; i++) {
         xFileSetUserData(&m_files[i], NULL);
@@ -270,6 +285,7 @@ void xTextureManager::AddMovie(xTextureHandle* handle, PKRAssetTOCInfo* pInfo)
 
 void xTextureManager::reload(xTextureHandle* pHandle)
 {
+#if !IN_JUL19
     xFile* pFile = NULL;
     for (U32 i = 0; i < XTEXMGR_MAX_FILES; i++) {
         if (!xFileGetUserData(&m_files[i])) {
@@ -280,21 +296,42 @@ void xTextureManager::reload(xTextureHandle* pHandle)
     if (!pFile) {
         return;
     }
+#endif
 
     xInternalTextureNode* pNode = pHandle->m_pNode;
     U32 size = DiskSize(pNode->info.size);
+#if IN_JUL19
+    while (size + m_currentPoolSize > m_maxPoolSize) {
+#else
     U32 doubleSize = size * 2;
     while (doubleSize + m_currentPoolSize > m_maxPoolSize) {
+#endif
         if (!freeElement(pHandle->m_pPrevNode)) {
             return;
         }
     }
 
+#if !IN_JUL19
     pNode->state = xInternalTextureNode::LOADING;
+#endif
     pNode->pAssetMemory = RwMalloc(size, rwMEMHINTDUR_NADURATION);
 
     m_currentPoolSize += size;
     pNode->LRU = GetLRU();
+#if IN_JUL19
+    U32 i;
+    for (i = 0; i < XTEXMGR_MAX_FILES; i++) {
+        if (!xFileGetUserData(&m_files[i])) {
+            xFileSetUserData(&m_files[i], pNode);
+            const char* pHipFilename = xST_xAssetID_HIPFullPath(pNode->info.aid);
+            iFileOpen(pHipFilename, IFILE_READ | 0x40, &m_files[i]);
+            break;
+        }
+    }
+
+    iFileSeek(&m_files[i], pNode->info.sector * iFileGetSectorSize(XFILE_DRIVE_CDVD), 0);
+    iFileReadAsync(&m_files[i], pNode->pAssetMemory, size, fileCallback);
+#else
     xFileSetUserData(pFile, pNode);
 
     const char* pHipFilename = xST_xAssetID_HIPFullPath(pNode->info.aid);
@@ -307,20 +344,30 @@ void xTextureManager::reload(xTextureHandle* pHandle)
         RwFree(pNode->pAssetMemory);
         m_currentPoolSize -= size;
     }
+#endif
 }
 
 void xTextureManager::freeNode(xInternalTextureNode* pNode)
 {
     TextureRW3_Unload(pNode->pTexture, pNode->info.aid);
+#if IN_JUL19
+    RwFree(pNode->pAssetMemory);
+    m_currentPoolSize -= DiskSize(pNode->info.size);
+    pNode->pTexture = NULL;
+    pNode->pAssetMemory = NULL;
+#else
     clearNode(pNode);
+#endif
 }
 
+#if !IN_JUL19
 void xTextureManager::clearNode(xInternalTextureNode* pNode)
 {
     m_currentPoolSize -= DiskSize(pNode->info.size);
     pNode->pAssetMemory = NULL;
     pNode->state = xInternalTextureNode::UNLOADED;
 }
+#endif
 
 void xTextureManager::freeNode(xInternalMovieNode*& pNode)
 {

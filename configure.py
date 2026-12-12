@@ -611,7 +611,7 @@ config.libs = [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xSubTitles.cpp"),
             GameObject(Matching, "in/Core/x/xSurface.cpp"),
             GameObject(Matching, "in/Core/x/xTextAsset.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xTextureManager.cpp"),
+            GameObject(Matching, "in/Core/x/xTextureManager.cpp"),
             GameObject(Matching, "in/Core/x/xTimer.cpp"),
             GameObject(Matching, "in/Core/x/xTransient.cpp"),
             GameObject(Matching, "in/Core/x/xTRC.cpp"),
