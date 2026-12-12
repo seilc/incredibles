@@ -2,7 +2,9 @@
 #include "xLightKit.h"
 
 #include "xMath.h"
+#if !IN_JUL19
 #include "iAsync.h"
+#endif
 
 #include <string.h>
 
@@ -10,7 +12,9 @@ xLightKit* gLastLightKit = NULL;
 
 xLightKit* xLightKit_Prepare(void* data)
 {
+#if !IN_JUL19
     iAsyncLockRWSentry sentry;
+#endif
 
     xLightKit* lkit = (xLightKit*)data;
     xLightKitLight* lightList = (xLightKitLight*)(lkit + 1);
