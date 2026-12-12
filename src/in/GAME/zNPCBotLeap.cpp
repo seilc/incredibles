@@ -48,7 +48,9 @@ namespace zNPC
         default_config.r = 255;
         default_config.g = 255;
         default_config.b = 255;
+#if !IN_JUL19
         default_config.cinematic_only = 0;
+#endif
         default_config.system_emit_time = 0.1f;
         default_config.glow = 0.2f;
         default_config.min_rot = -5.0f;
@@ -154,7 +156,11 @@ namespace zNPC
         while (p != end) {
             p->life -= dt;
 
+#if IN_JUL19
+            if (p->life < 0.0f) {
+#else
             if (p->life < 0.0f || (cinematic_not_running & p->cfg->cinematic_only)) {
+#endif
                 // BUG: copies the second-to-last particle, not the last
                 *p = (--end)[-1];
                 continue;
@@ -519,7 +525,15 @@ namespace zNPC
         inline void draw_laser_end()
         {
             if (laser_count) {
+#if IN_JUL19
+                RwIm3DTransform(vert, laser_count * 6, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+                RwError error; // GUESSED NAME
+                RwErrorGet(&error);
+                RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+                RwIm3DEnd();
+#else
                 xIMRenderLegacy(vert, laser_count * 6, NULL, rwPRIMTYPETRILIST);
+#endif
             }
 
             RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)oldsrcblend);
@@ -582,7 +596,7 @@ namespace zNPC
         jet_config.size_delta = 2.0f;
         jet_config.start_velocity.y = -20.0f;
         num_target_lasers = 4;
-#if IN_SEP12 || IN_SEP13
+#if IN_JUL19 || IN_SEP12 || IN_SEP13
         thickness = 0.02f;
 #else
         thickness = 0.05f;
@@ -786,8 +800,12 @@ namespace zNPC
 
     U32 icbm_attack::can_shoot_player(xAnimTransition* tran, xAnimSingle* anim)
     {
+#if IN_JUL19
+        return !missile_state.runnable(0.0f) && firing_attack_generic<move>::can_shoot_player(tran, anim);
+#else
         return !missile_state.runnable(0.0f) && facing_player && owner->senses.CanSeeTarget() &&
                owner->can_attack_cinematic();
+#endif
     }
 
     U32 icbm_attack::finished_launching(xAnimTransition* tran, xAnimSingle* anim)
