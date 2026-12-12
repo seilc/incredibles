@@ -485,7 +485,11 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
     }
 
     if (hitEffect) {
+#if IN_JUL19
+        zCombatEffects::hit_effect(runningAttack, surface, hit_loc, hit_norm, move_dir, target);
+#else
         zCombatEffects::hit_effect(runningAttack, surface, hit_loc, hit_norm, move_dir, target, connect);
+#endif
     }
 
     hitting = true;

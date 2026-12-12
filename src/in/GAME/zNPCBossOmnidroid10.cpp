@@ -2545,6 +2545,7 @@ namespace zNPC
         gOm10Defeated = false;
         common::setup();
 
+#if !IN_JUL19
         sparks.setup();
         sparks.cfg.spark_min_life = 0.2f;
         sparks.cfg.spark_velocity = 40.0f;
@@ -2552,6 +2553,7 @@ namespace zNPC
         sparks.cfg.spark_slow = 70.0f;
         sparks.cfg.spark_min_size = 0.1f;
         sparks.cfg.spark_max_size = 0.2f;
+#endif
 
         commonFlags.not_throw_target = true;
         senses.updateVarsAlways = true;
@@ -2701,7 +2703,9 @@ namespace zNPC
     {
         if (sparkTimer > 0.0f) {
             sparkTimer -= dt;
+#if !IN_JUL19
             sparks.emit(dt);
+#endif
         }
 
         zCamPlayer* player_cam = zCamGetDefault();
@@ -3098,7 +3102,9 @@ namespace zNPC
             xVec3Sub(dir, headPosition, damageInfo->hitLocation);
             dir.y = 0.0f;
             dir.safe_normalize(xVec3::m_UnitAxisZ);
+#if !IN_JUL19
             sparks.reset(damageInfo->hitLocation, dir);
+#endif
             sparkTimer = 0.3f;
             anim.SetState(Om10Anim::eStrafeHit);
             stats::add("Damage Delt", amount);

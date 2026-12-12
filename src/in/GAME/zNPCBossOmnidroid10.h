@@ -255,7 +255,9 @@ namespace zNPC
         zLift* armLiftInteraction;
         xModelInstance* iconModel;
         RwRaster* iconRaster;
+#if !IN_JUL19
         zCombatEffects::SparkParticleSystem sparks;
+#endif
         F32 sparkTimer;
         Action** actionTable;
         ChildEntityBound headBound;

@@ -15,7 +15,11 @@ namespace zCombatEffects {
 
 void init_emitters();
 void hit_effect(const zAttackTableState* runningAttack, xSurface* surface, const xVec3* hit_loc, const xVec3* hit_norm,
+#if IN_JUL19
+                const xVec3*, const xEnt* target);
+#else
                 const xVec3*, const xEnt* target, bool connect);
+#endif
 void update_hit_effects(F32 dt);
 void init_slam_drop_ribbon();
 void start_slam_drop_ribbon();
@@ -51,6 +55,7 @@ private:
     xVec3 averageWidth[MAXIMUM_BONE_FX];
 };
 
+#if !IN_JUL19
 class ParticleSystem
 {
     S32 system_id;
@@ -134,6 +139,7 @@ private:
     RwTexture* texture;
     xParticleBatchSystem batch_system;
 };
+#endif
 
 } // namespace zCombatEffects
 

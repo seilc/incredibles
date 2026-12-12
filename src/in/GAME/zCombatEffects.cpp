@@ -9,6 +9,9 @@
 #include "xFX.h"
 #include "xGlobals.h"
 #include "xHud.h"
+#if IN_JUL19
+#include "xIm3DHelper.h"
+#endif
 #include "xMath.h"
 #include "xParticleBatch.h"
 #include "xPtankPool.h"
@@ -20,6 +23,9 @@
 #include "xutil.h"
 #include "zAnimCache.h"
 #include "zBase.h"
+#if IN_JUL19
+#include "zCam.h"
+#endif
 #include "zCombat.h"
 #include "zFXRibbonPool.h"
 #include "zGlobals.h"
@@ -33,6 +39,7 @@
 #include <stdio.h>
 #include <string.h>
 
+// GUESSED NAMES
 #define MAX_DECAL_EMITTERS 1
 #define MAX_PAR_EMITTERS 3
 #define MAX_SLAM_LAND_RIBBONS 3
@@ -140,6 +147,193 @@ decal_emitter_data decal_emitters[MAX_DECAL_EMITTERS] = {
     { "Attack Splash", 32, "Hit_Flash", splash_curve, ARRAY_LENGTH(splash_curve) },
 };
 
+#if IN_JUL19
+class ParticleSystem
+{
+    S32 system_id;
+
+protected:
+    xVec3 loc;
+    xVec3 dir;
+
+public:
+    F32 time;
+
+    virtual void setup() = 0;
+    virtual void reset(const xVec3& loc, const xVec3& dir) { this->loc = loc; this->dir = dir; }
+    virtual void emit(F32 dt) = 0;
+    virtual void add_tweaks(const char* prefix) = 0;
+    virtual const char* tweak_name() = 0;
+};
+
+xTWEAKABLE F32 spark_min_life = 0.1f;
+xTWEAKABLE F32 spark_max_life = 0.5f;
+xTWEAKABLE F32 spark_min_size = 0.02f;
+xTWEAKABLE F32 spark_max_size = 0.05f;
+xTWEAKABLE F32 spark_velocity = 10.0f;
+xTWEAKABLE F32 spark_emit_rate = 200.0f;
+xTWEAKABLE F32 spark_gravity = 0.1f;
+xTWEAKABLE F32 spark_slow = 20.0f;
+xTWEAKABLE F32 spark_fade_start = 0.1f;
+xTWEAKABLE U8 spark_r = 0xFF;
+xTWEAKABLE U8 spark_g = 0xFF;
+xTWEAKABLE U8 spark_b = 0xFF;
+xTWEAKABLE F32 spark_system_emit_time = 0.1f;
+xTWEAKABLE F32 spark_glow = 1.0f;
+
+class SparkParticleSystem : public ParticleSystem
+{
+    struct SparkParticle
+    {
+        xVec3 pos;
+        F32 size;
+        xVec3 vel;
+        F32 life;
+    };
+
+    S32 system_id;
+    F32 emit_remaining;
+    RwTexture* texture;
+    xParticleBatchSystem batch_system;
+
+    virtual const char* tweak_name() { return "metal"; }
+
+    virtual void setup()
+    {
+        texture = (RwTexture*)xSTFindAsset(xStrHash("spark_single"));
+
+        if (!texture) {
+            return;
+        }
+
+        batch_system.context = this;
+        batch_system.update = update;
+        batch_system.order_group = 'HOBO';
+        batch_system.order_index = 8;
+        batch_system.pool_type = PGT_POS_COLOR_SIZE;
+        batch_system.rs.flags = ptank_pool::FLAG_BRIGHT;
+        batch_system.rs.src_blend = rwBLENDSRCALPHA;
+        batch_system.rs.dst_blend = rwBLENDONE;
+        batch_system.rs.texture = texture;
+        batch_system.stride = sizeof(SparkParticle);
+        system_id = xPARTICLEBATCHADDSYSTEM(batch_system);
+    }
+
+    virtual void reset(const xVec3& loc, const xVec3& dir)
+    {
+        ParticleSystem::reset(loc, dir);
+        emit_remaining = 0.0f;
+        time = spark_system_emit_time;
+    }
+
+    virtual void add_tweaks(const char* prefix)
+    {
+    }
+
+    virtual void emit(F32 dt)
+    {
+        if (!texture) {
+            return;
+        }
+
+        F32 time_passed = (1.0f - emit_remaining) / spark_emit_rate;
+        emit_remaining = emit_remaining + spark_emit_rate * dt;
+
+        S32 emit = emit_remaining;
+
+        while (emit > 0) {
+            SparkParticle* p;
+            S32 count = xParticleBatchEmit(system_id, emit, (U8**)&p);
+
+            if (count == 0) {
+                emit_remaining = 0.0f;
+                break;
+            }
+
+            SparkParticle* end = p + count;
+
+            while (p != end) {
+                if (p == end) {
+                    break;
+                }
+
+                p->life = (spark_max_life - spark_min_life) * xurand() + spark_min_life - time_passed;
+                p->size = (spark_max_size - spark_min_size) * xurand() + spark_min_size;
+                p->vel.x = spark_velocity * (xurand() - 0.5f);
+                p->vel.y = spark_velocity * (xurand() - 0.5f);
+                p->vel.z = spark_velocity * (xurand() - 0.5f);
+
+                F32 dir_dot = p->vel.dot(dir);
+                if (dir_dot < 0.0f) {
+                    p->vel -= dir * dir_dot * 2.0f;
+                }
+
+                F32 vel_length = p->vel.length();
+                p->vel = p->vel * (MAX(vel_length - spark_slow * dt, 0.0f) / vel_length);
+
+                p->pos = loc;
+
+                xVec3AddScaled(p->pos, p->pos, p->vel, time_passed);
+
+                time_passed += 1.0f / spark_emit_rate;
+                p++;
+            }
+
+            emit_remaining -= count;
+            emit -= count;
+        }
+    }
+
+    static S32 update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*)
+    {
+        ptank_pool__pos_color_size& pool = (ptank_pool__pos_color_size&)pool_;
+
+        SparkParticle* p = (SparkParticle*)mem;
+
+        SparkParticle* end = p + count;
+
+        while (p != end) {
+            p->vel.y -= spark_gravity * p->life;
+
+            F32 vel_length = p->vel.length();
+            p->vel = p->vel * (MAX(vel_length - spark_slow * dt, 0.0f) / vel_length);
+
+            p->pos += p->vel * dt;
+
+            p->life -= dt;
+
+            if (p->life < 0.0f) {
+                // BUG: copies the next-to-last particle, not the last
+                *p = (--end)[-1];
+                continue;
+            }
+
+            xIF_SPHERE_VISIBLE(p->pos.m_RwV3d, p->size) {
+                pool.next();
+                if (!pool.valid()) {
+                    break;
+                }
+
+                *pool.pos = p->pos;
+
+                pool.color->b = spark_b;
+                pool.color->g = spark_g;
+                pool.color->r = spark_r;
+
+                F32 alpha = MIN(spark_glow * ((p->life - spark_fade_start) / spark_fade_start), 1.0f);
+                pool.color->a = 255.0f * alpha;
+
+                pool.size->assign(p->size, p->size);
+            }
+
+            p++;
+        }
+
+        return end - (SparkParticle*)mem;
+    }
+};
+#endif
+
 xTWEAKABLE F32 rock_alpha = 1.0f;
 xTWEAKABLE F32 rock_size = 0.18f;
 xTWEAKABLE F32 rock_velocity = 2.0f;
@@ -152,7 +346,11 @@ xTWEAKABLE F32 rock_color = 1.0f;
 xTWEAKABLE F32 rock_bounce_factor = 0.5f;
 xTWEAKABLE F32 rock_system_emit_time = 0.1f;
 
+#if IN_JUL19
+class RockParticleSystem : public ParticleSystem
+#else
 class RockParticleSystem : public zCombatEffects::ParticleSystem
+#endif
 {
     struct RockParticle
     {
@@ -322,6 +520,7 @@ class RockParticleSystem : public zCombatEffects::ParticleSystem
     }
 };
 
+#if !IN_JUL19
 } // namespace
 
 void zCombatEffects::SparkParticleSystem::setup()
@@ -461,6 +660,7 @@ S32 zCombatEffects::SparkParticleSystem::update(U8* mem, S32 count, ptank_pool& 
 }
 
 namespace {
+#endif
 
 xTWEAKABLE F32 bits_min_life = 0.7f;
 xTWEAKABLE F32 bits_max_life = 1.0f;
@@ -477,7 +677,11 @@ xTWEAKABLE U8 bits_b = 0x9B;
 xTWEAKABLE F32 bits_system_emit_time = 0.1f;
 xTWEAKABLE F32 bits_bounce_factor = 0.0f;
 
+#if IN_JUL19
+class BitsParticleSystem : public ParticleSystem
+#else
 class BitsParticleSystem : public zCombatEffects::ParticleSystem
+#endif
 {
     struct BitParticle
     {
@@ -662,7 +866,11 @@ class BitsParticleSystem : public zCombatEffects::ParticleSystem
     }
 };
 
+#if IN_JUL19
+ParticleSystem* par_emitters[MAX_PAR_EMITTERS];
+#else
 zCombatEffects::ParticleSystem* par_emitters[MAX_PAR_EMITTERS];
+#endif
 xResponseCurve proj_curve;
 
 void add_effect_tweaks()
@@ -735,7 +943,11 @@ void emit_surface_decal(const xVec3& loc, const xVec3& dir, const zHitDecalData&
 
 void init_par_emitters()
 {
+#if IN_JUL19
+    static SparkParticleSystem sparkSystem;
+#else
     static zCombatEffects::SparkParticleSystem sparkSystem;
+#endif
     static RockParticleSystem rockSystem;
     static BitsParticleSystem bitsSystem;
 
@@ -744,7 +956,11 @@ void init_par_emitters()
     par_emitters[2] = &rockSystem;
 
     for (S32 i = 0; i < MAX_PAR_EMITTERS; i++) {
+#if IN_JUL19
+        ParticleSystem& ed = *par_emitters[i];
+#else
         zCombatEffects::ParticleSystem& ed = *par_emitters[i];
+#endif
         ed.setup();
     }
 }
@@ -760,7 +976,11 @@ void zCombatEffects::init_emitters()
 }
 
 void zCombatEffects::hit_effect(const zAttackTableState* runningAttack, xSurface* surface, const xVec3* hit_loc,
+#if IN_JUL19
+                                const xVec3* hit_norm, const xVec3*, const xEnt* target)
+#else
                                 const xVec3* hit_norm, const xVec3*, const xEnt* target, bool connect)
+#endif
 {
     if (runningAttack->hitEffect != zAHE_NONE && runningAttack->hitEffect < zAHE_COUNT) {
         bool no_hit_effect = false;
@@ -817,9 +1037,13 @@ void zCombatEffects::hit_effect(const zAttackTableState* runningAttack, xSurface
             }
         }
 
+#if IN_JUL19
+        emit_decal(hit_effect.decal_splash, *hit_loc, *hit_norm);
+#else
         if (connect) {
             emit_decal(hit_effect.decal_splash, *hit_loc, *hit_norm);
         }
+#endif
         if (!no_hit_effect && hit_effect.par_splash.emitter < MAX_PAR_EMITTERS)
             par_emitters[hit_effect.par_splash.emitter]->reset(*hit_loc, *hit_norm);
     }
@@ -975,9 +1199,17 @@ xFXRibbon::curve_node punch_streak_ribbon_curve[3] = {
     { 1.0f, { 255, 255, 255, 0 }, 0.0f },
 };
 
+#if IN_JUL19
+RwRaster* streak_head_raster;
+#endif
+
 inline void default_ribbon(xFXRibbon* effect)
 {
+#if IN_JUL19
+    xFXRibbon::config_type& cfg = *(xFXRibbon::config_type*)effect->get_config();
+#else
     static xFXRibbon::config_type cfg;
+#endif
     cfg.flags = 5;
     cfg.blend_src = rwBLENDSRCALPHA;
     cfg.blend_dst = rwBLENDONE;
@@ -1029,6 +1261,13 @@ void zCombatEffects::PunchEffect::SetPunchEffectColor(xColor color)
 
 void zCombatEffects::PunchEffect::Init()
 {
+#if IN_JUL19
+    RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash("Hit_Flash")); // GUESSED NAME
+    if (texture) {
+        streak_head_raster = RwTextureGetRaster(texture);
+        xFXHighDynamicRangeTunePalette(streak_head_raster, 1.0f, true);
+    }
+#endif
 }
 
 void zCombatEffects::PunchEffect::Start(const zAttackTableState* runningAttack)
@@ -1192,7 +1431,7 @@ void zCombatEffects::PunchEffect::ProceduralUpdate(const zAttackTableState* runn
 
         xVec3 diff;
         xVec3Sub(&diff, &runningAttackData->bonePosVel[i].currPos, &runningAttackData->bonePosVel[i].oldPos);
-        F32 dist = xVec3Length(&diff);
+        F32 dist = xVec3Length(&diff); // GUESSED NAME
         xVec3* posF = &runningAttackData->bonePosVel[i].currPos;
         xVec3* velI = &runningAttackData->bonePosVel[i].oldVel;
         xVec3* velF = &runningAttackData->bonePosVel[i].currVel;
@@ -1228,7 +1467,7 @@ void zCombatEffects::PunchEffect::ProceduralUpdate(const zAttackTableState* runn
 
         F32 incr = maxParam / (numTimes - 0.01f);
         F32 param = incr;
-        xVec3 prevPos;
+        xVec3 prevPos; // GUESSED NAME
         xVec3Copy(&prevPos, &runningAttackData->bonePosVel[i].oldPos);
 
         bool notDone = true;
@@ -1249,16 +1488,16 @@ void zCombatEffects::PunchEffect::ProceduralUpdate(const zAttackTableState* runn
             xVec3Sub(&dir, &pos, &prevPos);
             xVec3Normalize(&dir, &dir);
 
-            xVec3 widthDir;
+            xVec3 widthDir; // GUESSED NAME
             xVec3Cross(&widthDir, &dir, &globals.cam->mat.at);
-            F32 len2 = xVec3Length2(&widthDir);
+            F32 len2 = xVec3Length2(&widthDir); // GUESSED NAME
             if (xfeq0(len2)) {
                 xVec3Copy(&widthDir, prevWidth);
             } else {
                 xVec3SMulBy(&widthDir, 1.0f / xsqrt(len2));
             }
 
-            xVec3 negWidthDir;
+            xVec3 negWidthDir; // GUESSED NAME
             xVec3Inv(&negWidthDir, &widthDir);
 
             xVec3 norm;
@@ -1289,6 +1528,9 @@ void zCombatEffects::PunchEffect::RenderModels()
 
 void zCombatEffects::PunchEffect::RenderEffects()
 {
+#if IN_JUL19
+    xFXHighDynamicRangeBrighten(true);
+#endif
     U32 effectCount = 0;
     xFXRibbon* ribbons[MAXIMUM_BONE_FX];
     for (U32 i = 0; i < MAXIMUM_BONE_FX; i++) {
@@ -1303,4 +1545,74 @@ void zCombatEffects::PunchEffect::RenderEffects()
             }
         }
     }
+
+#if IN_JUL19
+    if (!streak_head_raster || !effectCount) {
+        return;
+    }
+
+    // GUESSED NAMES
+    U32 old_cull = xIm3DHelperSetRenderState(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
+    U32 old_src = xIm3DHelperSetRenderState(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    U32 old_dst = xIm3DHelperSetRenderState(rwRENDERSTATEDESTBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, streak_head_raster);
+
+    if (effectCount == 1) {
+        // GUESSED NAMES
+        RwIm3DVertex verts[4];
+        xFXRibbon::joint_data& joint = *ribbons[0]->begin();
+        xColor color;
+        F32 width;
+
+        ribbons[0]->eval_joint(joint, color, width);
+        width *= 0.5f;
+        xMat4x3& mat = zCamGetMatrix(); // GUESSED NAME
+        xVec3 right = mat.right * width; // GUESSED NAME
+        xVec3 up = mat.up * width; // GUESSED NAME
+        xIm3DHelperMakeQuadStrip(verts, joint.loc, right, up, color);
+        RwIm3DTransform(verts, 4, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+        RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
+        RwIm3DEnd();
+    } else {
+        // GUESSED NAMES
+        xMat4x3& mat = zCamGetMatrix();
+        RwIm3DVertex verts[MAXIMUM_BONE_FX * 6];
+
+        for (U32 i = 0; i < effectCount; i++) {
+            // GUESSED NAMES
+            xFXRibbon::joint_data& joint = *ribbons[i]->begin();
+            xColor color;
+            F32 width;
+
+            ribbons[i]->eval_joint(joint, color, width);
+            width *= 0.5f;
+            xVec3 right = mat.right * width; // GUESSED NAME
+            xVec3 up = mat.up * width; // GUESSED NAME
+            xIm3DHelperMakeQuadList(verts + i * 6, joint.loc, right, up, color);
+        }
+
+        RwIm3DTransform(verts, effectCount * 6, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
+        RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
+        RwIm3DEnd();
+    }
+
+    xIm3DHelperRestoreRenderState(old_cull, rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
+    xIm3DHelperRestoreRenderState(old_src, rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    xIm3DHelperRestoreRenderState(old_dst, rwRENDERSTATEDESTBLEND, rwBLENDONE);
+    xFXHighDynamicRangeBrighten(false);
+#endif
 }
+
+#if IN_JUL19
+namespace {
+
+// UNUSED: needed to match (speculative code)
+void render_shockwave(F32 ang)
+{
+    xMat4x3 mat;
+    xMat4x3RotY(&mat, ang);
+    xSTFindAsset(xStrHash("SuperPunchShockWave"));
+}
+
+} // namespace
+#endif
