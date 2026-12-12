@@ -65,7 +65,9 @@ struct jump
     virtual jump_state State();
 
     void Init(zPlayer* p, const char* n);
+#if IN_JUL19
     void SetButton(U32 button);
+#endif
     void StopInfluence();
     void StartBlur();
     void StopBlur();
@@ -401,7 +403,9 @@ struct zPlayer : zEnt
     void SweptSphereCollideComputeResponse(S32 stuck_collisions, SphereCollisionResults* scene_collide, S32 depth, const xVec3& current_dir, xVec3& remaining_dpos);
     void SweptSphereCollide(const xSphere** spheres, S32 num_spheres, const xVec3& initial_disp, xVec3& dpos);
     bool IsNearLedgeNow() const;
+#if IN_JUL19
     void CollisionOnOff(bool off);
+#endif
     void TranslateMovement();
     xAnimTable* CreateAnimTable();
 

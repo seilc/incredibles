@@ -708,11 +708,13 @@ void jump::Init(zPlayer* p, const char* n)
     player->GetParameter(temp, &blurFadeOutTime, 0.1f);
 }
 
+#if IN_JUL19
 // GUESSED NAMES: args
 void jump::SetButton(U32 button)
 {
     kButtonJump = button;
 }
+#endif
 
 void jump::StopInfluence()
 {
@@ -1522,6 +1524,7 @@ void zPlayer::Exit()
     zIncrediSlamMgr::Remove();
 }
 
+#if IN_JUL19
 // GUESSED NAMES: args
 void zPlayer::CollisionOnOff(bool off)
 {
@@ -1532,6 +1535,7 @@ void zPlayer::CollisionOnOff(bool off)
         collis->pen = oldSlidePen;
     }
 }
+#endif
 
 xVec3 zPlayer::get_target()
 {
