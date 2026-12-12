@@ -602,7 +602,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xShadowSimple.cpp"),
             GameObject(Matching, "in/Core/x/xSkyDome.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xSndMgr.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xSoundFX.cpp"),
+            GameObject(Matching, "in/Core/x/xSoundFX.cpp"),
             GameObject(Matching, "in/Core/x/xSpacePartitionTree.cpp"),
             GameObject(Matching, "in/Core/x/xSpline.cpp"),
             GameObject(Matching, "in/Core/x/xSplineAsset.cpp"),

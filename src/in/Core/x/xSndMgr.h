@@ -154,6 +154,17 @@ inline bool xSndMgrIsEnvironmentalStream(xSndGroupHandle hSound)
     return pSndGroup->header.uFlags & 0x2;
 }
 
+#if IN_JUL19
+inline F32 xSndMgrGetOuterRadius(xSndGroupHandle hSound)
+{
+    if (hSound == ISND_INVALID_SND_GROUP_HANDLE) return 0.0f;
+
+    xSndGroup* pSndGroup = xSndMgr_GetGroup(hSound);
+
+    return pSndGroup->header.uPriority; // BUG: reads the priority
+}
+#endif
+
 template <S32 SIZE>
 class sound_queue
 {

@@ -60,4 +60,16 @@ inline bool xSoundFXIsAttached(xSoundFXAsset* asset)
     return asset->uFlags & 0x4;
 }
 
+#if IN_JUL19
+inline bool xSoundFXSendsDone(xSoundFXAsset* asset)
+{
+    return asset->uFlags & 0x1;
+}
+
+inline bool xSoundFXIsSoundFXPlaying(xSoundFXAsset* asset)
+{
+    return asset->uFlags & 0x2;
+}
+#endif
+
 #endif
