@@ -259,16 +259,28 @@ void widget::show(move_direction dir, bool clearmotives, bool bSkipShowMotive)
     switch (dir) {
     case LEFT:
     case RIGHT:
+#if IN_JUL19
+        add_motive(motive(&rc.loc.x, vx, dx, ax, accelerate_motive_update, NULL, 1.0f, false, false));
+#else
         add_motive(motive(&rc.loc.x, vx, dx, ax, accelerate_motive_update, NULL, 1.0f, false, false, NULL));
+#endif
         break;
     case TOP:
     case BOTTOM:
+#if IN_JUL19
+        add_motive(motive(&rc.loc.y, vy, dy, ay, accelerate_motive_update, NULL, 1.0f, true, false));
+#else
         add_motive(motive(&rc.loc.y, vy, dy, ay, accelerate_motive_update, NULL, 1.0f, true, false, NULL));
+#endif
         break;
     }
 
     F32 da = start_rc.a - rc.a;
+#if IN_JUL19
+    add_motive(motive(&rc.a, 3.0f * da, da, 0.0f, linear_motive_update, NULL, 1.0f, false, false));
+#else
     add_motive(motive(&rc.a, 3.0f * da, da, 0.0f, linear_motive_update, NULL, 1.0f, false, false, NULL));
+#endif
 }
 
 void widget::hide(move_direction d, bool clearmotives, bool bSkipHideMotive)
@@ -317,14 +329,22 @@ void widget::hide(move_direction d, bool clearmotives, bool bSkipHideMotive)
         if (bSkipHideMotive)
             rc.loc.x = ex;
         else
+#if IN_JUL19
+            add_motive(motive(&rc.loc.x, 0.0f, ex, 5.0f * vx, accelerate_motive_update, NULL, 2.0f, false, false));
+#else
             add_motive(motive(&rc.loc.x, 0.0f, ex, 5.0f * vx, accelerate_motive_update, NULL, 2.0f, false, false, NULL));
+#endif
         break;
     case TOP:
     case BOTTOM:
         if (bSkipHideMotive)
             rc.loc.y = ey;
         else
+#if IN_JUL19
+            add_motive(motive(&rc.loc.y, 0.0f, ey, 5.0f * vy, accelerate_motive_update, NULL, 2.0f, false, false));
+#else
             add_motive(motive(&rc.loc.y, 0.0f, ey, 5.0f * vy, accelerate_motive_update, NULL, 2.0f, false, false, NULL));
+#endif
         break;
     }
 
@@ -332,7 +352,11 @@ void widget::hide(move_direction d, bool clearmotives, bool bSkipHideMotive)
         rc.a = 0.0f;
         update(0.0f);
     } else
+#if IN_JUL19
+        add_motive(motive(&rc.a, -rc.a, -rc.a, 0.0f, linear_motive_update, NULL, 2.0f, false, false));
+#else
         add_motive(motive(&rc.a, -rc.a, -rc.a, 0.0f, linear_motive_update, NULL, 2.0f, false, false, NULL));
+#endif
 }
 
 namespace {
@@ -441,12 +465,33 @@ void widget::clear_motives()
     activity = ACT_NONE;
 
     for (motive_node** itp = &_motive_top, *it = *itp; it;) {
+#if IN_JUL19
+        it->m.finish();
+#else
         it->m.finish(*this);
+#endif
         *itp = it->next;
         motive_allocator.free(it);
         it = *itp;
     }
 }
+
+#if IN_JUL19
+void widget::clear_motives(motive_update_callback fp_update, void* context)
+{
+    for (motive_node** itp = &_motive_top, *it = *itp; it;) {
+        if (it->m.fp_update == fp_update && it->m.context == context) {
+            *itp = it->next;
+            motive_allocator.free(it);
+        } else {
+            itp = &it->next;
+        }
+        it = *itp;
+    }
+
+    if (!_motive_top) activity = ACT_NONE;
+}
+#endif
 
 bool widget::active()
 {
@@ -500,7 +545,9 @@ void render_one_model(xModelInstance& m, F32 alpha, const basic_rect<F32>& r, co
         xLightKit_Enable(NULL, xglobals->currWorld);
     }
 
+#if !IN_JUL19
     xModelSetMaterialAlpha(&m, 255);
+#endif
 }
 
 }
@@ -532,18 +579,23 @@ bool linear_motive_update(widget& w, motive& m, F32 dt)
     F32 diff = dt * m.delta;
     F32 remaining;
 
+#if !IN_JUL19
     if (!m.inverse) {
+#endif
         remaining = m.max_offset - m.offset;
         if ((diff >= 0.0f && diff >= remaining) || (diff < 0.0f && diff <= remaining)) {
             *m.value += remaining;
             m.offset = m.max_offset;
+#if !IN_JUL19
             if (m.fp_finish) {
                 m.fp_finish(w, m);
             }
+#endif
             return false;
         }
         *m.value += diff;
         m.offset += diff;
+#if !IN_JUL19
     } else {
         remaining = m.max_offset - m.offset;
         if (remaining <= 0.0f) {
@@ -557,6 +609,7 @@ bool linear_motive_update(widget& w, motive& m, F32 dt)
         *m.value -= diff;
         m.offset += diff;
     }
+#endif
 
     return true;
 }

@@ -172,9 +172,11 @@ void zCombo_Add(F32 points, zComboType type)
                 rewardLevel = 0;
             }
 
+#if !IN_JUL19
             comboHUD->w.add_motive(xhud::motive(
                 NULL, comboTimer, comboReward[rewardLevel].minScale, comboReward[rewardLevel].maxScale,
                 255.0f * comboHUD->w.rc.a, 0.0f, xhud::scale_text_motive_update, xhud::scale_text_motive_reset));
+#endif
             comboHUD->w.tb.font.color.a = 0;
             comboHUD->w.tb.font.shadowColor.a = 0;
         }
@@ -227,9 +229,11 @@ void zCombo_Update(F32 dt)
                 rewardLevel = 0;
             }
 
+#if !IN_JUL19
             comboHUD->w.add_motive(xhud::motive(
                 NULL, comboTimer, comboReward[rewardLevel].minScale, comboReward[rewardLevel].maxScale,
                 255.0f * comboHUD->w.rc.a, 0.0f, xhud::scale_text_motive_update, xhud::scale_text_motive_reset));
+#endif
             comboHUD->w.tb.font.color.a = 0;
             comboHUD->w.tb.font.shadowColor.a = 0;
         }

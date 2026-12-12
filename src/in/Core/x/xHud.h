@@ -63,6 +63,53 @@ typedef bool(*motive_finish_callback)(widget&, motive&);
 
 struct motive
 {
+#if IN_JUL19
+    F32* value;
+    F32 delta;
+    F32 start_delta;
+    F32 max_offset;
+    F32 offset;
+    F32 accel;
+    motive_update_callback fp_update;
+    void* context;
+    F32 elapsed;
+    F32 period;
+    bool hold;
+    bool inverse;
+
+    motive(F32* value, F32 delta, F32 max_offset, F32 accel, motive_update_callback fp_update, void* context,
+           F32 _period, bool _hold, bool _inverse)
+        : value(value)
+        , delta(delta)
+        , start_delta(delta)
+        , max_offset(max_offset)
+        , offset(0.0f)
+        , accel(accel)
+        , fp_update(fp_update)
+        , context(context)
+        , elapsed(0.0f)
+        , period(_period)
+        , hold(_hold)
+        , inverse(_inverse)
+    {
+    }
+
+    motive(const motive& c)
+        : value(c.value)
+        , delta(c.delta)
+        , start_delta(c.start_delta)
+        , max_offset(c.max_offset)
+        , offset(c.offset)
+        , accel(c.accel)
+        , fp_update(c.fp_update)
+        , context(c.context)
+        , elapsed(c.elapsed)
+        , period(c.period)
+        , hold(c.hold)
+        , inverse(c.inverse)
+    {
+    }
+#else
     union
     {
         F32* value;
@@ -190,12 +237,22 @@ struct motive
         , inverse(false)
     {
     }
+#endif
 
     bool update(widget& w, F32 dt)
     {
         return fp_update(w, *this, dt);
     }
 
+#if IN_JUL19
+    void finish()
+    {
+        if (value) {
+            *value += max_offset - offset;
+        }
+        offset = max_offset;
+    }
+#else
     void finish(widget& w)
     {
         bool finish = true;
@@ -209,6 +266,7 @@ struct motive
             offset = max_offset;
         }
     }
+#endif
 
     bool active() { return elapsed > 0.0f; }
 

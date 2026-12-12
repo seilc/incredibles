@@ -139,6 +139,7 @@ void text_widget::set_text(const char* intext)
     text[copychars] = '\0';
 }
 
+#if !IN_JUL19
 bool scale_text_motive_reset(widget& w, motive& m)
 {
     text_widget& textWid = (text_widget&)w;
@@ -243,5 +244,6 @@ bool blink_text_motive_update(widget& w, motive& m, F32 dt)
     textWid.tb.font.shadowColor.a = curr_color.a;
     return true;
 }
+#endif
 
 }

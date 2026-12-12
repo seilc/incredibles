@@ -159,6 +159,7 @@ namespace zHud
         reset();
     }
 
+#if !IN_JUL19
     void DashMeter::setCheckpoint()
     {
         m_pCheckPointWidget->clear_motives();
@@ -185,6 +186,7 @@ namespace zHud
                                                     m_pCountDownWidget->tb.font.color, true,
                                                     xhud::blink_text_motive_update, xhud::blink_text_motive_reset));
     }
+#endif
 
     void DashMeter::destroy()
     {
