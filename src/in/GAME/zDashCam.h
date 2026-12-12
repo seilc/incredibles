@@ -6,6 +6,9 @@
 #include "xCamSupport.h"
 
 struct xDynAsset;
+#if IN_JUL19
+struct zPlayer;
+#endif
 
 namespace x
 {
@@ -56,25 +59,33 @@ namespace zDash
         F32 INPUT_Y_BLEND_K;
         F32 MIN_INPUT_AFFECT;
         F32 MAX_INPUT_ANGLE;
+#if !IN_JUL19
         F32 TARGET_TO_CAMERA_BLEND_K;
         F32 PATH_COLLIDE_BLEND_K;
         bool frozen;
+#endif
         bool spline_enable;
         bool boosting;
         bool cheating;
         bool in_tunnel;
         F32 boost_time;
+#if IN_JUL19
+        zPlayer* owner;
+#else
         player* owner;
+#endif
         F32 fov_degrees;
         F32 tunnel_time;
         F32 theta;
         F32 theta_v;
         xVec3 spline_direction;
+#if !IN_JUL19
         xVec3 target_position;
         F32 target_to_camera_v;
         xVec3 target_to_camera;
         xVec3 camera_position;
         xVec3 last_camera_position;
+#endif
         x::NURBS* last_spline;
         F32 last_u;
         xVec3 position;
@@ -104,20 +115,30 @@ namespace zDash
         F32 offset_blend_v;
         xVec3 mount_plane_normal;
         F32 mount_height;
+#if !IN_JUL19
         F32 path_v;
         xCamSupportLOSBar losbar;
         xCamSupportPath path;
+#endif
 
         virtual void create();
         virtual void start();
+#if !IN_JUL19
         void aquire();
         void update_camera_target(F32 dt);
+#endif
         void set_camera();
+#if IN_JUL19
+        void attach(zPlayer* new_owner);
+#else
         void attach(player* new_owner);
+#endif
         void start_tunnel();
         void end_tunnel();
         void update_tunnel(F32 dt);
+#if !IN_JUL19
         void update_losbar(F32);
+#endif
         void update_direction(F32 dt);
         void update_spline_direction(F32);
         F32 get_target_offset();
@@ -140,13 +161,17 @@ namespace zDash
         void update_position(F32 dt);
         void update_boost(F32 dt);
         virtual void update(xScene&, F32 dt);
+#if !IN_JUL19
         void update_path(F32 dt);
+#endif
 
         void enable_cheat() { cheating = true; }
         void disable_cheat() { cheating = false; }
         void enable_splines() { spline_enable = true; }
         void disable_splines() { spline_enable = false; }
+#if !IN_JUL19
         void freeze() { frozen = true; }
+#endif
     };
 } // namespace zDash
 

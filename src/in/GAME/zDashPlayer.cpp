@@ -156,7 +156,9 @@ namespace zDash
     void player::SetCamera()
     {
         zCamAdd(cam, true);
+#if !IN_JUL19
         cam.aquire();
+#endif
     }
 
     void player::Reset()
@@ -2140,7 +2142,9 @@ namespace zDash
     void fall::enter_state(const behavior* prev_behavior)
     {
         set_state("FL_S_Death", 0.15f, NULL);
+#if !IN_JUL19
         owner->get_camera().freeze();
+#endif
     }
 
     void fall::update(F32 dt)
@@ -2813,7 +2817,11 @@ namespace zDash
         track_system::reset();
         track_system::verify_track(frame->mat.pos);
         bupdate(this, &frame->mat.pos);
+#if IN_JUL19
+        cam.mat = frame->mat;
+#else
         cam.aquire();
+#endif
     }
 
     void dash::StoreCheckPoint()

@@ -24,6 +24,7 @@ namespace zDash
         cfg_common.priority = 1;
         cfg_common.blend_time = 1.0f;
 
+#if !IN_JUL19
         losbar.cfg.rail_ymin = 0.0f;
         losbar.cfg.rail_ymax = 1.0f;
         losbar.cfg.pivot_bar_radius = 0.3f;
@@ -37,11 +38,13 @@ namespace zDash
         path.cfg.smooth_passes = 9;
         path.cfg.subdiv_thresh = 0.01f;
         path.refresh_config();
+#endif
     }
 
     void camera::start()
     {
         xCam::start();
+#if !IN_JUL19
         aquire();
     }
 
@@ -50,6 +53,7 @@ namespace zDash
         if (!owner || !owner->frame) {
             return;
         }
+#endif
 
         last_u = 0.0f;
         spline_enable = true;
@@ -85,15 +89,21 @@ namespace zDash
         player_velocity_v = 0.0f;
         input_x_v = 0.0f;
         input_y_v = 0.0f;
+#if !IN_JUL19
         target_to_camera_v = 0.0f;
         frozen = false;
         update_camera_target(0.0f);
         losbar.reset(camera_position, target_position);
         path.reset(camera_position);
+#endif
         set_camera();
     }
 
+#if IN_JUL19
+    void camera::set_camera()
+#else
     void camera::update_camera_target(F32 dt)
+#endif
     {
         xVec3 up = { 0.0f, 1.0f, 0.0f };
         xQuat q;
@@ -103,6 +113,17 @@ namespace zDash
         xMat4x3 mat;
         xQuatToMat(&q, &mat);
 
+#if IN_JUL19
+        coord.cart = position - mat.at * distance +
+                     mat.up * (height - TUNNEL_CAMERA_OFFSET * (1.0f - owner->frame->mat.up.y));
+        xVec3 target = position + mat.right * offset; // GUESSED NAME
+
+        xVec3 dir = target - coord.cart;
+        dir.safe_normalize(mat.at);
+        xMat3x3LookAt(&mat, &dir, &g_O3);
+        xQuatFromMat(&orient.quat, &mat);
+        refresh_mat();
+#else
         camera_position = position - mat.at * distance +
                           mat.up * (height - TUNNEL_CAMERA_OFFSET * (1.0f - owner->frame->mat.up.y));
         target_position = position + mat.right * offset;
@@ -115,8 +136,10 @@ namespace zDash
         } else {
             target_to_camera = camera_position - target_position;
         }
+#endif
     }
 
+#if !IN_JUL19
     void camera::set_camera()
     {
         xVec3 dir = target_position - camera_position;
@@ -127,12 +150,19 @@ namespace zDash
         xQuatFromMat(&orient.quat, &look);
         refresh_mat();
     }
+#endif
 
+#if IN_JUL19
+    void camera::attach(zPlayer* new_owner)
+#else
     void camera::attach(player* new_owner)
+#endif
     {
         owner = new_owner;
+#if !IN_JUL19
         owner->GetParameter("PathCollideBlendK", &PATH_COLLIDE_BLEND_K, 100.0f);
         owner->GetParameter("TargetToCameraBlendK", &TARGET_TO_CAMERA_BLEND_K, 30.0f);
+#endif
         owner->GetParameter("TunnelCameraOffset", &TUNNEL_CAMERA_OFFSET, 0.0f);
         // BUG: reads the camera offset's key, not the target's
         owner->GetParameter("TunnelCameraOffset", &TUNNEL_TARGET_OFFSET, 0.0f);
@@ -184,6 +214,7 @@ namespace zDash
         tunnel_time += dt;
     }
 
+#if !IN_JUL19
     void camera::update_losbar(F32)
     {
         losbar.begin_update(target_position);
@@ -203,6 +234,7 @@ namespace zDash
 
         target_to_camera = camera_position - target_position;
     }
+#endif
 
     void camera::update_direction(F32 dt)
     {
@@ -270,7 +302,11 @@ namespace zDash
             spline_direction = closest_spline->evaluate(closest_u, 1);
 
             bool reverse = false;
+#if IN_JUL19
+            if (spline_direction.dot(owner->frame->mat.at) < 0.0f) {
+#else
             if (spline_direction.dot(owner->get_impulse()) < 0.0f) {
+#endif
                 reverse = true;
                 closest_u -= SPLINE_LOOK_AHEAD;
             } else {
@@ -471,11 +507,13 @@ namespace zDash
 
     void camera::update(xScene&, F32 dt)
     {
+#if !IN_JUL19
         if (frozen) {
             return;
         }
 
         last_camera_position = camera_position;
+#endif
         update_boost(dt);
         update_tunnel(dt);
         update_player_velocity(dt);
@@ -491,12 +529,15 @@ namespace zDash
         update_position(dt);
         update_height(dt);
         update_distance(dt);
+#if !IN_JUL19
         update_camera_target(dt);
         update_losbar(dt);
         update_path(dt);
+#endif
         set_camera();
     }
 
+#if !IN_JUL19
     void camera::update_path(F32 dt)
     {
         xCamCoordPolar start;
@@ -527,4 +568,5 @@ namespace zDash
 
         path_v = path.traverse(coord.cart, velmag, dt) * (velmag < 0.0001f ? 1.0f : path_v / velmag);
     }
+#endif
 } // namespace zDash
