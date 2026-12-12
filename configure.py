@@ -520,7 +520,7 @@ config.libs = [
         "cflags": cflags_incredibles,
         "progress_category": "game",
         "objects": [
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/iCamera.cpp"),
+            GameObject(Matching, "in/Core/x/iCamera.cpp"),
             GameObject(Matching, "in/Core/x/xAnim.cpp"),
             GameObject(Matching, "in/Core/x/xBallPhysics.cpp"),
             GameObject(Matching, "in/Core/x/xBase.cpp"),
