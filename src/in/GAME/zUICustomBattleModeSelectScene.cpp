@@ -25,7 +25,9 @@ char* pText;
 
 U32 curr_content_sceneID;
 bool bBattleSceneAvailable;
+#if !IN_JUL19
 bool gBattleCheat;
+#endif
 
 zUICustomBattleModeSelectSceneManager::zUICustomBattleModeSelectSceneManager(zUI* ui) : zUICustom(ui)
 {
@@ -35,7 +37,9 @@ void zUICustomBattleModeSelectSceneManager::init_item(S32 i)
 {
     items[i]->SetText("");
     items[i]->visible = false;
+#if !IN_JUL19
     items[i]->selected = false;
+#endif
     items[i]->locked = true;
 }
 
@@ -52,7 +56,13 @@ void zUICustomBattleModeSelectSceneManager::Init()
         if (b) {
             if (b->baseType == eBaseTypeDispatcher) {
                 dispatcher = b;
+#if IN_JUL19
+            } else if (((zUI*)b)->asset->type == xStrHash("ui:image")) {
+                control = (zUIImage*)b;
+            } else {
+#else
             } else if (b->baseType == eBaseTypeUIText) {
+#endif
                 numItems++;
             }
         }
@@ -65,7 +75,12 @@ void zUICustomBattleModeSelectSceneManager::Init()
     S32 count = 0;
     for (U32 i = 0; i < xGroupGetCount(group); i++) {
         xBase* b = xGroupGetItemPtr(group, i);
+#if IN_JUL19
+        if (b && b->baseType != eBaseTypeDispatcher && b != control) {
+            ((zUI*)b)->forcepreupdate = true;
+#else
         if (b && b->baseType == eBaseTypeUIText) {
+#endif
             items[count++] = (zUIText*)b;
         }
     }
@@ -127,14 +142,20 @@ void zUICustomBattleModeSelectSceneManager::lockUI()
         }
     }
 
+#if !IN_JUL19
     if (((zUICustomBattleModeSelectSceneManager*)pBattleSceneManager)->manager_available) {
+#endif
         levelName->SetText(battle_scenes[0].name);
         levelDescriptionBaseText = battle_scenes[0].description;
         levelDescription->SetText(pText);
         levelDescription->Signal(ui, eEventSetText);
 
         if (battle_scenes[0].contentType == TYPE_LOCAL) {
-            char buffer[64], levelCode[16];
+            char buffer[64];
+#if IN_JUL19
+            sprintf(buffer, "UI IMAGE BONUS VIDEO 22");
+#else
+            char levelCode[16];
             levelCode[0] = battle_scenes[0].filename[0];
             levelCode[1] = battle_scenes[0].filename[1];
             levelCode[2] = battle_scenes[0].filename[2];
@@ -142,10 +163,13 @@ void zUICustomBattleModeSelectSceneManager::lockUI()
             levelCode[4] = '\0';
 
             sprintf(buffer, "UI IMAGE SCENE %s", levelCode);
+#endif
             U32 id = xStrHash(buffer);
             image->SetTexture(id);
         }
+#if !IN_JUL19
     }
+#endif
 }
 
 void zUICustomBattleModeSelectSceneManager::getBattleScenes()
@@ -153,11 +177,15 @@ void zUICustomBattleModeSelectSceneManager::getBattleScenes()
     init_battle_scenes();
     get_default_scenes();
 
+#if IN_JUL19
+    bBattleSceneAvailable = maxContents > 0;
+#else
     if (zUIIncrediblesSceneIsCompleted("NI03") || gBattleCheat) {
         bBattleSceneAvailable = true;
     } else {
         bBattleSceneAvailable = false;
     }
+#endif
 
     lockUI();
 }
@@ -168,6 +196,7 @@ bool zUICustomBattleModeSelectSceneManager::HandleEvent(xBase* from, U32 toEvent
     zUICustom::HandleEvent(from, toEvent, toParam, toParamWidget, toParamWidgetID);
 
     switch (toEvent) {
+#if !IN_JUL19
     case eEventPadPressStart:
         ui->focus = false;
         ui->lastFocus = false;
@@ -185,20 +214,29 @@ bool zUICustomBattleModeSelectSceneManager::HandleEvent(xBase* from, U32 toEvent
         items[0]->HandleEvent(ui, eEventUIFocusOn_Select);
         items[0]->Signal(eEventUIFocusOn_Select);
         break;
+#endif
+#if IN_JUL19
+    case eEventUISignalActivateScreen:
+#else
     case eEventUISignalActivatedScreen:
+#endif
         selectedContent = 0;
         ((zUICustomBattleModeSelectSceneManager*)pBattleSceneManager)->manager_available = true;
         items[0]->HandleEvent(ui, eEventUIFocusOff_Unselect);
         items[0]->Signal(eEventUIFocusOff_Unselect);
+#if !IN_JUL19
         levelDescription->visible = true;
         levelDescription->Signal(ui, eEventSetText);
+#endif
         break;
     case eEventUISignalDeactivateScreen:
         ((zUICustomBattleModeSelectSceneManager*)pBattleSceneManager)->manager_available = false;
+#if !IN_JUL19
         levelDescription->visible = false;
         if (image) {
             image->StopMovie();
         }
+#endif
         break;
     case eEventUISelect:
     case eEventUIMotionInFinished:
@@ -231,7 +269,11 @@ bool zUICustomBattleModeSelectSceneManager::HandleEvent(xBase* from, U32 toEvent
         }
         break;
     case eEventPadPressX:
+#if IN_JUL19
+        if (maxContents != 0) {
+#else
         if (((zUICustomBattleModeSelectSceneManager*)pBattleSceneManager)->manager_available && maxContents != 0) {
+#endif
             U32 final_idx = displayIndex + get_items_focus_idx();
             if (battle_scenes[final_idx].contentType != TYPE_NET) {
                 char* filename = battle_scenes[final_idx].filename;
@@ -242,38 +284,55 @@ bool zUICustomBattleModeSelectSceneManager::HandleEvent(xBase* from, U32 toEvent
         break;
     case eEventPadPressUp:
     case eEventPadPressDown:
+#if !IN_JUL19
         if (((zUICustomBattleModeSelectSceneManager*)pBattleSceneManager)->manager_available) {
+#endif
             ShowRemoveButton();
 
             S32 focus = get_items_focus_idx();
             U32 final_idx = displayIndex + focus;
+#if !IN_JUL19
             if (final_idx == 0 && toEvent == eEventPadPressUp) {
                 break;
             }
             if (displayIndex + focus + 1 >= MIN(numItems, maxContents) && toEvent == eEventPadPressDown) {
                 break;
             }
+#endif
 
             levelName->SetText(battle_scenes[final_idx].name);
             levelDescriptionBaseText = battle_scenes[final_idx].description;
             levelDescription->SetText(pText);
 
+#if !IN_JUL19
             if (((zUICustomBattleModeSelectSceneManager*)pBattleSceneManager)->manager_available) {
+#endif
                 levelDescription->visible = true;
                 levelDescription->Signal(ui, eEventSetText);
 
                 if (battle_scenes[final_idx].contentType == TYPE_LOCAL) {
                     char buffer[64];
                     // BUG: scene 0's name, not the selected scene's code
+#if IN_JUL19
+                    sprintf(buffer, "UI IMAGE BONUS VIDEO %s", battle_scenes[0].name);
+#else
                     sprintf(buffer, "UI IMAGE SCENE %s", battle_scenes[0].name);
+#endif
                     U32 id = xStrHash(buffer);
                     image->SetTexture(id);
                 }
 
+#if IN_JUL19
+                ui->Signal(final_idx > 5 ? eEventUISignalLess : eEventUISignalNoLess);
+                ui->Signal(final_idx + 5 < maxContents ? eEventUISignalMore : eEventUISignalNoMore);
+#else
                 items[focus]->Signal(final_idx > 5 ? eEventUISignalLess : eEventUISignalNoLess);
                 items[focus]->Signal(final_idx + 5 < maxContents ? eEventUISignalMore : eEventUISignalNoMore);
+#endif
+#if !IN_JUL19
             }
         }
+#endif
         break;
     }
 
@@ -337,14 +396,18 @@ void zUICustomBattleModeSelectSceneManager::get_default_scenes()
 void zUICustomBattleModeSelectSceneManager::ShowRemoveButton()
 {
     if (battle_scenes[displayIndex + get_items_focus_idx()].contentType == TYPE_NET) {
+#if !IN_JUL19
         U32 sceneID = globals.sceneCur->sceneID;
         U8 c0 = sceneID >> 24;
         U8 c1 = sceneID >> 16;
         if (BATTLE_SCENE_PREFIX[0] == c0 && BATTLE_SCENE_PREFIX[1] == c1) {
             removeButton->visible = false;
         } else {
+#endif
             removeButton->visible = true;
+#if !IN_JUL19
         }
+#endif
     } else {
         removeButton->visible = false;
     }

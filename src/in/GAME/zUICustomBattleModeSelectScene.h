@@ -13,7 +13,9 @@ public:
         char description[128];
         char moviename[128];
         enCONTENT_TYPE contentType;
+#if !IN_JUL19
         enCONTENT_STATE contentState;
+#endif
         S32 contentListIdx;
     };
 
@@ -34,15 +36,20 @@ public:
     void PreUpdate(F32 dt);
     void UpdateText();
 
+#if !IN_JUL19
     bool IsForcePreUpdate()
     {
         return true;
     }
+#endif
 
     S32 numItems;
     zUIText** items;
     zUIText* removeButton;
     xBase* dispatcher;
+#if IN_JUL19
+    zUIImage* control;
+#endif
     zUIText* levelName;
     zUIText* levelDescription;
     zUIText* fromUIText;
