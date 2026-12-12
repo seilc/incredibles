@@ -93,7 +93,7 @@ void zMusicInit()
 
     if (xglobals->sceneCur->parameters->uDefaultMusicHash) {
         sMusic.uMusicDefault = xglobals->sceneCur->parameters->uDefaultMusicHash;
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
         if (xglobals->sceneCur->sceneID == IDTAG('M','N','U','S') && sMusic.uMusicDefault == HASH_MUSIC_Menu_WAV) {
             sMusic.uMusicDefault = HASH_MUSIC_Menu_ARAM_WAV;
         }

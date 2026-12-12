@@ -356,7 +356,7 @@ static void zCinFX_ModelBlur_AR(const zCutsceneMgr* csnmgr, NCINEntry* fxrec, Rp
 
         F32 time_to_end = fxrec->info.tym_end - csnmgr->csn->Time;
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         if (time_to_end < settings->fade_time) {
 #else
         if (time_to_end < settings->fade_time && 0.0f != settings->fade_time) {

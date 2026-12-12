@@ -936,7 +936,7 @@ void zUICustomDescriptionScroller::Reset()
     running = baseText != NULL;
 }
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
 namespace {
 
 S32 descstrlen(const char* baseText)
@@ -998,7 +998,7 @@ void zUICustomDescriptionScroller::PreUpdate(F32 dt)
 {
     if (running) {
         S32 numCharacters = currentTime * DESCRIPTION_SCROLLER_SPEED;
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         S32 length = textstrlen(baseText);
 #else
         S32 length = descstrlen(baseText);
@@ -1036,7 +1036,7 @@ void zUICustomDescriptionScroller::PreUpdate(F32 dt)
 #endif
         const char* outSource = baseText;
         if (numCharacters > CHARS)
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
             textstrncpy(outDest, baseText, numCharacters - CHARS, &outDest, &outSource);
 #else
             descstrncpy(outDest, baseText, numCharacters - CHARS, &outDest, &outSource);
@@ -1047,14 +1047,14 @@ void zUICustomDescriptionScroller::PreUpdate(F32 dt)
             const F32 alpha = 1.0f - 1.0f / CHARS;
             sprintf(outDest, "{a=%.2f}{sa=%.2f}", alpha, alpha);
             outDest += strlen(outDest);
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
             textstrncpy(outDest, outSource, 1, &outDest, &outSource);
 #else
             descstrncpy(outDest, outSource, 1, &outDest, &outSource);
 #endif
         }
         strcpy(outDest, "{a=0}{sa=0}");
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         strcat(outDest, outSource);
 #endif
 

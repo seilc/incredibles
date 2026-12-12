@@ -5,7 +5,7 @@
 #include "zNPCBehavior.h"
 #include "zNPCBehaviorFX.h"
 #include "zNPCVelocipod.h"
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
 #include "zNPCRobotBehavior.h"
 #endif
 
@@ -237,7 +237,7 @@ namespace zNPC
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
     };
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
     struct manual_explode : explode
     {
         virtual const char* getName() { return "manual_explode"; }
@@ -283,7 +283,7 @@ namespace zNPC
         chopper_rocket rocket_state;
         chopper_damage damage_state;
         chopper_laser laser_state;
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         manual_explode explode_state;
 #else
         dummy_death explode_state;

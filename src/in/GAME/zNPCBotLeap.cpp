@@ -596,7 +596,7 @@ namespace zNPC
         jet_config.size_delta = 2.0f;
         jet_config.start_velocity.y = -20.0f;
         num_target_lasers = 4;
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         thickness = 0.02f;
 #else
         thickness = 0.05f;

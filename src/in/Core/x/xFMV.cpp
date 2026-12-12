@@ -49,7 +49,7 @@ RwTexture* xFMVGetTexture(MOVIE* pMovie, U16 looping, U16 freezeframed, U32 star
         return NULL;
     }
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     if (!pMovie->hBink) {
         return NULL;
     }
@@ -68,7 +68,7 @@ RwTexture* xFMVGetTexture(MOVIE* pMovie, U16 looping, U16 freezeframed, U32 star
     if (!BinkWait(pMovie->hBink)) {
         BinkDoFrame(pMovie->hBink);
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         RwUInt8* pBits = RwRasterLock(pMovie->pBinkRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
 
         RwInt32 format = RwRasterGetFormat(pMovie->pBinkRaster);
@@ -79,7 +79,7 @@ RwTexture* xFMVGetTexture(MOVIE* pMovie, U16 looping, U16 freezeframed, U32 star
 #endif
         RwInt32 pixformat = format & rwRASTERFORMATPIXELFORMATMASK;
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         RwInt32 nDestPitch = RwRasterGetStride(pMovie->pBinkRaster);
 
         BinkCopyToBuffer(pMovie->hBink, pBits, nDestPitch, RwRasterGetHeight(pMovie->pBinkRaster), 0, 0, BINKCOPYALL | BINKSURFACE32);

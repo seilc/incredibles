@@ -440,6 +440,7 @@ cflags_incredibles = [
     f"-DIN_JUL19={int(config.version == 'JUL19')}",
     f"-DPAL={int(config.version in ('EU', 'FR'))}",
     f"-DFRENCH={int(config.version == 'FR')}",
+    f"-DIN_RETAIL={int(config.version in ('US', 'EU', 'FR'))}",
     "-prefix prefix.mch",
     "-sdata 64",
     "-sdata2 64",

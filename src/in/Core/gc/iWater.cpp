@@ -137,7 +137,7 @@ static void iWaterBumpGenRenderLayer(RwCamera* camera, RwTexture* texture, F32 u
     RwIm2DVertexSetScreenY(&vx[0], 0.0f);
     RwIm2DVertexSetScreenZ(&vx[0], RwIm2DGetNearScreenZ());
     RwIm2DVertexSetRecipCameraZ(&vx[0], recipZ);
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
     RwIm2DVertexSetIntRGBA(&vx[0], 255, 255, 255, alpha);
 #else
     RwIm2DVertexSetIntRGBA(&vx[0], alpha, alpha, alpha, 255);
@@ -149,7 +149,7 @@ static void iWaterBumpGenRenderLayer(RwCamera* camera, RwTexture* texture, F32 u
     RwIm2DVertexSetScreenY(&vx[1], crh);
     RwIm2DVertexSetScreenZ(&vx[1], RwIm2DGetNearScreenZ());
     RwIm2DVertexSetRecipCameraZ(&vx[1], recipZ);
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
     RwIm2DVertexSetIntRGBA(&vx[1], 255, 255, 255, alpha);
 #else
     RwIm2DVertexSetIntRGBA(&vx[1], alpha, alpha, alpha, 255);
@@ -161,7 +161,7 @@ static void iWaterBumpGenRenderLayer(RwCamera* camera, RwTexture* texture, F32 u
     RwIm2DVertexSetScreenY(&vx[2], 0.0f);
     RwIm2DVertexSetScreenZ(&vx[2], RwIm2DGetNearScreenZ());
     RwIm2DVertexSetRecipCameraZ(&vx[2], recipZ);
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
     RwIm2DVertexSetIntRGBA(&vx[2], 255, 255, 255, alpha);
 #else
     RwIm2DVertexSetIntRGBA(&vx[2], alpha, alpha, alpha, 255);
@@ -173,7 +173,7 @@ static void iWaterBumpGenRenderLayer(RwCamera* camera, RwTexture* texture, F32 u
     RwIm2DVertexSetScreenY(&vx[3], crh);
     RwIm2DVertexSetScreenZ(&vx[3], RwIm2DGetNearScreenZ());
     RwIm2DVertexSetRecipCameraZ(&vx[3], recipZ);
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
     RwIm2DVertexSetIntRGBA(&vx[3], 255, 255, 255, alpha);
 #else
     RwIm2DVertexSetIntRGBA(&vx[3], alpha, alpha, alpha, 255);
@@ -199,7 +199,7 @@ static S32 iWaterBumpGenBegin(RwCamera* bumpCamera, RwRGBA* bgColor)
         return FALSE;
     }
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     GXSetDither(GX_FALSE);
 #endif
 
@@ -210,14 +210,14 @@ static S32 iWaterUpdateEMBM(F32, S32 check);
 
 static void iWaterBumpGenEnd()
 {
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     GXSetDither(GX_TRUE);
 #endif
 
     RwCameraEndUpdate(bumpCamera);
 
     RwGameCubeCameraTextureFlush(RwCameraGetRaster(bumpCamera), FALSE);
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     GXPixModeSync();
 #endif
 
@@ -225,7 +225,7 @@ static void iWaterBumpGenEnd()
         RwCameraBeginUpdateWrapper(saveCamera);
     }
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
@@ -317,7 +317,7 @@ U32 numWaterObjects;
 U32 num_water_models = 1;
 water_model water_models[] = { { HASH_gc_water, 0 } };
 #endif
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
 F32 bw_factor = 0.001f;
 #endif
 #if IN_JUL19
@@ -515,7 +515,7 @@ void iWaterSceneExit()
         bumpTex = NULL;
     }
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     if (iWaterDirectionalLight) {
         RwFrame* frame = RpLightGetFrame(iWaterDirectionalLight);
 
@@ -529,7 +529,7 @@ void iWaterSceneExit()
 #endif
 }
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
 xTWEAKABLE xVec3 camscale = { 0.0f, 0.0f, 0.0f };
 #endif
 
@@ -555,7 +555,7 @@ static S32 iWaterUpdateEMBM(F32 dt, S32 check)
         static xTWEAKABLE F32 uvscale = 1280.0f;
         static xTWEAKABLE F32 range_scale = 1.0f;
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
         if (bump == bumpTex) {
             TextureDiffBumpRGBA8(bumpTex, range_scale);
         } else {
@@ -581,7 +581,7 @@ static S32 iWaterUpdateEMBM(F32 dt, S32 check)
         RpMultiTextureSetTexture(mt, 2, env);
         rasSize = RwRasterGetWidth(RwTextureGetRaster(bump));
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         static F32 bw_angle = 0.0f;
         bw_angle += dt;
         if (bw_angle > M_PI) {
@@ -599,7 +599,7 @@ static S32 iWaterUpdateEMBM(F32 dt, S32 check)
         config->texMtx[1].data[1][1] = 0.5f * -BumpHeight;
         config->kreg[0].alpha = 255.0f * Shininess;
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
         RwFrame* frame = RpLightGetFrame(iWaterDirectionalLight);
 
         xVec3 at;
@@ -661,7 +661,7 @@ void iWaterEnable(RpAtomic* atomic)
 #endif
 }
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
 xTWEAKABLE xVec3 NJ02start = { -269.0f, 6.8f, -162.0f };
 #endif
 
@@ -672,7 +672,7 @@ void iWaterUpdate(F32 dt)
         return;
     }
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
     iWaterUpdateEMBM(dt, FALSE);
 #else
     if (override_width) {

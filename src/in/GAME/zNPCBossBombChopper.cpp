@@ -613,7 +613,7 @@ namespace zNPC
     {
     }
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
     bool manual_explode::damage(zCombatDamageInfo& damageInfo)
     {
         if (damageInfo.damage >= owner->get_combat()->currentHitPoints) {
@@ -648,7 +648,7 @@ namespace zNPC
 
     bool chopper_damage::damage(zCombatDamageInfo& damageInfo)
     {
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         if (damageInfo.damage < owner->get_combat()->currentHitPoints) {
             run = true;
             owner->reset_behavior(this);
@@ -684,7 +684,7 @@ namespace zNPC
         : flying_npc_generic<common>(explode_state), lob_state(bomb_voyage_model), damage_state(bomb_voyage_model)
     {
         manager.set_manual_update(true);
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
         add_behavior(&explode_state, -1);
 #endif
         add_behavior(&follow_movepoints_state, -1);
@@ -692,7 +692,7 @@ namespace zNPC
         add_behavior(&rocket_state, -1);
         add_behavior(&laser_state, -1);
         add_behavior(&damage_state, -1);
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         add_behavior(&explode_state, -1);
 #endif
         add_behavior(&blade_bones, -1);

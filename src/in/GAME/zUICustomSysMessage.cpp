@@ -110,7 +110,7 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
         itemMsg->visible = false;
         itemOk->visible = false;
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
         itemYes->focus = false;
         itemNo->focus = false;
         itemMsg->focus = false;

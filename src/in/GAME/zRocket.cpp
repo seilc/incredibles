@@ -452,7 +452,7 @@ namespace z
 
                 pool.SetRot(p->rot);
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
                 F32 fade = MIN(p->cfg->glow * ((p->life - p->cfg->fade_start) / p->cfg->fade_start), 1.0f);
 #else
                 F32 fade = 1.0f;

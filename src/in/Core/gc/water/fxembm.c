@@ -179,7 +179,7 @@ static void EffectClose()
         RpMaterialDestroy(EMBM.material);
         EMBM.material = NULL;
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
         if (EMBM.effect) {
             RpMTEffectDestroy(EMBM.effect);
             EMBM.effect = NULL;

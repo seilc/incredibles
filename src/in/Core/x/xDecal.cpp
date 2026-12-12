@@ -558,7 +558,7 @@ namespace
         memset(used, 0xff, arg.in.vert_size * sizeof(U16));
 
         F32 su = arg.in.uv[0].x, sv = arg.in.uv[0].y;
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         F32 du = (arg.in.uv[1].x - su) / arg.in.size.x;
         F32 dv = (arg.in.uv[1].y - sv) / arg.in.size.y;
 #else

@@ -148,7 +148,7 @@ namespace
         return buffer;
     }
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
     const char* var_text_GameSlot0() { static char buffer[64]; return zVarGameSlotInfo(0, buffer, sizeof(buffer) - 1); }
     const char* var_text_GameSlot1() { static char buffer[64]; return zVarGameSlotInfo(1, buffer, sizeof(buffer) - 1); }
     const char* var_text_GameSlot2() { static char buffer[64]; return zVarGameSlotInfo(2, buffer, sizeof(buffer) - 1); }

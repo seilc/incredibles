@@ -1369,7 +1369,7 @@ static S32 SHADOW_CACHE_MAX = 6;
 static xShadowMgr* sMgrList;
 static S32 sMgrCount;
 static S32 sMgrTotal;
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
 static xShadowCache sCacheList[SHADOW_CACHE_MAX];
 #else
 static xShadowCache* sCacheList;
@@ -1383,14 +1383,14 @@ void xShadowManager_Init(S32 numEnts, S32 maxPolys)
 void xShadowManager_Init(S32 numEnts, S32 maxPolys, S32 maxCaches)
 #endif
 {
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     SHADOW_CACHE_MAX = maxCaches;
 #endif
     sMgrList = (xShadowMgr*)xMEMALLOC(numEnts * sizeof(xShadowMgr), 0);
     sMgrTotal = numEnts;
     sMgrCount = 0;
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     sCacheList = new (eMemStaticType_0, 0) xShadowCache[SHADOW_CACHE_MAX];
 #endif
 
@@ -1526,7 +1526,7 @@ static void xShadow_PickEntForNPC(xShadowMgr* mgr);
 void xShadowManager_Render()
 {
     S32 i;
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
     S32 cacheUsed[SHADOW_CACHE_MAX];
 #else
     S32 cacheUsed[10];

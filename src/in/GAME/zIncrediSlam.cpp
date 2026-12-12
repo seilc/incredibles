@@ -540,7 +540,7 @@ void zIncrediSlam::UpdateWaves(F32 dt)
                 vel.z = cfg->waveParams.velMul.z * (xurand() - 0.5f) + cfg->waveParams.velAdd.z;
 
                 F32 deltaSize;
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
                 deltaSize = (cfg->waveParams.endSize - cfg->waveParams.startSize) / cfg->waveParams.plife;
 #else
                 if (cfg->waveParams.plife != 0.0f)
@@ -569,7 +569,7 @@ void zIncrediSlam::UpdateWaves(F32 dt)
             vel.z = cfg->center.velMul.z * (xurand() - 0.5f) + cfg->center.velAdd.z;
 
             F32 deltaSize;
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
             deltaSize = (cfg->center.endSize - cfg->center.startSize) / cfg->center.plife;
 #else
             if (cfg->center.plife != 0.0f)

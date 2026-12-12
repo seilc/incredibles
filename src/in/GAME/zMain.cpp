@@ -529,7 +529,7 @@ void main(S32 argc, char** argv)
 #endif
 
     if (!IsPS2Demo() && sShowMenuOnBoot) {
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13 && !(PAL && !FRENCH)
+#if IN_RETAIL && !(PAL && !FRENCH)
         xPadUpdate(globals.currentActivePad, SECS_PER_VBLANK);
 #endif
         zMainMemCardSpaceQuery();
@@ -1095,7 +1095,7 @@ void zMainMemCardSpaceQuery()
 
             if (activeCard >= 0 && formatInProgress) {
                 resultCode = CARDGetResultCode(activeCard);
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
                 char progressBar[16];
                 memset(progressBar, 0, sizeof(progressBar));
                 strcpy(progressBar, "oooooooo");

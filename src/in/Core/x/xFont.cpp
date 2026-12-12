@@ -575,7 +575,7 @@ struct
     RwBool vertexalphaenable;
     RwBool zwriteenable;
     RwBool ztestenable;
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     RwInt32 cullmode;
 #endif
     RwUInt32 srcblend;
@@ -631,7 +631,7 @@ void xfont::set_render_state(RwRaster* raster)
     RwRenderStateGet(rwRENDERSTATESHADEMODE, &oldrs.shademode);
     RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &oldrs.zwriteenable);
     RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &oldrs.ztestenable);
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     RwRenderStateGet(rwRENDERSTATECULLMODE, &oldrs.cullmode);
 #endif
     RwRenderStateGet(rwRENDERSTATETEXTUREFILTER, &oldrs.filter);
@@ -643,7 +643,7 @@ void xfont::set_render_state(RwRaster* raster)
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
 #endif
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
@@ -659,7 +659,7 @@ void xfont::restore_render_state()
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)oldrs.zwriteenable);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)oldrs.ztestenable);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)oldrs.filter);
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)oldrs.cullmode);
 #endif
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);

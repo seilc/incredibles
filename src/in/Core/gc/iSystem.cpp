@@ -280,7 +280,7 @@ void iSystemInit(U32)
 void iSystemInitGraphics()
 {
     iRenderWareInit2();
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     TexCacheInit();
 #endif
     xShadowInit();

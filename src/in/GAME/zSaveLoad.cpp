@@ -84,7 +84,7 @@ enum
     SL_UI_SV_GAMESLOT_7,
     SL_UI_SAVE_FORMATPROMPT,
     SL_UI_SAVE_OVERWRITE,
-#if IN_JUL19 || IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
+#if !IN_RETAIL || (PAL && !FRENCH)
     SL_UI_SAVE_MCDAMAGED,
 #else
     SL_UI_OVERWRITE_DAMAGED,
@@ -125,7 +125,7 @@ enum
     SL_UI_LOADSAVE_YESNO_PROMPT_CONTROLLER,
     SL_UI_LOAD_COMPLETED,
 #endif
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     SL_UI_MC_NOW_CHECKING,
     SL_UI_LOAD_NOFORMAT,
 #endif
@@ -206,7 +206,7 @@ zSaveLoadUI zSaveLoadUITable[SL_UI_COUNT + 1] = {
     { SL_UI_SV_GAMESLOT_7, 0, "sv gameslot 7" },
     { SL_UI_SAVE_FORMATPROMPT, 0, "UI TXT SAVE FORMATPROMPT" },
     { SL_UI_SAVE_OVERWRITE, 0, "UI TXT SAVE OVERWRITE" },
-#if IN_JUL19 || IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
+#if !IN_RETAIL || (PAL && !FRENCH)
     { SL_UI_SAVE_MCDAMAGED, 0, "UI TXT SAVE MCDAMAGED" },
 #else
     { SL_UI_OVERWRITE_DAMAGED, 0, "UI TXT OVERWRITE DAMAGED" },
@@ -256,7 +256,7 @@ zSaveLoadUI zSaveLoadUITable[SL_UI_COUNT + 1] = {
     { SL_UI_LOADSAVE_YESNO_PROMPT_CONTROLLER, 0, "UI LOADSAVE YESNO PROMPT CONTROLLER" },
     { SL_UI_LOAD_COMPLETED, 0, "UI TXT LOAD COMPLETED" },
 #endif
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     { SL_UI_MC_NOW_CHECKING, 0, "UI TXT MC NOW CHECKING" },
     { SL_UI_LOAD_NOFORMAT, 0, "UI TXT LOAD NOFORMAT" },
 #endif
@@ -479,7 +479,7 @@ U32 zSaveLoad_poll(S32 retValue)
         if (!val) {
             saveLoadPromptSel = retValue;
             currentGame = 0;
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
             XSGAutoData* autodata = xSGAutoSave_GetCache();
             if (autodata) {
                 autodata->Discard();
@@ -643,7 +643,7 @@ S32 format(S32 num, S32 mode)
         xSGTgtSelect(ldinst, 0);
         rc = xSGTgtFormatTgt(ldinst, 0);
         zSaveLoadSGDone(ldinst);
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         if (rc == 0) {
 #else
         if (rc == -1) {
@@ -707,7 +707,7 @@ S32 zSaveLoad_CardPrompt(S32 mode)
         zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOff);
         zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventUIFocusOff);
 #endif
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
         UnselectGameSlot(false);
 #endif
     } else {
@@ -716,7 +716,7 @@ S32 zSaveLoad_CardPrompt(S32 mode)
 #if !IN_JUL19
         zSaveLoad_UIEvent(SL_UI_LD_GAMESLOT_GROUP, eEventUIFocusOff);
 #endif
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
         UnselectGameSlot(false);
 #endif
     }
@@ -732,7 +732,7 @@ S32 zSaveLoad_CardPrompt(S32 mode)
 #endif
     } else {
         HidePrompt(SL_UI_LOADSAVE_OKBACK_PROMPT_CONTROLLER, true);
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_MC_GROUP : SL_UI_SV_MC_GROUP, eEventUIFocusOn);
 #endif
     }
@@ -829,7 +829,7 @@ S32 zSaveLoad_CardPromptGameSlotEmpty()
     saveLoadPromptSel = -1;
     while (saveLoadPromptSel == -1) {
         zSaveLoad_Tick();
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
         zSaveLoad_poll(5);
 #endif
     }
@@ -885,7 +885,7 @@ S32 zSaveLoad_CardPromptOverwriteDamaged()
     zSaveLoad_UIEvent(SL_UI_SV_GAMESLOT_GROUP, eEventUIFocusOff);
     UnselectGameSlot(false);
 #endif
-#if IN_JUL19 || IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
+#if !IN_RETAIL || (PAL && !FRENCH)
     zSaveLoad_UIEvent(SL_UI_SAVE_MCDAMAGED, eEventUIFocusOn_Select);
 #else
     DisplayPrompt(SL_UI_LOADSAVE_YESNO_PROMPT_CONTROLLER, SL_UI_OVERWRITE_DAMAGED, false);
@@ -895,7 +895,7 @@ S32 zSaveLoad_CardPromptOverwriteDamaged()
         zSaveLoad_Tick();
         zSaveLoad_poll(5);
     }
-#if IN_JUL19 || IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
+#if !IN_RETAIL || (PAL && !FRENCH)
     zSaveLoad_UIEvent(SL_UI_SAVE_MCDAMAGED, eEventUIFocusOff_Unselect);
 #else
     HidePrompt(SL_UI_LOADSAVE_YESNO_PROMPT_CONTROLLER, true);
@@ -1546,7 +1546,7 @@ S32 zSaveLoad_CardPick(S32 mode)
                     }
                     break;
                 case 6:
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
                     saveLoadPromptSel = -1; done = SL_FALSE;
 #else
                     saveLoadPromptSel = -1; done = 6;
@@ -1625,7 +1625,7 @@ S32 zSaveLoad_CardPick(S32 mode)
 
 static bool IsValidName(char* name)
 {
-#if IN_JUL19 || IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
+#if !IN_RETAIL || (PAL && !FRENCH)
     if (strcmp(name, "") == 0) {
 #else
     if (strcmp(name, "") == 0 || strcmp(name, xTextFindString(xStrHash("UI TXT SAVE DAMAGED SAVE NAME"))) == 0) {
@@ -1689,7 +1689,7 @@ static void BuildIt(char* build_txt, S32 i)
 
     memset(displaySizeUnit, 0, sizeof(displaySizeUnit));
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13 || (PAL && !FRENCH)
+#if !IN_RETAIL || (PAL && !FRENCH)
     if (zSaveLoadGameTable[i].size == 1)
         strcpy(displaySizeUnit, "block");
     else
@@ -1788,7 +1788,7 @@ S32 zSaveLoad_GameSelect(S32 mode)
         st_XSAVEGAME_DATA* svinst;
 
         S32 use_tgt = CardtoTgt(currentCard);
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
         if (use_tgt == -1) {
             return 5;
         }
@@ -2423,7 +2423,7 @@ U32 zSaveLoad_LoadLoop()
             case 4:
                 loadState = 8;
                 break;
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
             case -1:
                 loadState = 0;
                 break;
@@ -2452,7 +2452,7 @@ U32 zSaveLoad_LoadLoop()
             case 6:
             case 7:
             case 9:
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
                 loadState = 1;
 #else
                 loadState = 0;
@@ -2532,7 +2532,7 @@ U32 zSaveLoad_LoadLoop()
         }
     }
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     if (globals.autoSaveFeature) {
         XSGAutoData* autodata = xSGAutoSave_GetCache();
         if (autodata) {
@@ -2739,7 +2739,7 @@ U32 zSaveLoad_SaveLoop()
     zSaveLoad_UIEvent(SL_UI_PREV_SCREEN_HANDLER, eEventPadPressTriangle);
 #endif
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     if (globals.autoSaveFeature) {
         XSGAutoData* autodata = xSGAutoSave_GetCache();
         if (autodata) {
@@ -2950,7 +2950,7 @@ void zSaveLoad_TriggerAutoSave()
         if (sendTo) {
             zEntEvent(sendTo, eEventVisible);
         }
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
         globals.autoSaveFeature = false;
 #endif
     }

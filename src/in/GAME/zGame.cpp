@@ -101,7 +101,7 @@ static xTWEAKABLE bool g_renderPreEffects = true;
 U32 gzAsyncSceneID;
 U32 startPressed = (U32)-1;
 U32 gSoak;
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
 F32 s_dbloop_elapsec;
 static U32 s_dbloop_elaptick;
 static F32 s_dbloop_fps;
@@ -346,7 +346,7 @@ void zGameSetup()
         zEntEventAll(NULL, 0, eEventLevelBegin);
     }
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
     iWaterSceneEnter(globals.currWorld);
 #endif
 
@@ -416,7 +416,7 @@ void zGameLoop()
         OSCheckActiveThreads();
 #endif
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         switchScene = false;
 #endif
 
@@ -445,7 +445,7 @@ void zGameLoop()
 
         sTimeElapsed = zBulletTime_Update(sTimeElapsed);
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         s_dbloop_elaptick = t1 - t0;
         s_dbloop_elapsec = gRealTimeElapsed;
         s_dbloop_fps = gRealTimeElapsed != 0.0f ? 1.0f / gRealTimeElapsed : 0.0f;
@@ -621,7 +621,7 @@ void zGameLoop()
 
         xDebugGraphRender();
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         {
             char tmpStr[384];
             tmpStr[0] = '\0';
@@ -755,7 +755,7 @@ void zGameLoop()
 #endif
         }
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         if (switchScene) {
             static zPortal portal;
             static xPortalAsset portalAsset;

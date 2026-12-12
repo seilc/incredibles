@@ -48,7 +48,7 @@ static bool sARAMtmp;
 static U32 amt;
 #endif
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
 static void* _MovieAlloc(U32 uNumBytes)
 #else
 static void* BigMovieAlloc(U32 uNumBytes)
@@ -76,7 +76,7 @@ static void* BigMovieAlloc(U32 uNumBytes)
     return addr;
 }
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
 static void _MovieFree(void* pMemToFree)
 #else
 static void BigMovieFree(void* pMemToFree)
@@ -94,7 +94,7 @@ static void BigMovieFree(void* pMemToFree)
     }
 }
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
 static void* LilMovieAlloc(U32 uNumBytes)
 {
     void* addr = RwMalloc(uNumBytes, rwMEMHINTDUR_NADURATION);
@@ -124,7 +124,7 @@ static BINK* iFMVOpen(const char* fullFile, U32 uBinkFlags)
     iTRCDisk::EnableMovieResetCallBack(true);
 #endif
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
     BinkSetMemory(_MovieAlloc, _MovieFree);
 #else
     BinkSetMemory(BigMovieAlloc, BigMovieFree);
@@ -201,7 +201,7 @@ static BINK* iFMVOpen(const char* fullFile, U32 uBinkFlags)
     } while (!hBinkMovie && numRetries < 3);
 #endif
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     xRegion reg = xSTGetLocalizationEnum();
 #if FRENCH
     if ((reg == eRegionFR || reg == eRegionDE || reg == eRegionNL) && hBinkMovie->Frames == 0x512) {
@@ -241,7 +241,7 @@ static void iFMVClose(BINK* hMovie)
     }
 }
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
 static MOVIE* movie_array;
 static S32 movie_asset_count;
 
@@ -288,7 +288,7 @@ MOVIE* iFMVOpen(PKRAssetTOCInfo& rAssetInfo)
     iTRCDisk::EnableMovieResetCallBack(true);
 #endif
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
     BinkSetMemory(_MovieAlloc, _MovieFree);
 
     MOVIE* pMovie = (MOVIE*)_MovieAlloc(sizeof(MOVIE));
@@ -329,7 +329,7 @@ MOVIE* iFMVOpen(PKRAssetTOCInfo& rAssetInfo)
 #endif
         S32 width = NextPow2(pMovie->hBink->Width);
         S32 height = NextPow2(pMovie->hBink->Height);
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
         pMovie->pBinkRaster = RwRasterCreate(width, height, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
         if (!pMovie->pBinkRaster) {
 #else
@@ -338,7 +338,7 @@ MOVIE* iFMVOpen(PKRAssetTOCInfo& rAssetInfo)
 #endif
             iFMVClose(pMovie);
         } else {
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
             RwRasterPushContext(pMovie->pBinkRaster);
 #else
             RwRasterPushContext(pBinkRaster);
@@ -346,7 +346,7 @@ MOVIE* iFMVOpen(PKRAssetTOCInfo& rAssetInfo)
             RwRasterClear(*(RwInt32*)&g_BLACK);
             RwRasterPopContext();
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
             pMovie->pBinkTexture = RwTextureCreate(pMovie->pBinkRaster);
 #else
             pMovie->pBinkTexture = RwTextureCreate(pBinkRaster);
@@ -379,7 +379,7 @@ void iFMVClose(MOVIE*& pMovie)
     if (pMovie->pBinkTexture) {
 #endif
         RwTextureDestroy(pMovie->pBinkTexture);
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
         pMovie->pBinkTexture = NULL;
 #endif
 #if !IN_JUL19
@@ -387,7 +387,7 @@ void iFMVClose(MOVIE*& pMovie)
 #endif
 
     BinkClose(pMovie->hBink);
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
     DVDClose(&pMovie->file);
     _MovieFree(pMovie);
 #else
@@ -544,7 +544,7 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
     RwRaster* pCamRaster = RwCameraGetRaster(xglobals->screen->icam);
     RwInt32 iBackBufWidth = RwRasterGetWidth(pCamRaster);
     RwInt32 iBackBufHeight = RwRasterGetHeight(pCamRaster);
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
     S32 iSafeWidth = iBackBufWidth;
     S32 iSafeHeight = iBackBufHeight;
 #else
@@ -554,7 +554,7 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
     iSafeWidth = (iSafeWidth + 3) & ~3;
     iSafeHeight = (iSafeHeight + 3) & ~3;
 
-#if IN_JUL19 || IN_SEP12 || IN_SEP13
+#if !IN_RETAIL
     if ((S32)hBinkMovie->Width > iSafeWidth || (S32)hBinkMovie->Height > iSafeHeight) {
         return 1;
     }
@@ -596,7 +596,7 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
 #endif
     MovieRect.x = iHorizPad / 2;
     MovieRect.y = iVertPad / 2;
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13 && PAL && !FRENCH
+#if IN_RETAIL && PAL && !FRENCH
     if (strstr(filename, "PROMO2")) {
         MovieRect.y = 0;
     }
@@ -615,7 +615,7 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
     RwGameCubeGetXFBs(&xfbDisp, &xfbCopy);
 
     S32 iBinkMovieHalfHeight = (S32)hBinkMovie->Height / 2;
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13 && !(PAL && !FRENCH)
+#if IN_RETAIL && !(PAL && !FRENCH)
     if (iBinkMovieHalfHeight & 1) {
         iBinkMovieHalfHeight++;
     }

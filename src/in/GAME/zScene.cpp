@@ -1394,7 +1394,7 @@ void zSceneExit(S32 beginReload)
 
     z::lightweight_manager::exit();
 
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
     iFMVSceneExit();
 #endif
 
@@ -3060,7 +3060,7 @@ void zSceneRenderPreFX()
     xLightKit_Enable(NULL, globals.currWorld);
 
     if (!gGCwaterDisable) {
-#if !IN_JUL19 && !IN_SEP12 && !IN_SEP13
+#if IN_RETAIL
         zRenderState(SDRS_GCWaterBumpGen);
 #endif
         iWaterBumpGen();
