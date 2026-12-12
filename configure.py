@@ -32,9 +32,10 @@ VERSIONS = [
     "US",  # 0: GICE78, US retail
     "FR",  # 1: GICF78, French retail
     "EU",  # 2: GICP78, European retail
-    "SEP13",  # 3: GICJ78, the Sep 13, 2004 Japanese demo disc
-    "SEP12",  # 4: GICE78, the Sep 12, 2004 prototype
-    "JUL19",  # 5: GICE78, the Jul 19, 2004 prototype
+    "DE",  # 3: GICD78 and GICH78, German and Dutch retail
+    "SEP13",  # 4: GICJ78, the Sep 13, 2004 Japanese demo disc
+    "SEP12",  # 5: GICE78, the Sep 12, 2004 prototype
+    "JUL19",  # 6: GICE78, the Jul 19, 2004 prototype
 ]
 
 parser = argparse.ArgumentParser()
@@ -438,10 +439,11 @@ cflags_incredibles = [
     f"-DIN_SEP12={int(config.version == 'SEP12')}",
     f"-DIN_SEP13={int(config.version == 'SEP13')}",
     f"-DIN_JUL19={int(config.version == 'JUL19')}",
-    f"-DPAL={int(config.version in ('EU', 'FR'))}",
+    f"-DPAL={int(config.version in ('EU', 'FR', 'DE'))}",
     f"-DENGLISH={int(config.version in ('US', 'EU', 'SEP12', 'JUL19'))}",
     f"-DFRENCH={int(config.version == 'FR')}",
-    f"-DIN_RETAIL={int(config.version in ('US', 'EU', 'FR'))}",
+    f"-DGERMAN={int(config.version == 'DE')}",
+    f"-DIN_RETAIL={int(config.version in ('US', 'EU', 'FR', 'DE'))}",
     "-prefix prefix.mch",
     "-sdata 64",
     "-sdata2 64",

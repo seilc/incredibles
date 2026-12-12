@@ -1714,7 +1714,7 @@ static void BuildIt(char* build_txt, S32 i)
     } else {
         switch (region) {
         case eRegionDE:
-#if FRENCH
+#if FRENCH || GERMAN
             strcpy(displaySizeUnit, "BL\201\326CKE");
 #else
             strcpy(displaySizeUnit, "BL\326CKE");

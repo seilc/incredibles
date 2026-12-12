@@ -75,7 +75,7 @@ char* diskNotIdentifiedMessage[eRegionCount] = {
     "",
 #if IN_SEP12 || IN_SEP13
     "Bitte waren... Die Unglaublichen-Disc wird gepr\374ft.",
-#elif FRENCH
+#elif FRENCH || GERMAN
     "Bitte warten... Die Die Unglaublichen-Disc wird gelesen.",
 #else
     "Bitte warten... Die Unglaublichen-Disc wird gepr\374ft.",

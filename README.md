@@ -1,12 +1,13 @@
 # The Incredibles
 
-[![Build Status]][actions] [![US Progress]][treemap] [![FR Progress]][treemap] [![EU Progress]][treemap] [![SEP13 Progress]][treemap] [![SEP12 Progress]][treemap] [![JUL19 Progress]][treemap] <!--[![Code Progress]][progress] [![Data Progress]][progress]--> [![Discord Badge]][discord]
+[![Build Status]][actions] [![US Progress]][treemap] [![FR Progress]][treemap] [![EU Progress]][treemap] [![DE Progress]][treemap] [![SEP13 Progress]][treemap] [![SEP12 Progress]][treemap] [![JUL19 Progress]][treemap] <!--[![Code Progress]][progress] [![Data Progress]][progress]--> [![Discord Badge]][discord]
 
 [Build Status]: https://github.com/seilc/incredibles/actions/workflows/build.yml/badge.svg
 [actions]: https://github.com/seilc/incredibles/actions/workflows/build.yml
 [US Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FUS.json
 [FR Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FFR.json
 [EU Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FEU.json
+[DE Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FDE.json
 [SEP13 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FSEP13.json
 [SEP12 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FSEP12.json
 [JUL19 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FJUL19.json
@@ -21,8 +22,8 @@ See https://decomp.dev/api for an API overview.
 [Discord Badge]: https://img.shields.io/discord/829152115322257436?color=%237289DA&logo=discord&logoColor=%23FFFFFF
 [discord]: https://discord.gg/dVbGFdYU6A
 
-A work-in-progress decompilation of *The Incredibles* for the GameCube. It builds 6 versions of the game, from 3 retail
-discs, a demo disc, and 2 prototypes. Each one matches its original executable byte for byte.
+A work-in-progress decompilation of *The Incredibles* for the GameCube. It builds 7 versions of the game, from 4 retail
+releases, a demo disc, and 2 prototypes. Each one matches its original executable byte for byte.
 
 The game runs on [EvilEngine](https://heavyironmodding.org/wiki/EvilEngine), Heavy Iron Studios' (unofficially named)
 game engine for the PlayStation 2, GameCube, and Xbox. Much of the engine code comes from the
@@ -47,6 +48,7 @@ guesses where the binaries don't show them.
 | `US` | `GICE78` | Retail, USA |
 | `FR` | `GICF78`<br>`GICJ78` | Retail, France (*Les Indestructibles*)<br>[Prototype (Sep 20, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_20,_2004_prototype)) |
 | `EU` | `GICP78` | Retail, Europe |
+| `DE` | `GICD78`<br>`GICH78` | Retail, Germany (*Die Unglaublichen*)<br>Retail, Netherlands |
 | `SEP13` | `GICJ78` | [Japanese demo disc, Build 302 (Sep 13, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_13,_2004_TGS_demo)) |
 | `SEP12` | `GICE78` | [Prototype, USA, Build 300 (Sep 12, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_12,_2004_prototype)) |
 | `JUL19` | `GICE78` | [Prototype, USA (Jul 19, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Jul_19,_2004_prototype)) |
