@@ -12,6 +12,9 @@
 #include "zScene.h"
 #include "zUICustomBattleModeSelectScene.h"
 #include "zUICustomSysMessage.h"
+#if IN_JUL19
+#include "zUIIncredibles.h"
+#endif
 
 #include "decomp.h"
 
@@ -25,7 +28,9 @@ struct battle_player_details
     char imagename[5];
 };
 
+#if !IN_JUL19
 U32 curr_content_playerID;
+#endif
 
 namespace {
 
@@ -34,10 +39,13 @@ const battle_player_details battle_player_default[2] = {
     { IDTAG('P','L','Y','6'), "PLY6", "PLY6" },
 };
 
+#if !IN_JUL19
 bool texture_scene_loaded;
+#endif
 
 DECOMP_FORCEACTIVE("UI PREV SCREEN HANDLER")
 
+#if !IN_JUL19
 void zSystemMsgUIEnterScene(zUI* from, zUI* ui, U32 sceneID)
 {
     pSysMessageManager->Signal(ui, eEventUISysMsgWaitResponse);
@@ -51,6 +59,7 @@ void zSystemMsgUIEnterScene(zUI* from, zUI* ui, U32 sceneID)
 
     from->Signal(ui, eEventUIFocusOff_Unselect);
 }
+#endif
 
 } // namespace
 
@@ -83,9 +92,11 @@ void zUICustomBattleModeSelectPlayerManager::Init()
     imageArrowRight = (zUIImage*)zSceneFindObject(xStrHash("UI BATTLE MODE PLAYER IMAGE RIGHT"));
     imageArrowRight->visible = false;
 
+#if !IN_JUL19
     playerDescription = NULL;
     playerDescription = (zUIText*)zSceneFindObject(xStrHash("UI BATTLE PLAYER DESCRIPTION TEXT"));
     playerDescription->visible = false;
+#endif
 
     maxContents = 0;
     displayIndex = 0;
@@ -97,6 +108,7 @@ bool zUICustomBattleModeSelectPlayerManager::HandleEvent(xBase* from, U32 toEven
     zUICustom::HandleEvent(from, toEvent, toParam, toParamWidget, toParamWidgetID);
 
     switch (toEvent) {
+#if !IN_JUL19
     case eEventUISysMessageActionConfirmed:
         if (texture_scene_loaded) {
             xSTUnLoadScene(IDTAG('U','T','_','T'), 1);
@@ -110,17 +122,24 @@ bool zUICustomBattleModeSelectPlayerManager::HandleEvent(xBase* from, U32 toEven
         ui->lastFocus = false;
         ui->selected = false;
         break;
+#endif
     case eEventPadPressTriangle:
+#if IN_JUL19
+        ((zUICustomBattleModeSelectSceneManager*)pBattleSceneManager)->getBattleScenes();
+#else
         if (texture_scene_loaded) {
             xSTUnLoadScene(IDTAG('U','T','_','T'), 1);
             xSTUnLoadScene(IDTAG('U','T','_','T'), 2);
             imagePlayer->SetTexture(0);
             texture_scene_loaded = false;
         }
+#endif
         break;
     case eEventPadPressRight:
         displayIndex++;
+#if !IN_JUL19
         ui->Signal(displayIndex > maxContents - 1 ? eEventFailure : eEventUIAutoMenuRunRight);
+#endif
         if (displayIndex >= maxContents - 1) {
             displayIndex = maxContents - 1;
             imageArrowRight->visible = false;
@@ -130,7 +149,9 @@ bool zUICustomBattleModeSelectPlayerManager::HandleEvent(xBase* from, U32 toEven
         break;
     case eEventPadPressLeft:
         displayIndex--;
+#if !IN_JUL19
         ui->Signal(displayIndex < 0 ? eEventFailure : eEventUIAutoMenuRunLeft);
+#endif
         if (displayIndex <= 0) {
             displayIndex = 0;
             imageArrowLeft->visible = false;
@@ -146,18 +167,28 @@ bool zUICustomBattleModeSelectPlayerManager::HandleEvent(xBase* from, U32 toEven
         break;
     case eEventPadPressX: {
         contentDetails& content = battle_players[displayIndex];
+#if IN_JUL19
+        if (content.contentType != TYPE_NET) {
+#else
         if (content.contentState != TYPE_CORRUPTED && content.contentType != TYPE_NET) {
+#endif
             U32 tag = IDTAG(content.name[0], content.name[1], content.name[2], content.name[3]);
             zConfig_setScenePlayer_MapEntry_Fixed(curr_content_sceneID, tag, 0);
+#if IN_JUL19
+            zUIIncrediblesWarp(curr_content_sceneID);
+#else
             curr_content_playerID = tag;
             zSystemMsgUIEnterScene((zUI*)from, ui, curr_content_sceneID);
+#endif
         }
         break;
     }
+#if !IN_JUL19
     case eEventPadPressDown:
         break;
     case eEventUIMotionOutFinished:
         break;
+#endif
     case eEventUISignalDeactivateScreen:
         break;
     case eEventUISignalUp:
@@ -198,6 +229,9 @@ void zUICustomBattleModeSelectPlayerManager::get_default_players()
 void zUICustomBattleModeSelectPlayerManager::ShowRemoveButton()
 {
     if (battle_players[displayIndex].contentType == TYPE_NET) {
+#if IN_JUL19
+        removeButton->visible = true;
+#else
         U32 sceneID = globals.sceneCur->sceneID;
         const char* prefix = "BM";
         U8 c0 = sceneID >> 24;
@@ -207,6 +241,7 @@ void zUICustomBattleModeSelectPlayerManager::ShowRemoveButton()
         } else {
             removeButton->visible = true;
         }
+#endif
     } else {
         removeButton->visible = false;
     }
@@ -242,13 +277,25 @@ void zUICustomBattleModeSelectPlayerManager::PreUpdate(F32 dt)
 void zUICustomBattleModeSelectPlayerManager::UpdateImage()
 {
     if (maxContents != 0) {
+#if !IN_JUL19
         playerDescription->SetText("");
         playerDescription->visible = false;
         imagePlayer->SetTexture(0);
+#endif
 
         if (battle_players[displayIndex].contentType == TYPE_LOCAL) {
             U32 id = xStrHash(battle_players[displayIndex].imagename);
-            imagePlayer->SetTexture(id);
+#if IN_JUL19
+            U32 tmpSize = 0; // GUESSED NAME
+
+            if (xSTFindAsset(id, &tmpSize)) {
+#endif
+                imagePlayer->SetTexture(id);
+#if IN_JUL19
+            } else {
+                imagePlayer->SetTexture(0);
+            }
+#endif
         } else {
             imagePlayer->SetTexture(0);
         }

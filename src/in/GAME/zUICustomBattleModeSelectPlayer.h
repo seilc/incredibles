@@ -29,12 +29,16 @@ enum enCONTENT_STATE
 struct contentDetails
 {
     char name[128];
+#if !IN_JUL19
     char filename[128];
+#endif
     char imagename[128];
     char description[128];
     enCONTENT_TYPE contentType;
     enCONTENT_TYPE_ACCESS contentAccess;
+#if !IN_JUL19
     enCONTENT_STATE contentState;
+#endif
     S32 contentListIdx;
 };
 
@@ -54,14 +58,18 @@ public:
     void PreUpdate(F32 dt);
     void UpdateImage();
 
+#if !IN_JUL19
     bool IsForcePreUpdate()
     {
         return true;
     }
 
     S32 numItems;
+#endif
     zUIText* removeButton;
+#if !IN_JUL19
     zUIText* playerDescription;
+#endif
     xBase* dispatcher;
     zUIImage* imagePlayer;
     zUIImage* imageArrowLeft;
