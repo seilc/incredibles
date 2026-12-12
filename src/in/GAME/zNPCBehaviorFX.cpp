@@ -162,8 +162,10 @@ namespace zNPC
             }
             xMat3x3Mul(&mat, &mat, (xMat3x3*)owner->model->Mat);
             mat.pos = get_position();
+#if !IN_JUL19
             flamethrower->Update(globals.update_dt, mat,
                                  (owner->frame->mat.pos - owner->frame->oldmat.pos) / globals.update_dt);
+#endif
         }
     }
 

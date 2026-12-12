@@ -11,7 +11,11 @@
 struct xBound;
 struct xEnt;
 
+#if IN_JUL19
+#define FLAMETHROWER_MAX_PARTICLES 400
+#else
 #define FLAMETHROWER_MAX_PARTICLES 200
+#endif
 #define MAX_FLAMETHROWERS 10
 
 struct zFlameThrowerCfg
@@ -98,14 +102,23 @@ public:
     inline bool IsMgrUpdate();
     inline bool IsShutDown();
     void ShutDown();
+#if IN_JUL19
+    void Update(F32 dt, xMat4x3& mat);
+    void Update(F32 dt);
+#else
     void Update(F32 dt, xMat4x3& mat, xVec3 velocity);
     void Update(F32 dt, xVec3 velocity);
+#endif
     bool Cull();
     void AddTweaks(U32 number);
     void RemoveTweaks(U32 number);
     void UpdatePTankPool();
     F32 get_collide_distance(const xVec3& position, const xVec3& direction);
+#if IN_JUL19
+    void UpdateParticles(F32 dt);
+#else
     void UpdateParticles(F32 dt, xVec3 velocity);
+#endif
     void UpdateCollision();
     void Collide(const xBound& bound);
     static bool CollisionCB(xEnt& ent);

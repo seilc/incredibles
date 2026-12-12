@@ -23,7 +23,11 @@
 
 #include <stdio.h>
 
+#if IN_JUL19
+#define FLAMETHROWER_MAX_ACTIVE 10
+#else
 #define FLAMETHROWER_MAX_ACTIVE 4
+#endif
 
 struct FlameThrowerCollisionInfo
 {
@@ -179,10 +183,12 @@ flamethrower::flamethrower(const xVec3& position, const xVec3& direction, F32 le
       direction(direction), length(length), time(burst_time), color(color), coll_emit_remaining(0.0f),
       coll_emit_rate(8.0f), damage(damage), knockback(knockback), damage_radius(damage_radius)
 {
+#if !IN_JUL19
     collision_particle* end = coll_particle + max_coll_particle;
     for (collision_particle* p = coll_particle; p != end; p++) {
         p->life = 0.0f;
     }
+#endif
 }
 
 flamethrower::flamethrower() : z::lightweight<flamethrower, MAX_FLAMETHROWERS>(false)
@@ -286,7 +292,11 @@ void flamethrower::collision_update(F32 dt)
     }
 }
 
+#if IN_JUL19
+xTWEAKABLE S32 NUM_ANIM_TEXTURES = 45;
+#else
 xTWEAKABLE S32 NUM_ANIM_TEXTURES = 32;
+#endif
 xTWEAKABLE S32 DO_COLLISION = 1;
 
 const zFlameThrowerCfg FTCfgDefault = {
@@ -329,9 +339,11 @@ void zFlameThrower::Init()
     nextParticle = 0;
     particles = (FTParticle*)(((U32)particleMem + 15) & ~15);
 
+#if !IN_JUL19
     for (S32 p = 0; p < FLAMETHROWER_MAX_PARTICLES; p++) {
         particles[p].isActive = false;
     }
+#endif
 
     color.r = 0xa0;
     color.g = 0xa0;
@@ -339,9 +351,11 @@ void zFlameThrower::Init()
     isFirstUpdate = true;
     enabled = TRUE;
     doRender = false;
+#if !IN_JUL19
     matLast_set = false;
     isShutDown = false;
     doShutDown = false;
+#endif
 
     AddTweaks(count);
 
@@ -354,6 +368,10 @@ void zFlameThrower::Init()
     totalTime = 0.0f;
     emitTimeA = 0.0f;
     emitTimeB = 0.0f;
+#if IN_JUL19
+    isShutDown = false;
+    doShutDown = false;
+#endif
     springVpos = 0.0f;
     springVquat = 0.0f;
     length = 1.0f;
@@ -386,7 +404,11 @@ void zFlameThrower::ShutDown()
     doShutDown = true;
 }
 
+#if IN_JUL19
+void zFlameThrower::Update(F32 dt, xMat4x3& mat)
+#else
 void zFlameThrower::Update(F32 dt, xMat4x3& mat, xVec3 velocity)
+#endif
 {
     // BUG: inverted, isFirstUpdate is never cleared
     if (!isFirstUpdate) {
@@ -417,15 +439,27 @@ void zFlameThrower::Update(F32 dt, xMat4x3& mat, xVec3 velocity)
         matLast_set = true;
     }
 
+#if IN_JUL19
+    Update(dt);
+#else
     Update(dt, velocity);
+#endif
 }
 
+#if IN_JUL19
+void zFlameThrower::Update(F32 dt)
+#else
 void zFlameThrower::Update(F32 dt, xVec3 velocity)
+#endif
 {
     isCulled = Cull();
 
     if (enabled) {
+#if IN_JUL19
+        UpdateParticles(dt);
+#else
         UpdateParticles(dt, velocity);
+#endif
 
         if (!isCulled) {
             UpdatePTankPool();
@@ -638,10 +672,18 @@ void zFlameThrower::UpdatePTankPool()
                 pool.size->assign(particle.w, particle.h);
 
                 u = (particle.animFrame & 7) / 8.0f;
+#if IN_JUL19
+                v = ((particle.animFrame >> 3) & 7) / 8.0f + 0.125f;
+#else
                 v = ((particle.animFrame >> 3) & 7) / 4.0f;
+#endif
 
                 pool.uv[0].assign(u, v);
+#if IN_JUL19
+                pool.uv[1].assign(u + 0.125f, v + 0.125f);
+#else
                 pool.uv[1].assign(u + 0.125f, v + 0.25f);
+#endif
             }
         }
         p++;
@@ -665,7 +707,12 @@ F32 zFlameThrower::get_collide_distance(const xVec3& position, const xVec3& dire
     collision_record.optr = NULL;
     collision_record.mptr = NULL;
 
+#if IN_JUL19
+    xRayHitsSceneFlags(globals.sceneCur, &ray, &collision_record, k_XENT_COLLTYPE_NPC,
+                       k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_ENV);
+#else
     xRayHitsSceneFlags(globals.sceneCur, &ray, &collision_record, k_XENT_COLLTYPE_NPC, k_XENT_COLLTYPE_ENV);
+#endif
 
     if (collision_record.flags & k_HIT_IT) {
         return collision_record.dist;
@@ -674,7 +721,11 @@ F32 zFlameThrower::get_collide_distance(const xVec3& position, const xVec3& dire
     return HUGE;
 }
 
+#if IN_JUL19
+void zFlameThrower::UpdateParticles(F32 dt)
+#else
 void zFlameThrower::UpdateParticles(F32 dt, xVec3 velocity)
+#endif
 {
     xMat4x3& mat = emitterMat;
 
@@ -751,9 +802,11 @@ void zFlameThrower::UpdateParticles(F32 dt, xVec3 velocity)
 
                         particle.vel *= cfg.PARTICLE_B_SPEED;
                         particle.vel.y = cfg.PARTICLE_B_UPVEL + cfg.PARTICLE_B_UPVEL_RANGE * xurand();
+#if !IN_JUL19
                         particle.vel.x += velocity.x;
                         particle.vel.y += velocity.y;
                         particle.vel.z += velocity.z;
+#endif
                         particle.pos += particle.vel * -particle.life;
 
                         F32 life = cfg.PARTICLE_B_LIFE * length + cfg.PARTICLE_B_LIFE_RANGE * (2.0f * (xurand() - 0.5f));
@@ -827,14 +880,20 @@ void zFlameThrower::UpdateParticles(F32 dt, xVec3 velocity)
                 particle->vel.y = cfg.PARTICLE_A_UPVEL;
                 particle->vel.z = cfg.PARTICLE_A_SPEED;
                 xMat3x3RMulVec(&particle->vel, &mat, &particle->vel);
+#if !IN_JUL19
                 particle->vel.x += velocity.x;
                 particle->vel.y += velocity.y;
                 particle->vel.z += velocity.z;
+#endif
 
                 t = diffTime / dt;
                 particle->vel = particle->vel * (1.0f - t) + velLast * t;
                 xVec3 pos = mat.pos * (1.0f - t) + posLast * t;
+#if IN_JUL19
+                particle->pos = pos + particle->vel * (diffTime - dt);
+#else
                 particle->pos = pos + particle->vel * (diffTime - dt) + velocity * dt;
+#endif
 
                 particle->col = color;
 
@@ -975,9 +1034,11 @@ zFlameThrower* zFlameThrowerMgr::GetMem(size_t size)
         mem->next = NULL;
     }
 
+#if !IN_JUL19
     if (!freeList) {
         return NULL;
     }
+#endif
 
     zFlameThrower* mem = freeList;
     if (freeList->next) {
@@ -1029,8 +1090,12 @@ void zFlameThrowerMgr::_Update(F32 dt)
 
     while (flameThrower) {
         if (flameThrower->IsMgrUpdate()) {
+#if IN_JUL19
+            flameThrower->Update(dt);
+#else
             xVec3 velocity = g_O3;
             flameThrower->Update(dt, velocity);
+#endif
 
             zFlameThrower* mem = flameThrower;
             flameThrower = flameThrower->next;
