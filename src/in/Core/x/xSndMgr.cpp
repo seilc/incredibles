@@ -779,7 +779,9 @@ iSndHandle xSndMgrPlay(xSndGroupHandle hSoundToPlay, U32 uFlags, const xVec3* pP
     }
 
     vp->priority = ip ? xSndMgrGetPriority(hSoundToPlay, ip->isStreamed(), ip->isLooping()) : XSND_DEFAULT_PRIORITY;
+#if !IN_JUL19
     vp->assetVol = pSndInfo->fVolume;
+#endif
     vp->assetID = pSndInfo->uSoundNameHash;
     vp->pSndFileInfo = ip;
     vp->dopplerFreqCoef = 1.0f;
@@ -971,9 +973,11 @@ void xSndMgrSetVolume(iSndHandle hSound, F32 fVolume, bool assetRelative)
     for (S32 i = 0; i < XSND_TOTAL_VOICES; i++) {
         if ((gSnd.voice[i].flags & xSnd_ACTIVE) && hSound == gSnd.voice[i].sndUniqueID) {
             F32 vol = fVolume;
+#if !IN_JUL19
             if (assetRelative) {
                 vol *= gSnd.voice[i].assetVol;
             }
+#endif
 
             if (i < XSND_MAX_VOICES) {
                 iSndSetVol(&gSnd.voice[i], vol);

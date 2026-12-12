@@ -12,7 +12,11 @@ struct xSndGroup;
 typedef iSndGroupHandle xSndGroupHandle;
 
 #define XSND_MAX_VOICES (ISND_MAX_VOICES)
+#if IN_JUL19
+#define XSND_MAX_VIRTUAL_VOICES (48)
+#else
 #define XSND_MAX_VIRTUAL_VOICES (72)
+#endif
 #define XSND_TOTAL_VOICES (XSND_MAX_VOICES +XSND_MAX_VIRTUAL_VOICES )
 
 // xSndVoiceInfo::flags
@@ -59,7 +63,9 @@ struct xSndVoiceInfo
     const xVec3* pPosition;
     U32 flags;
     F32 vol;
+#if !IN_JUL19
     F32 assetVol;
+#endif
     F32 xpitch;
     F32 dopplerFreqCoef;
     S16 category;
