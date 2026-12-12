@@ -1,6 +1,9 @@
 #include "xCommon.h"
 #include "zDashPlayer.h"
 
+#if IN_JUL19
+#include "iScrFX.h"
+#endif
 #include "xCollideSweptSphere.h"
 #include "xEvent.h"
 #include "xRumbleEmitter.h"
@@ -30,14 +33,18 @@
 #include "zScene.h"
 #include "zSplash.h"
 #include "zSurface.h"
+#if !IN_JUL19
 #include "zTimedSplashAsset.h"
+#endif
 #include "zUIIncredibles.h"
 
 #include "decomp.h"
 
+#if !IN_JUL19
 U8 DASH_LEVEL;
 
 static F32 MIN_DPOS_DIFF_PERCENT = 0.4f;
+#endif
 
 inline void GetBonePos(xVec3& result, S32 index, const xMat4x3* matArray)
 {
@@ -48,6 +55,7 @@ inline void GetBonePos(xVec3& result, S32 index, const xMat4x3* matArray)
     }
 }
 
+#if !IN_JUL19
 void zTimedSplash::Init(xBase& data, xDynAsset& asset, size_t)
 {
     ((zTimedSplash&)data).Init((zTimedSplashAsset*)&asset);
@@ -91,9 +99,13 @@ void zTimedSplash::EventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPar
         break;
     }
 }
+#endif
 
 namespace zDash
 {
+#if IN_JUL19
+    const xVec3 BOUND_OFFSET = { 0.0f, 0.24f, 0.0f };
+#else
     namespace
     {
         const S32 headBones[] = { 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, -1 };
@@ -103,6 +115,7 @@ namespace zDash
     {
         return (S32*)headBones;
     }
+#endif
 
     void player::RegisterCollision(const SphereCollisionResults& scene_collide)
     {
@@ -112,11 +125,22 @@ namespace zDash
     bool player::CollisionResponse(const xVec3& current_dir, const SphereCollisionResults& scene_collide,
                                    xVec3& response_dpos)
     {
+#if IN_JUL19
+        if (scene_collide.collisionFlags & zPLAYER_COLLISION_DASH_TRACK) {
+            response_dpos.y = MIN(response_dpos.y, 0.0f);
+        }
+#endif
+
         bool collision_is_on = zPlayer::CollisionResponse(current_dir, scene_collide, response_dpos);
+#if IN_JUL19
+        collision_is_on |= manager.collision_response(current_dir, scene_collide, response_dpos);
+#else
         collision_is_on &= manager.collision_response(current_dir, scene_collide, response_dpos);
+#endif
         return collision_is_on;
     }
 
+#if !IN_JUL19
     void player::GiveHealth(S32 hitpoints, bool)
     {
         if (!IsDead()) {
@@ -130,21 +154,31 @@ namespace zDash
     {
         friction = MAX(0.0f, get_friction() - amount / 100.0f);
     }
+#endif
 
     void player::Init(xEntAsset* asset)
     {
         zPlayer::Init(asset);
+#if !IN_JUL19
         track_system::setup();
+#endif
         dash_dead_soundgroup = xSndMgrGetSoundGroup(xStrHash("DASH_DEAD_SGRP"));
+#if !IN_JUL19
         DASH_LEVEL = 1;
+#endif
         friction = 0.0f;
         floor_position = frame->mat.pos;
         last_floor_height = floor_position.y;
         impulse = g_O3;
         manager.init();
+#if !IN_JUL19
         arrived = false;
+#endif
         cam.create();
         cam.attach(this);
+#if IN_JUL19
+        xSndMgrPlay(xSndMgrGetSoundGroup(xStrHash("DASH_WIND_SGRP")), 0, NULL);
+#endif
         manager.setup();
         dead = false;
         dpos_diff = 0.0f;
@@ -164,7 +198,9 @@ namespace zDash
     void player::Reset()
     {
         zPlayer::Reset();
+#if !IN_JUL19
         arrived = false;
+#endif
 
         for (xModelInstance* m = model; m; m = m->Next) {
             m->Scale.assign(scale);
@@ -194,12 +230,14 @@ namespace zDash
 
     void player::refresh_blur()
     {
+#if !IN_JUL19
         if (gCheats.scaleHead) {
             mblur->cfg.radius = 0.35f * zCheatGetHeadScale() + 0.65f;
             if (mblur->blur.active()) {
                 mblur->blur.set_config(mblur->cfg);
             }
         }
+#endif
 
         F32 lifetime, alpha;
         if (manager.current_behavior == &((dash*)this)->boost_state) {
@@ -229,17 +267,21 @@ namespace zDash
     {
         track_system::exit();
         zPlayer::Exit();
+#if !IN_JUL19
         manager.exit();
+#endif
     }
 
     void player::kill()
     {
+#if !IN_JUL19
         if (!IsDead()) {
             xColor color = { 0xFF, 0, 0, 0 };
             xScrFxFade(&color, &color, 0.0f, 0);
             zEntEvent(this, eEventPlayerDeath);
             stats::add("Deaths", 1.0f);
         }
+#endif
 
         xSndMgrPlay(dash_dead_soundgroup, 0, NULL);
         dead = true;
@@ -337,6 +379,7 @@ namespace zDash
             in_tunnel = !in_tunnel;
         }
 
+#if !IN_JUL19
         if (xSndMgrIsPlaying(wind_sound)) {
             if (get_speed() <= 25.0f) {
                 xSndMgrStop(wind_sound);
@@ -348,8 +391,13 @@ namespace zDash
         if (xSndMgrIsPlaying(wind_sound)) {
             xprintf("wind");
         }
+#endif
 
+#if IN_JUL19
+        if (globals.player.ControlOff) {
+#else
         if (globals.player.ControlOff && !arrived) {
+#endif
             set_velocity(frame->mat.at);
         }
 
@@ -361,6 +409,16 @@ namespace zDash
         xEntMove(this, sc, dt);
         xEntApplyPhysics(this, sc, dt);
         CollideTrigger(sc);
+
+#if IN_JUL19
+        F32 friction_2 = xsqr(get_friction());
+        F32 color_scale = 1.0f - 0.3f * friction_2;
+        for (xModelInstance* m = model; m; m = m->Next) {
+            m->RedMultiplier = 1.0f;
+            m->BlueMultiplier = color_scale;
+            m->GreenMultiplier = color_scale;
+        }
+#endif
 
         if (GetCombat()) {
             zCombatSystemUpdateEntity(this, dt);
@@ -406,7 +464,11 @@ namespace zDash
 
         assign_floor_normal();
 
+#if IN_JUL19
+        if (globals.player.ControlOff) {
+#else
         if (globals.player.ControlOff && !arrived) {
+#endif
             frame->setDpos() = g_O3;
         }
 
@@ -414,6 +476,11 @@ namespace zDash
             frame->setDpos() = g_O3;
         }
 
+#if IN_JUL19
+        F32 max_change = 200.0f;
+        F32 change = CLAMP((forward - frame->getDpos().dot(frame->mat.at)) / dt - dpos_diff, -max_change * dt,
+                           max_change * dt);
+#else
         F32 max_change = 400.0f, change;
         if (frame->mat.up.y < 0.0f) {
             change = CLAMP((forward - frame->getDpos().length()) / dt - dpos_diff, -max_change * dt,
@@ -422,6 +489,7 @@ namespace zDash
             change = CLAMP((forward - frame->getDpos().dot(frame->mat.at)) / dt - dpos_diff,
                            -max_change * dt, max_change * dt);
         }
+#endif
 
         dpos_diff += change;
     }
@@ -474,7 +542,11 @@ namespace zDash
     void player::BoundUpdate(xVec3* pos)
     {
         bound.sph.r = 0.24f * scale;
+#if IN_JUL19
+        bound.sph.center = frame->mat.pos + BOUND_OFFSET;
+#else
         bound.sph.center = frame->mat.pos + frame->mat.up * 0.24f;
+#endif
         extraSpheres[0].center = get_bone_world_position(5);
         extraSpheres[0].r = 0.2f * scale;
         numExtraSpheres = 1;
@@ -492,9 +564,11 @@ namespace zDash
         case eEventDashExitTunnel:
             get_camera().end_tunnel();
             break;
+#if !IN_JUL19
         case eEventArrive:
             arrived = true;
             break;
+#endif
         default:
             zPlayer::HandleEvent(from, thisEvent, toParam, toParamWidget, toParamWidgetID);
             break;
@@ -511,6 +585,7 @@ namespace zDash
         manager.add_transitions(table);
     }
 
+#if !IN_JUL19
     void player::set_impulse(const xVec3& new_impulse)
     {
         if (track_system::unidirectional()) {
@@ -519,6 +594,7 @@ namespace zDash
             impulse = (cam.mat.at.dot(new_impulse) < 0.0f) ? -new_impulse : new_impulse;
         }
     }
+#endif
 
     S32 water_spray::system_id = -1;
     bool water_spray::need_setup;
@@ -527,10 +603,18 @@ namespace zDash
     void water_spray::setup()
     {
         need_setup = true;
+#if IN_JUL19
+        default_config.emit_rate = 300.0f;
+#else
         default_config.emit_rate = 100.0f;
+#endif
         default_config.fade_start = 2.0f;
         default_config.g = 0xD7;
+#if IN_JUL19
+        default_config.glow = 0.2f;
+#else
         default_config.glow = 0.3f;
+#endif
         default_config.gravity = 3.0f;
         default_config.max_life = 0.4f;
         default_config.min_life = 2.0f;
@@ -695,14 +779,21 @@ namespace zDash
     void friction_effects::reset()
     {
         smoke_emit_remaining = 0.0f;
+#if !IN_JUL19
         enabled = true;
+#endif
     }
 
     bool friction_effects::runnable(F32 dt)
     {
+#if IN_JUL19
+        return !owner->IsDead();
+#else
         return !owner->IsDead() && enabled;
+#endif
     }
 
+#if !IN_JUL19
     void friction_effects::exit_state()
     {
         for (xModelInstance* m = owner->model; m; m = m->Next) {
@@ -711,10 +802,15 @@ namespace zDash
             m->GreenMultiplier = 1.0f;
         }
     }
+#endif
 
     void friction_effects::update(F32 dt)
     {
         F32 friction_2 = xsqr(owner->get_friction());
+#if IN_JUL19
+        dash_smoke.START_ALPHA = 0.45f * friction_2;
+        dash_smoke.SMOKE_ALPHA_DELTA = -0.45f * friction_2;
+#else
         dash_smoke.START_ALPHA = 0.65f * friction_2;
         dash_smoke.SMOKE_ALPHA_DELTA = -0.65f * friction_2;
 
@@ -724,11 +820,16 @@ namespace zDash
             m->BlueMultiplier = color_scale;
             m->GreenMultiplier = color_scale;
         }
+#endif
 
         z::smoke_trail::emit(smoke_emit_remaining, owner->frame->mat.pos + owner->get_velocity() * ahead_smoke_emit,
                              owner->get_velocity(), dt, &dash_smoke);
 
+#if IN_JUL19
+        if (owner->get_friction() > near_death_threshold) {
+#else
         if (owner->get_friction() > near_death_threshold && !globals.cmgr) {
+#endif
             xColor color = { 0xFF, 0, 0, 0 };
             color.a = flash_alpha * (owner->get_friction() - near_death_threshold) / (1.0f - near_death_threshold);
             xScrFxFade(&color, &color, 0.0f, 1);
@@ -803,7 +904,11 @@ namespace zDash
             y = 0.0f;
         }
 
+#if IN_JUL19
+        if (globals.player.ControlOff || (globals.pad0->on & k_XPAD_R2)) {
+#else
         if (globals.player.ControlOff) {
+#endif
             x = 0.0f;
             y = 0.0f;
         }
@@ -904,11 +1009,21 @@ namespace zDash
             xQuatToMat(&quat, &mat);
             xMat3x3RMulVec(&desired_direction, &mat, &owner->frame->mat.at);
         }
+
+#if IN_JUL19
+        F32 horizontal = xsqrt(1.0f - xsqr(desired_direction.y)); // GUESSED NAME
+        desired_direction = track_system::get_cast_direction(owner->frame->mat.pos, desired_direction,
+                                                             LOOK_AHEAD * owner->get_speed() / MAX(0.1f, horizontal));
+#endif
     }
 
     void dash_move::calculate_velocity(F32 dt)
     {
+#if IN_JUL19
+        if (globals.player.ControlOff) {
+#else
         if (globals.player.ControlOff && !owner->arrived) {
+#endif
             return;
         }
 
@@ -957,6 +1072,7 @@ namespace zDash
 
         velocity += desired_direction * dt * impulse;
         velocity.safe_normalize(owner->frame->mat.at);
+#if !IN_JUL19
         track_system::get_cast_direction(velocity, owner->frame->mat.pos, MAX(5.0f, speed * LOOK_AHEAD));
 
         const xVec3& impulse_direction = owner->get_impulse();
@@ -982,13 +1098,18 @@ namespace zDash
         } else {
             owner->set_track_cast(player::LEFT);
         }
+#endif
 
         xVec3 forward = velocity;
         const xVec3& normal = owner->GetFloorNormal();
         xVec3AddScaled(&forward, &normal, -forward.dot(normal));
         forward.safe_normalize(g_Y3);
 
+#if IN_JUL19
+        if (owner->IsFloorColliding() && forward.y > velocity.y) {
+#else
         if (owner->IsFloorColliding() && forward.dot(owner->frame->mat.up) > velocity.dot(owner->frame->mat.up)) {
+#endif
             xVec3ScaleC(velocity, forward, speed);
         } else {
             xVec3ScaleC(velocity, velocity, speed);
@@ -1009,6 +1130,7 @@ namespace zDash
         }
     }
 
+#if !IN_JUL19
     void dash_jump::setup()
     {
         old_fall_gravity = fall_gravity;
@@ -1022,6 +1144,7 @@ namespace zDash
         fall_gravity_blend_time = old_fall_gravity_blend_time;
         height = old_height;
     }
+#endif
 
     void dash_jump::set(F32 fall_gravity, F32 fall_gravity_blend_time, F32 height)
     {
@@ -1082,13 +1205,17 @@ namespace zDash
     {
         dash_move::setup();
         normal_jump.Init(owner, "Normal");
+#if !IN_JUL19
         normal_jump.setup();
+#endif
     }
 
+#if !IN_JUL19
     void jump::reset()
     {
         normal_jump.reset();
     }
+#endif
 
     U32 jump::landed(xAnimTransition* tran, xAnimSingle* anim)
     {
@@ -1255,7 +1382,11 @@ namespace zDash
 
     void run::add_states(xAnimTable* table)
     {
+#if IN_JUL19
+        xAnimTableNewState(table, "RN_L_Run", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#else
         xAnimTableNewState(table, "RN_L_Run", AnimState_EndLoop, 0x200, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#endif
     }
 
     void run::enter_state(const behavior* prev_behavior)
@@ -1281,12 +1412,14 @@ namespace zDash
 
         x /= globals.player.g.AnalogMax;
 
+#if !IN_JUL19
         if (!in_ft01) {
             if ((x > 0.0f && owner->get_track_cast() == player::RIGHT) ||
                 (x < 0.0f && owner->get_track_cast() == player::LEFT)) {
                 x = 0.0f;
             }
         }
+#endif
 
         return 1.0f + x;
     }
@@ -1331,7 +1464,9 @@ namespace zDash
         owner->GetParameter("SpeedLeanK", &speed_lean_k, 15.0f);
         owner->GetParameter("DirectionLeanK", &turn_lean_k, 7.0f);
         owner->GetParameter("VerySlowAdjustSpeed", &slow_adjust_multiplier, 0.2f);
+#if !IN_JUL19
         owner->GetParameter("UseVelocipod", &in_ft01, false);
+#endif
     }
 
     // UNUSED: needed to match (speculative code)
@@ -1386,6 +1521,9 @@ namespace zDash
 
     void sink::enter_state(const behavior* prev_behavior)
     {
+#if IN_JUL19
+        owner->kill();
+#endif
         set_state("SK_S_Death", 0.15f, NULL);
     }
 
@@ -1397,9 +1535,11 @@ namespace zDash
 
     void sink::update(F32 dt)
     {
+#if !IN_JUL19
         if (owner->CanTakeDamage() && in_state("SK_S_Death", 0.0f, NULL)) {
             owner->kill();
         }
+#endif
 
         owner->set_velocity(g_O3);
     }
@@ -1442,9 +1582,11 @@ namespace zDash
 
     void chase_lasers::setup()
     {
+#if !IN_JUL19
         explosion[0] = zExplosion::find_type(xStrHash("Dash Laser Fire"));
         explosion[1] = zExplosion::find_type(xStrHash("Dash Laser Fire"));
         explosion[2] = zExplosion::find_type(xStrHash("Dash Laser Fire"));
+#endif
         reset();
     }
 
@@ -1453,7 +1595,9 @@ namespace zDash
         shots_left = 0;
         next_burst_time = 0.0f;
         next_shot_time = 0.0f;
+#if !IN_JUL19
         rockets_left = 2;
+#endif
         shots_on = false;
     }
 
@@ -1474,6 +1618,7 @@ namespace zDash
         next_shot_time -= dt;
 
         if (next_burst_time < 0.0f) {
+#if !IN_JUL19
             while (rockets_left > 0) {
                 rockets_left--;
 
@@ -1486,6 +1631,7 @@ namespace zDash
                             50.0f + owner->get_speed());
                 z::rocket::add(r);
             }
+#endif
 
             if (next_shot_time < 0.0f) {
                 shots_left--;
@@ -1494,7 +1640,9 @@ namespace zDash
                                           owner->get_camera().mat.at * (-5.0f + -7.0f * xurand());
                     random_end_offset = get_random_offset(5.0f);
                     shots_left = 6.0f + 6.0f * xurand();
+#if !IN_JUL19
                     rockets_left = 2.0f * xurand();
+#endif
                     next_burst_time = 1.5f * xurand();
                 } else {
                     xVec3 start = owner->get_camera().mat.pos + random_start_offset;
@@ -1534,32 +1682,56 @@ namespace zDash
 
     void timer::set_offset(zHud::DashMeter::eDashMeterLayer layer, F32 offset)
     {
+#if IN_JUL19
+        F32 center = dash_position; // GUESSED NAME
+        if (center < inner_radius) {
+            center = inner_radius;
+        } else if (center > 1.0f - inner_radius) {
+            center = 1.0f - inner_radius;
+        }
+
+        offset = (offset - center) / (2.0f * inner_radius);
+        F32 min_offset = -outer_radius / (2.0f * inner_radius); // GUESSED NAME
+        F32 max_offset = outer_radius / (2.0f * inner_radius); // GUESSED NAME
+        if (offset < min_offset || offset > max_offset) {
+            return;
+        }
+
+        dash_meter->setOffset(layer, CLAMP(0.5f + offset, 0.0f, 1.0f));
+#else
         F32 relative_offset = (offset - dash_position) / (2.0f * inner_radius);
         offset = relative_offset + dash_position;
         if (offset > 0.0f && offset < 1.0f) {
             dash_meter->setOffset(layer, CLAMP(offset, 0.0f, 1.0f));
         }
+#endif
     }
 
     void timer::update(F32 dt)
     {
         following_npc_position += dt * ((next_point - following_npc_position) / time);
 
+#if IN_JUL19
+        time -= dt;
+
+        if (time < 10.0f) {
+            xSndMgrPlay(dash_low_on_time_soundgroup, 0, NULL);
+        }
+#else
         if (!owner->IsDead()) {
             time -= dt;
         }
 
         if (time < 10.0f) {
             if (!xSndMgrIsPlaying(dash_low_on_time_sound)) {
-#if !IN_JUL19
                 dash_meter->setCountdownFlashingRed(100.0f);
-#endif
                 dash_low_on_time_sound = xSndMgrPlay(dash_low_on_time_soundgroup, 0, NULL);
             }
         } else if (xSndMgrIsPlaying(dash_low_on_time_sound)) {
             xSndMgrStop(dash_low_on_time_sound);
             dash_meter->reset();
         }
+#endif
 
         F32 relative_dash_position = 0.0f;
         if (spline) {
@@ -1573,6 +1745,11 @@ namespace zDash
         }
 
         dash_position = reached_point + relative_dash_position * (next_point - reached_point);
+#if IN_JUL19
+        set_offset(zHud::DashMeter::DASH, dash_position);
+        dash_meter->setOffset(zHud::DashMeter::VELOCIPOD, -1.0f);
+        dash_meter->setOffset(zHud::DashMeter::BUS, -1.0f);
+#else
         dash_meter->setOffset(zHud::DashMeter::DASH, dash_position);
 
         if (time < 0.0f && !owner->IsDead() && owner->CanTakeDamage()) {
@@ -1586,25 +1763,43 @@ namespace zDash
             }
             zEntEvent(owner, eEventDashOutOfTime);
         }
+#endif
 
         if (use_velocipod) {
             shot_time -= dt;
+#if IN_JUL19
+            if (shots_left > 0 && shot_time <= 0.0f && following_npc_position > dash_position) {
+#else
             if (shots_left > 0 && shot_time <= 0.0f && time < 0.0f) {
+#endif
                 owner->add_friction(1.0f);
                 xVec3 start = owner->frame->mat.pos - owner->frame->mat.at * 5.0f + owner->frame->mat.up * 2.0f;
+#if IN_JUL19
+                z::rocket r(&ZPLAYER->frame->mat.pos, 1.0f, owner, start, owner->frame->mat.at, 1000.0f,
+                            10.0f + owner->get_speed());
+#else
                 z::rocket r(&ZPLAYER->frame->mat.pos, 1.0f, owner, start, owner->frame->mat.at, 1000.0f,
                             owner->get_speed());
+#endif
                 z::rocket::add(r);
                 shot_time = 0.3f;
                 shots_left--;
             }
+
+#if IN_JUL19
+            set_offset(zHud::DashMeter::VELOCIPOD, CLAMP(following_npc_position, 0.0f, dash_position));
+        } else {
+            set_offset(zHud::DashMeter::BUS, CLAMP(following_npc_position, 0.0f, 1.0f));
+#endif
         }
 
+#if !IN_JUL19
         if (out_of_time) {
             dash_meter->setSpeed(0);
             dash_meter->setTimeRemaining(8, 0, 0);
             return;
         }
+#endif
 
         dash_meter->setOffset(zHud::DashMeter::STARTFINISH, -1.0f);
         set_offset(zHud::DashMeter::STARTFINISH, 0.0f);
@@ -1629,9 +1824,11 @@ namespace zDash
         dash_meter->setPercentText(100.0f * dash_position);
 
         F32 speed = 1.5f * (2.2369363f * owner->get_speed());
+#if !IN_JUL19
         if (xSTGetLocalizationEnum() != eRegionUS) {
             speed *= 1.6f;
         }
+#endif
 
         if (stats::get("Max Speed") < speed) {
             stats::set("Max Speed", speed);
@@ -1640,8 +1837,19 @@ namespace zDash
         stats::add("Total Speed", speed * dt);
         stats::add("Total Speed Time", dt);
         stats::set("Average Speed", stats::get("Total Speed") / stats::get("Total Speed Time"));
+
+#if IN_JUL19
+        if (xSTGetLocalizationEnum() != eRegionUS) {
+            speed *= 1.6f;
+        }
+#endif
         dash_meter->setSpeed(speed);
 
+#if IN_JUL19
+        U32 minutes = time / 60.0f;
+        U32 seconds = time - 60.0f * minutes;
+        dash_meter->setTimeRemaining(0, minutes, seconds);
+#else
         if (use_velocipod) {
             S32 minutes = time / 60.0f;
             S32 seconds = time - 60.0f * minutes;
@@ -1652,14 +1860,19 @@ namespace zDash
             S32 minutes = (use_time - 3600.0f * hours) / 60.0f;
             dash_meter->setTimeRemaining(hours, minutes, (S32)(use_time - 3600.0f * hours - 60.0f * minutes));
         }
+#endif
     }
 
     void timer::reset()
     {
         dead = false;
         following_npc_position = reached_point - 0.02f;
+#if IN_JUL19
+        time = last_time;
+#endif
         shot_time = 0.0f;
         shots_left = 3;
+#if !IN_JUL19
         u = start_u;
         xSndMgrStop(dash_low_on_time_sound);
         dash_meter->reset();
@@ -1667,6 +1880,7 @@ namespace zDash
             time = last_time;
         }
         out_of_time = false;
+#endif
     }
 
     void timer::setup()
@@ -1678,14 +1892,18 @@ namespace zDash
         owner->GetParameter("OuterHUDRadius", &outer_radius, 13.0f);
         inner_radius /= 100.0f;
         outer_radius /= 100.0f;
+#if !IN_JUL19
         out_of_time = false;
+#endif
         dead = false;
         following_npc_position = -0.02f;
         spline = NULL;
         shot_time = 0.0f;
         shots_left = 3;
+#if !IN_JUL19
         time = 0.0f;
         dash_low_on_time_sound = XSNDMGR_INVALID_SND_HANDLE;
+#endif
         dash_low_on_time_soundgroup = xSndMgrGetSoundGroup(xStrHash("DASH_LOW_ON_TIME_SGRP"));
     }
 
@@ -1694,9 +1912,18 @@ namespace zDash
     {
         switch (to_event) {
         case eEventSetDashTimer:
+#if IN_JUL19
+            if (following_npc_position > dash_position) {
+                dead = true;
+                zEntEvent(owner, eEventDashOutOfTime);
+            } else {
+                zEntEvent(owner, eEventDashNotOutOfTime);
+            }
+#else
             if (!use_velocipod && to_param[1] == last_time) {
                 return false;
             }
+#endif
 
             spline = (x::NURBS*)to_param_widget;
             if (spline) {
@@ -1714,6 +1941,10 @@ namespace zDash
                 spline->project_point(owner->frame->mat.pos, &u, &distance, start_u);
             }
 
+#if IN_JUL19
+            time = to_param[1];
+            last_time = time;
+#else
             if (to_param[1] != 0.0f) {
                 if (use_velocipod) {
                     time += to_param[1];
@@ -1722,6 +1953,7 @@ namespace zDash
                 }
                 last_time = to_param[1];
             }
+#endif
 
             if (!xfeq0(to_param[0] / 100.0f - next_point)) {
                 reached_point = next_point;
@@ -1744,8 +1976,10 @@ namespace zDash
         last_position = owner->frame->mat.pos;
         hit = false;
         last_collision_trip = false;
+#if !IN_JUL19
         damage_wait_time = 0.0f;
         object_collision = true;
+#endif
     }
 
     void wall_hit::setup()
@@ -1775,19 +2009,25 @@ namespace zDash
         dust_config.velocity_min = 4.0f;
         dust_config.velocity_max = 4.0f;
 
+#if !IN_JUL19
         damage_wait_time = 0.0f;
         object_collision = true;
+#endif
     }
 
+#if !IN_JUL19
     void wall_hit::exit_state()
     {
         hit = false;
     }
+#endif
 
     void wall_hit::register_collision(const SphereCollisionResults& scene_collide)
     {
         if (scene_collide.optr) {
+#if !IN_JUL19
             object_collision = true;
+#endif
 
             bool is_sticky = false;
             xSurface* surface = owner->GetFloorSurface();
@@ -1801,12 +2041,26 @@ namespace zDash
                 zCombatDamage((xEnt*)scene_collide.optr,
                               zCombatDamageInfo(owner, 20, zHS_THROW, zHT_GENERAL, owner->get_velocity(),
                                                 scene_collide.contact, xVec3::m_Null));
+
+#if IN_JUL19
+                F32 current_speed = owner->get_speed();
+                xVec3 velocity;
+                if (current_speed) {
+                    velocity = owner->get_velocity() / current_speed;
+                }
+
+                owner->set_velocity(velocity * MAX(MIN_SLOW_SPEED, owner->get_speed() - HIT_SPEED_SLOW));
+#else
                 if (((xEnt*)scene_collide.optr)->asset->modelInfoID == HASH_coneTraffic_ld_MINF) {
                     last_collision_trip = true;
                 }
+#endif
             }
         }
 
+#if IN_JUL19
+        last_collision_trip = false;
+#endif
         xSurface* surface = zSurfaceGetSurface(scene_collide.oid, scene_collide.optr, scene_collide.mptr);
         if (zSurfaceGetProps(surface)) {
             zSurfAssetIN* asset = zSurfaceGetProps(surface)->asset;
@@ -1818,6 +2072,20 @@ namespace zDash
 
     bool wall_hit::damage(zCombatDamageInfo& damageInfo)
     {
+#if IN_JUL19
+        impact_point = owner->frame->mat.pos + owner->frame->mat.up * 0.7f;
+        impact_normal = owner->frame->mat.at;
+        dust_emit_remaining = 0.0f;
+        time = dust_emit_time;
+        speed = -owner->get_speed();
+        slow = speed;
+        if (rumble_effect) {
+            xRumble::Manager::Get().Add(xglobals->pad0, rumble_effect);
+        }
+
+        owner->add_friction(WALL_HIT_FRICTION_ADD);
+        hit = true;
+#else
         if (damage_wait_time < 0.0f && owner->CanTakeDamage()) {
             damage_wait_time = 0.5f;
 
@@ -1846,6 +2114,7 @@ namespace zDash
                 hit = true;
             }
         }
+#endif
 
         return true;
     }
@@ -1864,19 +2133,28 @@ namespace zDash
             set_state("WH_T_Smack", 0.15f, NULL);
         }
 
+#if IN_JUL19
+        if (owner->CanTakeDamage()) {
+#else
         if (owner->CanTakeDamage() && !gCheats.noDashDamage &&
             (in_state("WH_T_Smack", 0.0f, NULL) || in_state("WH_T_SmackSink", 0.0f, NULL))) {
+#endif
             owner->kill();
         }
 
         xSndMgrPlay(dash_impact_soundgroup, 0, NULL);
+#if IN_JUL19
+        hit = false;
+#endif
     }
 
     void wall_hit::update(F32 dt)
     {
+#if !IN_JUL19
         if (in_state("WH_T_Smack", 0.0f, NULL) || in_state("WH_T_SmackSink", 0.0f, NULL)) {
             hit = false;
         }
+#endif
 
         if (speed > 0.0f) {
             calculate_velocity(dt);
@@ -1903,11 +2181,16 @@ namespace zDash
 
     bool wall_hit::runnable(F32 dt)
     {
+#if IN_JUL19
+        if (owner->get_speed() > 3.0f && !globals.player.ControlOff &&
+            owner->get_dpos_diff() > 0.4f * owner->get_speed() && !last_collision_trip) {
+#else
         damage_wait_time -= dt;
 
         if (owner->get_speed() > 3.0f && !globals.player.ControlOff &&
             (owner->get_dpos_diff() > MIN_DPOS_DIFF_PERCENT * owner->get_speed() || owner->get_dpos_diff() > 10.0f) &&
             !last_collision_trip) {
+#endif
             speed = -MIN(15.0f, owner->get_speed());
             slow = speed;
             if (rumble_effect) {
@@ -1920,10 +2203,17 @@ namespace zDash
             dust_emit_remaining = 0.0f;
             time = dust_emit_time;
             hit = true;
+#if IN_JUL19
+            if (owner->get_current_behavior() == this) {
+                enter_state(this);
+            }
+#endif
         }
 
+#if !IN_JUL19
         object_collision = false;
         last_collision_trip = false;
+#endif
 
         return hit || in_state("WH_T_Smack", dt, NULL) || in_state("WH_T_SmackSink", dt, NULL) ||
                (owner->get_current_behavior() == this && owner->IsDead());
@@ -1932,10 +2222,13 @@ namespace zDash
     void friction_death::add_states(xAnimTable* table)
     {
         xAnimTableNewState(table, "FD_S_Death", AnimState_EndStop, 0x200, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#if !IN_JUL19
         xAnimTableNewState(table, "FD_S_DeathOutOfTime", AnimState_EndStop, 0x200, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
                            NULL);
+#endif
     }
 
+#if !IN_JUL19
     F32 friction_death::start_fade_time()
     {
         if (in_state("FD_S_DeathOutOfTime", 0.0f, NULL)) {
@@ -1958,24 +2251,34 @@ namespace zDash
     {
         out_of_time = false;
     }
+#endif
 
     void friction_death::enter_state(const behavior* prev_behavior)
     {
+#if IN_JUL19
+        set_state("FD_S_Death", 0.15f, NULL);
+#else
         if (out_of_time) {
             set_state("FD_S_DeathOutOfTime", 0.15f, NULL);
         } else {
             set_state("FD_S_Death", 0.15f, NULL);
         }
+#endif
 
         speed = owner->get_speed();
         slow = speed / 1.4f;
+#if IN_JUL19
+        owner->kill();
+#endif
     }
 
     void friction_death::update(F32 dt)
     {
+#if !IN_JUL19
         if (in_state("FD_S_Death", 0.0f, NULL) || in_state("FD_S_DeathOutOfTime", 0.0f, NULL)) {
             owner->kill();
         }
+#endif
 
         owner->set_velocity(owner->frame->mat.at * speed);
         apply_gravity(dt);
@@ -1984,13 +2287,22 @@ namespace zDash
 
     bool friction_death::runnable(F32 dt)
     {
+#if IN_JUL19
+        if (in_state("FD_S_Death", 0.0f, NULL)) {
+#else
         if (in_state("FD_S_Death", 0.0f, NULL) || in_state("FD_S_DeathOutOfTime", 0.0f, NULL)) {
+#endif
             owner->add_friction(1.0f);
         }
 
+#if IN_JUL19
+        return owner->get_friction() > 0.95f && ZPLAYER->CanTakeDamage();
+#else
         return owner->get_friction() >= 0.95f && ZPLAYER->CanTakeDamage();
+#endif
     }
 
+#if !IN_JUL19
     void cheat::add_states(xAnimTable* table)
     {
         xAnimTableNewState(table, "CH_L_Default", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
@@ -2120,6 +2432,7 @@ namespace zDash
         owner->get_camera().enable_splines();
         owner->disable_cheat();
     }
+#endif
 
     bool fall::collision_response(const xVec3& current_dir, const SphereCollisionResults& scene_collide,
                                   xVec3& response_dpos, bool collide_on)
@@ -2149,11 +2462,16 @@ namespace zDash
     void fall::enter_state(const behavior* prev_behavior)
     {
         set_state("FL_S_Death", 0.15f, NULL);
-#if !IN_JUL19
+#if IN_JUL19
+        if (owner->CanTakeDamage()) {
+            owner->kill();
+        }
+#else
         owner->get_camera().freeze();
 #endif
     }
 
+#if !IN_JUL19
     void fall::update(F32 dt)
     {
         apply_gravity(dt);
@@ -2161,9 +2479,13 @@ namespace zDash
             owner->kill();
         }
     }
+#endif
 
     bool fall::runnable(F32 dt)
     {
+#if IN_JUL19
+        return !owner->CollisionOn();
+#else
         if (!owner->CollisionOn()) {
             return true;
         }
@@ -2178,6 +2500,7 @@ namespace zDash
         }
 
         return false;
+#endif
     }
 
     bool incredimeter_hud::should_flash_static(void* context, zHud::TextureFlasher* pFlasher)
@@ -2190,15 +2513,19 @@ namespace zDash
         F32 friction = owner->get_friction();
         if (friction > 0.6f) {
             pFlasher->setFlashingParams(0.9f - 0.89f * ((friction - 0.6f) / (1.0f - 0.6f)), 0.1f);
+#if !IN_JUL19
             if (flash_sound_loop != (xSndGroupHandle)-1 && !xSndMgrIsPlaying(flash_sound_loop_handle)) {
                 flash_sound_loop_handle = xSndMgrPlay(flash_sound_loop, 0, NULL);
             }
+#endif
             return true;
         }
 
+#if !IN_JUL19
         if (flash_sound_loop != (xSndGroupHandle)-1 && xSndMgrIsPlaying(flash_sound_loop_handle)) {
             xSndMgrStop(flash_sound_loop_handle);
         }
+#endif
         return false;
     }
 
@@ -2207,8 +2534,10 @@ namespace zDash
         behavior::setup();
         owner->pIncredimeter->m_DotFlasher.setCallback(should_flash_static, this);
         owner->pIncredimeter->m_HealthFlasher.setCallback(should_flash_static, this);
+#if !IN_JUL19
         flash_sound_loop = xSndMgrGetSoundGroup(xStrHash("DANGER_LOOP_SGRP"));
         flash_sound_loop_handle = XSNDMGR_INVALID_SND_HANDLE;
+#endif
     }
 
     void incredimeter_hud::update(F32 dt)
@@ -2218,7 +2547,11 @@ namespace zDash
 
     void airborne::add_states(xAnimTable* table)
     {
+#if IN_JUL19
+        xAnimTableNewState(table, "AB_L_InAir", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#else
         xAnimTableNewState(table, "AB_L_InAir", AnimState_EndLoop, 0x200, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#endif
     }
 
     void airborne::enter_state(const behavior* prev_behavior)
@@ -2239,6 +2572,13 @@ namespace zDash
 
     void trip::add_states(xAnimTable* table)
     {
+#if IN_JUL19
+        xAnimTableNewState(table, "TP_T_Start", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+        xAnimTableNewState(table, "TP_L_Cycle", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+        xAnimTableNewState(table, "TP_T_Recover", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+        xAnimTableNewState(table, "TP_T_NoRecover", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
+                           NULL);
+#else
         xAnimTableNewState(table, "TP_T_Start", AnimState_EndTransition, 0x200, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
                            NULL);
         xAnimTableNewState(table, "TP_L_Cycle", AnimState_EndLoop, 0x200, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
@@ -2246,6 +2586,7 @@ namespace zDash
                            NULL);
         xAnimTableNewState(table, "TP_T_NoRecover", AnimState_EndTransition, 0x200, 1.0f, NULL, NULL, 0.0f, NULL,
                            NULL, NULL);
+#endif
     }
 
     void trip::add_transitions(xAnimTable* table)
@@ -2392,6 +2733,7 @@ namespace zDash
         bound.sph.r = 0.5f;
         bound.type = k_XBOUNDTYPE_SPHERE;
         residual_cool_time = 0.0f;
+#if !IN_JUL19
         water_run_soundgroup = xSndMgrGetSoundGroup(xStrHash("DASH_WATERRUN_SGRP"));
 
         RpAtomic* model = (RpAtomic*)xSTFindAsset(xStrHash("fx_dash_water_feet"));
@@ -2411,10 +2753,12 @@ namespace zDash
         } else {
             hand_model = NULL;
         }
+#endif
 
         water_spray::setup();
     }
 
+#if !IN_JUL19
     void water::exit()
     {
         if (feet_model) {
@@ -2424,6 +2768,7 @@ namespace zDash
             xModelInstanceFree(hand_model);
         }
     }
+#endif
 
     void water::reset()
     {
@@ -2434,14 +2779,17 @@ namespace zDash
     void water::enter_state(const behavior* prev_behavior)
     {
         distance = 0.0f;
+#if !IN_JUL19
         if (!owner->IsDead()) {
             xColor color = { 0xFF, 0, 0, 0 };
             xScrFxFade(&color, &color, 0.0f, 0);
         }
         water_run_sound = xSndMgrPlay(water_run_soundgroup, 0, NULL);
+#endif
         set_state("WA_L_Run", 0.15f, NULL);
     }
 
+#if !IN_JUL19
     void water::render()
     {
         if (feet_model && hand_model) {
@@ -2472,18 +2820,25 @@ namespace zDash
     {
         xSndMgrStop(water_run_sound);
     }
+#endif
 
     void water::add_states(xAnimTable* table)
     {
+#if IN_JUL19
+        xAnimTableNewState(table, "WA_L_Run", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#else
         xAnimTableNewState(table, "WA_L_Run", AnimState_EndLoop, 0x200, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#endif
     }
 
     void water::update(F32 dt)
     {
+#if !IN_JUL19
         feet_uv.offset_vel.assign(0.0f, -15.0f);
         feet_uv.update(dt);
         hand_uv.offset_vel.assign(0.0f, -15.0f);
         hand_uv.update(dt);
+#endif
         calculate_velocity(dt);
         set_rotation_delta(dt);
         stats::add("Water Time", dt);
@@ -2494,10 +2849,12 @@ namespace zDash
         }
         x /= globals.player.g.AnalogMax;
 
+#if !IN_JUL19
         if ((x > 0.0f && owner->get_track_cast() == player::RIGHT) ||
             (x < 0.0f && owner->get_track_cast() == player::LEFT)) {
             x = 0.0f;
         }
+#endif
 
         F32 diff = 1.0f + x - owner->model->Anim->Single->BilinearLerp[0];
         owner->model->Anim->Single->BilinearLerp[0] += CLAMP(diff, -3.0f * dt, 3.0f * dt);
@@ -2597,8 +2954,13 @@ namespace zDash
 
     void loop::add_states(xAnimTable* table)
     {
+#if IN_JUL19
+        xAnimTableNewState(table, "LP_L_Left", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+        xAnimTableNewState(table, "LP_L_Right", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#else
         xAnimTableNewState(table, "LP_L_Left", AnimState_EndLoop, 0x200, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
         xAnimTableNewState(table, "LP_L_Right", AnimState_EndLoop, 0x200, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+#endif
     }
 
     void loop::add_transitions(xAnimTable* table)
@@ -2607,7 +2969,11 @@ namespace zDash
 
     bool loop::runnable(F32 dt)
     {
+#if IN_JUL19
+        return owner->GetFloorNormal().y < 0.0f;
+#else
         return owner->GetFloorNormal().y < 0.2f;
+#endif
     }
 
     void loop::update(F32 dt)
@@ -2621,9 +2987,13 @@ namespace zDash
     void boost::enter_state(const behavior* prev_behavior)
     {
         fire_emit_remaining = 0.0f;
+#if IN_JUL19
+        owner->add_friction(BOOST_FRICTION_CONSTANT);
+#else
         if (!gCheats.noFriction) {
             owner->add_friction(BOOST_FRICTION_CONSTANT);
         }
+#endif
 
         if (!xSndMgrIsPlaying(start_sound)) {
             start_sound = xSndMgrPlay(boost_start_soundgroup, 0, NULL);
@@ -2642,7 +3012,11 @@ namespace zDash
     void boost::setup()
     {
         wait_time = 0.0f;
+#if IN_JUL19
+        owner->GetParameter("WarpIntensity", &WARP_INTENSITY, 8.0f);
+#else
         WARP_INTENSITY = 4.0f;
+#endif
         owner->GetParameter("WarpDuration", &WARP_DURATION, 1.0f);
         owner->GetParameter("WarpRadius", &WARP_RADIUS, 1.0f);
         owner->GetParameter("BoostSpeed", &BOOST_SPEED, 50.0f);
@@ -2689,13 +3063,23 @@ namespace zDash
     {
         if (wait_time > 0.0f) {
             wait_time -= dt;
+#if IN_JUL19
+            F32 u = wait_time / MAX(BOOST_WAIT_TIME, 0.1f); // GUESSED NAME
+            iCameraSetBlurriness(boost_blur * MIN(1.0f, xsqr(u)));
+#endif
             return false;
         }
 
+#if IN_JUL19
+        return !owner->is_cheating() &&
+               ((!globals.player.ControlOff && (globals.pad0->pressed & k_XPAD_C)) ||
+                (!globals.player.ControlOff && (globals.pad0->on & k_XPAD_C)));
+#else
         return !owner->is_cheating() &&
                (owner->get_current_behavior() == &run_state || owner->get_current_behavior() == &water_state) &&
                ((!globals.player.ControlOff && (globals.pad0->pressed & k_XPAD_C)) ||
                 (!globals.player.ControlOff && (globals.pad0->on & k_XPAD_C)));
+#endif
     }
 
     void boost::update(F32 dt)
@@ -2708,15 +3092,25 @@ namespace zDash
 
         time += dt;
         F32 u = time / BOOST_LEVEL_TIME;
+#if IN_JUL19
+        F32 u2 = xsqr(u); // GUESSED NAME
+        F32 speed = BOOST_START_SPEED * MAX(0.0f, 1.0f - u2) + BOOST_SPEED;
+#else
         u = MAX(0.0f, 1.0f - xsqr(u));
         F32 speed = BOOST_START_SPEED * u + BOOST_SPEED;
+#endif
         if (owner->get_speed()) {
             owner->set_velocity(owner->get_velocity() * speed / owner->get_speed());
         }
 
+#if IN_JUL19
+        owner->add_friction(BOOST_FRICTION_RATE * dt);
+        iCameraSetBlurriness(boost_blur * MIN(1.0f, u2));
+#else
         if (!gCheats.noFriction) {
             owner->add_friction(BOOST_FRICTION_RATE * dt);
         }
+#endif
 
         if (owner->IsFloorColliding() && !water_state.active() && owner->get_current_behavior() == &run_state) {
             fire_trail::emit(owner->frame->mat.pos, owner->frame->mat.up, fire_emit_remaining, owner->get_velocity(),
@@ -2726,7 +3120,10 @@ namespace zDash
 
     dash::dash()
         : boost_state(water_state, run_state), water_state(sink_state), wall_hit_state(water_state),
-          timer_state(boost_state, friction_effects_state, friction_death_state), dust_state(water_state)
+#if !IN_JUL19
+          timer_state(boost_state, friction_effects_state, friction_death_state),
+#endif
+          dust_state(water_state)
     {
         add_behavior(&friction_effects_state, -1);
         add_behavior(&dust_state, -1);
@@ -2744,15 +3141,20 @@ namespace zDash
         add_behavior(&fall_state, -1);
         add_behavior(&incredimeter_state, -1);
         add_behavior(&chase_lasers_state, -1);
+#if !IN_JUL19
         add_behavior(&cheat_state, -1);
+#endif
 
         lean_water_emit_offset = 0.35f;
+#if !IN_JUL19
         footstep_delay[0] = 0.25f;
         footstep_delay[1] = 0.15f;
         footstep_delay[2] = 0.1f;
         footstep_delay[3] = 0.05f;
+#endif
     }
 
+#if !IN_JUL19
     F32 dash::StartScreenFadeAt()
     {
         if (get_current_behavior() == &friction_death_state) {
@@ -2781,18 +3183,24 @@ namespace zDash
             xAnimPlayStartTransition(model->Anim, transition);
         }
     }
+#endif
 
     void dash::Update(F32 dt)
     {
         player::Update(dt);
+#if !IN_JUL19
         updated = true;
         stats::add("Distance", dt * get_speed());
         stats::add("Calories", dt * (dt * get_speed()));
+#endif
 
         if (get_current_behavior() == &water_state) {
             xVec3 position = frame->mat.pos + frame->mat.right * lean_water_emit_offset *
                                                   (model->Anim->Single->BilinearLerp[0] - 1.0f);
             water_spray::emit(position, g_Y3, emit_remaining, dt, &frame->mat, &water_spray::default_config);
+#if IN_JUL19
+            zEmitSwimRings(rings_emit_remaining, position, get_velocity(), dt, 1.5f);
+#endif
         } else {
             emit_remaining = 0.0f;
             rings_emit_remaining = 0.0f;
@@ -2801,7 +3209,6 @@ namespace zDash
 #if !IN_JUL19
         pOneLinerSys->Inform(eOL_DASH_SPEED, (S32)get_speed(), -1.0f);
         pOneLinerSys->Inform(eOL_DASH_FRICTION, (S32)(100.0f * get_friction()), -1.0f);
-#endif
         zPickup::TryBeGrabbedAll();
 
         if (get_current_behavior() == &run_state) {
@@ -2818,6 +3225,7 @@ namespace zDash
                     MAX(0.0f, footstep_time + (footstep_delay[i] * (1.0f - u) + footstep_delay[i + 1] * u));
             }
         }
+#endif
     }
 
     void dash::LoadCheckPoint()
