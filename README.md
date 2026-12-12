@@ -45,7 +45,7 @@ guesses where the binaries don't show them.
 | Version | Disc ID | What it is |
 | --- | --- | --- |
 | `US` | `GICE78` | Retail, USA |
-| `FR` | `GICF78` | Retail, France (*Les Indestructibles*) |
+| `FR` | `GICF78`<br>`GICJ78` | Retail, France (*Les Indestructibles*)<br>[Prototype (Sep 20, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_20,_2004_prototype)) |
 | `EU` | `GICP78` | Retail, Europe |
 | `SEP13` | `GICJ78` | [Japanese demo disc, Build 302 (Sep 13, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_13,_2004_TGS_demo)) |
 | `SEP12` | `GICE78` | [Prototype, USA, Build 300 (Sep 12, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_12,_2004_prototype)) |
