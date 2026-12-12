@@ -1063,6 +1063,7 @@ S32 zSaveLoad_ErrorFormatPrompt(S32 mode)
     }
     HidePrompt(SL_UI_LOADSAVE_BACK_PROMPT_CONTROLLER, true);
 #if JAPANESE && IN_RETAIL
+    // BUG: SL_UI_LD_GAMESLOT_GROUP, not SL_UI_LD_MC_GROUP
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_MC_GROUP, eEventInvisible);
 #endif
 #if !IN_JUL19
@@ -1090,6 +1091,7 @@ S32 zSaveLoad_ErrorFormatCardYankedPrompt(S32 mode)
 #if !IN_JUL19
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_GAMESLOT_GROUP, eEventInvisible);
 #if JAPANESE && IN_RETAIL
+    // BUG: SL_UI_LD_GAMESLOT_GROUP, not SL_UI_LD_MC_GROUP
     zSaveLoad_UIEvent(mode == 1 ? SL_UI_LD_GAMESLOT_GROUP : SL_UI_SV_MC_GROUP, eEventInvisible);
 #endif
     zSaveLoad_UIEvent(SL_UI_SAVE_DISKFREE_2, eEventInvisible);
