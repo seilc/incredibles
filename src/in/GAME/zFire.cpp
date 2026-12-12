@@ -931,14 +931,20 @@ namespace zFire {
 
     }
 
+#if IN_JUL19
+    handle emit(const spawn_data& params)
+#else
     handle emit(const spawn_data& params, bool* success)
+#endif
     {
         handle h;
         h.invalidate();
 
+#if !IN_JUL19
         if (success) {
             *success = false;
         }
+#endif
 
         if (!_enabled) return h;
 
@@ -1037,9 +1043,11 @@ namespace zFire {
             emit_spawn_blast(flame->mat.pos, flame->radius);
         }
 
+#if !IN_JUL19
         if (success) {
             *success = true;
         }
+#endif
 
         return (d.flags & 0xc) ? flame->h : h;
     }

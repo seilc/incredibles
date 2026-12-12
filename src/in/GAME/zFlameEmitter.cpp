@@ -31,7 +31,9 @@ struct zFlameEmitter::asset_type : xDynAsset
     F32 heat_random;
     F32 damage;
     F32 knockback;
+#if !IN_JUL19
     U32 soundID;
+#endif
 };
 
 namespace {
@@ -192,9 +194,13 @@ void zFlameEmitter::refresh_properties()
 
 void zFlameEmitter::setup()
 {
+#if !IN_JUL19
     flames = NULL;
+#endif
     flames_size = 0;
+#if !IN_JUL19
     flames_allocated = -1;
+#endif
     reset();
 }
 
@@ -208,24 +214,37 @@ void zFlameEmitter::create_flames(S32 flags)
     if (!zFire::enabled()) return;
 
     F32 radius, width;
+#if IN_JUL19
+    U32 ux, uz;
+#else
     S32 ux, uz;
+#endif
 
     if (asset->scale.x < asset->scale.z) {
         width = range_limit(asset->scale.x, 1.0f, 5.0f);
         radius = 0.5f * width;
         ux = 1;
+#if IN_JUL19
+        uz = (U32)(asset->scale.z / width);
+#else
         uz = (S32)(asset->scale.z / width);
+#endif
         if (uz < 1) uz = 1;
     } else {
         width = range_limit(asset->scale.z, 1.0f, 5.0f);
         radius = 0.5f * width;
+#if IN_JUL19
+        ux = (U32)(asset->scale.x / width);
+#else
         ux = (S32)(asset->scale.x / width);
+#endif
         uz = 1;
         if (ux < 1) ux = 1;
     }
 
     flames_size = ux * uz;
 
+#if !IN_JUL19
     if (flames_allocated >= 0) {
         if (flames_size > flames_allocated)
             flames_size = flames_allocated;
@@ -236,8 +255,13 @@ void zFlameEmitter::create_flames(S32 flags)
 
     if (flames_size <= 0)
         return;
+#endif
 
+#if IN_JUL19
+    zFire::spawn_data sd = { flags | 0xc, { 0.0f, 0.0f, 0.0f }, mat.up, radius, 0.0f, 0.0f, 0.0f, NULL, &props };
+#else
     zFire::spawn_data sd = { flags | 0x10c, { 0.0f, 0.0f, 0.0f }, mat.up, radius, 0.0f, 0.0f, 0.0f, NULL, &props };
+#endif
     sd.flags |= 0x80;
 
     if (asset->flags & asset_type::FLAG_GROUND)
@@ -249,8 +273,13 @@ void zFlameEmitter::create_flames(S32 flags)
     F32 hx = 0.5f * (ux - 1), hz = 0.5f * (uz - 1);
     const F32 rr = width * tweak::rand_offset;
     xVec3 corner = { center.x - dx.x * hx - dz.x * hz, center.y - dx.y * hx - dz.y * hz, center.z - dx.z * hx - dz.z * hz };
+#if IN_JUL19
+    zFire::handle* temp_flames = (zFire::handle*)RwMalloc(flames_size * sizeof(zFire::handle), rwMEMHINTDUR_NADURATION);
+    zFire::handle* flame = temp_flames;
+#else
     zFire::handle* flame = flames;
     zFire::handle* const end_flame = flames + flames_allocated;
+#endif
 
     for (U32 ix = 0; ix < ux; ix++) {
         xVec3 v = corner;
@@ -261,16 +290,27 @@ void zFlameEmitter::create_flames(S32 flags)
             *flame = zFire::emit(sd);
             if (flame->valid()) {
                 flame++;
+#if !IN_JUL19
                 if (flame == end_flame)
                     goto done;
+#endif
             }
             v += dz;
         }
         corner += dx;
     }
 
+#if IN_JUL19
+    flames_size = flame - temp_flames;
+    if (flames_size) {
+        flames = (zFire::handle*)xMEMALLOC(flames_size * sizeof(zFire::handle), 0);
+        memcpy(flames, temp_flames, flames_size * sizeof(zFire::handle));
+    }
+    RwFree(temp_flames);
+#else
 done:
     flames_size = flame - flames;
+#endif
 }
 
 void zFlameEmitter::destroy_flames()

@@ -9056,6 +9056,9 @@ void zNPCBossOmnidroid::beam_state_type::add_blast_effects(const xVec3& loc, F32
     sd.heat_absorb = 0.0f;
     sd.props = &fire_props;
 
+#if IN_JUL19
+    zFire::emit(sd);
+#else
     bool success;
     zFire::emit(sd, &success);
 
@@ -9066,6 +9069,7 @@ void zNPCBossOmnidroid::beam_state_type::add_blast_effects(const xVec3& loc, F32
             blast_count++;
         }
     }
+#endif
 }
 
 void zNPCBossOmnidroid::beam_state_type::render_beam()

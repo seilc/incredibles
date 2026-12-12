@@ -60,7 +60,11 @@ void reset();
 void update(F32 dt);
 void pre_render();
 void render();
+#if IN_JUL19
+handle emit(const spawn_data& params);
+#else
 handle emit(const spawn_data& params, bool* success = NULL);
+#endif
 void emit_sphere(const spawn_data& params, const xVec3& center, F32 radius);
 void destroy(handle h);
 U32 find_in_sphere(zFlame** found, U32 max_found, const xVec3& loc, F32 r);
