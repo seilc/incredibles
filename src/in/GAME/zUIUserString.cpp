@@ -92,6 +92,12 @@ void zUIUserString::DoHandleEvent(xBase* from, U32 toEvent, const F32* toParam, 
         break;
 
     case eEventUISendStringAsCheat:
+#if IN_JUL19
+        if (zCheatProcess(textBuffer))
+            zEntEvent(this, this, eEventUICheatOK);
+        else
+            zEntEvent(this, this, eEventUICheatBad);
+#else
         if (stricmp(textBuffer, "YourNameInLights") == 0)
             zEntEvent(this, this, eEventUISignalCreditCode);
         else
@@ -112,6 +118,7 @@ void zUIUserString::DoHandleEvent(xBase* from, U32 toEvent, const F32* toParam, 
                 zEntEvent(this, this, eEventUISignalHILogo);
                 break;
             }
+#endif
         break;
 
     default:

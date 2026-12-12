@@ -575,7 +575,11 @@ F32 zCheatGetHeadScale()
     return headScale;
 }
 
+#if IN_JUL19
+bool zCheatProcess(const char* name)
+#else
 zCheatStatus zCheatProcess(const char* name)
+#endif
 {
     S32 low = 0, high = NUM_CHEATS;
     while (low < high) {

@@ -37,6 +37,10 @@ void zCheatRemoveAll();
 void zCheatReset();
 void zCheatUpdate(F32 dt);
 F32 zCheatGetHeadScale();
+#if IN_JUL19
+bool zCheatProcess(const char* name);
+#else
 zCheatStatus zCheatProcess(const char* name);
+#endif
 
 #endif
