@@ -738,7 +738,7 @@ config.libs = [
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zScene.cpp"),
             GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zScript.cpp"),
             GameObject(Matching, "in/GAME/zshell.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/GAME/zShrapnel.cpp"),
+            GameObject(Matching, "in/GAME/zShrapnel.cpp"),
             GameObject(Matching, "in/GAME/zSlideCamera.cpp"),
             GameObject(Matching, "in/GAME/zSlideTrack.cpp"),
             GameObject(Matching, "in/GAME/zSurface.cpp"),

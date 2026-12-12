@@ -179,8 +179,10 @@ struct zFragProjectile
     S32 numBounces;
     F32 scale;
     F32 alpha;
+#if !IN_JUL19
     F32 bounceC1;
     F32 bounceC2;
+#endif
     xVec3 N;
     xVec3 axis;
 };
@@ -253,7 +255,9 @@ struct zFrag
     F32 alivetime;
     F32 lifetime;
     void (*update)(zFrag*, F32);
+#if !IN_JUL19
     void (*destroy)(zFrag*);
+#endif
     xModelInstance* parent[2];
     zFrag* prev;
     zFrag* next;
