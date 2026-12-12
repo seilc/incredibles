@@ -32,7 +32,9 @@ namespace zNPC
 
     void Senses::Reset(common* owner)
     {
+#if !IN_JUL19
         canDetect = true;
+#endif
         targetEnt = ZPLAYER;
         targetDist = HUGE;
         targetDist2d = HUGE;
@@ -111,7 +113,11 @@ namespace zNPC
         bool lastCanSee = canSee;
         canSee = true;
 
+#if IN_JUL19
+        if (targetEnt->baseType == eBaseTypePlayer && !((zPlayer*)targetEnt)->IsVisible()) {
+#else
         if ((targetEnt->baseType == eBaseTypePlayer && !((zPlayer*)targetEnt)->IsVisible()) || !canDetect) {
+#endif
             nextLOSCheckTime = time;
             canSee = false;
 
@@ -148,9 +154,13 @@ namespace zNPC
             xVec2 facing;
             facing.assign(owner->frame->mat.at.x, owner->frame->mat.at.z);
 
+#if IN_JUL19
+            facing.normalize();
+#else
             F32 len2 = facing.length2();
             if (len2 > 0.001f) {
                 facing /= xsqrt(len2);
+#endif
 
                 if (newTargetDir2d.dot(facing) < cosViewAngle) {
                     nextLOSCheckTime = time;
@@ -160,7 +170,9 @@ namespace zNPC
                         return false;
                     }
                 }
+#if !IN_JUL19
             }
+#endif
         } else {
             newTargetDir2d.assign(owner->frame->mat.at.x, owner->frame->mat.at.z);
             newTargetDir2d.normalize();

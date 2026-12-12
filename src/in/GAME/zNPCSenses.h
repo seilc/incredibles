@@ -25,7 +25,9 @@ namespace zNPC
         F32 timeSinceUpdate;
         F32 nextLOSCheckTime;
         bool canSee;
+#if !IN_JUL19
         bool canDetect;
+#endif
         F32 viewDist;
         F32 viewAngle;
         F32 cosViewAngle;

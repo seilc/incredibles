@@ -677,6 +677,7 @@ namespace zNPC
 
             break;
         }
+#if !IN_JUL19
         case eEventNPCDetectOff:
         {
             senses.canDetect = false;
@@ -687,6 +688,7 @@ namespace zNPC
             senses.canDetect = true;
             break;
         }
+#endif
         case eEventUnknown:
         {
             break;
