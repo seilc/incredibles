@@ -1,7 +1,9 @@
 #include "xCommon.h"
 #include "xFXCameraTexture.h"
 
+#if !IN_JUL19
 #include "iAsync.h"
+#endif
 #include "zMain.h"
 #include "xLightKit.h"
 #include "iDraw.h"
@@ -14,7 +16,9 @@
 
 bool xFXCameraTexture::create(S32 w, S32 h, bool need_zwrite, S32 bpp, S32 zbpp)
 {
+#if !IN_JUL19
     iAsyncLockRWSentry rw_sentry;
+#endif
 
     cam = 0;
     raster = bgraster = zraster = 0;
