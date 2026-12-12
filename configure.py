@@ -573,7 +573,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xMath3.cpp"),
             GameObject(Matching, "in/Core/x/xMemMgr.cpp"),
             GameObject(Matching, "in/Core/x/xModel.cpp"),
-            GameObject(MatchingFor("US", "FR", "EU", "SEP13", "SEP12"), "in/Core/x/xModelBucket.cpp"),
+            GameObject(Matching, "in/Core/x/xModelBucket.cpp"),
             GameObject(Matching, "in/Core/x/xMorph.cpp"),
             GameObject(Matching, "in/Core/x/xMovePoint.cpp"),
             GameObject(Matching, "in/Core/x/xNavigationMeshAsset.cpp"),

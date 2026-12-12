@@ -12,7 +12,9 @@
 #include "iModel.h"
 #include "iCamera.h"
 #include "iDraw.h"
+#if !IN_JUL19
 #include "iAsync.h"
+#endif
 
 #include <rpmatfx.h>
 #include <rpskin.h>
@@ -86,6 +88,23 @@ namespace {
     }
 }
 
+#if IN_JUL19
+U32 xModelBucket_HackPipeFlags(RpAtomic* data, U32 pipeFlags, U32 aid)
+{
+    if ((pipeFlags & ePIPELINE_MASK) == ePIPELINE_CLONE) {
+        if (RpMatFXAtomicQueryEffects(data)) {
+            pipeFlags = (pipeFlags & ~ePIPELINE_MASK) | ePIPELINE_BOTH;
+        }
+
+        if (RpSkinGeometryGetSkin(data->geometry)) {
+            pipeFlags = (pipeFlags & ~ePIPELINE_MASK) | ePIPELINE_BOTH;
+        }
+    }
+
+    return pipeFlags;
+}
+#endif
+
 void xModelBucket_PreCountReset()
 {
     sBucketCurr = 0;
@@ -153,15 +172,23 @@ void xModelBucket_PreCountAlloc(S32 maxAlphaModels)
     bbox.inf.x = -100000.0f;
     bbox.inf.y = -100000.0f;
     bbox.inf.z = -100000.0f;
+#if !IN_JUL19
     iAsyncLockRW();
+#endif
     sBucketDummyWorld = RpWorldCreate(&bbox);
+#if !IN_JUL19
     iAsyncUnlockRW();
+#endif
 
     sBucketDummyCamera = iCameraCreate(0, 0);
 
+#if !IN_JUL19
     iAsyncLockRW();
+#endif
     RpWorldAddCamera(sBucketDummyWorld, sBucketDummyCamera);
+#if !IN_JUL19
     iAsyncUnlockRW();
+#endif
 }
 
 static RpAtomic* GimmeAtomicCallback(RpAtomic* atomic, void* tmp)
@@ -177,7 +204,9 @@ void FullAtomicDupe(RpAtomic* atomic, S32 count, RpAtomic** output)
     RwMemory rwmemA = { NULL, 0 };
     RpAtomic* tempAtom;
 
+#if !IN_JUL19
     iAsyncLockRW();
+#endif
     stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMWRITE, &rwmemA);
     if (stream) {
         RpClump* clump = RpAtomicGetClump(atomic);
@@ -192,18 +221,24 @@ void FullAtomicDupe(RpAtomic* atomic, S32 count, RpAtomic** output)
         atomic->inClumpLink = backupAtomic_inClumpLink;
         RwStreamClose(stream, &rwmemA);
     }
+#if !IN_JUL19
     iAsyncUnlockRW();
+#endif
 
     for (i = 0; i < count; i++) {
+#if !IN_JUL19
         iAsyncLockRW();
+#endif
         stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &rwmemA);
         RwStreamFindChunk(stream, rwID_CLUMP, NULL, NULL);
         RpClump* tempClump = RpClumpStreamRead(stream);
         RwStreamClose(stream, &rwmemA);
         RpClumpForAllAtomics(tempClump, GimmeAtomicCallback, &tempAtom);
+#if !IN_JUL19
         iAsyncUnlockRW();
 
         iAsyncLockRW();
+#endif
         RwMemory rwmemB = { NULL, 0 };
         stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMWRITE, &rwmemB);
         if (stream) {
@@ -229,20 +264,28 @@ void FullAtomicDupe(RpAtomic* atomic, S32 count, RpAtomic** output)
                 RpSkinAtomicSetHAnimHierarchy(output[i], pHier);
             }
         }
+#if !IN_JUL19
         iAsyncUnlockRW();
+#endif
     }
 
+#if !IN_JUL19
     iAsyncLockRW();
+#endif
     RwFree(rwmemA.start);
 
+#if !IN_JUL19
     iAsyncUnlockRW();
+#endif
 }
 
 void xModelBucket_SetMaterialFX(RpAtomic* model, xModelPipe& pipe)
 {
     if (pipe.Flags & eMATFX_MASK) {
         while (model) {
+#if !IN_JUL19
             iAsyncLockRW();
+#endif
 
             RpMatFXAtomicEnableEffects(model);
             RpGeometry* geom = RpAtomicGetGeometry(model);
@@ -262,7 +305,9 @@ void xModelBucket_SetMaterialFX(RpAtomic* model, xModelPipe& pipe)
                     RpMatFXMaterialSetEffects(material, rpMATFXEFFECTUVTRANSFORM);
                 }
             }
+#if !IN_JUL19
             iAsyncUnlockRW();
+#endif
 
             model = iModelFile_RWMultiAtomic(model);
         }
@@ -338,13 +383,21 @@ void xModelBucket_InsertBucket(RpAtomic* data, xModelPipe& pipe, U32 subObjects)
 void xModelBucket_Init()
 {
     if (sBucketDummyCamera) {
+#if !IN_JUL19
         iAsyncLockRW();
+#endif
         RpWorldRemoveCamera(sBucketDummyWorld, sBucketDummyCamera);
+#if !IN_JUL19
         iAsyncUnlockRW();
+#endif
         iCameraDestroy(sBucketDummyCamera);
+#if !IN_JUL19
         iAsyncLockRW();
+#endif
         RpWorldDestroy(sBucketDummyWorld);
+#if !IN_JUL19
         iAsyncUnlockRW();
+#endif
         sBucketDummyCamera = NULL;
         sBucketDummyWorld = NULL;
     }
@@ -427,19 +480,31 @@ void xModelBucket_Add(xModelInstance* minst)
     }
 
     bool alphaFlags = (minst->Pipe.Flags & (eSRCBLEND_MASK | eDESTBLEND_MASK)) != 0;
+#if IN_JUL19
+    bool alphaProg = 1.0f != alphaFade || 1.0f != minst->Alpha;
+#else
     bool alphaLOD = 1.0f != alphaFade;
     bool alphaModel = 1.0f != minst->Alpha;
+#endif
 
     if (minst->Pipe.Flags & eALPHASORTDISABLE) {
+#if IN_JUL19
+        alphaFlags = alphaProg = false;
+#else
         alphaFlags = false;
         alphaModel = false;
+#endif
     }
     else if ((minst->Pipe.Flags & eFORCEOPAQUE_MASK) == ePIPEFORCEOPAQUE_BLEND)
         alphaFlags = false;
     else if ((minst->Pipe.Flags & eFORCEOPAQUE_MASK) == ePIPEFORCEOPAQUE_ALWAYS)
+#if IN_JUL19
+        alphaFlags = alphaProg = false;
+#else
         alphaFlags = alphaLOD = alphaModel = false;
 
     bool alphaProg = alphaLOD || alphaModel;
+#endif
 
     if (alphaFlags || alphaProg) {
         if (sAlphaCurr < sAlphaCount) {
@@ -647,7 +712,9 @@ static void xModelBucket_RenderAlphaLayerInternal(S32 maxLayer)
         pipeMask &= ~eFOGDISABLE;
     }
 
+#if !IN_JUL19
     ValidateRenderStateExpectations(NULL, 0);
+#endif
 
     while (sAlphaStart < sAlphaCurr) {
         layer = sAlphaList[sAlphaStart].Layer;
@@ -679,7 +746,9 @@ static void xModelBucket_RenderAlphaLayerInternal(S32 maxLayer)
         F32 fade = sAlphaList[sAlphaStart].AlphaFade;
         minst->Alpha *= fade;
 
+#if !IN_JUL19
         ValidateRenderStateExpectations(minst, lastPipeFlags);
+#endif
 
         U32 xorPipeFlags = curPipeFlags ^ lastPipeFlags;
         bool fadeChanged = false;
@@ -725,18 +794,32 @@ static void xModelBucket_RenderAlphaLayerInternal(S32 maxLayer)
             lastPipeFlags = curPipeFlags;
         }
 
+#if IN_JUL19
+        if (curAlphaDiscard != lastAlphaDiscard) {
+#endif
         if (curAlphaDiscard) {
             RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, curAlphaDiscard);
+#if !IN_JUL19
             GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, curAlphaDiscard);
+#endif
             _rwDlRenderStateSetZCompLoc(FALSE);
+#if !IN_JUL19
             GXSetZCompLoc(GX_FALSE);
+#endif
         } else {
             RwGameCubeSetAlphaCompare(GX_GEQUAL, 0, GX_AOP_AND, GX_ALWAYS, 0);
+#if !IN_JUL19
             GXSetAlphaCompare(GX_GEQUAL, 0, GX_AOP_AND, GX_ALWAYS, 0);
+#endif
             _rwDlRenderStateSetZCompLoc(TRUE);
+#if !IN_JUL19
             GXSetZCompLoc(GX_TRUE);
+#endif
         }
         lastAlphaDiscard = curAlphaDiscard;
+#if IN_JUL19
+        }
+#endif
 
         if (curPipeFlags & eBRIGHT) {
             xRenderFixUntexturedBegin(minst->Data);
@@ -798,10 +881,17 @@ static void xModelBucket_RenderAlphaLayerInternal(S32 maxLayer)
         }
     }
 
+#if IN_JUL19
+    if (lastAlphaDiscard) {
+        RwGameCubeSetAlphaCompare(GX_GEQUAL, 0, GX_AOP_AND, GX_ALWAYS, 0);
+        _rwDlRenderStateSetZCompLoc(TRUE);
+    }
+#else
     RwGameCubeSetAlphaCompare(GX_GEQUAL, 0, GX_AOP_AND, GX_ALWAYS, 0);
     GXSetAlphaCompare(GX_GEQUAL, 0, GX_AOP_AND, GX_ALWAYS, 0);
     _rwDlRenderStateSetZCompLoc(TRUE);
     GXSetZCompLoc(GX_TRUE);
+#endif
 }
 
 void xModelBucket_RenderAlphaLayer(S32 maxLayer)

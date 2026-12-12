@@ -563,6 +563,7 @@ void RpMTEffectDestroy(RpMTEffect* effect);
 RwChar* RpMTEffectGetName(RpMTEffect* effect);
 RpMTEffect* RpMTEffectSetName(RpMTEffect* effect, RwChar* name);
 RpAtomic* RpMatFXAtomicEnableEffects(RpAtomic* atomic);
+RwBool RpMatFXAtomicQueryEffects(RpAtomic* atomic);
 RxPipeline* RpMatFXGetGameCubePipeline(RpMatFXGameCubePipeline gamecubePipeline);
 RpMatFXMaterialFlags RpMatFXMaterialGetEffects(const RpMaterial* material);
 RwReal RpMatFXMaterialGetEnvMapCoefficient(const RpMaterial* material);
