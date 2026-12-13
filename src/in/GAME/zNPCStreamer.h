@@ -61,12 +61,7 @@ namespace zNPC
         void update_player_info();
 
 #if !IN_JUL19
-        static void anturn_before_enter(xAnimPlay* play, xAnimState* state, void* object)
-        {
-            if (((common*)object)->get_current_behavior()) {
-                ((run_stream*)((common*)object)->get_current_behavior())->turn_before_enter(play, state);
-            }
-        }
+        BEHAVIOR_ANIM_BEFORE_ENTER(run_stream, common, turn_before_enter)
 
         BEHAVIOR_ANIM_CALLBACK(run_stream, common, turn_start)
 #endif

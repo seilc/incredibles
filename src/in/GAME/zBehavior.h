@@ -182,6 +182,14 @@ public:
                    : ((type*)((owner_type*)object)->get_current_behavior())->method(tran, anim);  \
     }
 
+#define BEHAVIOR_ANIM_BEFORE_ENTER(type, owner_type, method)                                      \
+    static void an##method(xAnimPlay* play, xAnimState* state, void* object)                      \
+    {                                                                                             \
+        if (((owner_type*)object)->get_current_behavior()) {                                      \
+            ((type*)((owner_type*)object)->get_current_behavior())->method(play, state);          \
+        }                                                                                         \
+    }
+
 U32 ErrorCB(xAnimTransition*, xAnimSingle*, void*);
 
 template <class T>

@@ -147,12 +147,7 @@ namespace zIncrediBall
     class incrediball_behavior : public behavior_implementation<player>
     {
     public:
-        static void anchoose_strength(xAnimPlay* play, xAnimState* state, void* object)
-        {
-            if (((player*)object)->get_current_behavior()) {
-                ((incrediball_behavior*)((player*)object)->get_current_behavior())->choose_strength(play, state);
-            }
-        }
+        BEHAVIOR_ANIM_BEFORE_ENTER(incrediball_behavior, player, choose_strength)
 
         virtual const char* getName() { return "incrediball_behavior"; }
         virtual void set_state(const char* new_state, F32 blend, xModelInstance* model);
@@ -166,12 +161,7 @@ namespace zIncrediBall
     public:
         F32 time;
 
-        static void anchoose_strength(xAnimPlay* play, xAnimState* state, void* object)
-        {
-            if (((player*)object)->get_current_behavior()) {
-                ((idle*)((player*)object)->get_current_behavior())->choose_strength(play, state);
-            }
-        }
+        BEHAVIOR_ANIM_BEFORE_ENTER(idle, player, choose_strength)
 
 #if !IN_JUL19
         BEHAVIOR_ANIM_CALLBACK(idle, player, strength_change)
@@ -196,12 +186,7 @@ namespace zIncrediBall
         F32 violet_lean;
         F32 frozen_lean_time;
 
-        static void anchoose_strength(xAnimPlay* play, xAnimState* state, void* object)
-        {
-            if (((player*)object)->get_current_behavior()) {
-                ((movement*)((player*)object)->get_current_behavior())->choose_strength(play, state);
-            }
-        }
+        BEHAVIOR_ANIM_BEFORE_ENTER(movement, player, choose_strength)
 
         BEHAVIOR_ANIM_CALLBACK(movement, player, running)
 #if !IN_JUL19
@@ -237,12 +222,7 @@ namespace zIncrediBall
         F32 acceleration;
         F32 y_speed;
 
-        static void anchoose_strength(xAnimPlay* play, xAnimState* state, void* object)
-        {
-            if (((player*)object)->get_current_behavior()) {
-                ((catch_air*)((player*)object)->get_current_behavior())->choose_strength(play, state);
-            }
-        }
+        BEHAVIOR_ANIM_BEFORE_ENTER(catch_air, player, choose_strength)
 
         BEHAVIOR_ANIM_CALLBACK(catch_air, player, fall)
 
@@ -284,12 +264,7 @@ namespace zIncrediBall
         xVec3 hit_direction;
         xVec3 old_velocity;
 
-        static void anchoose_strength(xAnimPlay* play, xAnimState* state, void* object)
-        {
-            if (((player*)object)->get_current_behavior()) {
-                ((hit*)((player*)object)->get_current_behavior())->choose_strength(play, state);
-            }
-        }
+        BEHAVIOR_ANIM_BEFORE_ENTER(hit, player, choose_strength)
 
         BEHAVIOR_ANIM_CALLBACK(hit, player, time_done)
 
@@ -315,12 +290,7 @@ namespace zIncrediBall
         F32 brake_time;
         xVec3 last_velocity;
 
-        static void anchoose_strength(xAnimPlay* play, xAnimState* state, void* object)
-        {
-            if (((player*)object)->get_current_behavior()) {
-                ((brake*)((player*)object)->get_current_behavior())->choose_strength(play, state);
-            }
-        }
+        BEHAVIOR_ANIM_BEFORE_ENTER(brake, player, choose_strength)
 
         virtual const char* getName() { return "brake"; }
         virtual void add_states(xAnimTable* table);
