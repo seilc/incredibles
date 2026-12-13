@@ -56,9 +56,6 @@ struct zScene : xScene
 
 typedef xBase*(*zSceneCallback)(xBase*, zScene*, void*);
 
-#define ZSCENE_LOAD_HIP 0x1
-#define ZSCENE_LOAD_HOP 0x2
-
 extern bool gInSceneResetOrInit;
 extern zEnv* gCurEnv;
 
