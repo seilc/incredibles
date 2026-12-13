@@ -597,16 +597,16 @@ namespace zNPC
         : shoot_along_movepoints_state(aim_bones, laser_bones),
           turret_alert_state(aim_bones, laser_bones, glow_bones, smoke_bones)
     {
-        add_behavior(&turret_alert_state, -1);
-        add_behavior(&shoot_along_movepoints_state, -1);
-        add_behavior(&turret_idle_state, -1);
-        add_behavior(&take_damage_state, -1);
-        add_behavior(&shrapnel_death_state, -1);
-        add_behavior(&laser_bones, -1);
-        add_behavior(&aim_bones, -1);
-        add_behavior(&glow_bones, -1);
-        add_behavior(&smoke_bones, -1);
-        add_behavior(&follow_movepoints_state, -1);
+        add_behavior(&turret_alert_state);
+        add_behavior(&shoot_along_movepoints_state);
+        add_behavior(&turret_idle_state);
+        add_behavior(&take_damage_state);
+        add_behavior(&shrapnel_death_state);
+        add_behavior(&laser_bones);
+        add_behavior(&aim_bones);
+        add_behavior(&glow_bones);
+        add_behavior(&smoke_bones);
+        add_behavior(&follow_movepoints_state);
     }
 
     void turret::static_scene_setup()
@@ -623,15 +623,15 @@ namespace zNPC
     spin_turret::spin_turret()
         : turret_idle_state(aim_bones), turret_alert_state(aim_bones, laser_bones, glow_bones, smoke_bones)
     {
-        add_behavior(&turret_alert_state, -1);
-        add_behavior(&turret_idle_state, -1);
-        add_behavior(&take_damage_state, -1);
-        add_behavior(&shrapnel_death_state, -1);
-        add_behavior(&aim_bones, -1);
-        add_behavior(&laser_bones, -1);
-        add_behavior(&glow_bones, -1);
-        add_behavior(&smoke_bones, -1);
-        add_behavior(&follow_movepoints_state, -1);
+        add_behavior(&turret_alert_state);
+        add_behavior(&turret_idle_state);
+        add_behavior(&take_damage_state);
+        add_behavior(&shrapnel_death_state);
+        add_behavior(&aim_bones);
+        add_behavior(&laser_bones);
+        add_behavior(&glow_bones);
+        add_behavior(&smoke_bones);
+        add_behavior(&follow_movepoints_state);
     }
 
     void spin_turret::static_scene_setup()

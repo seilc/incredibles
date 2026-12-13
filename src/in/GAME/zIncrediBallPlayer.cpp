@@ -1752,17 +1752,17 @@ namespace zIncrediBall
 
     incrediball::incrediball()
     {
-        add_behavior(&idle_state, -1);
-        add_behavior(&movement_state, -1);
-        add_behavior(&brake_state, -1);
-        add_behavior(&catch_air_state, -1);
-        add_behavior(&hit_state, -1);
-        add_behavior(&ball_state, -1);
-        add_behavior(&input_state, -1);
-        add_behavior(&physics_state, -1);
-        add_behavior(&incredimeter_state, -1);
-        add_behavior(&damage_death_state, -1);
-        add_behavior(&sink_death_state, -1);
+        add_behavior(&idle_state);
+        add_behavior(&movement_state);
+        add_behavior(&brake_state);
+        add_behavior(&catch_air_state);
+        add_behavior(&hit_state);
+        add_behavior(&ball_state);
+        add_behavior(&input_state);
+        add_behavior(&physics_state);
+        add_behavior(&incredimeter_state);
+        add_behavior(&damage_death_state);
+        add_behavior(&sink_death_state);
     }
 
     void incrediball::render_inards_callback(void* context)

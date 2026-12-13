@@ -172,7 +172,7 @@ namespace zNPC
         add_behavior(&idle_state, 0);
         add_behavior(&speak_state, 1);
 #else
-        add_behavior(&anim_state, -1);
+        add_behavior(&anim_state);
 #endif
     }
 

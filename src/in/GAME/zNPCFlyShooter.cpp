@@ -68,15 +68,15 @@ namespace zNPC
           fly_foward_state(follow_movepoints_state), shoot_state(laser_bones, NULL, NULL)
     {
 #if IN_JUL19
-        add_behavior(&idle_state, -1);
+        add_behavior(&idle_state);
 #endif
-        add_behavior(&fly_foward_state, -1);
-        add_behavior(&follow_movepoints_state, -1);
-        add_behavior(&shoot_state, -1);
-        add_behavior(&bob_state, -1);
-        add_behavior(&projectile_state, -1);
-        add_behavior(&laser_bones, -1);
-        add_behavior(&blade_bones, -1);
+        add_behavior(&fly_foward_state);
+        add_behavior(&follow_movepoints_state);
+        add_behavior(&shoot_state);
+        add_behavior(&bob_state);
+        add_behavior(&projectile_state);
+        add_behavior(&laser_bones);
+        add_behavior(&blade_bones);
     }
 
     void flying_shooter::setup()
@@ -110,14 +110,14 @@ namespace zNPC
           fly_foward_state(follow_movepoints_state)
     {
 #if IN_JUL19
-        add_behavior(&idle_state, -1);
+        add_behavior(&idle_state);
 #endif
-        add_behavior(&fly_foward_state, -1);
-        add_behavior(&follow_movepoints_state, -1);
-        add_behavior(&rocket_lob_state, -1);
-        add_behavior(&bob_state, -1);
-        add_behavior(&projectile_state, -1);
-        add_behavior(&blade_bones, -1);
+        add_behavior(&fly_foward_state);
+        add_behavior(&follow_movepoints_state);
+        add_behavior(&rocket_lob_state);
+        add_behavior(&bob_state);
+        add_behavior(&projectile_state);
+        add_behavior(&blade_bones);
     }
 
     void flying_rocket::setup()
@@ -152,14 +152,14 @@ namespace zNPC
           fly_foward_state(follow_movepoints_state)
     {
 #if IN_JUL19
-        add_behavior(&idle_state, -1);
+        add_behavior(&idle_state);
 #endif
-        add_behavior(&fly_foward_state, -1);
-        add_behavior(&follow_movepoints_state, -1);
-        add_behavior(&bob_state, -1);
-        add_behavior(&lob_state, -1);
-        add_behavior(&projectile_state, -1);
-        add_behavior(&blade_bones, -1);
+        add_behavior(&fly_foward_state);
+        add_behavior(&follow_movepoints_state);
+        add_behavior(&bob_state);
+        add_behavior(&lob_state);
+        add_behavior(&projectile_state);
+        add_behavior(&blade_bones);
     }
 
     void flying_lobber::setup()

@@ -213,7 +213,7 @@ namespace zNPC
                 wheel_tilt.axis.safe_normalize(xVec3::m_UnitAxisZ);
                 xQuatFromRot(&wheel->tilt, &wheel_tilt);
 
-                owner->add_behavior(wheel, -1);
+                owner->add_behavior(wheel);
             } else {
                 should_continue = false;
             }
@@ -482,7 +482,7 @@ namespace zNPC
 
     void laser_beam::init()
     {
-        owner->add_behavior(&uber_bones, -1);
+        owner->add_behavior(&uber_bones);
         uber_bones.init();
     }
 
@@ -571,7 +571,7 @@ namespace zNPC
 
     void tank_flamethrower::init()
     {
-        owner->add_behavior(&flame_bones, -1);
+        owner->add_behavior(&flame_bones);
         flame_bones.init();
     }
 
@@ -1000,7 +1000,7 @@ namespace zNPC
 
     void laser_system::init()
     {
-        owner->add_behavior(&laser_bones, -1);
+        owner->add_behavior(&laser_bones);
         laser_bones.init();
     }
 
@@ -1196,16 +1196,16 @@ namespace zNPC
         : laser_state(aim_bones), flamethrower_state(aim_bones), eye_beam_state(aim_bones)
     {
         manager.set_manual_update(true);
-        add_behavior(&damage_state, -1);
-        add_behavior(&explode_state, -1);
-        add_behavior(&sleep_state, -1);
-        add_behavior(&laser_state, -1);
-        add_behavior(&lob_state, -1);
-        add_behavior(&flamethrower_state, -1);
-        add_behavior(&shockwave_state, -1);
-        add_behavior(&eye_beam_state, -1);
-        add_behavior(&aim_bones, -1);
-        add_behavior(&NPCSmokeBehaviorState, -1);
+        add_behavior(&damage_state);
+        add_behavior(&explode_state);
+        add_behavior(&sleep_state);
+        add_behavior(&laser_state);
+        add_behavior(&lob_state);
+        add_behavior(&flamethrower_state);
+        add_behavior(&shockwave_state);
+        add_behavior(&eye_beam_state);
+        add_behavior(&aim_bones);
+        add_behavior(&NPCSmokeBehaviorState);
     }
 
     void tank::static_scene_setup()

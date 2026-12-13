@@ -34,9 +34,9 @@ namespace zNPC
 
     incrediball::incrediball()
     {
-        add_behavior(&idle_state, -1);
-        add_behavior(&follow_state, -1);
-        add_behavior(&hud_state, -1);
+        add_behavior(&idle_state);
+        add_behavior(&follow_state);
+        add_behavior(&hud_state);
     }
 
 #if !IN_JUL19
@@ -172,9 +172,9 @@ namespace zNPC
 
     elastigirl::elastigirl()
     {
-        add_behavior(&idle_state, -1);
-        add_behavior(&follow_state, -1);
-        add_behavior(&hud_state, -1);
+        add_behavior(&idle_state);
+        add_behavior(&follow_state);
+        add_behavior(&hud_state);
     }
 
 #if !IN_JUL19
@@ -210,11 +210,11 @@ namespace zNPC
 
     frozone::frozone()
     {
-        add_behavior(&idle_state, -1);
-        add_behavior(&follow_state, -1);
-        add_behavior(&hud_state, -1);
+        add_behavior(&idle_state);
+        add_behavior(&follow_state);
+        add_behavior(&hud_state);
 #if !IN_JUL19
-        add_behavior(&ice_state, -1);
+        add_behavior(&ice_state);
 #endif
     }
 

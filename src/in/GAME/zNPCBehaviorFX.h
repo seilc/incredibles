@@ -580,7 +580,7 @@ namespace zNPC
             if (size_ != 0) {
                 array = new (eMemStaticType_0, 0) T[size_];
                 for (S32 i = 0; i < size(); i++) {
-                    owner->add_behavior(&array[i], -1);
+                    owner->add_behavior(&array[i]);
                     array[i].set_index(i + 1);
                     array[i].init();
                 }

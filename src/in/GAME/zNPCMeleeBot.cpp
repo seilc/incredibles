@@ -332,19 +332,19 @@ namespace zNPC
           ball_physics_state(physics_properties), launch_death_state(&ball_physics_state),
           timebomb_death_state(&explode_state)
     {
-        add_behavior(&patrol_return_state, -1);
-        add_behavior(&stuck_state, -1);
-        add_behavior(&on_edge_state, -1);
-        add_behavior(&charge_attack_state, -1);
-        add_behavior(&bot_sleep_state, -1);
-        add_behavior(&player_hit_state, -1);
-        add_behavior(&pickup_state, -1);
-        add_behavior(&bot_jump_state, -1);
-        add_behavior(&explode_state, -1);
-        add_behavior(&timebomb_death_state, -1);
-        add_behavior(&launch_death_state, -1);
-        add_behavior(&ball_physics_state, -1);
-        add_behavior(&NPCSmokeBehaviorState, -1);
+        add_behavior(&patrol_return_state);
+        add_behavior(&stuck_state);
+        add_behavior(&on_edge_state);
+        add_behavior(&charge_attack_state);
+        add_behavior(&bot_sleep_state);
+        add_behavior(&player_hit_state);
+        add_behavior(&pickup_state);
+        add_behavior(&bot_jump_state);
+        add_behavior(&explode_state);
+        add_behavior(&timebomb_death_state);
+        add_behavior(&launch_death_state);
+        add_behavior(&ball_physics_state);
+        add_behavior(&NPCSmokeBehaviorState);
     }
 
     void melee_bot::reset()

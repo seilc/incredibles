@@ -3576,10 +3576,10 @@ namespace zNPC
 
     Om10::Om10()
     {
-        add_behavior(&anim, -1);
-        add_behavior(&aimBones, -1);
-        add_behavior(&uberLaserBone, -1);
-        add_behavior(&laserBone, -1);
+        add_behavior(&anim);
+        add_behavior(&aimBones);
+        add_behavior(&uberLaserBone);
+        add_behavior(&laserBone);
     }
 
     void Om10::init_npc(xEntAsset* asset)

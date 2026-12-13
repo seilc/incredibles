@@ -795,10 +795,10 @@ namespace zNPC
 
     dash_velocipod::dash_velocipod() : flying_npc_generic<common>(marker_death_state)
     {
-        add_behavior(&idle_state, -1);
-        add_behavior(&shrapnel_death_state, -1);
-        add_behavior(&follow_spline_path_tight_state, -1);
-        add_behavior(&marker_death_state, -1);
+        add_behavior(&idle_state);
+        add_behavior(&shrapnel_death_state);
+        add_behavior(&follow_spline_path_tight_state);
+        add_behavior(&marker_death_state);
     }
 
     void dash_velocipod::setup()
@@ -894,8 +894,8 @@ namespace zNPC
 
     missile::missile() : flying_npc_generic<common>(marker_death_state)
     {
-        add_behavior(&follow_spline_path_tight_state, -1);
-        add_behavior(&marker_death_state, -1);
+        add_behavior(&follow_spline_path_tight_state);
+        add_behavior(&marker_death_state);
     }
 
     void missile::static_scene_setup()
@@ -936,16 +936,16 @@ namespace zNPC
     velocipod::velocipod()
         : flying_npc_generic<common>(spiral_death_state), in_range_shoot_state(aim_bones, laser_bones)
     {
-        add_behavior(&idle_state, -1);
-        add_behavior(&in_range_shoot_state, -1);
-        add_behavior(&take_damage_state, -1);
-        add_behavior(&collide_detect_state, -1);
-        add_behavior(&hover_effect_state, -1);
-        add_behavior(&follow_spline_path_state, -1);
-        add_behavior(&spiral_death_state, -1);
-        add_behavior(&aim_bones, -1);
-        add_behavior(&laser_bones, -1);
-        add_behavior(&NPCSmokeBehaviorState, -1);
+        add_behavior(&idle_state);
+        add_behavior(&in_range_shoot_state);
+        add_behavior(&take_damage_state);
+        add_behavior(&collide_detect_state);
+        add_behavior(&hover_effect_state);
+        add_behavior(&follow_spline_path_state);
+        add_behavior(&spiral_death_state);
+        add_behavior(&aim_bones);
+        add_behavior(&laser_bones);
+        add_behavior(&NPCSmokeBehaviorState);
     }
 
 #if !IN_JUL19
@@ -1276,16 +1276,16 @@ namespace zNPC
 
     viper::viper() : flying_npc_generic<common>(spiral_death_state)
     {
-        add_behavior(&idle_state, -1);
-        add_behavior(&take_damage_state, -1);
-        add_behavior(&bob_state, -1);
-        add_behavior(&hover_effect_state, -1);
-        add_behavior(&follow_movepoints_state, -1);
-        add_behavior(&blade_bones, -1);
-        add_behavior(&spiral_death_state, -1);
-        add_behavior(&laser_bones, -1);
-        add_behavior(&rocket_bones, -1);
-        add_behavior(&aim_bones, -1);
+        add_behavior(&idle_state);
+        add_behavior(&take_damage_state);
+        add_behavior(&bob_state);
+        add_behavior(&hover_effect_state);
+        add_behavior(&follow_movepoints_state);
+        add_behavior(&blade_bones);
+        add_behavior(&spiral_death_state);
+        add_behavior(&laser_bones);
+        add_behavior(&rocket_bones);
+        add_behavior(&aim_bones);
     }
 
     void viper::reset()
@@ -1486,9 +1486,9 @@ namespace zNPC
 
     monopod::monopod()
     {
-        add_behavior(&idle_state, -1);
-        add_behavior(&collide_detect_state, -1);
-        add_behavior(&follow_movepoints_state, -1);
+        add_behavior(&idle_state);
+        add_behavior(&collide_detect_state);
+        add_behavior(&follow_movepoints_state);
     }
 
     void monopod::damage(const zCombatDamageInfo& damageInfo)

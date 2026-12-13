@@ -1052,14 +1052,14 @@ namespace zNPC
 
     bot_leap::bot_leap() : jump_state(explode_state), icbm_state(jump_state, missile_state), energy(jump_state)
     {
-        add_behavior(&idle_state, -1);
-        add_behavior(&jump_state, -1);
-        add_behavior(&door_close_state, -1);
-        add_behavior(&icbm_state, -1);
-        add_behavior(&explode_state, -1);
-        add_behavior(&energy, -1);
-        add_behavior(&NPCSmokeBehaviorState, -1);
-        add_behavior(&missile_state, -1);
+        add_behavior(&idle_state);
+        add_behavior(&jump_state);
+        add_behavior(&door_close_state);
+        add_behavior(&icbm_state);
+        add_behavior(&explode_state);
+        add_behavior(&energy);
+        add_behavior(&NPCSmokeBehaviorState);
+        add_behavior(&missile_state);
         hFallingGroup = xSndMgrGetSoundGroup(xStrHash("Falling"));
         hFalling = ISNDHANDLE_INVALID;
     }

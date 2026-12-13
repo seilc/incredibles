@@ -125,7 +125,7 @@ namespace zNPC
     DECOMP_FORCEACTIVE("Destructible", "\0")
     DECOMP_FORCEBLOCK((common* npc, void* mem, S32 value, F32* result) {
         *result = value;
-        npc->add_behavior(new (mem) destructible_behavior, -1);
+        npc->add_behavior(new (mem) destructible_behavior);
     })
 
     // UNUSED: needed to match (speculative code)
@@ -224,7 +224,7 @@ namespace zNPC
                 bone->aim_bone = aim_bone;
                 bone->glareID = xStrHash(texture_name);
                 bone->glareSize = texture_size;
-                owner->add_behavior(bone, -1);
+                owner->add_behavior(bone);
             } else {
                 should_continue = false;
             }
@@ -316,7 +316,7 @@ namespace zNPC
             bone.glareID = xStrHash(texture_name);
             bone.glareSize = texture_size;
             bone.offset_size = aim_offset;
-            owner->add_behavior(&bone, -1);
+            owner->add_behavior(&bone);
         }
     }
 
@@ -1389,7 +1389,7 @@ namespace zNPC
     }
 
     DECOMP_FORCEACTIVE("TranslateBone%d", "TranslateMaxOffset%d")
-    DECOMP_FORCEBLOCK((common* npc, void* mem) { npc->add_behavior(new (mem) translate_bone, -1); })
+    DECOMP_FORCEBLOCK((common* npc, void* mem) { npc->add_behavior(new (mem) translate_bone); })
 
 #if IN_JUL19
     xIm3DHelperQuadBuffer flashing_light_bone::quad_buffer;

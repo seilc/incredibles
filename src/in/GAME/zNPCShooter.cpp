@@ -481,25 +481,25 @@ namespace zNPC
 
     shooter::shooter() : strafe_state(&shoot_state), shoot_state(laser_bones, strafe_state, &stuck_state, &on_edge_state)
     {
-        add_behavior(&defend_state, -1);
-        add_behavior(&stuck_state, -1);
-        add_behavior(&on_edge_state, -1);
-        add_behavior(&strafe_state, -1);
-        add_behavior(&chase_state, -1);
-        add_behavior(&run_attack_state, -1);
-        add_behavior(&shoot_state, -1);
-        add_behavior(&home_state, -1);
-        add_behavior(&busy_state, -1);
-        add_behavior(&patrol_movepoints_state, -1);
-        add_behavior(&scramble_state, -1);
-        add_behavior(&take_damage_state, -1);
-        add_behavior(&npc_jump_state, -1);
-        add_behavior(&carry_state, -1);
-        add_behavior(&projectile_state, -1);
+        add_behavior(&defend_state);
+        add_behavior(&stuck_state);
+        add_behavior(&on_edge_state);
+        add_behavior(&strafe_state);
+        add_behavior(&chase_state);
+        add_behavior(&run_attack_state);
+        add_behavior(&shoot_state);
+        add_behavior(&home_state);
+        add_behavior(&busy_state);
+        add_behavior(&patrol_movepoints_state);
+        add_behavior(&scramble_state);
+        add_behavior(&take_damage_state);
+        add_behavior(&npc_jump_state);
+        add_behavior(&carry_state);
+        add_behavior(&projectile_state);
 #if IN_JUL19
-        add_behavior(&ledge_thrown_state, -1);
+        add_behavior(&ledge_thrown_state);
 #endif
-        add_behavior(&laser_bones, -1);
+        add_behavior(&laser_bones);
     }
 
     void shooter::static_scene_setup()

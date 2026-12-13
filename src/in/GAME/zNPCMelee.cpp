@@ -2606,22 +2606,22 @@ namespace zNPC
 
     melee::melee()
     {
-        add_behavior(&defend_state, -1);
-        add_behavior(&stuck_state, -1);
-        add_behavior(&on_edge_state, -1);
-        add_behavior(&chase_state, -1);
-        add_behavior(&slow_approach_state, -1);
-        add_behavior(&run_attack_state, -1);
-        add_behavior(&home_state, -1);
-        add_behavior(&patrol_state, -1);
-        add_behavior(&scramble_state, -1);
-        add_behavior(&busy_state, -1);
-        add_behavior(&take_damage_state, -1);
-        add_behavior(&npc_jump_state, -1);
-        add_behavior(&carry_state, -1);
-        add_behavior(&projectile_state, -1);
+        add_behavior(&defend_state);
+        add_behavior(&stuck_state);
+        add_behavior(&on_edge_state);
+        add_behavior(&chase_state);
+        add_behavior(&slow_approach_state);
+        add_behavior(&run_attack_state);
+        add_behavior(&home_state);
+        add_behavior(&patrol_state);
+        add_behavior(&scramble_state);
+        add_behavior(&busy_state);
+        add_behavior(&take_damage_state);
+        add_behavior(&npc_jump_state);
+        add_behavior(&carry_state);
+        add_behavior(&projectile_state);
 #if IN_JUL19
-        add_behavior(&ledge_thrown_state, -1);
+        add_behavior(&ledge_thrown_state);
 #endif
     }
 

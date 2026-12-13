@@ -310,7 +310,7 @@ namespace zNPC
 
     void violet_shoot::init()
     {
-        owner->add_behavior(&laser_bones, -1);
+        owner->add_behavior(&laser_bones);
         laser_bones.init();
     }
 
@@ -342,13 +342,13 @@ namespace zNPC
 
     violet_gun::violet_gun() : shoot_state(search_state), attack_state(search_state)
     {
-        add_behavior(&defend_state, -1);
-        add_behavior(&patrol_state, -1);
-        add_behavior(&search_state, -1);
-        add_behavior(&shoot_state, -1);
-        add_behavior(&attack_state, -1);
+        add_behavior(&defend_state);
+        add_behavior(&patrol_state);
+        add_behavior(&search_state);
+        add_behavior(&shoot_state);
+        add_behavior(&attack_state);
 #if !IN_JUL19
-        add_behavior(&damage_state, -1);
+        add_behavior(&damage_state);
 #endif
         senses.updateVarsAlways = false;
     }
@@ -398,9 +398,9 @@ namespace zNPC
     security_bird::security_bird()
     {
         manager.set_manual_update(true);
-        add_behavior(&idle_state, -1);
-        add_behavior(&reaction_state, -1);
-        add_behavior(&alarm_state, -1);
+        add_behavior(&idle_state);
+        add_behavior(&reaction_state);
+        add_behavior(&alarm_state);
         hAlarmGroup = xSndMgrGetSoundGroup(xStrHash("Alarm"));
         hAlarm = XSNDMGR_INVALID_SND_HANDLE;
     }

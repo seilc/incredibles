@@ -303,10 +303,10 @@ namespace zNPC
 
     car::car()
     {
-        add_behavior(&carBrakeLightsState, -1);
-        add_behavior(&carDriveState, -1);
-        add_behavior(&carStopState, -1);
-        add_behavior(&carFollowSplinePathState, -1);
+        add_behavior(&carBrakeLightsState);
+        add_behavior(&carDriveState);
+        add_behavior(&carStopState);
+        add_behavior(&carFollowSplinePathState);
     }
 
     void car::scene_setup()

@@ -257,8 +257,8 @@ namespace zNPC
 
     melee_shielded::melee_shielded() : protect_state(shield_state)
     {
-        add_behavior(&protect_state, -1);
-        add_behavior(&shield_state, -1);
+        add_behavior(&protect_state);
+        add_behavior(&shield_state);
     }
 
     void melee_shielded::reset()

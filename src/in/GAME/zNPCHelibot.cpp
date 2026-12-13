@@ -432,20 +432,20 @@ namespace zNPC
         : flying_npc_generic<common>(fall_state), fall_state(&physics_state), timebomb_state(&explode_state),
           physics_state(physics_properties), attack_state(aim_bones, energy_bones)
     {
-        add_behavior(&energy_bones, -1);
-        add_behavior(&collide_detect_state, -1);
-        add_behavior(&spline_path_state, -1);
-        add_behavior(&attack_state, -1);
-        add_behavior(&explode_state, -1);
-        add_behavior(&timebomb_state, -1);
-        add_behavior(&fall_state, -1);
-        add_behavior(&aim_bones, -1);
-        add_behavior(&hover, -1);
-        add_behavior(&energy_glow_bones, -1);
-        add_behavior(&blade_bones, -1);
-        add_behavior(&physics_state, -1);
-        add_behavior(&bone_spin_state, -1);
-        add_behavior(&NPCSmokeBehaviorState, -1);
+        add_behavior(&energy_bones);
+        add_behavior(&collide_detect_state);
+        add_behavior(&spline_path_state);
+        add_behavior(&attack_state);
+        add_behavior(&explode_state);
+        add_behavior(&timebomb_state);
+        add_behavior(&fall_state);
+        add_behavior(&aim_bones);
+        add_behavior(&hover);
+        add_behavior(&energy_glow_bones);
+        add_behavior(&blade_bones);
+        add_behavior(&physics_state);
+        add_behavior(&bone_spin_state);
+        add_behavior(&NPCSmokeBehaviorState);
     }
 
     void helibot::scene_setup()

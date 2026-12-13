@@ -247,9 +247,9 @@ namespace zNPC
 
     bot_lob_water::bot_lob_water() : lob_state(&flash_bones)
     {
-        add_behavior(&idle_state, -1);
-        add_behavior(&lob_state, -1);
-        add_behavior(&death_state, -1);
+        add_behavior(&idle_state);
+        add_behavior(&lob_state);
+        add_behavior(&death_state);
     }
 
     void bot_lob_water::setup()

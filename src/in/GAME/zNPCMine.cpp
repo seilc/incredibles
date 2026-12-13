@@ -96,10 +96,10 @@ namespace zNPC
 
     mine::mine()
     {
-        add_behavior(&mine_idle_state, -1);
-        add_behavior(&mine_alert_state, -1);
-        add_behavior(&mine_explode_state, -1);
-        add_behavior(&shrapnel_death_state, -1);
+        add_behavior(&mine_idle_state);
+        add_behavior(&mine_alert_state);
+        add_behavior(&mine_explode_state);
+        add_behavior(&shrapnel_death_state);
     }
 
     bool mine::static_setup()
@@ -298,11 +298,11 @@ namespace zNPC
 
     mine::mine()
     {
-        add_behavior(&idle_state, -1);
-        add_behavior(&mine_home_state, -1);
-        add_behavior(&mine_charge_state, -1);
-        add_behavior(&rising_state, -1);
-        add_behavior(&mine_explode_state, -1);
+        add_behavior(&idle_state);
+        add_behavior(&mine_home_state);
+        add_behavior(&mine_charge_state);
+        add_behavior(&rising_state);
+        add_behavior(&mine_explode_state);
     }
 
     void mine::setup()

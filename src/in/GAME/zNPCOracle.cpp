@@ -94,11 +94,11 @@ namespace zNPC
 
     oracle::oracle() : oracle_charge_state(&engine_exhaust_state), jump_state(0)
     {
-        add_behavior(&oracle_hover_effect_state, -1);
-        add_behavior(&engine_exhaust_state, -1);
-        add_behavior(&oracle_idle_state, -1);
-        add_behavior(&oracle_charge_state, -1);
-        add_behavior(&jump_state, -1);
-        add_behavior(&oracle_explode_state, -1);
+        add_behavior(&oracle_hover_effect_state);
+        add_behavior(&engine_exhaust_state);
+        add_behavior(&oracle_idle_state);
+        add_behavior(&oracle_charge_state);
+        add_behavior(&jump_state);
+        add_behavior(&oracle_explode_state);
     }
 } // namespace zNPC

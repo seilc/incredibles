@@ -427,9 +427,9 @@ namespace zNPC
 
     void chopper_laser::init()
     {
-        owner->add_behavior(&laser_bones, -1);
+        owner->add_behavior(&laser_bones);
         laser_bones.init();
-        owner->add_behavior(&aim_bones, -1);
+        owner->add_behavior(&aim_bones);
         aim_bones.init();
         behavior::init();
     }
@@ -685,19 +685,19 @@ namespace zNPC
     {
         manager.set_manual_update(true);
 #if IN_RETAIL
-        add_behavior(&explode_state, -1);
+        add_behavior(&explode_state);
 #endif
-        add_behavior(&follow_movepoints_state, -1);
-        add_behavior(&lob_state, -1);
-        add_behavior(&rocket_state, -1);
-        add_behavior(&laser_state, -1);
-        add_behavior(&damage_state, -1);
+        add_behavior(&follow_movepoints_state);
+        add_behavior(&lob_state);
+        add_behavior(&rocket_state);
+        add_behavior(&laser_state);
+        add_behavior(&damage_state);
 #if !IN_RETAIL
-        add_behavior(&explode_state, -1);
+        add_behavior(&explode_state);
 #endif
-        add_behavior(&blade_bones, -1);
-        add_behavior(&bob_state, -1);
-        add_behavior(&light_bones, -1);
+        add_behavior(&blade_bones);
+        add_behavior(&bob_state);
+        add_behavior(&light_bones);
     }
 
     void boss_bomb_chopper::static_scene_init()

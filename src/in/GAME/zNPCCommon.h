@@ -126,7 +126,7 @@ namespace zNPC
         void set_update_cull();
 
         template <class T>
-        void add_behavior(behavior_implementation<T>* new_behavior, S8 priority)
+        void add_behavior(behavior_implementation<T>* new_behavior, S8 priority = -1)
         {
             manager.add_behavior(new_behavior, this, priority);
         }
