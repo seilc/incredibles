@@ -499,7 +499,7 @@ namespace {
         S32 sysid1 = *(const U8*)e1, sysid2 = *(const U8*)e2;
         const xParticleBatchSystem& isys1 = systems[sysid1];
         const xParticleBatchSystem& isys2 = systems[sysid2];
-        return compare_systems(systems[sysid1], systems[sysid2]);
+        return compare_systems(systems[sysid1], systems[sysid2]); // FAKEMATCH: invented arguments
     }
 
 }
