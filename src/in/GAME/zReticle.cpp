@@ -186,7 +186,7 @@ void zReticle_RenderSwirl(xMat4x3* mat, F32 angle, xColor color)
     S32 currVert = 0;
     F32 x, y, ang, aspect = sXMult * ((sSwirlMaxU - sSwirlMinU) / (sSwirlMaxV - sSwirlMinV));
 
-    ang = angle + M_PI / 4.0f;
+    ang = angle + M_PI_4;
 
     x = aspect * icos(ang);
     y = isin(ang);
@@ -283,7 +283,7 @@ void zReticle_RenderLetter(xMat4x3* mat, xColor color)
     S32 currVert = 0;
     F32 x, y, ang, aspect = (sLetterMaxV - sLetterMinV) / (sLetterMaxU - sLetterMinU);
 
-    ang = M_PI / 4.0f;
+    ang = M_PI_4;
 
     x = aspect * icos(ang);
     y = isin(ang);

@@ -155,7 +155,7 @@ namespace zNPC
         if (owner->get_aim_dir().y < 0.0f) {
             target_aim = -target_aim;
         }
-        target_aim /= M_PI / 4.0f;
+        target_aim /= M_PI_4;
         target_aim = CLAMP(target_aim, -1.0f, 1.0f);
         target_aim += 1.0f;
         owner->model->Anim->Single->BilinearLerp[0] = 1.0f;

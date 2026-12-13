@@ -2923,7 +2923,7 @@ void zMrIncrediblePlayer::Update_ZipLineStateExiting(F32 dt)
 {
 #if IN_JUL19
     xVec3Init(&targUp, 0.0f, 1.0f, 0.0f);
-    upSpeed = M_PI / 4;
+    upSpeed = M_PI_4;
     Set_needStandUpSpeed(true);
 #else
     xVec3Init(lastAxis, 0.0f, 0.0f, 1.0f);
@@ -5259,7 +5259,7 @@ U32 zMrIncrediblePlayer::GrabThrowCB(xAnimTransition* tran, xAnimSingle* anim)
         } else {
             angle = zThrowableSystemGetLaunchDirAngle();
         }
-        model->Anim->Single->BilinearLerp[0] = CLAMP(angle / (M_PI / 4), 0.0f, 1.0f);
+        model->Anim->Single->BilinearLerp[0] = CLAMP(angle / M_PI_4, 0.0f, 1.0f);
     }
     return 0;
 }
@@ -6237,7 +6237,7 @@ U32 zMrIncrediblePlayer::HangDoneCB(xAnimTransition* tran, xAnimSingle* anim)
     hangObj = NULL;
 
     xVec3Init(&targUp, 0.0f, 1.0f, 0.0f);
-    upSpeed = M_PI / 4;
+    upSpeed = M_PI_4;
 #if IN_JUL19
     Set_needStandUpSpeed(true);
     swingCam->camSwingFlags |= k_ZCAMSWING_UNLOCKED;

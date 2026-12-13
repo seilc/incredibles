@@ -1367,7 +1367,7 @@ void xEntCollCheckEnv(xEnt* p, xScene* sc)
     xCollis* coll = &p->collis->colls[p->collis->idx];
     coll->flags = k_HIT_CALC_ALL;
 
-    U8 ncolls = xSphereHitsEnv3(&p->bound.sph, sc->env, coll, k_XENT_MAX_COLL - p->collis->idx, M_PI / 4.0f);
+    U8 ncolls = xSphereHitsEnv3(&p->bound.sph, sc->env, coll, k_XENT_MAX_COLL - p->collis->idx, M_PI_4);
 
     p->collis->idx = p->collis->idx + ncolls;
     p->collis->env_eidx = p->collis->idx;
@@ -1663,7 +1663,7 @@ void xEntCollideCeiling(xEnt* p, xScene* sc, F32 dt)
             }
         }
 
-        if (mf->hdng.y > icos(M_PI / 4.0f) && mf->dist < ml->dist) {
+        if (mf->hdng.y > icos(M_PI_4) && mf->dist < ml->dist) {
             ml = mf;
         }
     }

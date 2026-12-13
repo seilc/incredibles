@@ -1000,9 +1000,9 @@ namespace zDash
         if (owner->get_impulse().dot(desired_direction) < 0.0f) {
             xQuat quat;
             if (owner->frame->mat.right.dot(owner->get_impulse()) > 0.0f) {
-                xQuatFromAxisAngle(&quat, &owner->frame->mat.up, -M_PI / 4.0f);
+                xQuatFromAxisAngle(&quat, &owner->frame->mat.up, -M_PI_4);
             } else {
-                xQuatFromAxisAngle(&quat, &owner->frame->mat.up, M_PI / 4.0f);
+                xQuatFromAxisAngle(&quat, &owner->frame->mat.up, M_PI_4);
             }
 
             xMat3x3 mat;
@@ -2359,7 +2359,7 @@ namespace zDash
         xMat3x3 basis;
         basis.up = owner->frame->mat.up;
         basis.right.assign(1.0f, 0.0f, 0.0f);
-        if (xabs(basis.up.dot(globals.cam->mat.right)) > icos(M_PI / 4.0f)) {
+        if (xabs(basis.up.dot(globals.cam->mat.right)) > icos(M_PI_4)) {
             if (basis.up.dot(globals.cam->mat.right) > 0.0f) {
                 basis.right.assign(0.0f, -1.0f, 0.0f);
             } else {
@@ -2942,9 +2942,9 @@ namespace zDash
         if (owner->get_impulse().dot(desired_direction) < 0.0f) {
             xQuat quat;
             if (owner->frame->mat.right.dot(owner->get_impulse()) > 0.0f) {
-                xQuatFromAxisAngle(&quat, &owner->frame->mat.up, -M_PI / 4.0f);
+                xQuatFromAxisAngle(&quat, &owner->frame->mat.up, -M_PI_4);
             } else {
-                xQuatFromAxisAngle(&quat, &owner->frame->mat.up, M_PI / 4.0f);
+                xQuatFromAxisAngle(&quat, &owner->frame->mat.up, M_PI_4);
             }
             xMat3x3 mat;
             xQuatToMat(&quat, &mat);

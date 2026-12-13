@@ -2023,9 +2023,9 @@ void zNPCBossOmnidroid::damage(const zCombatDamageInfo& damageInfo)
 
     F32 pitch = xasin(loc.y); // GUESSED NAME
 #if IN_JUL19
-    if (pitch >= M_PI / 4.0f) {
+    if (pitch >= M_PI_4) {
         index = 0;
-    } else if (pitch <= -M_PI / 4.0f) {
+    } else if (pitch <= -M_PI_4) {
         index = 1;
     }
 
@@ -2037,11 +2037,11 @@ void zNPCBossOmnidroid::damage(const zCombatDamageInfo& damageInfo)
 #else
     hit_where_enum where = HIT_WHERE_BODY;
 
-    if (pitch >= M_PI / 4.0f) {
+    if (pitch >= M_PI_4) {
         if (get_top_head().protruded()) {
             where = HIT_WHERE_HEAD_TOP;
         }
-    } else if (pitch <= -M_PI / 4.0f) {
+    } else if (pitch <= -M_PI_4) {
         if (get_bottom_head().protruded()) {
             where = HIT_WHERE_HEAD_BOTTOM;
         }
@@ -6552,7 +6552,7 @@ void zNPCBossOmnidroid::clawrang_type::apply_damage() const
     xMat4x3 mat;
     xMat4x3& claw_mat = *(xMat4x3*)claw_model->Mat;
     xMat3x3 rot_mat;
-    xMat3x3RotZ(&rot_mat, M_PI / 4.0f);
+    xMat3x3RotZ(&rot_mat, M_PI_4);
     xMat3x3Mul(&mat, &rot_mat, &claw_mat);
     mat.pos = claw_mat.pos;
 
@@ -6734,7 +6734,7 @@ void zNPCBossOmnidroid::clawrang_type::refresh_shadow()
 void zNPCBossOmnidroid::clawrang_type::render_shadow()
 {
     xMat4x3& claw_mat = *(xMat4x3*)claw_model->Mat;
-    xMat3x3RotY(&shadow_mat, M_PI / 4.0f + rot);
+    xMat3x3RotY(&shadow_mat, M_PI_4 + rot);
     shadow_mat.pos = claw_mat.pos;
     xShadowSimple_Add_Expert(&shadow_cache, &shadow_mat, 0x96, 2.5f * scale, 10.0f, 1.0f);
 }
@@ -6768,7 +6768,7 @@ void zNPCBossOmnidroid::clawrang_type::refresh_collision()
     xMat4x3& claw_mat = *(xMat4x3*)claw_model->Mat;
     xMat4x3& bound_mat = cebound.mat;
     xMat3x3 rot_mat;
-    xMat3x3RotZ(&rot_mat, M_PI / 4.0f);
+    xMat3x3RotZ(&rot_mat, M_PI_4);
     xMat3x3Mul(&bound_mat, &rot_mat, &claw_mat);
     bound_mat.pos = claw_mat.pos;
 
@@ -7126,7 +7126,7 @@ void zNPCBossOmnidroid::clawrang_type::start_orbit()
     cart_to_cyl_point(cyl_loc, mat.pos, center);
     cart_to_cyl_vector(cyl_vel, vel, center, mat.pos);
 #if !IN_JUL19
-    orbit_accel = M_PI / 4.0f;
+    orbit_accel = M_PI_4;
 
     if (xabs(cyl_vel.x) > M_PI / 8.0f) {
         xMATCH_SIGN(orbit_accel, cyl_vel.x);
@@ -7143,7 +7143,7 @@ void zNPCBossOmnidroid::clawrang_type::update_orbit(F32 dt)
     xAccelMove(cyl_loc.y, cyl_vel.y, 20.0f, dt, 6.0f, 10.0f);
     xAccelMove(cyl_loc.z, cyl_vel.z, 30.0f, dt, 25.0f, 30.0f);
 
-    F32 orbit_accel = M_PI / 4.0f; // GUESSED NAME
+    F32 orbit_accel = M_PI_4; // GUESSED NAME
     if (cyl_vel.x < 0.0f) {
         orbit_accel = -orbit_accel;
     }
@@ -7270,7 +7270,7 @@ void zNPCBossOmnidroid::clawrang_type::update_return(F32 dt)
         return;
     }
 
-    xAccelStop(cyl_loc.x, cyl_vel.x, M_PI / 4.0f, dt);
+    xAccelStop(cyl_loc.x, cyl_vel.x, M_PI_4, dt);
     xAccelStop(cyl_loc.y, cyl_vel.y, 20.0f, dt);
     xAccelStop(cyl_loc.z, cyl_vel.z, 30.0f, dt);
 

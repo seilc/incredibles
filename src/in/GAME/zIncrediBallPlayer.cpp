@@ -610,7 +610,7 @@ namespace zIncrediBall
         mat.up = owner->GetFloorNormal();
         mat.right.assign(1.0f, 0.0f, 0.0f);
 
-        F32 COS_ANGLE_45 = icos(M_PI / 4.0f);
+        F32 COS_ANGLE_45 = icos(M_PI_4);
 
         if (xabs(mat.up.dot(globals.cam->mat.right)) > COS_ANGLE_45) {
             if (mat.up.dot(globals.cam->mat.right) > 0.0f) {
@@ -679,7 +679,7 @@ namespace zIncrediBall
 
     void hit::enter_state(const behavior_implementation<player>*)
     {
-        if (xabs(hit_direction.dot(owner->frame->mat.at)) > icos(M_PI / 4.0f)) {
+        if (xabs(hit_direction.dot(owner->frame->mat.at)) > icos(M_PI_4)) {
             if (hit_type == LIGHT) {
                 set_state("HT_L_Light", 0.15f, NULL);
             } else {

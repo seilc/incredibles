@@ -2984,7 +2984,7 @@ namespace zNPC
                 xVec3ScaleC(iconRight, cam->mat.right, size / 2.0f);
 
                 if (iconTimer > 0.0f) {
-                    xMat3x3Euler((xMat3x3*)boss.iconModel->Mat, 2.0f * M_PI * pulseTime, M_PI / 4.0f, M_PI_2);
+                    xMat3x3Euler((xMat3x3*)boss.iconModel->Mat, 2.0f * M_PI * pulseTime, M_PI_4, M_PI_2);
                     F32 scale = 0.25f * dist;
                     boss.iconModel->Scale.assign(scale);
                     xVec3AddScaled(((xMat4x3*)boss.iconModel->Mat)->pos, iconPos, cam->mat.up, 0.25f * scale + size);

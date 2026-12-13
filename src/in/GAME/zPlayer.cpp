@@ -2556,7 +2556,7 @@ void zPlayer::FindStaticCollisions(const xSphere& sphere)
     xCollis* coll = &collis->colls[collis->idx];
     coll->flags = k_HIT_CALC_ALL;
 
-    U8 ncolls = xSphereHitsEnv3(&sphere, xglobals->sceneCur->env, coll, k_XENT_MAX_COLL - collis->idx, M_PI / 4.0f);
+    U8 ncolls = xSphereHitsEnv3(&sphere, xglobals->sceneCur->env, coll, k_XENT_MAX_COLL - collis->idx, M_PI_4);
     collis->env_sidx = collis->idx;
     collis->env_eidx = collis->idx = collis->idx + ncolls;
 

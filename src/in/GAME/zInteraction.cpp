@@ -669,7 +669,7 @@ namespace {
             xVec3AddScaled(base_pos, path, dt);
             sway_time += dt;
             sway_time = xDangleClampFast(sway_time);
-            rotation = (M_PI / 4.0f) * isin(sway_time);
+            rotation = M_PI_4 * isin(sway_time);
 
             position = base_pos;
             position.y += 1.0f;
