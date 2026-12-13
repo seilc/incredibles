@@ -6,8 +6,8 @@
  * Codewarrior tricks for matching decomp
  */
 
-#define __CONCAT(x, y) x##y
-#define CONCAT(x, y) __CONCAT(x, y)
+#define DECOMP_CONCAT_(x, y) x##y
+#define DECOMP_CONCAT(x, y) DECOMP_CONCAT_(x, y)
 
 // Reference a variable twice without code, so MWCC gives it a register
 #define DECOMP_FORCEREGISTER(x) ((void)(x), (void)(x))
@@ -26,18 +26,18 @@
 // Force reference specific data
 #define DECOMP_FORCEACTIVE(...)                 \
     static void fake_function(...);             \
-    static void CONCAT(FORCEACTIVE, __LINE__)(void) { fake_function(__VA_ARGS__); }
+    static void DECOMP_CONCAT(FORCEACTIVE, __LINE__)(void) { fake_function(__VA_ARGS__); }
 
 // Force float literal ordering in sdata2
 #define DECOMP_FORCEFLOAT(f)                    \
-    static void CONCAT(FORCELITERAL, __LINE__)(void) { *(float*)0 = (f); }
+    static void DECOMP_CONCAT(FORCELITERAL, __LINE__)(void) { *(float*)0 = (f); }
 
 // For more complex forcing requirements
 // Example usage: DECOMP_FORCEBLOCK((Class* dummy, int arg) {
 //     dummy->Method(arg);
 // })
 #define DECOMP_FORCEBLOCK(...)                  \
-    static void CONCAT(FORCEBLOCK, __LINE__) __VA_ARGS__
+    static void DECOMP_CONCAT(FORCEBLOCK, __LINE__) __VA_ARGS__
 #endif
 
 #endif
