@@ -947,7 +947,7 @@ void xEntRender(xEnt* ent)
 
     ent->_isCulled = 0;
 
-    if (ent->baseType == eBaseTypePlayer || (ent->baseType == eBaseTypeNPC && !(ent->flags & 0x40))) {
+    if (ent->baseType == eBaseTypePlayer || (ent->baseType == eBaseTypeNPC && !(ent->flags & k_XENT_NO_SHADOW))) {
         S32 shadowOutside;
         xVec3 shadVec;
         shadVec.x = ((xMat4x3*)ent->model->Mat)->pos.x;
@@ -968,7 +968,7 @@ void xEntRender(xEnt* ent)
     xModelRender(ent->model);
 
 shadow:
-    if ((ent->baseType == eBaseTypeNPC && ent->entShadow && !(ent->flags & 0x40)) || ent->baseType == eBaseTypePlayer) {
+    if ((ent->baseType == eBaseTypeNPC && ent->entShadow && !(ent->flags & k_XENT_NO_SHADOW)) || ent->baseType == eBaseTypePlayer) {
         zLightAddLocal(ent);
         xShadow_ListAdd(ent);
     }
