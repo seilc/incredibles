@@ -241,10 +241,9 @@ void zUICustomBattleModeSelectPlayerManager::ShowRemoveButton()
         removeButton->visible = true;
 #else
         U32 sceneID = globals.sceneCur->sceneID;
-        const char* prefix = "BM";
         U8 c0 = sceneID >> 24;
         U8 c1 = sceneID >> 16;
-        if (prefix[0] == c0 && prefix[1] == c1) {
+        if (BATTLE_SCENE_PREFIX[0] == c0 && BATTLE_SCENE_PREFIX[1] == c1) {
             removeButton->visible = false;
         } else {
             removeButton->visible = true;
