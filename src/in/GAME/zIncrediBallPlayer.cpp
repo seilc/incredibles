@@ -1144,7 +1144,7 @@ namespace zIncrediBall
 
     void damage_death::add_states(xAnimTable* table)
     {
-        xAnimTableNewState(table, "DD_T_DamageDeath", 0, 0x200, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
+        xAnimTableNewState(table, "DD_T_DamageDeath", AnimState_EndStop, 0x200, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
                            anchoose_strength);
     }
 
@@ -1177,7 +1177,8 @@ namespace zIncrediBall
 
     void sink_death::add_states(xAnimTable* table)
     {
-        xAnimTableNewState(table, "SD_T_Sink", 0, 0x200, 1.0f, NULL, NULL, 0.0f, NULL, NULL, anchoose_strength);
+        xAnimTableNewState(table, "SD_T_Sink", AnimState_EndStop, 0x200, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
+                           anchoose_strength);
     }
 
     void sink_death::enter_state(const behavior*)

@@ -1363,10 +1363,10 @@ namespace zNPC
     void projectile::add_states(xAnimTable* table)
     {
         xAnimTableNewState(table, "PR_L_Flying01", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
-        xAnimTableNewState(table, "PR_T_LandBack01", 0, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
-        xAnimTableNewState(table, "PR_T_LandLeft01", 0, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
-        xAnimTableNewState(table, "PR_T_LandRight01", 0, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
-        xAnimTableNewState(table, "PR_T_LandFront01", 0, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+        xAnimTableNewState(table, "PR_T_LandBack01", AnimState_EndStop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+        xAnimTableNewState(table, "PR_T_LandLeft01", AnimState_EndStop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+        xAnimTableNewState(table, "PR_T_LandRight01", AnimState_EndStop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
+        xAnimTableNewState(table, "PR_T_LandFront01", AnimState_EndStop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
         xAnimTableNewState(table, "PR_T_Getup01", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
                            NULL);
         xAnimTableNewState(table, "PR_T_Getup02", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
