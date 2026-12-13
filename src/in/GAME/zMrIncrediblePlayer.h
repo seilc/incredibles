@@ -593,180 +593,180 @@ struct zMrIncrediblePlayer : zCommonPlayer
     void SlamFallBefore(xAnimPlay* play, xAnimState* state);
     U32 TurretStartCB(xAnimTransition* tran, xAnimSingle* anim);
 
-    static U32 anTurretStartCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->TurretStartCB(tran, anim); }
-    static U32 anActionLiftDoneCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionLiftDoneCB(tran, anim); }
-    static U32 anActionLiftDropCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionLiftDropCheck(tran, anim); }
-    static U32 anActionLiftTossCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionLiftTossCheck(tran, anim); }
-    static U32 anActionLiftStruggleCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionLiftStruggleCB(tran, anim); }
-    static U32 anActionLiftGrabCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionLiftGrabCheck(tran, anim); }
-    static U32 anActionLaunchDoneCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionLaunchDoneCB(tran, anim); }
-    static U32 anActionLaunchQuitCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionLaunchQuitCB(tran, anim); }
-    static U32 anActionLaunchQuitCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionLaunchQuitCheck(tran, anim); }
-    static U32 anActionLaunchLandCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionLaunchLandCheck(tran, anim); }
-    static U32 anActionLaunchApexCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionLaunchApexCheck(tran, anim); }
-    static U32 anActionLaunchLiftCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionLaunchLiftCB(tran, anim); }
-    static U32 anActionLaunchFlingCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionLaunchFlingCheck(tran, anim); }
-    static U32 anActionLaunchGrabCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionLaunchGrabCB(tran, anim); }
-    static U32 anActionLaunchIntroCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionLaunchIntroCheck(tran, anim); }
-    static U32 anActionTurnReleaseCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionTurnReleaseCB(tran, anim); }
-    static U32 anActionTurnReleaseCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionTurnReleaseCheck(tran, anim); }
-    static U32 anActionTurnLeftCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionTurnLeftCheck(tran, anim); }
-    static U32 anActionTurnRightCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionTurnRightCheck(tran, anim); }
-    static U32 anActionTurnIdleCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionTurnIdleCheck(tran, anim); }
-    static U32 anActionTurnReadyCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionTurnReadyCB(tran, anim); }
-    static U32 anActionTurnGrabCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionTurnGrabCheck(tran, anim); }
-    static U32 anHangDoneCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->HangDoneCB(tran, anim); }
-    static U32 anHangDoneCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->HangDoneCheck(tran, anim); }
-    static U32 anHangCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->HangCB(tran, anim); }
-    static U32 anHangCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->HangCheck(tran, anim); }
-    static U32 anZipDeathCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipDeathCheck(tran, anim); }
-    static U32 anZipLineHitDoneCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipLineHitDoneCB(tran, anim); }
-    static U32 anZipBuddyHitCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipBuddyHitCB(tran, anim); }
-    static U32 anZipLineExitDropCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipLineExitDropCheck(tran, anim); }
-    static U32 anZipLineExitFlipCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipLineExitFlipCheck(tran, anim); }
-    static U32 anZipSwitchRightCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipSwitchRightCB(tran, anim); }
-    static U32 anZipSwitchRight(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipSwitchRight(tran, anim); }
-    static U32 anZipSwitchLandedCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipSwitchLandedCB(tran, anim); }
-    static U32 anZipSwitchLand(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipSwitchLand(tran, anim); }
-    static U32 anZipSwitchLeftCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipSwitchLeftCB(tran, anim); }
-    static U32 anZipSwitchLeft(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipSwitchLeft(tran, anim); }
-    static U32 anMrITakeDamageCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->MrITakeDamageCB(tran, anim); }
-    static U32 anZipLineLaunchCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipLineLaunchCheck(tran, anim); }
-    static U32 anZipLineCycleCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipLineCycleCB(tran, anim); }
-    static U32 anZipBuddyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipBuddyCheck(tran, anim); }
-    static U32 anZipLineGrabCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipLineGrabCheck(tran, anim); }
-    static U32 anSwimExitCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->SwimExitCB(tran, anim); }
-    static U32 anNoSwimCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->NoSwimCheck(tran, anim); }
-    static U32 anBeachedRunNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->BeachedRunNormalCheck(tran, anim); }
-    static U32 anBeachedWalkNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->BeachedWalkNormalCheck(tran, anim); }
-    static U32 anCrouchUpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchUpCheck(tran, anim); }
-    static U32 anCrouchDownCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDownCheck(tran, anim); }
-    static U32 anMrILaunchDamageCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->MrILaunchDamageCB(tran, anim); }
-    static U32 anCarryDeathCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CarryDeathCB(tran, anim); }
-    static U32 anCarryDropCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CarryDropCB(tran, anim); }
-    static U32 anSwimPullDoneCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->SwimPullDoneCB(tran, anim); }
-    static U32 anSwimPullCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->SwimPullCB(tran, anim); }
-    static U32 anSwimReachCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->SwimReachCB(tran, anim); }
-    static U32 anSwimReachCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->SwimReachCheck(tran, anim); }
-    static U32 anSwimFallEnterCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->SwimFallEnterCB(tran, anim); }
-    static U32 anSwimCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->SwimCheck(tran, anim); }
-    static U32 anStartSlamEffectCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->StartSlamEffectCB(tran, anim); }
-    static U32 anHandHurtCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->HandHurtCB(tran, anim); }
-    static U32 anHandHurtCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->HandHurtCheck(tran, anim); }
-    static U32 anCarryHitCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CarryHitCB(tran, anim); }
-    static U32 anGrabKillCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabKillCB(tran, anim); }
-    static U32 anGrabKillRunEnemyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabKillRunEnemyCheck(tran, anim); }
-    static U32 anGrabKillRunNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabKillRunNormalCheck(tran, anim); }
-    static U32 anGrabKillWalkEnemyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabKillWalkEnemyCheck(tran, anim); }
-    static U32 anGrabKillWalkNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabKillWalkNormalCheck(tran, anim); }
-    static U32 anGrabKillIdleEnemyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabKillIdleEnemyCheck(tran, anim); }
-    static U32 anGrabKillIdleNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabKillIdleNormalCheck(tran, anim); }
-    static U32 anLedgeGoToIdleCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeGoToIdleCB(tran, anim); }
-    static U32 anLedgeThrowDoneCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeThrowDoneCB(tran, anim); }
-    static U32 anLedgeThrowGrabCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeThrowGrabCB(tran, anim); }
-    static U32 anLedgeThrowGrabCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeThrowGrabCheck(tran, anim); }
-    static U32 anLedgeThrowCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeThrowCB(tran, anim); }
-    static U32 anLedgeThrowCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeThrowCheck(tran, anim); }
+    ANIM_CALLBACK(zMrIncrediblePlayer, TurretStartCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionLiftDoneCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionLiftDropCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionLiftTossCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionLiftStruggleCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionLiftGrabCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionLaunchDoneCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionLaunchQuitCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionLaunchQuitCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionLaunchLandCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionLaunchApexCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionLaunchLiftCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionLaunchFlingCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionLaunchGrabCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionLaunchIntroCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionTurnReleaseCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionTurnReleaseCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionTurnLeftCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionTurnRightCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionTurnIdleCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionTurnReadyCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionTurnGrabCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, HangDoneCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, HangDoneCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, HangCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, HangCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipDeathCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipLineHitDoneCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipBuddyHitCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipLineExitDropCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipLineExitFlipCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipSwitchRightCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipSwitchRight)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipSwitchLandedCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipSwitchLand)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipSwitchLeftCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipSwitchLeft)
+    ANIM_CALLBACK(zMrIncrediblePlayer, MrITakeDamageCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipLineLaunchCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipLineCycleCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipBuddyCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipLineGrabCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, SwimExitCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, NoSwimCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, BeachedRunNormalCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, BeachedWalkNormalCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchUpCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDownCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, MrILaunchDamageCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CarryDeathCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CarryDropCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, SwimPullDoneCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, SwimPullCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, SwimReachCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, SwimReachCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, SwimFallEnterCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, SwimCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, StartSlamEffectCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, HandHurtCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, HandHurtCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CarryHitCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabKillCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabKillRunEnemyCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabKillRunNormalCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabKillWalkEnemyCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabKillWalkNormalCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabKillIdleEnemyCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabKillIdleNormalCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeGoToIdleCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeThrowDoneCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeThrowGrabCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeThrowGrabCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeThrowCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeThrowCheck)
 #if !IN_JUL19
-    static U32 anLedgeGrabCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeGrabCB(tran, anim); }
-    static U32 anLedgeGrabCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeGrabCheck(tran, anim); }
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeGrabCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeGrabCheck)
 #endif
-    static U32 anLedgeJumpUpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeJumpUpCB(tran, anim); }
-    static U32 anLedgeJumpUpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeJumpUpCheck(tran, anim); }
-    static U32 anLedgeRightDoneCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeRightDoneCheck(tran, anim); }
-    static U32 anLedgeLeftDoneCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeLeftDoneCheck(tran, anim); }
-    static U32 anLedgeRightCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeRightCB(tran, anim); }
-    static U32 anLedgeRightCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeRightCheck(tran, anim); }
-    static U32 anLedgeLeftCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeLeftCB(tran, anim); }
-    static U32 anLedgeLeftCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeLeftCheck(tran, anim); }
-    static U32 anLedgeDownCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeDownCB(tran, anim); }
-    static U32 anLedgeDownCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeDownCheck(tran, anim); }
-    static U32 anLedgeGrabUpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeGrabUpCB(tran, anim); }
-    static U32 anLedgeUpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeUpCheck(tran, anim); }
-    static U32 anGroundTossEndCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GroundTossEndCB(tran, anim); }
-    static U32 anGroundTossCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GroundTossCB(tran, anim); }
-    static U32 anGrabThrowNPCFierce(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabThrowNPCFierce(tran, anim); }
-    static U32 anThrowNPCEndCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ThrowNPCEndCB(tran, anim); }
-    static U32 anThrowNPCEndCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ThrowNPCEndCheck(tran, anim); }
-    static U32 anThrowNPCLoopCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ThrowNPCLoopCB(tran, anim); }
-    static U32 anThrowNPCLoopCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ThrowNPCLoopCheck(tran, anim); }
-    static U32 anGrabThrowCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabThrowCB(tran, anim); }
-    static U32 anGrabThrowFierce(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabThrowFierce(tran, anim); }
-    static U32 anGrabThrowLight(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabThrowLight(tran, anim); }
-    static U32 anGrabDoneCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabDoneCB(tran, anim); }
-    static U32 anPickedUpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->PickedUpCB(tran, anim); }
-    static U32 anGrabCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabCB(tran, anim); }
-    static U32 anWhifHitCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->WhifHitCheck(tran, anim); }
-    static U32 anGrabCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabCheck(tran, anim); }
-    static U32 anGrabUnconsciousCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabUnconsciousCB(tran, anim); }
-    static U32 anGrabUnconsciousCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabUnconsciousCheck(tran, anim); }
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeJumpUpCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeJumpUpCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeRightDoneCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeLeftDoneCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeRightCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeRightCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeLeftCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeLeftCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeDownCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeDownCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeGrabUpCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeUpCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GroundTossEndCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GroundTossCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabThrowNPCFierce)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ThrowNPCEndCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ThrowNPCEndCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ThrowNPCLoopCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ThrowNPCLoopCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabThrowCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabThrowFierce)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabThrowLight)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabDoneCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, PickedUpCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, WhifHitCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabUnconsciousCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabUnconsciousCheck)
 #if !IN_JUL19
-    static U32 anLedgeFinishCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeFinishCB(tran, anim); }
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeFinishCB)
 #endif
-    static U32 anCrouchDodgeJumpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDodgeJumpCB(tran, anim); }
-    static U32 anCrouchDodgeJumpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDodgeJumpCheck(tran, anim); }
-    static U32 anCrouchDodgeEndCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDodgeEndCB(tran, anim); }
-    static U32 anCrouchDodgeCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDodgeCB(tran, anim); }
-    static U32 anCrouchDodgeRightCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDodgeRightCheck(tran, anim); }
-    static U32 anCrouchDodgeBackCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDodgeBackCheck(tran, anim); }
-    static U32 anCrouchDodgeLeftCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDodgeLeftCheck(tran, anim); }
-    static U32 anCrouchDodgeFrontCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDodgeFrontCheck(tran, anim); }
-    static U32 anCrouchRightCombatCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchRightCombatCheck(tran, anim); }
-    static U32 anCrouchBackCombatCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchBackCombatCheck(tran, anim); }
-    static U32 anCrouchLeftCombatCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchLeftCombatCheck(tran, anim); }
-    static U32 anCrouchFrontCombatCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchFrontCombatCheck(tran, anim); }
-    static U32 anCrouchDodgeDelayedCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDodgeDelayedCB(tran, anim); }
-    static U32 anCrouchDodgeDelayedRightCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDodgeDelayedRightCheck(tran, anim); }
-    static U32 anCrouchDodgeDelayedBackCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDodgeDelayedBackCheck(tran, anim); }
-    static U32 anCrouchDodgeDelayedLeftCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDodgeDelayedLeftCheck(tran, anim); }
-    static U32 anCrouchDodgeDelayedFrontCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchDodgeDelayedFrontCheck(tran, anim); }
-    static U32 anCrouchJumpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchJumpCB(tran, anim); }
-    static U32 anCrouchJumpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchJumpCheck(tran, anim); }
-    static U32 anCrouchLandCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchLandCheck(tran, anim); }
-    static U32 anMrICrouchCombatCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->MrICrouchCombatCheck(tran, anim); }
-    static U32 anMrIJumpCombatCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->MrIJumpCombatCheck(tran, anim); }
-    static U32 anCrouchRunCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchRunCheck(tran, anim); }
-    static U32 anCrouchRunEnemyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchRunEnemyCheck(tran, anim); }
-    static U32 anCrouchRunNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchRunNormalCheck(tran, anim); }
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDodgeJumpCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDodgeJumpCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDodgeEndCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDodgeCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDodgeRightCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDodgeBackCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDodgeLeftCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDodgeFrontCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchRightCombatCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchBackCombatCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchLeftCombatCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchFrontCombatCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDodgeDelayedCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDodgeDelayedRightCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDodgeDelayedBackCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDodgeDelayedLeftCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDodgeDelayedFrontCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchJumpCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchJumpCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchLandCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, MrICrouchCombatCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, MrIJumpCombatCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchRunCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchRunEnemyCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchRunNormalCheck)
     static void anChargeStandCB(xAnimState* state, xAnimSingle* anim, void* object) { ((zMrIncrediblePlayer*)object)->ChargeStandCB(state, anim); }
-    static void anChargeBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zMrIncrediblePlayer*)object)->ChargeBefore(play, state); }
+    ANIM_BEFORE_ENTER(zMrIncrediblePlayer, ChargeBefore)
     static void anChargeCrouchCB(xAnimState* state, xAnimSingle* anim, void* object) { ((zMrIncrediblePlayer*)object)->ChargeCrouchCB(state, anim); }
-    static void anBulletTimeBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zMrIncrediblePlayer*)object)->BulletTimeBefore(play, state); }
-    static void anSlamFallBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zMrIncrediblePlayer*)object)->SlamFallBefore(play, state); }
-    static void anLaunchBeforeEnter(xAnimPlay* play, xAnimState* state, void* object) { ((zMrIncrediblePlayer*)object)->LaunchBeforeEnter(play, state); }
+    ANIM_BEFORE_ENTER(zMrIncrediblePlayer, BulletTimeBefore)
+    ANIM_BEFORE_ENTER(zMrIncrediblePlayer, SlamFallBefore)
+    ANIM_BEFORE_ENTER(zMrIncrediblePlayer, LaunchBeforeEnter)
     static void anZipLineMatrixManipulator(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 boneCount) { ((zMrIncrediblePlayer*)play->Object)->ZipLineMatrixManipulator(play, quat, tran, boneCount); }
     static void anCrouchRunCB(xAnimState* state, xAnimSingle* anim, void* object) { ((zMrIncrediblePlayer*)object)->CrouchRunCB(state, anim); }
     static void anThrowNPCLoopState(xAnimState* state, xAnimSingle* anim, void* object) { ((zMrIncrediblePlayer*)object)->ThrowNPCLoopState(state, anim); }
-    static void anGrabCarryBeforeEnter(xAnimPlay* play, xAnimState* state, void* object) { ((zMrIncrediblePlayer*)object)->GrabCarryBeforeEnter(play, state); }
-    static U32 anActionLiftSuccessCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionLiftSuccessCB(tran, anim); }
-    static U32 anActionIsNullCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ActionIsNullCheck(tran, anim); }
-    static U32 anMrIDeathCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->MrIDeathCB(tran, anim); }
-    static U32 anCarryHitRunCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CarryHitRunCheck(tran, anim); }
-    static U32 anCarryHitAnyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CarryHitAnyCheck(tran, anim); }
-    static U32 anSwimGrabDestroyCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->SwimGrabDestroyCB(tran, anim); }
-    static U32 anCrouchRightCarryCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchRightCarryCheck(tran, anim); }
-    static U32 anCrouchBackCarryCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchBackCarryCheck(tran, anim); }
-    static U32 anCrouchLeftCarryCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchLeftCarryCheck(tran, anim); }
-    static U32 anCrouchFrontCarryCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchFrontCarryCheck(tran, anim); }
-    static U32 anMrICrouchCarryCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->MrICrouchCarryCheck(tran, anim); }
-    static U32 anMrICrouchJumpCarryCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->MrICrouchJumpCarryCheck(tran, anim); }
-    static U32 anMrIJumpCarryCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->MrIJumpCarryCheck(tran, anim); }
-    static U32 anCarriedObjectDestroyed(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CarriedObjectDestroyed(tran, anim); }
-    static U32 anLedgeDownFinishCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->LedgeDownFinishCB(tran, anim); }
-    static U32 anMrILandCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->MrILandCB(tran, anim); }
-    static U32 anMrICrouchJumpCombatCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->MrICrouchJumpCombatCheck(tran, anim); }
-    static void anGrabBeforeEnter(xAnimPlay* play, xAnimState* state, void* object) { ((zMrIncrediblePlayer*)object)->GrabBeforeEnter(play, state); }
-    static U32 anGrabDestroyCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->GrabDestroyCB(tran, anim); }
-    static U32 anCrouchJumpFromAttackCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->CrouchJumpFromAttackCheck(tran, anim); }
+    ANIM_BEFORE_ENTER(zMrIncrediblePlayer, GrabCarryBeforeEnter)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionLiftSuccessCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ActionIsNullCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, MrIDeathCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CarryHitRunCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CarryHitAnyCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, SwimGrabDestroyCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchRightCarryCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchBackCarryCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchLeftCarryCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchFrontCarryCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, MrICrouchCarryCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, MrICrouchJumpCarryCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, MrIJumpCarryCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CarriedObjectDestroyed)
+    ANIM_CALLBACK(zMrIncrediblePlayer, LedgeDownFinishCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, MrILandCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, MrICrouchJumpCombatCheck)
+    ANIM_BEFORE_ENTER(zMrIncrediblePlayer, GrabBeforeEnter)
+    ANIM_CALLBACK(zMrIncrediblePlayer, GrabDestroyCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, CrouchJumpFromAttackCheck)
 #if IN_JUL19
-    static U32 anStopBlurCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->StopBlurCB(tran, anim); }
-    static U32 anZipDeathPauseCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipDeathPauseCheck(tran, anim); }
-    static U32 anNotZipDuckCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->NotZipDuckCheck(tran, anim); }
-    static U32 anZipDuckCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->ZipDuckCheck(tran, anim); }
-    static U32 anSwimEnterCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->SwimEnterCB(tran, anim); }
-    static U32 anWasSlidingJumpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->WasSlidingJumpCB(tran, anim); }
-    static U32 anWasSlidingJumpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->WasSlidingJumpCheck(tran, anim); }
-    static U32 anNoSlideCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zMrIncrediblePlayer*)object)->NoSlideCheck(tran, anim); }
+    ANIM_CALLBACK(zMrIncrediblePlayer, StopBlurCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipDeathPauseCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, NotZipDuckCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, ZipDuckCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, SwimEnterCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, WasSlidingJumpCB)
+    ANIM_CALLBACK(zMrIncrediblePlayer, WasSlidingJumpCheck)
+    ANIM_CALLBACK(zMrIncrediblePlayer, NoSlideCheck)
 #endif
 };
 

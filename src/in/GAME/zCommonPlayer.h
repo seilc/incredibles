@@ -382,22 +382,22 @@ public:
     static void anLedgeGrabMatrixManipulator(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone) { ((zCommonPlayer*)play->Object)->LedgeGrabMatrixManipulator(play, quat, tran, bone); }
     static void anLedgeDownMatrixManipulator(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone) { ((zCommonPlayer*)play->Object)->LedgeDownMatrixManipulator(play, quat, tran, bone); }
     static void anLedgeUpMatrixManipulator(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 bone) { ((zCommonPlayer*)play->Object)->LedgeUpMatrixManipulator(play, quat, tran, bone); }
-    static U32 anLedgeUpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeUpCheck(tran, anim); }
-    static U32 anLedgeJumpAwayCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeJumpAwayCheck(tran, anim); }
-    static U32 anLedgeDownCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeDownCheck(tran, anim); }
-    static U32 anLedgeThrowCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeThrowCheck(tran, anim); }
-    static U32 anLedgeThrowGrabCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeThrowGrabCheck(tran, anim); }
-    static U32 anLedgeDownCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeDownCB(tran, anim); }
-    static U32 anLedgeJumpUpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeJumpUpCB(tran, anim); }
-    static U32 anLedgeJumpAwayCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeJumpAwayCB(tran, anim); }
-    static U32 anLedgeThrowCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeThrowCB(tran, anim); }
-    static U32 anLedgeThrowDoneCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeThrowDoneCB(tran, anim); }
-    static U32 anLedgeGrabUpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeGrabUpCB(tran, anim); }
-    static U32 anLedgeLeftCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeLeftCheck(tran, anim); }
-    static U32 anLedgeLeftDoneCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeLeftDoneCheck(tran, anim); }
-    static U32 anLedgeRightCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeRightCheck(tran, anim); }
-    static U32 anLedgeRightDoneCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeRightDoneCheck(tran, anim); }
-    static U32 anLedgeJumpUpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeJumpUpCheck(tran, anim); }
+    ANIM_CALLBACK(zCommonPlayer, LedgeUpCheck)
+    ANIM_CALLBACK(zCommonPlayer, LedgeJumpAwayCheck)
+    ANIM_CALLBACK(zCommonPlayer, LedgeDownCheck)
+    ANIM_CALLBACK(zCommonPlayer, LedgeThrowCheck)
+    ANIM_CALLBACK(zCommonPlayer, LedgeThrowGrabCheck)
+    ANIM_CALLBACK(zCommonPlayer, LedgeDownCB)
+    ANIM_CALLBACK(zCommonPlayer, LedgeJumpUpCB)
+    ANIM_CALLBACK(zCommonPlayer, LedgeJumpAwayCB)
+    ANIM_CALLBACK(zCommonPlayer, LedgeThrowCB)
+    ANIM_CALLBACK(zCommonPlayer, LedgeThrowDoneCB)
+    ANIM_CALLBACK(zCommonPlayer, LedgeGrabUpCB)
+    ANIM_CALLBACK(zCommonPlayer, LedgeLeftCheck)
+    ANIM_CALLBACK(zCommonPlayer, LedgeLeftDoneCheck)
+    ANIM_CALLBACK(zCommonPlayer, LedgeRightCheck)
+    ANIM_CALLBACK(zCommonPlayer, LedgeRightDoneCheck)
+    ANIM_CALLBACK(zCommonPlayer, LedgeJumpUpCheck)
 
     void LedgeThrowHandPos(xVec3& pos);
     xEnt* GetLedgeThrownNPC() { return ledgeThrownNPC; }
@@ -595,66 +595,66 @@ public:
     U32 AttackTableCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 AttackTableCB(xAnimTransition* tran, xAnimSingle* anim);
 
-    static U32 anAttackTableCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->AttackTableCB(tran, anim); }
-    static U32 anAttackTableCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->AttackTableCheck(tran, anim); }
-    static U32 anHitLandCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitLandCB(tran, anim); }
-    static U32 anLandDeadCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LandDeadCheck(tran, anim); }
-    static U32 anHitEitherBackCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitEitherBackCheck(tran, anim); }
-    static U32 anHitEitherFrontCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitEitherFrontCheck(tran, anim); }
-    static U32 anLaunchBackCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LaunchBackCheck(tran, anim); }
-    static U32 anLaunchFrontCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LaunchFrontCheck(tran, anim); }
+    ANIM_CALLBACK(zCommonPlayer, AttackTableCB)
+    ANIM_CALLBACK(zCommonPlayer, AttackTableCheck)
+    ANIM_CALLBACK(zCommonPlayer, HitLandCB)
+    ANIM_CALLBACK(zCommonPlayer, LandDeadCheck)
+    ANIM_CALLBACK(zCommonPlayer, HitEitherBackCheck)
+    ANIM_CALLBACK(zCommonPlayer, HitEitherFrontCheck)
+    ANIM_CALLBACK(zCommonPlayer, LaunchBackCheck)
+    ANIM_CALLBACK(zCommonPlayer, LaunchFrontCheck)
 #if !IN_JUL19
-    static U32 anInfiniteFallDeathCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->InfiniteFallDeathCheck(tran, anim); }
+    ANIM_CALLBACK(zCommonPlayer, InfiniteFallDeathCheck)
 #endif
-    static U32 anDeathCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->DeathCB(tran, anim); }
-    static U32 anDeathCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->DeathCheck(tran, anim); }
-    static U32 anHitBackCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitBackCheck(tran, anim); }
-    static U32 anHitFrontCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitFrontCheck(tran, anim); }
-    static U32 anHitCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitCB(tran, anim); }
-    static U32 anFallCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->FallCheck(tran, anim); }
-    static U32 anLandCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LandCheck(tran, anim); }
-    static U32 anLandRunCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LandRunCheck(tran, anim); }
-    static U32 anLandCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LandCB(tran, anim); }
-    static U32 anLandWalkCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LandWalkCheck(tran, anim); }
-    static U32 anControlOffCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->ControlOffCheck(tran, anim); }
-    static U32 anJumpCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->JumpCB(tran, anim); }
-    static U32 anJumpCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->JumpCheck(tran, anim); }
-    static void anLandBeforeEnter(xAnimPlay* play, xAnimState* state, void* object) { ((zCommonPlayer*)object)->LandBeforeEnter(play, state); }
-    static void anIdleBeforeHandler4(xAnimPlay* play, xAnimState* state, void* object) { ((zCommonPlayer*)object)->IdleBeforeHandler4(play, state); }
-    static void anIdleBeforeHandler3(xAnimPlay* play, xAnimState* state, void* object) { ((zCommonPlayer*)object)->IdleBeforeHandler3(play, state); }
-    static void anIdleBeforeHandler12(xAnimPlay* play, xAnimState* state, void* object) { ((zCommonPlayer*)object)->IdleBeforeHandler12(play, state); }
-    static U32 anTurretEndCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->TurretEndCheck(tran, anim); }
-    static U32 anTurretStartCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->TurretStartCheck(tran, anim); }
-    static U32 anTriggeredAnimDoneCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->TriggeredAnimDoneCB(tran, anim); }
-    static U32 anTriggeredAnimCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->TriggeredAnimCheck(tran, anim); }
-    static U32 anRunEnemyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->RunEnemyCheck(tran, anim); }
-    static U32 anRunNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->RunNormalCheck(tran, anim); }
-    static U32 anSlipCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->SlipCheck(tran, anim); }
-    static U32 anWalkEnemyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->WalkEnemyCheck(tran, anim); }
-    static U32 anWalkNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->WalkNormalCheck(tran, anim); }
-    static U32 anIdleEnemyStopCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleEnemyStopCheck(tran, anim); }
-    static U32 anIdleStopCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleStopCB(tran, anim); }
-    static U32 anIdleNormalStopCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleNormalStopCheck(tran, anim); }
-    static U32 anIdleEnemyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleEnemyCheck(tran, anim); }
-    static U32 anIdleCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleCB(tran, anim); }
-    static U32 anIdleNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleNormalCheck(tran, anim); }
-    static U32 anInactiveCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->InactiveCB(tran, anim); }
-    static U32 anInactiveCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->InactiveCheck(tran, anim); }
-    static U32 anHitAnyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitAnyCheck(tran, anim); }
-    static U32 anHitRunCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitRunCheck(tran, anim); }
+    ANIM_CALLBACK(zCommonPlayer, DeathCB)
+    ANIM_CALLBACK(zCommonPlayer, DeathCheck)
+    ANIM_CALLBACK(zCommonPlayer, HitBackCheck)
+    ANIM_CALLBACK(zCommonPlayer, HitFrontCheck)
+    ANIM_CALLBACK(zCommonPlayer, HitCB)
+    ANIM_CALLBACK(zCommonPlayer, FallCheck)
+    ANIM_CALLBACK(zCommonPlayer, LandCheck)
+    ANIM_CALLBACK(zCommonPlayer, LandRunCheck)
+    ANIM_CALLBACK(zCommonPlayer, LandCB)
+    ANIM_CALLBACK(zCommonPlayer, LandWalkCheck)
+    ANIM_CALLBACK(zCommonPlayer, ControlOffCheck)
+    ANIM_CALLBACK(zCommonPlayer, JumpCB)
+    ANIM_CALLBACK(zCommonPlayer, JumpCheck)
+    ANIM_BEFORE_ENTER(zCommonPlayer, LandBeforeEnter)
+    ANIM_BEFORE_ENTER(zCommonPlayer, IdleBeforeHandler4)
+    ANIM_BEFORE_ENTER(zCommonPlayer, IdleBeforeHandler3)
+    ANIM_BEFORE_ENTER(zCommonPlayer, IdleBeforeHandler12)
+    ANIM_CALLBACK(zCommonPlayer, TurretEndCheck)
+    ANIM_CALLBACK(zCommonPlayer, TurretStartCheck)
+    ANIM_CALLBACK(zCommonPlayer, TriggeredAnimDoneCB)
+    ANIM_CALLBACK(zCommonPlayer, TriggeredAnimCheck)
+    ANIM_CALLBACK(zCommonPlayer, RunEnemyCheck)
+    ANIM_CALLBACK(zCommonPlayer, RunNormalCheck)
+    ANIM_CALLBACK(zCommonPlayer, SlipCheck)
+    ANIM_CALLBACK(zCommonPlayer, WalkEnemyCheck)
+    ANIM_CALLBACK(zCommonPlayer, WalkNormalCheck)
+    ANIM_CALLBACK(zCommonPlayer, IdleEnemyStopCheck)
+    ANIM_CALLBACK(zCommonPlayer, IdleStopCB)
+    ANIM_CALLBACK(zCommonPlayer, IdleNormalStopCheck)
+    ANIM_CALLBACK(zCommonPlayer, IdleEnemyCheck)
+    ANIM_CALLBACK(zCommonPlayer, IdleCB)
+    ANIM_CALLBACK(zCommonPlayer, IdleNormalCheck)
+    ANIM_CALLBACK(zCommonPlayer, InactiveCB)
+    ANIM_CALLBACK(zCommonPlayer, InactiveCheck)
+    ANIM_CALLBACK(zCommonPlayer, HitAnyCheck)
+    ANIM_CALLBACK(zCommonPlayer, HitRunCheck)
 #if IN_JUL19
-    static U32 anLedgeGrabCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeGrabCheck(tran, anim); }
-    static U32 anLedgeGrabCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeGrabCB(tran, anim); }
-    static U32 anLedgeFinishCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeFinishCB(tran, anim); }
-    static U32 anLedgeJumpAwayDoneCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->LedgeJumpAwayDoneCB(tran, anim); }
+    ANIM_CALLBACK(zCommonPlayer, LedgeGrabCheck)
+    ANIM_CALLBACK(zCommonPlayer, LedgeGrabCB)
+    ANIM_CALLBACK(zCommonPlayer, LedgeFinishCB)
+    ANIM_CALLBACK(zCommonPlayer, LedgeJumpAwayDoneCB)
 #endif
-    static U32 anIdleAnyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->IdleAnyCheck(tran, anim); }
-    static U32 anMoveAnyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->MoveAnyCheck(tran, anim); }
-    static U32 anJumpFallCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->JumpFallCheck(tran, anim); }
-    static U32 anHitDoneCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->HitDoneCheck(tran, anim); }
-    static U32 anAnyStopCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->AnyStopCheck(tran, anim); }
-    static U32 anAnyMoveCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->AnyMoveCheck(tran, anim); }
-    static U32 anJumpSpringCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zCommonPlayer*)object)->JumpSpringCheck(tran, anim); }
+    ANIM_CALLBACK(zCommonPlayer, IdleAnyCheck)
+    ANIM_CALLBACK(zCommonPlayer, MoveAnyCheck)
+    ANIM_CALLBACK(zCommonPlayer, JumpFallCheck)
+    ANIM_CALLBACK(zCommonPlayer, HitDoneCheck)
+    ANIM_CALLBACK(zCommonPlayer, AnyStopCheck)
+    ANIM_CALLBACK(zCommonPlayer, AnyMoveCheck)
+    ANIM_CALLBACK(zCommonPlayer, JumpSpringCheck)
 
     void Set_upCloseAndPersonal() { uCommonPlayerFlags |= (1 << 0); }
     void Set_turning() { uCommonPlayerFlags |= (1 << 1); }

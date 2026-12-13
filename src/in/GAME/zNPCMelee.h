@@ -294,10 +294,7 @@ namespace zNPC
         BEHAVIOR_ANIM_CALLBACK(run_attack, common, set_dance)
         BEHAVIOR_ANIM_CALLBACK(run_attack, common, done_dance)
 
-        static void anrandom_chooser(xAnimPlay* play, xAnimState* state, void* object)
-        {
-            ((run_attack*)object)->random_chooser(play, state);
-        }
+        ANIM_BEFORE_ENTER(run_attack, random_chooser)
 
         virtual const char* getName() { return "run_attack"; }
         virtual void add_states(xAnimTable* table);

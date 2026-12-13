@@ -240,72 +240,72 @@ struct zElastiGirlPlayer : zCommonPlayer
     void LimbTurnOn(zElasticLimb* limb);
     void LimbTurnOff(zElasticLimb* limb);
 
-    static U32 anGrabBeginCombatCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabBeginCombatCheck(tran, anim); }
+    ANIM_CALLBACK(zElastiGirlPlayer, GrabBeginCombatCheck)
 #if !IN_JUL19
-    static U32 anGrabIsNullCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabIsNullCB(tran, anim); }
-    static U32 anGrabIsNullCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabIsNullCheck(tran, anim); }
+    ANIM_CALLBACK(zElastiGirlPlayer, GrabIsNullCB)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrabIsNullCheck)
 #endif
-    static U32 anGrabDoneForwardCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabDoneForwardCB(tran, anim); }
+    ANIM_CALLBACK(zElastiGirlPlayer, GrabDoneForwardCB)
 #if IN_JUL19
-    static U32 anGrabDoneBackCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabDoneBackCB(tran, anim); }
+    ANIM_CALLBACK(zElastiGirlPlayer, GrabDoneBackCB)
 #endif
-    static U32 anGrabTossForwardCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabTossForwardCB(tran, anim); }
+    ANIM_CALLBACK(zElastiGirlPlayer, GrabTossForwardCB)
 #if IN_JUL19
-    static U32 anGrabTossForwardCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabTossForwardCheck(tran, anim); }
-    static U32 anGrabTossBackCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabTossBackCB(tran, anim); }
+    ANIM_CALLBACK(zElastiGirlPlayer, GrabTossForwardCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrabTossBackCB)
 #endif
-    static U32 anGrabRetractCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabRetractCB(tran, anim); }
-    static U32 anGrabRetractCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabRetractCheck(tran, anim); }
-    static U32 anGrabExtendCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabExtendCB(tran, anim); }
-    static U32 anGrabBeginCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabBeginCB(tran, anim); }
-    static U32 anGrabBeginCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrabBeginCheck(tran, anim); }
-    static U32 anCombatRunEnemyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->CombatRunEnemyCheck(tran, anim); }
-    static U32 anCombatRunNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->CombatRunNormalCheck(tran, anim); }
-    static U32 anCombatSlipCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->CombatSlipCheck(tran, anim); }
-    static U32 anCombatWalkEnemyCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->CombatWalkEnemyCheck(tran, anim); }
-    static U32 anCombatWalkNormalCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->CombatWalkNormalCheck(tran, anim); }
-    static U32 anSpinEndCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->SpinEndCheck(tran, anim); }
-    static U32 anSpinAgainCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->SpinAgainCB(tran, anim); }
-    static U32 anSpinAgainCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->SpinAgainCheck(tran, anim); }
-    static U32 anPunchEndCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->PunchEndCB(tran, anim); }
-    static U32 anPunchEndCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->PunchEndCheck(tran, anim); }
-    static U32 anPunchRetractCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->PunchRetractCheck(tran, anim); }
-    static U32 anFPReturnCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->FPReturnCheck(tran, anim); }
-    static U32 anGrappleEndCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrappleEndCB(tran, anim); }
-    static U32 anGrappleEndCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrappleEndCheck(tran, anim); }
-    static U32 anGrappleHoldDoneCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrappleHoldDoneCheck(tran, anim); }
-    static U32 anGrappleHoldCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrappleHoldCheck(tran, anim); }
-    static U32 anGrappleSwitchCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrappleSwitchCB(tran, anim); }
-    static U32 anGrappleTranCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrappleTranCheck(tran, anim); }
-    static U32 anGrappleGrabAirCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrappleGrabAirCB(tran, anim); }
-    static U32 anGrappleGrabGroundCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrappleGrabGroundCB(tran, anim); }
-    static U32 anGrappleGrabCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrappleGrabCheck(tran, anim); }
-    static U32 anGrappleExtendAirCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrappleExtendAirCB(tran, anim); }
-    static U32 anGrappleExtendGroundCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrappleExtendGroundCB(tran, anim); }
-    static U32 anGrappleExtendCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->GrappleExtendCheck(tran, anim); }
-    static U32 anFPPunchRightCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->FPPunchRightCheck(tran, anim); }
-    static U32 anFPPunchLeftCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->FPPunchLeftCheck(tran, anim); }
-    static U32 anFirstPersonCancelCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->FirstPersonCancelCB(tran, anim); }
-    static U32 anFirstPersonCancelCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->FirstPersonCancelCheck(tran, anim); }
-    static U32 anFirstPersonCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->FirstPersonCB(tran, anim); }
-    static U32 anFirstPersonCheck(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->FirstPersonCheck(tran, anim); }
+    ANIM_CALLBACK(zElastiGirlPlayer, GrabRetractCB)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrabRetractCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrabExtendCB)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrabBeginCB)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrabBeginCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, CombatRunEnemyCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, CombatRunNormalCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, CombatSlipCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, CombatWalkEnemyCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, CombatWalkNormalCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, SpinEndCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, SpinAgainCB)
+    ANIM_CALLBACK(zElastiGirlPlayer, SpinAgainCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, PunchEndCB)
+    ANIM_CALLBACK(zElastiGirlPlayer, PunchEndCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, PunchRetractCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, FPReturnCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrappleEndCB)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrappleEndCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrappleHoldDoneCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrappleHoldCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrappleSwitchCB)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrappleTranCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrappleGrabAirCB)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrappleGrabGroundCB)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrappleGrabCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrappleExtendAirCB)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrappleExtendGroundCB)
+    ANIM_CALLBACK(zElastiGirlPlayer, GrappleExtendCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, FPPunchRightCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, FPPunchLeftCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, FirstPersonCancelCB)
+    ANIM_CALLBACK(zElastiGirlPlayer, FirstPersonCancelCheck)
+    ANIM_CALLBACK(zElastiGirlPlayer, FirstPersonCB)
+    ANIM_CALLBACK(zElastiGirlPlayer, FirstPersonCheck)
 #if !IN_JUL19
-    static U32 anEGirlEmergencyExitCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->EGirlEmergencyExitCB(tran, anim); }
+    ANIM_CALLBACK(zElastiGirlPlayer, EGirlEmergencyExitCB)
 #endif
-    static U32 anEGirlTakeDamageCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->EGirlTakeDamageCB(tran, anim); }
-    static U32 anEGirlDeathCB(xAnimTransition* tran, xAnimSingle* anim, void* object) { return ((zElastiGirlPlayer*)object)->EGirlDeathCB(tran, anim); }
-    static void anPunchRightBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->PunchRightBefore(play, state); }
-    static void anPunchRetractBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->PunchRetractBefore(play, state); }
-    static void anPunchLeftBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->PunchLeftBefore(play, state); }
+    ANIM_CALLBACK(zElastiGirlPlayer, EGirlTakeDamageCB)
+    ANIM_CALLBACK(zElastiGirlPlayer, EGirlDeathCB)
+    ANIM_BEFORE_ENTER(zElastiGirlPlayer, PunchRightBefore)
+    ANIM_BEFORE_ENTER(zElastiGirlPlayer, PunchRetractBefore)
+    ANIM_BEFORE_ENTER(zElastiGirlPlayer, PunchLeftBefore)
 #if IN_JUL19
-    static void anWheelEndBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->WheelEndBefore(play, state); }
-    static void anWheelBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->WheelBefore(play, state); }
+    ANIM_BEFORE_ENTER(zElastiGirlPlayer, WheelEndBefore)
+    ANIM_BEFORE_ENTER(zElastiGirlPlayer, WheelBefore)
 #endif
-    static void anSpinEndBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->SpinEndBefore(play, state); }
+    ANIM_BEFORE_ENTER(zElastiGirlPlayer, SpinEndBefore)
     static void anSpinState(xAnimState* state, xAnimSingle* single, void* object) { ((zElastiGirlPlayer*)object)->SpinState(state, single); }
-    static void anSpinBefore(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->SpinBefore(play, state); }
-    static void anLeftLimbPicker(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->LeftLimbPicker(play, state); }
-    static void anLimbPicker(xAnimPlay* play, xAnimState* state, void* object) { ((zElastiGirlPlayer*)object)->LimbPicker(play, state); }
+    ANIM_BEFORE_ENTER(zElastiGirlPlayer, SpinBefore)
+    ANIM_BEFORE_ENTER(zElastiGirlPlayer, LeftLimbPicker)
+    ANIM_BEFORE_ENTER(zElastiGirlPlayer, LimbPicker)
 
 #if IN_JUL19
     virtual xEnt* Carrying() { return grabTarget; }
