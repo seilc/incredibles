@@ -15,7 +15,7 @@ typedef struct _iMotionBlurData
     RwImVertexIndex index[6];
     U32 w;
     U32 h;
-} iMotionBlurData;
+} iMotionBlurData; // GUESSED NAME
 
 void iScrFxInit()
 {

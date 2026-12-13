@@ -36,7 +36,6 @@ inline void xMemorySetV32A32(void* memory, U32 value, U32 count)
     }
 }
 
-// GUESSED NAMES: args, locals
 inline void xMemorySetV32A128(void* memory, U32 value, U32 count)
 {
     U32* memoryIterator = (U32*)memory;

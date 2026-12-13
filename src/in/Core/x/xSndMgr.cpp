@@ -27,7 +27,7 @@
 #endif
 #include <string.h>
 
-#define XSND_DEFAULT_PRIORITY ((U8)128)
+#define XSND_DEFAULT_PRIORITY ((U8)128) // GUESSED NAME
 
 xTWEAKABLE F32 xSndGlobals::speedOfSound = 200.0f;
 
@@ -112,7 +112,6 @@ namespace
 #endif
 
 #if IN_JUL19
-// GUESSED NAMES: args
 static void xSndMgr_DialogDamp(bool bDamp)
 {
     static bool s_bDamp = false;
@@ -539,7 +538,7 @@ void xSndMgrUpdate()
     }
 
 #if IN_JUL19
-    bool bWasDialogPlaying = xSndMgrIsDialogPlaying(); // GUESSED NAME
+    bool bWasDialogPlaying = xSndMgrIsDialogPlaying();
 #else
     xSndMgrIsDialogPlaying();
 #endif
@@ -707,13 +706,11 @@ void xSndMgrPauseSounds(S16 eSoundCategory, bool bPaused, bool bPauseFutureSound
 }
 
 #if IN_JUL19
-// GUESSED NAMES: args
 void xSndMgrSetVolume(S16 eSoundCategory, F32 fVolume)
 {
     s_fCategoryVolFader[eSoundCategory] = fVolume;
 }
 
-// GUESSED NAMES: args
 F32 xSndMgrGetVolume(S16 eSoundCategory)
 {
     return MAX(s_fCategoryVolFader[eSoundCategory], 0.0f);
@@ -849,7 +846,6 @@ bool xSndMgrIsPlaying(xSndGroupHandle hSoundGroup)
 }
 
 #if IN_JUL19
-// GUESSED NAMES: args
 bool xSndMgrIsPlaying(xSndGroupHandle hSoundGroup, xEnt* pParentEnt)
 {
     if (hSoundGroup == ISND_INVALID_SND_GROUP_HANDLE) {
@@ -862,7 +858,6 @@ bool xSndMgrIsPlaying(xSndGroupHandle hSoundGroup, xEnt* pParentEnt)
     return false;
 }
 
-// GUESSED NAMES: args, locals
 bool xSndMgrArePlaying(U32 uGroupId, U8 nMaxPlays)
 {
     U8 uInstanceCount = 0;
@@ -1424,7 +1419,7 @@ inline void xSndMgr_SetPaused(S16 whichCat, bool bPause)
 }
 
 #if IN_JUL19
-bool xSndMgr_IsPaused(S16 eSoundCategory) // GUESSED NAME
+bool xSndMgr_IsPaused(S16 eSoundCategory)
 #else
 bool xSndMgrIsPaused(S16 eSoundCategory)
 #endif

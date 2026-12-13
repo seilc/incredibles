@@ -12,6 +12,7 @@ static bool line_vs_square(F32 tx0, F32 ty0, F32 tx1, F32 ty1)
     return tmin <= tmax && tmax >= 0.0f && tmin <= 1.0f;
 }
 
+// GUESSED NAME
 #define SPT_VISIT_CELL(c, node_list, entry_list, cb, stop)                                        \
 do {                                                                                              \
     for (U16 _i = (c)->entries; _i != INVALID_INDEX;) {                                           \
@@ -22,6 +23,7 @@ do {                                                                            
     }                                                                                             \
 } while (0)
 
+// GUESSED NAME
 #define SPT_VISIT_CELL_ONCE(c, node_list, entry_list, searchid, cb, stop)                         \
 do {                                                                                              \
     U16 _i = (c)->entries;                                                                        \
@@ -42,7 +44,7 @@ public:
     enum
     {
         MAX_OWNERS = 4,
-        MAX_DEPTH = 8,
+        MAX_DEPTH = 8, // GUESSED NAME
         INVALID_INDEX = 0xFFFF
     };
 
@@ -84,7 +86,7 @@ public:
         };
     };
 
-    typedef bool (*intersect_callback)(entry_data*, void*);
+    typedef bool (*intersect_callback)(entry_data*, void*); // GUESSED NAME
 
     void create(F32 minx, F32 miny, F32 maxx, F32 maxy, F32 min_width, F32 max_width, S32 max_entries);
     void clear();

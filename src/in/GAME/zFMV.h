@@ -44,14 +44,15 @@ enum eFMVFile
     eFMVFile_FMVHS01,
     eFMVFile_CARS,
     eFMVFile_D3,
-    eFMVFile_FMVLD01,
+    eFMVFile_FMVLD01, // GUESSED NAME
     eFMVFile_PROMO1,
     eFMVFile_PROMO2,
     eFMVFile_PROMO3,
 #if IN_JUL19
-    eFMVFile_PROMO4, // GUESSED NAME
-    eFMVFile_PROMO5, // GUESSED NAME
-    eFMVFile_PROMO6, // GUESSED NAME
+    // GUESSED NAMES
+    eFMVFile_PROMO4,
+    eFMVFile_PROMO5,
+    eFMVFile_PROMO6,
 #else
     eFMVFile_FMVNJ01b,
     eFMVFile_FMVNJ01,

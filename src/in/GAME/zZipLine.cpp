@@ -27,7 +27,6 @@ void zZipLineInit(zZipLine* zipline, zZipLineAsset* asset)
 }
 
 #if IN_JUL19
-// GUESSED NAMES: zsc, i
 void zZipLineSetup(zZipLine* zipline, zScene* zsc)
 {
     U32 id = zipline->asset->boundEntityID;

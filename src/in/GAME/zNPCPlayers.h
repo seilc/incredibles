@@ -110,7 +110,7 @@ namespace zNPC
 #if !IN_JUL19
     struct ice_effect : behavior_implementation<common>
     {
-        F32 predict_time;
+        F32 predict_time; // GUESSED NAME
 
         virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
                                   xBase* toParamWidget, U32 toParamWidgetID);
@@ -129,7 +129,7 @@ namespace zNPC
 #endif
         health_hud hud_state;
 #if !IN_JUL19
-        ice_effect ice_state;
+        ice_effect ice_state; // GUESSED NAME
 #endif
 
         frozone();

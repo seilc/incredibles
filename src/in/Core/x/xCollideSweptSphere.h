@@ -11,7 +11,7 @@ struct xEnv;
 struct xScene;
 struct xSweptSphere;
 
-typedef RwBool (*RpCollTreeLeafCB)(RwInt32 numTriangles, RwInt32 triOffset, void* data);
+typedef RwBool (*RpCollTreeLeafCB)(RwInt32 numTriangles, RwInt32 triOffset, void* data); // GUESSED NAME
 
 void xSweptSpherePrepare(xSweptSphere& sws, const xVec3& start, const xVec3& dir, F32 dist, F32 radius);
 #if IN_JUL19
@@ -50,9 +50,10 @@ struct xSweptSphere
     F32 curdist;
 #if IN_JUL19
     xVec3 contact;
-    bool contactInSphereSpace; // GUESSED NAME
-    xVec3 worldSpaceContact; // GUESSED NAME
-    bool contactInWorldSpace; // GUESSED NAME
+    // GUESSED NAMES
+    bool contactInSphereSpace;
+    xVec3 worldSpaceContact;
+    bool contactInWorldSpace;
 #endif
     U32 oid;
     void* optr;
@@ -84,7 +85,7 @@ struct xSweptSphere
 #endif
 
 #if IN_JUL19
-    void SetContactWorldSpace(const xVec3& c) // GUESSED NAME
+    void SetContactWorldSpace(const xVec3& c)
     {
         worldSpaceContact = c;
         contactInSphereSpace = false;
@@ -103,7 +104,7 @@ struct xSweptSphere
         contactInWorldSpace = false;
     }
 
-    void SetContactSphereSpace(const xVec3& c) // GUESSED NAME
+    void SetContactSphereSpace(const xVec3& c)
     {
         contact = c;
         contactInSphereSpace = true;

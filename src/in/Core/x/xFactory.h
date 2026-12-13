@@ -22,6 +22,7 @@ struct xFactoryInst : RyzMemData
     }
 };
 
+// GUESSED NAMES
 typedef xFactoryInst* (*xFactoryCreateCallback)(S32, RyzMemGrow*, void*);
 typedef void (*xFactoryDestroyCallback)(xFactoryInst*);
 

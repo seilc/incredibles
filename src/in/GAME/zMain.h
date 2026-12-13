@@ -7,7 +7,7 @@ typedef enum _tagGameVidMode
 {
     eGameVidModeNTSC,
     eGameVidModePAL
-} eGameVidMode;
+} eGameVidMode; // GUESSED NAME
 
 extern U32 FB_XRES;
 extern U32 FB_YRES;
@@ -17,7 +17,7 @@ extern eGameVidMode gVidMode;
 extern F32 SECS_PER_VBLANK;
 extern F32 VBLANKS_PER_SEC;
 
-#define ZPLAYER (xglobals->___player_ent_dont_use_directly)
+#define ZPLAYER (xglobals->___player_ent_dont_use_directly) // GUESSED NAME
 
 void zMainSetPAL();
 void zMainSetNTSC();

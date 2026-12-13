@@ -547,7 +547,7 @@ namespace z
         if (laser_count > 0) {
 #if IN_JUL19
             RwIm3DTransform(vert, laser_count * 6, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
-            RwError error; // GUESSED NAME
+            RwError error;
             RwErrorGet(&error);
             RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
             RwIm3DEnd();

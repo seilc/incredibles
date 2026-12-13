@@ -26,7 +26,7 @@ typedef enum _GameOstrich
     eGameOstrich_PlayingMovie,
     eGameOstrich_InScene,
     eGameOstrich_Total
-} eGameOstrich;
+} eGameOstrich; // GUESSED NAME
 
 // Fake enums, copied from bfbb decomp
 
@@ -55,9 +55,10 @@ enum eSaveState
     eSaveState_SelectMemCard,
     eSaveState_SelectSlot,
     eSaveState_Saving,
-    eSaveState_Count
+    eSaveState_Count // GUESSED NAME
 };
 
+// GUESSED NAMES
 enum eOptionsState
 {
     eOptionsState_Options,
@@ -69,14 +70,14 @@ enum eLoadState
     eLoadState_SelectMemCard,
     eLoadState_SelectSlot,
     eLoadState_Loading,
-    eLoadState_Count
+    eLoadState_Count // GUESSED NAME
 };
 
 enum eTitleState
 {
     eTitleState_Start,
     eTitleState_Attract,
-    eTitleState_Count
+    eTitleState_Count // GUESSED NAME
 };
 
 enum eIntroState
@@ -85,7 +86,7 @@ enum eIntroState
     eIntroState_Publisher,
     eIntroState_Developer,
     eIntroState_License,
-    eIntroState_Count
+    eIntroState_Count // GUESSED NAME
 };
 
 extern S32 gGameState;

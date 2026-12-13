@@ -8,7 +8,7 @@
 
 struct xEnt;
 
-#define SHADOW_CACHE_ENT_MAX 16
+#define SHADOW_CACHE_ENT_MAX 16 // GUESSED NAME
 #if IN_JUL19
 #define SHADOW_CACHE_POLY_MAX 256
 #endif

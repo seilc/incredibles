@@ -64,7 +64,7 @@ namespace zHud
         F32 m_fAppearStaticTimeLength;
         F32 m_fDamageBlinkOnTime;
 #if !IN_JUL19
-        F32 m_fDamageBlinkFadeTime;
+        F32 m_fDamageBlinkFadeTime; // GUESSED NAME
 #endif
         F32 m_fDamageBlinkOffTime;
         F32 m_fDamageBlinkTime;

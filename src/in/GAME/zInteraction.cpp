@@ -148,6 +148,7 @@ namespace {
         struct EmitState
         {
             xVec3 start;
+            // GUESSED NAMES
             F32 time;
             F32 time_step;
         };
@@ -626,6 +627,7 @@ namespace {
 
         struct EmitState
         {
+            // GUESSED NAMES, except start
             F32 floor_height;
             xVec3 start;
             xVec3 path;

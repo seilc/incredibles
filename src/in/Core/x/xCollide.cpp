@@ -945,6 +945,7 @@ U32 xBoxHitsSphere(const xBox* a, const xSphere* b, xCollis* coll)
     return TRUE;
 }
 
+// GUESSED NAME
 #define NORMALIZE_AXIS(axis, extent)                                                              \
 {                                                                                                 \
     F32 _mag = xsqr((axis).x) + xsqr((axis).y) + xsqr((axis).z);                                  \

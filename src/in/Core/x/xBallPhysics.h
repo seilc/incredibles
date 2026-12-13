@@ -20,6 +20,7 @@ struct xBallPhysicsProperties
 #endif
     char* splash_name;
 #if !IN_JUL19
+    // GUESSED NAMES
     U32 bounce_group;
     U32 roll_group;
     F32 bounce_min_speed;
@@ -40,6 +41,7 @@ struct xBallPhysics
 #if !IN_JUL19
     F32 splash_y;
     xSurface* collision_surface;
+    // GUESSED NAMES
     iSndHandle roll_sound;
     F32 air_time;
     F32 roll_time;

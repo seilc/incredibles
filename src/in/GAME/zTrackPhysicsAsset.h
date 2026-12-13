@@ -3,9 +3,10 @@
 
 #include "types.h"
 
-struct zTrackPhysicsAsset // GUESSED NAME
+// GUESSED NAMES
+struct zTrackPhysicsAsset
 {
-    U32 flags; // GUESSED NAME
+    U32 flags;
     F32 SlideAccelVelMin;
     F32 SlideAccelVelMax;
     F32 SlideAccelStart;

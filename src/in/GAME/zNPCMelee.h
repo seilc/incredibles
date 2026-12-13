@@ -130,7 +130,7 @@ namespace zNPC
         bool can_patrol;
         bool stop_on_detect;
 #if !IN_JUL19
-        bool entered;
+        bool entered; // GUESSED NAME
 #endif
         F32 delay;
         xMarkerAsset* marker;

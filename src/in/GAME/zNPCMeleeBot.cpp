@@ -515,7 +515,7 @@ namespace zNPC
         xLightVolumeModel laser_light_volume;
     };
 
-#define MAX_FX_CONTEXTS 8
+#define MAX_FX_CONTEXTS 8 // GUESSED NAME
 
     void melee_bot::create_fx(xModelInstance* model)
     {

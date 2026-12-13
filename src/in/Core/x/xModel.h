@@ -17,6 +17,7 @@ template <class T> struct basic_rect;
 // xModelInstance::Flags
 enum
 {
+    // GUESSED NAMES, except ModelInstance_ChildTransform
     ModelInstance_Render = 0x1,
     ModelInstance_Eval = 0x2,
     ModelInstance_UpdateAnim = 0x4,

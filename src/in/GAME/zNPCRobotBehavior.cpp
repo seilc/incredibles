@@ -88,7 +88,6 @@ namespace zNPC
     }
 
 #if IN_JUL19
-    // GUESSED NAMES: locals
     void timebomb_death::render_extra()
     {
         xFXHighDynamicRangeBrighten(true);
@@ -192,7 +191,7 @@ namespace zNPC
         const char* name;
 #if IN_JUL19
         owner->get_parameter("LightTexture", &name, "bot_light");
-        RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash(name)); // GUESSED NAME
+        RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash(name));
         if (texture) {
             light_raster = texture->raster;
         } else {

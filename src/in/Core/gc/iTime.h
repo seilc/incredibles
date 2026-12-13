@@ -5,9 +5,9 @@
 
 #include <dolphin.h>
 
-typedef OSTime iTime;
+typedef OSTime iTime; // GUESSED NAME
 
-#define iTimeFromSec(sec) ((iTime)OSSecondsToTicks(sec))
+#define iTimeFromSec(sec) ((iTime)OSSecondsToTicks(sec)) // GUESSED NAME
 
 void iTimeInit();
 void iTimeExit();

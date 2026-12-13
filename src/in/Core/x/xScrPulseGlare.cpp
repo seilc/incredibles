@@ -20,7 +20,7 @@ namespace {
         F32 noise;
     };
 
-    typedef void(*xPulseGlareUpdateCallback)(xPulse&, F32);
+    typedef void(*xPulseGlareUpdateCallback)(xPulse&, F32); // GUESSED NAME
 
     struct xPulseGlare
     {

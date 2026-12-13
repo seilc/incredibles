@@ -6,7 +6,7 @@
 struct xEnt;
 struct xModelBucket;
 
-#define MAX_LOD_LEVELS 3
+#define MAX_LOD_LEVELS 3 // GUESSED NAME
 
 struct zLODTable
 {
@@ -18,7 +18,7 @@ struct zLODTable
 };
 
 // zLODTable::flags
-#define k_ZLODTABLE_IGNORE_SCALE 0x1
+#define k_ZLODTABLE_IGNORE_SCALE 0x1 // GUESSED NAME
 
 #if IN_JUL19
 void zLOD_Setup();

@@ -43,10 +43,11 @@
 enum
 {
     SL_FALSE,
-    SL_TRUE,
+    SL_TRUE, // GUESSED NAME
     SL_CANCEL
 };
 
+// GUESSED NAMES
 enum
 {
     SL_UI_LD_GAMESLOT_GROUP,
@@ -85,10 +86,11 @@ enum
     SL_UI_SAVE_FORMATPROMPT,
     SL_UI_SAVE_OVERWRITE,
 #if !IN_RETAIL || IN_SEP16
-    SL_UI_SAVE_MCDAMAGED,
+    SL_UI_SAVE_MCDAMAGED, // GUESSED NAME
 #else
     SL_UI_OVERWRITE_DAMAGED,
 #endif
+    // GUESSED NAMES
     SL_UI_LOADSAVE_MCMISSING_GROUP_2,
     SL_UI_SAVE_NOSPACE,
     SL_UI_SAVE_NOSPACEGAME,
@@ -122,14 +124,16 @@ enum
     SL_UI_LOADSAVE_PROMPT_CONTROLLER,
     SL_UI_SAVE_COMPLETED,
 #if !IN_JUL19
+    // GUESSED NAMES
     SL_UI_LOADSAVE_YESNO_PROMPT_CONTROLLER,
     SL_UI_LOAD_COMPLETED,
 #endif
 #if IN_RETAIL
+    // GUESSED NAMES
     SL_UI_MC_NOW_CHECKING,
     SL_UI_LOAD_NOFORMAT,
 #endif
-    SL_UI_COUNT
+    SL_UI_COUNT // GUESSED NAME
 };
 
 struct zSaveLoadUI
@@ -348,7 +352,7 @@ void HidePrompt(S32 prompt, bool wait)
 #if IN_JUL19
     if (prompt == SL_UI_LOADSAVE_PROMPT_CONTROLLER) {
         S64 now = iTimeGet();
-        U32 spins = 0; // GUESSED NAME
+        U32 spins = 0;
         while (iTimeDiffSec(promptStartTime, now) < 3.0f) {
             if (spins % 200 == 0) {
                 zSaveLoad_Tick();
@@ -565,7 +569,7 @@ st_XSAVEGAME_DATA* zSaveLoadSGInit(en_SAVEGAME_MODE mode)
         DisplayPrompt(SL_UI_LOADSAVE_PROMPT_CONTROLLER, SL_UI_SAVE_DONTREMOVE, false);
 #endif
 #if IN_JUL19
-    for (S32 i = 0; i < 801; i++) { // GUESSED NAME
+    for (S32 i = 0; i < 801; i++) {
         if (i % 200 == 0) {
             zSaveLoad_Tick();
         }
@@ -1296,7 +1300,7 @@ S32 zSaveLoad_CardCheckSlotEmpty_hasGame_doCheck(st_XSAVEGAME_DATA* xsgdata, S32
     rc = xSGGameIsEmpty(xsgdata, game);
     if (rc) {
 #if IN_OCT05
-        S32 bytesNeeded, availOnDisk, neededFiles; // GUESSED NAME
+        S32 bytesNeeded, availOnDisk, neededFiles;
         if (!xSGTgtHaveRoomStartup(xsgdata, num, 0xCC00, game, &bytesNeeded, &availOnDisk, &neededFiles)) {
             rc = 10;
         } else {
@@ -1782,7 +1786,7 @@ static void BuildIt(char* build_txt, S32 i)
 #if JAPANESE
         case eRegionJP:
         {
-            const char* diskfree = xTextFindString(xStrHash("UI TXT LOAD DISKFREE")); // GUESSED NAME
+            const char* diskfree = xTextFindString(xStrHash("UI TXT LOAD DISKFREE"));
             if (diskfree) {
                 strncpy(displaySizeUnit, diskfree + strlen(diskfree) - 10, 10);
                 break;

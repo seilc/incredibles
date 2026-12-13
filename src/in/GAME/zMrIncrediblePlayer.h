@@ -85,7 +85,7 @@ struct zPlayerCarryInfo
 #if !IN_JUL19
     bool orientToPlayer;
     bool destroyed;
-    bool staticCarry;
+    bool staticCarry; // GUESSED NAME
 #endif
     F32 targetRot;
     F32 startRot;
@@ -191,6 +191,7 @@ struct zMrIncrediblePlayer : zCommonPlayer
     zSlide slide;
     zActor actor;
 #else
+    // GUESSED NAMES, except ledge, ledge_grab_entity
     xSndGroupHandle swingGrabRelease;
     xSndGroupHandle swingForward;
     xSndGroupHandle swingBack;
@@ -201,6 +202,7 @@ struct zMrIncrediblePlayer : zCommonPlayer
     F32 crouchDRot;
     jump crouch_jump;
 #if !IN_JUL19
+    // GUESSED NAMES
     F32 lastSwingPhase;
     F32 swingPhase;
 #endif

@@ -69,7 +69,7 @@ struct model_info
     xVec3 size;
 };
 
-#define NUM_METER_MODELS 2
+#define NUM_METER_MODELS 2 // GUESSED NAME
 
 struct unit_meter_asset : meter_asset
 {

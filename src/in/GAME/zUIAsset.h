@@ -25,6 +25,7 @@ struct zUIAsset : xDynAsset
 };
 
 // zUIAsset::flags
+// GUESSED NAMES
 #define k_ZUIASSET_VISIBLE (1 << 0)
 #define k_ZUIASSET_FOCUS (1 << 1)
 #define k_ZUIASSET_SELECTED (1 << 2)

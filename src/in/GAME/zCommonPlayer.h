@@ -215,21 +215,21 @@ public:
 
     struct
     {
+        // GUESSED NAMES, except playerToLedge
         F32 characterHeight;
         F32 characterForward;
         xVec3 playerToLedge;
-        S32 shimmyDir; // GUESSED NAME
+        S32 shimmyDir;
         F32 shimmySpeed;
-        // GUESSED NAMES
         xVec3 flipUpStart;
         F32 turnTime;
         F32 flipUpTime;
 
+        // GUESSED NAMES, except delay, grab_position
         F32 delay;
-        F32 flipUpForward; // GUESSED NAME
-        xVec3 startPos; // GUESSED NAME
+        F32 flipUpForward;
+        xVec3 startPos;
         xVec3 grab_position;
-        // GUESSED NAMES
         xVec3 landPos;
         F32 startYaw;
         F32 endYaw;
@@ -240,7 +240,7 @@ public:
         U8 landingValid; // GUESSED NAME
         U8 foundValidLedge;
     } ledge;
-    F32 ledgeAwayJumpHorizontalSpeed;
+    F32 ledgeAwayJumpHorizontalSpeed; // GUESSED NAME
     xEnt* ledge_grab_entity;
 #endif
 
@@ -269,7 +269,7 @@ public:
 
 private:
     U8 speed;
-    static const S32 numTriggeredAnims = 4;
+    static const S32 numTriggeredAnims = 4; // GUESSED NAME
     xAnimState* triggeredAnims[numTriggeredAnims];
     U8 triggeredAnimIndex;
     xBase* triggeredAnimSender;
@@ -326,8 +326,9 @@ private:
     F32 skidStopLerpTime;
 #if IN_JUL19
 protected:
+    // GUESSED NAMES
     S32 left_hand_bone_index;
-    xEnt* ledgeThrownNPC; // GUESSED NAME
+    xEnt* ledgeThrownNPC;
 #endif
 
 public:

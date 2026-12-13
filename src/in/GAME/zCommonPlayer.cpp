@@ -539,8 +539,8 @@ void zCommonPlayer::Update(F32 dt)
 
     last_dt = dt;
 #if IN_JUL19
-    bool nearEnemy = Get_nearEnemy(); // GUESSED NAME
-    bool nearEnemyPrevious = Get_nearEnemyPrevious(); // GUESSED NAME
+    bool nearEnemy = Get_nearEnemy();
+    bool nearEnemyPrevious = Get_nearEnemyPrevious();
     if (nearEnemy != nearEnemyPrevious) {
         if (nearEnemy) {
             pOneLinerSys->Inform(eOL_ENEMY_IN_RANGE, (void*)NULL, -1.0f);
@@ -2056,7 +2056,7 @@ void zCommonPlayer::Update_Ledge(F32 dt)
     }
 
     U32 animFlags = xEntGetAnimFlags(this);
-    U32 animType = animFlags & 0xF; // GUESSED NAME
+    U32 animType = animFlags & 0xF;
     if (animType != 4 && animType != 7 && !(animFlags & 0x400)) {
         return;
     }
@@ -2083,20 +2083,20 @@ void zCommonPlayer::Update_Ledge(F32 dt)
         }
     }
 
-    bool shimmying = ledge.shimmyDir != 0; // GUESSED NAME
+    bool shimmying = ledge.shimmyDir != 0;
     xVec3 centerPos = frame->mat.pos - frame->mat.at * ledge.characterForward;
     if (shimmying) {
         centerPos -= frame->mat.up * ledge.characterHeight * 0.5f;
     }
 
     xVec3 horizontalDirection;
-    xVec3 oldPos = frame->mat.pos; // GUESSED NAME
+    xVec3 oldPos = frame->mat.pos;
     if (ledge.shimmyDir) {
         xVec3Copy(&horizontalDirection, &frame->mat.right);
         xVec3SMul(&horizontalDirection, &horizontalDirection,
                   dt * (ledge.shimmyDir == 1 ? ledge.shimmySpeed : -ledge.shimmySpeed));
 
-        xVec3 up = frame->mat.up; // GUESSED NAME
+        xVec3 up = frame->mat.up;
         xVec3SMul(&up, &up, 0.6f);
         xVec3Add(&up, &horizontalDirection, &up);
         xVec3Add(&centerPos, &centerPos, &up);
@@ -2154,7 +2154,6 @@ void zCommonPlayer::Update_Ledge(F32 dt)
     }
 }
 
-// GUESSED NAMES: locals
 void zCommonPlayer::Update_LedgeFlipUp(F32 dt)
 {
     F32 time = ledge.delay + dt;
@@ -2223,7 +2222,7 @@ bool zCommonPlayer::Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3& cent
     xVec3Sub(&closestEdge, &nfpoly.vert[firstPoint], &nfpoly.vert[secondPoint]);
     xVec3Normalize(&closestEdge, &closestEdge);
 
-    xVec3 up = { 0.0f, 1.0f, 0.0f }; // GUESSED NAME
+    xVec3 up = { 0.0f, 1.0f, 0.0f };
     xVec3Cross(&ledge.playerToLedge, &closestEdge, &up);
 
     F32 neardx = nfpoly.nearpt.x - centerPos.x, neardz = nfpoly.nearpt.z - centerPos.z;
@@ -2811,7 +2810,6 @@ void zCommonPlayer::Init_Combat()
 }
 
 #if IN_JUL19
-// GUESSED NAMES: locals
 void zCommonPlayer::Init_Ledge()
 {
     xAnimState* idle = xAnimTableGetState(model->Anim->Table, "Idle01");
@@ -3040,7 +3038,7 @@ bool zCommonPlayer::LedgeMove(F32 dt)
     dest -= diff;
 
     xVec3 working = dest - frame->mat.pos;
-    F32 len = xsqrt(working.length2()); // GUESSED NAME
+    F32 len = xsqrt(working.length2());
     F32 maxSpeed = 15.0f * dt;
     if (len > maxSpeed) {
         working *= maxSpeed / len;
@@ -3060,7 +3058,6 @@ void zCommonPlayer::LedgeTestEnemyAboveNone()
     }
 }
 
-// GUESSED NAMES: locals
 void zCommonPlayer::LedgeTestEnemyAbove(xEnt* enemy)
 {
     if (ledge_grab_entity) {
@@ -3079,7 +3076,6 @@ void zCommonPlayer::LedgeTestEnemyAbove(xEnt* enemy)
     zReticle_NewActive(&pos, 1.0f);
 }
 
-// GUESSED NAMES: locals
 void zCommonPlayer::Update_LedgeTestEnemyAbove(F32)
 {
     if (!(xEntGetAnimFlags(this) & 0x400)) {
@@ -3103,7 +3099,6 @@ void zCommonPlayer::Update_LedgeTestEnemyAbove(F32)
     LedgeTestEnemyAbove((xEnt*)sws.optr);
 }
 
-// GUESSED NAMES: locals
 bool zCommonPlayer::LedgeTestLandingPosition(F32)
 {
     F32 radius = 1.2f * collisionMasterRadius;
@@ -4775,7 +4770,6 @@ void zCommonPlayer::LedgeMatrixManipulator(xAnimPlay*, xQuat*, xVec3* tran, S32)
     tran->z += ledge.characterForward;
 }
 
-// GUESSED NAMES: locals
 void zCommonPlayer::LedgeJumpMatrixManipulator(xAnimPlay* play, xQuat*, xVec3* tran, S32)
 {
     xVec3 pos = *(xVec3*)&model->Mat->pos;
@@ -4797,7 +4791,6 @@ void zCommonPlayer::LedgeJumpMatrixManipulator(xAnimPlay* play, xQuat*, xVec3* t
     *tran += delta;
 }
 
-// GUESSED NAMES: locals
 void zCommonPlayer::LedgeGrabMatrixManipulator(xAnimPlay* play, xQuat*, xVec3* tran, S32)
 {
     xVec3 pos = *(xVec3*)&model->Mat->pos;
@@ -4816,7 +4809,6 @@ void zCommonPlayer::LedgeGrabMatrixManipulator(xAnimPlay* play, xQuat*, xVec3* t
     *tran += delta;
 }
 
-// GUESSED NAMES: locals
 void zCommonPlayer::LedgeDownMatrixManipulator(xAnimPlay* play, xQuat*, xVec3* tran, S32)
 {
     xVec3 pos = *(xVec3*)&model->Mat->pos;

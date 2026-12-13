@@ -17,6 +17,7 @@ public:
     };
 
     // need
+    // GUESSED NAMES
     enum
     {
         NEED_SCENE_ENTER = 0x1,
@@ -52,7 +53,7 @@ public:
     zParticleSystem(S32 type, S32 need) : type(type), need(need) {}
 };
 
-#define zPARTICLESYSTEM(type, need) zParticleSystem(type, need)
+#define zPARTICLESYSTEM(type, need) zParticleSystem(type, need) // GUESSED NAME
 
 struct zParticleGenerator : xBase
 {

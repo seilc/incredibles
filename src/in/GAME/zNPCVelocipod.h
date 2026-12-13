@@ -413,12 +413,13 @@ namespace zNPC
         follow_spline_path_tight follow_spline_path_tight_state;
         marker_death marker_death_state;
 #if !IN_JUL19
-        S32 blade_bone;
+        S32 blade_bone; // GUESSED NAME
 #endif
         xQuat blade_rotation;
         xQuat orientation;
         F32 fire_radius;
 #if !IN_JUL19
+        // GUESSED NAMES
         xModelTag tag;
         xModelInstance* rotor;
 #endif

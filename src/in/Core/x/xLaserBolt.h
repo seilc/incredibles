@@ -18,7 +18,7 @@ struct xLaserBoltEmitter
     // config::flags
     enum
     {
-        FLAG_BRIGHT = 0x1
+        FLAG_BRIGHT = 0x1 // GUESSED NAME
     };
 
     struct config
@@ -58,7 +58,7 @@ struct xLaserBoltEmitter
         F32 emitted;
         void* context;
 #if !IN_JUL19
-        iSndHandle sound;
+        iSndHandle sound; // GUESSED NAME
 #endif
     };
 
@@ -80,7 +80,7 @@ struct xLaserBoltEmitter
         FX_TYPE_DECAL,
         FX_TYPE_DECAL_DIST,
 #if !IN_JUL19
-        FX_TYPE_SOUND,
+        FX_TYPE_SOUND, // GUESSED NAME
 #endif
         FX_TYPE_CALLBACK
     };
@@ -105,7 +105,7 @@ struct xLaserBoltEmitter
         {
             xDecalEmitter* decal;
 #if !IN_JUL19
-            xSndGroupHandle sound;
+            xSndGroupHandle sound; // GUESSED NAME
 #endif
             struct
             {
@@ -123,7 +123,7 @@ struct xLaserBoltEmitter
 #endif
     F32 ialpha;
 #if !IN_JUL19
-    F32 ilength;
+    F32 ilength; // GUESSED NAME
 #endif
     RwRaster* bolt_raster;
     S32 start_collide;
@@ -142,7 +142,6 @@ struct xLaserBoltEmitter
     void attach_effects(fx_when_enum when, effect_data* fx, size_t fxsize);
     bool visible() const { return !bolts.empty(); }
 #if !IN_JUL19
-    // GUESSED NAMES: args
     void set_owner(xBase* owner) { this->owner = owner; }
 #endif
 
@@ -162,10 +161,8 @@ struct xLaserBoltEmitter
 
 #if IN_JUL19
     RwIm3DVertex* render(bolt& b, RwIm3DVertex* vert);
-    // GUESSED NAMES: args
     RwIm3DVertex* get_vert_buffer(S32& size);
 
-    // GUESSED NAMES: args
     void flush_verts(RwIm3DVertex* verts, S32 size)
     {
         RwIm3DTransform(verts, size, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
@@ -173,7 +170,6 @@ struct xLaserBoltEmitter
         RwIm3DEnd();
     }
 
-    // GUESSED NAMES: args, locals
     void set_bolt_verts(RwIm3DVertex* vert, const xVec3& loc0, const xVec3& loc1, U8 alpha, const xVec3& half_right)
     {
         F32 u0 = cfg.bolt_uv[0].x;

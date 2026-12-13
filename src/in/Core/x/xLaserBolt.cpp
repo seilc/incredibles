@@ -557,7 +557,7 @@ RwIm3DVertex* xLaserBoltEmitter::render(bolt& b, RwIm3DVertex* vert)
         dist0 = 0.0f;
     }
 
-    F32 dist1 = b.dist <= b.hit_dist ? b.dist : b.hit_dist; // GUESSED NAME
+    F32 dist1 = b.dist <= b.hit_dist ? b.dist : b.hit_dist;
     if (dist0 >= dist1) {
         return vert;
     }
@@ -570,7 +570,7 @@ RwIm3DVertex* xLaserBoltEmitter::render(bolt& b, RwIm3DVertex* vert)
     dir.safe_normalize(cam_mat.up);
 
     xVec3 right = dir.cross(cam_mat.at);
-    F32 len2 = right.length2(); // GUESSED NAME
+    F32 len2 = right.length2();
     if (xfeq0(len2)) {
         right.assign(1.0f, 0.0f, 0.0f);
     } else {
@@ -578,7 +578,7 @@ RwIm3DVertex* xLaserBoltEmitter::render(bolt& b, RwIm3DVertex* vert)
     }
 
     xVec3 half_right = right * (0.5f * cfg.radius);
-    U8 alpha; // GUESSED NAME
+    U8 alpha;
     if (b.dist <= cfg.fade_dist) {
         alpha = 0xFF;
     } else {
@@ -589,7 +589,6 @@ RwIm3DVertex* xLaserBoltEmitter::render(bolt& b, RwIm3DVertex* vert)
     return vert + 6;
 }
 
-// GUESSED NAMES: args
 RwIm3DVertex* xLaserBoltEmitter::get_vert_buffer(S32& size)
 {
     size = IRENDER_NUM_VERTEX;

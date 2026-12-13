@@ -125,7 +125,6 @@ bool xSubTitlesRender(U32 aid, F32 fTime)
     pszDisplay += m_pCurrentAsset->m_paSubtitleLines[m_uLastTimeKey].uStringOffset;
 
 #if IN_JUL19
-    // GUESSED NAMES
     xColor color = { 0xB8, 0xC4, 0xC8, 0xFF };
     xColor backColor = { 0x10, 0x10, 0x10, 0xBC };
 

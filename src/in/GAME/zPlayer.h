@@ -47,7 +47,7 @@ enum ReticleOrder
     ROR_None
 };
 
-#define ZPLAYER_CUTSCENEREADY 0x8000
+#define ZPLAYER_CUTSCENEREADY 0x8000 // GUESSED NAME
 
 enum jump_state
 {
@@ -110,7 +110,7 @@ struct TalkData
 // zPlayer::collisionFlags
 static const U32 zPLAYER_COLLISION_ENV = 0x1;
 static const U32 zPLAYER_COLLISION_NPC = 0x2;
-static const U32 zPLAYER_COLLISION_STATDYN = 0x4;
+static const U32 zPLAYER_COLLISION_STATDYN = 0x4; // GUESSED NAME
 static const U32 zPLAYER_COLLISION_DASH_TRACK = 0x10;
 
 struct zPlayer : zEnt

@@ -116,7 +116,7 @@ namespace zDash
 #if IN_JUL19
         coord.cart = position - mat.at * distance +
                      mat.up * (height - TUNNEL_CAMERA_OFFSET * (1.0f - owner->frame->mat.up.y));
-        xVec3 target = position + mat.right * offset; // GUESSED NAME
+        xVec3 target = position + mat.right * offset;
 
         xVec3 dir = target - coord.cart;
         dir.safe_normalize(mat.at);

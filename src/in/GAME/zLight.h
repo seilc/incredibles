@@ -14,10 +14,10 @@ typedef struct _zLight : xBase
     S32 true_idx;
     F32* reg;
     S32 effect_idx;
-} zLight;
+} zLight; // GUESSED NAME
 
 // zLight::flags
-#define f_ZLIGHT_ON (1u<<0)
+#define f_ZLIGHT_ON (1u<<0) // GUESSED NAME
 
 struct xEnv;
 struct xEnt;

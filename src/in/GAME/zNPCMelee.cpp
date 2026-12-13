@@ -85,14 +85,12 @@ xFXRibbon* initRibbon(xFXRibbon* ribbon)
 namespace zNPC
 {
 #if IN_JUL19
-    // GUESSED NAMES: locals
     U32 defend::move_to_defend(xAnimTransition*, xAnimSingle*)
     {
         F32 dist2 = (*xEntGetPos(owner) - position).length2();
         return dist2 > xsqr(0.4f) && owner->get_target_dist() > detect_radius;
     }
 
-    // GUESSED NAMES: args, locals
     U32 defend::has_arrived(xAnimTransition* tran, xAnimSingle* anim)
     {
         F32 dot = owner->frame->mat.at.dot(owner->get_target_dir());
@@ -2288,7 +2286,6 @@ namespace zNPC
     }
 
 #if IN_JUL19
-    // GUESSED NAMES: locals
     U32 should_drop_me(xAnimTransition*, xAnimSingle*, void*)
     {
         U32 id = ZPLAYER->model->Anim->Single->State->ID;
@@ -2296,7 +2293,6 @@ namespace zNPC
                id == xStrHash("Cheat01");
     }
 
-    // GUESSED NAMES: args, locals
     U32 throw_drop_me(xAnimTransition*, xAnimSingle*, void* object)
     {
         zMrIncrediblePlayer* player = (zMrIncrediblePlayer*)ZPLAYER;
@@ -2527,7 +2523,7 @@ namespace zNPC
         below_hand = false;
         start_position = owner->frame->mat.pos;
         xVec3SubXZ(direction, ZPLAYER->frame->mat.pos, owner->frame->mat.pos);
-        F32 len2 = direction.length2(); // GUESSED NAME
+        F32 len2 = direction.length2();
         if (len2 < xsqr(0.01f)) {
             direction = owner->frame->mat.at;
         } else {
@@ -2546,7 +2542,7 @@ namespace zNPC
     void ledge_thrown::UpdatePosition(F32 dt)
     {
         if (!falling) {
-            xVec3 hand; // GUESSED NAME
+            xVec3 hand;
             ((zCommonPlayer*)ZPLAYER)->LedgeThrowHandPos(hand);
             if (hand.y < owner->frame->mat.pos.y) {
                 if (!below_hand) {
@@ -2564,7 +2560,7 @@ namespace zNPC
 
     void ledge_thrown::UpdatePositionFalling(F32 dt)
     {
-        xVec3 vel; // GUESSED NAME
+        xVec3 vel;
         xVec3Init(vel, direction.x, 0.1f, direction.z);
         xVec3ScaleC(vel, 10.0f);
         owner->damage(zCombatDamageInfo(ZPLAYER, 1000, zHS_MELEE_MID, zHT_BACK, vel, xVec3::m_Null, xVec3::m_Null));
@@ -2572,7 +2568,6 @@ namespace zNPC
 
     void ledge_thrown::UpdateRotation(F32 dt)
     {
-        // GUESSED NAMES: locals
         F32 dot = direction.dot(owner->frame->mat.at);
         F32 angle;
         if (-direction.z * owner->frame->mat.at.x + direction.x * owner->frame->mat.at.z > 0.0f) {
@@ -2592,7 +2587,6 @@ namespace zNPC
     void ledge_thrown::before_anim_matrices(xAnimPlay*, xQuat*, xVec3* tran, S32)
     {
         if (owner->get_current_behavior() == this) {
-            // GUESSED NAMES: locals
             xVec3 hand;
             ((zCommonPlayer*)ZPLAYER)->LedgeThrowHandPos(hand);
             xVec3 offset;

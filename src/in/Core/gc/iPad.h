@@ -3,12 +3,12 @@
 
 #include "types.h"
 
-typedef struct _tagxPad xPad;
+typedef struct _tagxPad xPad; // GUESSED NAME
 
 typedef struct _tagiPad
 {
     S32 port;
-} iPad;
+} iPad; // GUESSED NAME
 
 S32 iPadInit();
 xPad* iPadEnable(xPad* pad, S16 port);

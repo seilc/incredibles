@@ -51,12 +51,13 @@ typedef enum _SDRenderState
     SDRS_LaserBolt,
     SDRS_PatStunRings,
     SDRS_Decal,
-    SDRS_UberLaser,
-    SDRS_GCWaterBumpGen,
+    SDRS_UberLaser, // GUESSED NAME
+    SDRS_GCWaterBumpGen, // GUESSED NAME
     SDRS_Total = -1
-} SDRenderState;
+} SDRenderState; // GUESSED NAME
 
 // sRSBits
+// GUESSED NAMES
 #define k_ZRENDERSTATE_TEXTUREFILTER 0x1
 #define k_ZRENDERSTATE_TEXTUREADDRESS 0x2
 #define k_ZRENDERSTATE_FOG 0x4

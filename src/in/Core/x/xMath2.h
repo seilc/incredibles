@@ -43,7 +43,7 @@ typedef struct _xMat3x2
     xVec2 right;
     xVec2 up;
     xVec2 pos;
-} xMat3x2;
+} xMat3x2; // GUESSED NAME
 
 template <class T> struct basic_rect
 {

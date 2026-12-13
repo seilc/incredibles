@@ -58,6 +58,7 @@ struct font_context
     xColor drop_c;
 };
 
+// GUESSED NAMES
 typedef bool(*motive_update_callback)(widget&, motive&, F32);
 typedef bool(*motive_finish_callback)(widget&, motive&);
 

@@ -5,7 +5,7 @@
 #include "xVec3.h"
 
 // zParticleAsset::volume_flags
-#define k_PARTICLE_VOLUME_EDGE ((U8)(1 << 0))
+#define k_PARTICLE_VOLUME_EDGE ((U8)(1 << 0)) // GUESSED NAME
 
 struct zParticleAsset : xDynAsset
 {
@@ -13,6 +13,7 @@ struct zParticleAsset : xDynAsset
 
     enum
     {
+        // GUESSED NAMES, except MAX_ATTACH
         ATTACH_FIXED,
         ATTACH_ENTITY,
         ATTACH_ENTITY_TAG,
@@ -21,6 +22,7 @@ struct zParticleAsset : xDynAsset
 
     enum
     {
+        // GUESSED NAMES, except MAX_SYSTEM
         SYSTEM_DUMMY,
         SYSTEM_WATERFALL,
         SYSTEM_WATERFALL_MIST,
@@ -34,7 +36,7 @@ struct zParticleAsset : xDynAsset
         VOLUME_SPHERE,
         VOLUME_CIRCLE,
         VOLUME_LINE,
-        VOLUME_MODEL,
+        VOLUME_MODEL, // GUESSED NAME
         MAX_VOLUME
     };
 

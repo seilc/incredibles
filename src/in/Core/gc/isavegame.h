@@ -61,7 +61,7 @@ enum en_NAMEGEN_TYPE
     ISG_NGTYP_ICONTHUM
 };
 
-typedef void(*ISGChangeCallback)(void* cltdata, en_CHGCODE what);
+typedef void(*ISGChangeCallback)(void* cltdata, en_CHGCODE what); // GUESSED NAME
 
 S32 iSGStartup();
 S32 iSGShutdown();

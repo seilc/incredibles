@@ -26,7 +26,7 @@ public:
 #if IN_JUL19
     S32 systemID;
 #else
-    F32 emitAccum;
+    F32 emitAccum; // GUESSED NAME
 #endif
     F32 emitRemaining;
 

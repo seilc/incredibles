@@ -13,7 +13,7 @@ struct xTriggerAsset
 // xTriggerAsset::flags
 enum
 {
-    eDirectionalTrigger = 0x1
+    eDirectionalTrigger = 0x1 // GUESSED NAME
 };
 
 #endif

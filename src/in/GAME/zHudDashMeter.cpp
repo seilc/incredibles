@@ -215,7 +215,6 @@ namespace zHud
         m_pLevelPercentWidget->set_text("0%");
 
 #if IN_JUL19
-        // GUESSED NAMES
         F32 fX = 640.0f * (m_pLevelPercentWidget->start_rc.loc.x - m_pImageWidget->start_rc.loc.x) +
                  m_pImageWidget->start_rc.loc.x * FB_XRES;
         F32 fY = 480.0f * (m_pLevelPercentWidget->start_rc.loc.y - m_pImageWidget->start_rc.loc.y) +
@@ -352,7 +351,7 @@ namespace zHud
     void DashMeter::setSpeed(U32 uSpeed)
     {
 #if IN_JUL19
-        char buffer[12]; // GUESSED NAME
+        char buffer[12];
 
         sprintf(buffer, m_SpeedMeterText, uSpeed);
         m_pSpeedMeterWidget->set_text(buffer);

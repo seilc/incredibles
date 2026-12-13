@@ -5,7 +5,7 @@
 
 #include <dtrigf.h>
 
-#define iabs(x) (float)(__fabs((float)(x)))
+#define iabs(x) (float)(__fabs((float)(x))) // GUESSED NAME
 
 F32 isin(F32 f);
 F32 icos(F32 f);

@@ -24,7 +24,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define WATERHOSE_MAX_HOSES 10
+#define WATERHOSE_MAX_HOSES 10 // GUESSED NAME
 
 struct WaterhoseCollisionInfo
 {

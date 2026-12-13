@@ -6,7 +6,7 @@
 
 #include <string.h>
 
-#define MAX_DEFORMED_TRI_CIRCLES 10
+#define MAX_DEFORMED_TRI_CIRCLES 10 // GUESSED NAME
 
 namespace zNPC
 {

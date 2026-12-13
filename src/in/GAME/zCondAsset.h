@@ -12,6 +12,7 @@ struct zCondAsset : xBaseAsset
 };
 
 // zCondAsset::op
+// GUESSED NAMES
 #define ZCOND_EQ 0
 #define ZCOND_GT 1
 #define ZCOND_LT 2

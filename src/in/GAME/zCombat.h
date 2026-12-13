@@ -14,6 +14,7 @@ struct xEnv;
 struct xSurface;
 struct xSweptSphere;
 
+// GUESSED NAMES
 #define MAX_HIT_BONES 4
 #define MAX_EFFECT_BONES 2
 
@@ -62,6 +63,7 @@ enum zAttackEffect
 };
 
 // zAttackTableState::flags
+// GUESSED NAMES, except zASF_USE_ENV_COLLISION_CB
 #define zASF_DAMAGE_FALLOFF 0x1
 #define zASF_STREAK_FOLLOWS_ATTACKER 0x2
 #define zASF_USE_ENV_COLLISION_CB 0x4

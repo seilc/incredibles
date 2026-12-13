@@ -8,7 +8,7 @@
 
 #include <string.h>
 
-#define MAX_TRACKED 10
+#define MAX_TRACKED 10 // GUESSED NAME
 
 class CActiveEvent : public BasicInform
 {

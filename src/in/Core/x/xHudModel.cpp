@@ -6,6 +6,7 @@
 #ifndef NO_HACKS
 #pragma push
 #pragma force_active off
+// GUESSED NAMES
 static const char* unused_string_1 = "xHUD";
 static const char* unused_string_2 = "Idle01";
 #pragma pop

@@ -11,7 +11,7 @@ namespace x
     struct NURBS;
 }
 
-#define MAX_ENERGY_STREAMS 12
+#define MAX_ENERGY_STREAMS 12 // GUESSED NAME
 
 class EnergyStream : public z::lightweight<EnergyStream, MAX_ENERGY_STREAMS>
 {

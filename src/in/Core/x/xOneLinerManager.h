@@ -7,10 +7,11 @@ class xOneLiner;
 
 enum
 {
-    eOL_DIED,
+    eOL_DIED, // GUESSED NAME
 #if !IN_JUL19
-    eOL_DIED_FALLING,
+    eOL_DIED_FALLING, // GUESSED NAME
 #endif
+    // GUESSED NAMES
     eOL_ZIPLINE,
     eOL_NEAR_LEDGE,
     eOL_TURRET_MOUNT,
@@ -48,6 +49,7 @@ enum
     eOL_LEDGE_FLIP,
     eOL_LEDGE_MOVE,
 #if !IN_JUL19
+    // GUESSED NAMES
     eOL_CHECKPOINT,
     eOL_JUMP,
     eOL_TRIPPED,
@@ -61,7 +63,7 @@ enum
     eOL_DASH_FRICTION,
     eOL_STOP_RUNNING,
 #endif
-    eOL_EVENT_SIZE
+    eOL_EVENT_SIZE // GUESSED NAME
 };
 
 class xOneLinerManager

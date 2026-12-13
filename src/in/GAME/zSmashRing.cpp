@@ -12,6 +12,7 @@
 
 #include <string.h>
 
+// GUESSED NAMES
 #define MAX_RASTERS 32
 #define DEFAULT_MAX_RINGS 128
 #define DEFAULT_RING_EMITTERS_MAX 16

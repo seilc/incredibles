@@ -49,6 +49,7 @@ static bool TriangleTestSphereToTwoPoints(const xSweptSphere& sphere, xCollideSp
 #endif
 
 #if IN_JUL19
+// GUESSED NAME
 #define TEST_EDGE_PLANE(plane)                                                                    \
     above_edge_vel = (plane).norm.dot(sphere.basis.xm.at);                                        \
     above_edge_de = above_edge_vel * sphere.curdist + above_edge_d0;                              \
@@ -56,6 +57,7 @@ static bool TriangleTestSphereToTwoPoints(const xSweptSphere& sphere, xCollideSp
         return false;                                                                             \
     }
 #else
+// GUESSED NAME
 #define TEST_EDGE_PLANE(plane)                                                                    \
     above_edge_vel = (plane).norm.dot(sphere.dir);                                                \
     above_edge_de = above_edge_vel * sphere.curdist + above_edge_d0;                              \
@@ -64,6 +66,7 @@ static bool TriangleTestSphereToTwoPoints(const xSweptSphere& sphere, xCollideSp
     }
 #endif
 
+// GUESSED NAME
 #define TEST_EDGE_SEGMENT(pt, dir, len)                                                           \
     if (xSweptSphereToLineSement(sphere, (pt), (dir), (len), edge_collide) == true) {             \
         results.dist = edge_collide.dist;                                                         \
@@ -72,6 +75,7 @@ static bool TriangleTestSphereToTwoPoints(const xSweptSphere& sphere, xCollideSp
         return true;                                                                              \
     }
 
+// GUESSED NAME
 #define TEST_EDGE_INTERIOR(pt, dir, len)                                                          \
     if (above_edge_d0 < sphere.radius) {                                                          \
         xVec3 to_sphere;                                                                          \
@@ -318,11 +322,13 @@ bool xSweptSphereToTriangleUnprocessed(const xSweptSphere& sphere, const xVec3& 
 }
 
 #if !IN_JUL19
+// GUESSED NAME
 #define SET_VERTEX_RESULT(collide, pt)          \
     results.dist = (collide).dist;              \
     results.contact = (pt);                     \
     results.type = exCOLLIDESPHEREHITTYPE_VERTEX
 
+// GUESSED NAME
 #define CALC_DIST2(dist, pt)                    \
     xVec3Sub(to_pt, (pt), sphere.start);        \
     (dist) = to_pt.length2()

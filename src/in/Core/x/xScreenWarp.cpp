@@ -94,7 +94,7 @@ namespace {
     F32 uvmap_ydelta;
     U32 common_warp_ids[MAX_TYPE];
 
-#define MAX_WARPS 128
+#define MAX_WARPS 128 // GUESSED NAME
 
     warper warp_buffer[MAX_WARPS];
     warper warp_lists[MAX_TYPE];

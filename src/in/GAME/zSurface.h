@@ -61,7 +61,7 @@ struct zSurfaceProps
 #endif
 };
 
-#define zSurfaceGetProps(surf) ((zSurfaceProps*)((surf)->moprops))
+#define zSurfaceGetProps(surf) ((zSurfaceProps*)((surf)->moprops)) // GUESSED NAME
 
 void zSurfaceInit();
 void zSurfaceRegisterMapper(U32 assetId);

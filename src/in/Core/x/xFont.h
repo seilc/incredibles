@@ -92,7 +92,7 @@ public:
 
     struct tag_type
     {
-        typedef void(*tag_callback)(jot&, const xtextbox&, const xtextbox&, const split_tag&);
+        typedef void(*tag_callback)(jot&, const xtextbox&, const xtextbox&, const split_tag&); // GUESSED NAME
 
         substr name;
         tag_callback parse_tag;

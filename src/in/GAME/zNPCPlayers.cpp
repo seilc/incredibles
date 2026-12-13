@@ -147,9 +147,9 @@ namespace zNPC
         dpos.safe_normalize(g_O3);
         xVec3 right = g_Y3.cross(dpos);
         right.safe_normalize(g_Z3);
-        xQuat rot; // GUESSED NAME
+        xQuat rot;
         xQuatFromAxisAngle(&rot, &right, -angle_change);
-        xQuat orientation; // GUESSED NAME
+        xQuat orientation;
         xQuatFromMat(&orientation, (xMat3x3*)da_ball_model->Mat);
         xQuatMul(&rot, &orientation, &rot);
         xQuatToMat(&rot, (xMat3x3*)da_ball_model->Mat);

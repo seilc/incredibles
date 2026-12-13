@@ -47,12 +47,15 @@
 #include <stdio.h>
 #include <string.h>
 
+// GUESSED NAMES
 #define MAX_CHECKPOINTS 8
 #define VOLUME_BAR_COUNT 11
 #if IN_JUL19
+// GUESSED NAMES
 #define TOTAL_BONUS ((U32)30)
 #define MOVIES_COUNT 41
 #else
+// GUESSED NAMES
 #define TOTAL_BONUS ((U32)69)
 #define MOVIES_COUNT 40
 #endif
@@ -96,7 +99,6 @@ namespace stats
         entry_count = 0;
     }
 
-    // GUESSED NAMES: locals
     void add(const char* name, F32 value)
     {
         S32 index = get_index_by_name(name);
@@ -104,7 +106,6 @@ namespace stats
         entries[index].value += value;
     }
 
-    // GUESSED NAMES: locals
     void set(const char* name, F32 value)
     {
         S32 index = get_index_by_name(name);
@@ -123,7 +124,6 @@ namespace stats
         return 0.0f;
     }
 
-    // GUESSED NAMES: args, locals
     S32 get_index_by_name(const char* name)
     {
         for (S32 i = 0; i < entry_count; i++) {
@@ -312,7 +312,7 @@ namespace
 
 #if IN_JUL19
         U32 sceneNumber = GetSceneNumber(ti.value.text, ti.value.size);
-        const char* status = scenes[sceneNumber].flags & SCENEFLAGS_BONUS ? SCENE_STATUS_BONUS : ""; // GUESSED NAME
+        const char* status = scenes[sceneNumber].flags & SCENEFLAGS_BONUS ? SCENE_STATUS_BONUS : "";
         j.context = (void*)status;
         j.context_size = strlen(status);
 #else
@@ -673,7 +673,7 @@ void zUICustomLevelManager::Init()
 
     items = (zUIText**)zUIAllocStaticMemory(numItems * sizeof(zUIText*));
 
-    S32 itemIterator = 0; // GUESSED NAME
+    S32 itemIterator = 0;
     for (U32 i = 0; i < xGroupGetCount(group); i++) {
         xBase* b = xGroupGetItemPtr(group, i);
         if (b == NULL || b->baseType == eBaseTypeCounter)
@@ -727,7 +727,7 @@ bool zUICustomLevelManager::HandleEvent(xBase* from, U32 toEvent, const F32* toP
             sceneListCount = 2;
         } else {
             sceneListCount = 0;
-            S32 lastScene = MIN(latestScene, numScenes - 1); // GUESSED NAME
+            S32 lastScene = MIN(latestScene, numScenes - 1);
             for (S32 i = 1; i <= lastScene; i++) {
                 sceneList[sceneListCount] = i;
                 if (i == sceneCurrent) {
@@ -1908,7 +1908,6 @@ void zUICustomControlOverlay::RenderLines()
 }
 
 #if IN_JUL19
-// GUESSED NAMES: locals
 void zUICustomControlOverlay::RenderText()
 {
     F32 scaleX = ui->current.width / 256.0f;
@@ -2225,7 +2224,7 @@ void zUICustomMovieManager::Init()
 
     items = (zUIText**)zUIAllocStaticMemory(numItems * sizeof(zUIText*));
 
-    S32 itemIterator = 0; // GUESSED NAME
+    S32 itemIterator = 0;
     for (U32 i = 0; i < xGroupGetCount(group); i++) {
         xBase* b = xGroupGetItemPtr(group, i);
         if (b == NULL || b->baseType == eBaseTypeDispatcher || b == control)
@@ -2264,9 +2263,9 @@ bool zUICustomMovieManager::HandleEvent(xBase* from, U32 toEvent, const F32*, xB
 
             selectedMovie = displayIndex + i;
 #if IN_JUL19
-            char buffer[32]; // GUESSED NAME
+            char buffer[32];
             sprintf(buffer, "UI IMAGE BONUS VIDEO %d", movies[selectedMovie]);
-            U32 id = xStrHash(buffer); // GUESSED NAME
+            U32 id = xStrHash(buffer);
             activeItem = i;
             control->SetTexture(id);
 #else
@@ -2360,7 +2359,6 @@ void zUICustomMovieManager::UpdateText()
     ui->Signal(displayIndex + numItems < maxMovies ? eEventUISignalMore : eEventUISignalNoMore);
 }
 
-// GUESSED NAMES: locals
 void zUICustomMovieManager::UpdateMovie()
 {
     char buffer[32];
@@ -3111,7 +3109,6 @@ void zUIIncrediblesLoad(xSerial* serial)
 }
 
 #if IN_JUL19
-// GUESSED NAMES: locals
 void zUIIncrediblesSetLatestSceneToCur()
 {
     for (S32 i = 1; i < numScenes; i++) {

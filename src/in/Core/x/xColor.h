@@ -20,7 +20,7 @@ typedef struct _xFColor
     F32 g;
     F32 b;
     F32 a;
-} xFColor;
+} xFColor; // GUESSED NAME
 
 extern const xColor g_RED;
 extern const xColor g_BLUE;

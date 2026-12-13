@@ -1,7 +1,7 @@
 #include "xCommon.h"
 #include "xTransient.h"
 
-#define MAX_TRANSIENTS 500
+#define MAX_TRANSIENTS 500 // GUESSED NAME
 
 namespace xTransient
 {

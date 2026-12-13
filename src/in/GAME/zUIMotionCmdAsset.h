@@ -14,6 +14,7 @@ struct zUIMotionCmdAsset
 };
 
 // zUIMotionCmdAsset::type
+// GUESSED NAMES
 #define k_ZUIMOTIONCMD_MOVE 0
 #define k_ZUIMOTIONCMD_SCALE 1
 #define k_ZUIMOTIONCMD_ROTATE 2

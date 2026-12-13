@@ -25,6 +25,7 @@ void xClumpColl_RestoreFilterFlags(U32 previousFlags)
     xClumpColl_FilterFlagsAllEqual = previousFlags >> 16;
 }
 
+// GUESSED NAME
 #define xClumpCollLinePlaneIntersectMacro(vOut, _line, grad, plane, val)                          \
 MACRO_START                                                                                       \
 {                                                                                                 \
@@ -76,6 +77,7 @@ struct TestSphere
     F32 recipRadius;
 };
 
+// GUESSED NAME
 #define xClumpCollLineTriangleIntersectMacro(_result,                                             \
                                              _lineStart, _lineDelta,                              \
                                              _v0, _v1, _v2,                                       \
@@ -132,6 +134,7 @@ MACRO_START                                                                     
 }                                                                                                 \
 MACRO_STOP
 
+// GUESSED NAME
 #define xClumpCollSphereBBoxMacro(_bb, _center, _rad)                                             \
 MACRO_START                                                                                       \
 {                                                                                                 \

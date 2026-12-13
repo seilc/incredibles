@@ -225,7 +225,7 @@ void zMainLanguageSelection()
 
     RwTexture* textures[gMaxCountryCodes][2];
 #if IN_JUL19
-    xSndGroupHandle soundGroups[gMaxCountryCodes]; // GUESSED NAME
+    xSndGroupHandle soundGroups[gMaxCountryCodes];
 #endif
     S32 highlighted = 0;
 #if IN_JUL19
@@ -273,7 +273,7 @@ void zMainLanguageSelection()
     RwCamera* cam = iCameraCreate(FB_XRES, FB_YRES);
     RwRGBA bg = { 0, 0, 0, 0 };
 #if IN_JUL19
-    iSndHandle hSound = xSndMgrPlay(soundGroups[highlighted], xSnd_LOOP, NULL); // GUESSED NAME
+    iSndHandle hSound = xSndMgrPlay(soundGroups[highlighted], xSnd_LOOP, NULL);
 #endif
     do {
         RwCameraClear(cam, &bg, rwCAMERACLEARIMAGE | rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);

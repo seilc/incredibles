@@ -381,7 +381,7 @@ namespace zNPC
                 for (S32 j = 0; j < 3; j++) {
                     U8 flags = sub_mesh->portal[i * 3 + j];
                     if (flags == NO_TRIANGLE) {
-                        S32 next_vertex = j < 2 ? j + 1 : 0; // GUESSED NAME
+                        S32 next_vertex = j < 2 ? j + 1 : 0;
                         xVec3 vertex_a = sub_mesh->vertices[sub_mesh->triangles[i][j]];
                         xVec3 vertex_b = sub_mesh->vertices[sub_mesh->triangles[i][next_vertex]];
                         xVec2 portal_point;

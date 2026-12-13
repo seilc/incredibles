@@ -171,7 +171,6 @@ xBase* xGroupGetItemPtr(xGroup* g, U32 index)
     return NULL;
 }
 
-// GUESSED NAMES: args
 xBase* xGroupFindItemPtr(xGroup* g, U32 index)
 {
     return zSceneFindObject(((U32*)(g->asset + 1))[index]);

@@ -15,11 +15,11 @@
 
 struct xLightKit;
 
-#define MAX_RUBBLE_BOMBS 8
+#define MAX_RUBBLE_BOMBS 8 // GUESSED NAME
 #if IN_JUL19
-#define MAX_RUBBLE_CHUNKS 256
+#define MAX_RUBBLE_CHUNKS 256 // GUESSED NAME
 #else
-#define MAX_RUBBLE_CHUNKS 128
+#define MAX_RUBBLE_CHUNKS 128 // GUESSED NAME
 #endif
 
 namespace z
@@ -60,7 +60,7 @@ namespace z
     struct rubble_system_config
     {
 #if !IN_JUL19
-        typedef bool (*allow_spawn_callback)(const xVec3&);
+        typedef bool (*allow_spawn_callback)(const xVec3&); // GUESSED NAME
 #endif
 
         U32 bomb_model_id;
@@ -79,13 +79,14 @@ namespace z
         F32 vel_max;
         F32 rot_vel_min;
         F32 rot_vel_max;
-        F32 gravity;
+        F32 gravity; // GUESSED NAME
 #endif
         xEnt* owner;
         F32 ymin;
 #if !IN_JUL19
-        bool collide_dynamic;
+        bool collide_dynamic; // GUESSED NAME
 
+        // GUESSED NAMES
         struct
         {
             U32 smash;
@@ -138,11 +139,13 @@ namespace z
 
             struct
             {
+                // GUESSED NAMES
                 U32 explode;
                 U32 ground_explode;
                 U32 loop;
-            } sound;
+            } sound; // GUESSED NAME
 
+            // GUESSED NAMES
             struct
             {
                 F32 time;
@@ -157,7 +160,7 @@ namespace z
             rubble_dust_config dust;
         };
 
-        typedef void (*explode_notify_callback)(rubble_bomb&, F32, void*);
+        typedef void (*explode_notify_callback)(rubble_bomb&, F32, void*); // GUESSED NAME
 #endif
 
         xMat4x3 mat;
@@ -204,7 +207,7 @@ namespace z
         F32 ground_y;
         F32 smash_ring_yoffset;
         F32 splode_time;
-        iSndHandle loop_sound;
+        iSndHandle loop_sound; // GUESSED NAME
         zSmashRingEmitter smash_ring;
         xShadowSimpleCache shadow_cache;
         explode_notify_callback explode_notify;
@@ -227,7 +230,6 @@ namespace z
         void activate(const config_type* cfg, const zSmashRingEmitter::config_type* smash_ring_cfg,
                       const xDecal::emit_context* explode_decal, explode_notify_callback explode_notify,
                       void* explode_notify_context);
-        // GUESSED NAMES: args
         void set_smash_ring_config(const zSmashRingEmitter::config_type* cfg)
         {
             smash_ring_cfg = cfg;
@@ -294,7 +296,7 @@ namespace z
         ball_physics* physics;
         S32 flags;
 #if !IN_JUL19
-        F32 bounce_time;
+        F32 bounce_time; // GUESSED NAME
 #endif
         xVec3 settle_loc;
         F32 settle_time;
@@ -361,6 +363,7 @@ namespace z
     class rubble_system : public lightweight_system_base
     {
     public:
+        // GUESSED NAMES
         typedef pool_list<rubble_bomb> bomb_list;
         typedef pool_list<rubble_chunk> chunk_list;
 
@@ -381,6 +384,7 @@ namespace z
         const zShrapnelEmitterSphere::config_type* chunk_shrap_cfg;
         S32 spawn_index;
         F32 pickup_time;
+        // GUESSED NAMES
         xSndGroupHandle smash_sound;
         xSndGroupHandle burn_sound;
         xSndGroupHandle bounce_sound;
@@ -432,7 +436,7 @@ namespace z
         virtual void exit() {}
         virtual xLightKit* get_light_kit();
 #if IN_JUL19
-        virtual void damage(const xVec3& loc, S32 flags); // GUESSED NAMES
+        virtual void damage(const xVec3& loc, S32 flags);
         virtual bool collide_with(const xEnt& ent);
 #endif
     };

@@ -102,7 +102,7 @@ namespace zNPC
         }
     }
 
-#define MAX_BRAKE_QUADS 16
+#define MAX_BRAKE_QUADS 16 // GUESSED NAME
 
     void BrakeLights::setup()
     {
@@ -380,15 +380,15 @@ namespace zNPC
 
 #if IN_JUL19
         if (frame->getDpos().length2() > 0.0f && (ZPLAYER->frame->mat.pos - pos).length2() < xsqr(3.0f)) {
-            const xSphere* spheres[zPlayer::MAX_EXTRA_SPHERES + 1]; // GUESSED NAME
-            S32 count = ZPLAYER->GetCollisionSpheres(spheres); // GUESSED NAME
-            bool hit = false; // GUESSED NAME
+            const xSphere* spheres[zPlayer::MAX_EXTRA_SPHERES + 1];
+            S32 count = ZPLAYER->GetCollisionSpheres(spheres);
+            bool hit = false;
             for (S32 i = 0; i < count; i++) {
                 xSphereHitsSphere(pos, collisionSphere.r, spheres[i]->center, spheres[i]->r);
             }
 
-            xSweptSphere sws; // GUESSED NAME
-            xVec3 end = pos + frame->getDpos(); // GUESSED NAME
+            xSweptSphere sws;
+            xVec3 end = pos + frame->getDpos();
             xSweptSpherePrepare(&sws, &pos, &end, collisionSphere.r, false);
             for (S32 i = 0; i < count && !hit; i++) {
                 hit = xSweptSphereToSphere(&sws, spheres[i]) != 0;

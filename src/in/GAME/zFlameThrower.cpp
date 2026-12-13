@@ -24,9 +24,9 @@
 #include <stdio.h>
 
 #if IN_JUL19
-#define FLAMETHROWER_MAX_ACTIVE 10
+#define FLAMETHROWER_MAX_ACTIVE 10 // GUESSED NAME
 #else
-#define FLAMETHROWER_MAX_ACTIVE 4
+#define FLAMETHROWER_MAX_ACTIVE 4 // GUESSED NAME
 #endif
 
 struct FlameThrowerCollisionInfo

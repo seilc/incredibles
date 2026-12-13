@@ -3,7 +3,7 @@
 
 #include "xBaseAsset.h"
 
-#define XCUTSCENEMGR_MAX_EMITTERS 15
+#define XCUTSCENEMGR_MAX_EMITTERS 15 // GUESSED NAME
 
 struct xCutsceneMgrAsset : xBaseAsset
 {

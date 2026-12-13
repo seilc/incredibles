@@ -26,6 +26,7 @@ enum
 {
     AnimFile_Reverse = 0x1000,
     AnimFile_BackAndForth = 0x2000,
+    // GUESSED NAMES
     AnimFile_Bilinear = 0x4000,
     AnimFile_Morph = 0x8000,
     AnimFile_PhysicsX = 0x10000,
@@ -36,6 +37,7 @@ enum
 };
 
 // xAnimEffect::Flags
+// GUESSED NAMES
 #define AnimEffect_Enabled 0x1
 #define AnimEffect_Duration 0x2
 #define AnimEffect_StartMid 0x4
@@ -44,6 +46,7 @@ enum
 #define AnimEffect_Persistent 0x20
 
 // xAnimEffectCallback cbenum
+// GUESSED NAMES
 #define AnimEffectCB_Start 1
 #define AnimEffectCB_Update 2
 #define AnimEffectCB_End 3
@@ -67,6 +70,7 @@ enum exAnimStateFlags
 // xAnimTransition::Flags
 enum
 {
+    // GUESSED NAMES
     AnimTransition_Temp = 0x2,
     AnimTransition_WaitBlend = 0x4,
     AnimTransition_HoldSpeed = 0x8,
@@ -78,6 +82,7 @@ enum
 };
 
 // xAnimSingle::SingleFlags
+// GUESSED NAMES
 #define AnimSingle_Blend 0x1
 #define AnimSingle_Additive 0x2
 #define AnimSingle_BlendMask 0x3
@@ -121,7 +126,7 @@ struct xAnimMultiFile : xAnimMultiFileBase
     xAnimMultiFileEntry Files[1];
 };
 
-typedef U32(*xAnimEffectCallback)(U32, xAnimActiveEffect*, xAnimSingle*, void*);
+typedef U32(*xAnimEffectCallback)(U32, xAnimActiveEffect*, xAnimSingle*, void*); // GUESSED NAME
 
 struct xAnimEffect
 {
@@ -143,6 +148,7 @@ struct xAnimActiveEffect
     };
 };
 
+// GUESSED NAMES
 typedef void(*xAnimBeforeEnterCallback)(xAnimPlay*, xAnimState*, void*);
 typedef void(*xAnimStateCallback)(xAnimState*, xAnimSingle*, void*);
 typedef void(*xAnimBeforeAnimMatricesCallback)(xAnimPlay*, xQuat*, xVec3*, S32);
@@ -170,14 +176,16 @@ struct xAnimState
     xAnimBeforeAnimMatricesCallback BeforeAnimMatrices;
 };
 
-typedef U32(*xAnimTransitionCallback)(xAnimTransition*, xAnimSingle*, void*);
+typedef U32(*xAnimTransitionCallback)(xAnimTransition*, xAnimSingle*, void*); // GUESSED NAME
 
+// GUESSED NAME
 #define ANIM_CALLBACK(cls, method)                                                                \
     static U32 an##method(xAnimTransition* tran, xAnimSingle* anim, void* object)                 \
     {                                                                                             \
         return ((cls*)object)->method(tran, anim);                                                \
     }
 
+// GUESSED NAME
 #define ANIM_BEFORE_ENTER(cls, method)                                                            \
     static void an##method(xAnimPlay* play, xAnimState* state, void* object)                      \
     {                                                                                             \

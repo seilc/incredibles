@@ -1211,11 +1211,11 @@ const U32 rs01_hidden_entities[] = {
     HASH_console_straight_a_nodest_rs_01,
 };
 
-struct hidden_entity_set
+struct hidden_entity_set // GUESSED NAME
 {
-    S32 scene;
-    const U32* ids;
-    S32 size;
+    S32 scene; // GUESSED NAME
+    const U32* ids; // GUESSED NAME
+    S32 size; // GUESSED NAME
 };
 
 const hidden_entity_set hidden_entities[] = {

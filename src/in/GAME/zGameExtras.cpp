@@ -11,6 +11,7 @@
 
 #include <string.h>
 
+// GUESSED NAMES
 #define CHEAT_TIME 0.3f
 #define CHEAT_COUNT 16
 

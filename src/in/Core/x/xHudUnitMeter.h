@@ -4,7 +4,7 @@
 #include "xHudMeter.h"
 #include "xHudAsset.h"
 
-#define MAX_METER_UNITS 6
+#define MAX_METER_UNITS 6 // GUESSED NAME
 
 namespace xhud {
 

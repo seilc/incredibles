@@ -19,7 +19,7 @@
 
 #include <string.h>
 
-#define MAX_SUBDIV_SIZE 16
+#define MAX_SUBDIV_SIZE 16 // GUESSED NAME
 
 void xCamSupportPath::create(S32 max_size, S32 debug_max_size)
 {
@@ -339,7 +339,7 @@ struct ent_cache_entry
     xEnt* ent;
 };
 
-#define MAX_ENT_CACHE_SIZE 128
+#define MAX_ENT_CACHE_SIZE 128 // GUESSED NAME
 
 ent_cache_entry ent_cache[MAX_ENT_CACHE_SIZE];
 S32 ent_cache_size;

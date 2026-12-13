@@ -7,7 +7,7 @@
 #include <rpworld.h>
 #include <rpmatfx.h>
 
-#define NUM_FX_FRAMES 2
+#define NUM_FX_FRAMES 2 // GUESSED NAME
 
 typedef struct FxParam FxParam;
 

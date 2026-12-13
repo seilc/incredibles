@@ -13,6 +13,7 @@
 
 enum
 {
+    // GUESSED NAMES, except rwID_HI_JSPINFO
     rwID_HI_COLLTREE = 0xBEEF01,
     rwID_HI_JSPINFO = 0xBEEF02,
     rwID_HI_STRIPVECS = 0xBEEF03,
@@ -430,7 +431,7 @@ static F32 GetSplitVolumeSum(xJSPNodeTreeLeaf* tleaf, S32 count, S32 axis, F32 c
            (rightbox.sup.x - rightbox.inf.x) * (rightbox.sup.y - rightbox.inf.y) * (rightbox.sup.z - rightbox.inf.z);
 }
 
-#define NUM_SPLIT_TESTS 3
+#define NUM_SPLIT_TESTS 3 // GUESSED NAME
 
 static S32 ChooseSplit_MeanMinSum(xJSPNodeTreeLeaf* tleaf, S32 count, S32& bestaxis, F32& bestcoord)
 {

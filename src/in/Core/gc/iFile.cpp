@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define MAX_FILE_QUEUE 4
+#define MAX_FILE_QUEUE 4 // GUESSED NAME
 
 struct file_queue_record
 {

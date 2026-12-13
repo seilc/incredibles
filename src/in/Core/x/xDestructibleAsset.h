@@ -41,6 +41,7 @@ struct xDestructibleAsset
     xDestructibleAssetState* states;
 };
 
+// GUESSED NAME
 #define xDestructibleAssetNextState(d_states, anim_list)                                          \
 {                                                                                                 \
     (d_states)++;                                                                                 \

@@ -109,7 +109,7 @@ private:
 #if !IN_JUL19
     F32 current;
 #endif
-    F32 count;
+    F32 count; // GUESSED NAME
     bool cont;
     U32 length;
 };

@@ -143,11 +143,13 @@ inline void xVec3Add(xVec3* o, const xVec3* a, const xVec3* b)
     o->z = a->z + b->z;
 }
 
+// GUESSED NAMES
 #define xVec3AddMacro(o, a, b) ((o)->x = (a)->x + (b)->x, (o)->y = (a)->y + (b)->y, (o)->z = (a)->z + (b)->z)
 #define xVec3SubMacro(o, a, b) ((o)->x = (a)->x - (b)->x, (o)->y = (a)->y - (b)->y, (o)->z = (a)->z - (b)->z)
 #define xVec3AddToMacro(a, b) ((a)->x += (b)->x, (a)->y += (b)->y, (a)->z += (b)->z)
 #define xVec3SMulByMacro(v, s) ((v)->x *= (s), (v)->y *= (s), (v)->z *= (s))
 
+// GUESSED NAME
 #define xVec3AddScaleMacro(o, a, b, s)          \
 {                                               \
     (o)->x = (a)->x + (s) * (b)->x;             \
@@ -155,6 +157,7 @@ inline void xVec3Add(xVec3* o, const xVec3* a, const xVec3* b)
     (o)->z = (a)->z + (s) * (b)->z;             \
 }
 
+// GUESSED NAME
 #define xVec3NormalizeMacro(o, v, outlen)                                                         \
 {                                                                                                 \
     F32 len2 = xsqr((v)->x) + xsqr((v)->y) + xsqr((v)->z);                                        \
@@ -177,6 +180,7 @@ inline void xVec3Add(xVec3* o, const xVec3* a, const xVec3* b)
     }                                                                                             \
 }
 
+// GUESSED NAME
 #define xVec3HdngMacro(o, a, b, outlen)                                                           \
 do {                                                                                              \
     F32 dx__ = (b)->x - (a)->x;                                                                   \
@@ -202,6 +206,7 @@ do {                                                                            
     }                                                                                             \
 } while (0)
 
+// GUESSED NAME
 #define xVec3DistMacro(a, b, outlen)                                                              \
 do {                                                                                              \
     F32 dx__ = (a)->x - (b)->x;                                                                   \
@@ -210,6 +215,7 @@ do {                                                                            
     *(outlen) = xsqrt(dx__ * dx__ + dy__ * dy__ + dz__ * dz__);                                   \
 } while (0)
 
+// GUESSED NAME
 #define xVec3Dist2Macro(a, b, outlen)                                                             \
 do {                                                                                              \
     F32 dx__ = (a)->x - (b)->x;                                                                   \

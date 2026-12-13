@@ -18,7 +18,7 @@ typedef struct _zEntButton : zEnt
     F32 holdTimer;
     U32 hold;
     F32 topHeight;
-} zEntButton;
+} zEntButton; // GUESSED NAME
 
 void zEntButton_Init(void* ent, void* asset);
 void zEntButton_Init(zEntButton* ent, xEntAsset* asset);

@@ -5,7 +5,7 @@
 #include "xScrFx.h"
 #include "xPad.h"
 
-#define k_XRUMBLE_MAX_EFFECTS 16
+#define k_XRUMBLE_MAX_EFFECTS 16 // GUESSED NAME
 
 namespace xRumble {
 

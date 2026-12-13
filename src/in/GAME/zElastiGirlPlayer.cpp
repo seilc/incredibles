@@ -1004,7 +1004,7 @@ S32 zElastiGirlPlayer::SwingUpdate(F32 mag, F32 angle, F32 dt)
     return 1;
 }
 
-#define MAX_TARGET_ENTS 32
+#define MAX_TARGET_ENTS 32 // GUESSED NAME
 
 struct zElastigirlTargetCB
 {
@@ -2611,7 +2611,6 @@ U32 zElastiGirlPlayer::GrabTossForwardCB(xAnimTransition*, xAnimSingle*)
 }
 
 #if IN_JUL19
-// GUESSED NAMES: locals
 U32 zElastiGirlPlayer::GrabDoneBackCB(xAnimTransition*, xAnimSingle*)
 {
     egirlFlags.grabbing = 0;
@@ -2980,7 +2979,7 @@ U32 zElastiGirlPlayer::EGirlTakeDamageCB(xAnimTransition* tran, xAnimSingle*)
         if (IsStaticCarry(grabTarget)) {
             zThrowableSystemLaunchWithVelocity(grabTarget, &grabTargetVel);
         } else {
-            F32 params[6] = { grabTargetVel.x, grabTargetVel.y, grabTargetVel.z }; // GUESSED NAME
+            F32 params[6] = { grabTargetVel.x, grabTargetVel.y, grabTargetVel.z };
             zEntEvent(this, grabTarget, eEventControlOn, params);
         }
 

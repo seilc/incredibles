@@ -44,7 +44,7 @@ enum en_XSG_WHYFAIL
 
 typedef S32(*XSGCltInfoFunc)(void*, st_XSAVEGAME_DATA*, S32*, S32*);
 typedef S32(*XSGCltProcFunc)(void*, st_XSAVEGAME_DATA*, st_XSAVEGAME_WRITECONTEXT*);
-typedef S32(*XSGCltLoadFunc)(void*, st_XSAVEGAME_DATA*, st_XSAVEGAME_READCONTEXT*, U32, S32);
+typedef S32(*XSGCltLoadFunc)(void*, st_XSAVEGAME_DATA*, st_XSAVEGAME_READCONTEXT*, U32, S32); // GUESSED NAME
 
 struct XSGAutoData
 {

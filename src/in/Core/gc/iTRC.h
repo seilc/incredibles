@@ -16,14 +16,14 @@ typedef enum _tagPadInit
     ePadInit_Complete8a,
     ePadInit_Complete8b,
     ePadInit_Finished9
-} ePadInit;
+} ePadInit; // GUESSED NAME
 
 typedef struct _tagiTRCPadInfo
 {
     ePadInit pad_init;
-} iTRCPadInfo;
+} iTRCPadInfo; // GUESSED NAME
 
-typedef void(*ResetButtonCallback)();
+typedef void(*ResetButtonCallback)(); // GUESSED NAME
 
 class ResetButton
 {
@@ -43,7 +43,7 @@ public:
     static bool mDiscIded;
 };
 
-typedef void(*iTRCDiskCallback)();
+typedef void(*iTRCDiskCallback)(); // GUESSED NAME
 
 class iTRCDisk
 {
@@ -95,9 +95,9 @@ public:
 };
 
 #if IN_JUL19
-#define iTRC_CHECK() iTRCDisk::CheckDVDAndResetState()
+#define iTRC_CHECK() iTRCDisk::CheckDVDAndResetState() // GUESSED NAME
 #else
-#define iTRC_CHECK() iTRCDisk::TRCCheck()
+#define iTRC_CHECK() iTRCDisk::TRCCheck() // GUESSED NAME
 #endif
 
 extern S32 gWasDiskError;

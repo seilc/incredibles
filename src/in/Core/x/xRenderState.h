@@ -13,8 +13,8 @@ inline void xRenderStateSetZBias(RwReal bias)
     RwCamera* cam = RwCameraGetCurrentCamera();
 
     if (cam) {
-        RwReal near_plane = RwCameraGetNearClipPlane(cam); // GUESSED NAME
-        RwReal far_plane = RwCameraGetFarClipPlane(cam); // GUESSED NAME
+        RwReal near_plane = RwCameraGetNearClipPlane(cam);
+        RwReal far_plane = RwCameraGetFarClipPlane(cam);
 
         if (bias != near_plane) {
             RwCameraEndUpdate(cam);

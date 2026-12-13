@@ -76,7 +76,6 @@ namespace {
 
     struct compare_types
     {
-        // GUESSED NAMES: args
         S32 operator()(RwTexture* texture, const smoke_type& type) const
         {
             return texture - type.texture;
@@ -211,7 +210,6 @@ namespace {
     }
 
 #if IN_JUL19
-    // GUESSED NAMES: args, locals
     smoke_type* add_type(RwTexture* texture, bool behind_fire)
     {
         smoke_type& type = types[types_size];
@@ -487,9 +485,9 @@ RwTexture* zSmokeEmitter::get_texture() const
 void zSmokeEmitter::create_system()
 {
 #if IN_JUL19
-    RwTexture* texture = get_texture(); // GUESSED NAME
-    smoke_type* end = types + types_size; // GUESSED NAME
-    smoke_type* type = binary_find(types, end, texture, compare_types()); // GUESSED NAME
+    RwTexture* texture = get_texture();
+    smoke_type* end = types + types_size;
+    smoke_type* type = binary_find(types, end, texture, compare_types());
     if (type == end)
         type = add_type(texture, asset->flags & asset_type::FLAG_BEHIND_FIRE);
     system_id = type->system_id;

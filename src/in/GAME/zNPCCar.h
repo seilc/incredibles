@@ -45,7 +45,7 @@ namespace zNPC
         void emitSurfaceDecal(const xVec3& loc);
     };
 
-#define MAX_BRAKE_LIGHTS 2
+#define MAX_BRAKE_LIGHTS 2 // GUESSED NAME
 
     struct BrakeLights : behavior_implementation<common>
     {

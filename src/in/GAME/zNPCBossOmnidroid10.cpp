@@ -672,11 +672,11 @@ namespace zNPC
                     return false;
                 }
 
-                const xMat4x3* bodyMat = arm.BodyMat(); // GUESSED NAME
+                const xMat4x3* bodyMat = arm.BodyMat();
                 xVec3 armDir = arm.GetShoulderPos() - bodyMat->pos;
                 xVec2 armDir2d = { armDir.x, armDir.z };
                 armDir2d.normalize();
-                xVec2 targetDir = arm.body->senses.targetDir2d; // GUESSED NAME
+                xVec2 targetDir = arm.body->senses.targetDir2d;
                 return armDir2d.dot(targetDir) > 0.75f;
             }
             virtual void Begin(Om10Arm& arm)
@@ -735,11 +735,11 @@ namespace zNPC
                     return false;
                 }
 
-                const xMat4x3* bodyMat = arm.BodyMat(); // GUESSED NAME
+                const xMat4x3* bodyMat = arm.BodyMat();
                 xVec3 armDir = arm.GetShoulderPos() - bodyMat->pos;
                 xVec2 armDir2d = { armDir.x, armDir.z };
                 armDir2d.normalize();
-                xVec2 targetDir = arm.body->senses.targetDir2d; // GUESSED NAME
+                xVec2 targetDir = arm.body->senses.targetDir2d;
                 return armDir2d.dot(targetDir) > 0.75f;
             }
             virtual void Begin(Om10Arm& arm)
@@ -991,9 +991,9 @@ namespace zNPC
             } phase;
             F32 stepHeight;
 #if !IN_JUL19
-            xSndGroupHandle prepareGroup;
-            xSndGroupHandle executeGroup;
-            xSndGroupHandle impactGroup;
+            xSndGroupHandle prepareGroup; // GUESSED NAME
+            xSndGroupHandle executeGroup; // GUESSED NAME
+            xSndGroupHandle impactGroup; // GUESSED NAME
 
             Step()
             {
@@ -1059,9 +1059,9 @@ namespace zNPC
 #if !IN_JUL19
             F32 protectTimer;
             bool lifting;
-            xSndGroupHandle prepareGroup;
-            xSndGroupHandle executeGroup;
-            xSndGroupHandle impactGroup;
+            xSndGroupHandle prepareGroup; // GUESSED NAME
+            xSndGroupHandle executeGroup; // GUESSED NAME
+            xSndGroupHandle impactGroup; // GUESSED NAME
 
             GuardRemote()
             {
@@ -1300,7 +1300,6 @@ namespace zNPC
 #if IN_JUL19
     namespace
     {
-        // GUESSED NAMES: args, locals
         xVec3 getKnockback(const xBound* bound, const xVec3& pos)
         {
             xVec3 dir = pos - bound->sph.center;
@@ -1358,7 +1357,7 @@ namespace zNPC
         }
 
 #if IN_JUL19
-        xVec3 knockback = getKnockback(&bound, *xEntGetPos(ZPLAYER)); // GUESSED NAME
+        xVec3 knockback = getKnockback(&bound, *xEntGetPos(ZPLAYER));
         ZPLAYER->Damage(zCombatDamageInfo(body, 10, zHS_KNOCKBACK, zHT_GENERAL, knockback, hit, xVec3::m_Null));
 #else
         clawHit = false;
@@ -1600,7 +1599,6 @@ namespace zNPC
     }
 
 #if IN_JUL19
-    // GUESSED NAMES: args, locals
     U32 Om10Anim::walkloop(xAnimTransition*, xAnimSingle* single)
     {
         xEnt* ent = (xEnt*)single->Play->Object;
@@ -1758,7 +1756,7 @@ namespace zNPC
                 }
 
                 fling = false;
-                xVec3 target = boss.PredictTarget(boss.actionTarget, 2.0f); // GUESSED NAME
+                xVec3 target = boss.PredictTarget(boss.actionTarget, 2.0f);
                 target = boss.PredictTarget(boss.actionTarget, boss.Pos().distance(target) / 45.0f);
                 bomb->value.launch_at(target, 45.0f);
                 bomb = boss.rubbleSystems[rubbleType].rubble_bombs.end();
@@ -1944,14 +1942,14 @@ namespace zNPC
 #else
         struct Throw : Om10::Action
         {
-            S32 rubbleType;
-            z::rubble_system::bomb_list::node_type* bomb;
-            bool started;
-            bool fling;
-            bool thrown;
-            bool targeted;
-            xVec3 target;
-            bomb_explode_cfg explode_cfg[3];
+            S32 rubbleType; // GUESSED NAME
+            z::rubble_system::bomb_list::node_type* bomb; // GUESSED NAME
+            bool started; // GUESSED NAME
+            bool fling; // GUESSED NAME
+            bool thrown; // GUESSED NAME
+            bool targeted; // GUESSED NAME
+            xVec3 target; // GUESSED NAME
+            bomb_explode_cfg explode_cfg[3]; // GUESSED NAME
 
             Throw(Om10& boss)
             {
@@ -2237,9 +2235,9 @@ namespace zNPC
         struct UberLaser : Om10::Action
         {
             xVec3 targetPos;
-            S32 startAim;
-            S32 endAim;
-            bool aimed;
+            S32 startAim; // GUESSED NAME
+            S32 endAim; // GUESSED NAME
+            bool aimed; // GUESSED NAME
 
             UberLaser(Om10& boss)
             {
@@ -2909,10 +2907,10 @@ namespace zNPC
             bool liftSuccess;
             U8 curSide;
             F32 pulseTime;
-            F32 iconTimer;
-            xVec3 iconPos;
-            xVec3 iconUp;
-            xVec3 iconRight;
+            F32 iconTimer; // GUESSED NAME
+            xVec3 iconPos; // GUESSED NAME
+            xVec3 iconUp; // GUESSED NAME
+            xVec3 iconRight; // GUESSED NAME
             GuardInfo* guardInfo;
             enum
             {
@@ -3143,14 +3141,14 @@ namespace zNPC
 
         struct MultiTargetStage : Om10::Stage
         {
-            S32 playerAttacks;
-            S32 damagedPlayerAttacks;
+            S32 playerAttacks; // GUESSED NAME
+            S32 damagedPlayerAttacks; // GUESSED NAME
             xEnt* otherTarget;
             S32 maxHp;
             S32 prevHp;
             pointer_asset* nextStagePointer;
-            S32 otherAttacks;
-            S32 attackCount;
+            S32 otherAttacks; // GUESSED NAME
+            S32 attackCount; // GUESSED NAME
 
             MultiTargetStage(xEnt* other, S32 numOtherAttacks, S32 numPlayerAttacks, S32 numDamagedPlayerAttacks)
             {
@@ -3330,37 +3328,37 @@ namespace zNPC
 
         struct Stage5 : Om10::Stage
         {
-            S32 maxHp;
-            xSphere finalTarget;
-            xSndGroupHandle MrIFireGroup;
-            iSndHandle MrIFire;
-            xSndGroupHandle EGirlMissGroup;
-            xSndGroupHandle beepGroup;
+            S32 maxHp; // GUESSED NAME
+            xSphere finalTarget; // GUESSED NAME
+            xSndGroupHandle MrIFireGroup; // GUESSED NAME
+            iSndHandle MrIFire; // GUESSED NAME
+            xSndGroupHandle EGirlMissGroup; // GUESSED NAME
+            xSndGroupHandle beepGroup; // GUESSED NAME
             enum
             {
                 eWaiting,
                 eTargetting,
                 eMrI,
                 eElastigirl
-            } state;
-            bool hit;
-            F32 time;
-            F32 pullForceTimer;
-            F32 period;
-            F32 amplitude;
-            F32 offsetPitch;
-            F32 offsetYaw;
-            F32 prevOffsetPitch;
-            F32 prevOffsetYaw;
-            F32 pullForcePitch;
-            F32 pullForceYaw;
-            RwRaster* reticleRaster;
-            RwRaster* errorRaster;
-            xRumble::effectAsset rumbleAsset;
-            xRumble::effect rumble;
-            bool onTarget[4];
-            S32 onTargetIndex;
-            xVec3 startPos;
+            } state; // GUESSED NAME
+            bool hit; // GUESSED NAME
+            F32 time; // GUESSED NAME
+            F32 pullForceTimer; // GUESSED NAME
+            F32 period; // GUESSED NAME
+            F32 amplitude; // GUESSED NAME
+            F32 offsetPitch; // GUESSED NAME
+            F32 offsetYaw; // GUESSED NAME
+            F32 prevOffsetPitch; // GUESSED NAME
+            F32 prevOffsetYaw; // GUESSED NAME
+            F32 pullForcePitch; // GUESSED NAME
+            F32 pullForceYaw; // GUESSED NAME
+            RwRaster* reticleRaster; // GUESSED NAME
+            RwRaster* errorRaster; // GUESSED NAME
+            xRumble::effectAsset rumbleAsset; // GUESSED NAME
+            xRumble::effect rumble; // GUESSED NAME
+            bool onTarget[4]; // GUESSED NAME
+            S32 onTargetIndex; // GUESSED NAME
+            xVec3 startPos; // GUESSED NAME
 
             Stage5(Om10& boss) : rumble(&rumbleAsset)
             {
@@ -4022,7 +4020,7 @@ namespace zNPC
 #if IN_JUL19
     void Om10::ChooseRandomAction(const S32* actions, U32 count)
     {
-        S32 action; // GUESSED NAME
+        S32 action;
         do {
             action = actions[xrand_RandomChoice(count)];
         } while (actionTable[action] && !actionTable[action]->IsRunnable(*this));

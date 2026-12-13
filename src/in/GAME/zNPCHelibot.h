@@ -23,7 +23,6 @@ namespace zNPC
         bone_container<energy_bone>& energy_bones;
         xVec3 target_dir;
 
-        // GUESSED NAMES: args
         heli_attack(bone_container<aim_bone>& aim, bone_container<energy_bone>& energy)
             : aim_bones(aim), energy_bones(energy)
         {
@@ -59,7 +58,7 @@ namespace zNPC
         F32 timer;
         F32 slerp_time;
 
-        fall_turn_death(ball_physics* p) : fall_swap_death(p) {} // GUESSED NAME
+        fall_turn_death(ball_physics* p) : fall_swap_death(p) {}
 
         virtual void update(F32 dt);
         virtual void setup();
@@ -82,7 +81,6 @@ namespace zNPC
         virtual bool exclusive() { return false; }
         virtual bool runnable(F32) { return true; }
 
-        // GUESSED NAMES: args
         static bool is_valid_bone(common* npc, S32 index)
         {
             return bone_behavior::is_valid_bone(npc, index, "EnergyAimBone");

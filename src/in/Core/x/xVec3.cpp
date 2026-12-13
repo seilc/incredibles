@@ -16,6 +16,7 @@ F32 xVec3Normalize(xVec3* o, const xVec3* v)
 #ifndef NO_HACKS
 #pragma push
 #pragma force_active off
+// GUESSED NAME
 static void hack_unused_function()
 {
     F32 f;

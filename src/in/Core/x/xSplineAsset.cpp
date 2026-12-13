@@ -1,7 +1,7 @@
 #include "xCommon.h"
 #include "xSplineAsset.h"
 
-#define MAX_DEPTH ((U32)10)
+#define MAX_DEPTH ((U32)10) // GUESSED NAME
 
 namespace x
 {
@@ -246,7 +246,7 @@ xVec3 NURBS::project_point(const xVec3& point, F32* u, F32* distance, F32 guess)
 
 #if IN_JUL19
         // 1.5550884f = 90deg - 0.9deg
-        F32 max_cos = icos(M_PI_2 - DEG2RAD(0.9f)); // GUESSED NAME
+        F32 max_cos = icos(M_PI_2 - DEG2RAD(0.9f));
         xVec3 point_to_curve = curve_point - point;
         xVec3 curve_tangent = evaluate(guess, 1);
 

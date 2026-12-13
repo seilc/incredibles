@@ -6,7 +6,7 @@
 #include "xHudImage.h"
 #include "xSnd.h"
 
-#define NUM_INCREDIPOINTS 6
+#define NUM_INCREDIPOINTS 6 // GUESSED NAME
 
 namespace zHud
 {
@@ -48,7 +48,7 @@ namespace zHud
         F32 m_fLastHealth;
         F32 m_fLastPower;
 #if !IN_JUL19
-        F32 m_fPowerPercent;
+        F32 m_fPowerPercent; // GUESSED NAME
 #endif
         F32 m_fBingAlphaInitial;
         F32 m_fBingAlphaInitialVel;
@@ -74,7 +74,7 @@ namespace zHud
 #if !IN_JUL19
         xSndGroupHandle full_incredimeter;
         xSndGroupHandle i_charge_up;
-        xSndGroupHandle i_charge_down;
+        xSndGroupHandle i_charge_down; // GUESSED NAME
         xSndGroupHandle i_charge_used;
         iSndHandle i_charge_up_sound;
 #endif

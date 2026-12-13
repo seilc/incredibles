@@ -107,6 +107,7 @@ struct zElastiGirlPlayer : zCommonPlayer
     zElasticSpin spinInfo;
     S32 throwDamage;
 #if !IN_JUL19
+    // GUESSED NAMES
     F32 lastLerp;
     F32 currLerp;
 #endif
@@ -117,6 +118,7 @@ struct zElastiGirlPlayer : zCommonPlayer
     iSndHandle hAttackSpinLoop;
     iSndHandle hAttackWheelLoop;
 #else
+    // GUESSED NAMES
     xSndGroupHandle hSwingGrabReleaseGroup;
     xSndGroupHandle hSwingForwardGroup;
     xSndGroupHandle hSwingBackGroup;

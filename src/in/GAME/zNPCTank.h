@@ -26,7 +26,7 @@ namespace zNPC
         F32 tread_width;
         F32 tread_height;
 #if !IN_JUL19
-        bool had_last_position;
+        bool had_last_position; // GUESSED NAME
 #endif
 
         static light_dust::config dust_config;
@@ -243,7 +243,7 @@ namespace zNPC
         virtual void start_attack(F32 attack_param);
     };
 
-#define MAX_LOB_BOMBS 4
+#define MAX_LOB_BOMBS 4 // GUESSED NAME
 
     class tank_lob : public lob_generic<npc_move>, public tank_attack
     {
@@ -351,6 +351,7 @@ namespace zNPC
         BEHAVIOR_ANIM_CALLBACK(tank_laser_system, common, firing_done)
     };
 
+// GUESSED NAMES
 #define MAX_ATTACKS 4
 #define MAX_STAGES 3
 
@@ -375,7 +376,7 @@ namespace zNPC
         S32 current_attack;
         bool is_invincible;
 #if !IN_JUL19
-        bool initialized;
+        bool initialized; // GUESSED NAME
 #endif
 
         tank();

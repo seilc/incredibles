@@ -636,7 +636,6 @@ void im_lock(xVec3*& pos, xVec2*& uv, U32*& color, U32*& glow_color, S32 verts_s
 }
 
 #if IN_JUL19
-// GUESSED NAMES: args
 void im_unlock(xVec3* pos, xVec2* uv, U32* color, U32*, S32)
 #else
 void im_unlock(xVec3*, xVec2*, U32*, U32*, S32)
@@ -652,7 +651,6 @@ void im_unlock(xVec3*, xVec2*, U32*, U32*, S32)
 }
 
 #if IN_JUL19
-// GUESSED NAMES: args, locals
 void im_render(xVec3* pos, xVec2* uv, U32* color, U32*, S32 verts_size)
 #else
 void im_render(xVec3*, xVec2*, U32*, U32*, S32)

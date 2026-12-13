@@ -42,13 +42,11 @@ struct zParticle : zParticleExtended
         ZeroImpulse();
     }
 
-    // GUESSED NAMES: args
     void GetNonImpulseAccel(xVec3& a)
     {
         a = accel;
     }
 
-    // GUESSED NAMES: args, locals
     void GetAirMotion(xVec3& out)
     {
         ComputeForces();
@@ -113,7 +111,6 @@ struct zActor : zParticle
         motion = vel;
     }
 
-    // GUESSED NAMES: args, locals
     void GetMotion(xVec3& out)
     {
         xVec3 dv = GetProjectedForce() * InvMass() * dt;
@@ -127,13 +124,11 @@ struct zActor : zParticle
         vel += g * dt;
     }
 
-    // GUESSED NAMES: args
     void GetProjectedVector(xVec3* out, const xVec3& n, const xVec3& v)
     {
         *out = v - n * xVec3Dot(&v, &n);
     }
 
-    // GUESSED NAMES: locals
     xVec3& GetProjectedForce()
     {
         ComputeForces();
@@ -150,7 +145,6 @@ struct zActor : zParticle
         return projectedForce;
     }
 
-    // GUESSED NAMES: args
     void SetVectorLength(xVec3& v, F32 len)
     {
         xVec3Normalize(&v, &v);

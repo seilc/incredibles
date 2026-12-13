@@ -23,7 +23,7 @@ static S32 HIPLReadFloats(st_HIPLOADDATA* lddata, F32* data, S32 cnt);
 static S32 HIPLReadString(st_HIPLOADDATA* lddata, char* buf);
 
 #define MAX_OPENBLK 8
-#define MAX_LOADINST 8
+#define MAX_LOADINST 8 // GUESSED NAME
 
 struct st_FILELOADINFO;
 

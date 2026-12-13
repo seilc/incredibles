@@ -8,6 +8,7 @@
 enum
 {
     eEntTriggerTypeBox,
+    // GUESSED NAMES
     eEntTriggerTypeSphere,
     eEntTriggerTypeCylinder,
     eEntTriggerTypeCircle,
@@ -23,7 +24,7 @@ struct zEntTrigger : zEnt
 };
 
 // zEntTrigger::entered
-#define ZENTTRIGGER_CAM 0x4
+#define ZENTTRIGGER_CAM 0x4 // GUESSED NAME
 
 inline xTriggerAsset& zEntTriggerAsset(const zEntTrigger& trig) { return *(xTriggerAsset*)(trig.asset + 1); }
 

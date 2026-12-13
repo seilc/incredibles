@@ -15,9 +15,9 @@
 #include <string.h>
 
 #define MAX_SND_TABLES (12)
-#define MAX_TEMP_STREAMS (8)
+#define MAX_TEMP_STREAMS (8) // GUESSED NAME
 #if !IN_JUL19
-#define MAX_EXTERNAL_STREAMS (2)
+#define MAX_EXTERNAL_STREAMS (2) // GUESSED NAME
 
 struct ExternalStreamInfo
 {

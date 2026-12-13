@@ -5,7 +5,7 @@
 #include "zUIImage.h"
 #include "zUIText.h"
 
-#define BATTLE_SCENE_PREFIX "BM"
+#define BATTLE_SCENE_PREFIX "BM" // GUESSED NAME
 
 enum enCONTENT_TYPE
 {
@@ -64,15 +64,16 @@ public:
         return true;
     }
 
-    S32 numItems;
+    S32 numItems; // GUESSED NAME
 #endif
     zUIText* removeButton;
 #if IN_OCT05
-    zUIText* selectText; // GUESSED NAME
-    zUIText* backText; // GUESSED NAME
+    // GUESSED NAMES
+    zUIText* selectText;
+    zUIText* backText;
 #endif
 #if !IN_JUL19
-    zUIText* playerDescription;
+    zUIText* playerDescription; // GUESSED NAME
 #endif
     xBase* dispatcher;
     zUIImage* imagePlayer;

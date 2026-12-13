@@ -30,7 +30,7 @@
 #include "zScene.h"
 #include "zThrowableSystem.h"
 
-#define zRubble_MAX_RUBBLES 64
+#define zRubble_MAX_RUBBLES 64 // GUESSED NAME
 #define zRubble_MAX_DESTRUCT_STATES 3
 
 namespace

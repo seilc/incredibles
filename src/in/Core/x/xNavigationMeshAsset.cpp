@@ -65,7 +65,7 @@ namespace xAsset
         xVec3* a = &vertices[triangles[triangle].a];
         xVec3* b = &vertices[triangles[triangle].b];
         xVec3 N = (*b - *a).cross(vertices[triangles[triangle].c] - *a);
-        F32 d = a->dot(N); // GUESSED NAME
+        F32 d = a->dot(N);
 
         if (N.y) {
             return (d - N.x * A.x - N.z * A.y) / N.y;

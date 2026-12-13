@@ -9,6 +9,7 @@
 
 #define N 624
 #define M 397
+// GUESSED NAMES
 #define MATRIX_A 0x9908b0dfUL
 #define UMASK 0x80000000UL
 #define LMASK 0x7fffffffUL

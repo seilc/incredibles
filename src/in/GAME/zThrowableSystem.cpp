@@ -30,7 +30,7 @@
 #include "zSurface.h"
 #include "zUIIncredibles.h"
 
-#define runningThrowsMaxCount ((U32)8)
+#define runningThrowsMaxCount ((U32)8) // GUESSED NAME
 
 namespace {
 
@@ -116,6 +116,7 @@ namespace {
 #if IN_JUL19
 struct ThrowableProperty
 {
+    // GUESSED NAMES
     F32 velocity;
     F32 dropVelocity;
     F32 rotationRate;
@@ -190,7 +191,7 @@ struct RunningThrow
 #endif
     F32 time;
 #if !IN_JUL19
-    F32 targetTime;
+    F32 targetTime; // GUESSED NAME
 #endif
     F32 radius;
     F32 rotationRate;
@@ -284,7 +285,7 @@ bool CanHit(const xVec3& pos, const xVec3& target, const xVec3& direction, F32 l
 {
     xVec3 posToTargetXZ;
     xVec3Sub(&posToTargetXZ, &target, &pos);
-    F32 dy = posToTargetXZ.y; // GUESSED NAME
+    F32 dy = posToTargetXZ.y;
     posToTargetXZ.y = 0.0f;
 
     F32 lengthToTargetXZ = xVec3LengthFast(&posToTargetXZ);
@@ -295,7 +296,7 @@ bool CanHit(const xVec3& pos, const xVec3& target, const xVec3& direction, F32 l
         return false;
     }
 
-    F32 vxz, vy; // GUESSED NAMES
+    F32 vxz, vy;
     if (lobAtMe) {
         vxz = 0.25881904f * launchVelocity;
         vy = 0.9659258f * launchVelocity;
@@ -304,7 +305,7 @@ bool CanHit(const xVec3& pos, const xVec3& target, const xVec3& direction, F32 l
         vy = 0.5f * launchVelocity;
     }
 
-    F32 time = lengthToTargetXZ / vxz; // GUESSED NAME
+    F32 time = lengthToTargetXZ / vxz;
     if (dy > vy * time - 0.5f * gravity * time * time) {
         return false;
     }
@@ -508,6 +509,7 @@ bool CanHit(const xVec3& pos, const xVec3& target, const xVec3& direction, F32 l
     return false;
 }
 
+// GUESSED NAMES
 struct hacked_target_list
 {
     S32 scene;

@@ -119,7 +119,7 @@ struct zLiftInfo
 };
 
 // zLift::runFlags
-#define k_ZLIFT_COMPLETED 0x1
+#define k_ZLIFT_COMPLETED 0x1 // GUESSED NAME
 
 struct zLift : zInteraction
 {

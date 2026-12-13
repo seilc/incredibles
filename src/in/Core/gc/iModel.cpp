@@ -20,6 +20,7 @@
 #else
 #define IMODEL_MAX_MATERIALS 32
 #endif
+// GUESSED NAMES
 #define IMODEL_MAX_ATOMICS 256
 #define IMODEL_NUM_EMPTY_DIRLIGHTS 4
 
@@ -111,7 +112,6 @@ static RpAtomic* FindAndInstanceAtomicCallback(RpAtomic* atomic, void*)
     RwFrame* root = RwFrameGetRoot(frame);
 
 #if IN_JUL19
-    // GUESSED NAMES
     RpMaterialList* matList = &pGeom->matList;
     for (S32 i = 0, numMaterials = rpMaterialListGetNumMaterials(matList); i < numMaterials; i++) {
         RpMaterial* material = rpMaterialListGetMaterial(matList, i);
@@ -360,7 +360,7 @@ void iModelRender(RpAtomic* model, RwMatrix* mat)
     RwFrame* frame;
 
 #if IN_JUL19
-    F32 matrix[2][4] = { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f } }; // GUESSED NAME
+    F32 matrix[2][4] = { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f } };
     GXLoadTexMtxImm(matrix, GX_IDENTITY, GX_MTX2x4);
 #endif
 

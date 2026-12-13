@@ -205,7 +205,6 @@ bool xSweptSphereToLineSement(const xSweptSphere& sphere, const xVec3& segment_s
 }
 
 #if IN_JUL19
-// GUESSED NAMES: tri
 bool xSweptSphereToTriangleDoubleSided(const xSweptSphere& sphere, const xCollideProcessedTri& tri, xCollideSphereToPolygonResults& results)
 {
     F32 vertical_vel = sphere.basis.xm.at.dot(tri.surface.norm);
@@ -272,6 +271,7 @@ bool xSweptSphereToTriangleDoubleSided(const xSweptSphere& sphere, const xCollid
     return false;
 }
 
+// GUESSED NAME
 #define TEST_EDGE_PLANE(plane)                                                                    \
     above_edge_vel = (plane).norm.dot(sphere.basis.xm.at);                                        \
     above_edge_de = above_edge_vel * sphere.curdist + above_edge_d0;                              \
@@ -279,6 +279,7 @@ bool xSweptSphereToTriangleDoubleSided(const xSweptSphere& sphere, const xCollid
         return false;                                                                             \
     }
 
+// GUESSED NAME
 #define TEST_EDGE_SEGMENT(segment)                                                                \
     if (xSweptSphereToLineSement(sphere, (segment), edge_collide) == true) {                      \
         results.dist = edge_collide.dist;                                                         \
@@ -287,7 +288,6 @@ bool xSweptSphereToTriangleDoubleSided(const xSweptSphere& sphere, const xCollid
         return true;                                                                              \
     }
 
-// GUESSED NAMES: tri
 static bool TriangleTestSphereOnPlane(const xCollideProcessedTri& tri, const xSweptSphere& sphere, xCollideSphereToPolygonResults& results, F32 vertical_d0)
 {
     F32 above_edge_d0, above_edge_vel, above_edge_de;
@@ -347,11 +347,13 @@ static bool TriangleTestSphereOnPlane(const xCollideProcessedTri& tri, const xSw
     return true;
 }
 
+// GUESSED NAME
 #define SET_VERTEX_RESULT(collide, pt)          \
     results.dist = (collide).dist;              \
     results.contact = (pt);                     \
     results.type = exCOLLIDESPHEREHITTYPE_VERTEX
 
+// GUESSED NAME
 #define CALC_DIST2(dist, pt)                    \
     xVec3Sub(to_pt, (pt), sphere.start);        \
     (dist) = to_pt.length2()
@@ -464,6 +466,7 @@ bool TriangleTestSphereToTwoPoints(const xSweptSphere& sphere, xCollideSphereToP
     return false;
 }
 #else
+// GUESSED NAME
 #define RETURN_VERTEX_TEST(n, test)                                                               \
     xVec3 sphere_to_vertex;                                                                       \
     xVec3Sub(sphere_to_vertex, edges[(n)].segment.start, sphere.start);                           \
@@ -472,6 +475,7 @@ bool TriangleTestSphereToTwoPoints(const xSweptSphere& sphere, xCollideSphereToP
     results.contact = edges[(n)].segment.start;                                                   \
     return (test)((n), closest_dist_squ, surface, edges, num_edges, sphere, results)
 
+// GUESSED NAME
 #define UPDATE_CLOSEST_VERTEX(n)                                                                  \
     xVec3 sphere_to_vert;                                                                         \
     xVec3Sub(sphere_to_vert, edges[(n)].segment.start, sphere.start);                             \

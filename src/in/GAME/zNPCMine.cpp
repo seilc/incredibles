@@ -47,7 +47,7 @@ namespace zNPC
 
     bool mine_alert::runnable(F32)
     {
-        mine* m = (mine*)owner; // GUESSED NAME
+        mine* m = (mine*)owner;
         if (m->get_target_dist() < m->getAlertRadius() && ZPLAYER->IsSwimming()) {
             return true;
         }
@@ -75,7 +75,7 @@ namespace zNPC
             owner->kill();
             return false;
         }
-        mine* m = (mine*)owner; // GUESSED NAME
+        mine* m = (mine*)owner;
         if (m->get_target_dist() < m->getAttackRadius() && m_bReady) {
             return true;
         }
@@ -88,7 +88,7 @@ namespace zNPC
 
     void mine_explode::enter_state(const behavior_implementation<common>*)
     {
-        mine* m = (mine*)owner; // GUESSED NAME
+        mine* m = (mine*)owner;
         ZPLAYER->Damage(zCombatDamageInfo(m, m->m_nAttackDamagePoints, zHS_GENERAL, zHT_GENERAL,
                                           m->get_target_dir() * 10.0f, xVec3::m_Null, xVec3::m_Null));
         set_state(mine::m_apszAnimName[2], 0.15f, NULL);
@@ -142,7 +142,7 @@ namespace zNPC
         common::debug_render();
         if (m_bDebugDrawActivateSphere) {
             xDrawSetColor(g_RED);
-            xSphere sphere = bound.sph; // GUESSED NAME
+            xSphere sphere = bound.sph;
             sphere.r = m_fAlertRadius;
             xDrawSphere(&sphere);
         }

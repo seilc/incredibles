@@ -12,7 +12,6 @@ static F32 slidelocktimer;
 
 namespace
 {
-    // GUESSED NAMES: args
     inline void zNormalizeMatrix(xMat4x3& mat)
     {
         mat.right *= 1000.0f;
@@ -23,7 +22,6 @@ namespace
         xVec3Normalize(&mat.at, &mat.at);
     }
 
-    // GUESSED NAMES: args
     inline void zOrthoNormalizeMatrix(xMat4x3& mat)
     {
         zNormalizeMatrix(mat);
@@ -32,7 +30,6 @@ namespace
         zNormalizeMatrix(mat);
     }
 
-    // GUESSED NAMES: args
     inline void xVec3_Reflection(xVec3& out, const xVec3& n, const xVec3& v)
     {
         out = n * -2.0f * xVec3Dot(&n, &v) + v;
@@ -55,7 +52,6 @@ void zSlideConstraints::Init()
     impulseScale = 0.0f;
 }
 
-// GUESSED NAMES: args, locals
 bool zSlide::Move(xEnt* ent, F32 dt, zActor* actor, S32&, bool)
 {
     bool hit = false;
@@ -222,7 +218,6 @@ bool zSlide::Move(xEnt* ent, F32 dt, zActor* actor, S32&, bool)
     return hit;
 }
 
-// GUESSED NAMES: args
 void zJumpOnSlide(xEnt* ent, zActor* actor)
 {
     actor->state = 2;
@@ -230,7 +225,6 @@ void zJumpOnSlide(xEnt* ent, zActor* actor)
     slidelocktimer = 0.2f;
 }
 
-// GUESSED NAMES: args, locals
 void zSlide::Update(xEnt* ent, F32 x, F32 z, F32, zActor* actor)
 {
     if (!steep) {

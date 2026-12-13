@@ -1006,7 +1006,7 @@ void hide_prompts()
     if (active.quit_box) active.quit_box->deactivate();
 }
 
-typedef bool(*trigger_callback)(const xtextbox::jot&);
+typedef bool(*trigger_callback)(const xtextbox::jot&); // GUESSED NAME
 
 inline bool trigger_jot(const xtextbox::jot& j)
 {

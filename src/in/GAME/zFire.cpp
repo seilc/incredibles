@@ -204,9 +204,9 @@ namespace zFire {
 }
 
 #if IN_JUL19
-#define MAX_IM_FLAMES 48
+#define MAX_IM_FLAMES 48 // GUESSED NAME
 #else
-#define MAX_IM_FLAMES 64
+#define MAX_IM_FLAMES 64 // GUESSED NAME
 #endif
 
 namespace {
@@ -233,7 +233,7 @@ namespace {
 #endif
 
 #if IN_JUL19
-        cb_flame_sphere_check(zFlame** found, U32 max_found, const xVec3& loc, F32 r, U32& total) : found(found), max_found(max_found), loc(&loc), r(r), total(total) {} // GUESSED NAME
+        cb_flame_sphere_check(zFlame** found, U32 max_found, const xVec3& loc, F32 r, U32& total) : found(found), max_found(max_found), loc(&loc), r(r), total(total) {}
 #else
         cb_flame_sphere_check(zFlame** found, U32 max_found, const xVec3& loc, F32 r) : found(found), max_found(max_found), loc(&loc), r(r), total(0) {}
 #endif
@@ -786,7 +786,7 @@ namespace zFire {
         }
 
         S32 min_alpha = xFXHighDynamicRangeGetBackgroundGlow();
-        xColor color = g_WHITE; // GUESSED NAME
+        xColor color = g_WHITE;
         if (tweak::brightness > min_alpha) {
             xFXHighDynamicRangeBrighten(true);
             color.a = tweak::brightness;
@@ -808,7 +808,7 @@ namespace zFire {
             F32 ux, uy, uz;
             const F32 px = flame->mat.pos.x, py = flame->mat.pos.y, pz = flame->mat.pos.z;
             xVec3 at = { flame->mat.pos.x - cam_mat.pos.x, flame->mat.pos.y - cam_mat.pos.y, flame->mat.pos.z - cam_mat.pos.z };
-            xVec3 right; // GUESSED NAME
+            xVec3 right;
             xVec3 up;
             right.cross(flame->mat.up, at);
             right.right_normalize();
@@ -856,8 +856,8 @@ namespace zFire {
             set_vert(*floor_vert++, ux + (px - hrx), uy + (py - hry), uz + (pz - hrz), u1, v0, color);
         }
 
-        RwImVertexIndex* begin_face_index = gRenderBuffer.m_index; // GUESSED NAME
-        RwImVertexIndex* begin_floor_index = begin_face_index + im_flames_size * 6; // GUESSED NAME
+        RwImVertexIndex* begin_face_index = gRenderBuffer.m_index;
+        RwImVertexIndex* begin_floor_index = begin_face_index + im_flames_size * 6;
         RwImVertexIndex* end_face_index = begin_face_index + im_flames_size * 6;
         RwImVertexIndex* face_index = begin_face_index;
         RwImVertexIndex* floor_index = end_face_index;
@@ -1406,7 +1406,7 @@ namespace zFire {
     {
         if (!max_found) return 0;
 #if IN_JUL19
-        U32 total = 0; // GUESSED NAME
+        U32 total = 0;
         cb_flame_sphere_check cb(found, max_found, loc, r, total);
 #else
         cb_flame_sphere_check cb(found, max_found, loc, r);

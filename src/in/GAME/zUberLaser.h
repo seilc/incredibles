@@ -26,6 +26,7 @@ public:
     static void handle_event(xBase*, xBase* to, U32 event, const F32*, xBase* widget_param, U32);
 };
 
+// GUESSED NAMES
 #define MAX_UBER_LASERS 5
 #define MAX_UBER_LASER_TRAILS 40
 

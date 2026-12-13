@@ -12,6 +12,7 @@
 
 #include <string.h>
 
+// GUESSED NAMES
 #define DEFAULT_SPHERE_EMITTERS_MAX 16
 #define DEFAULT_FRAG_ASSET_MAX 32
 

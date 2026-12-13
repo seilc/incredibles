@@ -12,7 +12,7 @@ namespace zNPC
     struct run_stream : npc_move
     {
 #if !IN_JUL19
-        bool attacking;
+        bool attacking; // GUESSED NAME
 #endif
         F32 current_attack_time;
         F32 attack_time;

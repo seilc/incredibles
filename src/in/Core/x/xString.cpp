@@ -5,7 +5,7 @@
 
 #include <stdlib.h>
 
-#define CHAR_MAP_SIZE 32
+#define CHAR_MAP_SIZE 32 // GUESSED NAME
 
 U32 xStrHash(const char* str)
 {
@@ -367,6 +367,7 @@ U32 atox(const substr& s, size_t& read_size)
     return total;
 }
 
+// GUESSED NAME
 #define FIND_CHAR_LOOP(cond)                                                                      \
     for (S32 i = s.size; i > 0 && *p != '\0'; --i, ++p) {                                         \
         char c = *p;                                                                              \

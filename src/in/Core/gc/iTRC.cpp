@@ -454,7 +454,6 @@ void ROMFont::SwapBuffers()
 }
 
 #if IN_JUL19
-// GUESSED NAMES: args
 void ROMFont::DrawCell(S32 x, S32 y, S32 tx, S32 ty)
 {
     S16 posLeft = x;
@@ -540,8 +539,8 @@ s32 ROMFont::DrawString(S32 x, S32 y, char* string)
 {
 #if IN_JUL19
     s32 xLetter = 0;
-    void* image; // GUESSED NAME
-    s32 cellX, cellY; // GUESSED NAMES
+    void* image;
+    s32 cellX, cellY;
 #else
     s32 xLetter = x;
 #endif
@@ -570,8 +569,8 @@ s32 ROMFont::GetWidth(char* string)
 {
     s32 cx = 0;
 #if IN_JUL19
-    void* image; // GUESSED NAME
-    s32 cellX, cellY; // GUESSED NAMES
+    void* image;
+    s32 cellX, cellY;
 #endif
     s32 width;
 

@@ -26,13 +26,14 @@
 
 #include <string.h>
 
-#define MAX_LIGHTNING 80
+#define MAX_LIGHTNING 80 // GUESSED NAME
 #define MAX_LIGHTNING_POINTS 100
 #define LFUNC_PERIOD 10
 #if IN_JUL19
 #define MAX_LIGHTNING_PARTICLES 80 // GUESSED NAME
 #endif
 
+// GUESSED NAME
 #define LIGHTNING_FDIFF_INIT(name, idx, scale)                                                                                                      \
     F32 name, name##B, name##C, name##D, name##End;                                                                                                 \
     {                                                                                                                                               \
@@ -44,6 +45,7 @@
         name##End = _scl * (l->weightParam[(idx)] + l->weightParam[(idx) + 1] + l->weightParam[(idx) + 2] + l->weightParam[(idx) + 3]);             \
     }
 
+// GUESSED NAME
 #define LIGHTNING_FDIFF_STEP(name)              \
     name += name##B;                            \
     name##B += name##C;                         \
@@ -774,7 +776,6 @@ static void zLightningFunc_Render(zLightning* l)
 }
 
 #if IN_JUL19
-// GUESSED NAMES: args
 static void LightningIm3DRenderStrip(RwIm3DVertex* verts, U32 numVerts)
 {
     RwIm3DTransform(verts, numVerts, (RwMatrix*)&g_I3, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);

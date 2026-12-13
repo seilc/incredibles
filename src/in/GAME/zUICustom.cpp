@@ -503,7 +503,6 @@ bool zUICustomStatBox::create_stats_buffer(F32 dt)
 }
 
 #if IN_JUL19
-// GUESSED NAMES: args, locals
 void zUICustomStatBox::create_percent_killed(char* temp, S32 index, F32 dt)
 {
     F32 total = MAX(1.0f, stats::get("Created"));
@@ -519,10 +518,8 @@ void zUICustomStatBox::create_percent_killed(char* temp, S32 index, F32 dt)
     sprintf(temp, "%.0f", 100.0f * percent);
 }
 
-// GUESSED NAMES: args, locals
 void zUICustomStatBox::create_stat(const char* stat_string, F32 rate, char* temp, S32 index, F32 dt)
 #else
-// GUESSED NAMES: args
 void zUICustomStatBox::create_stat(F32 value, F32 rate, char* temp, S32 index, F32 dt)
 #endif
 {
@@ -545,7 +542,6 @@ void zUICustomStatBox::create_stat(F32 value, F32 rate, char* temp, S32 index, F
 }
 
 #if !IN_JUL19
-// GUESSED NAMES: args
 void zUICustomStatBox::create_stat(const char* stat_string, F32 rate, char* temp, S32 index, F32 dt)
 {
     create_stat(stats::get(stat_string), rate, temp, index, dt);
@@ -579,7 +575,6 @@ void zUICustomStatBox::create_time(const char* stat_string, char* temp, S32 inde
     }
 }
 
-// GUESSED NAMES: args, locals
 void zUICustomStatBox::create_combo_name(char* temp, S32, F32)
 {
     S32 level = stats::get("Combo Level");
@@ -591,7 +586,6 @@ void zUICustomStatBox::create_combo_name(char* temp, S32, F32)
     cont = true;
 }
 
-// GUESSED NAMES: args, locals
 void zUICustomStatBox::create_hit_percentage(char* temp, S32 index, F32 dt)
 {
     F32 total = MAX(1.0f, stats::get("Normal Attacks") + stats::get("Incredi Moves"));
@@ -607,7 +601,6 @@ void zUICustomStatBox::create_hit_percentage(char* temp, S32 index, F32 dt)
     sprintf(temp, "%.0f", 100.0f * percent);
 }
 
-// GUESSED NAMES: args, locals
 void zUICustomStatBox::throw_hit_percentage(char* temp, S32 index, F32 dt)
 {
     F32 total = MAX(1.0f, stats::get("Throws"));

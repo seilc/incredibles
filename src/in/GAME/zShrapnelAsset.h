@@ -7,6 +7,7 @@ struct zFrag;
 struct zFragAsset;
 struct zShrapnelAsset;
 
+// GUESSED NAMES
 typedef void (*zShrapnelFragCallback)(zFrag*, zFragAsset*);
 typedef void (*zShrapnelInitCallback)(zShrapnelAsset*, xModelInstance*, xVec3*, zShrapnelFragCallback);
 

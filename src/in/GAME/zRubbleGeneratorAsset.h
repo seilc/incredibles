@@ -12,6 +12,7 @@ enum zRubbleLandType
 };
 
 // zRubbleGeneratorAsset::flags
+// GUESSED NAMES
 #define k_ZRUBBLEGENERATORASSET_START_ON 0x1
 #define k_ZRUBBLEGENERATORASSET_INITIAL_GENERATION 0x2
 

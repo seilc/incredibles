@@ -84,7 +84,6 @@ namespace {
 }
 
 #if IN_JUL19
-// GUESSED NAMES: detect_initial_penetration
 xSweptSphere::xSweptSphere(const xVec3& start, const xVec3& end, F32 radius, bool detect_initial_penetration)
 {
     xSweptSpherePrepare(this, &start, &end, radius, detect_initial_penetration);
@@ -157,7 +156,6 @@ void xSweptSpherePrepare(xSweptSphere& sws, const xVec3& start, const xVec3& dir
 }
 
 #if IN_JUL19
-// GUESSED NAMES: detect_initial_penetration
 void xSweptSpherePrepare(xSweptSphere* sws, const xVec3* start, const xVec3* end, F32 radius, bool detect_initial_penetration)
 #else
 void xSweptSpherePrepare(xSweptSphere* sws, const xVec3* start, const xVec3* end, F32 radius)
@@ -525,6 +523,7 @@ struct RpCollSectorCapsuleIt
     RpCollSectorLineItNodeInfo* curr;
 };
 
+// GUESSED NAME
 #define _rpCollCapsuleIntervalTestMacro(_result, _start, _end, _inf, _sup, _radius, _pa, _pb)     \
 MACRO_START                                                                                       \
 {                                                                                                 \
@@ -549,6 +548,7 @@ MACRO_START                                                                     
 }                                                                                                 \
 MACRO_STOP
 
+// GUESSED NAME
 #define _rpCollCapsuleBBoxTestMacro(_result, _line, _bb, _radius, _pa, _pb)                                                                         \
 MACRO_START                                                                                                                                         \
 {                                                                                                                                                   \
@@ -572,6 +572,7 @@ MACRO_STOP
     }                                                                                             \
 }
 
+// GUESSED NAME
 #define _rpCollCapsuleItInitMacro(_it, _root, _line, _radius, _pa, _pb)                           \
 MACRO_START                                                                                       \
 {                                                                                                 \
@@ -1092,6 +1093,7 @@ static void SweptSphereHitsEntCB(xScene*, xRay3* ray, xQCData* qcd, xEnt* ent, v
 #endif
 }
 
+// GUESSED NAME
 #define xSweptSphereInitRay(ray, sws)                                                             \
 MACRO_START                                                                                       \
 {                                                                                                 \

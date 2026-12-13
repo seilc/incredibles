@@ -49,6 +49,7 @@ void zParticleFXCommon_EmitEnergyPulse(F32 num_particles, const xVec3& pos, cons
     energy_pulse_system.Emit(num_particles, emit_state);
 }
 
+// GUESSED NAMES
 typedef zParticlePoolType<ptank_pool__pos_color_size, zParticleBase> pos_color_size_particle;
 typedef zParticleRadiusPercent<pos_color_size_particle> radius_percent_particle;
 
@@ -85,7 +86,7 @@ void zParticleFXCommon_EmitRubble(F32 num_particles, const xVec3& pos, const xVe
     rubble_system.Emit(num_particles, emit_state);
 }
 
-typedef zParticleMoverLinearVel<radius_percent_particle> linear_vel_particle;
+typedef zParticleMoverLinearVel<radius_percent_particle> linear_vel_particle; // GUESSED NAME
 
 class FlameConeSystem : public RegisterOnFirstEmitSystem<zParticleEmitterConeVolume<zParticleColorToBlackFadeOut<linear_vel_particle> >, FlameConeSystem>
 {

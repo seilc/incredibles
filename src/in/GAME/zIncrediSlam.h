@@ -15,6 +15,7 @@ namespace xRumble {
 struct effect;
 }
 
+// GUESSED NAMES
 #define INCREDISLAM_MAX_WAVES 3
 #define INCREDISLAM_WAVE_LAYERS 9
 #define INCREDISLAM_LAYER_POINTS 20

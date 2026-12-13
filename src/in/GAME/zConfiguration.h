@@ -17,7 +17,7 @@ typedef enum _PLAYER_ENUM
     INCREDI_BALL,
     VIOLET,
     PLAYER_COUNT
-} PLAYER_ENUM;
+} PLAYER_ENUM; // GUESSED NAME
 
 U32 zConfig_getPlayerEnumIdx(U32 _player_tag);
 void zConfig_setScenePlayer_MapEntry_Fixed(U32 sceneID, U32 _player_tag, U32 idx);

@@ -16,7 +16,7 @@ struct zFrozoneIceRecordEntry
 };
 
 // cinfx_frobridge_context::flags
-#define CINFX_FROBRIDGE_KEEP_ACTIVE (1<<0)
+#define CINFX_FROBRIDGE_KEEP_ACTIVE (1<<0) // GUESSED NAME
 
 struct cinfx_frobridge_context
 {

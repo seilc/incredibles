@@ -180,6 +180,7 @@ public:
     virtual void Register() = 0;
 };
 
+// GUESSED NAME
 #define zPARTICLESYSTEM_REGISTER_NAMED(src_blend, dst_blend, flags, context, texture)             \
     RegisterOnFirstEmitSystem::Register((src_blend), (dst_blend), (flags), (context), (texture))
 

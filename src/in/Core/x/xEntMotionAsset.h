@@ -3,8 +3,9 @@
 
 #include "xVec3.h"
 
-enum xEntMotionType
+enum xEntMotionType // GUESSED NAME
 {
+    // GUESSED NAMES, except k_XENTMOTIONTYPE_SPLINE, k_XENTMOTIONTYPE_MP, k_XENTMOTIONTYPE_MECH
     k_XENTMOTIONTYPE_ER,
     k_XENTMOTIONTYPE_ORBIT,
     k_XENTMOTIONTYPE_SPLINE,
@@ -15,6 +16,7 @@ enum xEntMotionType
 };
 
 // xEntMotionAsset::ent_motion_flags; xEntMotion::ent_motion_flags
+// GUESSED NAMES
 enum xEntMotionFlags
 {
     k_XENTMOTION_ORIENT = 0x1,
@@ -23,8 +25,9 @@ enum xEntMotionFlags
 };
 
 // xEntMotionMPData::flags
-#define k_XENTMOTIONMP_STOP_AT_END 0x1
+#define k_XENTMOTIONMP_STOP_AT_END 0x1 // GUESSED NAME
 
+// GUESSED NAMES
 enum xEntMotionMechType
 {
     k_XENTMOTIONMECH_SLIDE,
@@ -37,7 +40,7 @@ enum xEntMotionMechType
 };
 
 // xEntMotionMechData::flags
-enum xEntMotionMechFlags
+enum xEntMotionMechFlags // GUESSED NAME
 {
     k_XENTMOTIONMECH_RETURNS = 0x1,
     k_XENTMOTIONMECH_ONCE = 0x2

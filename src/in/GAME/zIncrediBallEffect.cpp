@@ -213,6 +213,7 @@ namespace {
         energy_raster = !texture ? NULL : RwTextureGetRaster(texture);
     }
 
+// GUESSED NAME
 #define WAVE_STEP(sum)                          \
     val = d * (A * (sum) + B * *M0 - *M1);      \
     *M1 = val

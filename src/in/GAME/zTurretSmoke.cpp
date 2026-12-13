@@ -9,7 +9,7 @@
 #include "xString.h"
 #include "xstransvc.h"
 
-#define SMOKE_PARTICLE_LIFE 1.9f
+#define SMOKE_PARTICLE_LIFE 1.9f // GUESSED NAME
 
 RwTexture* zTurretSmokeSystem::texture;
 

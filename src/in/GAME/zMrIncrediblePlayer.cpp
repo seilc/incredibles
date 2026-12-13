@@ -484,7 +484,7 @@ void zMrIncrediblePlayer::Update(F32 dt)
 {
     zCommonPlayer::Update(dt);
 #if IN_JUL19
-    U32 animCode = 0; // GUESSED NAME
+    U32 animCode = 0;
     if (carry.grabbed && carry.grabbedModelID) {
         animCode = zThrowableSystemGetAnimCode(carry.grabbedModelID);
     }
@@ -817,7 +817,6 @@ void zMrIncrediblePlayer::Move(xScene* s, F32 dt, xEntFrame* frame)
                 slideCam->prev_tgt_pos = this->frame->mat.pos;
             }
 
-            // GUESSED NAMES
             F32 angle, mag;
             DampenControls(&angle, &mag, px, pz, dt);
             F32 velx = 0.0f, velz = 0.0f;
@@ -939,7 +938,7 @@ void zMrIncrediblePlayer::AbsControl(F32 x, F32 z, F32 dt)
 
 #if IN_JUL19
     if (globals.player.SlideTrackSliding & 0x2) {
-        S32 unused = 0; // GUESSED NAME
+        S32 unused = 0;
         slide.Move(this, dt, &actor, unused, false);
     }
 #endif
@@ -2065,7 +2064,7 @@ void zMrIncrediblePlayer::Update_GrabObject(F32 dt)
 
             if (carry.orientToPlayer) {
 #if IN_JUL19
-                xQuat endQuat; // GUESSED NAME
+                xQuat endQuat;
                 xQuat orient;
                 endQuat.s = 1.0f;
                 endQuat.v.x = endQuat.v.y = endQuat.v.z = 0.0f;
@@ -2339,7 +2338,7 @@ bool zMrIncrediblePlayer::SwitchZipLine(const xVec3&, const xVec3& direction)
         F32 distance;
         U32 size;
         F32 u;
-        x::NURBS* spline = (x::NURBS*)xSTFindAsset(zipline->asset->startSplineID, &size); // GUESSED NAME
+        x::NURBS* spline = (x::NURBS*)xSTFindAsset(zipline->asset->startSplineID, &size);
         xVec3 point = spline->project_point(zip.position, &u, &distance, HUGE);
 #else
         if (!zipline->enabled || zipline == zipLine || zipline->asset->spline == zipLine->asset->spline) {
@@ -2376,7 +2375,7 @@ zZipLine* zMrIncrediblePlayer::ZipLineCheck()
 
 #if IN_JUL19
     zScene* zsc = (zScene*)sc;
-    const xVec3* center = xEntGetCenter(this); // GUESSED NAME
+    const xVec3* center = xEntGetCenter(this);
 #else
     xVec3 handPos;
     GetBonePos(&handPos, 29, &xVec3::m_Null, (xMat4x3*)model->Mat);
@@ -2552,7 +2551,6 @@ void zMrIncrediblePlayer::Update_Slide(F32 dt)
             actor.state = 1;
         }
 
-        // GUESSED NAMES
         F32 x = 1.0f + globals.pad0->analog1.x / 128.0f;
         x_lean += dt * (4.0f * (MAX(0.0f, MIN(x, 2.0f)) - x_lean));
         F32 y = 1.0f + globals.pad0->analog1.y / 128.0f;
@@ -2671,7 +2669,6 @@ void zMrIncrediblePlayer::Update_ZipLineStateInitDeath(F32 dt)
 
 #if IN_JUL19
     if (zip.buddy) {
-        // GUESSED NAMES
         xVec3 bonePos;
         bonePos.m_RwV3d = model->Mat[6].pos;
         xMat3x3RMulVec(&bonePos, (xMat3x3*)model->Mat, &bonePos);
@@ -3540,8 +3537,8 @@ bool zMrIncrediblePlayer::IsCollisionSwimmable() const
     return false;
 }
 
-#define MAX_CARRY_OBJECTS 32
-#define MAX_THROW_TARGETS 32
+#define MAX_CARRY_OBJECTS 32 // GUESSED NAME
+#define MAX_THROW_TARGETS 32 // GUESSED NAME
 
 class grab_collide_callback
 {
@@ -5012,7 +5009,7 @@ U32 zMrIncrediblePlayer::SwimFallEnterCB(xAnimTransition* tran, xAnimSingle* ani
     InitMoveSupression(1, 0.2f, 0.1f);
     InitMoveSupression(2, 0.7f, 1.0f);
 #if IN_JUL19
-    xVec3 pos = xEntGetFrame(this)->pos; // GUESSED NAME
+    xVec3 pos = xEntGetFrame(this)->pos;
     pos.y += 0.075f;
     zSplashEmit(swimFallEnterSplashType, pos);
     xSndMgrPlay(hGroupSwimSplashBig, 0, NULL);
@@ -5958,7 +5955,7 @@ U32 zMrIncrediblePlayer::HandHurtCheck(xAnimTransition* tran, xAnimSingle* anim)
 #if IN_JUL19
 void zMrIncrediblePlayer::GrabBeforeEnter(xAnimPlay* play, xAnimState* state)
 {
-    U32 animCode; // GUESSED NAME
+    U32 animCode;
     if (IsStaticCarry(carry.grabbed)) {
         animCode = zThrowableSystemGetAnimCode(carry.grabbedModelID);
     } else {

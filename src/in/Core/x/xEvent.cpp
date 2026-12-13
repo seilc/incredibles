@@ -26,6 +26,7 @@ void zEntEvent(U32 toID, U32 toEvent)
 #ifndef NO_HACKS
 #pragma push
 #pragma force_active off
+// GUESSED NAME
 static void hack_unused_function()
 {
     zEntEvent((xBase*)NULL, 0, (const F32*)NULL);

@@ -4,7 +4,7 @@
 #include "xCollideSweptSphere.h"
 #include "zNPCNavigationMesh.h"
 
-#define MAX_TRIANGLES 5000
+#define MAX_TRIANGLES 5000 // GUESSED NAME
 
 namespace zDash
 {

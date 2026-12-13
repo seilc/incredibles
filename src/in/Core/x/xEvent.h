@@ -300,7 +300,7 @@ enum en_xEventTags
     eEventDispatcher_FadeOut,
     eEventSetRain,
     eEventSetSnow,
-    eEventScriptNoOp,
+    eEventScriptNoOp, // GUESSED NAME
     eEventScriptReset,
     eEventWaitForInput,
     eEventPlayMovie,
@@ -572,13 +572,14 @@ enum en_xEventTags
     eEventKaboomStop,
     eEventNPCAttack,
     eEventNPCDefend,
-    eEventTrainSetSpeed,
+    eEventTrainSetSpeed, // GUESSED NAME
     eEventTrainJunctOut1,
     eEventTrainJunctOut2,
-    eEventTrainJunctToggle,
+    eEventTrainJunctToggle, // GUESSED NAME
     eEventTrainJunctPassed,
     eEventTrainCarDetach,
     eEventTrainCarExplode,
+    // GUESSED NAMES
     eEventXboxInitializeNETAPI,
     eEventXboxUpdateConnection,
     eEventXboxUpdateOnlineTask,
@@ -594,6 +595,7 @@ enum en_xEventTags
     eEventXboxNoContentIsInstalled,
     eEventXboxNoNewContentIsAvailable,
     eEventXboxNewContentIsAvailable,
+
     eEventSceneEnableDraw,
     eEventSceneDisableDraw,
     eEventLightningStart,
@@ -602,10 +604,10 @@ enum en_xEventTags
     eEventStaticCameraStart,
     eEventStaticCameraEnd,
     eEventSetCameraStartOrientation,
-    eEventNPCSetMovePointPath,
-    eEventNPCScareBegin,
-    eEventNPCScareSkip,
-    eEventNPCSetMovePointGroup,
+    eEventNPCSetMovePointPath, // GUESSED NAME
+    eEventNPCScareBegin, // GUESSED NAME
+    eEventNPCScareSkip, // GUESSED NAME
+    eEventNPCSetMovePointGroup, // GUESSED NAME
     eEventVentSetStateIdle,
     eEventVentSetStateWarn,
     eEventVentSetStateDamage,
@@ -633,31 +635,31 @@ enum en_xEventTags
     eEventEnableRestore,
     eEventDisableRestore,
     eEventNPCSpawn,
-    eEventNPCSpawnDone,
+    eEventNPCSpawnDone, // GUESSED NAME
     eEventSpawnedNPCKilled,
     eEventSpawnedNPCNoHealth,
-    eEventSpawnedNPCsAllKilled,
-    eEventSpawnedNPCsAllNoHealth,
-    eEventSetDashTimer,
+    eEventSpawnedNPCsAllKilled, // GUESSED NAME
+    eEventSpawnedNPCsAllNoHealth, // GUESSED NAME
+    eEventSetDashTimer, // GUESSED NAME
     eEventDashNotOutOfTime,
     eEventDashOutOfTime,
     eEventForceSceneReset,
     eEventNPCActive,
     eEventNPCInactive,
-    eEventDuplicatorActivate,
-    eEventDuplicatorDeactivate,
+    eEventDuplicatorActivate, // GUESSED NAME
+    eEventDuplicatorDeactivate, // GUESSED NAME
     eEventDashEnterTunnel,
     eEventDashExitTunnel,
     eEventStopRumbleEffect,
     eEventDashChaseLasersOn,
     eEventDashChaseLasersOff,
-    eEventRandomJumpOnSpawn,
-    eEventHitPatrickCartwheel,
+    eEventRandomJumpOnSpawn, // GUESSED NAME
+    eEventHitPatrickCartwheel, // GUESSED NAME
     eEventUIVisible_FocusOn_Select,
     eEventUIFocusOff_Unselect_Invisible,
     eEventCopyReference,
-    eEventUIMotionInFinished,
-    eEventUIMotionOutFinished,
+    eEventUIMotionInFinished, // GUESSED NAME
+    eEventUIMotionOutFinished, // GUESSED NAME
     eEventUISignalActivateScreen,
     eEventUISignalDeactivateScreen,
     eEventUISignalActivatedScreen,
@@ -680,13 +682,13 @@ enum en_xEventTags
     eEventNPCFightDefault,
     eEventCameraCollidePartial,
     eEventMusicTempSong,
-    eEventEvaluateCounterValue,
+    eEventEvaluateCounterValue, // GUESSED NAME
     eEventCount0,
-    eEventRotateToAbsoluteX,
-    eEventRotateToAbsoluteY,
-    eEventRotateToAbsoluteZ,
-    eEventPlayTriggerAnimation,
-    eEventTriggeredAnimationDone,
+    eEventRotateToAbsoluteX, // GUESSED NAME
+    eEventRotateToAbsoluteY, // GUESSED NAME
+    eEventRotateToAbsoluteZ, // GUESSED NAME
+    eEventPlayTriggerAnimation, // GUESSED NAME
+    eEventTriggeredAnimationDone, // GUESSED NAME
     eEventUISignalMore,
     eEventUISignalNoMore,
     eEventUISignalLess,
@@ -699,15 +701,15 @@ enum en_xEventTags
     eEventUnfreezePlayer,
     eEventUISignalMapStart,
     eEventUISignalMapEnd,
-    eEventTranslateToAbsoluteX,
-    eEventTranslateToAbsoluteY,
-    eEventTranslateToAbsoluteZ,
+    eEventTranslateToAbsoluteX, // GUESSED NAME
+    eEventTranslateToAbsoluteY, // GUESSED NAME
+    eEventTranslateToAbsoluteZ, // GUESSED NAME
     eEventJSPVisibilityIncrement,
     eEventJSPVisibilityDecrement,
     eEventEnterCamera,
     eEventExitCamera,
     eEventPadPressE,
-    eEventDashSetJumpParameters,
+    eEventDashSetJumpParameters, // GUESSED NAME
     eEventViperFacePlayer,
     eEventViperFaceMovement,
     eEventRequestStart,
@@ -723,19 +725,19 @@ enum en_xEventTags
     eEventMusicTempSongStop,
     eEventNPCScrambleActionBegin,
     eEventNPCScrambleAlert,
-    eEventNPCTurretSetAttackRadius,
+    eEventNPCTurretSetAttackRadius, // GUESSED NAME
     eEventGooFreezeStart,
     eEventGooMeltStart,
     eEventNPCNotice,
     eEventBossStageSet,
     eEventBossStageBegan,
     eEventBossStageEnded,
-    eEventBossStageABegan,
-    eEventBossStageAEnded,
-    eEventBossStageBBegan,
-    eEventBossStageBEnded,
-    eEventBossStageCBegan,
-    eEventBossStageCEnded,
+    eEventBossStageABegan, // GUESSED NAME
+    eEventBossStageAEnded, // GUESSED NAME
+    eEventBossStageBBegan, // GUESSED NAME
+    eEventBossStageBEnded, // GUESSED NAME
+    eEventBossStageCBegan, // GUESSED NAME
+    eEventBossStageCEnded, // GUESSED NAME
     eEventVisibilityCullOn,
     eEventVisibilityCullOff,
     eEventRBandCameraStart,
@@ -747,8 +749,8 @@ enum en_xEventTags
     eEventFlamethrowerSetLength,
     eEventNPCTakeNoDamageOn,
     eEventNPCTakeNoDamageOff,
-    eEventStartStaticCAMFOVFilter,
-    eEventRestoreStaticCAMFOV,
+    eEventStartStaticCAMFOVFilter, // GUESSED NAME
+    eEventRestoreStaticCAMFOV, // GUESSED NAME
     eEventUIXboxDemoExitToLauncher,
     eEventSpawn,
     eEventSpawned,
@@ -761,9 +763,9 @@ enum en_xEventTags
     eEventOpenBonus,
     eEventFlagLevel,
     eEventLevelEnd,
-    eEventGetLocalContent,
+    eEventGetLocalContent, // GUESSED NAME
     eEventDispatcher_PauseGame_Safe,
-    eEventOverrideFrequency,
+    eEventOverrideFrequency, // GUESSED NAME
     eEventResetFrequency,
     eEventSetShotDelay,
     eEventSetShotsInGroup,
@@ -774,19 +776,19 @@ enum en_xEventTags
     eEventDispatcher_UserSelectionReset,
     eEventSetAsBounceBack,
     eEventUIResetUnlockables,
-    eEventUISysMsgWaitResponse,
-    eEventUISysMsgWaitConfirm,
-    eEventUISysMsgConfirm,
-    eEventUISysMsgAccept,
-    eEventUISysMsgDecline,
-    eEventSetAsNotBounceBack,
+    eEventUISysMsgWaitResponse, // GUESSED NAME
+    eEventUISysMsgWaitConfirm, // GUESSED NAME
+    eEventUISysMsgConfirm, // GUESSED NAME
+    eEventUISysMsgAccept, // GUESSED NAME
+    eEventUISysMsgDecline, // GUESSED NAME
+    eEventSetAsNotBounceBack, // GUESSED NAME
     eEventDispatcher_PauseGame,
     eEventPattyWagonStartEngine,
     eEventPattyWagonStopEngine,
-    eEventBubbleSpawnOn,
-    eEventBubbleSpawnOff,
-    eEventXBLiveToggleSignIn,
-    eEventXBLineManageFriends,
+    eEventBubbleSpawnOn, // GUESSED NAME
+    eEventBubbleSpawnOff, // GUESSED NAME
+    eEventXBLiveToggleSignIn, // GUESSED NAME
+    eEventXBLineManageFriends, // GUESSED NAME
     eEventApplyOnResetOn,
     eEventApplyOnResetOff,
     eEventSnapTo,
@@ -798,23 +800,23 @@ enum en_xEventTags
     eEventUIGetBattleScenes,
     eEventUIBattleScenesAvailable,
     eEventUIBattleScenesNotAvailable,
-    eEventXBLiveToggleAppearOnline,
-    eEventUIReturnToPreviousScreen,
-    eEventUIEmptyEvent,
+    eEventXBLiveToggleAppearOnline, // GUESSED NAME
+    eEventUIReturnToPreviousScreen, // GUESSED NAME
+    eEventUIEmptyEvent, // GUESSED NAME
     eEventDispatcher_SubtitlesOn,
     eEventDispatcher_SubtitlesOff,
     eEventUISetBoxMapping,
-    eEventPlayerEjected,
+    eEventPlayerEjected, // GUESSED NAME
     eEventDamagePlayer,
     eEventFirstHealthPickup,
     eEventTokenPickupComplete,
     eEventDispatcher_LoadSavePromptDead,
     eEventUIFlipVisibility,
-    eEventXBLiveRebootToDashboard,
+    eEventXBLiveRebootToDashboard, // GUESSED NAME
     eEventFirstPowerupPoint,
-    eEventUIIsBattleScene,
-    eEventUIBattleSceneYes,
-    eEventUIBattleSceneNo,
+    eEventUIIsBattleScene, // GUESSED NAME
+    eEventUIBattleSceneYes, // GUESSED NAME
+    eEventUIBattleSceneNo, // GUESSED NAME
     eEventUILock,
     eEventUIUnlock,
     eEventDrivenbyOff,

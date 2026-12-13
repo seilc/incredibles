@@ -249,6 +249,7 @@ void xLine3LineMinDist(const xVec3* p1, const xVec3* p2, const xVec3* q1, const 
     u = fT;
 }
 
+// GUESSED NAME
 #define xDIST2(ax, ay, az, bx, by, bz, outlen)                                                    \
 do {                                                                                              \
     F32 dx__ = (ax) - (bx);                                                                       \
@@ -1446,6 +1447,7 @@ void xMat3x3RMulRotY(xMat3x3* o, const xMat3x3* m, F32 t)
     }
 }
 
+// GUESSED NAME
 #define xSWAPF(a, b)                            \
 do {                                            \
     F32 temp = (a);                             \

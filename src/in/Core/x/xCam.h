@@ -526,6 +526,7 @@ inline xCamOrientEuler& xCamBlend::convert(const xCam& cam, xCamOrientEuler& c) 
     }
 }
 
+// GUESSED NAMES
 #define MAX_OWNED_CAMS 32
 #define MAX_BLEND_CAMS 4
 

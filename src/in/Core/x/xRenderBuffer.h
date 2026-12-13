@@ -3,6 +3,7 @@
 
 #include "xMath3.h"
 
+// GUESSED NAMES
 #define IRENDER_NUM_INDEX 960
 #define IRENDER_NUM_VERTEX 480
 #define IRENDER_NUM_VERTEXTZ 480
@@ -12,7 +13,7 @@ typedef struct tagiRenderArrays
     U16 m_index[IRENDER_NUM_INDEX];
     RwIm3DVertex m_vertex[IRENDER_NUM_VERTEX];
     F32 m_vertexTZ[IRENDER_NUM_VERTEXTZ];
-} iRenderArrays;
+} iRenderArrays; // GUESSED NAME
 
 typedef struct tagiRenderInput
 {
@@ -27,7 +28,7 @@ typedef struct tagiRenderInput
     xMat4x3 m_camViewMatrix;
     xVec4 m_camViewR;
     xVec4 m_camViewU;
-} iRenderInput;
+} iRenderInput; // GUESSED NAME
 
 extern iRenderArrays gRenderArr;
 extern iRenderInput gRenderBuffer;

@@ -16,11 +16,11 @@ struct zThrowableSystemTarget
     bool lobAtMe;
 };
 
-typedef U32 (*zThrowableCollideCallback)(xEnt*, xEnt*, const xVec3*, const xVec3*, void*);
+typedef U32 (*zThrowableCollideCallback)(xEnt*, xEnt*, const xVec3*, const xVec3*, void*); // GUESSED NAME
 #if IN_JUL19
-typedef U32 (*zThrowableDestroyCallback)(xEnt*, void*);
+typedef U32 (*zThrowableDestroyCallback)(xEnt*, void*); // GUESSED NAME
 #else
-typedef U32 (*zThrowableDestroyCallback)(xEnt*, void*, bool);
+typedef U32 (*zThrowableDestroyCallback)(xEnt*, void*, bool); // GUESSED NAME
 #endif
 
 struct zThrowableProperty

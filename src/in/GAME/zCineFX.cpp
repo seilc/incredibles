@@ -15,7 +15,7 @@
 
 #include <string.h>
 
-#define MAX_CUTMAP 64
+#define MAX_CUTMAP 64 // GUESSED NAME
 
 struct NCINBeNosey : XCSNNosey
 {

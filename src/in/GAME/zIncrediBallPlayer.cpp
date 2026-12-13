@@ -492,7 +492,7 @@ namespace zIncrediBall
             if (speed > 0.1f || owner->GetFloorNormal().y < 0.9f) {
                 xVec3 gravity_force = { 0.0f, -4.5f, 0.0f };
 #endif
-                F32 d = owner->GetFloorNormal().dot(gravity_force); // GUESSED NAME
+                F32 d = owner->GetFloorNormal().dot(gravity_force);
                 xVec3 c = gravity_force - owner->GetFloorNormal() * d;
 #if IN_JUL19
                 velocity += c * 4.0f * dt;

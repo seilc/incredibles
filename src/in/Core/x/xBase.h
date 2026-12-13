@@ -7,7 +7,7 @@
 
 struct xBase;
 
-typedef void(*xBaseEventCallback)(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
+typedef void(*xBaseEventCallback)(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID); // GUESSED NAME
 
 struct xBase
 {
@@ -20,6 +20,7 @@ struct xBase
 };
 
 // xBase::baseFlags
+// GUESSED NAMES, except k_XBASE_IS_ENTITY, k_XBASE_IS_NPC
 #define k_XBASE_IS_ENABLED ((U16)(1 << 0))
 #define k_XBASE_IS_PERSISTENT ((U16)(1 << 1))
 #define k_XBASE_IS_VALID ((U16)(1 << 2))

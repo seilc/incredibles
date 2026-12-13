@@ -32,7 +32,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define MAX_ARAM_BLOCKS 32
+#define MAX_ARAM_BLOCKS 32 // GUESSED NAME
 
 struct AramAllocNode
 {
@@ -167,7 +167,6 @@ static const GXColor skFatalFg = { 0xFF, 0xFF, 0xFF, 0 };
 static char sDebuggerBuf[4096];
 
 #pragma global_optimizer off
-// GUESSED NAMES: locals
 static void MyErrorHandler(OSError error, OSContext* context, u32 dsisr, u32 dar)
 {
     u32 i;

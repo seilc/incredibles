@@ -43,7 +43,6 @@ namespace zNPC
         static F32 min_y;
         static xColor color;
 
-        // GUESSED NAMES: locals
         static void setup()
         {
             RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash("fx_bot_vapor"));
@@ -60,7 +59,6 @@ namespace zNPC
             system_id = xPARTICLEBATCHADDSYSTEM(batch_system);
         }
 
-        // GUESSED NAMES: args, locals
         static void emit(const xVec3& position, F32& emit_remaining, const xVec3& velocity, F32 dt)
         {
             F32 time_passed = (1.0f - emit_remaining) / emit_rate;
@@ -123,8 +121,8 @@ namespace zNPC
                 p->rot = xDangleClamp(p->rot);
                 p->pos += p->velocity * dt;
 
-                F32 speed = p->velocity.length(); // GUESSED NAME
-                F32 new_speed = MAX(0.0f, speed - slow * dt); // GUESSED NAME
+                F32 speed = p->velocity.length();
+                F32 new_speed = MAX(0.0f, speed - slow * dt);
                 if (speed > 0.0f) {
                     p->velocity *= new_speed / speed;
                 } else {
@@ -214,13 +212,11 @@ namespace zNPC
         xAnimTableNewState(table, "HA_L_Shoot01", AnimState_EndLoop, 1, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     }
 
-    // GUESSED NAMES: args
     U32 heli_attack::can_attack(xAnimTransition* tran, xAnimSingle* anim)
     {
         return owner->can_attack() && orient_blend_v < 0.01f && is_done_aiming(tran, anim);
     }
 
-    // GUESSED NAMES: locals
     U32 heli_attack::attack_started_cb(xAnimTransition*, xAnimSingle*)
     {
         timer = 0.0f;
@@ -230,7 +226,6 @@ namespace zNPC
         return 0;
     }
 
-    // GUESSED NAMES: locals
     U32 heli_attack::is_done_attacking(xAnimTransition*, xAnimSingle*)
     {
         if (timer < pause_time) {
@@ -245,7 +240,6 @@ namespace zNPC
         return 1;
     }
 
-    // GUESSED NAMES: locals
     U32 heli_attack::is_done_aiming(xAnimTransition*, xAnimSingle*)
     {
         for (S32 i = 0; i < aim_bones.size(); i++) {
@@ -256,7 +250,6 @@ namespace zNPC
         return 1;
     }
 
-    // GUESSED NAMES: locals
     U32 heli_attack::attack_finished_cb(xAnimTransition*, xAnimSingle*)
     {
         detected = false;
@@ -286,7 +279,6 @@ namespace zNPC
         attacker.exit_state(owner);
     }
 
-    // GUESSED NAMES: args, locals
     void heli_attack::set_aim(const xVec3& direction, F32 dt)
     {
         for (S32 i = 0; i < aim_bones.size(); i++) {
@@ -297,9 +289,9 @@ namespace zNPC
     void heli_attack::update(F32 dt)
     {
         if (xEntGetAnimFlags(owner) & 0x2) {
-            F32 up_component = xsqrt(0.75f); // GUESSED NAME
+            F32 up_component = xsqrt(0.75f);
             xVec3 aim_dir = owner->get_aim_dir();
-            F32 dot = aim_dir.dot(xVec3::m_UnitAxisY); // GUESSED NAME
+            F32 dot = aim_dir.dot(xVec3::m_UnitAxisY);
             xVec3 non_y_component = aim_dir - xVec3::m_UnitAxisY * dot;
             if (non_y_component.length() < 0.5f) {
                 xVec3 remain;
@@ -371,7 +363,7 @@ namespace zNPC
         }
 
 #if IN_JUL19
-        F32 speed_2 = (ZPLAYER->frame->mat.pos - ZPLAYER->frame->oldmat.pos).length2() / (dt * dt); // GUESSED NAME
+        F32 speed_2 = (ZPLAYER->frame->mat.pos - ZPLAYER->frame->oldmat.pos).length2() / (dt * dt);
         return speed_2 >= speed_limit_2 && owner->senses.CanSeeTarget();
 #else
         return owner->senses.CanSeeTarget();

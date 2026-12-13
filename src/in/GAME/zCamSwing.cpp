@@ -174,7 +174,7 @@ void zCamSwing::start()
 {
     xCam::start();
 #if IN_JUL19
-    xVec3 dir; // GUESSED NAME
+    xVec3 dir;
     xVec3Inv(&dir, &mat.at);
     coord.cylinder.theta = xatan2(dir.x, dir.z);
     orient.euler.yaw = coord.cylinder.theta + M_PI;

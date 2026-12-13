@@ -38,7 +38,7 @@ struct xMorphTargetFile
     F32 Radius;
 };
 
-typedef void*(*xMorphFindAssetCallback)(U32, char*);
+typedef void*(*xMorphFindAssetCallback)(U32, char*); // GUESSED NAME
 
 xMorphSeqFile* xMorphSeqSetup(void* data, xMorphFindAssetCallback FindAssetCB);
 void xMorphRender(xMorphSeqFile* seq, RwMatrix* mat, F32 time);

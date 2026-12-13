@@ -7,7 +7,7 @@
 typedef struct _xFog : xBase
 {
     xFogAsset* tasset;
-} xFog;
+} xFog; // GUESSED NAME
 
 struct xScene;
 

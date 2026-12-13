@@ -11,6 +11,7 @@
 #define xfeq0(x) (((x) >= -EPSILON) && ((x) <= EPSILON))
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
 #define MAX(a,b) ((a) > (b) ? (a) : (b))
+// GUESSED NAMES
 #define MIN3(a,b,c) (MIN(MIN((a), (b)), (c)))
 #define MAX3(a,b,c) (MAX(MAX((a), (b)), (c)))
 #define CLAMP(x,a,b) MAX((a), MIN((x), (b)))
@@ -30,12 +31,12 @@ do {                                            \
 
 #define EPSILON 1e-5f
 #define M_PI 3.14159265358979323846f
-#define M_PI_2 1.57079632679489661923f
+#define M_PI_2 1.57079632679489661923f // GUESSED NAME
 #define M_PI_4 0.78539816339744830962f
-#define M_1_PI 0.31830988618379067154f
-#define M_SQRT1_2 0.70710678118654752440f
-#define DEG2RAD(x) ((x) * (M_PI / 180.0f))
-#define RAD2DEG(x) ((x) * (180.0f / M_PI))
+#define M_1_PI 0.31830988618379067154f // GUESSED NAME
+#define M_SQRT1_2 0.70710678118654752440f // GUESSED NAME
+#define DEG2RAD(x) ((x) * (M_PI / 180.0f)) // GUESSED NAME
+#define RAD2DEG(x) ((x) * (180.0f / M_PI)) // GUESSED NAME
 #define HUGE 1e38f
 
 inline S32 log2ceil(S32 value)
@@ -101,7 +102,6 @@ struct xResponseCurve
 
     F32 end_t() const { return get_node(_nodes - 1)->t; }
 
-    // GUESSED NAMES: args
     F32 clamp_t(F32 t) const
     {
         return range_limit(t, start_t(), end_t());

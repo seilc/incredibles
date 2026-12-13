@@ -7,6 +7,7 @@ struct tweak_info;
 
 struct tweak_callback
 {
+    // GUESSED NAMES
     typedef void(*event_callback)(const tweak_info&);
     typedef void(*convert_callback)(const tweak_info&, void*);
 
@@ -82,7 +83,7 @@ struct tweak_info
     };
 };
 
-typedef bool(*xDebugRemoveTweaksCallback)(const tweak_info&, void*);
+typedef bool(*xDebugRemoveTweaksCallback)(const tweak_info&, void*); // GUESSED NAME
 
 inline void xDebugAddTweak(const char*, const S32*, S32, S32, const tweak_callback*, void*, U32) {}
 inline void xDebugAddTweak(const char*, const U8*, U8, U8, const tweak_callback*, void*, U32) {}
@@ -92,6 +93,7 @@ inline void xDebugAddTweak(const char*, const bool*, const tweak_callback*, void
 inline void xDebugRemoveTweak(const char*) {}
 inline void xDebugRemoveTweaks(const char*, xDebugRemoveTweaksCallback = NULL, void* = NULL) {}
 
+// GUESSED NAMES
 #define xTWEAK(name, v, vmin, vmax, cb, context, flags) xDebugAddTweak(name, v, vmin, vmax, cb, context, flags)
 #define xTWEAK_BOOL(name, v, cb, context, flags) xDebugAddTweak(name, v, cb, context, flags)
 #define xTWEAK_REMOVE(name) xDebugRemoveTweak(name)

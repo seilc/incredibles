@@ -15,7 +15,7 @@
 #include "zPlayer.h"
 #include "zScene.h"
 
-#define MAX_SNAPSHOTS 12
+#define MAX_SNAPSHOTS 12 // GUESSED NAME
 
 enum zFilterType
 {
@@ -120,7 +120,7 @@ public:
     F32 scale;
     U32 counter;
 #if !IN_JUL19
-    F32 elapsed;
+    F32 elapsed; // GUESSED NAME
 #endif
     bool active;
     bool use_snapshots;
@@ -221,7 +221,6 @@ void zBulletTime_SetTimer(F32 value)
 }
 
 #if IN_JUL19
-// GUESSED NAMES: args
 void zBulletTime_SetCameraFlags(en_BULLET_TIME_CAMERA_FLAGS flags)
 {
     btCam->cam_flags = flags;
@@ -248,7 +247,7 @@ void zBulletTime_Activate(bool use_camera, bool force_mode)
     }
     btObj.counter++;
     if (btObj.asset->frequency && btObj.asset->frequency < 1.0f) {
-        U32 interval = 1.0f / btObj.asset->frequency; // GUESSED NAME
+        U32 interval = 1.0f / btObj.asset->frequency;
         if (btObj.counter != 1) {
             if (btObj.counter >= interval) {
                 btObj.counter = 0;

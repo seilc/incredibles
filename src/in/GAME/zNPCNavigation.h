@@ -62,7 +62,7 @@ namespace zNPC
         const xVec3* last_destination;
         bool move_away;
 #if !IN_JUL19
-        xMovePoint* spawn_point;
+        xMovePoint* spawn_point; // GUESSED NAME
 #endif
 
         navigate(common* npc);

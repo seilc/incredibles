@@ -1011,7 +1011,7 @@ namespace zDash
         }
 
 #if IN_JUL19
-        F32 horizontal = xsqrt(1.0f - xsqr(desired_direction.y)); // GUESSED NAME
+        F32 horizontal = xsqrt(1.0f - xsqr(desired_direction.y));
         desired_direction = track_system::get_cast_direction(owner->frame->mat.pos, desired_direction,
                                                              LOOK_AHEAD * owner->get_speed() / MAX(0.1f, horizontal));
 #endif
@@ -1683,7 +1683,7 @@ namespace zDash
     void timer::set_offset(zHud::DashMeter::eDashMeterLayer layer, F32 offset)
     {
 #if IN_JUL19
-        F32 center = dash_position; // GUESSED NAME
+        F32 center = dash_position;
         if (center < inner_radius) {
             center = inner_radius;
         } else if (center > 1.0f - inner_radius) {
@@ -1691,8 +1691,8 @@ namespace zDash
         }
 
         offset = (offset - center) / (2.0f * inner_radius);
-        F32 min_offset = -outer_radius / (2.0f * inner_radius); // GUESSED NAME
-        F32 max_offset = outer_radius / (2.0f * inner_radius); // GUESSED NAME
+        F32 min_offset = -outer_radius / (2.0f * inner_radius);
+        F32 max_offset = outer_radius / (2.0f * inner_radius);
         if (offset < min_offset || offset > max_offset) {
             return;
         }
@@ -3064,7 +3064,7 @@ namespace zDash
         if (wait_time > 0.0f) {
             wait_time -= dt;
 #if IN_JUL19
-            F32 u = wait_time / MAX(BOOST_WAIT_TIME, 0.1f); // GUESSED NAME
+            F32 u = wait_time / MAX(BOOST_WAIT_TIME, 0.1f);
             iCameraSetBlurriness(boost_blur * MIN(1.0f, xsqr(u)));
 #endif
             return false;
@@ -3093,7 +3093,7 @@ namespace zDash
         time += dt;
         F32 u = time / BOOST_LEVEL_TIME;
 #if IN_JUL19
-        F32 u2 = xsqr(u); // GUESSED NAME
+        F32 u2 = xsqr(u);
         F32 speed = BOOST_START_SPEED * MAX(0.0f, 1.0f - u2) + BOOST_SPEED;
 #else
         u = MAX(0.0f, 1.0f - xsqr(u));

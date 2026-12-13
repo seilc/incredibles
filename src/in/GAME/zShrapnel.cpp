@@ -25,7 +25,7 @@
 
 #include <string.h>
 
-#define MAX_FRAGS 150
+#define MAX_FRAGS 150 // GUESSED NAME
 
 struct zShrapnelInitTable
 {

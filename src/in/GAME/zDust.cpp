@@ -12,6 +12,7 @@
 #include "zGlobals.h"
 #include "zHashes.h"
 
+// GUESSED NAMES
 #define RING_CHAINS 2
 #define MAX_RING_SEGMENTS 8
 

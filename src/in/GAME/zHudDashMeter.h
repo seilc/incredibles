@@ -59,7 +59,7 @@ namespace zHud
         F32 m_countdown_fade_time;
         F32 m_countdown_total_time;
         xColor m_countdown_color;
-        F32 m_last_time;
+        F32 m_last_time; // GUESSED NAME
         U8 m_flashing_red;
         bool m_flashing;
 #endif

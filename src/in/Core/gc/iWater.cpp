@@ -30,6 +30,7 @@
 #include <rpworld.h>
 #include <rpmatfx.h>
 
+// GUESSED NAME
 #define WATER_PRESET(width, shininess, height)  \
 {                                               \
     BumpWidth = (width);                        \
@@ -431,12 +432,12 @@ void iWaterSceneEnter(RpWorld*)
         *ent->model->Mat = newMat;
 
 #if IN_JUL19
-        RpGeometry* geom = RpAtomicGetGeometry(ent->model->Data); // GUESSED NAME
+        RpGeometry* geom = RpAtomicGetGeometry(ent->model->Data);
         if (geom && RpGeometryLock(geom, rpGEOMETRYLOCKVERTICES)) {
-            RpMorphTarget* mt = RpGeometryGetMorphTarget(geom, 0); // GUESSED NAME
-            RwV3d* vert = RpMorphTargetGetVertices(mt); // GUESSED NAME
+            RpMorphTarget* mt = RpGeometryGetMorphTarget(geom, 0);
+            RwV3d* vert = RpMorphTargetGetVertices(mt);
             // BUG: vertices, not normals
-            RwV3d* norm = RpMorphTargetGetVertices(mt); // GUESSED NAME
+            RwV3d* norm = RpMorphTargetGetVertices(mt);
 
             for (i = 0; i < RpGeometryGetNumVertices(geom); i++) {
                 vert->x *= waterObjectScale;
@@ -533,7 +534,6 @@ void iWaterSceneExit()
 xTWEAKABLE xVec3 camscale = { 0.0f, 0.0f, 0.0f };
 #endif
 
-// GUESSED NAMES: dt
 static S32 iWaterUpdateEMBM(F32 dt, S32 check)
 {
     if (!check) {
@@ -665,7 +665,6 @@ void iWaterEnable(RpAtomic* atomic)
 xTWEAKABLE xVec3 NJ02start = { -269.0f, 6.8f, -162.0f };
 #endif
 
-// GUESSED NAMES: args
 void iWaterUpdate(F32 dt)
 {
     if (gGCwaterDisable) {
@@ -695,7 +694,7 @@ void iWaterUpdate(F32 dt)
 #endif
         iModelSetMaterialAlpha(waterObjects[i]->model->Data, dff_alpha);
 #if IN_JUL19
-        RpAtomic* atomic = (RpAtomic*)xSTFindAsset(water_models[i].modelID); // GUESSED NAME
+        RpAtomic* atomic = (RpAtomic*)xSTFindAsset(water_models[i].modelID);
         if (atomic) {
             iWaterEnable(atomic);
         }
@@ -713,7 +712,7 @@ void iWaterReset()
     }
 
 #if IN_JUL19
-    RpAtomic* atomic = (RpAtomic*)xSTFindAsset(water_models[0].modelID); // GUESSED NAME
+    RpAtomic* atomic = (RpAtomic*)xSTFindAsset(water_models[0].modelID);
 #endif
     waterLightKit = (xLightKit*)xSTFindAsset(HASH_gc_water_lightkit);
     if (!waterLightKit)

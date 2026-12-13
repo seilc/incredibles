@@ -10,7 +10,7 @@ typedef struct _zPendulum : zEnt
     F32 lt;
     F32 q1t;
     F32 q3t;
-} zPendulum;
+} zPendulum; // GUESSED NAME
 
 void zPendulum_Init(void* pend, void* asset);
 void zPendulum_Init(zPendulum* pend, xEntAsset* asset);

@@ -5,7 +5,7 @@
 
 #include <string.h>
 
-#define MAX_LOADINST 8
+#define MAX_LOADINST 8 // GUESSED NAME
 
 struct st_BINIO_XTRADATA
 {

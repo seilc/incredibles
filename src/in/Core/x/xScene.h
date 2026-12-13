@@ -14,6 +14,7 @@ struct xScene;
 struct xSerial;
 struct xSphere;
 
+// GUESSED NAMES
 typedef xBase*(*xSceneResolvIDCallback)(U32);
 typedef char*(*xSceneBase2NameCallback)(xBase*);
 typedef char*(*xSceneID2NameCallback)(U32);

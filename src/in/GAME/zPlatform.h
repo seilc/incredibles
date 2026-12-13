@@ -13,6 +13,7 @@ struct xSerial;
 
 enum
 {
+    // GUESSED NAMES, except ePlatformTypeMech, ePlatformTypePaddle
     ePlatformTypeER,
     ePlatformTypeOrbit,
     ePlatformTypeSpline,
@@ -29,7 +30,7 @@ enum
     ePlatformTypeFM
 };
 
-#define ZPLATFM_NUMEVENTS 13
+#define ZPLATFM_NUMEVENTS 13 // GUESSED NAME
 
 struct zPlatFMRunTime
 {

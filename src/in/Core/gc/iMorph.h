@@ -6,7 +6,7 @@
 #include <rwcore.h>
 #include <rpworld.h>
 
-#define MAX_MORPH_TARGETS 4
+#define MAX_MORPH_TARGETS 4 // GUESSED NAME
 
 void iMorphOptimize(RpAtomic* model, S32 normals);
 void iMorphRender(RpAtomic* model, RwMatrix* mat, S16** v_array, S16* weight, U32 normals, F32 scale);

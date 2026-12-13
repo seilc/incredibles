@@ -3,7 +3,7 @@
 
 #include "iFMV.h"
 
-typedef void(*xFMVPauseSoundCallback)(bool doPause);
+typedef void(*xFMVPauseSoundCallback)(bool doPause); // GUESSED NAME
 
 void xFMVPauseSound(bool doPause);
 S32 xFMVGetBinkCompliantVolume();

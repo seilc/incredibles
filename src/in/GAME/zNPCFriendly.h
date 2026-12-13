@@ -62,11 +62,13 @@ namespace zNPC
     struct friendly : common
     {
 #if IN_JUL19
-        speak speak_state; // GUESSED NAME
-        idle idle_state; // GUESSED NAME
+        // GUESSED NAMES
+        speak speak_state;
+        idle idle_state;
 #else
         buddy_anim anim_state;
 #endif
+        // GUESSED NAMES
         F32 jet_offset;
         F32 left_emit_remaining;
         F32 right_emit_remaining;

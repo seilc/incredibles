@@ -6,6 +6,7 @@
 struct substr;
 
 // zVarEntry::entry
+// GUESSED NAMES
 enum
 {
     eVarEntrySndMode,
@@ -34,6 +35,7 @@ enum
     eVarEntryUserSelectsNo,
     eVarEntryUserSelectsBack,
 #if !IN_JUL19
+    // GUESSED NAMES
     eVarEntryPlayerType,
     eVarEntryIsSignedIn,
     eVarEntryPendingFriendRequest,
@@ -41,7 +43,7 @@ enum
     eVarEntryStriaghtToMainMenuOnXbox,
     eVarEntryShowEnglishVideos,
 #endif
-    eVarEntryCount
+    eVarEntryCount // GUESSED NAME
 };
 
 struct zVarEntry

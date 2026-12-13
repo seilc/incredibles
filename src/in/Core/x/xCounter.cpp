@@ -154,9 +154,10 @@ void xCounterEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam,
 #ifndef NO_HACKS
 #pragma push
 #pragma force_active off
-static const char* unused_string_1 = "Counter";
-static const char* unused_string_2 = "%d";
-static const char* unused_string_3 = "%.*s";
+static const char* unused_string_1 = "Counter"; // GUESSED NAME
+static const char* unused_string_2 = "%d"; // GUESSED NAME
+static const char* unused_string_3 = "%.*s"; // GUESSED NAME
+// GUESSED NAME
 static void hack_unused_function()
 {
     xtextbox::jot j;

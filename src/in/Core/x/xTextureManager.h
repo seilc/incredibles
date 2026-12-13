@@ -16,9 +16,11 @@ const U32 maxStreamingTextures = 192;
 const U32 maxStreamingMovies = 4;
 
 #if IN_JUL19
+// GUESSED NAMES
 #define XTEXMGR_MAX_FILES 8
 #define XTEXMGR_MAX_CLEAR_IDS 8
 #else
+// GUESSED NAMES
 #define XTEXMGR_MAX_FILES 4
 #define XTEXMGR_MAX_CLEAR_IDS 4
 #endif
@@ -27,6 +29,7 @@ struct xInternalTextureNode
 {
     enum
     {
+        // GUESSED NAMES, except LOADED
         UNLOADED,
         LOADED,
         LOADING

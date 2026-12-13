@@ -459,13 +459,14 @@ static void zCinFX_IB_Twk(const char*, NCINEntry*)
 struct incrediball_params
 {
     S32 ball_index;
-    F32 scale;
-    F32 height_offset;
+    F32 scale; // GUESSED NAME
+    F32 height_offset; // GUESSED NAME
     S32 num_models_inside;
     S32 models_inside_indices[3];
     U8 model_falls_out;
     F32 fall_out_time;
     S32 fall_out_index;
+    // GUESSED NAMES
     F32 impact_amount_scale;
     F32 impact_amount_min;
     F32 impact_amount_max;
@@ -486,6 +487,7 @@ struct incrediball_params
         xModelInstance* models;
         S32* dest_to_source_index;
         U8 model_fallen_out;
+        // GUESSED NAMES
         xVec3 last_vel;
         xMat3x3 rot;
     } runtime;

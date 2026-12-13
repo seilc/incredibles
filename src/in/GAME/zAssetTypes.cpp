@@ -58,7 +58,7 @@ struct BrainTableEntry
     U32 id;
 };
 
-typedef xAnimTable*(*AnimTableConstructor)();
+typedef xAnimTable*(*AnimTableConstructor)(); // GUESSED NAME
 
 struct AnimTableList
 {
@@ -348,7 +348,7 @@ static void* Navigation_Mesh_Read(void*, U32, void* indata, U32 insize, U32* out
         sub_mesh->level_two_route_exits = get_next_packed_mem<U8, 1>(indata, mesh_asset->num_sub_meshes);
     }
 
-    zNPC::navigation_mesh* mesh = new (xMEMALLOC(sizeof(zNPC::navigation_mesh), 0)) zNPC::navigation_mesh(mesh_asset); // GUESSED NAME
+    zNPC::navigation_mesh* mesh = new (xMEMALLOC(sizeof(zNPC::navigation_mesh), 0)) zNPC::navigation_mesh(mesh_asset);
     *outsize += sizeof(zNPC::navigation_mesh);
     return mesh;
 }
@@ -365,7 +365,7 @@ static void* Dash_Track_Read(void*, U32, void* indata, U32 insize, U32* outsize)
     asset->portal = (U16*)(asset->triangle_list + asset->num_triangles);
     asset->portal = (U16*)(((U32)asset->portal + 3) & ~3);
 
-    zDash::track* new_track = new (xMEMALLOC(sizeof(zDash::track), 0)) zDash::track(asset); // GUESSED NAME
+    zDash::track* new_track = new (xMEMALLOC(sizeof(zDash::track), 0)) zDash::track(asset);
     xBaseInit(new_track, asset);
     *outsize += sizeof(zDash::track);
     zDash::track_system::add_track(new_track);

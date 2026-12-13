@@ -153,7 +153,7 @@ namespace zNPC
         virtual void launch(const xVec3& initial_pos);
     };
 
-#define MAX_GUNS 2
+#define MAX_GUNS 2 // GUESSED NAME
 
     struct icbm_attack : firing_attack_generic<move>
     {
@@ -219,7 +219,7 @@ namespace zNPC
         BEHAVIOR_ANIM_CALLBACK(icbm_attack, common, is_facing_player)
     };
 
-#define MAX_CHARGE_STREAMS 3
+#define MAX_CHARGE_STREAMS 3 // GUESSED NAME
 
     struct charge_energy : behavior_implementation<common>
     {

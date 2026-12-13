@@ -452,12 +452,12 @@ S32 xSweptSphereToOBB(xSweptSphere* sws, const xBox* box, const xMat4x3* mat)
     }
 
     if (sws->detect_initial_penetration) {
-        xCollis coll; // GUESSED NAME
+        xCollis coll;
         coll.optr = NULL;
         coll.mptr = NULL;
         coll.flags = k_HIT_CALC_NORM | k_HIT_CALC_TOHIT;
 
-        xSphere sph; // GUESSED NAME
+        xSphere sph;
         sph.center = sws->start;
         sph.r = sws->radius;
 

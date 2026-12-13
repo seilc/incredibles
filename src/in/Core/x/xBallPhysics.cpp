@@ -47,7 +47,7 @@ bool xBallPhysics::hit_water(const xSweptSphere& sws)
 {
 #if IN_JUL19
     xSurface* surf = zSurfaceGetSurface(&sws);
-    zSurfaceProps* props = NULL; // GUESSED NAME
+    zSurfaceProps* props = NULL;
     if (surf) {
         props = zSurfaceGetProps(surf);
     }
@@ -378,7 +378,7 @@ bool xBallPhysics::collide(xEnt* ent, xVec3& position, xVec3& collide_pos, const
 
 #if IN_JUL19
             new_direction /= result;
-            F32 dot = new_direction.dot(sws.worldNormal); // GUESSED NAME
+            F32 dot = new_direction.dot(sws.worldNormal);
             new_direction = new_direction - sws.worldNormal * 2.0f * dot;
 #else
             if (depth == 1) {
@@ -400,7 +400,7 @@ bool xBallPhysics::collide(xEnt* ent, xVec3& position, xVec3& collide_pos, const
             F32 new_vdot = vdot * (1.0f - properties->damp_percent);
 #if IN_JUL19
             velocity += sws.worldNormal * (new_vdot - MIN(new_vdot, properties->damp) - vdot);
-            F32 vy = velocity.y; // GUESSED NAME
+            F32 vy = velocity.y;
             velocity *= properties->horizontal_damp;
             velocity.y = vy;
 #else

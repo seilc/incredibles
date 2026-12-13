@@ -6,17 +6,17 @@
 
 #include <rwcore.h>
 
-#define MAX_ACTION_LINES 8
+#define MAX_ACTION_LINES 8 // GUESSED NAME
 
 typedef struct _tagActionLine
 {
     U32 flags;
     xVec3 pos[4];
     F32 time_left;
-} ActionLine;
+} ActionLine; // GUESSED NAME
 
 // ActionLine::flags
-#define k_ACTIONLINE_ENABLED 0x1
+#define k_ACTIONLINE_ENABLED 0x1 // GUESSED NAME
 
 static ActionLine* sActionLine[MAX_ACTION_LINES];
 static RwRaster* sActionLineRaster;

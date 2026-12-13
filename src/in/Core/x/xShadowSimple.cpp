@@ -38,6 +38,7 @@ struct zSimpleShadow
     U32 flags;
 };
 
+// GUESSED NAMES
 #define MAX_SHAD_QUADS 64
 #define MAX_SHAD_VERTS (MAX_SHAD_QUADS * 6)
 #define MAX_SHAD_RASTERS 64

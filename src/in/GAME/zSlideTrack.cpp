@@ -27,7 +27,8 @@ struct TrackPolyData
     xEnt* foundEnt;
 };
 
-struct zSlideTrackMgr // GUESSED NAME
+// GUESSED NAMES
+struct zSlideTrackMgr
 {
     xEnt* SlideTrackEnt[32];
     U32 SlideTrackCount;
@@ -191,7 +192,7 @@ bool zSlideTrack::Update(xEnt* p)
             colltmp.flags = 0;
             xSphereHitsBound(&collsph, &trackEnt->bound, &colltmp);
             if (colltmp.flags & k_HIT_IT) {
-                zTrackPhysicsAsset* tasset = (zTrackPhysicsAsset*)((xSimpleObjAsset*)(trackEnt->asset + 1) + 1); // GUESSED NAME
+                zTrackPhysicsAsset* tasset = (zTrackPhysicsAsset*)((xSimpleObjAsset*)(trackEnt->asset + 1) + 1);
 
                 SLIDE_TRACK = (tasset->flags >> 1) & 0x1;
                 SLIDE_JUMP_ON_TRACK = (tasset->flags >> 4) & 0x1;
@@ -270,7 +271,6 @@ bool zSlideTrack::Update(xEnt* p)
     return false;
 }
 
-// GUESSED NAMES: locals
 void zSlideTrack::ResetSlideTracks()
 {
     tracksmgr.SlideTrackCount = 0;
@@ -281,7 +281,6 @@ void zSlideTrack::ResetSlideTracks()
     }
 }
 
-// GUESSED NAMES: args, locals
 void zSlideTrack::Move(xEnt* ent, F32 dt, F32 angle, F32 mag, U32 flags, F32&, F32&, F32* velx, F32* velz)
 {
     if (SlideAccelVelMax) {

@@ -2,6 +2,7 @@
 
 #include "types.h"
 
+// GUESSED NAMES
 #define NUM_STANDARD_REGIONS 8
 #define NUM_MIPMAP32_REGIONS 2
 #define NUM_CI_REGIONS 2

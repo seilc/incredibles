@@ -29,7 +29,7 @@ struct zLaunchAsset : xDynAsset
 };
 
 // zLiftAsset::liftFlags
-#define k_ZLIFT_TILT 0x1
+#define k_ZLIFT_TILT 0x1 // GUESSED NAME
 
 struct zLiftAsset : xDynAsset
 {

@@ -71,8 +71,9 @@ struct CallBackParam
     void* data;
 };
 
-typedef S32 (*xClumpCollBSPLeafCB)(xClumpCollBSPTriangle* triangles, void* data);
+typedef S32 (*xClumpCollBSPLeafCB)(xClumpCollBSPTriangle* triangles, void* data); // GUESSED NAME
 
+// GUESSED NAME
 #define xClumpCollV3dGradientMacro(grad, vec)                                                     \
 MACRO_START                                                                                       \
 {                                                                                                 \
@@ -92,6 +93,7 @@ MACRO_START                                                                     
 }                                                                                                 \
 MACRO_STOP
 
+// GUESSED NAME
 #define xClumpCollTriangleNormalMacro(_normal, _v0, _v1, _v2)                                     \
 MACRO_START                                                                                       \
 {                                                                                                 \

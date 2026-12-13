@@ -26,7 +26,7 @@ namespace zNPC
         F32 nextLOSCheckTime;
         bool canSee;
 #if !IN_JUL19
-        bool canDetect;
+        bool canDetect; // GUESSED NAME
 #endif
         F32 viewDist;
         F32 viewAngle;

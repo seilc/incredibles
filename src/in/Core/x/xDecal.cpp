@@ -111,6 +111,7 @@ namespace
         DECAL_TYPE_CARD
     };
 
+// GUESSED NAMES
 #define MAX_IMMEDIATE_VERTS 16
 #define MAX_IMMEDIATE_TRIS 12
 
@@ -160,7 +161,7 @@ namespace
     };
 
 #if !IN_JUL19
-    typedef pool_list<owner_group_type> owner_group_list;
+    typedef pool_list<owner_group_type> owner_group_list; // GUESSED NAME
 #endif
 
     decal_instance* decals;
@@ -320,6 +321,7 @@ namespace
 
     const S32 MAX_CLIPPED_VERTS = 9;
 
+// GUESSED NAME
 #define CLIP_POLY(flag, bound, a, b, c, op)                                                       \
     if (out_union & (flag)) {                                                                     \
         F32 _c = arg.in.box.bound.a;                                                              \
@@ -464,7 +466,7 @@ namespace
     enum { MAX_EMIT_VERTS = 5120 };
     const U32 SCRATCH_SIZE = 0x4000;
 
-#define MAX_ENV_VERTS 1200
+#define MAX_ENV_VERTS 1200 // GUESSED NAME
 
 #if IN_JUL19
 #define CLIP_ADD_EXTRA_TRIANGLES 20
@@ -504,6 +506,7 @@ namespace
         } buffer;
     };
 
+// GUESSED NAME
 #define CLIP_POLY_INDEXED(flag, bound, a, b, c, op)                                               \
     if (out_union & (flag)) {                                                                     \
         F32 _c = arg.in.box.bound.a;                                                              \
@@ -1209,7 +1212,7 @@ namespace
     }
 #endif
 
-#define MAX_DECALS 128
+#define MAX_DECALS 128 // GUESSED NAME
 
     decal_instance* alloc_decal()
     {
@@ -1776,6 +1779,7 @@ namespace
     inline void debug_render() {}
 }
 
+// GUESSED NAMES
 #define MAX_IMMEDIATE 64
 #define MAX_OWNER_GROUPS 64
 

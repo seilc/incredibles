@@ -10,13 +10,13 @@ typedef struct _tagPartLink
 {
     void* data;
     _tagPartLink* next;
-} PartLink;
+} PartLink; // GUESSED NAME
 
 typedef struct _tagPartSpace
 {
     S32 total;
     PartLink head;
-} PartSpace;
+} PartSpace; // GUESSED NAME
 
 typedef struct _tagPartition
 {

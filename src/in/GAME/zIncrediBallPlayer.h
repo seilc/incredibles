@@ -81,7 +81,7 @@ namespace zIncrediBall
         F32 difference_angle;
         F32 speed;
 #if !IN_JUL19
-        F32 damage_timer;
+        F32 damage_timer; // GUESSED NAME
 #endif
         xModelInstance* da_ball_model;
         bool on_floor;

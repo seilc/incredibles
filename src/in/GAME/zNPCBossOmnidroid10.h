@@ -48,6 +48,7 @@ namespace zNPC
     {
         enum eAction
         {
+            // GUESSED NAMES
             eStomp = 1,
             ePierce,
             eStep,
@@ -98,7 +99,7 @@ namespace zNPC
         bool locked;
         bool isStanding;
 #if !IN_JUL19
-        bool clawHit;
+        bool clawHit; // GUESSED NAME
 #endif
 
         static zIncrediSlam::config claw_pound_config;
@@ -235,6 +236,7 @@ namespace zNPC
 
     struct ChildEntityBound
     {
+        // GUESSED NAMES
         xEnt ent;
         xModelInstance model;
         xMat4x3 mat;
@@ -283,6 +285,7 @@ namespace zNPC
         };
 
 #if !IN_JUL19
+        // GUESSED NAMES
         xModelInstance* eyeModel[2];
         S32 eyeBone[2];
 #endif
@@ -305,6 +308,7 @@ namespace zNPC
 #endif
         zLift* armLiftInteraction;
 #if !IN_JUL19
+        // GUESSED NAMES, except iconRaster
         xModelInstance* iconModel;
         RwRaster* iconRaster;
         zCombatEffects::SparkParticleSystem sparks;
@@ -312,7 +316,7 @@ namespace zNPC
 #endif
         Action** actionTable;
 #if !IN_JUL19
-        ChildEntityBound headBound;
+        ChildEntityBound headBound; // GUESSED NAME
 #endif
         S32 prevAction;
         S32 action;
@@ -336,7 +340,7 @@ namespace zNPC
 #if IN_JUL19
         S32 curHp;
 #else
-        bool stageDone;
+        bool stageDone; // GUESSED NAME
 #endif
         S32 maxHp;
         Stage** stageTable;

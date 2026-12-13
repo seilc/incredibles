@@ -72,6 +72,7 @@ namespace {
         };
     };
 
+    // GUESSED NAMES
     typedef void (*update_attach_callback)(zParticleLocator::activity_data&, F32);
     typedef void (*get_offset_callback)(xVec3&, volume_data&);
     typedef bool (*setup_callback)(zParticleLocator::activity_data&, const zParticleAsset&);

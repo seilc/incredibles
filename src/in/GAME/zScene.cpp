@@ -173,7 +173,7 @@
 
 #include <cstring>
 
-#define ZSCENE_PRINT
+#define ZSCENE_PRINT // GUESSED NAME
 
 zHud::DiskIndicator* pDiskIndicator;
 bool zPlayerGlobals::ENABLE_HUD = true;
@@ -2678,7 +2678,7 @@ S32 zSceneSetup_serialTraverseCB(U32 clientID, xSerial* xser)
     return 1;
 }
 
-#define NUM_PAUSE_TIMERS 10
+#define NUM_PAUSE_TIMERS 10 // GUESSED NAME
 
 F32 gSceneUpdateTime;
 static xVec3 sOldPosPlayer;

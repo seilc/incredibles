@@ -10,7 +10,7 @@
 #include <rpmatfx.h>
 #include <rpskin.h>
 
-#define NUM_EFFECTS (sizeof(EffectOpenFunctions) / sizeof(EffectOpenFunctions[0]))
+#define NUM_EFFECTS (sizeof(EffectOpenFunctions) / sizeof(EffectOpenFunctions[0])) // GUESSED NAME
 
 RwFrame* FxFrameArray[NUM_FX_FRAMES] = { NULL, NULL };
 

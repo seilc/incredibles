@@ -41,6 +41,7 @@ struct xCutsceneInfo
 };
 
 // xCutsceneData::DataType
+// GUESSED NAMES
 #define k_XCUTSCENEDATA_TYPE_MASK 0x0FFFFFFF
 #define k_XCUTSCENEDATA_NOSHADOW ((U32)(1 << 28))
 #define k_XCUTSCENEDATA_TWOROOT ((U32)(1 << 29))

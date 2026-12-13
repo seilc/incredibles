@@ -11,6 +11,7 @@
 enum
 {
     eMemHeapGrowsDown = 0x100,
+    // GUESSED NAMES
     eMemHeapHeaderInBlock = 0x8000,
     eMemHeapBlockList = 0x10000,
 };

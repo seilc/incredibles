@@ -321,9 +321,9 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
 }
 
 #if IN_JUL19
-#define MAX_DAMAGE_INFO_STACK 2
+#define MAX_DAMAGE_INFO_STACK 2 // GUESSED NAME
 #else
-#define MAX_DAMAGE_INFO_STACK 4
+#define MAX_DAMAGE_INFO_STACK 4 // GUESSED NAME
 #endif
 
 namespace {

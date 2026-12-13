@@ -13,7 +13,7 @@
 
 #include <string.h>
 
-#define k_MAX_ZLIGHT_REGS 8
+#define k_MAX_ZLIGHT_REGS 8 // GUESSED NAME
 
 static zLight* sLight[32];
 static S32 sLightTotal;

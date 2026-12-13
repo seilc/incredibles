@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-#define CINFX_FRAMES(n) ((n) * (1.0f / 30.0f))
+#define CINFX_FRAMES(n) ((n) * (1.0f / 30.0f)) // GUESSED NAME
 
 struct NCINEntry;
 struct xScene;

@@ -23,9 +23,10 @@
 
 #include <rwcore.h>
 
-#define MAX_RETICLES 4
+#define MAX_RETICLES 4 // GUESSED NAME
 
 // zReticle::flags
+// GUESSED NAMES
 #define k_ZRETICLE_ACTIVE 0x1
 #define k_ZRETICLE_FADING_IN 0x2
 #define k_ZRETICLE_FADING_OUT 0x4

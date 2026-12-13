@@ -10,7 +10,7 @@
 
 struct xSndVoiceInfo;
 
-#define ISND_MAX_VOICES (48)
+#define ISND_MAX_VOICES (48) // GUESSED NAME
 #if IN_JUL19
 #define ISND_STATIC_BUFFER_SIZE (512 * 1024)
 #else
@@ -25,6 +25,7 @@ enum iSndGroupHandle
 {
 };
 
+// GUESSED NAMES
 #define ISNDHANDLE_INVALID ((iSndHandle)-1)
 #define ISND_INVALID_SND_GROUP_HANDLE ((iSndGroupHandle)0xFFFFFFFF)
 

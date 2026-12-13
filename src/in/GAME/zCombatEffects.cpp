@@ -1262,7 +1262,7 @@ void zCombatEffects::PunchEffect::SetPunchEffectColor(xColor color)
 void zCombatEffects::PunchEffect::Init()
 {
 #if IN_JUL19
-    RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash("Hit_Flash")); // GUESSED NAME
+    RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash("Hit_Flash"));
     if (texture) {
         streak_head_raster = RwTextureGetRaster(texture);
         xFXHighDynamicRangeTunePalette(streak_head_raster, 1.0f, true);
@@ -1431,7 +1431,7 @@ void zCombatEffects::PunchEffect::ProceduralUpdate(const zAttackTableState* runn
 
         xVec3 diff;
         xVec3Sub(&diff, &runningAttackData->bonePosVel[i].currPos, &runningAttackData->bonePosVel[i].oldPos);
-        F32 dist = xVec3Length(&diff); // GUESSED NAME
+        F32 dist = xVec3Length(&diff);
         xVec3* posF = &runningAttackData->bonePosVel[i].currPos;
         xVec3* velI = &runningAttackData->bonePosVel[i].oldVel;
         xVec3* velF = &runningAttackData->bonePosVel[i].currVel;
@@ -1467,7 +1467,7 @@ void zCombatEffects::PunchEffect::ProceduralUpdate(const zAttackTableState* runn
 
         F32 incr = maxParam / (numTimes - 0.01f);
         F32 param = incr;
-        xVec3 prevPos; // GUESSED NAME
+        xVec3 prevPos;
         xVec3Copy(&prevPos, &runningAttackData->bonePosVel[i].oldPos);
 
         bool notDone = true;
@@ -1488,16 +1488,16 @@ void zCombatEffects::PunchEffect::ProceduralUpdate(const zAttackTableState* runn
             xVec3Sub(&dir, &pos, &prevPos);
             xVec3Normalize(&dir, &dir);
 
-            xVec3 widthDir; // GUESSED NAME
+            xVec3 widthDir;
             xVec3Cross(&widthDir, &dir, &globals.cam->mat.at);
-            F32 len2 = xVec3Length2(&widthDir); // GUESSED NAME
+            F32 len2 = xVec3Length2(&widthDir);
             if (xfeq0(len2)) {
                 xVec3Copy(&widthDir, prevWidth);
             } else {
                 xVec3SMulBy(&widthDir, 1.0f / xsqrt(len2));
             }
 
-            xVec3 negWidthDir; // GUESSED NAME
+            xVec3 negWidthDir;
             xVec3Inv(&negWidthDir, &widthDir);
 
             xVec3 norm;
@@ -1551,14 +1551,12 @@ void zCombatEffects::PunchEffect::RenderEffects()
         return;
     }
 
-    // GUESSED NAMES
     U32 old_cull = xIm3DHelperSetRenderState(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
     U32 old_src = xIm3DHelperSetRenderState(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
     U32 old_dst = xIm3DHelperSetRenderState(rwRENDERSTATEDESTBLEND, rwBLENDONE);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, streak_head_raster);
 
     if (effectCount == 1) {
-        // GUESSED NAMES
         RwIm3DVertex verts[4];
         xFXRibbon::joint_data& joint = *ribbons[0]->begin();
         xColor color;
@@ -1566,28 +1564,26 @@ void zCombatEffects::PunchEffect::RenderEffects()
 
         ribbons[0]->eval_joint(joint, color, width);
         width *= 0.5f;
-        xMat4x3& mat = zCamGetMatrix(); // GUESSED NAME
-        xVec3 right = mat.right * width; // GUESSED NAME
-        xVec3 up = mat.up * width; // GUESSED NAME
+        xMat4x3& mat = zCamGetMatrix();
+        xVec3 right = mat.right * width;
+        xVec3 up = mat.up * width;
         xIm3DHelperMakeQuadStrip(verts, joint.loc, right, up, color);
         RwIm3DTransform(verts, 4, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA);
         RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
         RwIm3DEnd();
     } else {
-        // GUESSED NAMES
         xMat4x3& mat = zCamGetMatrix();
         RwIm3DVertex verts[MAXIMUM_BONE_FX * 6];
 
         for (U32 i = 0; i < effectCount; i++) {
-            // GUESSED NAMES
             xFXRibbon::joint_data& joint = *ribbons[i]->begin();
             xColor color;
             F32 width;
 
             ribbons[i]->eval_joint(joint, color, width);
             width *= 0.5f;
-            xVec3 right = mat.right * width; // GUESSED NAME
-            xVec3 up = mat.up * width; // GUESSED NAME
+            xVec3 right = mat.right * width;
+            xVec3 up = mat.up * width;
             xIm3DHelperMakeQuadList(verts + i * 6, joint.loc, right, up, color);
         }
 

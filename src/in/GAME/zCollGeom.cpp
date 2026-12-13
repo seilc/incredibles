@@ -21,7 +21,7 @@ struct zCollisionGeomTableEntry
     zCollGeomTable* sTableList;
 };
 
-#define MAX_COLLISION_TABLES 20
+#define MAX_COLLISION_TABLES 20 // GUESSED NAME
 
 static zCollisionGeomTableEntry sCollisionGeomTable[MAX_COLLISION_TABLES];
 static U32 sCollisionGeomTableCount;

@@ -51,7 +51,7 @@ struct xGridIterator
     U32 delfound;
 };
 
-typedef S32(*xGridCallback)(xEnt* ent, void* cbdata);
+typedef S32(*xGridCallback)(xEnt* ent, void* cbdata); // GUESSED NAME
 
 void xGridBoundInit(xGridBound* gridb, void* data);
 void xGridInit(xGrid* grid, const xBox* bounds, U16 nx, U16 nz, U8 ingrid_id);

@@ -11,7 +11,7 @@
 struct xBase;
 struct xEnt;
 
-#define MAX_LASERS 40
+#define MAX_LASERS 40 // GUESSED NAME
 
 namespace z
 {

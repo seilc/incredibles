@@ -510,6 +510,7 @@ void iBoxIsectRay(const xBox* b, const xRay3* r, xIsect* isx)
     }
 }
 
+// GUESSED NAME
 #define AXIS_CODE(lo, hi, bl, bu)               \
     ((lo) < (bl) ? ((hi) < (bl) ? 2 : ((hi) > (bu) ? 0 : 1)) : ((lo) > (bu) ? 5 : ((hi) > (bu) ? 4 : 3)))
 

@@ -54,7 +54,7 @@ namespace z
         bool alert_on;
         bool collided_last_frame;
 #if !IN_JUL19
-        bool is_carried;
+        bool is_carried; // GUESSED NAME
 #endif
         F32 dust_emit_time;
         F32 dust_emit_remaining;

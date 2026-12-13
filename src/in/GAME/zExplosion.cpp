@@ -40,7 +40,7 @@ namespace {
 
     enum
     {
-        MAX_MOTES = 511,
+        MAX_MOTES = 511, // GUESSED NAME
         MAX_STREAKS = 128,
         MAX_STREAK_EMITTERS = 16,
         MAX_SPARKS = 128,
@@ -50,6 +50,7 @@ namespace {
 
     enum
     {
+        // GUESSED NAMES, except DECAL_TYPE_NONE, MAX_DECAL_TYPE
         DECAL_TYPE_NONE,
         DECAL_TYPE_IMPACT,
         DECAL_TYPE_BURN,

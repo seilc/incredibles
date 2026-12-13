@@ -59,7 +59,7 @@ void xFXanimUV2PSetTexture(RwTexture* texture);
 RpAtomic* xFXanimUVAtomicSetup(RpAtomic* atomic, bool dualPass);
 S32 xFXanimUVCreate();
 
-#define MAX_ACTIVITIES 32
+#define MAX_ACTIVITIES 32 // GUESSED NAME
 
 struct xFXRibbon
 {
@@ -74,6 +74,7 @@ struct xFXRibbon
         F32 alpha;
     };
 
+    // GUESSED NAMES
     typedef tier_queue<joint_data> joint_queue;
     typedef joint_queue::iterator joint_iterator;
 

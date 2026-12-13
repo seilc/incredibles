@@ -293,7 +293,7 @@ void zUICustomBattleModeSelectPlayerManager::UpdateImage()
         if (battle_players[displayIndex].contentType == TYPE_LOCAL) {
             U32 id = xStrHash(battle_players[displayIndex].imagename);
 #if IN_JUL19
-            U32 tmpSize = 0; // GUESSED NAME
+            U32 tmpSize = 0;
 
             if (xSTFindAsset(id, &tmpSize)) {
 #endif

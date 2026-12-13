@@ -62,6 +62,7 @@ inline void xParabolaEvalVel(const xParabola* p, xVec3* vel, F32 time)
 }
 
 // xCollis::flags
+// GUESSED NAMES, except k_HIT_IT, k_HIT_CALC_HDNG, k_HIT_CALC_TRI
 #define k_HIT_IT ((U32)(1 << 0))
 #define k_HIT_CALC_DIST ((U32)(1 << 8))
 #define k_HIT_CALC_NORM ((U32)(1 << 9))

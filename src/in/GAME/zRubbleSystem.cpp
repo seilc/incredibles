@@ -99,7 +99,7 @@ namespace
                 return true;
             }
 
-            xCollis c; // GUESSED NAME
+            xCollis c;
             c.flags = ent.collLev == k_XENT_COLLLEV_MODEL ? k_HIT_CALC_DIST : hit_calc;
             xSphereHitsBound(&sphere, &ent.bound, &c);
             if (!(c.flags & k_HIT_IT)) {
@@ -134,16 +134,16 @@ namespace
     {
         coll.dist = HUGE;
         coll.flags = (coll.flags & ~k_HIT_IT) | k_HIT_CALC_DIST;
-        cb_collide_sphere_statics cb(sphere, coll, rubsys); // GUESSED NAME
+        cb_collide_sphere_statics cb(sphere, coll, rubsys);
 
-        xBound bound; // GUESSED NAME
+        xBound bound;
         bound.type = k_XBOUNDTYPE_SPHERE;
         bound.sph = sphere;
         xQuickCullForSphere(&bound.qcd, &sphere);
         xGridCheckBound(colls_grid, bound, bound.qcd, cb);
         xGridCheckBound(colls_oso_grid, bound, bound.qcd, cb);
 
-        xCollis env_coll; // GUESSED NAME
+        xCollis env_coll;
         env_coll.flags = coll.flags;
         env_coll.dist = HUGE;
         xSphereHitsEnv(&sphere, globals.sceneCur->env, &env_coll);
@@ -360,7 +360,7 @@ namespace z
         return &ent != config.owner;
     }
 
-    void rubble_system::damage(const xVec3& loc, S32) // GUESSED NAME
+    void rubble_system::damage(const xVec3& loc, S32)
     {
         sphere_damage(config.owner, loc, 1.5f, 1, 1, 20.0f, 10.0f);
     }
@@ -1270,7 +1270,7 @@ namespace z
 #endif
         if (physics->live) {
 #if IN_JUL19
-            xMat4x3& mat = *xEntGetFrame(&ent); // GUESSED NAME
+            xMat4x3& mat = *xEntGetFrame(&ent);
             physics->update_rotation(mat, mat.pos, dt);
             physics->update_position(&ent, mat.pos, dt);
             ent.bound.sph.center = mat.pos;
@@ -1421,7 +1421,7 @@ namespace z
 #endif
         ent.penby = k_XENT_COLLTYPE_PC;
 #if IN_JUL19
-        xMat4x3& mat = *xEntGetFrame(&ent); // GUESSED NAME
+        xMat4x3& mat = *xEntGetFrame(&ent);
 #endif
         mat = g_I3;
         mat.pos = loc;
@@ -1601,7 +1601,7 @@ namespace z
 #endif
 
 #if IN_JUL19
-    void rubble_chunk::bound_update_callback(xEnt* ent, xVec3* pos) // GUESSED NAME
+    void rubble_chunk::bound_update_callback(xEnt* ent, xVec3* pos)
 #else
     void rubble_chunk::bound_update_callback(xEnt* ent, xVec3*)
 #endif

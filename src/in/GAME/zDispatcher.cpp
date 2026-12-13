@@ -40,6 +40,7 @@
 #include <stdio.h>
 #include <string.h>
 
+// GUESSED NAMES
 #define MAX_WORLDS 20
 #define MAX_TASKS 10
 
@@ -806,10 +807,10 @@ static void WRAP_xsnd_setSFXVolume(S32 volLevel)
 void zDispatcher_FindWorldTask(U32 sceneID, S32& world, S32& task)
 {
 #if IN_JUL19
-    char c0 = sceneID >> 24; // GUESSED NAME
-    char c1 = (sceneID >> 16) & 0xFF; // GUESSED NAME
-    char c2 = (sceneID >> 8) & 0xFF; // GUESSED NAME
-    char c3 = sceneID & 0xFF; // GUESSED NAME
+    char c0 = sceneID >> 24;
+    char c1 = (sceneID >> 16) & 0xFF;
+    char c2 = (sceneID >> 8) & 0xFF;
+    char c3 = sceneID & 0xFF;
 #else
     char sceneName[4];
     sceneName[0] = sceneID >> 24;

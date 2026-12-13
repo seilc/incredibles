@@ -21,10 +21,11 @@ static char* ISG_GC_GAMENAME = "GICE";
 #include <stdio.h>
 #include <string.h>
 
+// GUESSED NAMES
 #define ISG_MAX_TARGET 2
 #define ISG_MAX_SAVEGAME 3
 
-#define ISG_ROUNDUP(n, a) (((n) + (a) - 1) & -(a))
+#define ISG_ROUNDUP(n, a) (((n) + (a) - 1) & -(a)) // GUESSED NAME
 
 enum en_ISGMC_ERRSTATUS
 {

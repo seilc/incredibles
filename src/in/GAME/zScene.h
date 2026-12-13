@@ -54,7 +54,7 @@ struct zScene : xScene
     bool enableDrawing;
 };
 
-typedef xBase*(*zSceneCallback)(xBase*, zScene*, void*);
+typedef xBase*(*zSceneCallback)(xBase*, zScene*, void*); // GUESSED NAME
 
 extern bool gInSceneResetOrInit;
 extern zEnv* gCurEnv;

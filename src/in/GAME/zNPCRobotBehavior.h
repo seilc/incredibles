@@ -42,8 +42,9 @@ namespace zNPC
         F32 explode_timer;
         F32 max_timer;
 #if IN_JUL19
-        F32 light_height; // GUESSED NAME
-        F32 light_width; // GUESSED NAME
+        // GUESSED NAMES
+        F32 light_height;
+        F32 light_width;
 #endif
         F32 flash_timer;
         explode* explode_state;
@@ -154,7 +155,6 @@ namespace zNPC
         zShrapnelAsset* hit_shrapnel;
         zShrapnelAsset* land_shrapnel;
 
-        // GUESSED NAMES: args
         fall_death(ball_physics* p, S32 pieces) : physics_death(p)
         {
             num_pieces = pieces;
@@ -179,7 +179,7 @@ namespace zNPC
 
     struct fall_swap_death : fall_death
     {
-        fall_swap_death(ball_physics* p) : fall_death(p, 1) {} // GUESSED NAME
+        fall_swap_death(ball_physics* p) : fall_death(p, 1) {}
 
         virtual void reset_effects();
         virtual void enter_effects();
@@ -239,7 +239,7 @@ namespace zNPC
         S16 damage;
         bool hurt_things;
 #if !IN_JUL19
-        bool never_hurt_things;
+        bool never_hurt_things; // GUESSED NAME
 #endif
 
         virtual const char* getName() { return "explode"; }
@@ -262,7 +262,7 @@ namespace zNPC
         }
     };
 
-#define MAX_EXHAUSTS 2
+#define MAX_EXHAUSTS 2 // GUESSED NAME
 
     struct engine_exhaust : behavior_implementation<common>
     {

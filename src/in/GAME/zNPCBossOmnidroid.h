@@ -320,7 +320,7 @@ public:
     public:
         F32 delay;
 
-        void set_delay(F32 delay) { this->delay = delay; } // GUESSED NAME: delay
+        void set_delay(F32 delay) { this->delay = delay; }
 
         virtual void reset();
         virtual void enter();
@@ -835,12 +835,11 @@ public:
         void refresh_beam();
         void add_segment(F32 x, F32 z);
 #if IN_JUL19
-        void start_effects(F32 dt); // GUESSED NAME: dt
+        void start_effects(F32 dt);
 #endif
         void add_blast_effects(const xVec3& loc, F32 dt);
         void render_beam();
 #if IN_JUL19
-        // GUESSED NAMES: args
         void render_beam(RxObjSpace3DVertex* verts, const xVec3& loc, F32 alpha, F32 glow);
 #else
         void update_flare(F32 dt);
@@ -1259,6 +1258,7 @@ public:
 
         struct
         {
+            // GUESSED NAMES
             S32 type;
             F32 time;
             F32 rate;
@@ -1616,9 +1616,8 @@ public:
 #if !IN_JUL19
         bool can_return() const { return state == STATE_ORBIT && !(flags & 0x800); }
         S32 get_charges() const { return charges; }
-        void set_charges(S32 charges) { this->charges = charges; } // GUESSED NAME: charges
+        void set_charges(S32 charges) { this->charges = charges; }
 
-        // GUESSED NAMES: args
         void set_autocharge(bool on)
         {
             flags &= ~0x10000;
@@ -1632,7 +1631,6 @@ public:
         F32 get_spindown_time_left() const { return spindown_time_left; }
         void get_remount_loc(xVec3& loc) const;
 #if IN_JUL19
-        // GUESSED NAMES: args
         F32 get_orbit_goal(const xVec3& loc, const xVec3& dir) const;
         F32 get_return_orbit_goal() const;
         F32 get_charge_orbit_goal() const;
@@ -1955,7 +1953,6 @@ public:
     static bool allow_rubble_pickup_spawn(const xVec3& loc);
 #endif
 
-    // GUESSED NAMES: args
     void anim_set_state(anim_state_enum state, F32 blend, bool restart)
     {
         anim_set_state(anim_states[state], blend, restart);
@@ -1973,19 +1970,16 @@ public:
     }
 
     void anim_slam_state(xAnimState* state, F32 time);
-    // GUESSED NAMES: args
     void anim_slam_state(anim_state_enum state, F32 time)
     {
         anim_slam_state(anim_states[state], time);
     }
 
-    // GUESSED NAMES: args
     F32 anim_duration(anim_state_enum state) const
     {
         return anim_duration(anim_states[state]);
     }
 
-    // GUESSED NAMES: args
     F32 anim_duration(xAnimState* state) const
     {
         return state->Data->Duration;
@@ -2022,7 +2016,6 @@ public:
 #endif
     void reorient_bones(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 boneCount);
     void eval_leg_points(xVec3* points, S32 leg, S32 count);
-    // GUESSED NAMES: args, locals
     S32 get_leg_index(S32 leg) const
     {
         S32 index = leg + get_facing();
@@ -2130,7 +2123,6 @@ public:
     void setup_heads();
     void reset_heads();
     void update_heads(F32 dt);
-    // GUESSED NAMES: args
     leg_type& get_leg(S32 index)
     {
         return legs[get_leg_index(index)];
@@ -2143,7 +2135,6 @@ public:
 #if !IN_JUL19
     void reset_bolts();
     void update_bolts(F32 dt);
-    // GUESSED NAMES: args
     bool within_arena(const xVec3& loc, F32 radius) const
     {
         return within_arena(loc.x - arena.center.x, loc.z - arena.center.z, radius);
@@ -2191,7 +2182,6 @@ public:
     void clamp_by_arena_circle(xVec3& loc) const;
     bool clamp_by_arena_extent(xVec3& loc, F32 expand) const;
     void nearest_arena_border_point(xVec3& loc, F32 expand) const;
-    // GUESSED NAMES: args
     void get_arena_point(F32& x, F32& z, const arena_extent& extent, F32 expand) const
     {
         x = extent.x * extent.radius + extent.nx * expand;
@@ -2218,13 +2208,11 @@ public:
     bool near_player() const;
     void die();
 #if IN_JUL19
-    // GUESSED NAMES: args
     clawrang_type& get_clawrang(S32 index)
     {
         return clawrangs[get_clawrang_index(index)];
     }
 
-    // GUESSED NAMES: args
     S32 get_clawrang_index(S32 index) const
     {
         return get_leg_index(index);
@@ -2233,7 +2221,6 @@ public:
     void get_stomp_placement(xVec3* loc, xVec3* vel, S32 size, const xVec3& center, F32 radius, F32 xzvel_min,
                              F32 xzvel_max, F32 yvel_min, F32 yvel_max) const;
     bool check_hit_connect(xEnt& ent, zCombatDamageInfo& info) const;
-    // GUESSED NAMES: args
     S32 get_clawrang(const xEnt& ent) const
     {
         if ((const void*)&ent < clawrangs || (const void*)&ent >= clawrangs + MAX_CLAWRANG) {
@@ -2243,7 +2230,6 @@ public:
         return ent.id;
     }
 
-    // GUESSED NAMES: args, locals
     S32 get_leg(const xEnt& ent) const
     {
         if ((const void*)&ent < legs || (const void*)&ent >= legs + MAX_LEG) {
@@ -2256,7 +2242,6 @@ public:
     }
 #endif
 
-    // GUESSED NAMES: args
     void get_leg_segment(S32& leg, S32& segment, U32 id) const
     {
 #if IN_JUL19
@@ -2268,7 +2253,6 @@ public:
     }
 
 #if !IN_JUL19
-    // GUESSED NAMES: args
     S32 get_head(const xEnt& ent) const
     {
         if ((const void*)&ent < heads || (const void*)&ent >= heads + MAX_HEAD) {
@@ -2279,25 +2263,21 @@ public:
     }
 #endif
 
-    // GUESSED NAMES: args
     U32 get_claw_id(S32 leg, S32 claw) const
     {
         return (leg << 8) | 0x10000 | claw;
     }
 
-    // GUESSED NAMES: args
     U32 get_leg_segment_id(S32 leg, S32 segment) const
     {
         return (leg << 8) | segment;
     }
 
-    // GUESSED NAMES: args
     bool is_claw_id(U32 id) const
     {
         return (id >> 16) & 0x1;
     }
 
-    // GUESSED NAMES: args
     bool partofme(const xEnt& ent) const
     {
 #if IN_JUL19
@@ -2308,7 +2288,6 @@ public:
     }
 
 #if IN_JUL19
-    // GUESSED NAMES: args
     bool ownedbyme(const xEnt& ent) const
     {
         return partofme(ent) || ent.baseType == eBaseTypeOmnidroidal;
@@ -2359,7 +2338,6 @@ public:
     virtual void change_bounds(F32, xVec3, bool) {}
     virtual void deliver_damage(const zCombatDamageInfo&) {}
     virtual bool valid_damage(const zCombatDamageInfo&) { return false; }
-    // GUESSED NAMES: args
     virtual bool system_event(xBase* from, xBase*, U32 toEvent, const F32* toParam, xBase* toParamWidget,
                               U32 toParamWidgetID)
     {

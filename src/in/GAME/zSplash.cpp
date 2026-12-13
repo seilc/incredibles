@@ -24,6 +24,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+// GUESSED NAMES
 #define MAX_TEXTURES 8
 #define MAX_CHAIN_LINKS 8
 
@@ -1334,7 +1335,6 @@ namespace
     }
 
 #if IN_JUL19
-    // GUESSED NAMES: args, locals
     void render_cone(F32 cx, F32 cy, F32 cz, F32 radius, F32 dxz, F32 dy, F32 u, F32 alpha)
     {
         U8 a = alpha;
@@ -1513,7 +1513,7 @@ void zEmitSwimRings(F32& emitted, xVec3& pos, F32 speed, F32 dt)
 void zEmitSwimRings(F32& emitted, const xVec3& pos, const xVec3& velocity, F32 dt, F32 rate)
 {
     F32 speed = velocity.length();
-    xVec3 direction; // GUESSED NAME
+    xVec3 direction;
     if (speed > 0.01f) {
         direction = velocity / speed;
     } else {
@@ -1750,7 +1750,6 @@ void zSplashSceneEnter()
 #if IN_JUL19
         unit_circle = new (eMemStaticType_0, 0) xVec2[12];
 
-        // GUESSED NAMES
         F32 ang = 0.0f;
         xVec2* p = unit_circle, *end_p = p + 12;
         for (; p != end_p; p++) {

@@ -51,7 +51,7 @@ namespace zDash
         bool cheating;
 #if !IN_JUL19
         bool upside_down_air;
-        iSndHandle wind_sound;
+        iSndHandle wind_sound; // GUESSED NAME
 #endif
         F32 DASH_SETTLE_RATE;
         F32 speed;
@@ -68,7 +68,7 @@ namespace zDash
         xSndGroupHandle dash_dead_soundgroup;
         blur_data* blur;
 #if !IN_JUL19
-        bool arrived;
+        bool arrived; // GUESSED NAME
 #endif
         track_cast track_cast_clamp;
 
@@ -349,7 +349,7 @@ namespace zDash
     {
     public:
 #if !IN_JUL19
-        bool enabled;
+        bool enabled; // GUESSED NAME
 #endif
         U8 flash_alpha;
         F32 near_death_threshold;
@@ -472,6 +472,7 @@ namespace zDash
         F32 residual_cool_time;
         xEnt* last_entity;
 #if !IN_JUL19
+        // GUESSED NAMES, except water_run_soundgroup, water_run_sound
         xModelInstance* feet_model;
         xModelInstance* hand_model;
         uv_animated_model feet_uv;
@@ -582,7 +583,7 @@ namespace zDash
         bool hit;
         bool last_collision_trip;
 #if !IN_JUL19
-        bool object_collision;
+        bool object_collision; // GUESSED NAME
         F32 splash_time;
         S32 dash_splash;
         xSndGroupHandle splash_soundgroup;
@@ -675,7 +676,7 @@ namespace zDash
     {
     public:
 #if !IN_JUL19
-        bool out_of_time;
+        bool out_of_time; // GUESSED NAME
 #endif
         F32 speed;
         F32 slow;
@@ -702,7 +703,7 @@ namespace zDash
         bool use_velocipod;
         bool dead;
 #if !IN_JUL19
-        bool out_of_time;
+        bool out_of_time; // GUESSED NAME
 #endif
         F32 outer_radius;
         F32 inner_radius;
@@ -717,7 +718,7 @@ namespace zDash
         F32 last_time;
 #else
         F32 last_time;
-        iSndHandle dash_low_on_time_sound;
+        iSndHandle dash_low_on_time_sound; // GUESSED NAME
         x::NURBS* spline;
 #endif
         F32 time;
@@ -727,6 +728,7 @@ namespace zDash
         xSndGroupHandle dash_low_on_time_soundgroup;
 #if !IN_JUL19
         boost& boost_state;
+        // GUESSED NAMES
         friction_effects& friction_effects_state;
         friction_death& friction_death_state;
 #endif
@@ -737,6 +739,7 @@ namespace zDash
         } direction;
         enum
         {
+            // GUESSED NAMES
             CHECKPOINT_FORWARD,
             CHECKPOINT_BACKWARD
         } checkpoint_direction;
@@ -868,7 +871,7 @@ namespace zDash
     class cheat : public behavior_implementation<player>
     {
     public:
-        bool active;
+        bool active; // GUESSED NAME
         F32 unk_14;
 
         virtual const char* getName() { return "cheat"; }
@@ -888,7 +891,7 @@ namespace zDash
     public:
         boost boost_state;
 #if !IN_JUL19
-        bool updated;
+        bool updated; // GUESSED NAME
 #endif
         F32 emit_remaining;
         F32 rings_emit_remaining;
@@ -915,7 +918,7 @@ namespace zDash
         dust dust_state;
         chase_lasers chase_lasers_state;
 #if !IN_JUL19
-        cheat cheat_state;
+        cheat cheat_state; // GUESSED NAME
 #endif
 
         dash();

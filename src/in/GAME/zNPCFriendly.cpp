@@ -18,7 +18,6 @@ namespace zNPC
         speaking = false;
     }
 
-    // GUESSED NAMES: args
     bool speak::system_event(xBase*, xBase*, U32 toEvent, const F32*, xBase*, U32 toParamWidgetID)
     {
         switch (toEvent) {
@@ -80,7 +79,7 @@ namespace zNPC
 
     void speak::update(F32 dt)
     {
-        xVec3 dir = owner->get_target_pos() - *xEntGetPos(owner); // GUESSED NAME
+        xVec3 dir = owner->get_target_pos() - *xEntGetPos(owner);
         if (dir.y > 6.0f || dir.length2() > max_talk_distance_2) {
             speaking = false;
         }
@@ -91,7 +90,7 @@ namespace zNPC
         if (jawdata) {
             xprintf("jawtime = %.2f\n", jawtime);
             jawtime += dt;
-            F32 jawval = xJaw_EvalData(jawdata, jawtime); // GUESSED NAME
+            F32 jawval = xJaw_EvalData(jawdata, jawtime);
             owner->model->Anim->Single->BilinearLerp[0] = jawval;
             xprintf("jawval = %.2f\n", jawval);
         } else {

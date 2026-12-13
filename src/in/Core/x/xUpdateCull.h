@@ -3,7 +3,7 @@
 
 #include "xGroup.h"
 
-typedef U32(*xUpdateCullEntCallback)(void*, void*);
+typedef U32(*xUpdateCullEntCallback)(void*, void*); // GUESSED NAME
 
 struct xUpdateCullEnt
 {
@@ -22,7 +22,7 @@ struct xUpdateCullGroup
     xGroup* groupObject;
 };
 
-typedef void(*xUpdateCullMgrCallback)(void*);
+typedef void(*xUpdateCullMgrCallback)(void*); // GUESSED NAME
 
 struct xUpdateCullMgr
 {

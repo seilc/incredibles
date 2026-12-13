@@ -174,6 +174,7 @@ public:
     }
 };
 
+// GUESSED NAME
 #define BEHAVIOR_ANIM_CALLBACK(type, owner_type, method)                                          \
     static U32 an##method(xAnimTransition* tran, xAnimSingle* anim, void* object)                 \
     {                                                                                             \
@@ -182,6 +183,7 @@ public:
                    : ((type*)((owner_type*)object)->get_current_behavior())->method(tran, anim);  \
     }
 
+// GUESSED NAME
 #define BEHAVIOR_ANIM_BEFORE_ENTER(type, owner_type, method)                                      \
     static void an##method(xAnimPlay* play, xAnimState* state, void* object)                      \
     {                                                                                             \

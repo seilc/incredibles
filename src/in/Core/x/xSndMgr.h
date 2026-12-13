@@ -11,6 +11,7 @@
 
 enum
 {
+    // GUESSED NAMES, except xSndCat_GAME_3D, xSndCat_FIRST_CATEGORY, xSndCat_LAST_CATEGORY
     xSndCat_ALL = -3,
     xSndCat_ALL_BUT_MUSIC = -2,
     xSndCat_GAME_3D = 0,

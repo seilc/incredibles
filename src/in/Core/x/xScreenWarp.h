@@ -31,7 +31,7 @@ namespace xScreenWarp {
 
     struct warper;
 
-    typedef void(*animate_callback)(xVec2*, warper&, const xVec2&, F32, F32, F32, F32);
+    typedef void(*animate_callback)(xVec2*, warper&, const xVec2&, F32, F32, F32, F32); // GUESSED NAME
 
     extern const char* common_warp_names[MAX_TYPE + 1];
     extern animate_callback common_warp_animate[MAX_TYPE];

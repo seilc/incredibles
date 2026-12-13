@@ -7,7 +7,7 @@
 #include "zIconAsset.h"
 
 // zIcon::runFlags
-#define k_ZICON_ON 0x1
+#define k_ZICON_ON 0x1 // GUESSED NAME
 
 struct zIcon : xBase
 {

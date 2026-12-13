@@ -11,6 +11,7 @@ struct st_XORDEREDARRAY
     S32 warnlvl;
 };
 
+// GUESSED NAMES
 typedef S32(*XOrdCompareCallback)(void*, void*);
 typedef S32(*XOrdTestCallback)(const void*, void*);
 

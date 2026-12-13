@@ -16,6 +16,7 @@ namespace x
     struct NURBS;
 }
 
+// GUESSED NAMES
 enum xEntMechState
 {
     k_XENTMECHSTATE_SLIDE_FORTH,

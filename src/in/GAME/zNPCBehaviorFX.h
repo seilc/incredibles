@@ -270,7 +270,7 @@ namespace zNPC
         F32 flash_delay;
         U32 hitmarktextureid;
 #if !IN_JUL19
-        S32 explosion_type;
+        S32 explosion_type; // GUESSED NAME
 #endif
         xVec3 position;
         xVec3 direction;
@@ -475,13 +475,11 @@ namespace zNPC
 
         static void static_scene_setup();
 
-        // GUESSED NAMES: args
         static bool is_valid_bone(common* npc, S32 index)
         {
             return bone_behavior::is_valid_bone(npc, index, "EnergyAimBone");
         }
 
-        // GUESSED NAMES: args
         void fire(bool firing)
         {
             on = firing;
@@ -527,7 +525,6 @@ namespace zNPC
         void stop_firing();
         bool is_firing() { return uber_laser_handle != 0; }
 #if IN_JUL19
-        // GUESSED NAMES: args
         void set_config(const z::uber_laser::config* new_cfg)
         {
             cfg = new_cfg;

@@ -14,6 +14,7 @@
 struct xBound;
 struct xEnt;
 
+// GUESSED NAMES
 #define WATERHOSE_MAX_PARTICLES 500
 #define WATERHOSE_MAX_LAYERS 1
 #define WATERHOSE_MAX_SEGMENTS 10

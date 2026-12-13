@@ -53,7 +53,7 @@
 
 #include <stdio.h>
 
-#define MAX_COLLISION_DEPTH 8
+#define MAX_COLLISION_DEPTH 8 // GUESSED NAME
 
 TalkData zPlayer::playerTalkData;
 
@@ -709,7 +709,6 @@ void jump::Init(zPlayer* p, const char* n)
 }
 
 #if IN_JUL19
-// GUESSED NAMES: args
 void jump::SetButton(U32 button)
 {
     kButtonJump = button;
@@ -1467,8 +1466,8 @@ void zPlayer::Update_PlayerDeathState(F32 dt)
     }
 
     deathTimer += dt;
-    F32 duration = single->State->Data->Duration; // GUESSED NAME
-    F32 remaining = duration - deathTimer; // GUESSED NAME
+    F32 duration = single->State->Data->Duration;
+    F32 remaining = duration - deathTimer;
     if (remaining < 0.0f) {
         remaining = 0.0f;
     }
@@ -1525,7 +1524,6 @@ void zPlayer::Exit()
 }
 
 #if IN_JUL19
-// GUESSED NAMES: args
 void zPlayer::CollisionOnOff(bool off)
 {
     if (off) {

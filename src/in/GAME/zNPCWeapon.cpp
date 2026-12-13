@@ -36,10 +36,10 @@ namespace zNPC
         F32 u;
         F32 v;
 #else
-        F32 u0;
-        F32 v0;
-        F32 u1;
-        F32 v1;
+        F32 u0; // GUESSED NAME
+        F32 v0; // GUESSED NAME
+        F32 u1; // GUESSED NAME
+        F32 v1; // GUESSED NAME
 #endif
         F32 shift;
         const config* cfg;
@@ -49,8 +49,8 @@ namespace zNPC
         F32 pad1;
         F32 pad2;
 #else
-        U32 color;
-        F32 alpha_scale;
+        U32 color; // GUESSED NAME
+        F32 alpha_scale; // GUESSED NAME
 #endif
     };
 
@@ -203,7 +203,6 @@ namespace zNPC
 #if IN_JUL19
                 p->height = p->height_delta * time_passed + cfg->height;
 
-                // GUESSED NAMES
                 F32 ru = xurand();
                 F32 rv = xurand();
                 p->u = ru < 0.333f ? 0.0f : (ru < 0.666f ? 0.3333f : 0.6666f);

@@ -53,7 +53,7 @@ struct xCapsule
 };
 
 // xRay3::flags
-#define XRAY3_USE_MIN (1<<10)
+#define XRAY3_USE_MIN (1<<10) // GUESSED NAME
 #define XRAY3_USE_MAX (1<<11)
 
 struct xRay3
@@ -66,6 +66,7 @@ struct xRay3
 };
 
 // xIsect::flags
+// GUESSED NAMES
 #define XISECT_YCODE_SHIFT 4
 #define XISECT_ZCODE_SHIFT 8
 #define XISECT_REGION_SHIFT 24
@@ -218,6 +219,7 @@ inline void xBoxFromCircle(xBox& box, const xVec3& center, const xVec3& dir, F32
     xVec3Sub(&box.lower, &center, &offset);
 }
 
+// GUESSED NAME
 #define xBoxCenter(o, b)                        \
 do {                                            \
     xVec3Add((o), &(b)->lower, &(b)->upper);    \
@@ -231,6 +233,7 @@ inline void xRay3Eval(xVec3* o, const xRay3* r, F32 t)
     xVec3AddTo(o, &r->origin);
 }
 
+// GUESSED NAME
 #define xLine3FromRay(ln, r)                                                                                                                        \
 do {                                                                                                                                                \
     if ((r)->flags & XRAY3_USE_MIN) {                                                                                                               \
@@ -365,7 +368,6 @@ inline void xMat3x3LookVec(const xVec3& at, xVec3& right, xVec3& up)
 }
 
 #if IN_JUL19
-// GUESSED NAMES: args
 inline void xMat3x3RotateVec(xVec3& o, const xVec3& dir, const xVec3& v)
 {
     o.x = dir.x * v.z;

@@ -34,7 +34,7 @@ struct tempTransfer
     U32 type;
 };
 
-#define MAX_TEMP_TRANSFERS ((U32)2)
+#define MAX_TEMP_TRANSFERS ((U32)2) // GUESSED NAME
 
 static tempTransfer activeTransfers[MAX_TEMP_TRANSFERS];
 #endif
@@ -233,7 +233,7 @@ void* iARAMTmpMalloc(U32 type, U32 size)
 #endif
         if (bp->addr + size <= bp->base + bp->size) {
 #if IN_JUL19
-            S32 curr = bp->base + bp->size - bp->addr; // GUESSED NAME
+            S32 curr = bp->base + bp->size - bp->addr;
             OSReport("iARAMTmpMalloc:  %6.2f KB  block %d curr %d / %6.0f KB => new %d / %6.0f KB\n", size / 1024.0f, i,
                      curr, curr / 1024.0f, curr - size, (S32)(curr - size) / 1024.0f);
 #else

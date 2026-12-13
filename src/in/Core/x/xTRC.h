@@ -22,19 +22,19 @@ typedef enum _tagTRCState
     TRC_DiskRetry,
     TRC_DiskFatal,
     TRC_Total
-} TRCState;
+} TRCState; // GUESSED NAME
 
 typedef struct _tagTRCPadInfo : iTRCPadInfo
 {
     S32 id;
     TRCState state;
-} TRCPadInfo;
+} TRCPadInfo; // GUESSED NAME
 
 typedef struct _tagTRCDiskInfo
 {
     TRCState state;
     TRCState id;
-} TRCDiskInfo;
+} TRCDiskInfo; // GUESSED NAME
 
 extern TRCPadInfo gTrcPad[k_MAX_TRC_PADS];
 

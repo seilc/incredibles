@@ -28,7 +28,7 @@
 #include "zScene.h"
 #include "zSurface.h"
 
-#define INCREDISLAM_MAX_ACTIVE 4
+#define INCREDISLAM_MAX_ACTIVE 4 // GUESSED NAME
 
 S32 zIncrediSlam::isStartOnKey;
 xTWEAKABLE F32 shake_time = 0.25f;

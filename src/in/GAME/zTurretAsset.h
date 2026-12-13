@@ -6,7 +6,7 @@
 #include "xSndMgr.h"
 #include "xVec3.h"
 
-#define MAX_TURRET_GUNS 2
+#define MAX_TURRET_GUNS 2 // GUESSED NAME
 
 struct zTurretAsset : xDynAsset
 {

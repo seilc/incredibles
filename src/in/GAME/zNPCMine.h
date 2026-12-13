@@ -48,7 +48,7 @@ namespace zNPC
         mine_alert mine_alert_state;
 
         mine_explode mine_explode_state;
-        shrapnel_death shrapnel_death_state;
+        shrapnel_death shrapnel_death_state; // GUESSED NAME
 
         static const char* m_apszAnimName[];
         static bool m_bDebugDrawActivateSphere;

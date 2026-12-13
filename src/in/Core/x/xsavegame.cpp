@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
+// GUESSED NAMES, except XSG_STG_INIT, XSG_STG_ABORT
 #define XSG_STG_INIT (1<<0)
 #define XSG_STG_LOADCLT (1<<1)
 #define XSG_STG_SAVECLT (1<<2)
@@ -14,7 +15,7 @@
 #define XSG_STG_PROCESS (1<<4)
 #define XSG_STG_ABORT (1<<30)
 
-#define XSG_MAX_LEADERS 3
+#define XSG_MAX_LEADERS 3 // GUESSED NAME
 
 #define XSG_SAVETAG IDTAG('G','D','A','T')
 #define XSG_SAVE_VERSION 1
@@ -23,7 +24,7 @@
 
 #define ISODD(x) ((x)&1)
 
-#define XSG_PRINT
+#define XSG_PRINT // GUESSED NAME
 
 struct st_XSAVEGAME_LEADER
 {

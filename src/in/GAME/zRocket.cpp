@@ -138,7 +138,7 @@ namespace z
 
         position += velocity * dt;
 
-        F32 speed = velocity.length(); // GUESSED NAME
+        F32 speed = velocity.length();
 
         if (!xfeq0(turn_speed)) {
             xVec3 cur_target_pos = *target_pos;
@@ -149,7 +149,7 @@ namespace z
 
             if (direction_to_player.dot(velocity) > 0.0f) {
                 xVec3 perpendicular_direction = velocity - direction_to_player * velocity.dot(direction_to_player);
-                F32 perpendicular_length = perpendicular_direction.length(); // GUESSED NAME
+                F32 perpendicular_length = perpendicular_direction.length();
                 if (perpendicular_length > 0.01f) {
                     perpendicular_direction /= perpendicular_length;
                     velocity -= perpendicular_direction * MIN(perpendicular_length, turn_speed * dt);
@@ -160,7 +160,7 @@ namespace z
 #if IN_JUL19
         velocity = velocity * (MIN(20.0f, ROCKET_ACCELERATION * dt + speed) / velocity.length());
 #else
-        F32 new_speed = velocity.length(); // GUESSED NAME
+        F32 new_speed = velocity.length();
         if (new_speed > 0.0001f) {
             velocity = velocity * (MIN(MAX(new_speed, 20.0f), ROCKET_ACCELERATION * dt + speed) / new_speed);
         }
@@ -213,17 +213,17 @@ namespace z
 
     void rocket::set_model_matrix() const
     {
-        xMat4x3* mat = (xMat4x3*)model->Mat; // GUESSED NAME
+        xMat4x3* mat = (xMat4x3*)model->Mat;
 
         mat->at = velocity;
         mat->at.safe_normalize(g_NX3);
 
-        xVec3 up = { 0.0f, 1.0f, 0.0f }; // GUESSED NAME
+        xVec3 up = { 0.0f, 1.0f, 0.0f };
         if (mat->at.dot(up) < 0.9f) {
             mat->up = up - mat->at * mat->at.dot(up);
             mat->up.safe_normalize(up);
         } else {
-            xVec3 back = { 0.0f, 0.0f, -1.0f }; // GUESSED NAME
+            xVec3 back = { 0.0f, 0.0f, -1.0f };
             mat->up = back - mat->at * mat->at.dot(back);
             mat->up.safe_normalize(back);
         }

@@ -15,7 +15,7 @@ struct zCamSwingPrefs
 #endif
 
 // zCamSwing::camSwingFlags
-#define k_ZCAMSWING_UNLOCKED 0x1
+#define k_ZCAMSWING_UNLOCKED 0x1 // GUESSED NAME
 
 class zCamSwing : public xCam
 {

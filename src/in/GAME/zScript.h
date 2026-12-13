@@ -14,6 +14,7 @@ typedef struct _zScript : xBase
     F32 scaleFactor;
 } zScript;
 
+// GUESSED NAMES
 #define ZSCRIPT_STOPPED 0
 #define ZSCRIPT_RUNNING 1
 #if IN_JUL19
