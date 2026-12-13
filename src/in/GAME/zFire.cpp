@@ -321,7 +321,7 @@ namespace {
         }
     }
 
-    DECOMP_FORCEFLOAT(30.0f);
+    DECOMP_FORCEFLOAT(30.0f)
 
     void spread_heat(F32 dt)
     {

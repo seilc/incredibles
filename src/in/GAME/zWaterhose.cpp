@@ -783,7 +783,7 @@ void zWaterhose::RenderCrossCardSection(S32 i)
     RwIm3DEnd();
 }
 
-DECOMP_FORCEACTIVE("bad_guy");
+DECOMP_FORCEACTIVE("bad_guy")
 
 inline void zWaterhose::SetVert(RwIm3DVertex& vert, const xVec3& loc, F32 u, F32 v, xColor color)
 {

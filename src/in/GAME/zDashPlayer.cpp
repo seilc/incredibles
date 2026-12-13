@@ -1512,7 +1512,7 @@ namespace zDash
         xGridCheckBound(npcs_grid, bound, bound.qcd, *this);
     }
 
-    DECOMP_FORCEACTIVE("stop1");
+    DECOMP_FORCEACTIVE("stop1")
 
     void sink::add_states(xAnimTable* table)
     {

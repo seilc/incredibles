@@ -302,7 +302,7 @@ S32 iSGTgtPhysSlotIdx(st_ISGSESSION*, S32 tidx)
 }
 
 DECOMP_FORCEACTIVE("Slot %c", "Memory Card Slot %c", "Nintendo GameCube Memory Card in Slot %c",
-                   "Nintendo GameCube%s Memory Card in Slot %c", "^", "Nintendo GameCube%s Memory Card");
+                   "Nintendo GameCube%s Memory Card in Slot %c", "^", "Nintendo GameCube%s Memory Card")
 
 S32 iSGTgtFormat(st_ISGSESSION* isgdata, S32 tgtidx, S32, S32* canRecover)
 {
@@ -411,7 +411,7 @@ U32 iSGTgtState(st_ISGSESSION* isgdata, S32 tgtidx, const char*)
 }
 
 DECOMP_FORCEACTIVE("is damaged and cannot be used", "unsupprted sector size", "is formatted for another market",
-                   "encountered unexpected error (%d)");
+                   "encountered unexpected error (%d)")
 
 S32 iSGTgtSetActive(st_ISGSESSION* isgdata, S32 tgtidx)
 {
