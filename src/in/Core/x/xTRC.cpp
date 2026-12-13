@@ -86,7 +86,7 @@ static bool ShouldDisplayMessage()
     if (!globals.cmgr && !globals.player.ControlOff) {
         return true;
     }
-    if (zGameModeGet() == eGameMode_Pause && zUIIncrediblesGetPauseType() == 1) {
+    if (zGameModeGet() == eGameMode_Pause && zUIIncrediblesGetPauseType() == PAUSE_STATS) {
         return true;
     }
     return false;
