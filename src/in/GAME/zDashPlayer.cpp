@@ -3125,24 +3125,24 @@ namespace zDash
 #endif
           dust_state(water_state)
     {
-        add_behavior(&friction_effects_state, -1);
-        add_behavior(&dust_state, -1);
-        add_behavior(&boost_state, -1);
-        add_behavior(&timer_state, -1);
-        add_behavior(&run_state, -1);
-        add_behavior(&jump_state, -1);
-        add_behavior(&airborne_state, -1);
-        add_behavior(&water_state, -1);
-        add_behavior(&loop_state, -1);
-        add_behavior(&trip_state, -1);
-        add_behavior(&car_check_state, -1);
-        add_behavior(&friction_death_state, -1);
-        add_behavior(&wall_hit_state, -1);
-        add_behavior(&fall_state, -1);
-        add_behavior(&incredimeter_state, -1);
-        add_behavior(&chase_lasers_state, -1);
+        add_behavior(&friction_effects_state);
+        add_behavior(&dust_state);
+        add_behavior(&boost_state);
+        add_behavior(&timer_state);
+        add_behavior(&run_state);
+        add_behavior(&jump_state);
+        add_behavior(&airborne_state);
+        add_behavior(&water_state);
+        add_behavior(&loop_state);
+        add_behavior(&trip_state);
+        add_behavior(&car_check_state);
+        add_behavior(&friction_death_state);
+        add_behavior(&wall_hit_state);
+        add_behavior(&fall_state);
+        add_behavior(&incredimeter_state);
+        add_behavior(&chase_lasers_state);
 #if !IN_JUL19
-        add_behavior(&cheat_state, -1);
+        add_behavior(&cheat_state);
 #endif
 
         lean_water_emit_offset = 0.35f;
