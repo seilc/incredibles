@@ -730,15 +730,15 @@ struct zMrIncrediblePlayer : zCommonPlayer
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchRunCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchRunEnemyCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchRunNormalCheck)
-    static void anChargeStandCB(xAnimState* state, xAnimSingle* anim, void* object) { ((zMrIncrediblePlayer*)object)->ChargeStandCB(state, anim); }
+    ANIM_STATE_CALLBACK(zMrIncrediblePlayer, ChargeStandCB)
     ANIM_BEFORE_ENTER(zMrIncrediblePlayer, ChargeBefore)
-    static void anChargeCrouchCB(xAnimState* state, xAnimSingle* anim, void* object) { ((zMrIncrediblePlayer*)object)->ChargeCrouchCB(state, anim); }
+    ANIM_STATE_CALLBACK(zMrIncrediblePlayer, ChargeCrouchCB)
     ANIM_BEFORE_ENTER(zMrIncrediblePlayer, BulletTimeBefore)
     ANIM_BEFORE_ENTER(zMrIncrediblePlayer, SlamFallBefore)
     ANIM_BEFORE_ENTER(zMrIncrediblePlayer, LaunchBeforeEnter)
     static void anZipLineMatrixManipulator(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 boneCount) { ((zMrIncrediblePlayer*)play->Object)->ZipLineMatrixManipulator(play, quat, tran, boneCount); }
-    static void anCrouchRunCB(xAnimState* state, xAnimSingle* anim, void* object) { ((zMrIncrediblePlayer*)object)->CrouchRunCB(state, anim); }
-    static void anThrowNPCLoopState(xAnimState* state, xAnimSingle* anim, void* object) { ((zMrIncrediblePlayer*)object)->ThrowNPCLoopState(state, anim); }
+    ANIM_STATE_CALLBACK(zMrIncrediblePlayer, CrouchRunCB)
+    ANIM_STATE_CALLBACK(zMrIncrediblePlayer, ThrowNPCLoopState)
     ANIM_BEFORE_ENTER(zMrIncrediblePlayer, GrabCarryBeforeEnter)
     ANIM_CALLBACK(zMrIncrediblePlayer, ActionLiftSuccessCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, ActionIsNullCheck)

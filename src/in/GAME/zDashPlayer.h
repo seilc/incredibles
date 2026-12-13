@@ -391,19 +391,21 @@ namespace zDash
         void set(F32 fall_gravity, F32 fall_gravity_blend_time, F32 height);
     };
 
+// GUESSED NAME
+#define DASH_BEHAVIOR_CALLBACK(type, owner_type, method)                                          \
+    static U32 an##method(xAnimTransition* tran, xAnimSingle* anim, void* object)                 \
+    {                                                                                             \
+        owner_type* p = (owner_type*)object;                                                      \
+        if (p->get_current_behavior() == NULL) {                                                  \
+            return 0;                                                                             \
+        }                                                                                         \
+        return ((type*)p->get_current_behavior())->method(tran, anim);                            \
+    }
+
     class jump : public dash_move
     {
     public:
         dash_jump normal_jump;
-
-        static U32 anlanded(xAnimTransition* tran, xAnimSingle* anim, void* object)
-        {
-            player* p = (player*)object;
-            if (p->get_current_behavior() == NULL) {
-                return 0;
-            }
-            return ((jump*)p->get_current_behavior())->landed(tran, anim);
-        }
 
         virtual const char* getName() { return "jump"; }
         virtual bool system_event(xBase* from, xBase* to, U32 to_event, const F32* to_param,
@@ -417,6 +419,8 @@ namespace zDash
         virtual void reset();
 #endif
         virtual bool runnable(F32 dt);
+
+        DASH_BEHAVIOR_CALLBACK(jump, player, landed)
 
         U32 landed(xAnimTransition* tran, xAnimSingle* anim);
     };
@@ -517,33 +521,6 @@ namespace zDash
         F32 slow;
         F32 time_ignore_button;
 
-        static U32 anrecover(xAnimTransition* tran, xAnimSingle* anim, void* object)
-        {
-            player* p = (player*)object;
-            if (p->get_current_behavior() == NULL) {
-                return 0;
-            }
-            return ((trip*)p->get_current_behavior())->recover(tran, anim);
-        }
-
-        static U32 anno_recover_cb(xAnimTransition* tran, xAnimSingle* anim, void* object)
-        {
-            player* p = (player*)object;
-            if (p->get_current_behavior() == NULL) {
-                return 0;
-            }
-            return ((trip*)p->get_current_behavior())->no_recover_cb(tran, anim);
-        }
-
-        static U32 andeath(xAnimTransition* tran, xAnimSingle* anim, void* object)
-        {
-            player* p = (player*)object;
-            if (p->get_current_behavior() == NULL) {
-                return 0;
-            }
-            return ((trip*)p->get_current_behavior())->death(tran, anim);
-        }
-
         virtual const char* getName() { return "trip"; }
         virtual void enter_state(const behavior* prev_behavior);
         virtual void add_states(xAnimTable* table);
@@ -553,6 +530,10 @@ namespace zDash
         virtual void reset();
         virtual bool runnable(F32 dt);
         virtual void register_collision(const SphereCollisionResults& scene_collide);
+
+        DASH_BEHAVIOR_CALLBACK(trip, player, death)
+        DASH_BEHAVIOR_CALLBACK(trip, player, recover)
+        DASH_BEHAVIOR_CALLBACK(trip, player, no_recover_cb)
 
         U32 death(xAnimTransition* tran, xAnimSingle* anim);
         U32 recover(xAnimTransition* tran, xAnimSingle* anim);

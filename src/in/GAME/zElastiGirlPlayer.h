@@ -304,7 +304,7 @@ struct zElastiGirlPlayer : zCommonPlayer
     ANIM_BEFORE_ENTER(zElastiGirlPlayer, WheelBefore)
 #endif
     ANIM_BEFORE_ENTER(zElastiGirlPlayer, SpinEndBefore)
-    static void anSpinState(xAnimState* state, xAnimSingle* single, void* object) { ((zElastiGirlPlayer*)object)->SpinState(state, single); }
+    ANIM_STATE_CALLBACK(zElastiGirlPlayer, SpinState)
     ANIM_BEFORE_ENTER(zElastiGirlPlayer, SpinBefore)
     ANIM_BEFORE_ENTER(zElastiGirlPlayer, LeftLimbPicker)
     ANIM_BEFORE_ENTER(zElastiGirlPlayer, LimbPicker)
