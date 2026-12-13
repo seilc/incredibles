@@ -951,7 +951,7 @@ namespace zNPC
 
     bool laser_aim_manager::done_aiming_out()
     {
-        for (S32 i = 0; i < 4; i++) {
+        for (S32 i = 0; i < NUM_LASER_AIM_BONES; i++) {
             if (!aim_bones[i].is_aimed_model_space(target_dir[i / 2])) {
                 return false;
             }
@@ -968,14 +968,14 @@ namespace zNPC
 
     void laser_aim_manager::aim_reset(F32 dt)
     {
-        for (S32 i = 0; i < 4; i++) {
+        for (S32 i = 0; i < NUM_LASER_AIM_BONES; i++) {
             aim_bones[i].aim_reset(dt);
         }
     }
 
     bool laser_aim_manager::done_resetting()
     {
-        for (S32 i = 0; i < 4; i++) {
+        for (S32 i = 0; i < NUM_LASER_AIM_BONES; i++) {
             if (!aim_bones[i].is_aimed(0.0f)) {
                 return false;
             }
@@ -986,7 +986,7 @@ namespace zNPC
 
     void laser_aim_manager::auto_reset()
     {
-        for (S32 i = 0; i < 4; i++) {
+        for (S32 i = 0; i < NUM_LASER_AIM_BONES; i++) {
             aim_bones[i].auto_reset();
         }
     }

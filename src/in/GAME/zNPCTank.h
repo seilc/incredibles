@@ -129,6 +129,8 @@ namespace zNPC
         virtual void start_attack(F32 attack_param) = 0;
     };
 
+#define NUM_LASER_AIM_BONES 4 // GUESSED NAME
+
     class laser_aim_manager
     {
     public:
