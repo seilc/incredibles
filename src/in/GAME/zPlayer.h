@@ -116,6 +116,7 @@ static const U32 zPLAYER_COLLISION_DASH_TRACK = 0x10;
 struct zPlayer : zEnt
 {
     static TalkData playerTalkData;
+    static const S32 MAX_EXTRA_SPHERES = 5;
 
 #if IN_JUL19
     // GUESSED NAMES
@@ -408,8 +409,6 @@ struct zPlayer : zEnt
 #endif
     void TranslateMovement();
     xAnimTable* CreateAnimTable();
-
-    static const S32 MAX_EXTRA_SPHERES = 5;
 
     struct mblur_data
     {
