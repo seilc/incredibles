@@ -406,8 +406,8 @@ void zTurret_RenderTarget(zTurret* turret)
 #else
         F32 cooz = 1.0f / MAX(EPSILON, z);
 #endif
-        F32 shiftX = turret->asset->targetTextureSizeX / 2.0f * FB_XRES * (1.0f / 640.0f);
-        F32 shiftY = turret->asset->targetTextureSizeY / 2.0f * FB_YRES * (1.0f / 480.0f);
+        F32 shiftX = turret->asset->targetTextureSizeX / 2.0f * FB_XRES * (1.0f / SCREEN_WIDTH);
+        F32 shiftY = turret->asset->targetTextureSizeY / 2.0f * FB_YRES * (1.0f / SCREEN_HEIGHT);
         F32 centerX = FB_XRES / 2.0f, centerY = FB_YRES / 2.0f;
 
         Set2DVertex(&vertex[0], centerX - shiftX, centerY - shiftY, z, cooz, 0.0f, 0.0f);

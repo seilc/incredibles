@@ -614,9 +614,9 @@ bool zUICustomCheckpoints::PreRender()
     RwIm2DVertex vertex[MAX_CHECKPOINTS * 4];
     F32 widthPerItem = ui->current.width / MAX_CHECKPOINTS;
     for (U32 i = 0; i < effectiveCheckpoints; i++) {
-        F32 leftX = (ui->current.x + widthPerItem * i) * FB_XRES * (1.0f / 640.0f),
-            bottomY = (ui->current.y + ui->current.height) * FB_YRES * (1.0f / 480.0f),
-            topY = (ui->current.y + (i >= sceneCheckPointHit ? 0.6f * ui->current.height : 0.0f)) * FB_YRES * (1.0f / 480.0f),
+        F32 leftX = (ui->current.x + widthPerItem * i) * FB_XRES * (1.0f / SCREEN_WIDTH),
+            bottomY = (ui->current.y + ui->current.height) * FB_YRES * (1.0f / SCREEN_HEIGHT),
+            topY = (ui->current.y + (i >= sceneCheckPointHit ? 0.6f * ui->current.height : 0.0f)) * FB_YRES * (1.0f / SCREEN_HEIGHT),
             topV = i >= sceneCheckPointHit ? 0.75f : 1.0f;
 
         RwIm2DVertexSetScreenX(&vertex[i * 4 + 0], leftX);
@@ -627,11 +627,11 @@ bool zUICustomCheckpoints::PreRender()
         RwIm2DVertexSetScreenY(&vertex[i * 4 + 1], bottomY);
         RwIm2DVertexSetU(&vertex[i * 4 + 1], 0.0f, 0.0f);
         RwIm2DVertexSetV(&vertex[i * 4 + 1], 1.0f, 0.0f);
-        RwIm2DVertexSetScreenX(&vertex[i * 4 + 2], leftX + 0.75f * widthPerItem * FB_XRES * (1.0f / 640.0f));
+        RwIm2DVertexSetScreenX(&vertex[i * 4 + 2], leftX + 0.75f * widthPerItem * FB_XRES * (1.0f / SCREEN_WIDTH));
         RwIm2DVertexSetScreenY(&vertex[i * 4 + 2], topY);
         RwIm2DVertexSetU(&vertex[i * 4 + 2], 1.0f, 0.0f);
         RwIm2DVertexSetV(&vertex[i * 4 + 2], topV, 0.0f);
-        RwIm2DVertexSetScreenX(&vertex[i * 4 + 3], leftX + 0.75f * widthPerItem * FB_XRES * (1.0f / 640.0f));
+        RwIm2DVertexSetScreenX(&vertex[i * 4 + 3], leftX + 0.75f * widthPerItem * FB_XRES * (1.0f / SCREEN_WIDTH));
         RwIm2DVertexSetScreenY(&vertex[i * 4 + 3], bottomY);
         RwIm2DVertexSetU(&vertex[i * 4 + 3], 1.0f, 0.0f);
         RwIm2DVertexSetV(&vertex[i * 4 + 3], 1.0f, 0.0f);
