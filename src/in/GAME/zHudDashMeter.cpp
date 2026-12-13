@@ -215,9 +215,9 @@ namespace zHud
         m_pLevelPercentWidget->set_text("0%");
 
 #if IN_JUL19
-        F32 fX = 640.0f * (m_pLevelPercentWidget->start_rc.loc.x - m_pImageWidget->start_rc.loc.x) +
+        F32 fX = SCREEN_WIDTH * (m_pLevelPercentWidget->start_rc.loc.x - m_pImageWidget->start_rc.loc.x) +
                  m_pImageWidget->start_rc.loc.x * FB_XRES;
-        F32 fY = 480.0f * (m_pLevelPercentWidget->start_rc.loc.y - m_pImageWidget->start_rc.loc.y) +
+        F32 fY = SCREEN_HEIGHT * (m_pLevelPercentWidget->start_rc.loc.y - m_pImageWidget->start_rc.loc.y) +
                  m_pImageWidget->start_rc.loc.y * FB_YRES;
 
         m_pLevelPercentWidget->rc.loc.x = fX / FB_XRES;

@@ -43,9 +43,9 @@ namespace zHud
         m_pHealthMeter = (xhud::image_widget*)&((xhud::widget_chunk*)zSceneFindObject(hitMeterID))->w;
         m_pStageMeter = (xhud::image_widget*)&((xhud::widget_chunk*)zSceneFindObject(stageMeterID))->w;
 
-        F32 numberX = 640.0f * (m_pStageMeter->start_rc.loc.x - m_pHealthMeter->start_rc.loc.x) +
+        F32 numberX = SCREEN_WIDTH * (m_pStageMeter->start_rc.loc.x - m_pHealthMeter->start_rc.loc.x) +
                       m_pHealthMeter->start_rc.loc.x * FB_XRES;
-        F32 numberY = 480.0f * (m_pStageMeter->start_rc.loc.y - m_pHealthMeter->start_rc.loc.y) +
+        F32 numberY = SCREEN_HEIGHT * (m_pStageMeter->start_rc.loc.y - m_pHealthMeter->start_rc.loc.y) +
                       m_pHealthMeter->start_rc.loc.y * FB_YRES;
 
         m_pStageMeter->rc.loc.x = numberX / FB_XRES;
