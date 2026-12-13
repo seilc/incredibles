@@ -202,54 +202,42 @@ struct xLaserBoltEmitter
     void apply_damage(bolt& b);
     void reset_fx(fx_when_enum when);
     void update_fx(bolt& b, F32 prev_dist, F32 dt);
+
 #if IN_JUL19
-    void emit_fx(effect_data& effect, bolt& b, F32 from_dist, F32 to_dist, F32 dt);
+    void emit_fx(effect_data& effect, bolt& b, F32 from_dist, F32 to_dist, F32 dt)
 #else
-    void emit_fx(fx_when_enum when, effect_data& effect, bolt& b, F32 from_dist, F32 to_dist, F32 dt);
+    void emit_fx(fx_when_enum when, effect_data& effect, bolt& b, F32 from_dist, F32 to_dist, F32 dt)
 #endif
+    {
+        switch (effect.type) {
+        case FX_TYPE_DECAL:
+            emit_decal(effect, b, from_dist, to_dist, dt);
+            break;
+        case FX_TYPE_DECAL_DIST:
+            emit_decal_dist(effect, b, from_dist, to_dist, dt);
+            break;
+#if !IN_JUL19
+        case FX_TYPE_SOUND:
+            emit_sound(when, effect, b, from_dist, to_dist, dt);
+            break;
+#endif
+        case FX_TYPE_CALLBACK:
+            effect.data.callback.fp(b, effect.data.callback.context);
+            break;
+        }
+    }
+
     void emit_decal(effect_data& effect, bolt& b, F32 from_dist, F32 to_dist, F32 dt);
     void emit_decal_dist(effect_data& effect, bolt& b, F32 from_dist, F32 to_dist, F32 dt);
 #if !IN_JUL19
     void emit_sound(fx_when_enum when, effect_data& effect, bolt& b, F32 from_dist, F32 to_dist, F32 dt);
 #endif
-    void debug_init(const char* debug_name);
-    void debug_update(F32 dt);
-    void debug_render();
-    void debug_refresh_effects(fx_when_enum when);
-    void log_collide_statics(bool collided);
-    void log_collide_dynamics(bool collided);
+    void debug_init(const char*) {}
+    void debug_update(F32) {}
+    void debug_render() {}
+    void debug_refresh_effects(fx_when_enum) {}
+    void log_collide_statics(bool) {}
+    void log_collide_dynamics(bool) {}
 };
-
-#if IN_JUL19
-inline void xLaserBoltEmitter::emit_fx(effect_data& effect, bolt& b, F32 from_dist, F32 to_dist, F32 dt)
-#else
-inline void xLaserBoltEmitter::emit_fx(fx_when_enum when, effect_data& effect, bolt& b, F32 from_dist, F32 to_dist,
-                                       F32 dt)
-#endif
-{
-    switch (effect.type) {
-    case FX_TYPE_DECAL:
-        emit_decal(effect, b, from_dist, to_dist, dt);
-        break;
-    case FX_TYPE_DECAL_DIST:
-        emit_decal_dist(effect, b, from_dist, to_dist, dt);
-        break;
-#if !IN_JUL19
-    case FX_TYPE_SOUND:
-        emit_sound(when, effect, b, from_dist, to_dist, dt);
-        break;
-#endif
-    case FX_TYPE_CALLBACK:
-        effect.data.callback.fp(b, effect.data.callback.context);
-        break;
-    }
-}
-
-inline void xLaserBoltEmitter::debug_init(const char*) {}
-inline void xLaserBoltEmitter::debug_update(F32) {}
-inline void xLaserBoltEmitter::debug_render() {}
-inline void xLaserBoltEmitter::debug_refresh_effects(fx_when_enum) {}
-inline void xLaserBoltEmitter::log_collide_statics(bool) {}
-inline void xLaserBoltEmitter::log_collide_dynamics(bool) {}
 
 #endif
