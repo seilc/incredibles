@@ -34,12 +34,11 @@ asm void xVec3Copy(register xVec3* o, register const xVec3* v)
     blr;
 }
 
-F32 xVec3Dot(F32 ax, F32 ay, F32 az, F32 bx, F32 by, F32 bz)
+asm F32 xVec3Dot(register F32 ax, register F32 ay, register F32 az, register F32 bx, register F32 by, register F32 bz)
 {
-    ax *= bx;
-    ax += ay * by;
-    ax += az * bz;
-    return ax;
+    fmuls f1, ax, bx
+    fmadds f1, ay, by, f1
+    fmadds f1, az, bz, f1
 }
 
 asm F32 xVec3Dot(register const xVec3* a, register const xVec3* b)
