@@ -182,22 +182,20 @@ void xAccelMove(F32& x, F32& v, F32 a, F32 dt, F32 endx, F32 maxv)
         if (xsamesign(dx, offset) && xabs(dx) > xabs(offset)) {
 #if IN_JUL19
             dx = offset;
+            v = 0.0f;
 #else
             x = endx;
-#endif
             v = 0.0f;
-#if !IN_JUL19
             return;
 #endif
         }
     } else if (!xsamesign(dx, offset)) {
 #if IN_JUL19
         dx = offset;
+        v = 0.0f;
 #else
         x = endx;
-#endif
         v = 0.0f;
-#if !IN_JUL19
         return;
 #endif
     }
@@ -245,22 +243,20 @@ void xAccelMove2(F32& x, F32& v, F32 decel, F32 accel, F32 dt, F32 endx, F32 max
         if (xsamesign(dx, offset) && xabs(dx) > xabs(offset)) {
 #if IN_JUL19
             dx = offset;
+            v = 0.0f;
 #else
             x = endx;
-#endif
             v = 0.0f;
-#if !IN_JUL19
             return;
 #endif
         }
     } else if (!xsamesign(dx, offset)) {
 #if IN_JUL19
         dx = offset;
+        v = 0.0f;
 #else
         x = endx;
-#endif
         v = 0.0f;
-#if !IN_JUL19
         return;
 #endif
     }
