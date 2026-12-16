@@ -389,11 +389,11 @@ public:
     {
     public:
 #if IN_JUL19
-        hit_where_enum where; // GUESSED NAME
+        hit_where_enum where;
 #endif
         hit_where_enum was_where;
 #if IN_JUL19
-        S32 index; // GUESSED NAME
+        S32 index;
 #endif
         bool started;
         bool head_shutting;
