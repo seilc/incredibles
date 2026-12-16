@@ -27,8 +27,7 @@ struct TrackPolyData
     xEnt* foundEnt;
 };
 
-// GUESSED NAMES
-struct zSlideTrackMgr
+struct zSlideTrackMgr // GUESSED NAME
 {
     xEnt* SlideTrackEnt[32];
     U32 SlideTrackCount;

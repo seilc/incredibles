@@ -1942,14 +1942,14 @@ namespace zNPC
 #else
         struct Throw : Om10::Action
         {
-            S32 rubbleType; // GUESSED NAME
-            z::rubble_system::bomb_list::node_type* bomb; // GUESSED NAME
-            bool started; // GUESSED NAME
-            bool fling; // GUESSED NAME
-            bool thrown; // GUESSED NAME
-            bool targeted; // GUESSED NAME
-            xVec3 target; // GUESSED NAME
-            bomb_explode_cfg explode_cfg[3]; // GUESSED NAME
+            S32 rubbleType;
+            z::rubble_system::bomb_list::node_type* bomb;
+            bool started;
+            bool fling;
+            bool thrown;
+            bool targeted;
+            xVec3 target;
+            bomb_explode_cfg explode_cfg[3];
 
             Throw(Om10& boss)
             {
@@ -3328,11 +3328,11 @@ namespace zNPC
 
         struct Stage5 : Om10::Stage
         {
-            S32 maxHp; // GUESSED NAME
-            xSphere finalTarget; // GUESSED NAME
-            xSndGroupHandle MrIFireGroup; // GUESSED NAME
-            iSndHandle MrIFire; // GUESSED NAME
-            xSndGroupHandle EGirlMissGroup; // GUESSED NAME
+            S32 maxHp;
+            xSphere finalTarget;
+            xSndGroupHandle MrIFireGroup;
+            iSndHandle MrIFire;
+            xSndGroupHandle EGirlMissGroup;
             xSndGroupHandle beepGroup; // GUESSED NAME
             enum
             {
@@ -3340,18 +3340,18 @@ namespace zNPC
                 eTargetting,
                 eMrI,
                 eElastigirl
-            } state; // GUESSED NAME
-            bool hit; // GUESSED NAME
-            F32 time; // GUESSED NAME
-            F32 pullForceTimer; // GUESSED NAME
-            F32 period; // GUESSED NAME
-            F32 amplitude; // GUESSED NAME
+            } state;
+            bool hit;
+            F32 time;
+            F32 pullForceTimer;
+            F32 period;
+            F32 amplitude;
             F32 offsetPitch; // GUESSED NAME
             F32 offsetYaw; // GUESSED NAME
-            F32 prevOffsetPitch; // GUESSED NAME
-            F32 prevOffsetYaw; // GUESSED NAME
-            F32 pullForcePitch; // GUESSED NAME
-            F32 pullForceYaw; // GUESSED NAME
+            F32 prevOffsetPitch;
+            F32 prevOffsetYaw;
+            F32 pullForcePitch;
+            F32 pullForceYaw;
             RwRaster* reticleRaster; // GUESSED NAME
             RwRaster* errorRaster; // GUESSED NAME
             xRumble::effectAsset rumbleAsset; // GUESSED NAME

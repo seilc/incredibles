@@ -116,7 +116,6 @@ namespace {
 #if IN_JUL19
 struct ThrowableProperty
 {
-    // GUESSED NAMES
     F32 velocity;
     F32 dropVelocity;
     F32 rotationRate;

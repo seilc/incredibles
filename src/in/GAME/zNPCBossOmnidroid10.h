@@ -236,7 +236,6 @@ namespace zNPC
 
     struct ChildEntityBound
     {
-        // GUESSED NAMES
         xEnt ent;
         xModelInstance model;
         xMat4x3 mat;

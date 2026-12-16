@@ -15,7 +15,6 @@ namespace zSlideCallbacks
 
 struct zSlideTrack
 {
-    // GUESSED NAMES
     F32 SlideAccelVelMin;
     F32 SlideAccelVelMax;
     F32 SlideAccelStart;
