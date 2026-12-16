@@ -354,7 +354,7 @@ void zCommonPlayer::Init(xEntAsset* asset)
     collisionMasterRadius = 0.55f;
 #if IN_JUL19
     left_hand_bone_index = 0;
-    ledgeThrownNPC = NULL;
+    npc_to_grab = NULL;
     gInfinitePower = false;
 #endif
 }
@@ -4868,7 +4868,7 @@ U32 zCommonPlayer::LedgeThrowGrabCheck(xAnimTransition*, xAnimSingle*)
     if (!ledge_grab_entity) {
         return 0;
     }
-    ledgeThrownNPC = ledge_grab_entity;
+    npc_to_grab = ledge_grab_entity;
     return 1;
 }
 
@@ -4936,7 +4936,7 @@ U32 zCommonPlayer::LedgeThrowCB(xAnimTransition*, xAnimSingle*)
 
 U32 zCommonPlayer::LedgeThrowDoneCB(xAnimTransition*, xAnimSingle*)
 {
-    ledgeThrownNPC = NULL;
+    npc_to_grab = NULL;
     return 0;
 }
 

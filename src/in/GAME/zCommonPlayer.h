@@ -269,7 +269,7 @@ public:
 
 private:
     U8 speed;
-    static const S32 numTriggeredAnims = 4; // GUESSED NAME
+    static const S32 numTriggeredAnims = 4;
     xAnimState* triggeredAnims[numTriggeredAnims];
     U8 triggeredAnimIndex;
     xBase* triggeredAnimSender;
@@ -326,9 +326,8 @@ private:
     F32 skidStopLerpTime;
 #if IN_JUL19
 protected:
-    // GUESSED NAMES
     S32 left_hand_bone_index;
-    xEnt* ledgeThrownNPC;
+    xEnt* npc_to_grab;
 #endif
 
 public:
@@ -401,8 +400,8 @@ public:
     ANIM_CALLBACK(zCommonPlayer, LedgeJumpUpCheck)
 
     void LedgeThrowHandPos(xVec3& pos);
-    xEnt* GetLedgeThrownNPC() { return ledgeThrownNPC; }
-    void NPCLedgeThrown() { ledgeThrownNPC = NULL; }
+    xEnt* GetLedgeThrownNPC() { return npc_to_grab; }
+    void NPCLedgeThrown() { npc_to_grab = NULL; }
     U32 LedgeGrabCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 LedgeGrabCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 LedgeFinishCB(xAnimTransition* tran, xAnimSingle* anim);
