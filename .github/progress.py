@@ -129,7 +129,8 @@ def load(d, ver):
                                             float(f.get("fuzzy_match_percent", 0.0)), int(f["size"]))
                                 for f in u.get("functions", [])}}
     measures = {k: int(v) for k, v in m.items() if not k.endswith("_percent")}
-    measures["fuzzy_code"] = round(measures.get("total_code", 0) * float(m.get("fuzzy_match_percent", 0.0)) / 100)
+    # summed per file, as the category's float percentage can put a complete game a few bytes over its total
+    measures["fuzzy_code"] = round(sum(u["size"] * u["fuzzy"] / 100 for u in units.values()))
     measures["matched_files"] = sum(u["complete"] for u in units.values())
     measures["total_files"] = len(units)
     return measures, units
