@@ -23,24 +23,24 @@ See https://decomp.dev/api for an API overview.
 [Discord Badge]: https://img.shields.io/discord/829152115322257436?color=%237289DA&logo=discord&logoColor=%23FFFFFF
 [discord]: https://discord.gg/dVbGFdYU6A
 
-A work-in-progress decompilation of *The Incredibles* for the GameCube. It builds 8 versions of the game, from 5 retail
-releases, a demo disc, and 2 prototypes. Each one matches its original executable byte for byte.
+A decompilation of *The Incredibles* for the GameCube. All of Heavy Iron's code is decompiled, the engine included. It
+builds 8 versions of the game, from 5 retail releases, a demo disc, and 2 prototypes. Each one matches its original
+executable.
 
 The game runs on [EvilEngine](https://heavyironmodding.org/wiki/EvilEngine), Heavy Iron Studios' (unofficially named)
 game engine for the PlayStation 2, GameCube, and Xbox. Much of the engine code comes from the
 [Ratatouille prototype](https://github.com/seilc/rat) and [Rise of the Underminer](https://github.com/seilc/rotu)
-decompilations, since all three games share the engine. EvilEngine itself is also being decompiled, in
-[evilengine](https://github.com/seilc/evilengine).
+decompilations, since all three games share the engine. The game can also be built from
+[evilengine](https://github.com/seilc/evilengine), which merges the decompilations of the EvilEngine games into one
+source tree.
 
 ![Progress treemap][treemap]
 
 This repository does **not** contain any game assets or assembly whatsoever. An existing copy of the game is required.
 
 Code matched before October 23, 2026 was decompiled by hand by the contributors below. Since then, new code has been
-ported or decompiled with the help of an LLM, then reviewed and checked against the original binaries.
-
-Matching code is byte-for-byte identical to the original. Names, types, and the layout of the source may still be
-guesses where the binaries don't show them.
+ported or decompiled with the help of an LLM, then reviewed and checked against the original binaries. Names, types, and
+the layout of the source may still be guesses where the binaries don't show them.
 
 ## Versions
 
