@@ -233,8 +233,7 @@ static xModelInstance* FindChild(xModelInstance* inst)
 
 void xModelInstanceFree(xModelInstance* modelInst)
 {
-    xModelInstance* child;
-    xModelInstance* curr;
+    xModelInstance* child, *curr;
     xModelInstance** prev;
 
     while (child = FindChild(modelInst)) {
