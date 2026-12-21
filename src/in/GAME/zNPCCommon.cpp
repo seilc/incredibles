@@ -104,16 +104,14 @@ namespace zNPC
 
         void move_wrapper(xEnt* ent, xScene*, F32, xEntFrame*)
         {
-            if (((common*)ent)->alive()) {
+            if (((common*)ent)->alive())
                 ((common*)ent)->move();
-            }
         }
 
         void bupdate_wrapper(xEnt* ent, xVec3*)
         {
-            if (((common*)ent)->alive()) {
+            if (((common*)ent)->alive())
                 ((common*)ent)->update_bounds();
-            }
         }
 
         void event_wrapper(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
@@ -283,9 +281,8 @@ namespace zNPC
             }
         }
 
-        if (damageInfo.from == this) {
+        if (damageInfo.from == this)
             return;
-        }
 
         zCombat* combat = get_combat();
 
@@ -321,9 +318,8 @@ namespace zNPC
             return false;
         }
 
-        if (!damageInfo.from) {
+        if (!damageInfo.from)
             return true;
-        }
 
         if (damageInfo.from->baseType == eBaseTypeNPC) {
             switch (damageInfo.source) {
@@ -400,11 +396,10 @@ namespace zNPC
 
         npc_asset = (xEntNPCAssetIN*)(asset + 1);
 
-        if (linkCount != 0) {
+        if (linkCount != 0)
             link = (xLinkAsset*)(npc_asset + 1);
-        } else {
+        else
             link = NULL;
-        }
 
         global_parameters = zEntGetModelParams(asset->modelInfoID, &global_parameters_size);
 
@@ -1005,9 +1000,8 @@ namespace zNPC
 
         zCombat* combat = get_combat();
 
-        if (combat) {
+        if (combat)
             combat->RenderEffectModel(this);
-        }
     }
 
     void init_system()

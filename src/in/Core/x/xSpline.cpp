@@ -36,9 +36,8 @@ static void Tridiag_Solve(F32* a, F32* b, F32* c, xVec3* d, xVec3* x, S32 n)
     for (j = 1; j < n; j++) {
         beta = b[j] - a[j] * gamma[j - 1];
         gamma[j] = c[j] / beta;
-        for (idx = 0; idx < 3; idx++) {
+        for (idx = 0; idx < 3; idx++)
             ((F32*)&delta[j])[idx] = (((F32*)&d[j])[idx] - a[j] * ((F32*)&delta[j - 1])[idx]) / beta;
-        }
     }
 
     for (idx = 0; idx < 3; idx++) ((F32*)&x[n - 1])[idx] = ((F32*)&delta[n - 1])[idx];
@@ -104,9 +103,9 @@ static F32 ArcLength3(xCoef3* coef, F64 ustart, F64 uend)
     u = ustart + h;
 
     for (i = 2; i <= 50; i++) {
-        if (i % 2 != 0) {
+        if (i % 2 != 0)
             sum += 2.0 * sqrt((((A * u + B) * u + C) * u + D) * u + E);
-        } else
+        else
             sum += 4.0 * sqrt((((A * u + B) * u + C) * u + D) * u + E);
         u += h;
     }
@@ -233,9 +232,9 @@ static void EvalBspline3(xSpline3* spl, F32 u, U32 deriv, xVec3* o)
 
     u = ClampBspline(spl, u);
     seg = SegBspline(spl, u);
+
     F32 N[7][4];
     xCoef3 coef;
-
     BasisBspline(N, spl->knot + seg);
     BasisToCoef3(&coef, N, spl->bctrl + seg, spl->bctrl + seg + 1, spl->bctrl + seg + 2,
                  spl->bctrl + seg + 3);
@@ -369,9 +368,8 @@ static F32 ArcEvalIterate(xSpline3* spl, F32 s, U32 deriv, xVec3* o, U32 iterati
 
 F32 xSpline3_EvalArcApprox(xSpline3* spl, F32 s, U32 deriv, xVec3* o)
 {
-    if (spl->arcLength) {
+    if (spl->arcLength)
         return ArcEvalIterate(spl, s, deriv, o, 0);
-    }
 
     xSpline3_EvalSeg(spl, s, deriv, o);
     return s;
@@ -386,9 +384,8 @@ void xSpline3_ArcInit(xSpline3* spl, U32 sample)
     if (sample < 1) sample = 1;
     spl->arcSample = sample;
     oldalloc = spl->arcLength ? spl->allocN * spl->arcSample : 0;
-    if (oldalloc < spl->N * sample) {
+    if (oldalloc < spl->N * sample)
         spl->arcLength = (F32*)xMEMALLOC(spl->arcSample * spl->allocN * sizeof(F32), 0);
-    }
 
     arcsum = 0.0f;
     for (seg = 0; seg < spl->N; seg++) {
@@ -404,9 +401,8 @@ void xSpline3_ArcInit(xSpline3* spl, U32 sample)
 static xSpline3* AllocSpline3(xVec3* points, F32* time, U32 numpoints, U32 numalloc, U32 flags, U32 type)
 {
     xSpline3* spl = (xSpline3*)xMEMALLOC(sizeof(xSpline3), 0);
-    if (numalloc < numpoints) {
+    if (numalloc < numpoints)
         numalloc = numpoints;
-    }
     spl->type = type;
     spl->flags = flags;
     spl->N = numpoints - 1;
@@ -452,12 +448,10 @@ xSpline3* xSpline3_Bezier(xVec3* points, F32* time, U32 numpoints, U32 numalloc,
 
 void xSpline3_Update(xSpline3* spl)
 {
-    if (spl->type == 4) {
+    if (spl->type == 4)
         Interpolate_Bspline(spl->points, spl->bctrl, spl->knot, spl->N + 1);
-    }
-    if (spl->arcLength) {
+    if (spl->arcLength)
         xSpline3_ArcInit(spl, spl->arcSample);
-    }
 }
 
 void xSpline3_Catmullize(xSpline3* spl)

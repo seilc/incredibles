@@ -51,9 +51,8 @@ void xGroupSetup(xGroup* g)
             } else {
                 g->item[i] = (xBase*)xSTFindAsset(id);
 
-                if (g->item[i]) {
+                if (g->item[i])
                     g->flg_group |= XGRP_FLG_HASASSET;
-                }
             }
 #endif
         }
@@ -93,9 +92,8 @@ void xGroupEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase* to
 
     S32 rand = -1;
 
-    if (g->asset->groupFlags & 0x1) {
+    if (g->asset->groupFlags & 0x1)
         rand = xrand_RandomChoice(g->asset->itemCount);
-    }
 
     switch (toEvent) {
     case eEventFastVisible:

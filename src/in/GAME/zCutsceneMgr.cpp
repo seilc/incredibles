@@ -183,9 +183,8 @@ void zCutsceneMgrReset(zCutsceneMgr* t)
 {
     xBaseReset(t, t->tasset);
 
-    if (t->csn) {
+    if (t->csn)
         xCutscene_Destroy(t->csn);
-    }
     t->csn = NULL;
 
     ents_hidden = false;
@@ -236,13 +235,6 @@ static RpAtomic* NextAtomicCallback(RpAtomic* atomic, void* data)
 static void zCutsceneMgrPlayStart(zCutsceneMgr* t)
 {
     U32 i, j, hackTableElements, cinid, hackid;
-    bool hacked;
-    U32 counter;
-    RpAtomic* tmpModel;
-    xCutsceneData* mphdata;
-    U32 mphIndex;
-    RpClump* clump;
-    RpAtomic* nextModel;
     gCutsceneSkipOK = TRUE;
 
 #if !IN_JUL19
@@ -252,26 +244,25 @@ static void zCutsceneMgrPlayStart(zCutsceneMgr* t)
     hackTableElements = ARRAY_LENGTH(cutsceneHackTable);
     for (i = 0; i < hackTableElements; i++) {
         cinid = xStrHash(cutsceneHackTable[i].cinname);
-        if (t->tasset->cutsceneAssetID != cinid) {
+        if (t->tasset->cutsceneAssetID != cinid)
             continue;
-        }
 
         hackid = xStrHash(cutsceneHackTable[i].modelname);
 #if !IN_JUL19
-        hacked = false;
+        bool hacked = false;
 #endif
         for (j = 0; j < t->csn->Info->NumData; j++) {
 #if !IN_JUL19
             if (hackid == t->csn->Data[j].AssetID) {
                 if (cutsceneHackTable[i].numAtomics && t->csn->Data[j].DataPtr && !hacked) {
                     cutsceneHackTable[i].dataPtr = t->csn->Data[j].DataPtr;
-                    counter = 0;
-                    tmpModel = (RpAtomic*)t->csn->Data[j].DataPtr;
+                    U32 counter = 0;
+                    RpAtomic* tmpModel = (RpAtomic*)t->csn->Data[j].DataPtr;
                     while (tmpModel) {
                         cutsceneHackTable[i].atomic_dataPtr[counter++] = tmpModel;
 
-                        mphIndex = 0;
-                        mphdata = (xCutsceneData*)(t->csn->Play + 1);
+                        xCutsceneData* mphdata = (xCutsceneData*)(t->csn->Play + 1);
+                        U32 mphIndex = 0;
                         if (mphIndex < t->csn->Play->NumData)
                             cutsceneHackTable[i].morph_dataPtr[counter - 1] = mphdata;
                         else
@@ -282,8 +273,8 @@ static void zCutsceneMgrPlayStart(zCutsceneMgr* t)
                             mphIndex++;
                         }
 
-                        clump = RpAtomicGetClump(tmpModel);
-                        nextModel = tmpModel;
+                        RpClump* clump = RpAtomicGetClump(tmpModel);
+                        RpAtomic* nextModel = tmpModel;
                         RpClumpForAllAtomics(clump, NextAtomicCallback, &nextModel);
                         tmpModel = nextModel;
                     }
@@ -295,9 +286,8 @@ static void zCutsceneMgrPlayStart(zCutsceneMgr* t)
 
             if (hackid == t->csn->Data[j].AssetID && (t->csn->Data[j].DataType & k_XCUTSCENEDATA_TYPE_MASK) == 1) {
                 if (t->csn->Data[j].DataPtr) {
-                    if (cutsceneHackTable[i].noshadow) {
+                    if (cutsceneHackTable[i].noshadow)
                         t->csn->Data[j].DataType |= k_XCUTSCENEDATA_NOSHADOW;
-                    }
 
 #if IN_JUL19
                     if (cutsceneHackTable[i].alphaBits) {
@@ -313,9 +303,8 @@ static void zCutsceneMgrPlayStart(zCutsceneMgr* t)
                     }
 
 #if !IN_JUL19
-                    if (cutsceneHackTable[i].numPipes) {
+                    if (cutsceneHackTable[i].numPipes)
                         t->csn->ModelHack[j].pipe = cutsceneHackTable[i].pipe;
-                    }
 #endif
                 }
             }
@@ -482,9 +471,8 @@ void zCutsceneMgrUpdate(xBase* to, xScene* sc, F32 dt)
     static S32 doCineFX = FALSE;
     zCutsceneMgr* t = (zCutsceneMgr*)to;
 
-    if (zGameIsPaused()) {
+    if (zGameIsPaused())
         return;
-    }
 
     if (t->sendDoneForDisabledCutscene) {
         zEntEvent(to, to, eEventDone);
@@ -509,9 +497,8 @@ void zCutsceneMgrUpdate(xBase* to, xScene* sc, F32 dt)
     } else if (t->csn->Ready) {
         if (!doCineFX)
             doCineFX = zCineFXCutscenePrep(sc, dt, t);
-        if (doCineFX) {
+        if (doCineFX)
             zCineFXCutscene(sc, dt, t);
-        }
 
         zCutsceneMgrUpdateFX(t, dt);
 
@@ -528,9 +515,8 @@ void zCutsceneMgrUpdate(xBase* to, xScene* sc, F32 dt)
 
                 globals.screen->set_fov(t->oldfov);
             }
-            if (t->pausedMusic) {
+            if (t->pausedMusic)
                 zMusicUnpause();
-            }
 
             zEntEvent(ZPLAYER, eEventControlOn);
             zEntEvent(ZPLAYER, eEventVisible);

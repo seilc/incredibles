@@ -22,9 +22,8 @@ void zPlayerUpdate(xEnt* ent, xScene* sc, F32 dt)
     }
 #else
     if (globals.cmgr && globals.cmgr->csn->Ready) {
-        if (player->Get_cutsceneReady()) {
+        if (player->Get_cutsceneReady())
             return;
-        }
         player->Set_cutsceneReady();
     } else {
         player->Clear_cutsceneReady();
@@ -131,9 +130,8 @@ void zPlayer_LoadCheckPoint()
 
     xMat4x3Copy(&f.oldmat, &f.mat);
 
-    if (globals.player.checkpoint.currentEffect != xSndMgrGetEffect()) {
+    if (globals.player.checkpoint.currentEffect != xSndMgrGetEffect())
         xSndMgrSetEffect(globals.player.checkpoint.currentEffect);
-    }
 
     ZPLAYER->LoadCheckPoint();
 #if IN_JUL19

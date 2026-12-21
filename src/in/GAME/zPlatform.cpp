@@ -88,9 +88,9 @@ void zPlatform_Init(zPlatform* plat, xEntAsset* asset)
         plat->collis->pen = 0;
         plat->collis->post = NULL;
 
+        plat->am = plat->model;
         void* buf = NULL;
         U32 size = 0;
-        plat->am = plat->model;
         plat->bm = NULL;
         plat->model = plat->am;
         plat->collModel = NULL;
@@ -359,8 +359,7 @@ static F32 SolvePaddleMotion(zPlatform* plat, F32* time, F32 tmr)
         return destOrient;
     }
 
-    F32 A = 0.0f, D = 0.0f;
-    F32 distA, distC, distD;
+    F32 A = 0.0f, D = 0.0f, distA, distC, distD;
     if (paddle->accelTime && paddle->decelTime) {
         A = paddle->rotateSpeed / paddle->accelTime;
         D = paddle->rotateSpeed / paddle->decelTime;
@@ -624,8 +623,7 @@ static void zPlatFM_Update(zPlatform* plat, xScene*, F32 dt)
                 xVec3SMulByMacro(&pmat->up, ups);
                 xVec3SMulByMacro(&pmat->at, ats);
 
-                fmrt->tmrs[i] = 0.0f;
-                fmrt->flags &= ~(1 << i);
+                fmrt->tmrs[i] = 0.0f; fmrt->flags &= ~(1 << i);
 
                 fmrt->ttms[i] = 0.0f;
                 fmrt->atms[i] = 0.0f;

@@ -377,24 +377,20 @@ U32 init_dynamic_type(zScene& s, U32 index, const dynamic_type_data& d)
 {
     s.baseList[d.type] = NULL;
     S32 count = s.baseCount[d.type];
-    if (count == 0)
-        return index;
+    if (count == 0) return index;
     if (d.size) {
         s.baseList[d.type] = (xBase*)xMEMALLOC(count * d.size, 0);
     }
 
     U32 type = xStrHash(d.name);
-    S32 dyn_size = xSTAssetCountByType('DYNA'), i = 0, cnt = 0;
-
-    for (; i < dyn_size; i++) {
+    S32 dyn_size = xSTAssetCountByType('DYNA');
+    for (S32 i = 0, cnt = 0; i < dyn_size; i++) {
         U32 asset_size;
         xDynAsset* a = (xDynAsset*)xSTFindAssetByType('DYNA', i, &asset_size);
         if (!a) {
             continue;
         }
-        if (a->type != type) {
-            continue;
-        }
+        if (a->type != type) continue;
         a->baseType = d.type;
 
         xBase* b = NULL;
@@ -757,7 +753,6 @@ static void PipeForAllSceneModels(void (*pipeCB)(RpAtomic*, xModelPipe&, U32))
         if (model) {
             PKRAssetTOCInfo ainfo;
             U32 numSubObjects, remainSubObjBits, currSubObjBits;
-            RpAtomic* tempmodel;
 #if IN_JUL19
             static xModelPipe zeroPipe = { 0 };
 #endif
@@ -766,7 +761,7 @@ static void PipeForAllSceneModels(void (*pipeCB)(RpAtomic*, xModelPipe&, U32))
             sPipeSceneAssetID = ainfo.aid;
 
             numSubObjects = 0;
-            tempmodel = model;
+            RpAtomic* tempmodel = model;
             do {
                 numSubObjects++;
                 tempmodel = iModelFile_RWMultiAtomic(tempmodel);
@@ -1077,8 +1072,7 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
 
     xModelInstStaticAlloc = TRUE;
 
-    s->num_base = 0;
-    i = 0;
+    s->num_base = 0; i = 0;
     while (sInitTable[i].name) {
         S32 typeCount = xSTAssetCountByType(sInitTable[i].assetType);
 
@@ -2387,9 +2381,7 @@ void zSceneSetup()
         }
 
         max_drivensort_iters--;
-        if (!max_drivensort_iters) {
-            break;
-        }
+        if (!max_drivensort_iters) break;
     } while (driven_swapped);
 
     zSceneResetLightKits();
@@ -2665,9 +2657,7 @@ static U32 sSuddenMove;
 
 void zSceneUpdate(F32 elapsedSec)
 {
-    if (0.0f == elapsedSec) {
-        return;
-    }
+    if (0.0f == elapsedSec) return;
     S32 i;
 
     S32 isPaused = zGameIsPaused();
@@ -2798,13 +2788,9 @@ void zSceneUpdate(F32 elapsedSec)
     for (i = 0; i < pScene->num_update_base; i++) {
         xBase* bob = ppBaseObjs[i];
 
-        if (!(bob->baseFlags & k_XBASE_IS_ENABLED)) {
-            continue;
-        }
+        if (!(bob->baseFlags & k_XBASE_IS_ENABLED)) continue;
 
-        if (bob->baseFlags & k_XBASE_IS_UPDATE_CULLED) {
-            continue;
-        }
+        if (bob->baseFlags & k_XBASE_IS_UPDATE_CULLED) continue;
 
         switch (bob->baseType) {
         case eBaseTypeUIFont:
@@ -2996,13 +2982,9 @@ static S32 zSceneSpecialRender_numFuncs;
 
 void zSceneSpecialRenderSet(void (*callback)())
 {
-    if (!callback) {
-        return;
-    }
+    if (!callback) return;
 
-    if (zSceneSpecialRender_numFuncs >= NUM_CALLBACKS) {
-        return;
-    }
+    if (zSceneSpecialRender_numFuncs >= NUM_CALLBACKS) return;
 
     zSceneSpecialRender_curFunc[zSceneSpecialRender_numFuncs] = callback;
     zSceneSpecialRender_numFuncs++;
@@ -3025,9 +3007,7 @@ void zSceneRenderPreFX()
     zScene* s = globals.sceneCur;
     globals.currWorld = s->env->geom->world;
 
-    if (!s->enableDrawing) {
-        return;
-    }
+    if (!s->enableDrawing) return;
 
     iDrawSetDisplayOffset(offsetx, offsety);
 
@@ -3530,9 +3510,7 @@ void zSceneForAllBase(zSceneCallback func, void* data)
 
     if (s) {
         for (U16 i = 0; i < s->num_base; i++) {
-            if (!func(s->base[i], s, data)) {
-                break;
-            }
+            if (!func(s->base[i], s, data)) break;
         }
     }
 }
@@ -3543,9 +3521,7 @@ void zSceneForAllBase(zSceneCallback func, S32 baseType, void* data)
     if (s) {
         for (U16 i = 0; i < s->num_base; i++) {
             if (baseType == s->base[i]->baseType) {
-                if (!func(s->base[i], s, data)) {
-                    break;
-                }
+                if (!func(s->base[i], s, data)) break;
             }
         }
     }
@@ -3643,19 +3619,19 @@ void zSceneEnableVisited(zScene* s)
 {
     U32 uiNameID;
     char uiName[64];
-    const char* sceneName;
 
-    sceneName = xUtil_idtag2string(s->sceneID);
+    const char* sceneName = xUtil_idtag2string(s->sceneID);
     strcpy(uiName, sceneName);
 
     uiName[1] = ' ';
     strcat(uiName, " VISITED");
     uiNameID = xStrHash(uiName);
-    for (S32 i = 0; i < s->num_base; i++)
+    for (S32 i = 0; i < s->num_base; i++) {
         if (s->base[i] && s->base[i]->baseType == eBaseTypeUI) {
             if (uiNameID == s->base[i]->id)
                 s->base[i]->baseFlags |= k_XBASE_IS_ENABLED;
         }
+    }
 }
 
 void zSceneEnableScreenAdj(U32 enable)

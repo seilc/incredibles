@@ -172,9 +172,8 @@ void zDispatcher_sceneFinish()
 {
     st_ZDISPATCH_DEPOT* depot = &g_zdsp_depot;
 
-    if (--g_zdsp_init == 0) {
+    if (--g_zdsp_init == 0)
         memset(depot, 0, sizeof(st_ZDISPATCH_DEPOT));
-    }
 }
 
 st_ZDISPATCH_DATA* zDispatcher_memPool(S32 cnt)
@@ -689,9 +688,8 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
 #if IN_JUL19
         zSceneEnableDrawing(globals.sceneCur, true);
 #else
-        if (!globals.sceneCur->pendingPortal || globals.sceneCur->pendingPortal->passet->sceneID == globals.sceneCur->sceneID) {
+        if (!globals.sceneCur->pendingPortal || globals.sceneCur->pendingPortal->passet->sceneID == globals.sceneCur->sceneID)
             zSceneEnableDrawing(globals.sceneCur, true);
-        }
 #endif
         break;
     case eEventSceneDisableDraw:
@@ -721,9 +719,8 @@ void ZDSP_elcb_event(xBase* from, xBase* xb, U32 toEvent, const F32* toParam, xB
         break;
 #if !IN_JUL19
     case eEventUIXboxDemoExitToLauncher:
-        if (GCN_DEMO_PARAM) {
+        if (GCN_DEMO_PARAM)
             ResetButton::ResetSystem();
-        }
         break;
 #endif
     case eEventOpenBonus:
