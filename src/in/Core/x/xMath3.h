@@ -217,12 +217,14 @@ inline void xBoxFromCircle(xBox& box, const xVec3& center, const xVec3& dir, F32
     xVec3Add(&box.upper, &center, &offset);
     xVec3Sub(&box.lower, &center, &offset);
 }
+
 // GUESSED NAME
 #define xBoxCenter(o, b)                        \
 do {                                            \
     xVec3Add((o), &(b)->lower, &(b)->upper);    \
     xVec3SMul((o), (o), 0.5f);                  \
 } while (0)
+
 inline void xRay3Eval(xVec3* o, const xRay3* r, F32 t)
 {
     xVec3Copy(o, &r->dir);
@@ -253,6 +255,7 @@ do {                                                                            
     }                                                                                                                                               \
     xVec3AddMacro(&(ln).p2, &(ln).p1, &(ln).p2);                                                                                                    \
 } while (0)
+
 inline void xBoxFromLine(xBox& box, const xLine3& line)
 {
     box.upper.x = MAX(line.p1.x, line.p2.x);

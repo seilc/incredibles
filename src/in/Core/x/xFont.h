@@ -226,6 +226,7 @@ struct xtextbox::jot
         *(U16*)&flag &= *(U16*)&a.flag;
     }
 };
+
 struct xtextbox::tag_entry
 {
     substr name;
@@ -233,11 +234,13 @@ struct xtextbox::tag_entry
     substr* args;
     size_t args_size;
 };
+
 struct xtextbox::tag_entry_list
 {
     const tag_entry* entries;
     size_t size;
 };
+
 struct xtextbox::jot_line
 {
     basic_rect<F32> bounds;
@@ -246,9 +249,11 @@ struct xtextbox::jot_line
     size_t last;
     bool page_break;
 };
+
 class xtextbox::layout
 {
     friend class xtextbox;
+
     xtextbox tb;
     jot _jots[512];
     size_t _jots_size;
@@ -258,6 +263,7 @@ class xtextbox::layout
     size_t context_buffer_size;
     U16 dynamics[64];
     size_t dynamics_size;
+
 public:
     void refresh(const xtextbox& tb, bool force);
     void clear();

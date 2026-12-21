@@ -50,7 +50,9 @@ struct handle
     zFlame& operator*() const { return *(zFlame*)node->value; }
     handle& invalidate() { node = NULL; return *this; }
 };
+
 extern bool _enabled;
+
 void scene_enter();
 void scene_exit();
 void setup();

@@ -43,12 +43,15 @@ private:
         U32 size;
         U32 pad[3];
     };
+
     FreeNode* freeStart;
     FreeNode* freeEnd;
     Dir dir;
     Strategy strategy;
+
     void MergeNodes(FreeNode* node);
     AllocatedNode* ShortenNode(AllocatedNode* allocatedNode, U32 size);
+
     FreeNode* NextBlockOfMemory(FreeNode* node) const
     {
         return dir == Up ?

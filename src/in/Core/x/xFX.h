@@ -171,6 +171,7 @@ private:
     activity_data* act;
     const config_type* cfg;
 };
+
 inline bool xFXRibbon::need_update() const { return visible() || debug_need_update(); }
 
 #endif
