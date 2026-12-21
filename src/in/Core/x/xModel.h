@@ -5,13 +5,13 @@
 #include "xAnim.h"
 #include "xModelBucket.h"
 #include "xSurface.h"
-#include "xLightKit.h"
 
 #include <rwcore.h>
 #include <rpworld.h>
 
 struct xModelPool;
 struct xSphere;
+struct xLightKit;
 template <class T> struct basic_rect;
 
 // xModelInstance::Flags
