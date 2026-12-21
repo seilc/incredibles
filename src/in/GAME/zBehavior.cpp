@@ -441,9 +441,8 @@ void behavior_manager::kill()
 
 bool behavior::in_state(const char* state, F32 look_ahead, xModelInstance* model) const
 {
-    if (!model) {
+    if (!model)
         model = owner->model;
-    }
 
     xAnimState* astate = model->Anim->Single->State;
 
@@ -455,9 +454,8 @@ bool behavior::in_state(const char* state, F32 look_ahead, xModelInstance* model
         return false;
     }
 
-    if (look_ahead <= 0.0f) {
+    if (look_ahead <= 0.0f)
         return true;
-    }
 
     switch (astate->Flags & AnimState_EndMask) {
     case AnimState_EndStop:
@@ -473,26 +471,23 @@ bool behavior::in_state(const char* state, F32 look_ahead, xModelInstance* model
 
 void behavior::set_state(const char* new_state, F32 blend, xModelInstance* model)
 {
-    if (!model) {
+    if (!model)
         model = owner->model;
-    }
 
     xAnimTransition* transition = xAnimTempTransitionAlloc();
 
     transition->BlendRecip = 1.0f / blend;
     transition->Dest = xAnimTableGetState(model->Anim->Table, new_state);
 
-    if (transition->Dest) {
+    if (transition->Dest)
         xAnimPlayStartTransition(model->Anim, transition);
-    }
 }
 
 void behavior::set_state(const char* new_state, F32 blend, F32 dest_time,
                          xModelInstance* model)
 {
-    if (!model) {
+    if (!model)
         model = owner->model;
-    }
 
     xAnimTransition* transition = xAnimTempTransitionAlloc();
 
@@ -500,7 +495,6 @@ void behavior::set_state(const char* new_state, F32 blend, F32 dest_time,
     transition->Dest = xAnimTableGetState(model->Anim->Table, new_state);
     transition->DestTime = dest_time;
 
-    if (transition->Dest) {
+    if (transition->Dest)
         xAnimPlayStartTransition(model->Anim, transition);
-    }
 }

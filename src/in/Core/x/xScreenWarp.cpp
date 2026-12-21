@@ -130,9 +130,8 @@ namespace {
         if (warp->type == type)
             return;
 
-        if (warp->next) {
+        if (warp->next)
             warp->next->prev = warp->prev;
-        }
         warp->prev->next = warp->next;
 
         warper& head = warp_lists[type];
@@ -198,8 +197,8 @@ namespace {
                         xMat4x3Toworld(&loc3, &view_mat, warp->ploc3);
                     else
                         xMat4x3Toworld(&loc3, &view_mat, &warp->loc3);
-                    if (loc3.z <= 0.01f) continue;
-
+                    if (loc3.z <= 0.01f)
+                        continue;
                     iz = 1.0f / loc3.z;
                     loc.x = loc3.x * iz;
                     loc.y = loc3.y * iz;
@@ -209,12 +208,12 @@ namespace {
                 if (radius <= tweak::radius_cull)
                     continue;
 
-                if (loc.x - radius > 1.0f) continue;
-
-                if (loc.x + radius < 0.0f) continue;
-
-                if (loc.y - radius > 1.0f) continue;
-
+                if (loc.x - radius > 1.0f)
+                    continue;
+                if (loc.x + radius < 0.0f)
+                    continue;
+                if (loc.y - radius > 1.0f)
+                    continue;
                 if (loc.y + radius < 0.0f)
                     continue;
 
@@ -337,9 +336,8 @@ void xScreenWarp::render(RwCamera* cam)
 
     render_this_frame = animate_uvmap(uvmap_buffer, cam);
 
-    if (render_this_frame) {
+    if (render_this_frame)
         render_uvmap(cam);
-    }
 
     xMEMPOPTEMP(uvmap_buffer);
 }
@@ -366,9 +364,8 @@ warper* xScreenWarp::emit(const xVec3& loc, F32 radius, F32 duration, type_enum 
 {
     if (!tweak::debug::enable)
         return NULL;
-    if (warp_stack == NULL) {
+    if (warp_stack == NULL)
         return NULL;
-    }
     warper* warp = create_warp(radius, duration, type, intensity, freq, flags);
 
     if (warp->flags & FLAG_1)
@@ -455,8 +452,8 @@ namespace {
                 F32 xoff = x - loc.x;
                 F32 yoff = y - loc.y;
                 F32 dist2 = xoff * xoff + yoff * yoff;
-                if (dist2 >= r2) continue;
-
+                if (dist2 >= r2)
+                    continue;
                 F32 intensity = 1.0f - dist2 * ir2;
                 uv = uvmap + i * 17 + j;
                 uv->x += intensity * (random_u * (2.0f * xurand() - 1.0f));
@@ -488,8 +485,8 @@ namespace {
                 F32 xoff = x - loc.x;
                 F32 yoff = y - loc.y;
                 F32 dist2 = xoff * xoff + yoff * yoff;
-                if (dist2 >= r2) continue;
-
+                if (dist2 >= r2)
+                    continue;
                 F32 scale = 1.0f - dist2 * ir2;
                 uv = uvmap + i * 17 + j;
                 uv->x -= umag * (xoff * scale);
@@ -527,8 +524,8 @@ namespace {
                 F32 xoff = x - loc.x;
                 F32 yoff = y - loc.y;
                 F32 dist2 = xoff * xoff + yoff * yoff;
-                if (dist2 >= r2) continue;
-
+                if (dist2 >= r2)
+                    continue;
                 F32 t = 1.0f - dist2 * ir2;
                 F32 scale = t * isin(freq * (t + (1.0f - s)));
                 uv = uvmap + i * 17 + j;
@@ -561,8 +558,8 @@ namespace {
                 F32 xoff = x - loc.x;
                 F32 yoff = y - loc.y;
                 F32 dist2 = xoff * xoff + yoff * yoff;
-                if (dist2 >= r2 || dist2 <= EPSILON) continue;
-
+                if (dist2 >= r2 || dist2 <= EPSILON)
+                    continue;
                 F32 dist = xsqrt(dist2);
                 F32 t = dist * ir;
                 F32 theta = freq * t + freq2 * (1.0f - s);
@@ -616,9 +613,8 @@ namespace {
             xVec2* uv_yend = uv + ysize;
             for (; uv < uv_yend; y += dy, uv++) {
                 F32 dist2 = x2 + y * y;
-                if (dist2 < 1.0f) {
+                if (dist2 < 1.0f)
                     uv->x += (1.0f - dist2) * sin0;
-                }
                 tempcos = cos0;
                 cos0 = dycos0 * cos0 - dysin0 * sin0;
                 sin0 = dycos0 * sin0 + dysin0 * tempcos;
@@ -653,8 +649,8 @@ namespace {
                 F32 xoff = x - loc.x;
                 F32 yoff = y - loc.y;
                 F32 dist2 = xoff * xoff + yoff * yoff;
-                if (dist2 >= r2) continue;
-
+                if (dist2 >= r2)
+                    continue;
                 F32 scale = 1.0f - dist2 * ir2;
                 uv = uvmap + i * 17 + j;
                 uv->x -= umag * (xoff * scale);
@@ -692,8 +688,8 @@ namespace {
         void* junk_buffer = xMEMPUSHTEMP((FB_XRES * FB_YRES * 2 + 31) / 4);
 #endif
         void* frame_buffer_raw = xMEMPUSHTEMP(FB_XRES * FB_YRES * 2 + 31);
-        if (frame_buffer_raw == NULL) return;
-
+        if (frame_buffer_raw == NULL)
+            return;
         void* frame_buffer = (void*)(((U32)frame_buffer_raw + 31) & ~31);
 
         GXSetTexCopySrc(0, 0, FB_XRES, FB_YRES);

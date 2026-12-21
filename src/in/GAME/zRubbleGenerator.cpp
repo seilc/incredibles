@@ -169,9 +169,8 @@ void zRubble::DeallocateDestructible()
 
 void zRubble::DestructibleInit(xDestructibleAsset* d_asset)
 {
-    if (destructible) {
+    if (destructible)
         DeallocateDestructible();
-    }
     destructible = &destructData.destructible;
     destructible->asset = d_asset;
     xDestructibleAssetState* d_states = (xDestructibleAssetState*)&d_asset->states;
@@ -363,9 +362,8 @@ void zRubble::Reset()
     xEntHide(this);
     xGridRemove(&gridb);
     active = false;
-    if (parent) {
+    if (parent)
         parent->SignalDeactivated(this);
-    }
 }
 
 void zRubbleGenerator::InitDynamic(xBase& data, xDynAsset& asset, size_t asset_size)
@@ -485,9 +483,8 @@ void zRubbleGenerator::Spawn(const zRubbleMarker& from)
         }
     }
 
-    if (spawnStatusCount == 0) {
+    if (spawnStatusCount == 0)
         return;
-    }
 
     U32 modelIndex = xrand_RandomChoice(modelUsedMask, modelUsedSetBits, asset->modelCount, (xRandomChoiceRule)asset->repeatType);
 
@@ -580,9 +577,8 @@ void zRubbleGenerator::SetupMarkers(U32 baseID, zRubbleMarker*& marker, U32& cou
 
 bool zRubbleGenerator::CheckSpawnStatus(RpAtomic* file, U32 which) const
 {
-    if (!file) {
+    if (!file)
         return false;
-    }
 
     xSphere sphere;
     sphere.center = spawnTo[which].pos;
@@ -595,17 +591,14 @@ bool zRubbleGenerator::CheckSpawnStatus(RpAtomic* file, U32 which) const
     bool hit = false;
     HitCallback cb(&sphere, &hit);
     xGridCheckBound(colls_grid, bound, bound.qcd, cb);
-    if (hit) {
+    if (hit)
         return false;
-    }
     xGridCheckBound(colls_oso_grid, bound, bound.qcd, cb);
-    if (hit) {
+    if (hit)
         return false;
-    }
     xGridCheckBound(npcs_grid, bound, bound.qcd, cb);
-    if (hit) {
+    if (hit)
         return false;
-    }
 
     return true;
 }
@@ -615,9 +608,8 @@ void zRubbleGeneratorSceneSetup(zScene* scene)
     numActiveGenerators = 0;
     rubbleCount = 0;
 
-    if (scene->baseCount[eBaseTypeRubbleGenerator] == 0) {
+    if (scene->baseCount[eBaseTypeRubbleGenerator] == 0)
         return;
-    }
 
     U32 randomModelID = 0;
     zRubbleGenerator* current = (zRubbleGenerator*)scene->baseList[eBaseTypeRubbleGenerator];

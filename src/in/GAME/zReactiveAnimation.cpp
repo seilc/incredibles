@@ -524,8 +524,10 @@ bool activate_if_possible(zEntSimpleObj& ent, zReactiveGenre& genre)
             return false;
         if (!activate_entity(ent, genre))
             return false;
-    } else if (ent.model->Anim->Single->State == genre.anim_burn)
+    }
+    else if (ent.model->Anim->Single->State == genre.anim_burn) {
         return false;
+    }
 
     return true;
 }
@@ -769,9 +771,10 @@ bool zReactiveSelectLOD(zEntSimpleObj& ent, F32 dist2)
         return true;
     }
 
-    if (!was_active)
+    if (!was_active) {
         if (!activate_if_possible(ent, genre))
             return false;
+    }
 
     zReactiveAnimationData& react = *ent.reactiveAnimationData;
     react.kill_flags &= ~(0x1 | 0x8);

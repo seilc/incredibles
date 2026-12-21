@@ -980,7 +980,8 @@ bool zLaunch_Update(zLaunch* launch, F32 dt)
         }
     }
     else if (launch->launchState == eLaunchStateFlingBegin) {
-    } else if (launch->launchState == eLaunchStateFlungLift) {
+    }
+    else if (launch->launchState == eLaunchStateFlungLift) {
         launch->param += dt;
         if (launch->param > launch->path.minTime) {
             launch->launchState = eLaunchStateFlungFall;

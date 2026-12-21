@@ -174,9 +174,8 @@ void zMenuSetup()
 
     zEntEventAll(NULL, 0, eEventRoomBegin);
 
-    if (globals.updateMgr) {
+    if (globals.updateMgr)
         xUpdateCull_Update(globals.updateMgr);
-    }
 
     zEntEvent(ZPLAYER, eEventControlOff);
     ((zCommonPlayer*)ZPLAYER)->DisableGravity(true);
@@ -342,9 +341,8 @@ U32 zMenuLoop(S32 force_draw_black)
 
         iTRC_CHECK();
 
-        if (!isPaused) {
+        if (!isPaused)
             zCamUpdate(time_elapsed);
-        }
 
         zCamPrepareRender();
         zCamBeginRender();
@@ -657,9 +655,8 @@ void zMenuFMVPlay(const char* filename, U32 buttons, F32 time, U32 uSubtitlesAID
                   bool lockController, bool displayDemoBlink)
 #endif
 {
-    if (!filename) {
+    if (!filename)
         return;
-    }
 
 #if IN_JUL19
     zFMVPlay(filename, buttons, time, uSubtitlesAID, skippable, lockController);

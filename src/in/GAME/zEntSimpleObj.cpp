@@ -91,9 +91,8 @@ void zEntSimpleObj_MgrInit(zEntSimpleObj** entList, U32 entCount)
     sSimpleCustomCount = 0;
     sSimpleCustomList = NULL;
 
-    if (!entCount) {
+    if (!entCount)
         return;
-    }
 
     U32 reactiveExtras = zReactiveCountExtraModels(entList, entCount);
 
@@ -183,9 +182,8 @@ void zEntSimpleObj_MgrInit(zEntSimpleObj** entList, U32 entCount)
 
     zSimpleMgr* smgr = sMgrList;
     for (i = 0; i < entCount; i++) {
-        if (zReactiveIsReactive(*entList[i])) {
+        if (zReactiveIsReactive(*entList[i]))
             zReactivePreBucket(*entList[i]);
-        }
 
         RpAtomic* model = entList[i]->model->Data;
         RwSphere oldbound = model->boundingSphere;
@@ -206,9 +204,8 @@ void zEntSimpleObj_MgrInit(zEntSimpleObj** entList, U32 entCount)
 #endif
                 distscale = xsqr(entList[i]->model->Mat->right.x) + xsqr(entList[i]->model->Mat->right.y) +
                             xsqr(entList[i]->model->Mat->right.z);
-                if (distscale < xsqr(0.01f)) {
+                if (distscale < xsqr(0.01f))
                     distscale = 1.0f;
-                }
             }
             smgr->lodDist0 = lod->lodDist[0] ? lod->lodDist[0] * distscale : HUGE;
             smgr->noRenderDist = lod->noRenderDist ? lod->noRenderDist * distscale : HUGE;
@@ -283,9 +280,8 @@ void zEntSimpleObj_MgrUpdateRender(RpWorld*, F32 dt)
     U32 currPipeFlags = 0;
     U32 pipeMask = eCULL_MASK | eFOGDISABLE;
     RwFogType oldfogtype = xglobals->fog.type;
-    if (!oldfogtype) {
+    if (!oldfogtype)
         pipeMask &= ~eFOGDISABLE;
-    }
     F32 camX = globals.cam->mat.pos.x, camY = globals.cam->mat.pos.y, camZ = globals.cam->mat.pos.z;
     zSimpleMgr* smgr = sMgrList;
     for (i = sMgrCount; i; i--, smgr++) {
@@ -313,9 +309,8 @@ void zEntSimpleObj_MgrUpdateRender(RpWorld*, F32 dt)
 
         zEntSimpleObj* ent = smgr->ent;
         if (zReactiveIsReactive(*ent)) {
-            if (zReactiveSelectLOD(*ent, camdist2)) {
+            if (zReactiveSelectLOD(*ent, camdist2))
                 continue;
-            }
         }
 
         U32 testPipeFlags = smgrFlags & pipeMask;
@@ -360,12 +355,10 @@ void zEntSimpleObj_MgrUpdateRender(RpWorld*, F32 dt)
         }
     }
 
-    if (currPipeFlags & eFOGDISABLE) {
+    if (currPipeFlags & eFOGDISABLE)
         iCameraSetFog(true);
-    }
-    if ((currPipeFlags & eCULL_MASK) > ePIPECULL_DOUBLESIDED) {
+    if ((currPipeFlags & eCULL_MASK) > ePIPECULL_DOUBLESIDED)
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
-    }
 }
 
 void zEntSimpleObj_MgrCustomUpdate(zScene* s, F32 dt)
@@ -385,9 +378,8 @@ void zEntSimpleObj_MgrCustomRender()
 
 static void zEntSimpleObj_Render(xEnt* ent)
 {
-    if (!ent->model || !xEntIsVisible(ent)) {
+    if (!ent->model || !xEntIsVisible(ent))
         return;
-    }
 
     xModelRender(ent->model);
 }
@@ -406,9 +398,8 @@ void zEntSimpleObj_Init(zEntSimpleObj* ent, xEntAsset* asset, bool physparams, b
 {
     zEntInit(ent, asset, 'SIMP');
 
-    if (physparams) {
+    if (physparams)
         ent->baseType = eBaseTypeTrackPhysics;
-    }
 
     xSimpleObjAsset* sasset;
     if (physparams) {
@@ -420,18 +411,14 @@ void zEntSimpleObj_Init(zEntSimpleObj* ent, xEntAsset* asset, bool physparams, b
     ent->sflags = 0;
     ent->smgr = NULL;
 
-    if (ent->sasset->flags & 0x8) {
+    if (ent->sasset->flags & 0x8)
         ent->sflags |= 0x80;
-    }
-    if (ent->sasset->flags & 0x2) {
+    if (ent->sasset->flags & 0x2)
         ent->sflags |= 0x20;
-    }
-    if (ent->sasset->flags & 0x4) {
+    if (ent->sasset->flags & 0x4)
         ent->sflags |= 0x40;
-    }
-    if (ent->sasset->flags & 0x10) {
+    if (ent->sasset->flags & 0x10)
         ent->sflags |= 0x100;
-    }
 
     ent->pflags = 0;
     ent->penby |= k_XENT_COLLTYPE_PC;
@@ -497,9 +484,8 @@ void zEntSimpleObj_Init(zEntSimpleObj* ent, xEntAsset* asset, bool physparams, b
                 ent->destructible->base_collision = ent->collModel;
                 ent->destructible->has_animation = true;
 
-                if (ent->destructible->dstates->animList) {
+                if (ent->destructible->dstates->animList)
                     ent->anim = *ent->destructible->dstates->animList->animData;
-                }
             }
         }
     }
@@ -550,25 +536,21 @@ void zEntSimpleObj_Update(zEntSimpleObj* ent, xScene* sc, F32 dt)
 
     bool use_world_up = ent->sflags & 0x100 ? true : false;
 
-    if (ent->sflags & 0x20) {
+    if (ent->sflags & 0x20)
         zEntSimple_Orientation(zCamGetMatrix(), ent->model->Mat, use_world_up);
-    }
 
-    if (ent->sflags & 0x40) {
+    if (ent->sflags & 0x40)
         zEntSimple_Orientation(ZPLAYER->frame->mat, ent->model->Mat, use_world_up);
-    }
 
-    if (ent->destructible) {
+    if (ent->destructible)
         zDestructibleAsset_Update(ent, ent->destructible, sc, dt);
-    }
 
     if (ent->anim && !(ent->sflags & 0x200)) {
         if (ent->model && !(ent->model->Flags & ModelInstance_NoRender)) {
             F32 duration = iAnimDuration(ent->anim);
             ent->animTime += dt;
-            if (ent->animTime >= duration) {
+            if (ent->animTime >= duration)
                 ent->animTime -= duration;
-            }
             xQuat* q0 = (xQuat*)g_iAnim_workBuffer;
             xVec3* t0 = (xVec3*)(q0 + IANIM_MAX_BONES + 1);
             iAnimEval(ent->anim, ent->animTime, 0, t0, q0);
@@ -576,21 +558,18 @@ void zEntSimpleObj_Update(zEntSimpleObj* ent, xScene* sc, F32 dt)
         }
     }
 
-    if (ent->model && !(ent->model->Pipe.Flags & eFORCEOPAQUE_MASK)) {
+    if (ent->model && !(ent->model->Pipe.Flags & eFORCEOPAQUE_MASK))
         xEntOpacityUpdate(&ent->opacity, ent, dt);
-    }
 }
 
 void zEntSimpleObj_Setup(zEntSimpleObj* ent)
 {
-    if (ent->model) {
+    if (ent->model)
         zEntSetup(ent);
-    }
 
 #if !IN_JUL19
-    if (ent->destructible && !ent->destructible->base_collision && ent->collModel) {
+    if (ent->destructible && !ent->destructible->base_collision && ent->collModel)
         ent->destructible->base_collision = ent->collModel;
-    }
 #endif
 }
 
@@ -607,9 +586,8 @@ void zEntSimpleObj_Load(zEntSimpleObj* ent, xSerial* s)
 void zEntSimpleObj_ReReset(zEntSimpleObj* ent, xScene*)
 {
     U32 size = 0;
-    if (ent->destructible && ent->model) {
+    if (ent->destructible && ent->model)
         zDestructibleAsset_ReReset(ent->destructible, ent);
-    }
 }
 
 void zEntSimpleObj_Reset(zEntSimpleObj* ent, xScene*)
@@ -663,9 +641,8 @@ void zEntSimpleObj_Reset(zEntSimpleObj* ent, xScene*)
             ent->destructible->base_collision = ent->collModel;
             ent->destructible->has_animation = true;
 
-            if (ent->destructible->dstates->animList) {
+            if (ent->destructible->dstates->animList)
                 ent->anim = *ent->destructible->dstates->animList->animData;
-            }
         }
     }
 
@@ -678,18 +655,14 @@ void zEntSimpleObj_Reset(zEntSimpleObj* ent, xScene*)
 
     zEntReset(ent);
 
-    if (ent->sasset->flags & 0x8) {
+    if (ent->sasset->flags & 0x8)
         ent->sflags |= 0x80;
-    }
-    if (ent->sasset->flags & 0x2) {
+    if (ent->sasset->flags & 0x2)
         ent->sflags |= 0x20;
-    }
-    if (ent->sasset->flags & 0x4) {
+    if (ent->sasset->flags & 0x4)
         ent->sflags |= 0x40;
-    }
-    if (ent->sasset->flags & 0x10) {
+    if (ent->sasset->flags & 0x10)
         ent->sflags |= 0x100;
-    }
 
     ent->penby |= k_XENT_COLLTYPE_PC;
     ent->collType = ent->sasset->collType;
@@ -699,9 +672,8 @@ void zEntSimpleObj_Reset(zEntSimpleObj* ent, xScene*)
     ent->update = (xEntUpdateCallback)zEntSimpleObj_Update;
     ent->eventFunc = zEntSimpleObjEventCB;
     ent->render = zEntSimpleObj_Render;
-    if (!zReactiveIsReactive(*ent)) {
+    if (!zReactiveIsReactive(*ent))
         ent->animTime = 0.0f;
-    }
 
     xGridRemove(&ent->gridb);
 
@@ -719,9 +691,8 @@ void zEntSimpleObj_Reset(zEntSimpleObj* ent, xScene*)
         ent->frame->mat = *(xMat4x3*)ent->model->Mat;
     }
 
-    if (ent->smgr) {
+    if (ent->smgr)
         iModelWorldBoundSphere(ent->model->Data, ent->model->Mat, &ent->smgr->worldBound);
-    }
 }
 
 void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
@@ -729,9 +700,8 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
 {
     zEntSimpleObj* s = (zEntSimpleObj*)to;
 
-    if (s->destructible && from != to) {
+    if (s->destructible && from != to)
         zDestructibleAsset_EventCB(to, from, s->destructible, toEvent, toParam, toParamWidget, toParamWidgetID);
-    }
     switch (toEvent) {
     case eEventVisible:
     case eEventFastVisible:
@@ -824,9 +794,8 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
 
     case eEventLaunchShrapnel: {
         zShrapnelAsset* shrap = (zShrapnelAsset*)toParamWidget;
-        if (shrap && shrap->initCB) {
+        if (shrap && shrap->initCB)
             shrap->initCB(shrap, s->model, NULL, NULL);
-        }
         break;
     }
 
@@ -870,9 +839,8 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
         break;
 
     case eEventThrow:
-        if (!z::toss::find(s)) {
+        if (!z::toss::find(s))
             z::toss::add(z::toss(s, (pointer_asset*)toParamWidget, toParam[0], toParam[1], toParam[2], from));
-        }
         break;
     case eEventHit:
     case eEventConnectToChild:

@@ -253,9 +253,8 @@ extern char _stack_addr[];
 
 void iMemInit()
 {
-    if (memInited) {
+    if (memInited)
         return;
-    }
 
     void* rhs, *heap_end;
     U32 HeapBase, HeapSize;
@@ -320,9 +319,8 @@ void iMemMgrEnableRenderWareMemoryHack(bool hackEnabled)
 
 void* iMemMgrMalloc(unsigned long size, U32)
 {
-    if (size == 200 && sMemMgrEnableRenderWareMemoryHack) {
+    if (size == 200 && sMemMgrEnableRenderWareMemoryHack)
         return NULL;
-    }
 
     if (size > 48) {
         size = (size + 47) & ~31;

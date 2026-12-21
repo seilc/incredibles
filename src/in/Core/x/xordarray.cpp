@@ -15,9 +15,8 @@ void XOrdInit(st_XORDEREDARRAY* array, S32 size, S32 tempAlloc)
     array->max = size;
     array->warnlvl = 0.95f * size;
 
-    if (array->warnlvl == array->max) {
+    if (array->warnlvl == array->max)
         array->warnlvl = (array->max-1 < 0) ? 0 : array->max-1;
-    }
 }
 
 void XOrdDone(st_XORDEREDARRAY* array, S32 wasTempAlloc)

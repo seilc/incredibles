@@ -166,9 +166,8 @@ void zGameExtras_SceneInit()
         if (egg->enabled) {
             somethingIsEnabled++;
 
-            if (egg->funcs->fun_init) {
+            if (egg->funcs->fun_init)
                 egg->funcs->fun_init(egg);
-            }
         }
     }
 
@@ -179,9 +178,7 @@ void zGameExtras_SceneInit()
 
 void zGameExtras_SceneReset()
 {
-    if (!g_enableGameExtras) {
-        return;
-    }
+    if (!g_enableGameExtras) return;
     EGGItem* egg_next = g_eggBasket;
 
     while (egg_next->fun_check) {
@@ -189,9 +186,8 @@ void zGameExtras_SceneReset()
 
         egg_next++;
 
-        if (egg->enabled && egg->funcs->fun_reset) {
+        if (egg->enabled && egg->funcs->fun_reset)
             egg->funcs->fun_reset(egg);
-        }
     }
 }
 
@@ -205,9 +201,8 @@ void zGameExtras_SceneExit()
         return;
     }
 
-    if (zGameIsPaused()) {
+    if (zGameIsPaused())
         return;
-    }
 
     EGGItem* egg_next = g_eggBasket;
 
@@ -219,9 +214,8 @@ void zGameExtras_SceneExit()
         if (egg->enabled) {
             egg->enabled = FALSE;
 
-            if (egg->funcs->fun_done) {
+            if (egg->funcs->fun_done)
                 egg->funcs->fun_done(egg);
-            }
         }
     }
 
@@ -242,9 +236,8 @@ void zGameExtras_SceneUpdate(F32 dt)
         return;
     }
 
-    if (zGameIsPaused()) {
+    if (zGameIsPaused())
         return;
-    }
 
     EGGItem* egg_next = g_eggBasket;
 
@@ -253,9 +246,8 @@ void zGameExtras_SceneUpdate(F32 dt)
 
         egg_next++;
 
-        if (egg->enabled && egg->funcs->fun_update) {
+        if (egg->enabled && egg->funcs->fun_update)
             egg->funcs->fun_update(dt, egg);
-        }
     }
 }
 
@@ -442,14 +434,10 @@ inline void GEC_CheatFlagToggle(S32 flg)
 void zGameCheatsUpdate(F32 dt)
 {
 #if !IN_JUL19
-    if (GCN_DEMO_PARAM) {
-        return;
-    }
+    if (GCN_DEMO_PARAM) return;
 #endif
 
-    if (zGameModeGet() != eGameMode_Pause) {
-        return;
-    }
+    if (zGameModeGet() != eGameMode_Pause) return;
 
     S32 startover = FALSE;
 

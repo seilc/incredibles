@@ -187,15 +187,12 @@ static void iWaterBumpGenRenderLayer(RwCamera* camera, RwTexture* texture, F32 u
 static S32 iWaterBumpGenBegin(RwCamera* bumpCamera, RwRGBA* bgColor)
 {
     saveCamera = RwCameraGetCurrentCamera();
-    if (saveCamera) {
+    if (saveCamera)
         RwCameraEndUpdate(saveCamera);
-    }
-    if (bgColor) {
+    if (bgColor)
         RwCameraClear(bumpCamera, bgColor, rwCAMERACLEARIMAGE);
-    }
-    if (!RwCameraBeginUpdateWrapper(bumpCamera)) {
+    if (!RwCameraBeginUpdateWrapper(bumpCamera))
         return FALSE;
-    }
 
 #if IN_RETAIL
     GXSetDither(GX_FALSE);
@@ -217,9 +214,8 @@ static void iWaterBumpGenEnd()
     GXPixModeSync();
 #endif
 
-    if (saveCamera) {
+    if (saveCamera)
         RwCameraBeginUpdateWrapper(saveCamera);
-    }
 
 #if !IN_RETAIL
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
@@ -281,9 +277,8 @@ static xTWEAKABLE RwRGBAReal waterHackColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 static void iWaterObjectRender(xEnt* ent)
 {
-    if (!ent->model || !xEntIsVisible(ent)) {
+    if (!ent->model || !xEntIsVisible(ent))
         return;
-    }
 
 #if IN_JUL19
     xModelSetLightKit(ent->model, waterLightKit);
@@ -397,9 +392,8 @@ void iWaterSceneEnter(RpWorld*)
         bumpTex = RwTextureCreate(bumpRaster);
 
     iWaterDirectionalLight = CreateDirectionalLight();
-    if (!iWaterDirectionalLight) {
+    if (!iWaterDirectionalLight)
         return;
-    }
 
     iWaterCreateMTEffect();
 
@@ -411,9 +405,8 @@ void iWaterSceneEnter(RpWorld*)
         xEnt* ent = waterObjects[i];
 #endif
 
-        if (!ent || !ent->model || !ent->model->Mat) {
+        if (!ent || !ent->model || !ent->model->Mat)
             continue;
-        }
 
         RwMatrix newMat;
 #if !IN_JUL19
@@ -489,9 +482,8 @@ void iWaterSceneEnter(RpWorld*)
 
 void iWaterSceneExit()
 {
-    if (!gGCwaterDisable) {
+    if (!gGCwaterDisable)
         FxClose();
-    }
 
     gGCwaterDisable = FALSE;
     waterLightKit = NULL;
@@ -512,9 +504,8 @@ void iWaterSceneExit()
     if (iWaterDirectionalLight) {
         RwFrame* frame = RpLightGetFrame(iWaterDirectionalLight);
 
-        if (frame) {
+        if (frame)
             RwFrameDestroy(frame);
-        }
         RpLightDestroy(iWaterDirectionalLight);
         iWaterDirectionalLight = NULL;
     }
@@ -636,9 +627,8 @@ U32 enableWater = TRUE;
 
 void iWaterEnable(RpAtomic* atomic)
 {
-    if (gGCwaterDisable) {
+    if (gGCwaterDisable)
         return;
-    }
 
 #if IN_JUL19
     AtomicSetupEffect(atomic, iWaterEMBM->material);
@@ -657,9 +647,8 @@ xTWEAKABLE xVec3 NJ02start = { -269.0f, 6.8f, -162.0f };
 
 void iWaterUpdate(F32 dt)
 {
-    if (gGCwaterDisable) {
+    if (gGCwaterDisable)
         return;
-    }
 
 #if !IN_RETAIL
     iWaterUpdateEMBM(dt, FALSE);
@@ -697,9 +686,8 @@ void iWaterUpdate(F32 dt)
 
 void iWaterReset()
 {
-    if (gGCwaterDisable) {
+    if (gGCwaterDisable)
         return;
-    }
 
 #if IN_JUL19
     RpAtomic* atomic = (RpAtomic*)xSTFindAsset(water_models[0].modelID);
@@ -751,9 +739,8 @@ void iWaterReset()
         ent->sflags |= 0x8;
         ent->render = iWaterObjectRender;
 
-        if (!defaultRenderCB) {
+        if (!defaultRenderCB)
             defaultRenderCB = RpAtomicGetRenderCallBack(ent->model->Data);
-        }
 
         RpAtomicSetRenderCallBack(ent->model->Data, iWaterAtomicRender);
     }

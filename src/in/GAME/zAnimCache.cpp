@@ -29,9 +29,8 @@ void fillInCache(zAnimCacheEntry* cacheEntry, RpAtomic* model, F32 startTime, F3
     xVec3 tempPositions[IANIM_MAX_BONES];
     xQuat tempQuats[IANIM_MAX_BONES];
     xMat4x3 tempMats[IANIM_MAX_BONES];
-    if (endTime < 0.0f) {
+    if (endTime < 0.0f)
         endTime = cacheEntry->animFile->Duration;
-    }
     currentCacheIndex += (U32)std::ceilf((endTime - startTime) / (1.0f / 240.0f));
     xVec3* currentCachePos = cacheEntry->data;
     for (F32 time = startTime; time <= endTime; time += (1.0f / 240.0f)) {
@@ -57,9 +56,8 @@ void zAnimCacheCreateData(zAttackTableState* attackTableStates, U32 attackTableC
     for (U32 i = 0; i < attackTableCount; i++) {
         for (U32 j = 0; j < MAX_EFFECT_BONES; j++) {
             attackTableStates[i].bonePositions[j] = NULL;
-            if (attackTableStates[i].effect & zAE_PARTICLE_TRAIL) {
+            if (attackTableStates[i].effect & zAE_PARTICLE_TRAIL)
                 continue;
-            }
             if (attackTableStates[i].effectBoneOutside[j].bone != 0xFFFF) {
                 zAnimCacheEntry newCacheEntry;
                 xAnimState* state = xAnimTableGetStateID(animPlay->Table, attackTableStates[i].state);

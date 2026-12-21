@@ -46,9 +46,8 @@ void create_handler_sets()
         total_size += size;
     }
 
-    if (total_size <= 0) {
+    if (total_size <= 0)
         return;
-    }
 
     zParticleSystem** handler_buffer = new (eMemStaticType_0, 0) zParticleSystem*[total_size];
 

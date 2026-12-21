@@ -109,12 +109,11 @@ U32 get_matid(xJSPHeader* jsp, U32 old_mat_id, U32 jspAssetID)
     } else {
         S32 count = ((xScene*)xglobals->sceneCur)->env->geom->jsp_count;
         xJSPHeader** jsplist = ((xScene*)xglobals->sceneCur)->env->geom->jsp_list;
-        for (S32 i = 0; i < count; i++) {
+        for (S32 i = 0; i < count; i++)
             if (jsp == jsplist[i]) {
                 const U32* aidlist = ((xScene*)xglobals->sceneCur)->env->geom->jsp_aid;
                 matid = xStrHashCat(aidlist[i], num);
             }
-        }
     }
 
     return matid;

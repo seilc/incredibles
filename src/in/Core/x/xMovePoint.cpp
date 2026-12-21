@@ -87,9 +87,8 @@ void xMovePointSplineSetup(xMovePoint* m)
 
 void xMovePointSplineDestroy(xMovePoint* m)
 {
-    if (m->spl) {
+    if (m->spl)
         m->spl = NULL;
-    }
 }
 
 F32 xMovePointGetNext(const xMovePoint* m, const xMovePoint* prev, xMovePoint** next, xVec3* hdng)
@@ -127,9 +126,8 @@ F32 xMovePointGetNext(const xMovePoint* m, const xMovePoint* prev, xMovePoint** 
             return 0.0f;
     }
 
-    if (hdng) {
+    if (hdng)
         return xVec3Hdng(hdng, m->pos, (*next)->pos);
-    }
     return 0.0f;
 }
 

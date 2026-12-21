@@ -73,9 +73,8 @@ static bool _xCheckAnimNameInner(const char* name, const char* pattern, S32 patt
             if (nameCurrent == 0)
                 return false;
             nameCurrent++;
-            if (masterCharacter == '?') {
+            if (masterCharacter == '?')
                 break;
-            }
         case '*':
         {
             S32 check = patternCurrent + 1;
@@ -166,17 +165,14 @@ static bool _xCheckAnimNameInner(const char* name, const char* pattern, S32 patt
                     } else if (extra)
                         *extra = 1;
                 }
-                if (*current == '|') {
+                if (*current == '|')
                     current++;
-                }
             }
-            if (*current) {
+            if (*current)
                 current++;
-            }
             patternCurrent += current - &pattern[patternCurrent];
-            if (!done) {
+            if (!done)
                 return false;
-            }
             break;
         }
         case '<':
@@ -209,13 +205,11 @@ static bool _xCheckAnimNameInner(const char* name, const char* pattern, S32 patt
                     extra += extraOut;
                 }
             }
-            if (*current) {
+            if (*current)
                 current++;
-            }
             patternCurrent += current - &pattern[patternCurrent];
-            if (!matched) {
+            if (!matched)
                 return false;
-            }
             break;
         }
         case '\0':
@@ -294,11 +288,10 @@ static F32 CalcRecipBlendMax(U16* timeOffs)
         if (test > max) max = test;
         timeOffs += 2;
     }
-    if (max == 0.0f) {
+    if (max == 0.0f)
         return 0.0f;
-    } else {
+    else
         return 1.0f / max;
-    }
 }
 
 static U32 StateHasTransition(xAnimState* state, xAnimTransition* tran)
@@ -371,9 +364,8 @@ static U32 DefaultOverride(xAnimState* state, xAnimTransition* tran)
 
 static inline void SetTransition(xAnimTransition*& dest, xAnimTransition* tran)
 {
-    if (dest == tran) {
+    if (dest == tran)
         return;
-    }
     if (dest && (dest->Flags & AnimTransition_Temp))
         xMemPoolFree(&sxAnimTempTranPool, dest);
     dest = tran;
@@ -381,12 +373,10 @@ static inline void SetTransition(xAnimTransition*& dest, xAnimTransition* tran)
 
 static inline void SetState(xAnimState*& dest, xAnimState* state)
 {
-    if (state && (state->Flags & AnimState_CopyOnWrite)) {
+    if (state && (state->Flags & AnimState_CopyOnWrite))
         state = xAnimTempStateAlloc(state);
-    }
-    if (dest == state) {
+    if (dest == state)
         return;
-    }
 
     if (dest && (dest->Flags & AnimState_Temp))
         xMemPoolFree(&sxAnimTempStatePool, dest);
@@ -400,9 +390,8 @@ static void TransitionTimeInit(xAnimSingle* single, xAnimTransition* tran)
     {
         xAnimFile* src = single->State->Data;
         xAnimFile* dest = tran->Dest->Data;
-        if ((src->FileFlags ^ dest->FileFlags) & AnimFile_Reverse) {
+        if ((src->FileFlags ^ dest->FileFlags) & AnimFile_Reverse)
             single->Time = dest->Duration - single->Time;
-        }
         break;
     }
     case AnimTransition_TimeScale:
@@ -410,9 +399,8 @@ static void TransitionTimeInit(xAnimSingle* single, xAnimTransition* tran)
         xAnimFile* src = single->State->Data;
         xAnimFile* dest = tran->Dest->Data;
         single->Time *= dest->Duration / src->Duration;
-        if ((src->FileFlags ^ dest->FileFlags) & AnimFile_Reverse) {
+        if ((src->FileFlags ^ dest->FileFlags) & AnimFile_Reverse)
             single->Time = dest->Duration - single->Time;
-        }
         break;
     }
     case AnimTransition_TimeReverse:
@@ -461,9 +449,8 @@ void xAnimCalcPhysicsData(xAnimFile* afile, xAnimFile* endPose)
     S32 tranCount = _iAnimSKBNumExtract((iAnimSKBHeader*)afile->RawData[0], 1);
 
     U32 size = tranCount * sizeof(xVec3) + sizeof(xAnimPhysicsData);
-    if (afile->FileFlags & AnimFile_PhysicsYaw) {
+    if (afile->FileFlags & AnimFile_PhysicsYaw)
         size += tranCount * sizeof(F32);
-    }
     xAnimPhysicsData* physDat = (xAnimPhysicsData*)xANIMALLOC(size);
     afile->PhysicsData = physDat;
     physDat->tranTable = (xVec3*)(physDat + 1);
@@ -484,9 +471,8 @@ void xAnimCalcPhysicsData(xAnimFile* afile, xAnimFile* endPose)
         tranStart[1].x = 0.0f;
     if (!axis[1])
         tranStart[1].y = 0.0f;
-    if (!axis[2]) {
+    if (!axis[2])
         tranStart[1].z = 0.0f;
-    }
 
     if (endPose) {
         iAnimEval(endPose->RawData[0], 0.0f, 0, tranEnd, quatEnd);
@@ -498,9 +484,8 @@ void xAnimCalcPhysicsData(xAnimFile* afile, xAnimFile* endPose)
         tranEnd[1].x = 0.0f;
     if (!axis[1])
         tranEnd[1].y = 0.0f;
-    if (!axis[2]) {
+    if (!axis[2])
         tranEnd[1].z = 0.0f;
-    }
 
     physDat->tranCount = _iAnimSKBExtractTranslateAxis((iAnimSKBHeader*)afile->RawData[0], 1, tranTable, tranCount, axis);
 
@@ -561,13 +546,11 @@ xAnimFile* xAnimFileNewBilinear(void** rawData, const char* name, U32 hashed_nam
     S32 i;
     xAnimFile* afile = (xAnimFile*)xANIMALLOC(numX * numY * sizeof(void*) + sizeof(xAnimFile));
 
-    if (numX > 1 || numY > 1) {
+    if (numX > 1 || numY > 1)
         flags |= AnimFile_Bilinear;
-    }
 
-    if (*(U32*)rawData[0] == 'QSPM') {
+    if (*(U32*)rawData[0] == 'QSPM')
         flags |= AnimFile_Morph;
-    }
     if (linkedList) {
         afile->Next = *linkedList;
         *linkedList = afile;
@@ -602,9 +585,8 @@ xAnimFile* xAnimFileNew(void* rawData, const char* name, U32 flags, xAnimFile** 
 void xAnimFileSetTime(xAnimFile* data, F32 duration, F32 timeOffset)
 {
     F32 rawDuration = xAnimFileRawDuration(data);
-    if (timeOffset > rawDuration - 0.1f) {
+    if (timeOffset > rawDuration - 0.1f)
         timeOffset = rawDuration - 0.1f;
-    }
     data->TimeOffset = timeOffset;
     rawDuration -= timeOffset;
     if (duration > rawDuration)
@@ -620,15 +602,13 @@ void xAnimFileEval(xAnimFile* data, F32 time, F32* bilinear, U32 flags, xVec3* t
     time = CLAMP(time, 0.0f, data->Duration);
     F32 evalTime = xAnimFileRawTime(data, time);
 
-    if (data->FileFlags & AnimFile_Morph) {
+    if (data->FileFlags & AnimFile_Morph)
         return;
-    }
 
     numBones = (flags & 0x1) ? 1 : data->BoneCount;
     if (flags & 0x2) numBones--;
-    if (numBones == 0) {
+    if (numBones == 0)
         return;
-    }
     if (bilinear && (fileflags & AnimFile_Bilinear)) {
         F32 bilerp[2], lerp, tmpf;
         U32 biindex[2], biplus[2];
@@ -753,9 +733,8 @@ void xAnimTableNewStateMany(xAnimTable* table, const char* name, S32 howMany, U3
     for (S32 i = 0; i < howMany; i++) {
         xAnimTableNewState(table, name, flags, userFlags, speed, boneBlend, timeSnap, fadeRecip, fadeOffset, callbackData, beforeEnter, stateCallback, beforeAnimMatrices);
 
-        if (i == howMany - 1) {
+        if (i == howMany - 1)
             break;
-        }
         char* duplicate = (char*)xANIMALLOC(alignedLength);
         strcpy(duplicate, name);
 
@@ -871,18 +850,16 @@ static void _xAnimTableAddTransition(xAnimTable* table, xAnimTransition* tran, c
         } else {
             state = xAnimTableGetState(table, stateName);
             if (state) {
-                if (tran->Dest != state || (state->Flags & AnimState_EndMask) == AnimState_EndTranToSelf) {
+                if (tran->Dest != state || (state->Flags & AnimState_EndMask) == AnimState_EndTranToSelf)
                     _xAnimTableAddTransitionHelper(state, tran, allocCount, stateCount, stateList);
-                }
             }
         }
 
         stateName = xStrTokBuffer(NULL, " ,\t\n\r", buffer);
     }
 
-    if (allocCount) {
+    if (allocCount)
         tlist = (xAnimTransitionList*)xANIMALLOC(allocCount * sizeof(xAnimTransitionList));
-    }
 
     if (tran->Flags & AnimTransition_Default) {
         for (i = 0; i < stateCount; i++) {
@@ -968,9 +945,8 @@ xAnimState* xAnimTableAddFileID(xAnimTable* table, xAnimFile* file, U32 stateID,
             state->MultiFile->Count++;
         }
 
-        if (setFile) {
+        if (setFile)
             state->Data = file;
-        }
 
         if (file->FileFlags & AnimFile_Morph) {
             table->MorphIndex |= 1 << (state->Flags & AnimState_IndexMask);
@@ -1168,9 +1144,8 @@ static void EffectSingleLoop(xAnimSingle* single)
 
 static void EffectSingleStop(xAnimSingle* single)
 {
-    if (single->State == NULL || single->LastTime == -1.0f) {
+    if (single->State == NULL || single->LastTime == -1.0f)
         return;
-    }
 
     for (U32 i = 0; i < single->ActiveCount && single->ActiveList[i].Effect; i++) {
         if (single->ActiveList[i].Effect->Flags & (AnimEffect_Duration | AnimEffect_Persistent))
@@ -1184,9 +1159,8 @@ static void EffectSingleStop(xAnimSingle* single)
         if ((effect->Flags & (AnimEffect_Enabled | AnimEffect_OnStop)) == (AnimEffect_Enabled | AnimEffect_OnStop)) {
             tempActive.Effect = effect;
             tempActive.Handle = effect->Callback(AnimEffectCB_Start, &tempActive, single, single->Play->Object);
-            if (effect->Flags & AnimEffect_Duration) {
+            if (effect->Flags & AnimEffect_Duration)
                 effect->Callback(AnimEffectCB_End, &tempActive, single, single->Play->Object);
-            }
         }
         effect = effect->Next;
     }
@@ -1196,9 +1170,8 @@ static void EffectSingleStop(xAnimSingle* single)
 void xAnimPhysicsEval(xAnimPhysicsData* phys, F32 time, xVec3* disp, F32* yaw)
 {
     if (phys) {
-        if (time < 0.0f) {
+        if (time < 0.0f)
             time = 0.0f;
-        }
         F32 interp = 30.0f * time;
         S32 index = interp;
 
@@ -1275,9 +1248,8 @@ void xAnimPlaySetState(xAnimSingle* single, xAnimState* state, F32 startTime)
     }
 
     SetState(single->State, state);
-    if (state == NULL) {
+    if (state == NULL)
         return;
-    }
 
     single->Time = (state->Flags & AnimState_Randomize) && startTime == 0.0f ? state->Data->Duration * xurand() : startTime;
     single->CurrentSpeed = state->Speed;
@@ -1302,15 +1274,13 @@ static void SingleUpdate(xAnimSingle* single, F32 timeDelta)
     single->YawDisp = 0.0f;
     single->SingleFlags &= ~AnimSingle_PhysDisp;
 
-    if (single->State == NULL) {
+    if (single->State == NULL)
         return;
-    }
 
     void* object = single->Play->Object;
 
-    if (single->LastTime == -1.0f) {
+    if (single->LastTime == -1.0f)
         EffectSingleStart(single);
-    }
 
     single->LastTime = single->Time;
 
@@ -1324,9 +1294,8 @@ static void SingleUpdate(xAnimSingle* single, F32 timeDelta)
 
     if (single->Blend && single->Blend->State) {
         bl = single->Blend;
-        if (bl->LastTime == -1.0f) {
+        if (bl->LastTime == -1.0f)
             EffectSingleStart(bl);
-        }
         bl->LastTime = bl->Time;
     }
 
@@ -1342,9 +1311,8 @@ static void SingleUpdate(xAnimSingle* single, F32 timeDelta)
             } else if (single->LastTime <= timeCmp + duration && singleTime >= timeCmp + duration) {
                 tranDelta = (singleTime - (timeCmp + duration)) / single->CurrentSpeed;
                 foundTransition = single->Sync;
-                if ((timeDelta -= tranDelta) < 0.0f) {
+                if ((timeDelta -= tranDelta) < 0.0f)
                     timeDelta = 0.0f;
-                }
             }
         } else {
             if (bl == NULL) {
@@ -1389,9 +1357,8 @@ static void SingleUpdate(xAnimSingle* single, F32 timeDelta)
             foundBlendstop = TRUE;
             blendDelta = single->BlendFactor + timeDelta - 1.0f / recip;
             if ((timeDelta -= blendDelta) < 0.0f) timeDelta = 0.0f;
-            if (blendDelta < 0.0f) {
+            if (blendDelta < 0.0f)
                 blendDelta = 0.01f;
-            }
         }
     }
 
@@ -1399,9 +1366,8 @@ static void SingleUpdate(xAnimSingle* single, F32 timeDelta)
         if (!firstStep) {
             if (foundBlendstop) {
                 single->BlendFactor = 0.0f;
-                if (single->Tran->Flags & AnimTransition_HoldSpeed) {
+                if (single->Tran->Flags & AnimTransition_HoldSpeed)
                     single->CurrentSpeed = single->State->Speed;
-                }
 
                 if (bl) {
                     EffectSingleStop(bl);
@@ -1476,19 +1442,16 @@ static void SingleUpdate(xAnimSingle* single, F32 timeDelta)
                 single->BilinearLerp[1] = 0.0f;
                 SetTransition(single->Sync, NULL);
 
-                if (transferredState && (foundTransition->Flags & AnimTransition_HoldSpeed)) {
+                if (transferredState && (foundTransition->Flags & AnimTransition_HoldSpeed))
                     single->CurrentSpeed = 0.0f;
-                }
 
                 EffectSingleStart(single);
 
-                if (single->State->BeforeEnter) {
+                if (single->State->BeforeEnter)
                     single->State->BeforeEnter(single->Play, single->State, single->Play->Object);
-                }
 
-                if (foundTransition->Callback) {
+                if (foundTransition->Callback)
                     foundTransition->Callback(foundTransition, single, single->Play->Object);
-                }
 
                 timeDelta = tranDelta;
                 foundTransition = NULL;
@@ -1496,9 +1459,8 @@ static void SingleUpdate(xAnimSingle* single, F32 timeDelta)
         }
 
         single->Time += timeDelta * single->CurrentSpeed;
-        if (single->BlendFactor != 0.0f) {
+        if (single->BlendFactor != 0.0f)
             single->BlendFactor += timeDelta;
-        }
         if ((single->State->Flags & AnimState_EndMask) == AnimState_EndLoop) {
             LoopUpdate(single);
         } else {
@@ -1524,9 +1486,8 @@ static void SingleUpdate(xAnimSingle* single, F32 timeDelta)
             if (single->Time >= duration)
                 single->BlendFactor = 1e-7f;
         } else {
-            if (single->State->FadeRecip * (duration - single->Time) < 1.0f) {
+            if (single->State->FadeRecip * (duration - single->Time) < 1.0f)
                 single->BlendFactor = 1e-7f;
-            }
         }
     }
 
@@ -1581,9 +1542,8 @@ void xAnimPlaySetup(xAnimPlay* play, void* object, xAnimTable* table, xModelInst
     modelInst->Anim = play;
     modelInst->Flags |= ModelInstance_UpdateAnim | ModelInstance_ChooseTransition;
 
-    if (table->MorphIndex) {
+    if (table->MorphIndex)
         modelInst->Flags |= ModelInstance_Morph;
-    }
 
     for (S32 i = 0; i < play->NumSingle; i++) {
         play->Single[i].SingleFlags = ((1 << i) & table->MorphIndex) ? AnimSingle_Morph : AnimSingle_Blend;
@@ -1682,19 +1642,16 @@ void xAnimPlayStartTransition(xAnimPlay* play, xAnimTransition* transition)
     single->BilinearLerp[1] = 0.0f;
     SetTransition(single->Sync, NULL);
 
-    if (transferredState && (transition->Flags & AnimTransition_HoldSpeed)) {
+    if (transferredState && (transition->Flags & AnimTransition_HoldSpeed))
         single->CurrentSpeed = 0.0f;
-    }
 
     EffectSingleStart(single);
 
-    if (single->State->BeforeEnter) {
+    if (single->State->BeforeEnter)
         single->State->BeforeEnter(play, single->State, play->Object);
-    }
 
-    if (transition->Callback) {
+    if (transition->Callback)
         transition->Callback(transition, single, single->Play->Object);
-    }
 
     if (!tookOwnership)
         SetTransition(transition, NULL);
@@ -1714,9 +1671,8 @@ void xAnimPlayUpdate(xAnimPlay* play, F32 timeDelta)
 
 void xAnimPlayEval(xAnimPlay* play)
 {
-    if (play->Single->State == NULL) {
+    if (play->Single->State == NULL)
         return;
-    }
 
     U32 i, bone;
     xQuat* quatresult = (xQuat*)g_iAnim_workBuffer;
@@ -1767,9 +1723,8 @@ void xAnimPlayEval(xAnimPlay* play)
 
     if (play->Single->State->BeforeAnimMatrices)
         play->Single->State->BeforeAnimMatrices(play, quatresult, tranresult, play->BoneCount);
-    if (play->BeforeAnimMatrices) {
+    if (play->BeforeAnimMatrices)
         play->BeforeAnimMatrices(play, quatresult, tranresult, play->BoneCount);
-    }
 
     iModelAnimMatrices(play->ModelInst->Data, quatresult, tranresult, play->ModelInst->Mat + 1);
 }
@@ -1879,13 +1834,11 @@ void xAnimPoolFree(xAnimPlay* play)
 {
     for (U32 i = 0; i < play->NumSingle; i++) {
         EffectSingleStop(&play->Single[i]);
-        if (play->Single[i].Blend) {
+        if (play->Single[i].Blend)
             EffectSingleStop(play->Single[i].Blend);
-        }
     }
 
-    if (play->Single->Tran && (play->Single->Tran->Flags & AnimTransition_Temp)) {
+    if (play->Single->Tran && (play->Single->Tran->Flags & AnimTransition_Temp))
         SetTransition(play->Single->Tran, NULL);
-    }
     xMemPoolFree(play->Pool, play);
 }

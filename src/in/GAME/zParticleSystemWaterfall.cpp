@@ -50,9 +50,8 @@ S32 zParticleSystemWaterfall::update_particles(U8* mem, S32 count, ptank_pool& a
         p->loc.y += p->vel.y * dt;
         p->height_vel += p->height_accel * dt;
         p->height += p->height_vel * dt;
-        if (p->height > p->height_max) {
+        if (p->height > p->height_max)
             p->height = p->height_max;
-        }
         F32 yupper = p->loc.y + 0.5f * p->height;
         if (yupper < p->ymin) {
             *p = *--end;
@@ -312,9 +311,8 @@ S32 zParticleSystemWaterfallMist::update_particles(U8* mem, S32 count, ptank_poo
 
             F32 t2 = xsqr(t), t3 = t * t2;
             F32 alpha = a1 * t + a2 * t2 + a3 * t3;
-            if (alpha < 1.0f) {
+            if (alpha < 1.0f)
                 pool.color->a = alpha * p->color.a + 0.5f;
-            }
 
             p->rot += p->rot_vel * dt;
             if (p->rot > M_PI) p->rot -= 2.0f * M_PI;
@@ -389,9 +387,8 @@ void zParticleGeneratorWaterfallMist::update(F32 dt)
             U32 rval = xrand_RandomInt32();
             p->rot = (2.0f * M_PI / 32767.0f) * (rval & 0x7FFF) - M_PI;
             p->rot_vel = (rval >> 16) * rot_vel_delta + rot_vel_min;
-            if (rval & 0x8000) {
+            if (rval & 0x8000)
                 p->rot_vel = -p->rot_vel;
-            }
             F32 vel = vel_min + vel_delta * xrand_RandomInt32();
             F32 vel_pitch = vel_pitch_delta * xrand_RandomInt32();
             F32 dx = p->x - cx, dz = p->z - cz;

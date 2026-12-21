@@ -330,9 +330,8 @@ void zSmokeEmitSphere(S32 system_id, const zSmokeSphereVolume& volume, S32 amoun
     while (amount > 0) {
         U8* mem;
         S32 have = xParticleBatchEmit(system_id, amount, &mem);
-        if (!have) {
+        if (!have)
             break;
-        }
         smoke_particle* p = (smoke_particle*)mem, *endp = p + have;
         for (; p != endp; p++) {
             p->size = size_min + size_rand_scale * xrand_RandomInt32();
@@ -412,16 +411,15 @@ void zSmokeEmitter::update(F32 dt)
 
     emitted += rate * dt;
     S32 emit = emitted;
-    if (emit <= 0) return;
-
+    if (emit <= 0)
+        return;
     emitted -= emit;
 
     U8* mem;
     while (emit > 0) {
         S32 have = xParticleBatchEmit(system_id, emit, &mem);
-        if (!have) {
+        if (!have)
             break;
-        }
         smoke_particle* p = (smoke_particle*)mem, *endp = p + have;
         for (; p != endp; p++) {
             p->size = asset->size_min + xurand() * (asset->size_max - asset->size_min);

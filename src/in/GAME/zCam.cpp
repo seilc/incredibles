@@ -136,9 +136,8 @@ void zCamUpdate(F32 dt)
     globals.cam->update(*globals.sceneCur, dt);
 
     if (!update_debug_cam(dt)) {
-        if (globals.screen->fov != globals.cam->fov) {
+        if (globals.screen->fov != globals.cam->fov)
             globals.screen->set_fov(globals.cam->fov);
-        }
 
         globals.screen->set_world_matrix(globals.cam->mat);
     }

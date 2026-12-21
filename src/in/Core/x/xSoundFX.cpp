@@ -132,18 +132,16 @@ void xSoundFXInit(xSoundFX* t, xSoundFXAsset* asset)
     if (!xSoundFXIsHandleSet(asset)) {
         t->asset->soundAsset = xSndMgrGetSoundGroup(t->asset->soundAssetID);
 
-        if (asset->soundAsset != ISND_INVALID_SND_GROUP_HANDLE) {
+        if (asset->soundAsset != ISND_INVALID_SND_GROUP_HANDLE)
             xSoundFXSetHandleSet(asset, true);
-        }
     }
     if (t->linkCount)
         t->link = (xLinkAsset*)(t->asset + 1);
     else
         t->link = NULL;
 
-    if (xSoundFXWillSendDone(t)) {
+    if (xSoundFXWillSendDone(t))
         xSoundFXSetSendsDone(asset, true);
-    }
 
     t->sndHandle = ISNDHANDLE_INVALID;
 

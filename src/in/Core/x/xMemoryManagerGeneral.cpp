@@ -17,11 +17,10 @@ void xMemoryManagerGeneral::Init(void* start, U32 size, Dir dir, Strategy strate
 
 void* xMemoryManagerGeneral::GetCurrentEnd() const
 {
-    if (dir == Up) {
+    if (dir == Up)
         return freeEnd == NULL ? GetArenaEnd() : NextBlockOfMemory(freeEnd);
-    } else {
+    else
         return freeEnd == NULL ? GetArenaStart() : freeEnd + 1;
-    }
 }
 
 void* xMemoryManagerGeneral::DoAllocate(U32 size, U32 options)
@@ -48,9 +47,8 @@ void* xMemoryManagerGeneral::DoAllocate(U32 size, U32 options)
             }
         }
 
-        if (node == NULL) {
+        if (node == NULL)
             return node;
-        }
 
         if (node->size - sizeof(FreeNode) > size) {
             FreeNode* newNode = dir == Up ? (FreeNode*)((U8*)node + sizeof(FreeNode) + size) : (FreeNode*)((U8*)node - sizeof(FreeNode) - size);
@@ -64,9 +62,8 @@ void* xMemoryManagerGeneral::DoAllocate(U32 size, U32 options)
 
             FreeNode* next = NextBlockOfMemory(node);
 
-            if (node == freeEnd) {
+            if (node == freeEnd)
                 freeEnd = newNode;
-            }
         }
     } else {
         if (strategy == BestFit) {
@@ -86,9 +83,8 @@ void* xMemoryManagerGeneral::DoAllocate(U32 size, U32 options)
             }
         }
 
-        if (node == NULL) {
+        if (node == NULL)
             return node;
-        }
 
         if (node->size - sizeof(FreeNode) > size) {
             FreeNode* newNode = dir == Up ?
@@ -104,9 +100,8 @@ void* xMemoryManagerGeneral::DoAllocate(U32 size, U32 options)
 
             FreeNode* next = NextBlockOfMemory(node);
 
-            if (node == freeEnd) {
+            if (node == freeEnd)
                 freeEnd = newNode;
-            }
 
             FreeNode* swapNode = node;
             node = newNode;
@@ -135,9 +130,8 @@ void xMemoryManagerGeneral::DoFree(void* pointer)
     AllocatedNode* allocatedNode = (AllocatedNode*)pointer - 1;
     U32 size = allocatedNode->size;
 
-    if (dir == Down) {
+    if (dir == Down)
         allocatedNode = xMEMADVANCE(allocatedNode, size);
-    }
 
     FreeNode* node = (FreeNode*)allocatedNode;
     node->prev = NULL;
@@ -202,18 +196,15 @@ void* xMemoryManagerGeneral::DoReallocate(void* pointer, U32 size, U32 options)
     FreeNode* beforeNode = afterNode ? afterNode->prev : freeEnd;
     U32 sizeBeforeNode = 0, sizeAfterNode = 0;
     if (dir == Up) {
-        if (beforeNode && NextBlockOfMemory(beforeNode) == (FreeNode*)allocatedNode) {
+        if (beforeNode && NextBlockOfMemory(beforeNode) == (FreeNode*)allocatedNode)
             sizeBeforeNode = beforeNode->size;
-        }
         if (afterNode && (FreeNode*)xMEMADVANCE(allocatedNode + 1, nodeSize) == afterNode)
             sizeAfterNode = afterNode->size;
     } else {
-        if (beforeNode && (FreeNode*)xMEMADVANCE(allocatedNode + 1, nodeSize) == xMEMADVANCE(beforeNode, (S32)-beforeNode->size)) {
+        if (beforeNode && (FreeNode*)xMEMADVANCE(allocatedNode + 1, nodeSize) == xMEMADVANCE(beforeNode, (S32)-beforeNode->size))
             sizeBeforeNode = beforeNode->size;
-        }
-        if (afterNode && afterNode + 1 == (FreeNode*)allocatedNode) {
+        if (afterNode && afterNode + 1 == (FreeNode*)allocatedNode)
             sizeAfterNode = afterNode->size;
-        }
     }
 
     if (sizeAfterNode != 0 && nodeSize + sizeAfterNode + sizeof(FreeNode) >= size)

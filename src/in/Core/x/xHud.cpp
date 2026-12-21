@@ -156,9 +156,8 @@ void widget::presetup()
 
 void widget::updater(F32 dt)
 {
-    if (flag.active) {
+    if (flag.active)
         set_timer(dt + get_timer());
-    }
     _motive_temp_tail = &_motive_temp;
 
     for (motive_node** itp = &_motive_top, *it = *itp; it;) {
@@ -169,7 +168,8 @@ void widget::updater(F32 dt)
             motive_allocator.free(it);
         } else {
             itp = &it->next;
-            if (it->m.hold) break;
+            if (it->m.hold)
+                break;
         }
         it = *itp;
     }
@@ -227,9 +227,8 @@ bool widget::is(U32 id) const
 
 void widget::show(move_direction dir, bool clearmotives, bool bSkipShowMotive)
 {
-    if (clearmotives) {
+    if (clearmotives)
         clear_motives();
-    }
     activity = ACT_SHOW;
 
     F32 dx = start_rc.loc.x - rc.loc.x;
@@ -265,9 +264,8 @@ void widget::show(move_direction dir, bool clearmotives, bool bSkipShowMotive)
 }
 void widget::hide(move_direction d, bool clearmotives, bool bSkipHideMotive)
 {
-    if (clearmotives) {
+    if (clearmotives)
         clear_motives();
-    }
     activity = ACT_HIDE;
 
     F32 x = start_rc.loc.x - 0.5f;
@@ -365,9 +363,8 @@ void fp_setup(widget& w)
 }
 void fp_render(widget& w)
 {
-    if (w.visible()) {
+    if (w.visible())
         w.render();
-    }
 }
 
 void fp_show(widget& w); // UNUSED
@@ -385,9 +382,8 @@ void widget::disable_all(bool destroy_widgets)
 // UNUSED: needed to match (code from BFBB GC)
 void widget::setup_all()
 {
-    for (size_t i = 0; i < ARRAY_LENGTH(known_types); i++) {
+    for (size_t i = 0; i < ARRAY_LENGTH(known_types); i++)
         for_each(known_types[i].type, known_types[i].size, fp_setup);
-    }
 }
 
 void widget::update_all(F32 dt)
@@ -490,9 +486,8 @@ namespace {
 
 void render_one_model(xModelInstance& m, F32 alpha, const basic_rect<F32>& r, const xVec3& from, const xVec3& to, const xMat4x3& frame)
 {
-    if (m.LightKit) {
+    if (m.LightKit)
         xLightKit_Enable(m.LightKit, xglobals->currWorld);
-    }
 
     xModelSetMaterialAlpha(&m, (U8)(255.0f * alpha + 0.5f));
 
@@ -500,9 +495,8 @@ void render_one_model(xModelInstance& m, F32 alpha, const basic_rect<F32>& r, co
 
     xModelRender2D(m, r, from, to);
 
-    if (m.LightKit) {
+    if (m.LightKit)
         xLightKit_Enable(NULL, xglobals->currWorld);
-    }
 
 #if !IN_JUL19
     xModelSetMaterialAlpha(&m, 255);
@@ -530,9 +524,8 @@ void render_model(xModelInstance& m, const render_context& rc)
 
 bool linear_motive_update(widget& w, motive& m, F32 dt)
 {
-    if (!m.update_time(dt)) {
+    if (!m.update_time(dt))
         return false;
-    }
     F32 diff = dt * m.delta;
     F32 remaining;
 
@@ -544,9 +537,8 @@ bool linear_motive_update(widget& w, motive& m, F32 dt)
             *m.value += remaining;
             m.offset = m.max_offset;
 #if !IN_JUL19
-            if (m.fp_finish) {
+            if (m.fp_finish)
                 m.fp_finish(w, m);
-            }
 #endif
             return false;
         }
@@ -558,9 +550,8 @@ bool linear_motive_update(widget& w, motive& m, F32 dt)
         if (remaining <= 0.0f) {
             *m.value -= remaining;
             m.offset = m.max_offset;
-            if (m.fp_finish) {
+            if (m.fp_finish)
                 m.fp_finish(w, m);
-            }
             return false;
         }
         *m.value -= diff;
@@ -573,9 +564,8 @@ bool linear_motive_update(widget& w, motive& m, F32 dt)
 
 bool accelerate_motive_update(widget&, motive& m, F32 dt)
 {
-    if (!m.update_time(dt)) {
+    if (!m.update_time(dt))
         return false;
-    }
     F32 diff = dt * (0.5f * m.accel * dt) + m.delta * dt;
     m.delta += dt * m.accel;
     F32 remaining = m.max_offset - m.offset;

@@ -24,9 +24,8 @@ F32 NURBS::approximate_length(S32 divisions)
 }
 S32 NURBS::find_span(F32 u)
 {
-    if (u == knot[n + 1]) {
+    if (u == knot[n + 1])
         return n;
-    }
     S32 low = p;
     S32 high = n + 1;
     S32 mid = (low + high) / 2;
@@ -181,9 +180,8 @@ void NURBS::evaluate(F32 u, S32 d, xVec3& point)
 #endif
     point = xVec3::m_Null;
 
-    if (d > p) {
+    if (d > p)
         return;
-    }
 
     S32 span = find_span(u);
     F32 ders[5][5];
@@ -233,9 +231,8 @@ xVec3 NURBS::project_point(const xVec3& point, F32* u, F32* distance, F32 guess)
         if (length2 < 0.01f) {
             if (u)
                 *u = guess;
-            if (distance) {
+            if (distance)
                 *distance = xsqrt(length2);
-            }
             return curve_point;
         }
 
@@ -261,9 +258,8 @@ xVec3 NURBS::project_point(const xVec3& point, F32* u, F32* distance, F32 guess)
 #endif
             if (u)
                 *u = guess;
-            if (distance) {
+            if (distance)
                 *distance = xsqrt(length2);
-            }
             return curve_point;
         }
 
@@ -306,9 +302,8 @@ xVec3 NURBS::project_point(const xVec3& point, F32* u, F32* distance, F32 guess)
 
     if (u)
         *u = guess;
-    if (distance) {
+    if (distance)
         *distance = xsqrt(length2);
-    }
     return curve_point;
 }
 
@@ -462,9 +457,8 @@ bool NURBS::advance_u(F32 start_u, F32 distance, bool forward, F32& new_u)
     evaluate(start_u, 1, velocity_vec);
 
     F32 vel_mag = xVec3NormalizeSafe(velocity_vec);
-    if (vel_mag == 0.0f) {
+    if (vel_mag == 0.0f)
         return false;
-    }
 
     if (forward == true) {
         new_u = start_u + distance / vel_mag;

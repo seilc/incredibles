@@ -149,9 +149,8 @@ void zCamPlayer::update(xScene&, F32 dt)
     update_aggression(dt);
     collide_compress();
 #if !IN_JUL19
-    if (first_frame) {
+    if (first_frame)
         last_basis = basis;
-    }
 #endif
     update_path(dt);
     update_result(dt);
@@ -460,9 +459,8 @@ void zCamPlayer::update_mount(F32 dt)
         floor_height = target.loc.y;
         mount_height += target.motion.y;
     }
-    if (ZPLAYER->IsFloorColliding()) {
+    if (ZPLAYER->IsFloorColliding())
         floor_height = ZPLAYER->GetFloorPosition()->y;
-    }
     F32 prev_mount_height = mount_height;
     spring_interp(mount_height, blend_vel.mount, mount_height, floor_height, dt, tweak::blend_speed::mount);
 
@@ -479,9 +477,8 @@ void zCamPlayer::update_mount(F32 dt)
     }
     F32 dmount = mount_height - prev_mount_height;
     F32 dfloor = floor_height - mount_height;
-    if (!xsamesign(dmount, dfloor)) {
+    if (!xsamesign(dmount, dfloor))
         floor_height += dmount;
-    }
 }
 
 void zCamPlayer::update_drift(F32)
@@ -589,20 +586,17 @@ void zCamPlayer::update_zone_dist(F32 dt)
         xMATCH_SIGN(ddist, dist_away);
     }
 
-    if (xabs(ddist) >= xabs(dist_away)) {
+    if (xabs(ddist) >= xabs(dist_away))
         ddist = dist_away;
-    }
     zone.cur.dist += ddist;
 
-    if (xsamesign(ddist, vel_drift.ddist) && xabs(ddist) > xabs(vel_drift.ddist)) {
+    if (xsamesign(ddist, vel_drift.ddist) && xabs(ddist) > xabs(vel_drift.ddist))
         rest_dist += ddist - vel_drift.ddist;
-    }
 
     F32 rest_to_goal = zone.end.dist - rest_dist;
     dist_away = zone.end.dist - zone.cur.dist;
-    if (xsamesign(rest_to_goal, dist_away) && xabs(rest_to_goal) < xabs(dist_away)) {
+    if (xsamesign(rest_to_goal, dist_away) && xabs(rest_to_goal) < xabs(dist_away))
         zone.cur.dist = rest_dist;
-    }
 
     dist_extend = 0.0f;
 }
@@ -656,13 +650,11 @@ void zCamPlayer::update_secondary_clamping(F32 dt)
     F32 radius = secondary.radius;
     F32 margin_angle = secondary.margin_angle;
 
-    if (have_secondary && ent) {
+    if (have_secondary && ent)
         *center = *xEntGetCenter(ent);
-    }
 
-    if (!have_secondary) {
+    if (!have_secondary)
         return;
-    }
 
     F32 Ax = basis.loc.x, Az = basis.loc.z;
     F32 Bx = target.loc.x, Bz = target.loc.z;
@@ -670,8 +662,8 @@ void zCamPlayer::update_secondary_clamping(F32 dt)
 
     F32 CAx = Ax - Cx, CAz = Az - Cz;
     F32 CAmag = xsqrt(xsqr(CAx) + xsqr(CAz));
-    if (CAmag <= 0.01f) return;
-
+    if (CAmag <= 0.01f)
+        return;
     F32 Vscale = 1.0f / CAmag;
     F32 Vx = CAx * Vscale;
     F32 Vz = CAz * Vscale;
@@ -719,8 +711,8 @@ void zCamPlayer::update_secondary_clamping(F32 dt)
 #endif
     }
 
-    if (yaw_start == yaw_end) return;
-
+    if (yaw_start == yaw_end)
+        return;
     F32 dtheta = xrmod(M_PI + (yaw_end - yaw_start)) - M_PI;
 
     F32 CBx = Bx - Cx, CBz = Bz - Cz;
@@ -744,9 +736,8 @@ void zCamPlayer::update_aggression(F32 dt)
     if (aggression.theta_vel == 0.0f) {
         if (basis.dist <= tweak::aggression::dist_start) {
             aggression.delay_start -= dt;
-            if (aggression.delay_start > 0.0f) {
+            if (aggression.delay_start > 0.0f)
                 return;
-            }
 
             aggression.theta_vel = tweak::aggression::theta_vel;
             F32 opt_dtheta = basis.theta - last_basis.theta;
@@ -770,9 +761,8 @@ void zCamPlayer::update_aggression(F32 dt)
 
     F32 min_dtheta = aggression.theta_vel * dt;
     F32 dtheta = xrmod(M_PI + (basis.theta - aggression.precollide_theta)) - M_PI;
-    if (!xsamesign(dtheta, min_dtheta) || xabs(dtheta) < xabs(min_dtheta)) {
+    if (!xsamesign(dtheta, min_dtheta) || xabs(dtheta) < xabs(min_dtheta))
         basis.theta = aggression.precollide_theta + min_dtheta;
-    }
     if (rest_dist < tweak::aggression::dist_stop) {
         rest_dist = tweak::aggression::dist_stop;
         rest_dist_vel = 0.0f;
@@ -955,12 +945,11 @@ void zCamPlayer::precollide()
 
 void zCamPlayer::collide_pivot()
 {
-    if (flags & 0x40) {
+    if (flags & 0x40)
         return;
-    }
     losbar.stern_loc = basis.loc;
-    if (!losbar.collide_pivot()) return;
-
+    if (!losbar.collide_pivot())
+        return;
     basis.loc = losbar.stern_loc;
 
     F32 old_phi = basis.phi;
@@ -986,11 +975,11 @@ void zCamPlayer::collide_pivot()
 
 void zCamPlayer::collide_compress()
 {
-    if (flags & 0x40) return;
-
+    if (flags & 0x40)
+        return;
     losbar.stern_loc = basis.loc;
-    if (!losbar.collide_compress()) return;
-
+    if (!losbar.collide_compress())
+        return;
     basis.loc = losbar.stern_loc;
 
     xVec3 mount_origin = { basis.origin.x, basis.origin.y + mount_offset + tweak::pivot_height, basis.origin.z };

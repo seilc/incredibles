@@ -72,9 +72,8 @@ static void MorphCommon(RpAtomic* model, RwMatrix* mat, S16** v_array, S16* weig
             }
 
             if (a == i) {
-                if (dorender) {
+                if (dorender)
                     iModelRender(model, mat);
-                }
                 s_tgt->verts = vold;
                 if (nold) s_tgt->normals = nold;
                 return;
@@ -97,9 +96,8 @@ static void MorphCommon(RpAtomic* model, RwMatrix* mat, S16** v_array, S16* weig
     }
 
     if (!usr) {
-        if (s_numV <= 0x4000 / sizeof(RwV3d)) {
+        if (s_numV <= 0x4000 / sizeof(RwV3d))
             temp_scratch = xMemScratchPush(0x4000);
-        }
 
         if (temp_scratch) {
             s_vTemp = (F32*)temp_scratch;
@@ -135,9 +133,8 @@ static void MorphCommon(RpAtomic* model, RwMatrix* mat, S16** v_array, S16* weig
 
     if (usr) {
         RpGeometryUnlock(s_geom);
-        if (dorender) {
+        if (dorender)
             iModelRender(model, mat);
-        }
         s_tgt->verts = vold;
         if (normals) s_tgt->normals = nold;
     } else {
@@ -167,9 +164,8 @@ void iMorphOptimize(RpAtomic* model, S32 normals)
     normals = (normals != 0);
 
     RpGeometry* geom = RpAtomicGetGeometry(model);
-    if (RpGeometryGetUserDataArrayCount(geom) != 0) {
+    if (RpGeometryGetUserDataArrayCount(geom) != 0)
         return;
-    }
     RwInt32 numV = RpGeometryGetNumVertices(geom);
     RwInt32 usridx = RpGeometryAddUserDataArray(geom, "MORPHSTATE", rpINTUSERDATA, (normals + 1) * numV * sizeof(RwV3d) + sizeof(DirtyMorph) + 24);
     RpUserDataArray* usr = RpGeometryGetUserDataArray(geom, usridx);

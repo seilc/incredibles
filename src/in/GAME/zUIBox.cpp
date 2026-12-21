@@ -180,9 +180,8 @@ void zUIBox::RenderPart(S32 p, F32 x1, F32 y1, F32 x2, F32 y2, F32 uScale, F32 v
             const xColor* color = &current.color;
 
             RwReal z = RwIm2DGetNearScreenZ();
-            if (xabs(z) <= EPSILON) {
+            if (xabs(z) <= EPSILON)
                 z = z >= 0.0f ? EPSILON : -EPSILON;
-            }
 
             RwCamera* camera = globals.screen == NULL ? RwCameraGetCurrentCamera() : globals.screen->icam;
             RwReal cz = camera ? RwCameraGetNearClipPlane(camera) : 0.01f;

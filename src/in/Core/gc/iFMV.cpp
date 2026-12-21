@@ -131,9 +131,8 @@ static BINK* iFMVOpen(const char* fullFile, U32 uBinkFlags)
 #endif
 
     BINK* hBinkMovie = NULL;
-    if (!iFileExists(fullFile, 0)) {
+    if (!iFileExists(fullFile, 0))
         return hBinkMovie;
-    }
 
 #if !IN_JUL19
     S32 numRetries = 0;
@@ -157,9 +156,8 @@ static BINK* iFMVOpen(const char* fullFile, U32 uBinkFlags)
             }
 
             hBinkMovie = BinkOpen(fullFile, uBinkFlags);
-            if (!hBinkMovie) {
+            if (!hBinkMovie)
                 iprintf("BinkOpen failed:  %s\n", BinkGetError());
-            }
         }
         if (iTRC_CHECK()) {
 #if IN_JUL19
@@ -208,14 +206,12 @@ static BINK* iFMVOpen(const char* fullFile, U32 uBinkFlags)
     // BUG: always true, || instead of &&
     if (reg > eRegionUS && reg < eRegionUK && (reg != eRegionJP || reg != eRegionKR) && hBinkMovie->Frames == 0x511) {
 #endif
-        if (strstr(fullFile, "FMVOM01.")) {
+        if (strstr(fullFile, "FMVOM01."))
             hBinkMovie->Frames = 0x50E;
-        }
     }
 
-    if (strstr(fullFile, "PROMO2.") && reg == eRegionJP) {
+    if (strstr(fullFile, "PROMO2.") && reg == eRegionJP)
         BinkGoto(hBinkMovie, 60, 0);
-    }
 #endif
 
     return hBinkMovie;
@@ -414,9 +410,8 @@ U32 iFMVPlay(const char* filename, U32 buttons, F32 time, U32 uSubtitlesAID, boo
         strcat(fullname, BIK);
     }
 
-    if (!iFileExists(fullname, 0)) {
+    if (!iFileExists(fullname, 0))
         return 1;
-    }
     xFMVPauseSound(true);
 
     eGameOstrich old = zGameGetOstrich();
@@ -439,9 +434,8 @@ U32 iFMVPlay(const char* filename, U32 buttons, F32 time, U32 uSubtitlesAID, boo
 #if !IN_JUL19
 void iFMVSuspend()
 {
-    if (hBinkCurrMovie) {
+    if (hBinkCurrMovie)
         BinkPause(hBinkCurrMovie, 1);
-    }
 
 #if !IN_SEP12 && !IN_SEP13
     for (S32 i = 0; i < movie_asset_count; i++) {
@@ -487,15 +481,13 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
 {
     iPadStopRumble(xglobals->pad0);
 
-    if (skippable) {
+    if (skippable)
         buttons |= k_XPAD_B | k_XPAD_SELECT;
-    }
 
     char fullFile[256];
     U32 uBinkFlags = 0;
-    if (!filename) {
+    if (!filename)
         return 1;
-    }
     iFileFullPath(filename, fullFile);
 
     uBinkFlags = 0;
@@ -672,9 +664,8 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
 #if !IN_JUL19
             if (gSoak) {
                 F32 time = hBinkMovie->FrameNum / ((F32)hBinkMovie->FrameRate / hBinkMovie->FrameRateDiv);
-                if (time > 2.0f) {
+                if (time > 2.0f)
                     aborted = true;
-                }
             }
 #endif
 
@@ -736,9 +727,8 @@ static U32 iFMVPlay(const char* filename, U32 buttons, F32, U32 uSubtitlesAID, b
                 xglobals->screen->end_render();
             }
             iCameraShowRaster(xglobals->screen->icam);
-            if (hBinkMovie->FrameNum != hBinkMovie->Frames) {
+            if (hBinkMovie->FrameNum != hBinkMovie->Frames)
                 BinkNextFrame(hBinkMovie);
-            }
         }
 
 #if !IN_JUL19

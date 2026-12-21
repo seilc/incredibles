@@ -21,9 +21,8 @@
 void zUIModel::DoInit()
 {
     zUI::DoInit();
-    if (linkCount) {
+    if (linkCount)
         link = (xLinkAsset*)(GetAsset() + 1);
-    }
 
 #if IN_JUL19
     const zUIModelAsset* asset = GetAsset();
@@ -42,9 +41,8 @@ void zUIModel::DoInit()
             xAnimPoolAlloc(&globals.sceneCur->mempool, this, atbl, model);
 
             xAnimState* state = xAnimTableGetState(atbl, "idle");
-            if (state) {
+            if (state)
                 xAnimPlaySetState(model->Anim->Single, state);
-            }
         }
 
         if (asset->surface) {
@@ -71,9 +69,8 @@ void zUIModel::InitModel()
 {
     const zUIModelAsset* asset = GetAsset();
 
-    if (model) {
+    if (model)
         return;
-    }
 
     atbl = NULL;
 
@@ -94,9 +91,8 @@ void zUIModel::InitModel()
             xAnimPoolAlloc(&globals.sceneCur->mempool, this, atbl, model);
 
             xAnimState* state = xAnimTableGetState(atbl, "idle");
-            if (state) {
+            if (state)
                 xAnimPlaySetState(model->Anim->Single, state);
-            }
         }
 
         if (asset->surface) {
@@ -123,9 +119,8 @@ void zUIModel::DoReset()
 
 void zUIModel::DoRender() const
 {
-    if (!model) {
+    if (!model)
         return;
-    }
 
     static xVec3 from = { 0.0f, 0.0f, 1.0f };
     static xVec3 to = { 0.0f, 0.0f, 0.0f };

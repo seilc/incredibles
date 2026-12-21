@@ -144,8 +144,9 @@ void xEntDriveUpdate(xEntDrive* drv, xScene*, F32 dt, const xCollis*)
         }
         else if (xfeq0(drv->otm))
             drv->os = 0.0f;
-        else
+        else {
             drv->os = drv->otmr / drv->otm;
+        }
     } else {
         drv->os = 0.0f;
     }

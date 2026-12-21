@@ -51,9 +51,8 @@ void iAnimEvalSKB(iAnimSKBHeader* data, F32 time, U32 flags, xVec3* tran, xQuat*
     U16* offsets = (U16*)(times + tcount);
     if (time < 0.0f) time = 0.0f;
 
-    if (time > times[tcount - 1]) {
+    if (time > times[tcount - 1])
         time = times[tcount - 1];
-    }
     tidx = (tcount - 1) & 3;
     while (times[tidx] < time)
         tidx += 4;
@@ -61,9 +60,8 @@ void iAnimEvalSKB(iAnimSKBHeader* data, F32 time, U32 flags, xVec3* tran, xQuat*
         tidx--;
     offsets += tidx * bcount;
 
-    if (flags & 0x1) {
+    if (flags & 0x1)
         bcount = 1;
-    }
     if (flags & 0x2) {
         bcount--;
         offsets++;
@@ -192,7 +190,7 @@ void _iAnimSKBAdjustTranslate(iAnimSKBHeader* data, U32 bone, F32* starttran, F3
         }
 
     for (i = 0; i < kcount; i++)
-        for (idx = 0; idx < 3; idx++)
+        for (idx = 0; idx < 3; idx++) {
             if (starttran[idx] || endtran[idx]) {
                 if (i >= keyfirst && i <= keylast) {
                     ipos = factor[idx] * (data->Scale[idx] * keys[i].Tran[idx] +
@@ -212,6 +210,7 @@ void _iAnimSKBAdjustTranslate(iAnimSKBHeader* data, U32 bone, F32* starttran, F3
                     keys[i].Tran[idx] = ipos;
                 }
             }
+        }
 
     for (idx = 0; idx < 3; idx++)
         if (starttran[idx] || endtran[idx]) {
@@ -239,13 +238,11 @@ S32 _iAnimSKBNumExtract(iAnimSKBHeader* data, U32 bone)
     for (i = keyfirst; i <= keylast; i++) {
         currTime = 30.0f * times[keys[i].TimeIndex];
 
-        if (lastTime >= 0 && currTime > lastTime + 1) {
+        if (lastTime >= 0 && currTime > lastTime + 1)
             tranFound += currTime - (lastTime + 1);
-        }
 
-        if (lastTime != currTime) {
+        if (lastTime != currTime)
             tranFound++;
-        }
 
         lastTime = currTime;
     }

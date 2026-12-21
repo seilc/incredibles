@@ -332,13 +332,9 @@ void xGridCheckPosition(xGrid* grid, xVec3* pos, xQCData* qcd, xGridCallback hit
 
     for (S32 i = 0; i < 3; i++) {
         S32 _x = px + offs[k][i][1];
-        if (_x < 0 || _x >= grid->nx) {
-            continue;
-        }
+        if (_x < 0 || _x >= grid->nx) continue;
         S32 _z = pz + offs[k][i][0];
-        if (_z < 0 || _z >= grid->nz) {
-            continue;
-        }
+        if (_z < 0 || _z >= grid->nz) continue;
         cell = xGridIterFirstCell(grid, _x, _z, it);
         while (cell) {
             xBound* cellbound = (xBound*)(cell + 1);

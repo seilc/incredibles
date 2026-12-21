@@ -160,9 +160,8 @@ static U32 PickNextSoak()
         while (soaklevels[soakcnt])
             soakcnt++;
     }
-    if (soakcnt == 0) {
+    if (soakcnt == 0)
         return nextsoak;
-    }
 
     switch (soakdir) {
     case SOAK_FOR:
@@ -344,17 +343,15 @@ void zGameSetup()
 
     zEntEventAll(NULL, 0, eEventSceneEnter);
 
-    if (gLevelChanged) {
+    if (gLevelChanged)
         zEntEventAll(NULL, 0, eEventLevelBegin);
-    }
 
 #if !IN_RETAIL
     iWaterSceneEnter(globals.currWorld);
 #endif
 
-    if (globals.updateMgr) {
+    if (globals.updateMgr)
         xUpdateCull_Update(globals.updateMgr);
-    }
 
     zLOD_Update(100);
 
@@ -785,23 +782,18 @@ void zGameLoop()
 
 S32 zGameIsPaused()
 {
-    if (gGameMode == eGameMode_Pause) {
+    if (gGameMode == eGameMode_Pause)
         return TRUE;
-    }
-    if (gGameMode == eGameMode_Save) {
+    if (gGameMode == eGameMode_Save)
         return TRUE;
-    }
-    if (gGameMode == eGameMode_Title) {
+    if (gGameMode == eGameMode_Title)
         return TRUE;
-    }
 
 #if !IN_JUL19
-    if (gGameMode == eGameMode_Load) {
+    if (gGameMode == eGameMode_Load)
         return TRUE;
-    }
-    if (gGameMode == eGameMode_Save) {
+    if (gGameMode == eGameMode_Save)
         return TRUE;
-    }
 #endif
 
     if (gGameMode == eGameMode_Intro) {
@@ -811,21 +803,18 @@ S32 zGameIsPaused()
         return FALSE;
 #endif
     }
-    if (gGameMode == eGameMode_Boot) {
+    if (gGameMode == eGameMode_Boot)
         return TRUE;
-    }
     return FALSE;
 }
 
 static S32 zGameLoopContinue()
 {
-    if (IsPS2Demo() && xglobals->PS2demo->quit) {
+    if (IsPS2Demo() && xglobals->PS2demo->quit)
         return FALSE;
-    }
 
-    if (gGameMode == eGameMode_Game) {
+    if (gGameMode == eGameMode_Game)
         return gGameState == eGameState_Play || gGameState == eGameState_GameOver || gGameState == eGameState_GameStats;
-    }
 
     if (gGameMode == eGameMode_Save) {
         zSaveLoad_SaveLoop();
@@ -899,9 +888,8 @@ static void zGameUpdateMode()
                 }
 
 #if !IN_JUL19
-                if (enableSuperSoaker) {
+                if (enableSuperSoaker)
                     MoveThePlayerAround();
-                }
 #endif
             }
         }
@@ -946,7 +934,8 @@ static void zGameUpdateMode()
             }
         }
         else if (gGameState == eGameState_GameStats) {
-        } else if (gGameState == eGameState_SceneSwitch) {
+        }
+        else if (gGameState == eGameState_SceneSwitch) {
             xPortalAsset* passet = globals.sceneCur->pendingPortal->passet;
             U32 nextSceneID = passet->sceneID;
 
@@ -1018,9 +1007,8 @@ static RpLight* DirectionalLight;
 
 void zGameScreenTransitionBegin()
 {
-    if (globals.asyncLoadingScreen) {
+    if (globals.asyncLoadingScreen)
         return;
-    }
 
     RwFrame* frame;
 
@@ -1029,14 +1017,12 @@ void zGameScreenTransitionBegin()
     globals.dontShowPadMessageDuringLoadingOrCutScene = false;
 
     sGameScreenTransCam = iCameraCreate(FB_XRES, FB_YRES);
-    if (!sGameScreenTransCam) {
+    if (!sGameScreenTransCam)
         return;
-    }
 
     DirectionalLight = RpLightCreate(rpLIGHTDIRECTIONAL);
-    if (!DirectionalLight) {
+    if (!DirectionalLight)
         return;
-    }
 
     RwRGBAReal col;
     col.red = col.green = col.blue = 1.0f;
@@ -1062,12 +1048,10 @@ void zGameScreenTransitionBegin()
 
 void zGameScreenTransitionUpdate(F32 percentComplete, char* msg)
 {
-    if (globals.asyncLoadingScreen) {
+    if (globals.asyncLoadingScreen)
         return;
-    }
-    if (zMenuIsFirstBoot()) {
+    if (zMenuIsFirstBoot())
         return;
-    }
     zGameScreenTransitionUpdate(percentComplete, msg, NULL);
 }
 
@@ -1083,13 +1067,11 @@ U8 bga = 128;
 
 void zGameScreenTransitionUpdate(F32 percentComplete, char* msg, U8* rgba)
 {
-    if (globals.asyncLoadingScreen) {
+    if (globals.asyncLoadingScreen)
         return;
-    }
 
-    if (zMenuIsFirstBoot()) {
+    if (zMenuIsFirstBoot())
         return;
-    }
 
     RwRGBA back_col = { 0, 0, 0, 255 };
 
@@ -1168,9 +1150,8 @@ void zGameScreenTransitionUpdate(F32 percentComplete, char* msg, U8* rgba)
     }
 
     xprintf("Loading... %3.2f\n", percentComplete);
-    if (msg) {
+    if (msg)
         xprintf(msg);
-    }
 
     char meter[256] = "...";
     switch ((loadMeter / 25) % 5) {
@@ -1205,9 +1186,8 @@ void zGameScreenTransitionUpdate(F32 percentComplete, char* msg, U8* rgba)
 
 void zGameScreenTransitionEnd()
 {
-    if (globals.asyncLoadingScreen) {
+    if (globals.asyncLoadingScreen)
         return;
-    }
 
     _rwFrameSyncDirty();
 
@@ -1265,9 +1245,8 @@ static void zGameResetPlayerToSceneStart()
     } else {
         xMarkerAsset* marker = (xMarkerAsset*)xSTFindAsset(sPlayerMarkerStartID);
 
-        if (marker) {
+        if (marker)
             xVec3Copy(&ZPLAYER->frame->mat.pos, &marker->pos);
-        }
     }
 
     sPlayerMarkerStartID = 0;
@@ -1286,9 +1265,8 @@ void zGameDemoText(F32 fTime)
     F32 elapsedTime = fTime - lastTime;
     lastTime = fTime;
     presentTime += elapsedTime;
-    if (presentTime > 1.0f) {
+    if (presentTime > 1.0f)
         presentTime = 0.0f;
-    }
 
     F32 fAlpha;
     if (presentTime < 0.5f) {

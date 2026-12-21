@@ -93,17 +93,14 @@ static RpAtomic* FindAndInstanceAtomicCallback(RpAtomic* atomic, void*)
                                        rpHANIMHIERARCHYLOCALSPACEMATRICES, rpHANIMSTDKEYFRAMESIZE);
         RpHAnimFrameSetHierarchy(RpAtomicGetFrame(atomic), pHier);
     }
-    if (pHier && pSkin) {
+    if (pHier && pSkin)
         RpSkinAtomicSetHAnimHierarchy(atomic, pHier);
-    }
 
-    if (pHier) {
+    if (pHier)
         pHier->flags = rpHANIMHIERARCHYLOCALSPACEMATRICES;
-    }
 
-    if (pHier && pSkin) {
+    if (pHier && pSkin)
         iModelAnimBoundPrepare(atomic);
-    }
 
     RwFrame* frame = RpAtomicGetFrame(atomic);
     RwFrame* root = RwFrameGetRoot(frame);
@@ -132,9 +129,8 @@ static RpAtomic* iModelStreamRead(RwStream* stream)
 {
     static S32 num_models = 0;
 
-    if (!stream) {
+    if (!stream)
         return NULL;
-    }
 
     if (!RwStreamFindChunk(stream, rwID_CLUMP, NULL, NULL)) {
         RwStreamClose(stream, NULL);
@@ -143,9 +139,8 @@ static RpAtomic* iModelStreamRead(RwStream* stream)
 
     RpClump* clump = RpClumpStreamRead(stream);
     RwStreamClose(stream, NULL);
-    if (!clump) {
+    if (!clump)
         return NULL;
-    }
 
     RwBBox tmpbbox = { { 1000.0f, 1000.0f, 1000.0f }, { -1000.0f, -1000.0f, -1000.0f } };
     instance_world = RpWorldCreate(&tmpbbox);
@@ -175,18 +170,16 @@ static RpAtomic* iModelStreamRead(RwStream* stream)
                 testRadius = gLastAtomicList[i]->boundingSphere.radius +
                              xVec3Dist((xVec3*)&gLastAtomicList[i]->boundingSphere.center,
                                        (xVec3*)&gLastAtomicList[maxIndex]->boundingSphere.center);
-                if (testRadius > maxRadius) {
+                if (testRadius > maxRadius)
                     maxRadius = testRadius;
-                }
             }
         }
 
         maxRadius *= 1.05f;
 
         for (i = 0; i < gLastAtomicCount; i++) {
-            if (i != maxIndex) {
+            if (i != maxIndex)
                 gLastAtomicList[i]->boundingSphere.center = gLastAtomicList[maxIndex]->boundingSphere.center;
-            }
             gLastAtomicList[i]->boundingSphere.radius = maxRadius;
             gLastAtomicList[i]->interpolator.flags &= ~rpINTERPOLATORDIRTYSPHERE;
         }
@@ -239,9 +232,8 @@ void iModelUnload(RpAtomic* userdata)
     RwFrame* frame = RpClumpGetFrame(clump);
     if (frame) {
         RwFrame* root = RwFrameGetRoot(frame);
-        if (root) {
+        if (root)
             frame = root;
-        }
 
         RwFrameDestroyHierarchy(frame);
         RpClumpSetFrame(clump, NULL);
@@ -277,9 +269,8 @@ U32 iModelNumBones(RpAtomic* model)
 {
     RpHAnimHierarchy* pHier = iModelGetHierarchy(model);
 
-    if (!pHier) {
+    if (!pHier)
         return 0;
-    }
 
     return pHier->numNodes;
 }
@@ -299,9 +290,8 @@ void iModelAnimMatrices(RpAtomic* model, xQuat* quat, xVec3* tran, RwMatrix* mat
 {
     RpHAnimHierarchy* pHierarchy = iModelGetHierarchy(model);
 
-    if (!pHierarchy) {
+    if (!pHierarchy)
         return;
-    }
 
     RwMatrix matrixStack[HANIMMATRIXSTACKHEIGHT];
     RwMatrix* pMatrixStackTop = &matrixStack[0];
@@ -378,9 +368,8 @@ void iModelRender(RpAtomic* model, RwMatrix* mat)
     }
     RpAtomicRender(iModelCacheAtomic(model));
 
-    if (pHierarchy) {
+    if (pHierarchy)
         pHierarchy->pMatrixArray = pAnimOldMatrix;
-    }
 }
 
 xSphere* iModelWorldBoundSphere(RpAtomic* model, RwMatrix* mat, xSphere* sphere)
@@ -538,13 +527,11 @@ static U32 iModelTagUserData(xModelTag* tag, const RpAtomic* model, F32 x, F32 y
                 closeDistSqr = distSqr;
             }
         }
-        if (tag) {
+        if (tag)
             *tag = tagList[closeV];
-        }
     } else {
-        if (tag) {
+        if (tag)
             *tag = tagList[closeV];
-        }
     }
 
     return closeV;
@@ -556,9 +543,8 @@ static U32 iModelTagInternal(xModelTag* tag, const RpAtomic* model, F32 x, F32 y
     RwV3d* vert = RpMorphTargetGetVertices(RpGeometryGetMorphTarget(geom, 0));
     S32 v, numV;
     F32 distSqr, closeDistSqr;
-    if (!vert) {
+    if (!vert)
         return iModelTagUserData(tag, model, x, y, z, closeV);
-    }
 
     numV = RpGeometryGetNumVertices(geom);
     closeDistSqr = 1000000000.0f;
@@ -634,9 +620,8 @@ void iModelSetMaterialAlpha(RpAtomic* model, U8 alpha)
 {
     RpGeometry* geom = RpAtomicGetGeometry(model);
 
-    if (model != sLastMaterial) {
+    if (model != sLastMaterial)
         sMaterialFlags = 0;
-    }
 
     RpGeometrySetFlags(geom, RpGeometryGetFlags(geom) | rpGEOMETRYMODULATEMATERIALCOLOR);
 
@@ -660,9 +645,8 @@ void iModelSetMaterialAlpha(RpAtomic* model, U8 alpha)
 
 void iModelResetMaterial(RpAtomic* model)
 {
-    if (model != sLastMaterial) {
+    if (model != sLastMaterial)
         sMaterialFlags = 0;
-    }
     RpGeometry* geom = RpAtomicGetGeometry(model);
 
     for (S32 i = 0; i < geom->matList.numMaterials; i++) {
@@ -684,9 +668,8 @@ void iModelResetMaterial(RpAtomic* model)
                 RpMaterialSetColor(material, &newColor);
             }
         }
-        if (sMaterialFlags & 0x4) {
+        if (sMaterialFlags & 0x4)
             RpMaterialSetTexture(material, sMaterialTexture[i]);
-        }
     }
 
     sMaterialFlags = 0;
@@ -703,9 +686,8 @@ static RpMaterial* iModelSetMaterialTextureCB(RpMaterial* material, void* data)
 
 void iModelSetMaterialTexture(RpAtomic* model, void* texture)
 {
-    if (model != sLastMaterial) {
+    if (model != sLastMaterial)
         sMaterialFlags = 0;
-    }
     RpGeometry* geom = RpAtomicGetGeometry(model);
 
     sMaterialIdx = 0;
@@ -748,9 +730,8 @@ void iModelMaterialMul(RpAtomic* model, F32 rm, F32 gm, F32 bm)
     RpGeometry* geom = RpAtomicGetGeometry(model);
     F32 cols[3];
 
-    if (model != sLastMaterial) {
+    if (model != sLastMaterial)
         sMaterialFlags = 0;
-    }
 
     RpGeometrySetFlags(geom, RpGeometryGetFlags(geom) | rpGEOMETRYMODULATEMATERIALCOLOR);
 
@@ -767,18 +748,16 @@ void iModelMaterialMul(RpAtomic* model, F32 rm, F32 gm, F32 bm)
 void iModelAnimBoundPrepare(RpAtomic* model)
 {
     RpHAnimHierarchy* pHier = iModelGetHierarchy(model);
-    if (!pHier) {
+    if (!pHier)
         return;
-    }
     S32 numbones = pHier->numNodes;
     S32 i, j;
     S32 count = RpGeometryGetUserDataArrayCount(model->geometry);
     RpUserDataArray* usrdat;
     for (i = 0; i < count; i++) {
         usrdat = RpGeometryGetUserDataArray(model->geometry, i);
-        if (*(U32*)usrdat->name == 'HIAB') {
+        if (*(U32*)usrdat->name == 'HIAB')
             goto found;
-        }
     }
 
     {
@@ -911,9 +890,8 @@ void iModelAnimBoundWorld(xBox* box, xBox* combinedBox, RpAtomic* model, RwMatri
     RpUserDataArray* usrdat = NULL;
     for (i = 0; i < count; i++) {
         usrdat = RpGeometryGetUserDataArray(model->geometry, i);
-        if (*(U32*)usrdat->name == 'HIAB') {
+        if (*(U32*)usrdat->name == 'HIAB')
             break;
-        }
     }
     data = (S32*)usrdat->data;
     S32 numbones = data[0];

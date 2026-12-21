@@ -189,15 +189,12 @@ namespace
         RpAtomic* atomic = RpAtomicCreate();
         RwFrame* frame = RwFrameCreate();
         if (!geom || !atomic || !frame) {
-            if (geom) {
+            if (geom)
                 RpGeometryDestroy(geom);
-            }
-            if (atomic) {
+            if (atomic)
                 RpAtomicDestroy(atomic);
-            }
-            if (frame) {
+            if (frame)
                 RwFrameDestroy(frame);
-            }
             return NULL;
         }
 
@@ -276,9 +273,8 @@ namespace
 
             left_index_value = right_index_value;
             right_index_value += 8;
-            if (right_index_value == 256) {
+            if (right_index_value == 256)
                 break;
-            }
 
             *indices++ = ir - 1;
             *indices++ = left_index_value;
@@ -380,9 +376,8 @@ void zSpotlight::setup_all()
     zSpotlight* spots = (zSpotlight*)s.baseList[eBaseTypeSpotlight];
     S32 spots_size = s.baseCount[eBaseTypeSpotlight];
     zSpotlight* spot, * const end_spot = spots + spots_size;
-    if (spots_size <= 0) {
+    if (spots_size <= 0)
         return;
-    }
 
     flares = new (eMemStaticType_0, 0) flare_element[spots_size];
     cones = new (eMemStaticType_0, 0) cone_element[spots_size];
@@ -473,9 +468,8 @@ void zSpotlight::refresh_light_volume()
         if (!xModelSphereCull((xSphere*)&light_volume->atomic->worldBoundingSphere)) {
             flags &= ~k_ZSPOTLIGHT_CULLED;
             if (!light_volume->active()) {
-                if (!light_volume->activate()) {
+                if (!light_volume->activate())
                     return;
-                }
             }
             light_volume->color = asset->light.color;
 
@@ -529,9 +523,8 @@ void zSpotlight::refresh_light_volume()
 void zSpotlight::render_all()
 {
     zScene& s = *globals.sceneCur;
-    if (s.baseCount[eBaseTypeSpotlight] <= 0) {
+    if (s.baseCount[eBaseTypeSpotlight] <= 0)
         return;
-    }
     zRenderState(SDRS_Spotlight);
 
     flares_used = cones_used = 0;
@@ -550,12 +543,10 @@ void zSpotlight::render_all()
             xFXHighDynamicRangeSetGlowClamp(xFXHighDynamicRangeGetBackgroundGlow());
         }
 
-        if (tweak::debug::render_auras) {
+        if (tweak::debug::render_auras)
             render_auras();
-        }
-        if (tweak::debug::render_flares) {
+        if (tweak::debug::render_flares)
             render_flares();
-        }
         if (!tweak::debug::disable_glow) {
             xFXHighDynamicRangeResetGlowClamp();
             xFXHighDynamicRangeBrighten(false);
@@ -599,9 +590,8 @@ void zSpotlight::reset()
     flags &= ~k_ZSPOTLIGHT_INSIDE_PLAYER;
     if ((asset->flags & asset_type::FLAG_ROTATE_ATTACH_TO) && attach_ent && attach_ent->model && target_ent)
         flags |= asset_type::FLAG_ROTATE_ATTACH_TO;
-    if (flags & asset_type::FLAG_ON) {
+    if (flags & asset_type::FLAG_ON)
         update_position(0.0f);
-    }
 }
 
 void zSpotlight::update(F32 dt)
@@ -693,9 +683,8 @@ void zSpotlight::load_textures()
 
 void zSpotlight::update_position(F32)
 {
-    if (!attach_ent) {
+    if (!attach_ent)
         return;
-    }
     S32 attach_bone = asset->attach_bone;
     if (attach_bone < 0 || attach_bone > attach_ent->model->BoneCount)
         attach_bone = 0;
@@ -821,9 +810,8 @@ void zSpotlight::cb_dispatch(xBase* from, xBase* to, U32 event, const F32* argf,
 
 void zSpotlight::render_flares()
 {
-    if (flares_used <= 0) {
+    if (flares_used <= 0)
         return;
-    }
     RwIm3DVertex* vert_buffer = gRenderArr.m_vertex;
     RwIm3DVertex* vert = vert_buffer;
     RwIm3DVertex* end_vert = vert + IRENDER_NUM_VERTEX - 6;
@@ -863,9 +851,8 @@ void zSpotlight::render_flares()
         }
     }
 
-    if (vert > vert_buffer) {
+    if (vert > vert_buffer)
         flush_textured_strip(vert_buffer, vert - vert_buffer);
-    }
 }
 
 void zSpotlight::render_auras()

@@ -68,9 +68,8 @@ void zCameraTweakGlobal_Add(U32 owner, F32 priority, F32 time, F32 pitch,
     S32 i, j;
 
     for (i = 0; i < sCamTweakCount; i++) {
-        if (owner == sCamTweakList[i].owner) {
+        if (owner == sCamTweakList[i].owner)
             return;
-        }
     }
 
     for (i = 0; i < sCamTweakCount; i++) {

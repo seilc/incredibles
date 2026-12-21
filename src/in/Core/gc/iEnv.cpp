@@ -61,9 +61,8 @@ void iEnvJSPVisibilityInc(iEnv* env, xJSPHeader* jsp)
 {
     for (S32 i = 0; i < env->jsp_count; i++) {
         if (env->jsp_list[i] == jsp) {
-            if (env->jsp_visibilityCount[i] == 0) {
+            if (env->jsp_visibilityCount[i] == 0)
                 zJSPExtraData::ShowAssociatedGroup(env->jsp_aid[i], true);
-            }
             env->jsp_visibilityCount[i]++;
             return;
         }
@@ -74,9 +73,8 @@ void iEnvJSPVisibilityDec(iEnv* env, xJSPHeader* jsp)
 {
     for (S32 i = 0; i < env->jsp_count; i++) {
         if (env->jsp_list[i] == jsp) {
-            if (env->jsp_visibilityCount[i] == 1) {
+            if (env->jsp_visibilityCount[i] == 1)
                 zJSPExtraData::ShowAssociatedGroup(env->jsp_aid[i], false);
-            }
             env->jsp_visibilityCount[i]--;
             return;
         }
@@ -87,9 +85,8 @@ void iEnvJSPOn(iEnv* env, xJSPHeader* jsp)
 {
     for (S32 i = 0; i < env->jsp_count; i++) {
         if (env->jsp_list[i] == jsp) {
-            if (env->jsp_visibilityCount[i] == 0) {
+            if (env->jsp_visibilityCount[i] == 0)
                 zJSPExtraData::ShowAssociatedGroup(env->jsp_aid[i], true);
-            }
             env->jsp_visibilityCount[i] = 1;
             return;
         }
@@ -100,9 +97,8 @@ void iEnvJSPOff(iEnv* env, xJSPHeader* jsp)
 {
     for (S32 i = 0; i < env->jsp_count; i++) {
         if (env->jsp_list[i] == jsp) {
-            if (env->jsp_visibilityCount[i] == 1) {
+            if (env->jsp_visibilityCount[i] == 1)
                 zJSPExtraData::ShowAssociatedGroup(env->jsp_aid[i], false);
-            }
             env->jsp_visibilityCount[i] = 0;
             return;
         }
@@ -248,9 +244,8 @@ static void Jsp_ClumpRender(RpClump* clump, xJSPNodeInfo* nodeInfo)
 
     if (!backcullon)
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
-    if (!zbufferon) {
+    if (!zbufferon)
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    }
 }
 
 static iEnv* lastEnv;

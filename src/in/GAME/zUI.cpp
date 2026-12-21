@@ -38,9 +38,8 @@ void zUI_Init(zUI* text, zUIAsset* asset)
     text->asset = asset;
     text->eventFunc = UIEventHandler;
 
-    if (asset->custom) {
+    if (asset->custom)
         text->custom = zUICustomAllocate(asset->custom, text);
-    }
     text->Init();
     text->Reset();
 }
@@ -68,9 +67,8 @@ void zUI::Signal(xBase* from, U32 event)
     }
 #endif
 
-    if (custom && !custom->HandleEvent(from, event, NULL, NULL, 0)) {
+    if (custom && !custom->HandleEvent(from, event, NULL, NULL, 0))
         return;
-    }
     if (!signalHandler) {
         for (S32 i = 0; i < linkCount; i++)
             if (link[i].srcEvent == (U16)event) {
@@ -653,9 +651,8 @@ void zUI::ApplyMotion()
             zUIMotionAsset* oldMotion = motion;
             Signal(eEventUIMotionLoop);
 
-            if (oldMotion != motion) {
+            if (oldMotion != motion)
                 timeCompensation = 0.0f;
-            }
         }
     }
 
@@ -704,24 +701,21 @@ void zUI::AutoMenu(U32 zUIAsset::*item, U32 event)
         if (!ui)
             return;
 #if !IN_JUL19
-        if (ui == this) {
+        if (ui == this)
             break;
-        }
 #endif
         bool bAllowAutoMenu = ui->visible;
 #if !IN_JUL19
-        if (ui->custom) {
+        if (ui->custom)
             bAllowAutoMenu &= ui->custom->PreAutoMenu();
-        }
 #endif
         if (bAllowAutoMenu)
             break;
         id = ui->GetAsset()->*item;
     }
 
-    if (gSysMessageManager_active && (!pSysMessageManager_Custom->IsSystem(this) || gDontAutoMenu)) {
+    if (gSysMessageManager_active && (!pSysMessageManager_Custom->IsSystem(this) || gDontAutoMenu))
         return;
-    }
     if (ui && ui->locked) {
         switch (event) {
         case eEventUIAutoMenuRunUp:

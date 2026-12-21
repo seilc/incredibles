@@ -138,9 +138,8 @@ namespace {
     bool setup_attach_entity(zParticleLocator::activity_data& activity, const zParticleAsset& asset)
     {
         xEnt* attach_to = activity.attach_to;
-        if (!attach_to || !attach_to->model) {
+        if (!attach_to || !attach_to->model)
             return setup_attach_fixed(activity, asset);
-        }
 
         activity.attach_mat = (xMat4x3*)attach_to->model->Mat;
 
@@ -339,9 +338,8 @@ namespace {
         } else {
             activity.get_offset = model.expand <= 0.0f ? get_offset_model_vert : get_offset_model_vert_expand;
 
-            if (!attach_to) {
+            if (!attach_to)
                 return false;
-            }
             S32 model_index = 0, models_size = 0, total_vertices = 0;
             for (xModelInstance* m = attach_to->model; m; m = m->Next, model_index++) {
                 if (model.exclude & (1 << model_index))
@@ -396,9 +394,8 @@ bool zParticleLocator::activate(const zParticleAsset& asset, xEnt* attach_to)
         setup_volume_model
     };
 
-    if (activity) {
+    if (activity)
         return true;
-    }
 
     if (activities_used >= MAX_ACTIVE)
         return false;
@@ -408,9 +405,8 @@ bool zParticleLocator::activate(const zParticleAsset& asset, xEnt* attach_to)
     activity->attach_to = attach_to;
 
     if (setup_attach_table[asset.attach_type](*activity, asset)) {
-        if (setup_volume_table[asset.volume_type](*activity, asset)) {
+        if (setup_volume_table[asset.volume_type](*activity, asset))
             return true;
-        }
     }
     free_activity(activity);
     activity = NULL;
@@ -419,9 +415,8 @@ bool zParticleLocator::activate(const zParticleAsset& asset, xEnt* attach_to)
 
 void zParticleLocator::deactivate()
 {
-    if (!activity) {
+    if (!activity)
         return;
-    }
 
     free_activity(activity);
     activity = NULL;
@@ -429,9 +424,8 @@ void zParticleLocator::deactivate()
 
 void zParticleLocator::update(F32 dt)
 {
-    if (activity->update_attach) {
+    if (activity->update_attach)
         activity->update_attach(*activity, dt);
-    }
 }
 
 void zParticleLocator::make_locations(void* data, S32 stride, S32 elements, S32 loc_offset)

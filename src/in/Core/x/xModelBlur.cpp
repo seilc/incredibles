@@ -123,13 +123,11 @@ namespace {
 
             iModelRender(model->Data, model->Mat);
 
-            if (reset) {
+            if (reset)
                 xModelResetMaterial(model);
-            }
 
-            if (model->Scale.x) {
+            if (model->Scale.x)
                 xMat3x3Copy((xMat3x3*)model->Mat, &tmpmat);
-            }
         }
     }
 #endif
@@ -209,14 +207,12 @@ void xModelBlur::update_all(F32 dt)
 
 void xModelBlur::render_all()
 {
-    if (!sModelBlurEnabled) {
+    if (!sModelBlurEnabled)
         return;
-    }
     activity_data** activity = activities, **end_activity = activity + activities_used;
     for (; activity != end_activity; activity++) {
-        if ((*activity)->cfg->flags & 0x4) {
+        if ((*activity)->cfg->flags & 0x4)
             continue;
-        }
         (*activity)->owner->render();
     }
 }
@@ -254,9 +250,8 @@ bool xModelBlur::activate(F32 lifetime, F32 alpha, const config_data& cfg, xMode
 
 void xModelBlur::deactivate()
 {
-    if (!activity) {
+    if (!activity)
         return;
-    }
     activity->owner = NULL;
     free_activity(activity);
     activity = NULL;
@@ -276,9 +271,8 @@ void xModelBlur::move(const xVec3& center)
         }
     }
 
-    if (activity->path_size >= MAX_PATH_NODES) {
+    if (activity->path_size >= MAX_PATH_NODES)
         activity->path_size = MAX_PATH_NODES - 1;
-    }
 
     activity->path_start = (activity->path_start - 1) & (MAX_PATH_NODES - 1);
     activity->path_size++;
@@ -361,8 +355,8 @@ bool xModelBlur::update(F32 dt)
     S32 cards_size = 0;
     F32 path_dist = 0.0f;
     for (i = 1; i < activity->path_size; i++) {
-        if (cards_size >= max_card_renders) break;
-
+        if (cards_size >= max_card_renders)
+            break;
         path_node& p0 = activity->path[(i - 1 + activity->path_start) & (MAX_PATH_NODES - 1)];
         path_node& p1 = activity->path[(i + activity->path_start) & (MAX_PATH_NODES - 1)];
         const xVec3& A = p0.center;
@@ -379,14 +373,14 @@ bool xModelBlur::update(F32 dt)
         F32 dist = -path_dist;
         path_dist += segment_dist;
         for (; cards_size < max_card_renders; cards_size++) {
-            if (path_dist < card_dist) break;
-
+            if (path_dist < card_dist)
+                break;
             dist += card_dist;
             path_dist -= card_dist;
             F32 t = dist * idist;
             F32 age = age0 + dage * t;
-            if (age >= lifetime) break;
-
+            if (age >= lifetime)
+                break;
             card_data& card = cards[cards_size];
             card.alpha = alpha_scale * (lifetime - age);
             card.center.assign(A.x + ABx * t, A.y + ABy * t, A.z + ABz * t);
@@ -394,9 +388,8 @@ bool xModelBlur::update(F32 dt)
     }
     activity->cards_size = cards_size;
 
-    if (activity->path_size > i + 1) {
+    if (activity->path_size > i + 1)
         activity->path_size = i + 1;
-    }
     return true;
 }
 
@@ -429,10 +422,10 @@ void xModelBlur::render()
 {
 #if !IN_JUL19
     if (!tweak::render_texture) {
-        if (!tweak::render) return;
-        if (activity->cards_size <= 0) {
+        if (!tweak::render)
             return;
-        }
+        if (activity->cards_size <= 0)
+            return;
     }
     U32 oldFBMSK = iDrawGetFBMSK();
 
@@ -457,9 +450,8 @@ void xModelBlur::render()
     scr_rect.x = FB_XRES * screen_x - 0.5f * scr_rect.w;
     scr_rect.y = FB_YRES * screen_y - 0.5f * scr_rect.h;
 
-    if (!xFXFastRaster::clip_rect(scr_rect, draw_raster)) {
+    if (!xFXFastRaster::clip_rect(scr_rect, draw_raster))
         return;
-    }
 
     xFRect tex_rect;
     tex_rect.x = 0.0f;
@@ -569,9 +561,8 @@ void xModelBlur::render()
 
     iDrawSetFBMSK(oldFBMSK);
 
-    if (tweak::render_texture) {
+    if (tweak::render_texture)
         xDrawCard(camtex.raster, tex_rect, scr_rect, true);
-    }
 
     if (tex_rect.w >= 1.0f && tex_rect.h >= 1.0f) {
         if (tweak::render) {
@@ -628,14 +619,12 @@ void xModelBlur::render_cards(const xFRect& src_rect, F32 xoff0, F32 yoff0, F32 
     for (S32 i = 0; i < activity->cards_size; i++) {
         const card_data& card = activity->cards[i];
         color.a = card.alpha;
-        if (color.a < tweak::min_alpha / 255.0f) {
+        if (color.a < tweak::min_alpha / 255.0f)
             break;
-        }
         xVec3 sp;
         xMat4x3Toworld(&sp, &view_mat, &card.center);
-        if (sp.z < 0.01f) {
+        if (sp.z < 0.01f)
             continue;
-        }
         F32 rz = 1.0f / sp.z;
         F32 blitz = rz * zscale + zbias;
         F32 cx = FB_XRES * sp.x;
@@ -647,9 +636,8 @@ void xModelBlur::render_cards(const xFRect& src_rect, F32 xoff0, F32 yoff0, F32 
 
         xFRect clip_src_rect = src_rect;
         xFRect clip_dst_rect = { x0, y0, x1 - x0, y1 - y0 };
-        if (!fr.clip_rect(clip_dst_rect, clip_src_rect)) {
+        if (!fr.clip_rect(clip_dst_rect, clip_src_rect))
             continue;
-        }
 
         if (activity->cfg->flags & 0x10) {
             GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);

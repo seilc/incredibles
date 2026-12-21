@@ -15,9 +15,8 @@ S32 xPadInit()
 {
     memset(mPad, 0, sizeof(mPad));
 
-    if (!iPadInit()) {
+    if (!iPadInit())
         return 0;
-    }
 
 #if IN_JUL19
     gPlayerPad = &mPad[0];
@@ -46,16 +45,14 @@ void xPadRumbleEnable(S32 idx, S32 enable)
 {
     xPad* p = &mPad[idx];
 
-    if (p->state != ePad_Enabled) {
+    if (p->state != ePad_Enabled)
         enable = FALSE;
-    }
     if (enable) {
         if (p->flags & 0x4)
             p->flags |= 0x8;
     } else {
-        if (p->flags & 0x8) {
+        if (p->flags & 0x8)
             p->flags ^= 0x8;
-        }
     }
 }
 

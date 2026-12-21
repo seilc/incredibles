@@ -69,9 +69,8 @@ static RpCollisionTriangle* shadowRayCB(RpIntersection*, RpWorldSector*, RpColli
     }
 
     // 0.0871557f = cos(85 degrees)
-    if (dist >= *testdist || norm->y < 0.0871557f) {
+    if (dist >= *testdist || norm->y < 0.0871557f)
         return tri;
-    }
 
     *testdist = dist;
     cache->poly.vert[0] = *(xVec3*)tri->vertices[0];
@@ -94,19 +93,16 @@ struct ShadowSimpleCBParam
 };
 static S32 shadowRayEntCB(xEnt* ent, void* cbdata)
 {
-    if (!(ent->baseFlags & k_XBASE_RECEIVES_SHADOWS)) {
+    if (!(ent->baseFlags & k_XBASE_RECEIVES_SHADOWS))
         return TRUE;
-    }
 
     ShadowSimpleCBParam* cbparam = (ShadowSimpleCBParam*)cbdata;
 
-    if (cbparam->cache->collSkipsItem == ent) {
+    if (cbparam->cache->collSkipsItem == ent)
         return TRUE;
-    }
     xModelInstance* m = ent->model;
-    if (iModelNumBones(m->Data) > 1) {
+    if (iModelNumBones(m->Data) > 1)
         return TRUE;
-    }
 
     F32 oldHeight = cbparam->cache->shadowHeight;
     RwFrame* frame = RpAtomicGetFrame(m->Data);
@@ -115,9 +111,8 @@ static S32 shadowRayEntCB(xEnt* ent, void* cbdata)
     RpAtomicForAllIntersections(m->Data, cbparam->isx, shadowRayModelCB, cbparam->cache);
     sModelMat = NULL;
 
-    if (cbparam->cache->shadowHeight != oldHeight) {
+    if (cbparam->cache->shadowHeight != oldHeight)
         cbparam->cache->castOnEnt = ent;
-    }
 
     return TRUE;
 }
@@ -176,9 +171,8 @@ static void xShadowSimple_SceneCollide(xShadowSimpleCache* cache, const xVec3* p
 
 static void xShadowSimple_CalcCorners(xShadowSimpleCache* cache, const xMat4x3* mat, F32 radius, F32 ecc)
 {
-    if (cache->shadowHeight == HUGE) {
+    if (cache->shadowHeight == HUGE)
         return;
-    }
 
     if (cache->castOnEnt) {
         xVec3 tempnorm;
@@ -221,9 +215,8 @@ static void xShadowSimple_CalcCorners(xShadowSimpleCache* cache, const xMat4x3* 
 
 static void xShadowSimple_AddVerts(xShadowSimpleCache* cache)
 {
-    if (cache->shadowHeight == HUGE || sShadVertCount >= MAX_SHAD_VERTS) {
+    if (cache->shadowHeight == HUGE || sShadVertCount >= MAX_SHAD_VERTS)
         return;
-    }
 
     RwIm3DVertexSetPos(&sShadVert[sShadVertCount + 0], cache->corner[0].x, cache->corner[0].y, cache->corner[0].z);
     RwIm3DVertexSetPos(&sShadVert[sShadVertCount + 1], cache->corner[1].x, cache->corner[1].y, cache->corner[1].z);
@@ -284,9 +277,8 @@ void xShadowSimple_CacheInit(xShadowSimpleCache* cache, xEnt* ent, U8 alpha)
     cache->alpha = alpha;
     cache->collSkipsItem = ent;
 
-    if (!ent->model || ent->model->shadowID != 0xDEADBEEF) {
+    if (!ent->model || ent->model->shadowID != 0xDEADBEEF)
         return;
-    }
 
     S32 i, n;
     U32 j;
@@ -318,9 +310,8 @@ void xShadowSimple_CacheInit(xShadowSimpleCache* cache, xEnt* ent, U8 alpha)
             break;
     }
 
-    if (!raster || raster == (RwRaster*)0xDEADBEEF) {
+    if (!raster || raster == (RwRaster*)0xDEADBEEF)
         raster = sShadRaster;
-    }
     cache->ptr_raster = raster;
     cache->flags |= (U16)flags;
     ent->model->shadowID = (U32)raster;
@@ -352,9 +343,8 @@ void xShadowSimple_Render()
         sCollQueue[qnum].cache = NULL;
     }
 
-    if (sShadVertCount == 0) {
+    if (sShadVertCount == 0)
         return;
-    }
 
     RxRenderStateVectorLoadDriverState(&xrsv);
 
@@ -444,9 +434,8 @@ inline void XSSC_Add_NudgeItAndFudgeIt(xShadowSimpleCache* cache, const xMat4x3*
     } else {
         vert = &cache->poly.vert[0];
 #if !IN_JUL19
-        if (vert->x == HUGE) {
+        if (vert->x == HUGE)
             return;
-        }
 #endif
     }
 
@@ -514,9 +503,8 @@ inline S32 XSSC_Add_ShoveIntoQueue(xShadowSimpleCache* cache, const xMat4x3* mat
 void xShadowSimple_Add_Expert(xShadowSimpleCache* cache, const xMat4x3* mat_owner, U8 alpha, F32 radius, F32 height, F32 ecc)
 {
     cache->alpha = alpha;
-    if (radius >= 0.0f) {
+    if (radius >= 0.0f)
         cache->radiusOptional = radius;
-    }
     if (radius < 0.0f && cache->radiusOptional >= 0.0f)
         radius = cache->radiusOptional;
 
@@ -550,9 +538,8 @@ void xShadowSimple_Add_Expert(xShadowSimpleCache* cache, const xMat4x3* mat_owne
         }
         else if (cache->shadowHeight != HUGE && (ownerMoved || cache->castOnEnt)) {
             XSSC_Add_NudgeItAndFudgeIt(cache, mat_owner);
-            if (ownerMoved) {
+            if (ownerMoved)
                 cache->envHeight = HUGE;
-            }
         }
 
         if (ownerMoved)

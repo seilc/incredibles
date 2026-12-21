@@ -104,8 +104,8 @@ void unit_meter_widget::update(F32 dt)
             (!res.fill_forward && value >= units - i))
             which = 1;
         xModelInstance* m = model[i][which];
-        if (!m || !m->Anim) continue;
-
+        if (!m || !m->Anim)
+            continue;
         F32 duration = m->Anim->Single->State->Data->Duration;
         if (duration <= 0.0f) continue;
         F32 time = i * tweak_anim_time_delta + anim_time;
@@ -130,8 +130,8 @@ void unit_meter_widget::render()
             (!res.fill_forward && value >= units - i))
             which = 1;
 
-        if (!model[i][which]) continue;
-
+        if (!model[i][which])
+            continue;
         unitrc.loc.x = rc.loc.x + res.model[which].loc.x + res.offset.x * i;
         unitrc.loc.y = rc.loc.y + res.model[which].loc.y + res.offset.y * i;
         unitrc.loc.z = rc.loc.z + res.model[which].loc.z + res.offset.z * i;

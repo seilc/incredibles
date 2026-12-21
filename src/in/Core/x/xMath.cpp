@@ -15,9 +15,8 @@ static void xBinomInit();
 
 void xMathInit()
 {
-    if (xmath_inited) {
+    if (xmath_inited)
         return;
-    }
     xmath_inited = TRUE;
     rndseed = 0;
     xBinomInit();
@@ -25,9 +24,8 @@ void xMathInit()
 
 void xMathExit()
 {
-    if (xmath_exited) {
+    if (xmath_exited)
         return;
-    }
     xmath_exited = TRUE;
 }
 
@@ -50,22 +48,19 @@ U32 xMathSolveQuadratic(F32 a, F32 b, F32 c, F32* x1, F32* x2)
     F32 d, dx, p;
 
     if (a == 0.0f) {
-        if (b == 0.0f) {
+        if (b == 0.0f)
             return 0;
-        }
 
         *x1 = -c / b;
         return 1;
     }
     d = b * b - 4.0f * a * c;
-    if (d < 0.0f) {
+    if (d < 0.0f)
         return 0;
-    }
     p = 1.0f / (2.0f * a);
     *x1 = -b * p;
-    if (d == 0.0f) {
+    if (d == 0.0f)
         return 1;
-    }
     *x2 = *x1;
     dx = p * xsqrt(d);
     if (a > 0.0f) {
@@ -84,9 +79,8 @@ DECOMP_FORCEFLOAT(-1.0f)
 F32 xAngleClamp(F32 a)
 {
     F32 b = xfmod(a, 2.0f * M_PI);
-    if (b < 0.0f) {
+    if (b < 0.0f)
         b += 2.0f * M_PI;
-    }
     return b;
 }
 
@@ -198,9 +192,8 @@ void xAccelMove2(F32& x, F32& v, F32 decel, F32 accel, F32 dt, F32 endx, F32 max
     F32 t2 = xabs(v / decel);
     F32 a = (t1 < t2) ? decel : accel;
 
-    if (offset < 0.0f) {
+    if (offset < 0.0f)
         a *= -1.0f;
-    }
 
     const F32 oldv = v;
     F32 dv, newv, adx;
@@ -308,11 +301,10 @@ void xAccelMoveRange(F32& x, F32& v, F32 accel_min, F32 accel_max, F32 dt, F32 e
     F32 t2 = (v >= 0.0f) ? -v / accel_min : -v / accel_max;
     F32 a;
 
-    if (t1 >= t2) {
+    if (t1 >= t2)
         a = (offset < 0.0f) ? accel_min : accel_max;
-    } else {
+    else
         a = (offset < 0.0f) ? accel_max : accel_min;
-    }
 
     const F32 oldv = v;
     F32 dv, newv, adx;
@@ -354,9 +346,8 @@ void xAccelMoveRange(F32& x, F32& v, F32 accel_min, F32 accel_max, F32 dt, F32 e
 
 void xAccelStop(F32& x, F32& v, F32 a, F32 dt)
 {
-    if (xfeq0(v)) {
+    if (xfeq0(v))
         return;
-    }
 
     xMATCH_SIGN(a, v);
 
@@ -367,9 +358,8 @@ void xAccelStop(F32& x, F32& v, F32 a, F32 dt)
     if (xsamesign(oldv, v)) {
         x += 0.5f * dt * dt * a + oldv * dt;
     } else {
-        if (!xfeq0(a)) {
+        if (!xfeq0(a))
             x -= 0.5f * oldv * oldv / a;
-        }
 
         v = 0.0f;
     }

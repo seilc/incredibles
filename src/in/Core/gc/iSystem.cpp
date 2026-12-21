@@ -86,9 +86,8 @@ S32 spew_warnings;
 // UNUSED: needed to match (code from Rat GC)
 static void myvcb(GXWarningLevel level, u32 id, const char* msg)
 {
-    if (spew_warnings) {
+    if (spew_warnings)
         OSReport("Level %d, Warning $03d: %s\n", level, id, msg);
-    }
 }
 
 GXDrawSyncCallback old_dsc;
@@ -310,27 +309,20 @@ void iSystemExit()
 
 static U32 RWAttachPlugins()
 {
-    if (!RpWorldPluginAttach()) {
+    if (!RpWorldPluginAttach())
         return 1;
-    }
-    if (!RpCollisionPluginAttach()) {
+    if (!RpCollisionPluginAttach())
         return 1;
-    }
-    if (!RpMatFXPluginAttach()) {
+    if (!RpMatFXPluginAttach())
         return 1;
-    }
-    if (!RpSkinPluginAttach()) {
+    if (!RpSkinPluginAttach())
         return 1;
-    }
-    if (!RpHAnimPluginAttach()) {
+    if (!RpHAnimPluginAttach())
         return 1;
-    }
-    if (!RpUserDataPluginAttach()) {
+    if (!RpUserDataPluginAttach())
         return 1;
-    }
-    if (!RpPTankPluginAttach()) {
+    if (!RpPTankPluginAttach())
         return 1;
-    }
     return 0;
 }
 
@@ -340,13 +332,11 @@ static U32 iRenderWareInit1()
     RwMemoryFunctions newMemFuncs = { iMemMgrMalloc, iMemMgrFree, iMemMgrRealloc, iMemMgrCalloc };
 
     pMemFuncs = &newMemFuncs;
-    if (!RwEngineInit(pMemFuncs, rwENGINEINITNOFREELISTS, 0x80000)) {
+    if (!RwEngineInit(pMemFuncs, rwENGINEINITNOFREELISTS, 0x80000))
         return 1;
-    }
     RwResourcesSetArenaSize(0x80000);
-    if (RWAttachPlugins()) {
+    if (RWAttachPlugins())
         return 1;
-    }
     return 0;
 }
 
@@ -481,9 +471,8 @@ static RwTexture* TextureRead(const RwChar* name, const RwChar* maskName)
     result = (RwTexture*)xSTFindAsset(assetid, &tmpsize);
     if (result && result->raster && result->raster->depth < 8) {
         ext = RwGameCubeRasterGetExtension(result->raster);
-        if (!ext || ext->format != GX_TF_CMPR) {
+        if (!ext || ext->format != GX_TF_CMPR)
             result = NULL;
-        }
     }
     if (result) {
         strcpy(result->name, name);
@@ -503,22 +492,19 @@ char* malloc(s32 msize)
     extern S32 the_heap;
     void* rt;
 
-    if (msize <= 0) {
+    if (msize <= 0)
         return NULL;
-    }
     rt = OSAllocFromHeap(the_heap, msize);
-    if (rt == NULL) {
+    if (rt == NULL)
         null_func();
-    }
     return (char*)rt;
 }
 
 void free(char* p)
 {
     extern S32 the_heap;
-    if (p != NULL) {
+    if (p != NULL)
         OSFreeToHeap(the_heap, p);
-    }
 }
 
 }
@@ -560,9 +546,8 @@ u32 iGetCurrFormattedDate(char* p)
     strcpy(p, dotw[td.wday]);
     strcat(p, months[td.mon]);
     p += strlen(p);
-    if (td.mday >= 10) {
+    if (td.mday >= 10)
         *p++ = td.mday / 10 + '0';
-    }
     *p++ = td.mday % 10 + '0';
     *p++ = ',';
     *p++ = ' ';
@@ -585,12 +570,10 @@ u32 iGetCurrFormattedTime(char* p)
     } else {
         td.hour -= 12;
     }
-    if (td.hour == 0) {
+    if (td.hour == 0)
         td.hour = 12;
-    }
-    if (td.hour >= 10) {
+    if (td.hour >= 10)
         *p++ = td.hour / 10 + '0';
-    }
     *p++ = td.hour % 10 + '0';
     *p++ = ':';
     *p++ = td.min / 10 + '0';
@@ -623,9 +606,8 @@ void* iSystemARAMAlloc(U32 numbytes_to_use)
         if (!(AramMgr[blockIndex].uFlags & 1)) {
             U32 segIndex = blockIndex + 1;
             while (uNumBytes > AramMgr[blockIndex].uAllocByteCount) {
-                if (AramMgr[segIndex].uFlags & 1) {
+                if (AramMgr[segIndex].uFlags & 1)
                     break;
-                }
                 AramMgr[blockIndex].uAllocByteCount += AramMgr[segIndex].uAllocByteCount;
                 AramMgr[segIndex].uAllocByteCount = 0;
                 AramMgr[segIndex].pAramAddress = AramMgr[blockIndex].pAramAddress + AramMgr[blockIndex].uAllocByteCount;
@@ -695,12 +677,10 @@ U32 iSystemARAMSizeForFMOD()
 // UNUSED: needed to match (speculative code)
 static void NewRwDebugHandler(RwDebugType type, const RwChar* string)
 {
-    if (strstr(string, "bacamera.c")) {
+    if (strstr(string, "bacamera.c"))
         return;
-    }
-    if (strstr(string, "babinary.c")) {
+    if (strstr(string, "babinary.c"))
         return;
-    }
     if (strstr(string, "baresour.c"))
         return;
     oldDebugHandler(type, string);

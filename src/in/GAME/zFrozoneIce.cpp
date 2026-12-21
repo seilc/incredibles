@@ -359,11 +359,12 @@ S32 reserve_spikes(S32 amount)
     for (; spikes_left < amount; spikes_left++) {
         S32 eldest = 0;
         F32 eldest_age = spikes[eldest].age;
-        for (S32 i = 1, endi = frodata->spikes_size; i < endi; i++)
+        for (S32 i = 1, endi = frodata->spikes_size; i < endi; i++) {
             if (eldest_age < spikes[i].age) {
                 eldest = i;
                 eldest_age = spikes[i].age;
             }
+        }
         free_spike(&spikes[eldest]);
     }
     return amount;
@@ -1209,11 +1210,12 @@ bool zFrozoneIceEvalRecord(xVec3& v0, xVec3& v1, F32 t0, F32 t1, const zFrozoneI
         e0++;
     }
 
-    for (const zFrozoneIceRecordEntry* e = e0 + 1; e <= e1; e++)
+    for (const zFrozoneIceRecordEntry* e = e0 + 1; e <= e1; e++) {
         if (e->time < 0.0f) {
             e1 = e - 1;
             break;
         }
+    }
 
     if (e0 > e1 || e0 >= tail) {
         v0 = v1 = e0->loc;

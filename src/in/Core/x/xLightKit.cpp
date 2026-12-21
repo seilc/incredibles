@@ -124,9 +124,8 @@ xLightKit* xLightKit_GetCurrent(RpWorld*)
 
 void xLightKit_Destroy(xLightKit* lkit)
 {
-    if (!lkit) {
+    if (!lkit)
         return;
-    }
 
     U32 i;
     xLightKitLight* currLight = lkit->lightList;

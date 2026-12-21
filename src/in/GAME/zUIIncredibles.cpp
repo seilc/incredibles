@@ -191,14 +191,12 @@ namespace
 #endif
     {
 #if !IN_JUL19
-        if (isBM01) {
+        if (isBM01)
             *isBM01 = false;
-        }
 #endif
 
-        if (size == 7 && imemcmp(str, "current", 7) == 0) {
+        if (size == 7 && imemcmp(str, "current", 7) == 0)
             return sceneCurrent;
-        }
 
         bool isNumber = true;
         for (U32 i = 0; i < size; i++)
@@ -220,14 +218,12 @@ namespace
             if (!base || base->baseType != eBaseTypeCounter)
                 return 0;
 #else
-            if (!base) {
+            if (!base)
                 return 0;
-            }
             if (base->baseType == eBaseTypeUIController) {
                 zUIController* controller = (zUIController*)base;
-                if (!controller->custom) {
+                if (!controller->custom)
                     return 0;
-                }
 
                 if (isBM01) {
                     *isBM01 = ((zUICustomBattleModeSelectSceneManager*)controller->custom)->selectedContent == 0;
@@ -251,9 +247,8 @@ namespace
     {
         j.reset_flags();
         j.flag.invisible = j.flag.ethereal = true;
-        if (ti.action.size != 1 || ti.action.text[0] != ':' || !ti.value.size) {
+        if (ti.action.size != 1 || ti.action.text[0] != ':' || !ti.value.size)
             return;
-        }
 
 #if IN_JUL19
         U32 sceneNumber = GetSceneNumber(ti.value.text, ti.value.size);
@@ -286,9 +281,8 @@ namespace
     {
         j.reset_flags();
         j.flag.invisible = j.flag.ethereal = true;
-        if (ti.action.size != 1 || ti.action.text[0] != ':' || !ti.value.size) {
+        if (ti.action.size != 1 || ti.action.text[0] != ':' || !ti.value.size)
             return;
-        }
 
 #if IN_JUL19
         U32 sceneNumber = GetSceneNumber(ti.value.text, ti.value.size);
@@ -305,9 +299,8 @@ namespace
     {
         j.reset_flags();
         j.flag.invisible = j.flag.ethereal = true;
-        if (ti.action.size != 1 || ti.action.text[0] != ':' || !ti.value.size) {
+        if (ti.action.size != 1 || ti.action.text[0] != ':' || !ti.value.size)
             return;
-        }
 
 #if IN_JUL19
         U32 sceneNumber = GetSceneNumber(ti.value.text, ti.value.size);
@@ -2981,19 +2974,16 @@ void zUIIncrediblesSave(xSerial* serial)
     const U32 TOTAL_BONUS_CONST = ARRAY_LENGTH(unlockedBonus);
     const U32 INDEX_COUNT = (TOTAL_BONUS_CONST + 31) / 32;
     U32 index[INDEX_COUNT];
-    for (S32 i = 0; i < INDEX_COUNT; i++) {
+    for (S32 i = 0; i < INDEX_COUNT; i++)
         index[i] = 0;
-    }
 
     for (S32 i = 0; i < TOTAL_BONUS_CONST; i++) {
-        if (unlockedBonus[i]) {
+        if (unlockedBonus[i])
             index[i >> 5] |= 1 << (i & 31);
-        }
     }
 
-    for (S32 i = 0; i < INDEX_COUNT; i++) {
+    for (S32 i = 0; i < INDEX_COUNT; i++)
         serial->Write(index[i]);
-    }
 
 #if !IN_JUL19
     serial->Write_b1((U32)globals.invertJoystick);
@@ -3073,13 +3063,11 @@ void zUIIncrediblesLoad(xSerial* serial)
     const U32 TOTAL_BONUS_CONST = ARRAY_LENGTH(unlockedBonus);
     const U32 INDEX_COUNT = (TOTAL_BONUS_CONST + 31) / 32;
     U32 index[INDEX_COUNT];
-    for (S32 i = 0; i < INDEX_COUNT; i++) {
+    for (S32 i = 0; i < INDEX_COUNT; i++)
         serial->Read(&index[i]);
-    }
 
-    for (S32 i = 0; i < TOTAL_BONUS_CONST; i++) {
+    for (S32 i = 0; i < TOTAL_BONUS_CONST; i++)
         unlockedBonus[i] = index[i >> 5] & (1 << (i & 31));
-    }
 
 #if IN_JUL19
     if (updateUnlock) {
@@ -3159,8 +3147,7 @@ U32 zUIIncrediblesGetAutoSaveStage()
         return stageBeforeBattleMode;
     }
 
-    if (globals.sceneCur->pendingPortal) {
+    if (globals.sceneCur->pendingPortal)
         return globals.sceneCur->pendingPortal->passet->sceneID;
-    }
     return globals.sceneCur->sceneID;
 }

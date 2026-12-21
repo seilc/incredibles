@@ -116,9 +116,8 @@ namespace
                 hour -= 12;
         } else {
             strncpy(ampm, "AM", 3);
-            if (hour == 0) {
+            if (hour == 0)
                 hour = 12;
-            }
         }
         sprintf(time, "%d:%c%c %s", hour, zSaveLoadGameTable[i].date[14], zSaveLoadGameTable[i].date[15], ampm);
         sprintf(date, "%s %s", date, time);
@@ -537,17 +536,15 @@ U32 zVarEntryCB_MCAvailable(void*)
 {
     st_XSAVEGAME_DATA* data = NULL;
     if (xSGGameIsEmpty(data, 0) == 1) {
-        if (xSGGameIsEmpty(data, 1) == 1) {
+        if (xSGGameIsEmpty(data, 1) == 1)
             return 0;
-        } else if (xSGGameIsEmpty(data, 1) == 0) {
+        else if (xSGGameIsEmpty(data, 1) == 0)
             return 2;
-        }
     } else if (xSGGameIsEmpty(data, 0) == 0) {
-        if (xSGGameIsEmpty(data, 1) == 1) {
+        if (xSGGameIsEmpty(data, 1) == 1)
             return 1;
-        } else if (xSGGameIsEmpty(data, 1) == 0) {
+        else if (xSGGameIsEmpty(data, 1) == 0)
             return 3;
-        }
     }
 
     return 0;

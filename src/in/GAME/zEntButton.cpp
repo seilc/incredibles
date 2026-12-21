@@ -130,9 +130,8 @@ void zEntButton_Load(zEntButton* ent, xSerial* s)
     if (pressed)
         ent->state = 1;
     s->Read_b1(&pushing);
-    if (pushing) {
+    if (pushing)
         ent->state = 1;
-    }
 }
 
 void zEntButton_Reset(zEntButton* ent, xScene* sc)
@@ -146,9 +145,8 @@ void zEntButton_Reset(zEntButton* ent, xScene* sc)
     ent->pflags |= k_XENT_IS_MOVING;
     ent->penby |= k_XENT_COLLTYPE_PC;
 
-    if (ent->asset->flags & k_XENT_IS_VISIBLE) {
+    if (ent->asset->flags & k_XENT_IS_VISIBLE)
         xEntShow(ent);
-    }
 
     ent->chkby |= k_XENT_COLLTYPE_PC;
     ent->bupdate(ent, &((xMat4x3*)ent->model->Mat)->pos);
@@ -162,9 +160,8 @@ void zEntButton_Reset(zEntButton* ent, xScene* sc)
 
 void zEntButton_Update(zEntButton* ent, xScene* sc, F32 dt)
 {
-    if (ent->modelPressed) {
+    if (ent->modelPressed)
         ent->modelPressed->Mat = ent->model->Mat;
-    }
 
     xEntUpdate(ent, sc, dt);
 
@@ -223,9 +220,8 @@ void zEntButton_Update(zEntButton* ent, xScene* sc, F32 dt)
     }
 
     if (ent->basset->actMethod == 0) {
-        if (ent->basset->isReset && ent->state) {
+        if (ent->basset->isReset && ent->state)
             ent->counter += dt;
-        }
 
         if (ent->counter > ent->basset->resetDelay && ent->state == 3) {
             zEntEvent(ent, ent, eEventUnpress);
@@ -237,9 +233,8 @@ void zEntButton_Update(zEntButton* ent, xScene* sc, F32 dt)
         }
     }
     else if (ent->basset->actMethod == 1) {
-        if (!ent->hold) {
+        if (!ent->hold)
             zEntButton_SetReady(ent);
-        }
     }
 
     ent->holdTimer -= dt;
@@ -263,18 +258,16 @@ void zEntButton_Render(zEntButton* ent)
         model->BlueMultiplier = sBlueMultiplier;
     }
 
-    if (ent->collType != k_XENT_COLLTYPE_TRIG) {
+    if (ent->collType != k_XENT_COLLTYPE_TRIG)
         xEntRender(ent);
-    }
 
     ent->model = model;
 }
 
 void zEntButton_SetReady(zEntButton* ent)
 {
-    if (ent->state) {
+    if (ent->state)
         ent->state = 4;
-    }
 }
 
 static void zEntButton_Press(zEntButton* ent)
@@ -333,9 +326,8 @@ void zEntButton_Hold(zEntButton* ent, U32 mask)
                 xMat4x3Tolocal(&lv, bound->mat, player);
                 lv.y = 0.0f;
 
-                if (!xPointInBox(&bound->box.box, &lv)) {
+                if (!xPointInBox(&bound->box.box, &lv))
                     return;
-                }
                 break;
             }
         }
@@ -437,18 +429,16 @@ void zEntButtonEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase
     case eEventLaunchShrapnel:
     {
         zShrapnelAsset* shrap = (zShrapnelAsset*)toParamWidget;
-        if (shrap && shrap->initCB) {
+        if (shrap && shrap->initCB)
             shrap->initCB(shrap, s->model, NULL, NULL);
-        }
         break;
     }
 
     case eEventSetLightKit:
         xModelSetLightKit(s->model, (xLightKit*)toParamWidget);
 
-        if (s->modelPressed) {
+        if (s->modelPressed)
             xModelSetLightKit(s->modelPressed, (xLightKit*)toParamWidget);
-        }
         break;
 
     default:

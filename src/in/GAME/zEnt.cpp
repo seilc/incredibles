@@ -38,9 +38,7 @@ enum
 inline void checkpoint_collision_hack(zEnt* ent)
 {
     static U32 model_id = HASH_checkpoint_bind;
-    if (ent->asset->modelInfoID != model_id) {
-        return;
-    }
+    if (ent->asset->modelInfoID != model_id) return;
     static xTWEAKABLE F32 xlower = -0.5f, xupper = 0.5f;
     static xTWEAKABLE F32 ylower = 0.0f, yupper = 5.0f;
     xBound& bound = ent->bound;
@@ -131,9 +129,7 @@ void zEntInit(zEnt* ent, xEntAsset* asset, U32 type)
         }
         ent->bound.type = k_XBOUNDTYPE_OBB;
         zEntParseModelInfo(ent, asset->modelInfoID);
-        if (!ent->model) {
-            return;
-        }
+        if (!ent->model) return;
         ent->bound.mat = (xMat4x3*)ent->model->Mat;
     } else if (type == 'UI  ') {
     } else if (type == 'BUTN') {
@@ -473,14 +469,10 @@ void zEntAnimEvent_AutoAnim(zEnt* ent, U32 animEvent, const F32* animParam)
         if (anum < 0 || anum >= XENT_ANIM_NOMORE) break;
 
         xAnimTable* tab = ent->model->Anim->Table;
-        if (!tab) {
-            break;
-        }
+        if (!tab) break;
 
         xAnimState* ast = xAnimTableGetStateID(tab, g_hash_xentanim[anum]);
-        if (!ast) {
-            break;
-        }
+        if (!ast) break;
 
         if (anum != 0) {
             if (animEvent == eEventAnimPlayLoop) {
@@ -502,13 +494,9 @@ void zEntAnimEvent_AutoAnim(zEnt* ent, U32 animEvent, const F32* animParam)
     case eEventAnimStop:
     {
         xAnimTable* tab = ent->model->Anim->Table;
-        if (!tab) {
-            break;
-        }
+        if (!tab) break;
         xAnimState* ast = xAnimTableGetStateID(tab, g_hash_xentanim[XENT_ANIM_IDLE]);
-        if (!ast) {
-            break;
-        }
+        if (!ast) break;
         xAnimPlaySetState(single, ast);
         single->CurrentSpeed = 0.0f;
 
@@ -536,16 +524,12 @@ void zEntAnimEvent_AutoAnim(zEnt* ent, U32 animEvent, const F32* animParam)
         if (anum1 < 0) break;
         if (anum2 < 0) break;
         if (anum1 > anum2) break;
-        if (anum2 >= XENT_ANIM_NOMORE) {
-            break;
-        }
+        if (anum2 >= XENT_ANIM_NOMORE) break;
 
         S32 anum = anum1 + (S32)xrand_RandomInt32() % (anum2 - anum1 + 1);
 
         xAnimTable* tab = ent->model->Anim->Table;
-        if (!tab) {
-            break;
-        }
+        if (!tab) break;
         xAnimState* ast = xAnimTableGetStateID(tab, g_hash_xentanim[anum]);
         if (!ast) break;
 

@@ -38,15 +38,12 @@ void xTRCInitMessages()
 // UNUSED: needed to match (code from Rat GC, TSSM GC)
 static U32 pad_message_valid()
 {
-    if (gGameMode == eGameMode_Boot || gGameMode == eGameMode_Intro) {
+    if (gGameMode == eGameMode_Boot || gGameMode == eGameMode_Intro)
         return FALSE;
-    }
-    if (zMenuRunning()) {
+    if (zMenuRunning())
         return FALSE;
-    }
-    if (zGameModeGet() == eGameMode_Save || zGameModeGet() == eGameMode_Load) {
+    if (zGameModeGet() == eGameMode_Save || zGameModeGet() == eGameMode_Load)
         return TRUE;
-    }
     return TRUE;
 }
 
@@ -120,9 +117,8 @@ static S32 DisplayMessage(TRCState state)
         break;
     case TRC_PadMissing:
     {
-        if (!pad_message_valid()) {
+        if (!pad_message_valid())
             return FALSE;
-        }
         message_text = k_CONTROLLER_MISSING_MESSAGE;
         U32 len_message_text = strlen(message_text);
         if (len_message_text < sizeof(composed_message_text)) {
@@ -221,9 +217,8 @@ void xTRCDisk(TRCState state)
 
 void render_mem_card_no_space(S32 needed, S32 available, S32 neededFiles, bool enabled)
 {
-    if (available < 0 && neededFiles != -1 && needed != -1) {
+    if (available < 0 && neededFiles != -1 && needed != -1)
         available = 0;
-    }
     bad_card_needed = needed;
     bad_card_available = available;
     const char* error_text = "{i:text_mem_card_no_space}";

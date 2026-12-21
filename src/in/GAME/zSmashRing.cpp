@@ -181,9 +181,8 @@ void module_type::update(F32 dt)
 
     for (; ring_emitter != end_ring_emitter; ring_emitter++)
         ring_emitter->owner->update(dt);
-    if (rings_used > 0) {
+    if (rings_used > 0)
         update_rings(dt);
-    }
     debug_update(dt);
 }
 
@@ -264,9 +263,8 @@ void module_type::free_ring(ring_type* ring)
 {
     rings_used--;
     ring_type* tail = rings + rings_used;
-    if (tail != ring) {
+    if (tail != ring)
         *ring = *tail;
-    }
     flag.sort_rings = false;
 }
 
@@ -299,9 +297,8 @@ void module_type::render_rings()
 {
     zRenderState(SDRS_SmashRing);
 
-    if (flag.sort_rings) {
+    if (flag.sort_rings)
         quicksort_int(rings, rings_used, sizeof(ring_type), 0);
-    }
 
     xIMLockContext lock;
     xVec3* pos = NULL;
