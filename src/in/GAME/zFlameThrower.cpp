@@ -293,7 +293,7 @@ void zFlameThrower::operator delete(void* mem)
     mgr->FreeMem((zFlameThrower*)mem);
 }
 
-zFlameThrower::zFlameThrower(bool _doMgrUpdate, bool _doMgrRender, const zFlameThrowerCfg& cfg) : cfg(cfg)
+zFlameThrower::zFlameThrower(bool _doMgrUpdate, bool _doMgrRender, xTWEAKABLE zFlameThrowerCfg& cfg) : cfg(cfg)
 {
     doMgrUpdate = _doMgrUpdate;
     doMgrRender = _doMgrRender;
