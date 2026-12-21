@@ -14,7 +14,6 @@ void xMovePointInit(xMovePoint* m, xMovePointAsset* asset)
     m->on = asset->on;
     m->delay = asset->delay;
     m->spl = NULL;
-
     if (asset->numPoints > 0) {
         m->nodes = (xMovePoint**)xMEMALLOC(sizeof(xMovePoint*) * asset->numPoints, 0);
     } else {
@@ -50,7 +49,6 @@ void xMovePointSetup(xMovePoint* m, xScene* sc)
     id = (U32*)((U8*)m->asset + sizeof(xMovePointAsset));
     for (idx = 0; idx < m->asset->numPoints; idx++) {
         m->nodes[idx] = (xMovePoint*)xSceneResolvID(sc, id[idx]);
-
         m->node_wt_sum += m->nodes[idx]->asset->wt;
         m->nodes[idx]->prev = m;
     }
@@ -107,7 +105,6 @@ F32 xMovePointGetNext(const xMovePoint* m, const xMovePoint* prev, xMovePoint** 
 
     previousOption = NULL;
     rnd = xrand_RandomInt32() % m->node_wt_sum;
-
     for (idx = 0; idx < m->asset->numPoints; idx++) {
         *next = m->nodes[idx];
         rnd -= (*next)->asset->wt;
@@ -133,7 +130,6 @@ F32 xMovePointGetNext(const xMovePoint* m, const xMovePoint* prev, xMovePoint** 
     if (hdng) {
         return xVec3Hdng(hdng, m->pos, (*next)->pos);
     }
-
     return 0.0f;
 }
 

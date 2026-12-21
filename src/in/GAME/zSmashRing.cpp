@@ -23,7 +23,6 @@ namespace
     {
         void add_tweaks() {}
     } // namespace tweak
-
     struct ring_type
     {
         S32 sort_key;
@@ -45,18 +44,15 @@ namespace
         F32 dsin;
         xColor color0;
         xColor color1;
-
         void set_sort_key(S32 raster_id, S32 emitter_id, S32 ring_id)
         {
             sort_key = (raster_id << 24) | (emitter_id << 16) | ring_id;
         }
     };
-
     struct emitter_id_node
     {
         emitter_id_node* next;
     };
-
     class module_type
     {
     public:
@@ -75,7 +71,6 @@ namespace
         void update_rings(F32 dt);
         void render_rings();
         void render_ring_batch(xIMLockContext& lock);
-
         bool rings_full() const
         {
             return rings_used >= rings_max;
@@ -146,7 +141,6 @@ struct zSmashRingEmitter::activity_data
     F32 alpha1_start;
     F32 dalpha1;
 };
-
 module_type::module_type(S32 rings_max, S32 ring_emitters_max, bool tweak_alloc)
     : rings_max(rings_max), ring_emitters_max(ring_emitters_max), emitter_ids_max(ring_emitters_max)
 {
@@ -186,11 +180,9 @@ void module_type::update(F32 dt)
 
     for (; ring_emitter != end_ring_emitter; ring_emitter++)
         ring_emitter->owner->update(dt);
-
     if (rings_used > 0) {
         update_rings(dt);
     }
-
     debug_update(dt);
 }
 
@@ -274,7 +266,6 @@ void module_type::free_ring(ring_type* ring)
     if (tail != ring) {
         *ring = *tail;
     }
-
     flag.sort_rings = false;
 }
 
@@ -542,7 +533,6 @@ void zSmashRingEmitter::activate()
         return;
     if (module->ring_emitters_used >= module->ring_emitters_max)
         return;
-
     act = alloc_activity();
     act->owner = this;
     act->emitter_id = module->alloc_emitter_id();

@@ -86,7 +86,6 @@ S32 xSTPreLoadScene(U32 sid, void* userdata, S32 flg_hiphop, S32 fileflags, cons
     st_STRAN_SCENE* sdata = NULL;
     const char* sfile = NULL;
     S32 cltver;
-
     if (fileflags & 0x4) {
         sfile = filename;
     }
@@ -103,7 +102,6 @@ S32 xSTPreLoadScene(U32 sid, void* userdata, S32 flg_hiphop, S32 fileflags, cons
         if (!sfile) {
             sfile = XST_translate_sid_path(sid, ".HOP", false);
         }
-
         if (sfile) {
             strcpy(sdata->fnam, sfile);
 
@@ -111,7 +109,6 @@ S32 xSTPreLoadScene(U32 sid, void* userdata, S32 flg_hiphop, S32 fileflags, cons
                 cltver = XST_PreLoadScene(sdata, sfile, fileflags);
             }
         }
-
         if (cltver == 0) {
             sfile = XST_translate_sid(sid, ".HOP", false);
             if (sfile) {
@@ -140,7 +137,6 @@ S32 xSTPreLoadScene(U32 sid, void* userdata, S32 flg_hiphop, S32 fileflags, cons
             if (!sfile) {
                 sfile = XST_translate_sid_path(sid, ".HIP", (flg_hiphop & XST_OPTS_MASKHH) == XST_OPTS_LOCAL);
             }
-
             if (sfile) {
                 strcpy(sdata->fnam, sfile);
 
@@ -149,7 +145,6 @@ S32 xSTPreLoadScene(U32 sid, void* userdata, S32 flg_hiphop, S32 fileflags, cons
                 }
             }
         }
-
         if (cltver == 0) {
             sfile = XST_translate_sid(sid, ".HIP", (flg_hiphop & flg_hiphop & XST_OPTS_MASKHH) == XST_OPTS_LOCAL);
             if (sfile) {
@@ -320,7 +315,6 @@ en_pkrfindmyass xSTRandMemToAsset(PKRAssetTOCInfo* ainfo, const void* addr)
     S32 scncnt, i;
     st_STRAN_SCENE* sdata;
     en_pkrfindmyass rc_cur;
-
     scncnt = XST_cnt_locked();
     for (i = 0; i < scncnt; i++) {
         sdata = XST_nth_locked(i);
@@ -339,7 +333,6 @@ void* xSTFindAsset(U32 aid, U32* size)
     if (!aid) {
         return NULL;
     }
-
     void* memloc = NULL;
     S32 scncnt, i;
     st_STRAN_SCENE* sdata;
@@ -407,7 +400,6 @@ S32 xSTGetAssetInfo(U32 aid, PKRAssetTOCInfo* tocainfo)
     S32 found = FALSE, scncnt, i;
     st_STRAN_SCENE* sdata;
     S32 rc;
-
     scncnt = XST_cnt_locked();
     for (i = 0; i < scncnt; i++) {
         sdata = XST_nth_locked(i);
@@ -493,7 +485,6 @@ static S32 XST_PreLoadScene(st_STRAN_SCENE* sdata, const char* sfile, S32 filefl
 static char* XST_translate_sid(U32 sid, char* exten, bool local)
 {
     static char fname[64];
-
     fname[0] = '\0';
 
     if (IsPS2Demo() && xglobals->PS2demo->subdir[0] != '\0') {
@@ -558,7 +549,6 @@ static st_STRAN_SCENE* XST_lock_next()
     if (sdata) {
         sdata->lockid = uselock;
     }
-
     return sdata;
 }
 

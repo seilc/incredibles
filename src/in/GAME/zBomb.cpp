@@ -477,7 +477,6 @@ namespace
             hitPos = coll.tohit + *xBoundCenter(&bound1);
             return true;
         }
-
         return false;
     }
 
@@ -519,7 +518,6 @@ namespace
                 zCombatDamage(&ent, zCombatDamageInfo(from, damage, zHS_EXPLOSION, zHT_GENERAL, hit, hit_pos, xVec3::m_Null));
 #endif
             }
-
             return true;
         }
     };
@@ -551,12 +549,10 @@ void bound_damage(xBound& bound, xEnt* fromEnt, S32 player_damage, S32 obj_damag
         xGridCheckBound(colls_grid, bound, bound.qcd, cb);
         xGridCheckBound(colls_oso_grid, bound, bound.qcd, cb);
     }
-
     if (npc_damage > 0) {
         damage_callback cb(fromEnt, &bound, npc_damage, awayKnockback, upKnockback);
         xGridCheckBound(npcs_grid, bound, bound.qcd, cb);
     }
-
     if (player_damage > 0) {
 #endif
         xVec3 hit_pos;
@@ -582,7 +578,6 @@ void bound_damage(xBound& bound, xEnt* fromEnt, S32 player_damage, S32 obj_damag
             test_bound.type = k_XBOUNDTYPE_SPHERE;
             test_bound.sph = *player_spheres[i];
             xQuickCullForBound(&test_bound.qcd, &test_bound);
-
             xVec3 hit_pos;
 #if IN_JUL19
             if (boundHitsBound(bound, test_bound, hit_pos)) {

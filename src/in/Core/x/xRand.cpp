@@ -58,7 +58,6 @@ void init_by_array(U32* init_key, U32 key_length)
     state[0] = 0x80000000UL;
     left = 1; initf = 1;
 }
-
 void xrand_RandomInit()
 {
     U32 init[4] = { 0x123, 0x234, 0x345, 0x456 }, length = 4;
@@ -118,7 +117,6 @@ F32 xrand_GenRandFloat()
 U32 xrand_RandomChoice(U32& chosenMask, U8& setBits, U32 maxCount, xRandomChoiceRule rule)
 {
     U32 choice = 0;
-
     switch (rule) {
     case xRandomChoiceRule_ANY_EXCEPT_LAST:
         do {
@@ -177,7 +175,6 @@ U32 xrand_RandomChoice(U32& chosenMask, U8& setBits, U32 maxCount, xRandomChoice
         }
         break;
     }
-
     return choice;
 }
 
@@ -198,7 +195,6 @@ void xRandUniformSpherePoints(xVec3* loc, S32 amount, F32 zmin, F32 zmax)
         F32 yaw;
         F32 z;
     };
-
     sector_type* sector_buffer = (sector_type*)xMEMPUSHTEMP(sectors * sizeof(sector_type));
 
     sector_type* sector = sector_buffer;
@@ -218,7 +214,6 @@ void xRandUniformSpherePoints(xVec3* loc, S32 amount, F32 zmin, F32 zmax)
     F32 z_range = (1.0f / 4294967296.0f) * dz;
     for (S32 i = 0; i < amount; i++, ++loc) {
         S32 rand_index = i + xrand_RandomInt32() % (sectors - i);
-
         sector_yaw = sector_buffer[rand_index].yaw;
         sector_z = sector_buffer[rand_index].z;
         sector_buffer[rand_index] = sector_buffer[i];

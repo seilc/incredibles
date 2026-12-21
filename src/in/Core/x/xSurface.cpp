@@ -9,7 +9,6 @@ static U16 nsurfs = 0;
 void xSurfaceInit(U16 num_surfs)
 {
     nsurfs = num_surfs;
-
     if (nsurfs) {
         surfs = (xSurface*)xMEMALLOC(nsurfs * sizeof(xSurface), 0);
 

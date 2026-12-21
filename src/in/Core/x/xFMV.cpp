@@ -15,7 +15,6 @@ static xFMVPauseSoundCallback sxFMVPauseSoundCB = DefaultFMVPauseSoundCB;
 void xFMVPauseSound(bool doPause)
 {
     sxFMVPauseSoundCB(doPause);
-
     if (doPause)
         xSndMgrUpdate();
 }
@@ -58,7 +57,6 @@ RwTexture* xFMVGetTexture(MOVIE* pMovie, U16 looping, U16 freezeframed, U32 star
     if (endframe == 0) {
         endframe = pMovie->hBink->Frames;
     }
-
     if (pMovie->hBink->LastFrameNum == 0xFFFFFFFF) {
         BinkGoto(pMovie->hBink, startframe + 1, 0);
     }
@@ -87,9 +85,7 @@ RwTexture* xFMVGetTexture(MOVIE* pMovie, U16 looping, U16 freezeframed, U32 star
         RwRasterUnlock(pMovie->pBinkRaster);
 #else
         RwInt32 nDestPitch = RwRasterGetStride(pBinkRaster);
-
         BinkCopyToBuffer(pMovie->hBink, pBits, nDestPitch, RwRasterGetHeight(pBinkRaster), 0, 0, BINKCOPYALL | BINKSURFACE32);
-
         RwRasterUnlock(pBinkRaster);
 #endif
 
@@ -111,6 +107,5 @@ RwTexture* xFMVGetTexture(MOVIE* pMovie, U16 looping, U16 freezeframed, U32 star
             BinkWait(pMovie->hBink);
         }
     }
-
     return pMovie->pBinkTexture;
 }

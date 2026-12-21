@@ -350,14 +350,12 @@ U32 count_dynamic_types(const char* name)
     U32 type = xStrHash(name);
     S32 dyn_size = xSTAssetCountByType('DYNA');
     U32 total = 0;
-
     for (S32 i = 0; i < dyn_size; i++) {
         U32 asset_size;
         const xDynAsset* a = (const xDynAsset*)xSTFindAssetByType('DYNA', i, &asset_size);
         if (a && a->type == type)
             total++;
     }
-
     return total;
 }
 
@@ -381,7 +379,6 @@ U32 init_dynamic_type(zScene& s, U32 index, const dynamic_type_data& d)
     S32 count = s.baseCount[d.type];
     if (count == 0)
         return index;
-
     if (d.size) {
         s.baseList[d.type] = (xBase*)xMEMALLOC(count * d.size, 0);
     }
@@ -395,11 +392,9 @@ U32 init_dynamic_type(zScene& s, U32 index, const dynamic_type_data& d)
         if (!a) {
             continue;
         }
-
         if (a->type != type) {
             continue;
         }
-
         a->baseType = d.type;
 
         xBase* b = NULL;
@@ -411,7 +406,6 @@ U32 init_dynamic_type(zScene& s, U32 index, const dynamic_type_data& d)
         if (d.load) {
             d.load(*b, *a, asset_size);
         }
-
         if (d.size) {
             if (d.is_ent) {
                 xSceneAddEnt(&s, (xEnt*)s.base[index]);
@@ -423,7 +417,6 @@ U32 init_dynamic_type(zScene& s, U32 index, const dynamic_type_data& d)
             cnt++;
         }
     }
-
     return index;
 }
 
@@ -459,7 +452,6 @@ static U32 zSceneInitFunc_DefaultEnt(zScene* s, zSceneObjectInstanceDesc* desc, 
         void* asset = xSTFindAssetByType(desc->assetType, i, &assetSize);
         if (!asset) {
         }
-
         b = (xBase*)(block + i * offset);
 
         zSceneSet(b, base_idx);
@@ -492,12 +484,10 @@ static U32 zSceneInitFunc_Default(zScene* s, zSceneObjectInstanceDesc* desc, U32
 
         s->baseList[desc->baseType] = (xBase*)block;
     }
-
     for (S32 i = 0; i < count; i++) {
         void* asset = xSTFindAssetByType(desc->assetType, i, &assetSize);
         if (!asset) {
         }
-
         b = (xBase*)(block + i * offset);
         zSceneSet(b, base_idx);
 
@@ -566,7 +556,6 @@ static U32 zSceneInitFunc_MovePoint(zScene* s, zSceneObjectInstanceDesc* desc, U
             base_idx++;
         }
     }
-
     return base_idx;
 }
 
@@ -835,7 +824,6 @@ static U32 BaseTypeNeedsUpdate(U8 baseType)
         baseType == eBaseTypeBoulderGenerator || baseType == eBaseTypeNPCSettings || baseType == eBaseTypeTurret) {
         return FALSE;
     }
-
     return TRUE;
 }
 
@@ -915,7 +903,8 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
     s->sceneID = theSceneID;
 
     iTime time = iTimeGet();
-    xOutInfo(__FILE__, "zScene: PreLoading scene %s at %f (%ld)\n", xUtil_idtag2string(theSceneID), iTimeDiffSec(time), time);
+    xOutInfo(__FILE__, "zScene: PreLoading scene %s at %f (%ld)\n", xUtil_idtag2string(theSceneID),
+             iTimeDiffSec(time), time);
 
     zSceneLoadPackFile(theSceneID, 1, false);
 
@@ -1176,7 +1165,6 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
         if (sInitTable[i].func) {
             base_idx = sInitTable[i].func(s, &sInitTable[i], base_idx);
         }
-
         i++;
     }
 #if !IN_JUL19
@@ -1194,7 +1182,6 @@ void zSceneInit(U32 theSceneID, S32 reloadInProgress)
             s->num_update_base++;
         }
     }
-
     s->update_base = (xBase**)xMEMALLOC(s->num_update_base * sizeof(xBase*), 0);
     S32 curidx = 0;
     for (i = 0; i < s->num_base; i++) {
@@ -1574,7 +1561,6 @@ void zSceneSwitch(zPortal* p, S32 forceSameScene)
                 frame->rot.axis = xVec3::m_UnitAxisY;
                 xMat3x3Euler(&ZPLAYER->frame->mat, frame->rot.angle, 0.0f, 0.0f);
                 xMat4x3Copy((xMat4x3*)ZPLAYER->model->Mat, &frame->mat);
-
                 zCamReset(frame->mat);
 #if IN_JUL19
                 ZPLAYER->SetCamera();
@@ -1594,7 +1580,6 @@ void zSceneSwitch(zPortal* p, S32 forceSameScene)
                 frame->rot.axis = xVec3::m_UnitAxisY;
                 xMat3x3Euler(&frame->mat, frame->rot.angle, 0.0f, 0.0f);
                 *(xMat3x3*)ZPLAYER->model->Mat = frame->mat;
-
                 zCamReset(frame->mat);
 #if IN_JUL19
                 ZPLAYER->SetCamera();
@@ -1802,7 +1787,6 @@ void zSceneLoad(zScene* ent)
     }
 
     s->setClient(IDTAG('C','N','T','R'));
-
     sceneExist = 0;
     s->Read_b1(&sceneExist);
 
@@ -2192,7 +2176,6 @@ static void ActivateCB(xBase* base)
         ((zNPC::common*)base)->culling_changed();
     }
 }
-
 static void DeactivateCB(xBase* base)
 {
     base->baseFlags |= k_XBASE_IS_UPDATE_CULLED;
@@ -2239,7 +2222,6 @@ void zSceneSetup()
 #endif
 
     xCutscene_InitBegin();
-
     U32 dontcaresize;
     S32 CutsceneTocCount = xSTAssetCountByType('CTOC');
     for (S32 i = 0; i < CutsceneTocCount; i++) {
@@ -2429,14 +2411,12 @@ void zSceneSetup()
 #endif
         S32 i, j;
         U32 k, numPrimeMovers = 0, numDriven = 0;
-
         for (i = 0; i < s->num_base; i++) {
             if (s->base[i] && (s->base[i]->baseFlags & k_XBASE_IS_ENTITY)) {
                 xEnt* ent = (xEnt*)s->base[i];
                 ent->_isCulled = 0;
             }
         }
-
         for (i = 0; i < s->num_base; i++) {
             if (s->base[i] && (s->base[i]->baseFlags & k_XBASE_IS_ENTITY)) {
                 xEnt* ent = (xEnt*)s->base[i];
@@ -2445,11 +2425,9 @@ void zSceneSetup()
                         ent->_isCulled = 2;
                         numDriven++;
                     }
-
                     while (ent->driver) {
                         ent = ent->driver;
                     }
-
                     if (!ent->_isCulled) {
                         ent->_isCulled = 1;
                         numPrimeMovers++;
@@ -2574,13 +2552,13 @@ void zSceneSetup()
                     lodDist.f = xsqr(10.0f + xsqrt(lod->noRenderDist));
                 }
             }
-            xUpdateCull_SetCB(globals.updateMgr, entList[i], xUpdateCull_DistanceSquaredCB, lod ? lodDist.v : defaultDist.v);
+            xUpdateCull_SetCB(globals.updateMgr, entList[i], xUpdateCull_DistanceSquaredCB,
+                              lod ? lodDist.v : defaultDist.v);
         }
 
         if (tempGrpList) {
             RwFree(tempGrpList);
         }
-
         if (driveGroupList) {
             RwFree(driveGroupList);
         }
@@ -2690,7 +2668,6 @@ void zSceneUpdate(F32 elapsedSec)
     if (0.0f == elapsedSec) {
         return;
     }
-
     S32 i;
 
     S32 isPaused = zGameIsPaused();
@@ -2732,17 +2709,14 @@ void zSceneUpdate(F32 elapsedSec)
             apadx = globals.pad0->analog1.x - 45.0f;
             apadx = apadx > 90.0f ? 90.0f : apadx;
         }
-
         if (globals.pad0->analog1.x < -45.0f) {
             apadx = 45.0f + globals.pad0->analog1.x;
             apadx = apadx < -90.0f ? -90.0f : apadx;
         }
-
         if (globals.pad0->analog1.y > 45.0f) {
             apady = globals.pad0->analog1.y - 45.0f;
             apady = apady > 90.0f ? 90.0f : apady;
         }
-
         if (globals.pad0->analog1.y < -45.0f) {
             apady = 45.0f + globals.pad0->analog1.y;
             apady = apady < -90.0f ? -90.0f : apady;
@@ -3103,7 +3077,6 @@ void zSceneRenderPreFX()
                 ent->render(ent);
             }
         }
-
         entptr--;
     }
 
@@ -3342,7 +3315,8 @@ static void zSceneRenderPostFX()
 
     if (zGameModeGet() == eGameMode_Intro) {
         if (zGameStateGet() == eIntroState_Sony || zGameStateGet() == eIntroState_Publisher) {
-            render_mem_card_no_space(bytesNeeded, availOnDisk, neededFiles, zGameStateGet() == eIntroState_Sony);
+            render_mem_card_no_space(bytesNeeded, availOnDisk, neededFiles,
+                                     zGameStateGet() == eIntroState_Sony);
         }
     }
 
@@ -3403,7 +3377,8 @@ static void zSceneRenderPostFX()
 
     if (zGameModeGet() == eGameMode_Intro) {
         if (zGameStateGet() == eIntroState_Sony || zGameStateGet() == eIntroState_Publisher) {
-            render_mem_card_no_space(bytesNeeded, availOnDisk, neededFiles, zGameStateGet() == eIntroState_Sony);
+            render_mem_card_no_space(bytesNeeded, availOnDisk, neededFiles,
+                                     zGameStateGet() == eIntroState_Sony);
         }
     }
 
@@ -3443,7 +3418,6 @@ void zSceneRender()
 #endif
         zSceneRenderPlayerAgain();
     }
-
     zSceneRenderPostFX();
 
     if (ZPLAYER->WasRendered()) {
@@ -3465,7 +3439,6 @@ static void zSceneObjHashtableInit(S32 nobj)
 {
     scobj_idbps = (IDBasePair*)xMEMALLOC(nobj * sizeof(IDBasePair), 0);
     memset(scobj_idbps, 0, nobj * 8);
-
     scobj_size = nobj;
     nidbps = 0;
 }
@@ -3495,7 +3468,6 @@ void zSceneObjHashtableAdd(U32 id, xBase* base)
         if (++k == scobj_size) {
             k = 0;
         }
-
         chkd++;
     }
 }
@@ -3516,7 +3488,6 @@ static xBase* zSceneObjHashtableGet(U32 id)
         if (++k == scobj_size) {
             k = 0;
         }
-
         chkd++;
     }
 
@@ -3539,7 +3510,6 @@ char* zSceneGetName(U32 gameID)
     if (n) {
         return (char*)n;
     }
-
     return "";
 }
 
@@ -3551,7 +3521,6 @@ char* zSceneGetName(xBase* b)
             return (char*)n;
         }
     }
-
     return "";
 }
 
@@ -3605,7 +3574,6 @@ U32 zSceneLeavingLevel()
     if (c == d) {
         return FALSE;
     }
-
     return TRUE;
 }
 
@@ -3630,7 +3598,6 @@ const char* zSceneGetLevelName(U32 sceneID)
 const char* zSceneGetAreaName(U32 sceneID)
 {
     S32 world, task;
-
     zDispatcher_FindWorldTask(sceneID, world, task);
 
     if (world > 0 && task > 0) {
@@ -3641,14 +3608,12 @@ const char* zSceneGetAreaName(U32 sceneID)
         if (text)
             return text;
     }
-
     return "????";
 }
 
 U32 zSceneGetLevelIndex()
 {
     S32 world, task;
-
     zDispatcher_FindWorldTask(globals.sceneCur->sceneID, world, task);
     return world > 0 ? world - 1 : 0;
 }
@@ -3730,11 +3695,9 @@ bool zSceneLoadPackFile(U32 id, S32 options, bool noLocalized, const char* filen
 #endif
         return false;
     }
-
     xSTQueueSceneAssets(id, options);
 
     F32 pdone;
-
     while ((pdone = xSTLoadStep(id)) < 1.0f) {
     }
 
@@ -3758,7 +3721,6 @@ bool zSceneLoadPackFile(U32 id, S32 options, bool noLocalized, const char* filen
             xSTQueueSceneAssets(id, XST_OPTS_LOCAL);
 
             F32 pdone;
-
             while ((pdone = xSTLoadStep(id)) < 1.0f) {
             }
 

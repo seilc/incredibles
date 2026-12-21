@@ -223,7 +223,6 @@ namespace
             if (!base) {
                 return 0;
             }
-
             if (base->baseType == eBaseTypeUIController) {
                 zUIController* controller = (zUIController*)base;
                 if (!controller->custom) {

@@ -139,8 +139,7 @@ void zRenderState(SDRenderState next)
         iCameraSetFog(false);
         break;
     case SDRS_Fill:
-        customBits = k_ZRENDERSTATE_FOG | k_ZRENDERSTATE_VERTEXALPHA | k_ZRENDERSTATE_SRCBLEND |
-                     k_ZRENDERSTATE_DESTBLEND | k_ZRENDERSTATE_SHADEMODE | k_ZRENDERSTATE_ZWRITE | k_ZRENDERSTATE_ZTEST;
+        customBits = k_ZRENDERSTATE_FOG | k_ZRENDERSTATE_VERTEXALPHA | k_ZRENDERSTATE_SRCBLEND | k_ZRENDERSTATE_DESTBLEND | k_ZRENDERSTATE_SHADEMODE | k_ZRENDERSTATE_ZWRITE | k_ZRENDERSTATE_ZTEST;
         iCameraSetFog(false);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
@@ -241,8 +240,7 @@ void zRenderState(SDRenderState next)
         iCameraSetFog(false);
         break;
     case SDRS_Spotlight:
-        customBits = k_ZRENDERSTATE_TEXTUREADDRESS | k_ZRENDERSTATE_FOG | k_ZRENDERSTATE_SRCBLEND |
-                     k_ZRENDERSTATE_DESTBLEND | k_ZRENDERSTATE_ZWRITE;
+        customBits = k_ZRENDERSTATE_TEXTUREADDRESS | k_ZRENDERSTATE_FOG | k_ZRENDERSTATE_SRCBLEND | k_ZRENDERSTATE_DESTBLEND | k_ZRENDERSTATE_ZWRITE;
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
@@ -262,8 +260,7 @@ void zRenderState(SDRenderState next)
         iCameraSetFog(false);
         break;
     case SDRS_ScanLaser:
-        customBits = k_ZRENDERSTATE_FOG | k_ZRENDERSTATE_CULLMODE | k_ZRENDERSTATE_SRCBLEND | k_ZRENDERSTATE_DESTBLEND |
-                     k_ZRENDERSTATE_ZWRITE;
+        customBits = k_ZRENDERSTATE_FOG | k_ZRENDERSTATE_CULLMODE | k_ZRENDERSTATE_SRCBLEND | k_ZRENDERSTATE_DESTBLEND | k_ZRENDERSTATE_ZWRITE;
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);

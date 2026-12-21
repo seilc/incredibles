@@ -19,7 +19,6 @@ void zFXRibbonPoolInit(U32 maxNumRibbons)
     if (ribbonCount == 0) {
         return;
     }
-
     ribbonPool = (xFXRibbon*)xMEMALLOC(ribbonCount * sizeof(xFXRibbon), 0);
     ribbonInUse = (bool*)xMEMALLOC(ribbonCount, 0);
     for (U32 i = 0; i < ribbonCount; i++) {
@@ -30,7 +29,6 @@ void zFXRibbonPoolInit(U32 maxNumRibbons)
         ribbonPool[i].set_config(cfg);
     }
 }
-
 xFXRibbon* zFXRibbonPoolNew()
 {
     U32 index = (U32)-1;
@@ -40,7 +38,6 @@ xFXRibbon* zFXRibbonPoolNew()
             break;
         }
     }
-
     if (index == (U32)-1) {
         F32 remainingTime = FLT_MAX;
         for (U32 i = 0; i < ribbonCount; i++) {
@@ -53,7 +50,6 @@ xFXRibbon* zFXRibbonPoolNew()
             }
         }
     }
-
     if (index != (U32)-1) {
         ribbonPool[index].clear();
         ribbonInUse[index] = true;
@@ -62,7 +58,6 @@ xFXRibbon* zFXRibbonPoolNew()
         return NULL;
     }
 }
-
 void zFXRibbonPoolDelete(xFXRibbon*& ribbon)
 {
     if (!ribbon)

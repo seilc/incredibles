@@ -72,7 +72,6 @@ public:
         U32 typeHash;
         xVec3 pos;
     };
-
     static void SceneSetup();
     static void ResetAll();
     static void InitDynamic(xBase& obj, xDynAsset& asset, size_t asset_size);
@@ -88,7 +87,6 @@ public:
     static bool DistanceCull(xVec3& pos, F32& distanceFadeAlpha);
     static zPickup* PickupsBegin();
     static zPickup* PickupsEnd();
-
     void Init(InstanceAsset& asset_);
     void Reset();
     void EventCB(xBase*, U32 toEvent, const F32*, xBase*, U32);

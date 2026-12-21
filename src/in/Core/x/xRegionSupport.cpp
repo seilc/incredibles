@@ -34,7 +34,6 @@ char* region_array[eRegionCount] = {
 bool xRegionCodeIsValid(const char* pszRegionCode)
 {
     bool bRegionOk = false;
-
     for (xRegion iRegion = eRegionUS; iRegion < eRegionCount; iRegion = (xRegion)(iRegion + 1)) {
 #if IN_JUL19
         if (stricmp(apszRegionCode[iRegion], pszRegionCode) == 0) {
@@ -45,6 +44,5 @@ bool xRegionCodeIsValid(const char* pszRegionCode)
             break;
         }
     }
-
     return bRegionOk;
 }

@@ -545,7 +545,6 @@ s32 ROMFont::DrawString(S32 x, S32 y, char* string)
     s32 xLetter = x;
 #endif
     s32 width;
-
     while (*string) {
 #if IN_JUL19
         string = OSGetFontTexture(string, &image, &cellX, &cellY, &width);
@@ -573,7 +572,6 @@ s32 ROMFont::GetWidth(char* string)
     s32 cellX, cellY;
 #endif
     s32 width;
-
     while (*string) {
 #if IN_JUL19
         string = OSGetFontTexture(string, &image, &cellX, &cellY, &width);
@@ -593,7 +591,6 @@ void ROMFont::DrawTextBox(S32 x, S32 y, S32 width, S32 height, char* string)
     char tempChars[256];
     s32 currentX, currentY, widthOfSpace;
     S32 wordWidth;
-
     if (!string) {
         return;
     }

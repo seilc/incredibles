@@ -14,7 +14,6 @@ inline bool zReactiveIsReactive(zEntSimpleObj& ent)
 {
     return ent.sflags >> 9 & 1;
 }
-
 inline bool zReactiveIsReactive(xEnt& ent)
 {
     if (ent.baseType != eBaseTypeStatic)

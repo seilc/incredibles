@@ -148,12 +148,10 @@ inline U32 xEntMotionIsStopped(const xEntMotion* motion)
 {
     return (motion->ent_motion_flags & k_XENTMOTION_STOPPED) != 0;
 }
-
 inline void xEntMotionStop(xEntMotion* motion)
 {
     motion->ent_motion_flags |= k_XENTMOTION_STOPPED;
 }
-
 inline void xEntMotionRun(xEntMotion* motion)
 {
     motion->ent_motion_flags &= (U16)~k_XENTMOTION_STOPPED;
@@ -163,27 +161,22 @@ inline U32 xEntERIsExtending(const xEntMotion* motion)
 {
     return motion->t < motion->er.et;
 }
-
 inline U32 xEntERIsExtended(const xEntMotion* motion)
 {
     return motion->t >= motion->er.et && motion->t < motion->er.brt;
 }
-
 inline U32 xEntERIsRetracting(const xEntMotion* motion)
 {
     return motion->t >= motion->er.brt && motion->t < motion->er.ert;
 }
-
 inline U32 xEntERIsRetracted(const xEntMotion* motion)
 {
     return motion->t >= motion->er.ert;
 }
-
 inline F32 xEntMPGetSpeed(const xEntMotion* motion)
 {
     return motion->mp.speed_data.speed;
 }
-
 inline F32 xEntSplineGetSpeed(const xEntMotion* motion)
 {
     return motion->spl.speed_data.speed;
@@ -196,7 +189,6 @@ inline F32 xEntMotionGetSpeed(const xEntMotion* motion)
     else
         return xEntSplineGetSpeed(motion);
 }
-
 inline void xEntMPSetSpeed(xEntMotion* motion, F32 speed)
 {
     motion->mp.speed_data.speed = MAX(0.0f, speed);
@@ -230,7 +222,6 @@ inline void xEntSplineSetSpeed(xEntMotion* motion, F32 speed)
     if (speed * motion->spl.speed_data.speed < 0.0f) {
         motion->spl.arrived = false;
     }
-
     motion->spl.speed_data.speed = speed;
 }
 

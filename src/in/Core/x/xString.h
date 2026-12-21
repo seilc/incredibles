@@ -65,13 +65,11 @@ inline char* trim_ws(char* text)
 {
     while (is_ws(*text))
         text++;
-
     char* tail = text;
     for (char* s = text; *s; s++) {
         if (!is_ws(*s))
             tail = s + 1;
     }
-
     *tail = '\0';
     return text;
 }

@@ -73,7 +73,6 @@ static void _zMusicStop(U32 uWhichSlot)
     if (sMusicTrack[uWhichSlot].sndHandle != XSNDMGR_INVALID_SND_HANDLE) {
         xSndMgrStop(sMusicTrack[uWhichSlot].sndHandle);
     }
-
     sMusicTrack[uWhichSlot].sndAssetID = 0;
 }
 
@@ -137,7 +136,6 @@ void zMusicUpdate(F32)
     else if (!xSndMgrIsPlaying(sMusicTrack[0].sndHandle)) {
         sMusicTrack[0].sndHandle = XSNDMGR_INVALID_SND_HANDLE;
     }
-
     F32 fNowTime = iTimeGetGame();
 
     for (U32 i = 0; i < sSimulTracks; i++) {
@@ -250,7 +248,6 @@ static U32 _zMusicCrossFade(F32, F32, F32 fNewVolume, F32 fNewVolTime, U32 newTr
                 nFadeInSlot = j;
                 break;
             }
-
             if (sMusicTrack[j].volume < sMusicTrack[nFadeInSlot].targetVolume) {
                 nFadeInSlot = j;
             }

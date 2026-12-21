@@ -43,7 +43,6 @@ void XOrdInsert(st_XORDEREDARRAY* array, void* elt, XOrdCompareCallback compare)
 {
     if (array->cnt < array->max) {
         array->cnt++;
-
         for (S32 i = array->cnt - 1; i > 0; i--) {
             if (compare(array->list[i - 1], elt) <= 0) {
                 array->list[i] = elt;

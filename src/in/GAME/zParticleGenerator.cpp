@@ -83,7 +83,6 @@ S32 compare_generator_systems_function(const void* e1, const void* e2)
 void sort_generators()
 {
     qsort(generators, generators_used, sizeof(zParticleGenerator*), compare_generator_systems_function);
-
     zParticleSystem** sys = systems;
     zParticleSystem** end_sys = sys + zParticleAsset::MAX_SYSTEM;
     zParticleGenerator** first_gen = generators;
@@ -132,7 +131,6 @@ void create_generators()
         if (*gen)
             gen++;
     }
-
     generators_used = gen - generators;
     sort_generators();
 }

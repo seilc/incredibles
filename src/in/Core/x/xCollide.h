@@ -54,7 +54,6 @@ inline void xParabolaEvalPos(const xParabola* p, xVec3* pos, F32 time)
     xVec3AddScaled(pos, &p->initVel, time);
     pos->y -= 0.5f * p->gravity * time * time;
 }
-
 inline void xParabolaEvalVel(const xParabola* p, xVec3* vel, F32 time)
 {
     xVec3Copy(vel, &p->initVel);
@@ -120,7 +119,6 @@ inline bool xSphereHitsSphere(const xVec3& sc, F32 sr, const xVec3& cc, F32 cr)
 {
     return (cc - sc).length2() <= (sr + cr) * (sr + cr);
 }
-
 inline bool xSphereHitsSphere(const xSphere& a, const xSphere& b)
 {
     return xSphereHitsSphere(a.center, a.r, b.center, b.r);
@@ -137,7 +135,6 @@ inline bool xSphereHitsOBB(const xVec3& c, F32 r, const xBox& b, const xMat4x3& 
     xMat4x3Tolocal(&v, &mat, &c);
     return xSphereHitsBox(v, r, b);
 }
-
 inline bool xSphereHitsOBB(const xSphere& s, const xBox& b, const xMat4x3& mat)
 {
     return xSphereHitsOBB(s.center, s.r, b, mat);

@@ -22,7 +22,6 @@ void xBoundUpdate(xBound* b)
         xBoxCenter(&b->box.center, &b->box.box);
         xMat4x3Toworld(&b->box.center, b->mat, &b->box.center);
     }
-
     if (b->type != k_XBOUNDTYPE_NONE) {
         xQuickCullForBound(&b->qcd, b);
     }
@@ -162,16 +161,13 @@ static void xBoundOBBIsectRay(const xBox* b, const xMat4x3* m, const xRay3* r, x
     xVec3NormalizeMacro(&mnormal.up, &m->up, &scale.y);
     xVec3NormalizeMacro(&mnormal.at, &m->at, &scale.z);
     mnormal.pos = m->pos;
-
     sbox.upper.x = b->upper.x * scale.x, sbox.upper.y = b->upper.y * scale.y, sbox.upper.z = b->upper.z * scale.z;
     sbox.lower.x = b->lower.x * scale.x, sbox.lower.y = b->lower.y * scale.y, sbox.lower.z = b->lower.z * scale.z;
-
     xMat4x3Tolocal(&xfr.origin, &mnormal, &r->origin);
     xMat3x3Tolocal(&xfr.dir, &mnormal, &r->dir);
     xfr.min_t = r->min_t;
     xfr.max_t = r->max_t;
     xfr.flags = r->flags;
-
     iBoxIsectRay(&sbox, &xfr, isect);
 }
 
@@ -293,7 +289,6 @@ bool xOBBHitsBound(const xBox& box, const xMat4x3& mat, const xBound& b)
         return false;
     }
 }
-
 void xBoundGetCenter(const xBound* b, xVec3* center)
 {
     switch (b->type) {

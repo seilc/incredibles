@@ -210,7 +210,6 @@ void iPadStartRumble(xPad* pad, F32 intensity)
             sPadDeltaLevel[pad->port] = 3600.0 * (0.05 + intensity);
             sPadMotor[pad->port] = PAD_MOTOR_RUMBLE;
         }
-
         PADControlMotor(pad->port, sPadMotor[pad->port]);
     }
 }

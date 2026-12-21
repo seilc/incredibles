@@ -49,7 +49,6 @@ void zCombatSystemUpdate(F32 dt)
         combat->PostUpdate(ent, dt);
     }
 }
-
 void zCombatSystemRenderEffects()
 {
     if (currentCombat == 0) {

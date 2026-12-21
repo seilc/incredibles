@@ -83,7 +83,6 @@ struct zCamWidget : xCam
         if (end_time <= 0.0f) {
             return;
         }
-
         time += dt;
 
         refresh_end_mat();
@@ -112,7 +111,6 @@ struct zCamWidget : xCam
         this->asset = asset;
         this->target_ent = target_ent;
         end_time = time > 0.0f ? time : asset->trans_time;
-
         this->time = 0.0f;
         last_s = 0.0f;
         refresh_end_mat();
@@ -137,7 +135,6 @@ struct zCamWidget : xCam
 
             xMat3x3LookVec(&end_mat, &at);
         }
-
         end_mat.pos = asset->pos;
         xQuatFromMat(&end_dir, &end_mat);
     }
@@ -148,7 +145,6 @@ struct zCamWidget : xCam
             finish_transition();
             return;
         }
-
         start_fov = fov;
         start_loc = coord.cart;
         start_dir = orient.quat;
@@ -173,7 +169,6 @@ void activate_camera(const xCamAsset& a, xEnt* ent)
         zCamAdd(*widget_cam, true);
         activated = true;
     }
-
     widget_cam->transition(&a, 0.0f, ent);
     debug_update();
 }
@@ -275,7 +270,6 @@ void zStaticCameraAsset_EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBas
 {
     const zStaticCameraObject& cam = *(zStaticCameraObject*)to;
     const zStaticCameraAsset& asset = *cam.asset;
-
     switch (toEvent) {
     case eEventStaticCameraStart:
         static_cam_asset.pos.assign(asset.x, asset.y, asset.z);

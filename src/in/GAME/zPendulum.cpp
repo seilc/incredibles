@@ -66,23 +66,18 @@ void zPendulum_Reset(zPendulum* pend, xScene* sc)
     pend->lt = 0.0f;
     pend->q1t = 1.0f - aspen->phase / (2.0f * M_PI);
     pend->q3t = 0.5f - aspen->phase / (2.0f * M_PI);
-
     if (pend->q1t <= 0.0f) {
         pend->q1t += 1.0f;
     }
-
     if (pend->q1t > 1.0f) {
         pend->q1t -= 1.0f;
     }
-
     if (pend->q3t <= 0.0f) {
         pend->q3t += 1.0f;
     }
-
     if (pend->q3t > 1.0f) {
         pend->q3t -= 1.0f;
     }
-
     pend->q1t *= aspen->period;
     pend->q3t *= aspen->period;
 }
@@ -96,13 +91,11 @@ void zPendulum_Update(zPendulum* pend, xScene* sc, F32 dt)
     if (t < pend->lt) {
         t += aspen->period;
     }
-
     if (pend->lt <= pend->q1t && t > pend->q1t) {
         zEntEvent(pend, eEventSwoosh);
     } else if (pend->lt <= pend->q3t && t > pend->q3t) {
         zEntEvent(pend, eEventSwoosh);
     }
-
     pend->lt = pend->motion.t;
 }
 
@@ -162,7 +155,6 @@ void zPendulumEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*
     case eEventCameraCollideOn:
         zCollGeom_CamEnable(pend);
         break;
-
     case eEventCameraCollideOff:
         zCollGeom_CamDisable(pend);
         break;

@@ -25,7 +25,6 @@ void zPlayerUpdate(xEnt* ent, xScene* sc, F32 dt)
         if (player->Get_cutsceneReady()) {
             return;
         }
-
         player->Set_cutsceneReady();
     } else {
         player->Clear_cutsceneReady();

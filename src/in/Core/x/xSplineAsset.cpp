@@ -22,13 +22,11 @@ F32 NURBS::approximate_length(S32 divisions)
 
     return length;
 }
-
 S32 NURBS::find_span(F32 u)
 {
     if (u == knot[n + 1]) {
         return n;
     }
-
     S32 low = p;
     S32 high = n + 1;
     S32 mid = (low + high) / 2;
@@ -52,7 +50,6 @@ S32 NURBS::find_span(F32 u)
 
     return mid;
 }
-
 void NURBS::find_basis_functions(F32 u, S32 i, F32* N)
 {
     N[0] = 1.0f;
@@ -70,7 +67,6 @@ void NURBS::find_basis_functions(F32 u, S32 i, F32* N)
         N[j] = saved;
     }
 }
-
 void NURBS::find_derivative_basis_functions(F32 u, S32 i, S32 order, F32 ders[5][5])
 {
     // My brain hurts.
@@ -142,12 +138,10 @@ void NURBS::find_derivative_basis_functions(F32 u, S32 i, S32 order, F32 ders[5]
         r *= p - k;
     }
 }
-
 F32 NURBS::start()
 {
     return knot[p];
 }
-
 F32 NURBS::end()
 {
     return knot[n + 1];
@@ -257,7 +251,6 @@ xVec3 NURBS::project_point(const xVec3& point, F32* u, F32* distance, F32 guess)
             curve_point.y - point.y,
             curve_point.z - point.z
         };
-
         xVec3 curve_tangent;
         evaluate(guess, 1, curve_tangent);
 

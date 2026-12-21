@@ -264,7 +264,6 @@ namespace {
     void render_uvmap(RwCamera*);
 
 }
-
 void xScreenWarp::scene_enter()
 {
     uvmap_uscale = 1.0f;
@@ -371,7 +370,6 @@ warper* xScreenWarp::emit(const xVec3& loc, F32 radius, F32 duration, type_enum 
     if (warp_stack == NULL) {
         return NULL;
     }
-
     warper* warp = create_warp(radius, duration, type, intensity, freq, flags);
 
     if (warp->flags & FLAG_1)
@@ -430,7 +428,6 @@ namespace {
     {
         const F32 randumag = tweak::warble::mag / 16.0f;
         const F32 randvmag = tweak::warble::mag / 16.0f;
-
         F32 random_u, random_v;
         if (warp.flags & FLAG_INFINITE) {
             random_u = base_intensity * randumag;
@@ -591,7 +588,6 @@ namespace {
 
         S32 istart, iend, jstart, jend;
         get_uvmap_range(istart, iend, jstart, jend, loc.x, loc.y, radius);
-
         F32 dthetax = tweak::heat::dthetax / 16.0f;
         F32 dthetay = tweak::heat::dthetay / 16.0f;
         const F32 dxcos0 = tweak::heat::dxcos0;
@@ -624,7 +620,6 @@ namespace {
                 if (dist2 < 1.0f) {
                     uv->x += (1.0f - dist2) * sin0;
                 }
-
                 tempcos = cos0;
                 cos0 = dycos0 * cos0 - dysin0 * sin0;
                 sin0 = dycos0 * sin0 + dysin0 * tempcos;
@@ -712,7 +707,6 @@ namespace {
         GXSetProjection(mProjection, GX_ORTHOGRAPHIC);
 
         GXSetCurrentMtx(GX_PNMTX0);
-
         Mtx44 mIdentity;
         MTXIdentity(mIdentity);
         GXLoadPosMtxImm(mIdentity, GX_PNMTX0);

@@ -30,7 +30,6 @@ void xBaseLoad(xBase* ent, xSerial* s)
     S32 b = 0;
 
     s->Read_b1(&b);
-
     if (b)
         xBaseEnable(ent);
     else

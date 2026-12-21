@@ -184,7 +184,6 @@ void zPickup::TryBeGrabbedAll()
             }
 #if !IN_JUL19
         }
-
         it = extras;
         end = it + extras_used;
 #endif
@@ -333,7 +332,6 @@ void zPickup::RenderAll()
     zPickup* it = PickupsBegin(), *end = PickupsEnd();
     for (S32 i = 0; i < 2; i++) {
         for (; it != end; it++) it->Render();
-
         it = extras;
         end = it + extras_used;
     }
@@ -462,7 +460,6 @@ void zPickup::UpdateFlyToInterfaceAll(F32 dt)
             }
 #if !IN_JUL19
         }
-
         it = extras;
         end = it + extras_used;
 #endif
@@ -504,7 +501,6 @@ void zPickup::UpdateAll(F32 dt)
     zPickup* it = PickupsBegin(), *end = PickupsEnd();
     for (S32 i = 0; i < 2; i++) {
         for (; it != end; it++) it->Update(dt);
-
         it = extras;
         end = it + extras_used;
     }

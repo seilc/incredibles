@@ -182,7 +182,6 @@ void zGameExtras_SceneReset()
     if (!g_enableGameExtras) {
         return;
     }
-
     EGGItem* egg_next = g_eggBasket;
 
     while (egg_next->fun_check) {

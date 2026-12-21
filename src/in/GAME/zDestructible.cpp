@@ -148,9 +148,7 @@ void SwapModelThroughState(xEnt* ent, zDestructibleState* state, zDestructible* 
 #endif
     }
 }
-
 F32 DOBJ_STD_BOUND_VAR = 0.5f;
-
 void zDestructible_Launch(xEnt* ent, xVec3& direction)
 {
     xVec3 vec;
@@ -270,7 +268,6 @@ void zDestructibleAsset_Reset(zDestructible*& dest, xEnt* ent)
     if (!dest) {
         return;
     }
-
     if (!dest->asset) {
         return;
     }
@@ -356,7 +353,8 @@ void zDestructibleAsset_Reset(zDestructible*& dest, xEnt* ent)
         if (d_states->rumbleIDhit)
             dest->dstates[i].rumbleHit = (xRumble::sphericalEmitter*)zSceneFindObject(d_states->rumbleIDhit);
         if (d_states->rumbleIDswitch) {
-            dest->dstates[i].rumbleSwitch = (xRumble::sphericalEmitter*)zSceneFindObject(d_states->rumbleIDswitch);
+            dest->dstates[i].rumbleSwitch = (xRumble::sphericalEmitter*)zSceneFindObject(
+                d_states->rumbleIDswitch);
         }
 
         xDestructibleAssetNextState(d_states, ds_state_anim_list);
@@ -465,7 +463,6 @@ static void zDestructible_Swap(xEnt* ent, zDestructible* dest, xVec3& initial_ve
     if (dest->has_animation) {
         zDestructible_SwapAnimations(ent, dest);
     }
-
     if (state->rumbleHit && state->rumbleHit->pAsset) {
         state->rumbleHit->pAsset->position = ent->frame->mat.pos;
         zEntEvent(state->rumbleHit, eEventStartRumbleEffect, globals.currentActivePad);
@@ -526,7 +523,6 @@ static void zDestructible_StopAllIdleSounds(xEnt* ent, zDestructible* dest)
     if (dest->sh_handle_idle != XSNDMGR_INVALID_SND_HANDLE) {
         xSndMgrStop(dest->sh_handle_idle);
     }
-
     for (U32 i = 0; i < dest->nstates; i++) {
         if (dest->dstates[i].sh_handle_idle != XSNDMGR_INVALID_SND_HANDLE)
             xSndMgrStop(dest->dstates[i].sh_handle_idle);
@@ -542,7 +538,6 @@ static void zDestructible_StartSounds(xEnt* ent, zDestructible* dest)
         dest->dstates[dest->curstateidx].sh_handle_idle = xSndMgrPlay(dest->dstates[dest->curstateidx].sg_handle_idle, xSnd_FOLLOW, &ent->frame->mat.pos, NULL, ent);
 #if !IN_JUL19
     }
-
     if (dest->dstates[dest->curstateidx].sh_handle_hit == XSNDMGR_INVALID_SND_HANDLE) {
 #endif
         dest->dstates[dest->curstateidx].sh_handle_hit = xSndMgrPlay(dest->dstates[dest->curstateidx].sg_handle_hit, xSnd_FOLLOW, &ent->frame->mat.pos, NULL, ent);
@@ -620,7 +615,6 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
         if (!cstate->animList) {
             break;
         }
-
         S32 low = 1;
         S32 up = cstate->animList->nanimations;
         S32 idx = low + (S32)xrand_RandomInt32() % (up - low + 1);
@@ -659,7 +653,6 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
         if (dest->destroy_notify) {
             dest->destroy_notify(dest, dest->notify_context);
         }
-
         zDestructible_StopSounds(ent, dest);
 #if !IN_JUL19
         zDestructible_StopAllIdleSounds(ent, dest);
@@ -753,7 +746,6 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
         if (dest->sh_handle_idle == XSNDMGR_INVALID_SND_HANDLE) {
             dest->sh_handle_idle = xSndMgrPlay(dest->sg_handle_idle, 0, &ent->frame->mat.pos, NULL, ent);
         }
-
         zDestructible_StartSounds(ent, dest);
         break;
     case eEventInvisible:
@@ -772,7 +764,6 @@ void zDestructibleAsset_Update(xEnt* ent, zDestructible* dest, xScene* sc, F32 d
         if ((dest->behaviour & 0x8) && dest->hit_to_destroy_timer > 0.3f) {
             dest->behaviour = dest->behaviour & ~0x8;
         }
-
         dest->hit_to_destroy_timer += dt;
 
         if (dest->behaviour & 0x2) {
@@ -790,7 +781,6 @@ void zDestructibleAsset_Update(xEnt* ent, zDestructible* dest, xScene* sc, F32 d
         dest->timer += dt;
         if (dest->timer > dest->respawn_time) {
             dest->timer = 0.0f;
-
             zEntEvent(ent, ent, eEventCollisionOn);
             zEntEvent(ent, ent, eEventVisible);
             zEntEvent(ent, ent, eEventReset);

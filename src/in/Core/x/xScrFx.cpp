@@ -179,7 +179,6 @@ static U8 InterpCol(F32 t, U8 s, U8 d)
     F32 val = (F32)(d - s);
     val *= t;
     val += (F32)s;
-
     uval = (U8)val;
     return uval;
 }
@@ -231,7 +230,6 @@ static void xScrFxFadeUpdate(F32 seconds)
     mFade.current_color.b = InterpCol(percent, mFade.src.b, mFade.dest.b);
     mFade.current_color.a = InterpCol(percent, mFade.src.a, mFade.dest.a);
 }
-
 static void xScrFxFadeRender()
 {
     if (mFade.active) {
@@ -279,7 +277,6 @@ void xScrFxLetterbox(S32 enable)
     if (zMenuRunning()) {
         enable = FALSE;
     }
-
     if (enable) {
         mLetterboxTO = sLetterBoxSize;
 
@@ -340,17 +337,14 @@ void xScrFxDrawSafeArea()
 {
     RwVideoMode videoMode;
     RwEngineGetVideoModeInfo(&videoMode, RwEngineGetCurrentVideoMode());
-
     bool bHiDef = false;
     if (videoMode.flags & (rwVIDEOMODE_XBOX_WIDESCREEN | rwVIDEOMODE_XBOX_PROGRESSIVE)) {
         bHiDef = true;
     }
-
     F32 fSafeArea = 0.85f;
     if (bHiDef) {
         fSafeArea = 0.9f;
     }
-
     U32 screenWidth = videoMode.width;
     U32 screenHeight = videoMode.height;
     U32 safeX = screenWidth * fSafeArea;
@@ -401,7 +395,6 @@ void xScrFXGlareReset()
 {
     xScrFXGlareInit();
 }
-
 void xScrFXGlareDisable(S32 id)
 {
     sGlare[id].flags = 0;
@@ -640,7 +633,6 @@ void xScrFxDrawBox(F32 x1, F32 y1, F32 x2, F32 y2, U8 red, U8 green, U8 blue, U8
     RwIm2DVertexSetScreenZ(&v[1], oocameraNearClipPlane);
     RwIm2DVertexSetScreenZ(&v[2], oocameraNearClipPlane);
     RwIm2DVertexSetScreenZ(&v[3], oocameraNearClipPlane);
-
     RwIm2DVertexSetIntRGBA(&v[0], red, green, blue, alpha);
     RwIm2DVertexSetIntRGBA(&v[1], red, green, blue, alpha);
     RwIm2DVertexSetIntRGBA(&v[2], red, green, blue, alpha);
@@ -714,7 +706,6 @@ cameraFX sCameraFX[MAX_CAMERA_FX];
 static void xCameraFXInit()
 {
     memset(sCameraFX, 0, sizeof(sCameraFX));
-
     for (S32 i = 0; i < MAX_CAMERA_FX; i++) {
         sCameraFX[i].flags = 0;
     }
@@ -742,7 +733,6 @@ cameraFX* xCameraFXAlloc()
     }
     return NULL;
 }
-
 void xCameraFXZoomUpdate(cameraFX* f, F32 dt, const xMat4x3*, xMat4x3* m)
 {
     switch (f->zoom.mode) {
@@ -804,11 +794,9 @@ cameraFX* xCameraFXShake(F32 maxTime, F32 magnitude, F32 cycleMax, F32 rotate_ma
     if (!f) {
         return NULL;
     }
-
     f->type = eCameraFXShake;
     f->maxTime = maxTime;
     f->shake.magnitude = magnitude;
-
     if (shakeY) {
         f->shake.dir.x = 0.0f;
         f->shake.dir.y = 1.0f;
@@ -816,7 +804,6 @@ cameraFX* xCameraFXShake(F32 maxTime, F32 magnitude, F32 cycleMax, F32 rotate_ma
         f->shake.dir.x = 1.0f;
         f->shake.dir.y = 0.0f;
     }
-
     f->shake.cycleMax = cycleMax;
     f->shake.cycleTime = 0.0f;
     f->shake.dampen = 0.0f;
@@ -845,7 +832,6 @@ void xCameraFXShakeUpdate(cameraFX* f, F32 dt, const xMat4x3*, xMat4x3* m)
     if (f->maxTime != SHAKE_FOREVER) {
         scale = f->shake.dampenRate * (f->maxTime - f->elapsedTime);
     }
-
     F32 noise = 0.1f * (xurand() - 0.5f);
 
     if (f->shake.radius > 0.0f && f->shake.epicenterP) {
@@ -935,7 +921,6 @@ static S32 ObjRecurse(U32 assetID, void (*callback)(void*, U32, void*), void* da
     if (!assetID) {
         return 0;
     }
-
     S32 count = 0;
     xBase* base = zSceneFindObject(assetID);
     if (base) {
@@ -951,7 +936,6 @@ static S32 ObjRecurse(U32 assetID, void (*callback)(void*, U32, void*), void* da
             if (callback) {
                 callback(base, 0, data);
             }
-
             count++;
         }
     } else {
@@ -1058,7 +1042,6 @@ static void LensFlareSourceCB(void* obj, U32 type, void* data)
                     RwInt32 width = RwRasterGetWidth(raster);
                     RwInt32 height = RwRasterGetHeight(raster);
                     RwRaster* newRaster;
-
                     RwImage* image = RwImageCreate(width, height, 32);
                     RwImageAllocatePixels(image);
                     RwImageSetFromRaster(image, raster);
@@ -1108,7 +1091,8 @@ void xScrFxLensFlare_SceneEnter()
         xDynAsset* dyn = (xDynAsset*)xSTFindAssetByType('DYNA', i, NULL);
         if (dyn->type == HASH_effect_Lens_Flare_Source) {
             if (dyn->version != LENS_FLARE_SOURCE_VERSION) {
-                iprintf("WARNING:  skipping incompatible lens flare source %08X (%s)\n(version %d, current is %d)\n", dyn->id, xSTAssetName(dyn->id), dyn->version, LENS_FLARE_SOURCE_VERSION);
+                iprintf(
+                    "WARNING:  skipping incompatible lens flare source %08X (%s)\n(version %d, current is %d)\n", dyn->id, xSTAssetName(dyn->id), dyn->version, LENS_FLARE_SOURCE_VERSION);
             } else
                 numSources += ObjRecurse(((xScrFxLensFlareSourceAsset*)dyn)->object, NULL, NULL);
         }
@@ -1151,7 +1135,6 @@ static void xScrFxLensFlare_Add(const xVec3* pos, const xVec3* at, F32 intensity
         flare->flags |= 0x1;
         flare->at = *at;
     }
-
     flare->intensity = intensity;
     flare->source = source;
     sNumFlares++;
@@ -1327,9 +1310,7 @@ static void xScrFxLensFlare_RenderElements(RwRaster*, RwFrame* frame, U8 vCol, v
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
 }
-
 static S32 lfcmp(const void* a, const void* b); // UNUSED
-
 static void dumpFlare(iScrFxLensFlare* flare)
 {
 }
@@ -1373,7 +1354,6 @@ void xScrFxLensFlare_Render(RwCamera* cam)
                 if (flare->dist2 >= sLensFlareParams->far_dist2) {
                     continue;
                 }
-
                 if (flare->dist2 > sLensFlareParams->near_dist2) {
                     intensity *= (sLensFlareParams->far_dist2 - flare->dist2) / (sLensFlareParams->far_dist2 - sLensFlareParams->near_dist2);
                 }
@@ -1397,10 +1377,8 @@ void xScrFxLensFlare_Render(RwCamera* cam)
             F32 outer = 1.25f * inner;
             inner = icos(inner);
             outer = icos(outer);
-
             if (dot < outer)
                 continue;
-
             if (dot >= outer && dot < inner) {
                 intensity *= (dot - outer) / (inner - outer);
             }

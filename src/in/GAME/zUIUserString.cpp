@@ -36,7 +36,6 @@ void zUIUserString::DoReset()
         length = strlen(initialText);
     }
 }
-
 void zUIUserString::DoHandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget,
                                   U32 toParamWidgetID)
 {

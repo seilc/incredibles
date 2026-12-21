@@ -107,7 +107,6 @@ struct ztextbox : xBase
     void refresh();
     void get_text(char* buffer, size_t buffer_size) const;
 };
-
 inline xColor convert(const ztextbox::asset_type::color_type& c)
 {
     xColor oc;

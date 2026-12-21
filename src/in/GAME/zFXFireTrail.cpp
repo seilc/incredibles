@@ -33,10 +33,8 @@ void fire_trail::setup()
 
     need_setup = true;
 }
-
 bool fire_trail::need_setup = true;
 S32 fire_trail::system_id;
-
 void fire_trail::scene_setup()
 {
     RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash("ExplosionFlash_Tan_64"));
@@ -59,13 +57,10 @@ void fire_trail::scene_setup()
 
     need_setup = false;
 }
-
 void fire_trail::add_tweaks(const char* prefix, config* fire)
 {
 }
-
-void fire_trail::emit(const xVec3& position, const xVec3& normal, F32& emit_remaining, const xVec3& velocity, F32 dt,
-                      xVec3*, config* cfg)
+void fire_trail::emit(const xVec3& position, const xVec3& normal, F32& emit_remaining, const xVec3& velocity, F32 dt, xVec3*, config* cfg)
 {
     if (need_setup) {
         scene_setup();

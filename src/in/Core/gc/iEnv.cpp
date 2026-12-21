@@ -117,7 +117,6 @@ void iBuildJSPBound(const xClumpCollBSPTree* colltree, xBox& box)
         }
     }
 }
-
 void iEnvLoadEnd(iEnv* env, S32 dataType)
 {
     if (dataType == 0) {

@@ -476,14 +476,17 @@ S32 xSerial_svgame_register(st_XSAVEGAME_DATA* sgctxt, en_SAVEGAME_MODE mode)
     xsd->flg_info &= ~1;
 
     if (mode == XSG_MODE_SAVE) {
-        xSGAddSaveClient(sgctxt, 'SVID', &g_xserdata, xSER_xsgclt_svinfo_ver, xSER_xsgclt_svproc_ver);
+        xSGAddSaveClient(sgctxt, 'SVID', &g_xserdata, xSER_xsgclt_svinfo_ver,
+                         xSER_xsgclt_svproc_ver);
 
         for (i = 0; i < xsd->cltlist.cnt; i++) {
             clt = (st_SERIAL_CLIENTINFO*)xsd->cltlist.list[i];
-            xSGAddSaveClient(sgctxt, clt->idtag, clt, xSER_xsgclt_svinfo_clt, xSER_xsgclt_svproc_clt);
+            xSGAddSaveClient(sgctxt, clt->idtag, clt, xSER_xsgclt_svinfo_clt,
+                             xSER_xsgclt_svproc_clt);
         }
 
-        xSGAddSaveClient(sgctxt, 'SFIL', &g_xserdata, xSER_xsgclt_svinfo_fill, xSER_xsgclt_svproc_fill);
+        xSGAddSaveClient(sgctxt, 'SFIL', &g_xserdata, xSER_xsgclt_svinfo_fill,
+                         xSER_xsgclt_svproc_fill);
     }
     else if (mode == XSG_MODE_LOAD) {
         xSGAddLoadClient(sgctxt, 'SVID', &g_xserdata, xSER_xsgclt_ldproc_ver);

@@ -173,7 +173,6 @@ void zCameraTweak_Save(zCameraTweak* tweak, xSerial* s)
 {
     xBaseSave(tweak, s);
 }
-
 void zCameraTweak_Load(zCameraTweak* tweak, xSerial* s)
 {
     xBaseLoad(tweak, s);
@@ -182,7 +181,6 @@ void zCameraTweak_Load(zCameraTweak* tweak, xSerial* s)
 void zCameraTweak_EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
 {
     zCameraTweak* tweak = (zCameraTweak*)to;
-
     switch (toEvent) {
     case eEventEnable:
         xBaseEnable(tweak);

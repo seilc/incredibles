@@ -38,7 +38,6 @@ void render_bk_tex_scale(const ztextbox& e)
     RwReal rcz = 1.0f / RwCameraGetNearClipPlane(RwCameraGetCurrentCamera());
     RwReal nsz = RwIm2DGetNearScreenZ();
     xfont::set_render_state(e.bgtex);
-
     RwIm2DVertex vert[6];
     basic_rect<F32> r = e.tb.font.clip;
     r.scale(FB_XRES, FB_YRES);
@@ -55,14 +54,12 @@ void render_bk_tex_scale(const ztextbox& e)
 void render_bk_tex_wrap(const ztextbox&)
 {
 }
-
 void render_bk_by_pieces(const ztextbox& e)
 {
     xColor color = convert(e.asset->backdrop.color);
     RwReal rcz = 1.0f / RwCameraGetNearClipPlane(RwCameraGetCurrentCamera());
     RwReal nsz = RwIm2DGetNearScreenZ();
     xfont::set_render_state(e.bgtex);
-
     basic_rect<F32> r = e.tb.font.clip;
     r.scale(FB_XRES, FB_YRES);
 
@@ -88,7 +85,6 @@ void render_bk_by_pieces(const ztextbox& e)
           1.0f - 2.0f * borderU, 1.0f },
         { r.x + r.w - borderX, r.y + r.h - borderY, borderX, borderY, 1.0f - borderU, 1.0f - borderV, 1.0f, 1.0f },
     };
-
     RwIm2DVertex vert[54];
     for (U32 i = 0; i < 9; i++) {
         set_vert(vert[i * 6 + 0], pieces[i].x, pieces[i].y, pieces[i].lu, pieces[i].lv, color, nsz, rcz);
@@ -96,8 +92,7 @@ void render_bk_by_pieces(const ztextbox& e)
         set_vert(vert[i * 6 + 2], pieces[i].x + pieces[i].w, pieces[i].y, pieces[i].hu, pieces[i].lv, color, nsz, rcz);
         vert[i * 6 + 3] = vert[i * 6 + 2];
         vert[i * 6 + 4] = vert[i * 6 + 1];
-        set_vert(vert[i * 6 + 5], pieces[i].x + pieces[i].w, pieces[i].y + pieces[i].h, pieces[i].hu, pieces[i].hv,
-                 color, nsz, rcz);
+        set_vert(vert[i * 6 + 5], pieces[i].x + pieces[i].w, pieces[i].y + pieces[i].h, pieces[i].hu, pieces[i].hv, color, nsz, rcz);
     }
 
     RwIm2DRenderPrimitive(rwPRIMTYPETRILIST, vert, 54);
@@ -346,11 +341,9 @@ void ztextbox::get_text(char* buffer, size_t buffer_size) const
             buffer += buffer_size - 1;
             break;
         }
-
         memcpy(buffer, s, len);
         buffer += len;
     }
-
     *buffer = '\0';
 }
 

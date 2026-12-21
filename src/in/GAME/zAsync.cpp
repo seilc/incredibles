@@ -101,7 +101,6 @@ void* RenderThread(void*)
             if (dt == 0.0f) {
                 dt = 0.0001f;
             }
-
             lastTime = curTime;
 
             RwRGBA bg = { 0, 0, 0, 0 };

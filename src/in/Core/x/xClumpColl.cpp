@@ -17,7 +17,6 @@ U32 xClumpColl_SetFilterFlags(U8 filterFlags, U8 allMask, U8 allEqual)
     xClumpColl_FilterFlagsAllEqual = allEqual;
     return previousFlags;
 }
-
 void xClumpColl_RestoreFilterFlags(U32 previousFlags)
 {
     xClumpColl_FilterFlags = previousFlags;
@@ -167,7 +166,6 @@ xClumpCollBSPTree* xClumpColl_StaticBufferInit(void* data, U32)
 
     tree->numBranchNodes = numBranchNodes;
     tree->numTriangles = numTriangles;
-
     return tree;
 }
 
@@ -217,7 +215,6 @@ xClumpCollBSPTree* xClumpColl_ForAllBoxLeafNodeIntersections(xClumpCollBSPTree* 
     node.type = tree->branchNodes ? 2 : 1;
     node.index = 0;
     nStack = 0;
-
     while (nStack >= 0) {
         if (node.type == 1) {
             xClumpCollBSPTriangle* tris = tree->triangles + node.index;
@@ -303,11 +300,13 @@ MACRO_STOP
             }
             else if (!((lStart.nInt ^ lEnd.nInt) & 0x80000000) && !((rStart.nInt ^ rEnd.nInt) & 0x80000000)) {
                 if (rStart.nInt < rEnd.nInt) {
-                    PUSH_NODE_INFO(branch->rightInfo & 3, branch->rightInfo >> 12, currLine.start, currLine.end);
+                    PUSH_NODE_INFO(branch->rightInfo & 3, branch->rightInfo >> 12, currLine.start,
+                                   currLine.end);
                     node.type = branch->leftInfo & 3;
                     node.index = branch->leftInfo >> 12;
                 } else {
-                    PUSH_NODE_INFO(branch->leftInfo & 3, branch->leftInfo >> 12, currLine.start, currLine.end);
+                    PUSH_NODE_INFO(branch->leftInfo & 3, branch->leftInfo >> 12, currLine.start,
+                                   currLine.end);
                     node.type = branch->rightInfo & 3;
                     node.index = branch->rightInfo >> 12;
                 }
@@ -315,15 +314,18 @@ MACRO_STOP
             else if (((lStart.nInt ^ lEnd.nInt) & 0x80000000) && (rStart.nInt >= 0 && rEnd.nInt >= 0)) {
                 RwV3d vTmp = { 0.0f, 0.0f, 0.0f };
 
-                xClumpCollLinePlaneIntersectMacro(&vTmp, &currLine, grad, branch->leftInfo & 0xC, branch->leftValue);
+                xClumpCollLinePlaneIntersectMacro(&vTmp, &currLine, grad, branch->leftInfo & 0xC,
+                                                  branch->leftValue);
 
                 if (lStart.nInt < 0) {
-                    PUSH_NODE_INFO(branch->rightInfo & 3, branch->rightInfo >> 12, currLine.start, currLine.end);
+                    PUSH_NODE_INFO(branch->rightInfo & 3, branch->rightInfo >> 12, currLine.start,
+                                   currLine.end);
                     node.type = branch->leftInfo & 3;
                     node.index = branch->leftInfo >> 12;
                     currLine.end = vTmp;
                 } else {
-                    PUSH_NODE_INFO(branch->leftInfo & 3, branch->leftInfo >> 12, vTmp, currLine.end);
+                    PUSH_NODE_INFO(branch->leftInfo & 3, branch->leftInfo >> 12, vTmp,
+                                   currLine.end);
                     node.type = branch->rightInfo & 3;
                     node.index = branch->rightInfo >> 12;
                 }
@@ -331,14 +333,17 @@ MACRO_STOP
             else if (((rStart.nInt ^ rEnd.nInt) & 0x80000000) && (lStart.nInt < 0 && lEnd.nInt < 0)) {
                 RwV3d vTmp = { 0.0f, 0.0f, 0.0f };
 
-                xClumpCollLinePlaneIntersectMacro(&vTmp, &currLine, grad, branch->leftInfo & 0xC, branch->rightValue);
+                xClumpCollLinePlaneIntersectMacro(&vTmp, &currLine, grad, branch->leftInfo & 0xC,
+                                                  branch->rightValue);
 
                 if (rStart.nInt < 0) {
-                    PUSH_NODE_INFO(branch->rightInfo & 3, branch->rightInfo >> 12, vTmp, currLine.end);
+                    PUSH_NODE_INFO(branch->rightInfo & 3, branch->rightInfo >> 12, vTmp,
+                                   currLine.end);
                     node.type = branch->leftInfo & 3;
                     node.index = branch->leftInfo >> 12;
                 } else {
-                    PUSH_NODE_INFO(branch->leftInfo & 3, branch->leftInfo >> 12, currLine.start, currLine.end);
+                    PUSH_NODE_INFO(branch->leftInfo & 3, branch->leftInfo >> 12, currLine.start,
+                                   currLine.end);
                     node.type = branch->rightInfo & 3;
                     node.index = branch->rightInfo >> 12;
                     currLine.end = vTmp;
@@ -346,16 +351,20 @@ MACRO_STOP
             } else {
                 RwV3d vLeft = { 0.0f, 0.0f, 0.0f }, vRight = { 0.0f, 0.0f, 0.0f };
 
-                xClumpCollLinePlaneIntersectMacro(&vLeft, &currLine, grad, branch->leftInfo & 0xC, branch->leftValue);
-                xClumpCollLinePlaneIntersectMacro(&vRight, &currLine, grad, branch->leftInfo & 0xC, branch->rightValue);
+                xClumpCollLinePlaneIntersectMacro(&vLeft, &currLine, grad, branch->leftInfo & 0xC,
+                                                  branch->leftValue);
+                xClumpCollLinePlaneIntersectMacro(&vRight, &currLine, grad, branch->leftInfo & 0xC,
+                                                  branch->rightValue);
 
                 if (lStart.nInt < 0) {
-                    PUSH_NODE_INFO(branch->rightInfo & 3, branch->rightInfo >> 12, vRight, currLine.end);
+                    PUSH_NODE_INFO(branch->rightInfo & 3, branch->rightInfo >> 12, vRight,
+                                   currLine.end);
                     node.type = branch->leftInfo & 3;
                     node.index = branch->leftInfo >> 12;
                     currLine.end = vLeft;
                 } else {
-                    PUSH_NODE_INFO(branch->leftInfo & 3, branch->leftInfo >> 12, vLeft, currLine.end);
+                    PUSH_NODE_INFO(branch->leftInfo & 3, branch->leftInfo >> 12, vLeft,
+                                   currLine.end);
                     node.type = branch->rightInfo & 3;
                     node.index = branch->rightInfo >> 12;
                     currLine.end = vRight;
@@ -372,7 +381,6 @@ xClumpCollBSPTree* xClumpColl_ForAllCapsuleLeafNodeIntersections(xClumpCollBSPTr
     S32 nStack;
     nodeInfo nodeStack[33], node;
     RwLine lineStack[33], currLine;
-
     radius += 1.0f;
 
     node.type = tree->branchNodes ? 2 : 1;
@@ -423,11 +431,13 @@ MACRO_STOP
             }
             else if (!((lStart.nInt ^ lEnd.nInt) & 0x80000000) && !((rStart.nInt ^ rEnd.nInt) & 0x80000000)) {
                 if (rStart.nInt < rEnd.nInt) {
-                    PUSH_NODE_INFO(branch->rightInfo & 3, branch->rightInfo >> 12, currLine.start, currLine.end);
+                    PUSH_NODE_INFO(branch->rightInfo & 3, branch->rightInfo >> 12, currLine.start,
+                                   currLine.end);
                     node.type = branch->leftInfo & 3;
                     node.index = branch->leftInfo >> 12;
                 } else {
-                    PUSH_NODE_INFO(branch->leftInfo & 3, branch->leftInfo >> 12, currLine.start, currLine.end);
+                    PUSH_NODE_INFO(branch->leftInfo & 3, branch->leftInfo >> 12, currLine.start,
+                                   currLine.end);
                     node.type = branch->rightInfo & 3;
                     node.index = branch->rightInfo >> 12;
                 }
@@ -435,15 +445,18 @@ MACRO_STOP
             else if (((lStart.nInt ^ lEnd.nInt) & 0x80000000) && (rStart.nInt >= 0 && rEnd.nInt >= 0)) {
                 RwV3d vTmp = { 0.0f, 0.0f, 0.0f };
 
-                xClumpCollLinePlaneIntersectMacro(&vTmp, &currLine, grad, branch->leftInfo & 0xC, branch->leftValue);
+                xClumpCollLinePlaneIntersectMacro(&vTmp, &currLine, grad, branch->leftInfo & 0xC,
+                                                  branch->leftValue);
 
                 if (lStart.nInt < 0) {
-                    PUSH_NODE_INFO(branch->rightInfo & 3, branch->rightInfo >> 12, currLine.start, currLine.end);
+                    PUSH_NODE_INFO(branch->rightInfo & 3, branch->rightInfo >> 12, currLine.start,
+                                   currLine.end);
                     node.type = branch->leftInfo & 3;
                     node.index = branch->leftInfo >> 12;
                     currLine.end = vTmp;
                 } else {
-                    PUSH_NODE_INFO(branch->leftInfo & 3, branch->leftInfo >> 12, vTmp, currLine.end);
+                    PUSH_NODE_INFO(branch->leftInfo & 3, branch->leftInfo >> 12, vTmp,
+                                   currLine.end);
                     node.type = branch->rightInfo & 3;
                     node.index = branch->rightInfo >> 12;
                 }
@@ -451,14 +464,17 @@ MACRO_STOP
             else if (((rStart.nInt ^ rEnd.nInt) & 0x80000000) && (lStart.nInt < 0 && lEnd.nInt < 0)) {
                 RwV3d vTmp = { 0.0f, 0.0f, 0.0f };
 
-                xClumpCollLinePlaneIntersectMacro(&vTmp, &currLine, grad, branch->leftInfo & 0xC, branch->rightValue);
+                xClumpCollLinePlaneIntersectMacro(&vTmp, &currLine, grad, branch->leftInfo & 0xC,
+                                                  branch->rightValue);
 
                 if (rStart.nInt < 0) {
-                    PUSH_NODE_INFO(branch->rightInfo & 3, branch->rightInfo >> 12, vTmp, currLine.end);
+                    PUSH_NODE_INFO(branch->rightInfo & 3, branch->rightInfo >> 12, vTmp,
+                                   currLine.end);
                     node.type = branch->leftInfo & 3;
                     node.index = branch->leftInfo >> 12;
                 } else {
-                    PUSH_NODE_INFO(branch->leftInfo & 3, branch->leftInfo >> 12, currLine.start, currLine.end);
+                    PUSH_NODE_INFO(branch->leftInfo & 3, branch->leftInfo >> 12, currLine.start,
+                                   currLine.end);
                     node.type = branch->rightInfo & 3;
                     node.index = branch->rightInfo >> 12;
                     currLine.end = vTmp;
@@ -466,16 +482,20 @@ MACRO_STOP
             } else {
                 RwV3d vLeft = { 0.0f, 0.0f, 0.0f }, vRight = { 0.0f, 0.0f, 0.0f };
 
-                xClumpCollLinePlaneIntersectMacro(&vLeft, &currLine, grad, branch->leftInfo & 0xC, branch->leftValue);
-                xClumpCollLinePlaneIntersectMacro(&vRight, &currLine, grad, branch->leftInfo & 0xC, branch->rightValue);
+                xClumpCollLinePlaneIntersectMacro(&vLeft, &currLine, grad, branch->leftInfo & 0xC,
+                                                  branch->leftValue);
+                xClumpCollLinePlaneIntersectMacro(&vRight, &currLine, grad, branch->leftInfo & 0xC,
+                                                  branch->rightValue);
 
                 if (lStart.nInt < 0) {
-                    PUSH_NODE_INFO(branch->rightInfo & 3, branch->rightInfo >> 12, vRight, currLine.end);
+                    PUSH_NODE_INFO(branch->rightInfo & 3, branch->rightInfo >> 12, vRight,
+                                   currLine.end);
                     node.type = branch->leftInfo & 3;
                     node.index = branch->leftInfo >> 12;
                     currLine.end = vLeft;
                 } else {
-                    PUSH_NODE_INFO(branch->leftInfo & 3, branch->leftInfo >> 12, vLeft, currLine.end);
+                    PUSH_NODE_INFO(branch->leftInfo & 3, branch->leftInfo >> 12, vLeft,
+                                   currLine.end);
                     node.type = branch->rightInfo & 3;
                     node.index = branch->rightInfo >> 12;
                     currLine.end = vRight;
@@ -507,7 +527,8 @@ static S32 LeafNodeLinePolyIntersect(xClumpCollBSPTriangle* triangles, void* dat
                 v2 = triangles->v.p + 2;
             }
 
-            xClumpCollLineTriangleIntersectMacro(result, &isData->start, &isData->delta, v0, v1, v2, &distance);
+            xClumpCollLineTriangleIntersectMacro(result, &isData->start, &isData->delta, v0, v1, v2,
+                                                 &distance);
 
             if (result) {
                 RpCollisionTriangle collisionTri;
@@ -518,7 +539,8 @@ static S32 LeafNodeLinePolyIntersect(xClumpCollBSPTriangle* triangles, void* dat
                 collisionTri.vertices[1] = v1;
                 collisionTri.vertices[2] = v2;
 
-                xClumpCollTriangleNormalMacro(&collisionTri.normal, collisionTri.vertices[0], collisionTri.vertices[1], collisionTri.vertices[2]);
+                xClumpCollTriangleNormalMacro(&collisionTri.normal, collisionTri.vertices[0],
+                                              collisionTri.vertices[1], collisionTri.vertices[2]);
 
                 if (!cbParam->u.worldCB(cbParam->intersection, NULL, &collisionTri, distance, cbParam->data)) {
                     return FALSE;
@@ -630,7 +652,8 @@ xClumpCollBSPTree* xClumpColl_ForAllIntersections(xClumpCollBSPTree* tree, RpInt
 
         xClumpCollV3dGradientMacro(&isData.grad, &isData.delta);
 
-        xClumpColl_ForAllLineLeafNodeIntersections(tree, line, &isData.grad, LeafNodeLinePolyIntersect, &isData);
+        xClumpColl_ForAllLineLeafNodeIntersections(tree, line, &isData.grad,
+                                                   LeafNodeLinePolyIntersect, &isData);
 
         return tree;
     }
@@ -638,7 +661,8 @@ xClumpCollBSPTree* xClumpColl_ForAllIntersections(xClumpCollBSPTree* tree, RpInt
         PolyTestParam isData;
         TestSphere testSphere;
 
-        xClumpCollSphereBBoxMacro(&isData.bbox, &intersection->t.sphere.center, intersection->t.sphere.radius);
+        xClumpCollSphereBBoxMacro(&isData.bbox, &intersection->t.sphere.center,
+                                  intersection->t.sphere.radius);
 
         testSphere.sphere = &intersection->t.sphere;
         testSphere.sphere->radius = MAX(EPSILON, testSphere.sphere->radius);
@@ -646,7 +670,8 @@ xClumpCollBSPTree* xClumpColl_ForAllIntersections(xClumpCollBSPTree* tree, RpInt
         isData.leafTestData = &testSphere;
         isData.cbParam = &cbParam;
 
-        xClumpColl_ForAllBoxLeafNodeIntersections(tree, &isData.bbox, LeafNodeSpherePolyIntersect, &isData);
+        xClumpColl_ForAllBoxLeafNodeIntersections(tree, &isData.bbox, LeafNodeSpherePolyIntersect,
+                                                  &isData);
 
         return tree;
     }
@@ -656,7 +681,8 @@ xClumpCollBSPTree* xClumpColl_ForAllIntersections(xClumpCollBSPTree* tree, RpInt
         isData.bbox = intersection->t.box;
         isData.cbParam = &cbParam;
 
-        xClumpColl_ForAllBoxLeafNodeIntersections(tree, &isData.bbox, LeafNodeBoxPolyIntersect, &isData);
+        xClumpColl_ForAllBoxLeafNodeIntersections(tree, &isData.bbox, LeafNodeBoxPolyIntersect,
+                                                  &isData);
 
         return tree;
     }

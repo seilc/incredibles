@@ -64,7 +64,6 @@ void zEntTriggerUpdate(zEntTrigger* trig, xScene* sc, F32 dt)
     if (!xBaseIsEnabled(trig)) {
         return;
     }
-
     xEntDriveUpdate(&trig->drive, sc, dt);
 
     U32 i;
@@ -136,7 +135,8 @@ void zEntTriggerUpdate(zEntTrigger* trig, xScene* sc, F32 dt)
             if (collide) {
                 if (link->srcEvent == eEventEnterEntity) {
                     linkNC->srcEvent = eEventEnterEntityFLAG;
-                    zEntEvent(trig, eEventEnterEntity, zSceneFindObject(link->dstAssetID), link->dstEvent, link->param, zSceneFindObject(link->paramWidgetAssetID), link->paramWidgetAssetID);
+                    zEntEvent(trig, eEventEnterEntity, zSceneFindObject(link->dstAssetID),
+                              link->dstEvent, link->param, zSceneFindObject(link->paramWidgetAssetID), link->paramWidgetAssetID);
                 }
 
                 if (link->srcEvent == eEventExitEntity) {
@@ -145,7 +145,8 @@ void zEntTriggerUpdate(zEntTrigger* trig, xScene* sc, F32 dt)
             } else {
                 if (link->srcEvent == eEventExitEntityFLAG) {
                     linkNC->srcEvent = eEventExitEntity;
-                    zEntEvent(trig, eEventExitEntity, zSceneFindObject(link->dstAssetID), link->dstEvent, link->param, zSceneFindObject(link->paramWidgetAssetID), link->paramWidgetAssetID);
+                    zEntEvent(trig, eEventExitEntity, zSceneFindObject(link->dstAssetID),
+                              link->dstEvent, link->param, zSceneFindObject(link->paramWidgetAssetID), link->paramWidgetAssetID);
                 }
 
                 if (link->srcEvent == eEventEnterEntityFLAG) {
@@ -153,7 +154,6 @@ void zEntTriggerUpdate(zEntTrigger* trig, xScene* sc, F32 dt)
                 }
             }
         }
-
         link++;
     }
 }
@@ -161,7 +161,6 @@ void zEntTriggerUpdate(zEntTrigger* trig, xScene* sc, F32 dt)
 void zEntTriggerEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32)
 {
     zEntTrigger* trig = (zEntTrigger*)to;
-
     switch (toEvent) {
     case eEventReset:
         zEntTriggerReset(trig);
@@ -200,7 +199,6 @@ void zEntTriggerLoad(zEntTrigger* ent, xSerial* s)
 void zEntTriggerReset(zEntTrigger* ent)
 {
     ent->entered = 0;
-
     zEntReset(ent);
 
     switch (ent->subType) {
@@ -208,7 +206,6 @@ void zEntTriggerReset(zEntTrigger* ent)
     {
         xTriggerAsset* tasset;
         xVec3 boxUpper, boxLower, center;
-
         xMat3x3Euler(&ent->frame->mat, &ent->asset->ang);
 
         tasset = (xTriggerAsset*)(ent->asset + 1);
@@ -230,7 +227,6 @@ bool zEntTriggerHitsSphere(const zEntTrigger& trig, const xSphere& o, const xVec
     if (!xBaseIsEnabled(&trig)) {
         return false;
     }
-
     const xTriggerAsset& asset = zEntTriggerAsset(trig);
     if ((asset.flags & eDirectionalTrigger) && dir.dot(asset.direction) <= 0.0f) {
         return false;

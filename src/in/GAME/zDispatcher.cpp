@@ -107,7 +107,6 @@ void zDispatcherParseINI(xIniFile* ini)
             worlds[i].prefix[1] = 'X';
         } else {
             strcpy(value, value_);
-
             char* ltok;
             char* tok = xStrTok(value, " ", &ltok);
             worlds[i].prefix[0] = tok[0];
@@ -120,7 +119,6 @@ void zDispatcherParseINI(xIniFile* ini)
                     worlds[i].tasks[j].id[1] = tok[1];
                     worlds[i].tasks[j].id[2] = tok[2];
                     worlds[i].tasks[j].id[3] = tok[3];
-
                     tok += 4;
                 } else {
                     worlds[i].tasks[j].id[0] = worlds[i].prefix[0];
@@ -233,7 +231,6 @@ static void ZDSP_instInit(st_ZDISPATCH_DATA* dspdata, xBaseAsset* bass)
     } else {
         dspdata->link = NULL;
     }
-
     ZDSP_readAsset(dspdata);
 }
 
@@ -413,7 +410,6 @@ static S32 ZDSP_doCommand(st_ZDISPATCH_DATA*, st_ZDISPATCH_CONTEXT* cmdCtxt)
     default:
         break;
     }
-
     return isok;
 }
 

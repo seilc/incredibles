@@ -60,12 +60,9 @@ void meter_widget::updater(F32 dt)
 
     if (inc_value == 0.0f)
         return;
-
     F32 old_value = value;
-
     value += inc_value * dt;
     inc_value += inc_accel * dt;
-
     if (xsignbit(inc_value)) {
         if (value <= end_value) {
             value = end_value;
@@ -84,7 +81,8 @@ void meter_widget::updater(F32 dt)
         if ((S32)value != (S32)old_value && res->sound.increment && ping_delay > tweak_min_ping_time) {
             F32 pitch = tweak_pitch_scale * inc_value;
             ping_delay = 0.0f;
-            pings.play(xSndMgrGetSoundGroup(res->sound.increment), 0, NULL, NULL, NULL, &pitch, NULL);
+            pings.play(xSndMgrGetSoundGroup(res->sound.increment), 0, NULL, NULL, NULL, &pitch,
+                       NULL);
         }
     }
 }

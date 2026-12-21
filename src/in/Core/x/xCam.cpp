@@ -266,7 +266,6 @@ void xCamGroup::set_primary(S32 index)
         primary = NULL;
         return;
     }
-
     primary = owned[index];
     primary->group = this;
     primary->mat = mat;
@@ -457,13 +456,11 @@ void xCamBlend::start()
         src->fov = fov;
         src->start();
     }
-
     if (!dst->started()) {
         dst->mat = mat;
         dst->fov = fov;
         dst->start();
     }
-
     cfg_common.priority = MAX(src->cfg_common.priority, dst->cfg_common.priority);
 
     coord_type = coord_table[src->coord_type][dst->coord_type];

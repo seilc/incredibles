@@ -98,7 +98,6 @@ void iAnimEvalSKB(iAnimSKBHeader* data, F32 time, U32 flags, xVec3* tran, xQuat*
         F32 scaley = data->Scale[1];
         F32 scalez = data->Scale[2];
         F32 time1, time2, lerp;
-
         for (i = 0; i < bcount; i++) {
             iAnimSKBKey* k = &keys[*offsets];
             offsets++;
@@ -316,7 +315,6 @@ S32 _iAnimSKBExtractTranslateAxis(iAnimSKBHeader* data, U32 bone, xVec3* tranArr
             tranArray++;
             tranFound++;
         }
-
         lastTime = currTime;
 
         for (j = 0; j < 3; j++) {

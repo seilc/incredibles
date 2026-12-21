@@ -16,7 +16,6 @@ namespace xhud {
 void text_widget::load(xBase& data, xDynAsset& asset, size_t asset_size)
 {
     init_base(data, asset, sizeof(widget_chunk));
-
     widget_chunk& wc = (widget_chunk&)data;
     new (&wc.w) text_widget((text_asset&)asset);
 }
@@ -40,11 +39,9 @@ void text_widget::setup()
         tb = xtextbox::create();
         return;
     }
-
     ztb->refresh();
     tb = ztb->tb;
     ztb->get_text(text, sizeof(text));
-
     if (ta.text != 0) {
         U32 len;
         const char* s = xTextFindString(ta.text, &len);
@@ -59,7 +56,6 @@ void text_widget::setup()
     rc.g = (U8)(tb.font.color.g / 255.0f);
     rc.b = (U8)(tb.font.color.b / 255.0f);
     rc.a = (U8)(tb.font.color.a / 255.0f);
-
     start_rc.r = rc.r;
     start_rc.g = rc.g;
     start_rc.b = rc.b;
@@ -99,15 +95,12 @@ bool text_widget::is(U32 id) const
 {
     return id == text_widget::type() || widget::is(id);
 }
-
 DECOMP_FORCEFLOAT(0.0f)
-
 void text_widget::update(F32 dt)
 {
     updater(dt);
 
     tb.set_text(text);
-
     tb.bounds.x = rc.loc.x;
     tb.bounds.y = rc.loc.y;
     tb.bounds.w = rc.size.x;
@@ -116,7 +109,6 @@ void text_widget::update(F32 dt)
 #if !IN_SEP12 && !IN_JUL19
     if (rc.size.x < 1.0f)
         tb.bounds.w = SCREEN_WIDTH * rc.size.x / FB_XRES;
-
     if (rc.size.y < 1.0f) {
         tb.bounds.h = SCREEN_HEIGHT * rc.size.y / FB_YRES;
     }
@@ -134,7 +126,6 @@ void text_widget::set_text(const char* intext)
 {
     size_t textchars = strlen(intext);
     size_t copychars = MIN(textchars, sizeof(text) - 1);
-
     memcpy(text, intext, copychars);
     text[copychars] = '\0';
 }

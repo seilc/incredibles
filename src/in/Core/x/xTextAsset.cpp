@@ -12,7 +12,6 @@ const char* xTextFindString(U32 key, U32* len)
 
     U32 size;
     xTextAsset* asset = (xTextAsset*)xSTFindAsset(key, &size);
-
     if (!asset) {
         return NULL;
     }

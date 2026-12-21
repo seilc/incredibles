@@ -65,14 +65,12 @@ bool xSubTitlesRender(U32 aid, F32 fTime)
     if (aid == 0 || !zVarEntryCB_SubtitlesOn(NULL)) {
         return false;
     }
-
     if (!m_pCurrentAsset || m_pCurrentAsset->id != aid) {
         m_pCurrentAsset = (xSubtitlesAsset*)xSTFindAsset(aid);
 #if !IN_JUL19
         m_uLastTimeKey = 0;
 #endif
     }
-
     if (!m_pCurrentAsset) {
         return false;
     }
@@ -100,7 +98,6 @@ bool xSubTitlesRender(U32 aid, F32 fTime)
     if (fTime > m_pCurrentAsset->m_paSubtitleLines[m_uLastTimeKey].fStartTime) {
         uSearchIndex = m_uLastTimeKey;
     }
-
     while (uSearchIndex < m_pCurrentAsset->m_uAssetNumLines) {
         if (fTime >= m_pCurrentAsset->m_paSubtitleLines[uSearchIndex].fStartTime &&
             fTime < m_pCurrentAsset->m_paSubtitleLines[uSearchIndex].fStopTime) {

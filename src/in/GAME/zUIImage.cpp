@@ -108,7 +108,6 @@ void zUIImage::PlayMovie(U32 id, bool loop, bool stopFrame, U32 startFrame, U32 
 
     if (currentID == id)
         return;
-
     currentID = id;
 #endif
     texture.PlayMovie(id, loop, stopFrame, startFrame, endFrame);
@@ -231,7 +230,6 @@ void zUIImage::DoRender() const
     }
 
     F32 u1, v1, u2, v2, u3, v3, u4, v4;
-
     if ((asset->iflags & 0x1) && raster) {
         F32 texwidth = RwRasterGetWidth(raster);
         F32 texheight = RwRasterGetHeight(raster);
@@ -260,7 +258,6 @@ void zUIImage::DoRender() const
         u3 += currentImage.offsetU;
         u4 += currentImage.offsetU;
     }
-
     if (currentImage.offsetV != 0.0f) {
         v1 += currentImage.offsetV;
         v2 += currentImage.offsetV;
@@ -357,7 +354,6 @@ void zUIImage::DoApplyMotionFrame(const zUIMotionFrame* frame)
         else if (currentImage.offsetU < 0.0f)
             currentImage.offsetU += 1 - (S32)currentImage.offsetU;
     }
-
     currentImage.offsetV = startMovementImage.offsetV + frame->offsetV;
     if (GetAsset()->addressModeV != 1) {
         // BUG: truncates offsetU instead of offsetV
@@ -381,7 +377,6 @@ void zUIImage::Invisible()
         currentID = 0;
 #endif
     }
-
     zUI::Invisible();
 }
 

@@ -26,7 +26,6 @@ static void xUpdateCull_Swap(xUpdateCullMgr* m, U32 a, U32 b)
             break;
         }
     }
-
     void* tmpent = m->ent[a];
     m->ent[a] = m->ent[b];
     m->ent[b] = tmpent;
@@ -41,32 +40,25 @@ static void xUpdateCull_MakeActive(xUpdateCullMgr* m, xUpdateCullEnt* cent)
     if (cent->index < m->entActive) {
         return;
     }
-
     if (cent->index != m->entActive) {
         xUpdateCull_Swap(m, cent->index, m->entActive);
     }
-
     if (m->activateCB) {
         m->activateCB(m->ent[cent->index]);
     }
-
     m->entActive++;
 }
-
 static void xUpdateCull_MakeInactive(xUpdateCullMgr* m, xUpdateCullEnt* cent)
 {
     if (cent->index >= m->entActive) {
         return;
     }
-
     if (cent->index != m->entActive - 1) {
         xUpdateCull_Swap(m, cent->index, m->entActive - 1);
     }
-
     if (m->deactivateCB) {
         m->deactivateCB(m->ent[cent->index]);
     }
-
     m->entActive--;
 }
 
@@ -79,16 +71,13 @@ U32 xUpdateCull_DistanceSquaredCB(void* ent, void* cbdata)
 {
     if (((xEnt*)ent)->baseFlags & k_XBASE_NO_UPDATE_CULL)
         return TRUE;
-
     FloatAndVoid fandv;
     fandv.v = cbdata;
-
     xVec3* campos = &xglobals->cam->mat.pos;
 
     if (!((xEnt*)ent)->model) {
         return (0.0f < fandv.f);
     }
-
     F32 dist2 = xsqr(((xEnt*)ent)->model->Mat->pos.x - campos->x) +
                 xsqr(((xEnt*)ent)->model->Mat->pos.y - campos->y) +
                 xsqr(((xEnt*)ent)->model->Mat->pos.z - campos->z);
@@ -99,10 +88,8 @@ xUpdateCullMgr* xUpdateCull_Init(void** ent, U32 entCount, xGroup** group, U32 g
 {
     void** tempEnt = NULL;
     U32 tempCount = 0;
-
     if (entCount > 0) {
         tempEnt = (void**)RwMalloc(sizeof(void*) * entCount, rwMEMHINTDUR_NADURATION);
-
         for (U32 idx = 0; idx < entCount; idx++) {
             if (!(((xEnt*)ent[idx])->baseFlags & k_XBASE_NO_UPDATE_CULL)) {
                 tempEnt[tempCount++] = ent[idx];
@@ -151,7 +138,6 @@ xUpdateCullMgr* xUpdateCull_Init(void** ent, U32 entCount, xGroup** group, U32 g
                   sizeof(xUpdateCullGroup) * nonEmptyGroups;
 
     xUpdateCullMgr* m = (xUpdateCullMgr*)xMEMALLOC(memsize, 0);
-
     m->ent = (void**)(m + 1);
     m->mgr = (xUpdateCullEnt**)(m->ent + entCount);
     m->mgrList = (xUpdateCullEnt*)(m->mgr + entCount);
@@ -224,7 +210,6 @@ xUpdateCullMgr* xUpdateCull_Init(void** ent, U32 entCount, xGroup** group, U32 g
 
     RwFree(inGroupArray);
     if (tempEnt) RwFree(tempEnt);
-
     return m;
 }
 
@@ -233,7 +218,6 @@ void xUpdateCull_Update(xUpdateCullMgr* m, U32 percent_update)
     if (m->mgrCount == 0) {
         return;
     }
-
     S32 numiters = m->mgrCount * percent_update / 100;
     if (numiters <= 0) {
         numiters = 1;

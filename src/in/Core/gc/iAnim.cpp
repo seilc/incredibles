@@ -53,23 +53,17 @@ void iAnimBlend(F32 BlendFactor, F32 BlendRecip, U16* BlendTimeOffset, F32* Bone
 
     if (!BoneTable && !BlendTimeOffset) {
         RwReal lerp = BlendFactor * BlendRecip;
-
         if (lerp < 0.0f) lerp = 0.0f;
         else if (lerp > 1.0f) lerp = 1.0f;
-
         if (invert) lerp = 1.0f - lerp;
 
         if (Quat1) {
             for (i = 0; i < BoneCount; i++) {
                 RtQuatSlerpCache qcache;
-
                 RtQuatSetupSlerpCache((RtQuat*)Quat1, q2, &qcache);
                 RtQuatSlerp((RtQuat*)QuatDest, (RtQuat*)Quat1, q2, lerp, &qcache);
-
                 Quat1++;
-
                 if (Quat2) q2++;
-
                 QuatDest++;
             }
         }
@@ -79,11 +73,8 @@ void iAnimBlend(F32 BlendFactor, F32 BlendRecip, U16* BlendTimeOffset, F32* Bone
                 TranDest->x = lerp * (t2->x - Tran1->x) + Tran1->x;
                 TranDest->y = lerp * (t2->y - Tran1->y) + Tran1->y;
                 TranDest->z = lerp * (t2->z - Tran1->z) + Tran1->z;
-
                 Tran1++;
-
                 if (Quat2) t2++;
-
                 TranDest++;
             }
         }
@@ -92,10 +83,8 @@ void iAnimBlend(F32 BlendFactor, F32 BlendRecip, U16* BlendTimeOffset, F32* Bone
 
         if (!BlendTimeOffset) {
             baselerp = BlendFactor * BlendRecip;
-
             if (baselerp < 0.0f) baselerp = 0.0f;
             else if (baselerp > 1.0f) baselerp = 1.0f;
-
             if (invert) baselerp = 1.0f - baselerp;
         }
 
@@ -104,17 +93,14 @@ void iAnimBlend(F32 BlendFactor, F32 BlendRecip, U16* BlendTimeOffset, F32* Bone
 
             if (BlendTimeOffset) {
                 baselerp = -(1 / 1024.0f * BlendTimeOffset[i * 2] - BlendFactor);
-
                 if (BlendTimeOffset[i * 2 + 1] != 0) {
                     baselerp *= 1 / 1024.0f * BlendTimeOffset[i * 2 + 1];
-
                     if (baselerp < 0.0f) baselerp = 0.0f;
                     else if (baselerp > 1.0f) baselerp = 1.0f;
                 } else {
                     if (baselerp < 0.0f) baselerp = 0.0f;
                     else baselerp = 1.0f;
                 }
-
                 if (invert) baselerp = 1.0f - baselerp;
             }
 
@@ -126,14 +112,10 @@ void iAnimBlend(F32 BlendFactor, F32 BlendRecip, U16* BlendTimeOffset, F32* Bone
 
             if (Quat1) {
                 RtQuatSlerpCache qcache;
-
                 RtQuatSetupSlerpCache((RtQuat*)Quat1, q2, &qcache);
                 RtQuatSlerp((RtQuat*)QuatDest, (RtQuat*)Quat1, q2, lerp, &qcache);
-
                 Quat1++;
-
                 if (Quat2) q2++;
-
                 QuatDest++;
             }
 
@@ -141,11 +123,8 @@ void iAnimBlend(F32 BlendFactor, F32 BlendRecip, U16* BlendTimeOffset, F32* Bone
                 TranDest->x = lerp * (t2->x - Tran1->x) + Tran1->x;
                 TranDest->y = lerp * (t2->y - Tran1->y) + Tran1->y;
                 TranDest->z = lerp * (t2->z - Tran1->z) + Tran1->z;
-
                 Tran1++;
-
                 if (Quat2) t2++;
-
                 TranDest++;
             }
         }

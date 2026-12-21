@@ -637,7 +637,6 @@ void zCommonPlayer::Update(F32 dt)
     if (surfSlickRatio) {
         lastFloorNorm = floorNorm;
     }
-
     EGenUpdate(dt);
 
     CollideTrigger(sc);
@@ -1231,7 +1230,6 @@ void zCommonPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xB
             if (autoMoveSpeed < 1.0f) {
                 autoMoveSpeed = 1.0f;
             }
-
             autoMoveMode = eAutoMoveMoving;
 
 #if !IN_JUL19
@@ -1306,7 +1304,6 @@ S32 zCommonPlayer::EnvCollision(xSweptSphere* sphere, xEnv*)
     if (IsEnemyNear()) {
         return FALSE;
     }
-
     xSweptSphereGetResults(sphere);
 
 #if !IN_JUL19
@@ -1491,7 +1488,6 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
         } else {
             xVec3Copy(&damageVec, &damageInfo.knockback);
         }
-
         if (isLightHit) {
             if (xVec3Dot(&damageVec, (xVec3*)&model->Mat->at) < 0.0f) {
                 currentHitType = eHitType_FrontGround;
@@ -1504,7 +1500,6 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
             } else {
                 currentHitType = eHitType_BackAir;
             }
-
             xVec3Copy(&frame->vel, &damageVec);
 #if IN_JUL19
             if (damageInfo.source != zHS_KNOCKBACK) {
@@ -1695,24 +1690,20 @@ bool zCommonPlayer::IsSneaking() const
     if ((astate->UserFlags & 0x2000000) || (astate->UserFlags & 0xF) == 1 || (astate->UserFlags & 0xF) == 2) {
         return true;
     }
-
     return false;
 }
 
 U32 zCommonPlayer::MoveInfo() const
 {
     U32 animflags, infoflags = 0;
-
     animflags = model->Anim->Single->State->UserFlags;
 
     if (!(animflags & 0xF) || (animflags & 0x2000000)) {
         infoflags |= 0x1;
     }
-
     if ((animflags & 0xF) == 2 || (animflags & 0xF) == 11) {
         infoflags |= 0x2;
     }
-
     if ((animflags & 0xF) == 3 || (animflags & 0xF) == 12) {
         infoflags |= 0x4;
     }
@@ -3140,7 +3131,6 @@ void zCommonPlayer::Update_Velocity(F32 dt)
             v->y = 0.0f;
             v->z = 0.0f;
         }
-
         return;
     }
 
@@ -3460,12 +3450,10 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
                     } else {
                         decellerp = 1.0f;
                     }
-
                     maxDecel = dt * ((1.0f - decellerp) * skidStopDeceleration + decellerp * moveDeceleration);
                 } else {
                     maxDecel = moveDeceleration * dt;
                 }
-
                 F32 diff = lastMag - mag;
                 if (diff > maxDecel && !IsNearLedge()) {
                     mag = lastMag - maxDecel;
@@ -3512,7 +3500,6 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
             stickFlickUnit[0] = isin(stickFlickAngle);
             stickFlickUnit[1] = icos(stickFlickAngle);
         }
-
         stickFlickMinTimer += dt;
         stickFlickMaxTimer = 0.0f;
     } else {
@@ -3552,13 +3539,11 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
         xVec3Sub(&toTarget, &throwTarget, (xVec3*)&model->Mat->pos);
         F32 yaw = xatan2(model->Mat->at.x, model->Mat->at.z);
         F32 targYaw = xatan2(toTarget.x, toTarget.z);
-
         yaw = targYaw - yaw;
         if (yaw < -M_PI)
             yaw += 2.0f * M_PI;
         else if (yaw > M_PI)
             yaw -= 2.0f * M_PI;
-
         if (yaw > 0.0f) {
             frame->drot.angle = THROW_TURN_SPEED * dt;
             if (frame->drot.angle > yaw)
@@ -3568,7 +3553,6 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
             if (frame->drot.angle < yaw)
                 frame->drot.angle = yaw;
         }
-
         frame->mode |= k_XENT_SET_DROT;
     }
 
@@ -3619,7 +3603,6 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
             xVec3Sub(&diffPos, &autoMovePointer->loc, &frame->mat.pos);
             diffPos.y = 0.0f;
             F32 dist = xVec3Length(&diffPos);
-
             frame->mode |= k_XENT_SET_DPOS;
             if (dist < 5.0f * dt) {
                 frame->setDpos() = diffPos;
@@ -3635,7 +3618,6 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
 
             return;
         }
-
         if (!disableTurning) {
             diffAngle = xClampAnglePI_PI(angle - frame->rot.angle);
 
@@ -3645,7 +3627,6 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
                     largeTurn = true;
                 }
             }
-
             if (diffAngle <= -MIN_ANIMATE_MOVEMENT_ANGLE || diffAngle >= MIN_ANIMATE_MOVEMENT_ANGLE) {
 #if IN_JUL19
                 Set_turning(true);
@@ -3665,7 +3646,6 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
             if (lastSpeed == 0 && largeTurn && allowFastTurn) {
                 frame->drot.angle *= stoppedTurnSpeedUp;
             }
-
             frame->mode |= k_XENT_SET_DROT;
 
             if (Get_turning()) {
@@ -3760,7 +3740,6 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
                     scalemag = (mag - moveSpeed[4]) / (moveSpeed[5] - moveSpeed[4]);
                     if (scalemag > 1.0f)
                         scalemag = 1.0f;
-
                     scalemag = scalemag * (moveSpeed[2] - moveSpeed[1]) + moveSpeed[1];
                     desiredWalkLerp = 0.5f + 0.5f * (mag - moveSpeed[4]) / (1.0f - moveSpeed[4]);
                 } else {
@@ -3797,7 +3776,6 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
     if (animUserFlag & 0x1000) {
         runTimer = 0.0f;
     }
-
     if (Get_stopping()) {
         speed = 0;
         dir_dp = 1.0f;
@@ -3912,7 +3890,6 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
 
             if (autoMoveMode == eAutoMoveMoving) {
                 F32 tryDist2 = xsqr(frame->getDpos().x) + xsqr(frame->getDpos().z);
-
                 xVec3 actualDisp;
                 xVec3Sub(&actualDisp, &autoMovePointer->loc, (xVec3*)&model->Mat->pos);
                 actualDisp.y = 0.0f;
@@ -3937,7 +3914,6 @@ lean:
     if (animUserFlag & 0x20) {
         if (model->Anim->Single->State->Data->NumAnims[1] == 2)
             model->Anim->Single->BilinearLerp[1] = walkLerp;
-
         if (animUserFlag & 0x2000000)
             model->Anim->Single->BilinearLerp[0] = x < 0.0f ? 0.0f : 2.0f;
         else
@@ -3947,7 +3923,6 @@ lean:
     if (blendUserFlag & 0x20) {
         if (model->Anim->Single->Blend->State->Data->NumAnims[1] == 2)
             model->Anim->Single->Blend->BilinearLerp[1] = walkLerp;
-
         if (blendUserFlag & 0x2000000)
             model->Anim->Single->Blend->BilinearLerp[0] = x < 0.0f ? 0.0f : 2.0f;
         else
@@ -4006,12 +3981,10 @@ bool zCommonPlayer::AutoDampenControls(F32* angle, F32* mag, F32)
         *angle = radYaw;
         return true;
     }
-
     F32 maxParam = dist;
     if (maxParam > sAutoMoveMaxParam) {
         maxParam = sAutoMoveMaxParam;
     }
-
     xVec3 finalAim;
     finalAim.x = isin(radYaw);
     finalAim.y = 0.0f;
@@ -4030,13 +4003,11 @@ bool zCommonPlayer::AutoDampenControls(F32* angle, F32* mag, F32)
                 *angle = radYaw;
                 return true;
             }
-
             disp.x = -finalAim.z;
             disp.z = finalAim.x;
         } else {
             xVec3SMulBy(&disp, 1.0f / len);
         }
-
         xVec3Copy(&finalAim, &disp);
     }
 
@@ -4218,7 +4189,6 @@ void zCommonPlayer::LeanUpdate(F32 diffAngle, F32 dt)
         if (diffLerp < LEAN_SMOOTH_MINRATE * dt) {
             diffLerp = LEAN_SMOOTH_MINRATE * dt;
         }
-
         leanLerp += diffLerp;
         if (leanLerp > desiredLean) {
             leanLerp = desiredLean;
@@ -4228,7 +4198,6 @@ void zCommonPlayer::LeanUpdate(F32 diffAngle, F32 dt)
         if (diffLerp > -LEAN_SMOOTH_MINRATE * dt) {
             diffLerp = -LEAN_SMOOTH_MINRATE * dt;
         }
-
         leanLerp += diffLerp;
         if (leanLerp < desiredLean) {
             leanLerp = desiredLean;
@@ -4262,7 +4231,6 @@ zCommonPlayer::StepFX::zDecalEmitterWithID* zCommonPlayer::StepFX::zDecalEmitter
     if (xfeq0(foot.duration) || foot.texture == 0) {
         return NULL;
     }
-
     for (U32 i = 0; i < NUM_FOOTSTEP_EMITTERS; i++) {
         if (foot.texture == decal_emitters[i].textureID && foot.duration == decal_emitters[i].ec.life) {
             return &decal_emitters[i];
@@ -4270,7 +4238,6 @@ zCommonPlayer::StepFX::zDecalEmitterWithID* zCommonPlayer::StepFX::zDecalEmitter
     }
 
     decal_emitters[currentIndex].Set(foot);
-
     zDecalEmitterWithID* emitter = &decal_emitters[currentIndex];
     currentIndex = (currentIndex + 1) % NUM_FOOTSTEP_EMITTERS;
     return emitter;

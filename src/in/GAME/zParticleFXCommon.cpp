@@ -13,7 +13,8 @@ class EnergyPulseSystem : public RegisterOnFirstEmitSystem<zParticleUVStaticTile
         U32 texture_name_hash = HASH_electricity;
         RwTexture* texture = (RwTexture*)xSTFindAsset(texture_name_hash);
 
-        zPARTICLESYSTEM_REGISTER_NAMED(rwBLENDSRCALPHA, rwBLENDINVSRCALPHA, ptank_pool::FLAG_BRIGHT, NULL, texture);
+        zPARTICLESYSTEM_REGISTER_NAMED(rwBLENDSRCALPHA, rwBLENDINVSRCALPHA, ptank_pool::FLAG_BRIGHT,
+                                       NULL, texture);
     }
 };
 
@@ -95,7 +96,8 @@ class FlameConeSystem : public RegisterOnFirstEmitSystem<zParticleEmitterConeVol
         U32 texture_name_hash = HASH_procedural_flame;
         RwTexture* texture = (RwTexture*)xSTFindAsset(texture_name_hash);
 
-        zPARTICLESYSTEM_REGISTER_NAMED(rwBLENDSRCALPHA, rwBLENDONE, ptank_pool::FLAG_BRIGHT, NULL, texture);
+        zPARTICLESYSTEM_REGISTER_NAMED(rwBLENDSRCALPHA, rwBLENDONE, ptank_pool::FLAG_BRIGHT, NULL,
+                                       texture);
     }
 };
 

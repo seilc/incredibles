@@ -29,7 +29,6 @@ void zAnimListInit()
         for (S32 i = 0; i < nals; i++) {
             U32 size;
             zAnimListAsset* zala = (zAnimListAsset*)xSTFindAssetByType('ALST', i, &size);
-
             PKRAssetTOCInfo ainfo;
             xSTGetAssetInfoByType('ALST', i, &ainfo);
 

@@ -45,7 +45,6 @@ U32 xMemoryManagerFixed::DoGetBlockSize(void*) const
 void xMemoryManagerFixed::InitMemory()
 {
     freeList = (FixedHeader*)GetArenaStart();
-
     FixedHeader* cur = (FixedHeader*)freeList;
     for (U32 i = 0; i < elements - 1; i++) {
         cur->next = xMEMADVANCE(cur, elementSize);

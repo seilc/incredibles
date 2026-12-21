@@ -14,7 +14,6 @@ inline void iAsyncLockRW()
         OSWaitSemaphore(&asyncSema);
     }
 }
-
 inline void iAsyncUnlockRW()
 {
     if (needToLock) {

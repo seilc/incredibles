@@ -88,7 +88,6 @@ void xSkyDome_Render()
 
         RwV3d oldpos;
         oldpos = ent->model->Mat->pos;
-
         if (sSkyList[i].lockXZ) {
             ent->model->Mat->pos.x = cammat->pos.x;
             ent->model->Mat->pos.z = cammat->pos.z;
@@ -96,11 +95,9 @@ void xSkyDome_Render()
         if (sSkyList[i].lockY) {
             ent->model->Mat->pos.y = cammat->pos.y;
         }
-
         if (!xModelCullSingle(ent->model)) {
             iModelRender(ent->model->Data, ent->model->Mat);
         }
-
         ent->model->Mat->pos = oldpos;
     }
 

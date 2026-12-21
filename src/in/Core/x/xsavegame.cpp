@@ -164,7 +164,6 @@ S32 xSGTgtIsFormat(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32* badEncode)
     S32 rc = TRUE;
 
     rc = iSGTgtState(xsgdata->isgsess, tidx);
-
     if (rc & 0x4000000) {
         if (badEncode)
             *badEncode = TRUE;
@@ -199,7 +198,6 @@ S32 xSGTgtSelect(st_XSAVEGAME_DATA* xsgdata, S32 tidx)
 
     return result;
 }
-
 S32 xSGTgtHasGameDir(st_XSAVEGAME_DATA* xsgdata, S32 tidx)
 {
     S32 rc = FALSE;
@@ -217,10 +215,12 @@ S32 xSGTgtHaveRoom(st_XSAVEGAME_DATA* xsgdata, S32 tidx, S32 fsize, S32 slotidx,
     char fname[256] = { 0 };
 
     if (slotidx < 0) {
-        isroom = iSGTgtHaveRoom(xsgdata->isgsess, tidx, fsize, NULL, NULL, bytesNeeded, availOnDisk, needFile);
+        isroom = iSGTgtHaveRoom(xsgdata->isgsess, tidx, fsize, NULL, NULL, bytesNeeded, availOnDisk,
+                                needFile);
     } else {
         strcpy(fname, iSGMakeName(ISG_NGTYP_GAMEFILE, NULL, slotidx));
-        isroom = iSGTgtHaveRoom(xsgdata->isgsess, tidx, fsize, NULL, fname, bytesNeeded, availOnDisk, needFile);
+        isroom = iSGTgtHaveRoom(xsgdata->isgsess, tidx, fsize, NULL, fname, bytesNeeded,
+                                availOnDisk, needFile);
     }
 
     return isroom;
@@ -317,7 +317,6 @@ const char* xSGGameLabel(st_XSAVEGAME_DATA* xsgdata, S32 gidx)
         lead = &g_leaders[gidx];
         if (lead) da_name = lead->gameLabel;
     }
-
     return da_name;
 }
 
@@ -699,12 +698,10 @@ S32 xSGWriteData(st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_WRITECONTEXT* wctxt, c
         xsgdata->totamt += cnt;
         if (clt) clt->realamt += cnt;
     }
-
     if (!is_ok) {
         xsgdata->stage |= XSG_STG_ABORT;
         return 0;
     }
-
     return cnt / elesiz;
 }
 
@@ -852,7 +849,6 @@ S32 xSG_chdir_gamedir(st_XSAVEGAME_DATA* xsgdata)
     if (!rc) {
         result = FALSE;
     }
-
     return result;
 }
 
@@ -1101,7 +1097,8 @@ S32 xSG_sv_commit(st_XSAVEGAME_DATA* xsgdata)
     rc = iSGSetupGameDir(xsgdata->isgsess, name, 1);
     if (!rc) result = FALSE;
     else {
-        xSG_areaComposeLabel(browselabel, xsgdata->thumbIconIdx, xsgdata->label, xsgdata->gslot + 1);
+        xSG_areaComposeLabel(browselabel, xsgdata->thumbIconIdx, xsgdata->label,
+                             xsgdata->gslot + 1);
 
         name = iSGMakeName(ISG_NGTYP_GAMEFILE, NULL, xsgdata->gslot);
         rc = iSGSaveFile(xsgdata->isgsess, name, xsgdata->membuf, xsgdata->memsize, 1, browselabel);
@@ -1204,7 +1201,8 @@ S32 xSG_ld_validate(st_XSAVEGAME_DATA* xsgdata)
     xsgdata->walkpos = xsgdata->loadbuf + 16;
     xsgdata->walkremain = xsgdata->loadsize - 16;
 
-    xsgdata->read_chksum = xUtil_crc_update(xsgdata->read_chksum, xsgdata->walkpos, xsgdata->walkremain);
+    xsgdata->read_chksum = xUtil_crc_update(xsgdata->read_chksum, xsgdata->walkpos,
+                                            xsgdata->walkremain);
 
     if (xsgdata->read_chksum != xsgdata->file_chksum) {
         result = -1;
@@ -1225,7 +1223,6 @@ S32 xSG_ld_findcltblk(st_XSAVEGAME_DATA* xsgdata)
     S32 found = FALSE;
     S32 rc = FALSE;
     st_XSAVEGAME_CLIENT* dfltclt = NULL;
-
     dfltclt = &xsgdata->dfltloadclt;
 
     xsgdata->walkpos = xsgdata->loadbuf;
@@ -1274,7 +1271,8 @@ S32 xSG_ld_findcltblk(st_XSAVEGAME_DATA* xsgdata)
                 dfltclt->readamt = 0;
                 dfltclt->readremain = actamt;
 
-                rc = dfltclt->cltload(dfltclt->cltdata, xsgdata, (st_XSAVEGAME_READCONTEXT*)dfltclt, tag, dfltclt->blokact);
+                rc = dfltclt->cltload(dfltclt->cltdata, xsgdata, (st_XSAVEGAME_READCONTEXT*)dfltclt,
+                                      tag, dfltclt->blokact);
                 if (!rc) {
                     XSG_PRINT(xUtil_idtag2string(tag));
                 }
@@ -1308,7 +1306,8 @@ S32 xSG_ld_flipload(st_XSAVEGAME_DATA* xsgdata)
         clt = &xsgdata->cltstk[i];
         if (clt->cltload && clt->blokact && clt->blokpos) {
             XSG_PRINT(xUtil_idtag2string(clt->idtag));
-            rc = clt->cltload(clt->cltdata, xsgdata, (st_XSAVEGAME_READCONTEXT*)clt, clt->idtag, clt->blokact);
+            rc = clt->cltload(clt->cltdata, xsgdata, (st_XSAVEGAME_READCONTEXT*)clt, clt->idtag,
+                              clt->blokact);
 
             if (!rc) {
                 XSG_PRINT(xUtil_idtag2string(clt->idtag));
@@ -1347,7 +1346,6 @@ S32 XSGAutoData::IsValid()
             this->flg_autodata &= ~1;
         }
     }
-
     return this->flg_autodata & 1;
 }
 
@@ -1364,7 +1362,6 @@ S32 XSGAutoData::SetCache(S32 targ, S32 game, S32 physicalSlot)
     if (!this->isg_monitor) {
         return FALSE;
     }
-
     this->lastTarg = targ;
     this->lastGame = game;
     this->lastPhysicalSlot = physicalSlot;

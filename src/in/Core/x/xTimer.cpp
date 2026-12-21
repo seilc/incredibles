@@ -27,7 +27,6 @@ static F32 GetRandomizedTime(xTimerAsset* tasset)
     if (halfRangeMilli == 0) {
         return tasset->seconds;
     }
-
     S32 offset = xrand_RandomInt32() % (halfRangeMilli * 2) - halfRangeMilli;
     F32 time = tasset->seconds + offset / 1000.0f;
     return time;

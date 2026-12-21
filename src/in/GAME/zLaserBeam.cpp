@@ -199,7 +199,6 @@ bool entity_moves(xEnt& ent)
     if (ent.baseType != eBaseTypeStatic) {
         return true;
     }
-
     zEntSimpleObj& simp = (zEntSimpleObj&)ent;
     if (simp.pflags & (k_XENT_IS_MOVING | k_XENT_HAS_VELOCITY | k_XENT_HAS_GRAVITY)) {
         return true;
@@ -210,13 +209,11 @@ bool entity_moves(xEnt& ent)
     if (simp.anim_coll) {
         return true;
     }
-
     if (simp.sflags & 0x1C)
         return true;
     if (simp.destructible) {
         return true;
     }
-
     return false;
 }
 
@@ -258,7 +255,6 @@ void zLaserBeam::load(xBase& data, xDynAsset& asset, size_t asset_size)
 void zLaserBeam::update_all(F32 dt)
 {
     zScene& s = *globals.sceneCur;
-
     zLaserBeam* it = (zLaserBeam*)s.baseList[eBaseTypeLaserBeam];
     zLaserBeam* end = it + s.baseCount[eBaseTypeLaserBeam];
     for (; it != end; it++) {
@@ -273,7 +269,6 @@ void zLaserBeam::update_all(F32 dt)
         it->update_collision(dt);
         it->update_effects(dt);
     }
-
     for (it = additional_lasers; it; it = it->next) {
         if (!it->flag.active) continue;
 
@@ -305,7 +300,6 @@ void zLaserBeam::render_all()
     begin_render();
 
     zScene& s = *globals.sceneCur;
-
     zLaserBeam* it = (zLaserBeam*)s.baseList[eBaseTypeLaserBeam];
     zLaserBeam* end = it + s.baseCount[eBaseTypeLaserBeam];
     for (; it != end; it++) {
@@ -486,7 +480,6 @@ void zLaserBeam::deactivate(F32 time)
     if (!flag.active) {
         return;
     }
-
     if (time == 0.0f) time = asset->fade_out_time;
     if (time <= 0.0f) {
         flag.active = false;
@@ -549,12 +542,10 @@ void zLaserBeam::reload_asset()
 void zLaserBeam::refresh_ribbon()
 {
     if (!ribbon) return;
-
     // BUG: resets every valid curve
     if (asset->ribbon.response_curve <= asset_type::MAX_RC)
         asset->ribbon.response_curve = asset_type::RC_DEFAULT;
     U8 rc = asset->ribbon.response_curve;
-
     ribbon_cfg.life_time = asset->ribbon.life_time;
     ribbon_cfg.blend_src = blend_modes[asset->ribbon.blend_mode][0];
     ribbon_cfg.blend_dst = blend_modes[asset->ribbon.blend_mode][1];
@@ -575,7 +566,6 @@ void zLaserBeam::load_attach_to(U32 id)
     if (!id) {
         return;
     }
-
     U32 size;
     location_asset* location = (location_asset*)xSTFindAsset(id, &size);
     if (location && location->valid()) { attach_loc = location->loc; return; }
@@ -920,7 +910,6 @@ void zLaserBeam::update_ribbon()
         } else {
             ribbon->insert(motion[0].end, tan, asset->ribbon.scale, 1.0f, ribbon_flags);
         }
-
         prev_ribbon_flags = ribbon_flags;
         ribbon_flags = 0;
     } else {
@@ -982,7 +971,6 @@ struct cb_beam_hits_ent
 };
 
 } // namespace
-
 void zLaserBeam::store_motion(motion_data& m)
 {
     m.start = get_start_loc();
@@ -1055,7 +1043,6 @@ void zLaserBeam::collide(motion_data& m)
     if (asset->damage.other > 0.0f) {
         chkby |= k_XENT_COLLTYPE_DYN;
     }
-
     if (chkby) {
         cb_beam_hits_ent cb(ray, coll, asset->attach_to, chkby);
 
@@ -1115,7 +1102,6 @@ void zLaserBeam::apply_damage(const motion_data& m, xEnt* ent)
                         xVec3Inv(&knockback_perp, &knockback_perp);
                     }
                 }
-
                 zCombatDamageInfo params(this, asset->damage.player, zHS_LASERBEAM, zHT_GENERAL, knockback_perp, xVec3::m_Null, xVec3::m_Null);
                 zCombatDamage(ent, params);
             } else {

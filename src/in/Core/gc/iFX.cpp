@@ -36,7 +36,8 @@ static void* _iGCUVRenderCallback(void* object, RxGameCubePipeData* pipeData)
         _rwDlTransformSetup(ltm, FALSE);
     }
 
-    matFunc = _rwDlObjectRenderSetup(pipeData->flags, pipeData->lightMask, pipeData->ambientLight, vbHeader->flags & 1);
+    matFunc = _rwDlObjectRenderSetup(pipeData->flags, pipeData->lightMask, pipeData->ambientLight,
+                                     vbHeader->flags & 1);
 
     F32 tmtx[3][4] = {
         { xFXanimUVRotMat0[0], xFXanimUVRotMat0[1], xFXanimUVTrans[0], xFXanimUVScale[0] },
@@ -54,13 +55,15 @@ static void* _iGCUVRenderCallback(void* object, RxGameCubePipeData* pipeData)
             _rwDlTextureSet(texture, 0);
 
             if (texture && texture->raster) {
-                RwGameCubeRasterExtension* rasExt = RwGameCubeRasterGetExtension(RwRasterGetParent(texture->raster));
+                RwGameCubeRasterExtension* rasExt = RwGameCubeRasterGetExtension(
+                    RwRasterGetParent(texture->raster));
 
                 _rwDlRenderStateSetZCompLoc((rasExt->flags & 1) ? FALSE : TRUE);
             }
 
             if (matFunc) {
-                matFunc(&pipeData->ambientLightColor, &mesh->material->color, mesh->material->surfaceProps.ambient);
+                matFunc(&pipeData->ambientLightColor, &mesh->material->color,
+                        mesh->material->surfaceProps.ambient);
             }
 
             GXCallDisplayList(dList->displayList, dList->size);
@@ -71,7 +74,8 @@ static void* _iGCUVRenderCallback(void* object, RxGameCubePipeData* pipeData)
     } else {
         while (numMeshes--) {
             if (matFunc) {
-                matFunc(&pipeData->ambientLightColor, &mesh->material->color, mesh->material->surfaceProps.ambient);
+                matFunc(&pipeData->ambientLightColor, &mesh->material->color,
+                        mesh->material->surfaceProps.ambient);
             }
 
             GXCallDisplayList(dList->displayList, dList->size);
@@ -98,13 +102,13 @@ RxPipeline* iFXanimUVCreatePipe()
 
             lpipe = RxLockedPipeUnlock(lpipe);
 
-            RxPipelineNode* node = RxPipelineFindNodeByName(newPipe, instanceNode->name, NULL, NULL);
+            RxPipelineNode* node = RxPipelineFindNodeByName(newPipe, instanceNode->name, NULL,
+                                                            NULL);
 
             RxGameCubeAllInOneSetRenderCallBack(node, _iGCUVRenderCallback);
 
             return newPipe;
         }
-
         RxPipelineDestroy(newPipe);
         newPipe = NULL;
     }

@@ -162,7 +162,8 @@ void* MemoryManagerMulti::DoAllocate(U32 size, U32 options)
 
         sprintf(buffer, "Heap overlaps malloc pool\nTop: %08X; Ptr: %08X\nOptions: %08X", GetHeapTop(), raw, options);
         iExceptionMemCrash("MemoryManagerMulti", size, buffer);
-        OSReport("### Over by %d bytes (%6.2f KB)\n", (U32)raw - (U32)GetHeapTop(), ((U32)raw - (U32)GetHeapTop()) / 1024.0f);
+        OSReport("### Over by %d bytes (%6.2f KB)\n", (U32)raw - (U32)GetHeapTop(),
+                 ((U32)raw - (U32)GetHeapTop()) / 1024.0f);
     }
 
     return raw;
@@ -210,7 +211,6 @@ U32 MemoryManagerMulti::DoGetBlockSize(void* pointer) const
     if (pointer < fixed4.GetArenaStart()) {
         return resourceArenaSize;
     }
-
     if (pointer < fixed4.GetArenaEnd())
         return fixed4.GetBlockSize(pointer);
     if (pointer < fixed8.GetArenaEnd())
@@ -227,7 +227,6 @@ S32 MemoryManagerMulti::GetMinFreeSpace() const
 {
     xMemHeap* hp = &gxHeap[gActiveHeap];
     xHeapState* sp = &hp->state[hp->state_idx];
-
     return (U32)heap.GetCurrentEnd() - sp->curr;
 }
 
@@ -236,7 +235,6 @@ void MemoryManagerMulti::HandleOutOfMemory(U32 size, U32 options)
     char optional[256];
 
     sprintf(optional, "options=%08X", options);
-
     iExceptionMemCrash("xMemoryManager::Allocate", size, optional);
 }
 
@@ -277,7 +275,6 @@ void iMemInit()
     } else {
         exit(-5);
     }
-
     hiheap_start = (void*)((U32)hiheap_start + 150 * 1024);
     hiheap_size = (U32)hiheap_end - (U32)hiheap_start;
 
@@ -331,7 +328,6 @@ void* iMemMgrMalloc(unsigned long size, U32)
         size = (size + 47) & ~31;
         size -= 16;
     }
-
     void* ret = memoryManager.Allocate(size, 1);
 
     return ret;
@@ -368,7 +364,6 @@ bool iMemMgrCheckCollisionWithMallocHeap(void* mem, U32 size)
     if (ret) {
         return true;
     }
-
     return false;
 }
 
@@ -384,14 +379,12 @@ void* iMemPushTemp(U32 size)
             return NULL;
 #endif
         }
-
         tempStack[tempCurrent].data = xMEMADVANCE(tempStack[tempCurrent - 1].data, tempStack[tempCurrent - 1].size);
     } else {
         xMemHeap* heap = &gxHeap[gActiveHeap];
         xHeapState* sp = &heap->state[heap->state_idx];
         tempStack[0].data = xMEMALIGN((void*)sp->curr, 16);
     }
-
     tempStack[tempCurrent].size = size;
 
     void* end = xMEMADVANCE(tempStack[tempCurrent].data, tempStack[tempCurrent].size);

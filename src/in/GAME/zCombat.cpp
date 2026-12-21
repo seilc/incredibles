@@ -62,7 +62,6 @@ bool zCombat::CheckForCollisionWrapper::operator()(xEnt& ent) const
         xSweptSphereResetCollision(sphere);
         combat->CheckForCollision(attacker, &ent, sphere, move_dir);
     }
-
     return true;
 }
 
@@ -138,7 +137,6 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
         xHierarchyNode& node = bounds.nodes[i];
         GetBonePos(node.sphere.center, node.bone, (xMat4x3*)ent->model->Mat);
     }
-
     bounds.master.center = *xEntGetCenter(ent);
 
     hitting = false;
@@ -152,7 +150,6 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
 
             xRumble::Manager::Get().Add(xglobals->pad0, rumble);
         }
-
         if (runningAttack->shrapID && runningAttackTimer < runningAttack->shrapStartTime &&
             runningAttackTimer + dt >= runningAttack->shrapStartTime) {
             if (!runningAttack->shrapAsset) {
@@ -160,7 +157,8 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
             }
 
             if (runningAttack->shrapAsset && runningAttack->shrapAsset->initCB) {
-                runningAttack->shrapAsset->initCB(runningAttack->shrapAsset, ent->model, NULL, NULL);
+                runningAttack->shrapAsset->initCB(runningAttack->shrapAsset, ent->model, NULL,
+                                                  NULL);
             }
         }
     }
@@ -194,7 +192,6 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
             if (runningBlur) {
                 StopBlur(ent);
             }
-
             runningAttackTimer = 0.0f;
             hitObjectCount = 0;
             hitEnv = false;
@@ -236,7 +233,6 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
             if (runningAttackTimer > newTime) {
                 needToContinue = true;
             }
-
             runningAttackTimer = ent->model->Anim->Single->Time;
         }
     }
@@ -270,7 +266,6 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
     for (S32 i = 0; i < MAX_HIT_BONES; i++) {
         if (runningAttack->hitBone[i].bone == 0xffff)
             continue;
-
         location[i].previousSphere = location[i].sphere;
         location[i].sphere.r = runningAttack->attackRadius;
         xMat4x3* mat = (xMat4x3*)ent->model->Mat;
@@ -283,7 +278,8 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
             mat = (xMat4x3*)model->Mat;
         }
 
-        UpdateSphere(&location[i].sphere, runningAttack->hitBone[i].bone, mat, &runningAttack->hitBone[i].boneOffset);
+        UpdateSphere(&location[i].sphere, runningAttack->hitBone[i].bone, mat,
+                     &runningAttack->hitBone[i].boneOffset);
 
         if (resetSphere)
             location[i].previousSphere = location[i].sphere;
@@ -408,7 +404,6 @@ void zCombat::UpdateSphere(xSphere* sphere, S32 boneNumber, const xMat4x3* mats,
 {
     xVec3 offset;
     xMat3x3RMulVec(&offset, &mats[boneNumber + 1], boneOffset);
-
     xVec3 bone = mats[boneNumber + 1].pos + offset;
     xMat3x3RMulVec(&sphere->center, mats, &bone);
     xVec3Add(&sphere->center, &sphere->center, &mats->pos);
@@ -418,7 +413,6 @@ void zCombat::UpdateBounds(xEnt* ent)
 {
     const xVec3* pos = xEntGetPos(ent);
     const xVec3* playerCenter = xEntGetCenter(ZPLAYER);
-
     xVec3 objectDirection;
     xVec3Sub(&objectDirection, pos, playerCenter);
     xVec3Length2(&objectDirection);
@@ -530,7 +524,6 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
         zCombatEffects::hit_effect(runningAttack, surface, hit_loc, hit_norm, move_dir, target, connect);
 #endif
     }
-
     hitting = true;
 }
 
@@ -541,11 +534,9 @@ void zCombat::CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphe
     if (!xEntIsVisible(target)) {
         return;
     }
-
     if (isPlayer && !(target->chkby & k_XENT_COLLTYPE_PC) && !zReactiveIsReactive(*target)) {
         return;
     }
-
     if (target->baseType == eBaseTypeNPC && target == lastNPCDamaged) {
         return;
     }
@@ -560,7 +551,6 @@ void zCombat::CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphe
             xSweptSphereResetCollision(sphere);
             hitIt = xSweptSphereToModel(sphere, target->model->Data, target->model->Mat) != 0;
         }
-
         hitTarget = zHT_GENERAL;
     } else if (targetCombat && xHierarchyBoundIsValid(&targetCombat->bounds)) {
         S8 subsphere;
@@ -608,7 +598,6 @@ void zCombat::CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphe
                 if (!target->collModel) {
                     target->collModel = target->model;
                 }
-
                 xSweptSphereResetCollision(sphere);
                 if (!xSweptSphereToModel(sphere, target->collModel->Data, target->model->Mat)) {
                     hitIt = false;
@@ -619,7 +608,6 @@ void zCombat::CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphe
 
     if (hitIt) {
         xSweptSphereGetResults(sphere);
-
         xVec3 direction, hitLoc, hitNorm;
         hitLoc = sphere->worldContact;
         hitNorm = sphere->worldNormal;
@@ -648,7 +636,6 @@ void zCombat::CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphe
             hitEnv = true;
             disableMovement = true;
         }
-
         if (hitEffect && isPlayer) {
 #if IN_JUL19
             ZPLAYER->AttackHit();
@@ -776,8 +763,8 @@ void zCombat::CheckForHit(xEnt* attacker)
             if (location[i].sphere.r > radius) {
                 radius = location[i].sphere.r;
             }
-
-            SweepSphere(attacker, &location[i].previousSphere.center, &location[i].sphere.center, radius);
+            SweepSphere(attacker, &location[i].previousSphere.center, &location[i].sphere.center,
+                        radius);
         }
     }
 }
@@ -787,16 +774,13 @@ void zCombat::StartEffect(xEnt* attacker)
     if (runningAttack->effect & zAE_SIMPLE_STREAK) {
         punchEffect.Start(runningAttack);
     }
-
     if (runningAttack->effect & zAE_BODY_SLAM_RINGS) {
         zCombatEffects::start_slam_drop_ribbon();
         effectParam = 1;
     }
-
     if (runningAttack->effect & zAE_BODY_SLAM_DROP) {
         zCombatEffects::start_slam_drop_ribbon();
     }
-
     if (runningAttack->effect & zAE_BODY_SLAM_LAND) {
         zCombatEffects::start_slam_land_ribbon();
     }
@@ -808,14 +792,12 @@ void zCombat::StopEffect(xEnt*)
         punchEffect.Stop();
     }
 }
-
 void zCombat::RenderEffectModel(xEnt*)
 {
     if (runningAttack && ShouldRunEffect()) {
         punchEffect.RenderModels();
     }
 }
-
 void zCombat::RenderAfterEffect(xEnt*)
 {
     punchEffect.RenderEffects();
@@ -827,7 +809,6 @@ void zCombat::UpdateEffect(xEnt* attacker, F32 dt)
         F32 startDiff = runningAttackTimer - runningAttack->effectStart;
         punchEffect.Update(runningAttack, attacker, MIN(startDiff, dt));
     }
-
     if (runningAttack->effect & zAE_BODY_SLAM_RINGS) {
         static xFXRing sBodySlamRing[3] = {
             { 0xD7763300, 1.0f, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.5f, 6.0f, M_PI_2, -M_PI_2, 0.5f, -0.25f, { 0xff, 0xff, 0xff, 0xff }, 32, 3, 1 },
@@ -855,7 +836,6 @@ void zCombat::UpdateEffect(xEnt* attacker, F32 dt)
     if (runningAttack->effect & zAE_BODY_SLAM_DROP) {
         zCombatEffects::update_slam_drop_ribbon(*xEntGetPos(attacker), dt);
     }
-
     if (runningAttack->effect & zAE_BODY_SLAM_LAND) {
         zCombatEffects::update_slam_land_ribbon(*xEntGetPos(attacker), dt);
     }
@@ -874,7 +854,6 @@ void zCombat::StartBlur(xEnt*)
         if (!ZPLAYER->mblur_activate(0.0f, 0.0f))
             return;
     }
-
     ZPLAYER->mblur_set_lifetime(runningAttack->blurLife, runningAttack->blurFadeInTime);
     ZPLAYER->mblur_set_alpha(runningAttack->blurAlpha, runningAttack->blurFadeInTime);
     runningBlur = true;
@@ -884,12 +863,10 @@ void zCombat::StopBlur(xEnt* attacker)
 {
     if (attacker != ZPLAYER)
         return;
-
     if (ZPLAYER->mblur_active()) {
         ZPLAYER->mblur_set_lifetime(0.0f, runningAttack->blurFadeOutTime);
         ZPLAYER->mblur_set_alpha(0.0f, runningAttack->blurFadeOutTime);
     }
-
     runningBlur = false;
 }
 
@@ -898,7 +875,6 @@ void zCombat::UpdateBlur(xEnt* attacker, F32)
     if (attacker != ZPLAYER) {
         return;
     }
-
     bool run = runningAttack->blurLife > 0.0f && runningAttack->blurStart != runningAttack->blurEnd &&
                runningAttackTimer >= runningAttack->blurStart &&
                (runningAttack->blurEnd <= runningAttack->blurStart || runningAttackTimer <= runningAttack->blurEnd);

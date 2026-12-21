@@ -379,7 +379,6 @@ class RockParticleSystem : public zCombatEffects::ParticleSystem
         if (!texture) {
             return;
         }
-
         batch_system.context = this;
         batch_system.update = update;
         batch_system.order_group = 'HOBO';
@@ -392,13 +391,11 @@ class RockParticleSystem : public zCombatEffects::ParticleSystem
         batch_system.stride = sizeof(RockParticle);
         system_id = xPARTICLEBATCHADDSYSTEM(batch_system);
     }
-
     virtual void reset(const xVec3& loc, const xVec3& dir)
     {
         if (!texture) {
             return;
         }
-
         ParticleSystem::reset(loc, dir);
         emit_remaining = 0.0f;
         time = rock_system_emit_time;
@@ -408,17 +405,14 @@ class RockParticleSystem : public zCombatEffects::ParticleSystem
         else
             bounce_y = -HUGE;
     }
-
     virtual void add_tweaks(const char* prefix)
     {
     }
-
     virtual void emit(F32 dt)
     {
         if (!texture) {
             return;
         }
-
         F32 time_passed = (1.0f - emit_remaining) / rock_emit_rate;
         emit_remaining = emit_remaining + rock_emit_rate * dt;
 
@@ -530,7 +524,6 @@ void zCombatEffects::SparkParticleSystem::setup()
     if (!texture) {
         return;
     }
-
     batch_system.context = this;
     batch_system.update = update;
     batch_system.order_group = 'HOBO';
@@ -544,24 +537,20 @@ void zCombatEffects::SparkParticleSystem::setup()
     system_id = xPARTICLEBATCHADDSYSTEM(batch_system);
     cfg.set_defaults();
 }
-
 void zCombatEffects::SparkParticleSystem::reset(const xVec3& loc, const xVec3& dir)
 {
     ParticleSystem::reset(loc, dir);
     emit_remaining = 0.0f;
     time = cfg.spark_system_emit_time;
 }
-
 void zCombatEffects::SparkParticleSystem::add_tweaks(const char* prefix)
 {
 }
-
 void zCombatEffects::SparkParticleSystem::emit(F32 dt)
 {
     if (!texture) {
         return;
     }
-
     F32 time_passed = (1.0f - emit_remaining) / cfg.spark_emit_rate;
     emit_remaining = emit_remaining + cfg.spark_emit_rate * dt;
 
@@ -610,7 +599,6 @@ void zCombatEffects::SparkParticleSystem::emit(F32 dt)
         emit -= count;
     }
 }
-
 S32 zCombatEffects::SparkParticleSystem::update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*)
 {
     ptank_pool__pos_color_size& pool = (ptank_pool__pos_color_size&)pool_;
@@ -710,7 +698,6 @@ class BitsParticleSystem : public zCombatEffects::ParticleSystem
         if (!texture) {
             return;
         }
-
         batch_system.context = this;
         batch_system.update = update;
         batch_system.order_group = 'HOBO';
@@ -723,13 +710,11 @@ class BitsParticleSystem : public zCombatEffects::ParticleSystem
         batch_system.stride = sizeof(BitParticle);
         system_id = xPARTICLEBATCHADDSYSTEM(batch_system);
     }
-
     virtual void reset(const xVec3& loc, const xVec3& dir)
     {
         if (!texture) {
             return;
         }
-
         ParticleSystem::reset(loc, dir);
         emit_remaining = 0.0f;
         time = bits_system_emit_time;
@@ -739,17 +724,14 @@ class BitsParticleSystem : public zCombatEffects::ParticleSystem
         else
             bounce_y = -HUGE;
     }
-
     virtual void add_tweaks(const char* prefix)
     {
     }
-
     virtual void emit(F32 dt)
     {
         if (!texture) {
             return;
         }
-
         F32 time_passed = (1.0f - emit_remaining) / bits_emit_rate;
         emit_remaining = emit_remaining + bits_emit_rate * dt;
 
@@ -804,7 +786,6 @@ class BitsParticleSystem : public zCombatEffects::ParticleSystem
             emit -= count;
         }
     }
-
     static S32 update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void* context)
     {
         BitsParticleSystem* system = (BitsParticleSystem*)context;
@@ -922,10 +903,8 @@ void emit_surface_decal(const xVec3& loc, const xVec3& dir, const zHitDecalData&
     xMat3x3LookVec2(&mat, &dir);
 
     mat.pos = loc + dir * 1.0f;
-
     xDecal::emit_context ec;
     memset(&ec, 0, sizeof(ec));
-
     ec.blend_mode = xDecal::BLEND_MODE_ADDITIVE;
     ec.curve = &proj_curve;
     ec.life = 60.0f;
@@ -937,7 +916,6 @@ void emit_surface_decal(const xVec3& loc, const xVec3& dir, const zHitDecalData&
     ec.uv[0].y = 0.0f;
     ec.uv[1].x = 1.0f;
     ec.uv[1].y = 1.0f;
-
     xDecal::emit_env(ec, mat);
 }
 
@@ -1058,7 +1036,6 @@ void zCombatEffects::hit_effect(const zAttackTableState* runningAttack, xSurface
         xScrFxFade(&start, &end, runningAttack->flashTime, 0);
     }
 }
-
 void zCombatEffects::update_hit_effects(F32 dt)
 {
     for (S32 i = 0; i < MAX_PAR_EMITTERS; i++) {
@@ -1178,13 +1155,11 @@ void zCombatEffects::init_slam_land_ribbon()
         sprintf(name, "Body Slam Land %d", i);
     }
 }
-
 void zCombatEffects::start_slam_land_ribbon()
 {
     for (S32 i = 0; i < MAX_SLAM_LAND_RIBBONS; i++)
         start_spiral_ribbon(slam_land_ribbon[i], slam_land_cfg[i], slam_land_data[i]);
 }
-
 void zCombatEffects::update_slam_land_ribbon(const xVec3& center, F32 dt)
 {
     for (S32 i = 0; i < MAX_SLAM_LAND_RIBBONS; i++)
@@ -1238,7 +1213,6 @@ void fix_punch_streak_ribbon(xFXRibbon* effect, const xVec3* volatile diff)
             dir.safe_normalize(xVec3::m_Null);
             it->norm = dir.cross(globals.cam->mat.at);
         }
-
         if (diff) {
             it->loc += *diff;
         }
@@ -1269,12 +1243,10 @@ void zCombatEffects::PunchEffect::Init()
     }
 #endif
 }
-
 void zCombatEffects::PunchEffect::Start(const zAttackTableState* runningAttack)
 {
     time = 0.0f;
     lastTime = 0.0f;
-
     for (U32 i = 0; i < MAXIMUM_BONE_FX; i++) {
         zFXRibbonPoolDelete(up[i]);
 
@@ -1286,18 +1258,15 @@ void zCombatEffects::PunchEffect::Start(const zAttackTableState* runningAttack)
         }
     }
 }
-
 void zCombatEffects::PunchEffect::Continue(const zAttackTableState*)
 {
     time = 0.0f;
     lastTime = 0.0f;
 }
-
 void zCombatEffects::PunchEffect::Stop()
 {
     time = -1.0f;
 }
-
 void zCombatEffects::PunchEffect::updateRibbon(U32 index, const xVec3* cacheElement, const xEntFrame* frame, U32 addCount)
 {
     xVec3 prevElement;
@@ -1309,7 +1278,6 @@ void zCombatEffects::PunchEffect::updateRibbon(U32 index, const xVec3* cacheElem
     xQuat oldOrient, newOrient;
     xQuatFromMat(&oldOrient, &frame->oldmat);
     xQuatFromMat(&newOrient, &frame->mat);
-
     for (U32 i = 0; i < addCount; i++) {
         xVec3 center;
         F32 percent = 1.0f;
@@ -1324,7 +1292,6 @@ void zCombatEffects::PunchEffect::updateRibbon(U32 index, const xVec3* cacheElem
         xQuatToMat(&orient, &orientMat);
         xMat3x3RMulVec(&center, &orientMat, cacheElement);
         xVec3Add(&center, &center, &pos);
-
         if (up[index]->size() == 0) {
             up[index]->insert(center, xVec3::m_Null, 0.0f, 0.0f, 0);
             distance[index] = 0.0f;
@@ -1338,13 +1305,11 @@ void zCombatEffects::PunchEffect::updateRibbon(U32 index, const xVec3* cacheElem
             if (xfeq0(dir.length2())) {
                 continue;
             }
-
             dir.normalize();
             xVec3 widthDir = dir.cross(globals.cam->mat.at);
             if (xfeq0(widthDir.length2())) {
                 continue;
             }
-
             widthDir.normalize();
             averageWidth[index] += widthDir;
             if (distance[index] >= segmentLayDist) {
@@ -1356,18 +1321,15 @@ void zCombatEffects::PunchEffect::updateRibbon(U32 index, const xVec3* cacheElem
                 } else {
                     norm = averageWidth[index];
                 }
-
                 for (S32 count = 0; count < (S32)up[index]->size() && count < averagePrevNormals; count++) {
                     norm += (up[index]->begin() + count)->norm;
                 }
-
                 norm.normalize();
                 up[index]->insert(center, norm, 1.0f, 1.0f, 0);
                 averageWidth[index] = xVec3::m_Null;
                 distance[index] = 0.0f;
             }
         }
-
         prevElement = center;
         cacheElement++;
     }
@@ -1388,17 +1350,14 @@ void zCombatEffects::PunchEffect::Update(const zAttackTableState* runningAttack,
         if (!up[i]) {
             continue;
         }
-
         if (runningAttack->flags & zASF_STREAK_FOLLOWS_ATTACKER) {
             xVec3 diff = attacker->frame->mat.pos - attacker->frame->oldmat.pos;
             fix_punch_streak_ribbon(up[i], &diff);
         } else {
             fix_punch_streak_ribbon(up[i], NULL);
         }
-
         updateRibbon(i, &runningAttack->bonePositions[i]->data[cachePos], attacker->frame, addCount);
     }
-
     lastTime += (1.0f / 240.0f) * addCount;
 }
 
@@ -1525,7 +1484,6 @@ void zCombatEffects::PunchEffect::ProceduralUpdate(const zAttackTableState* runn
 void zCombatEffects::PunchEffect::RenderModels()
 {
 }
-
 void zCombatEffects::PunchEffect::RenderEffects()
 {
 #if IN_JUL19

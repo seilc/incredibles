@@ -178,12 +178,10 @@ inline void xCam::coord_to_world(xVec3& loc, const xVec3& c)
 {
     loc = c;
 }
-
 inline void xCam::coord_to_world(xVec3& loc, const xCamCoordCylinder& c)
 {
     convert(loc, c);
 }
-
 inline void xCam::coord_to_world(xVec3& loc, const xCamCoordSphere& c)
 {
     convert(loc, c);
@@ -199,12 +197,10 @@ inline void xCam::orient_to_local(xCamOrientEuler& o, const xMat3x3& mat)
 {
     xMat3x3GetEuler(&mat, (xVec3*)&o);
 }
-
 inline void xCam::orient_to_world(xMat3x3& mat, const xQuat& o)
 {
     xQuatToMat(&o, &mat);
 }
-
 inline void xCam::orient_to_world(xMat3x3& mat, const xCamOrientEuler& o)
 {
     xMat3x3Euler(&mat, o.yaw, o.pitch, o.roll);
@@ -217,7 +213,6 @@ inline xVec3& xCam::convert(xVec3& o, const xCamCoordCylinder& i)
     o.z = i.origin.z + i.dist * icos(i.theta);
     return o;
 }
-
 inline xVec3& xCam::convert(xVec3& o, const xCamCoordSphere& i)
 {
     xVec3 dir;
@@ -225,7 +220,6 @@ inline xVec3& xCam::convert(xVec3& o, const xCamCoordSphere& i)
     xVec3AddScaleMacro(&o, &i.origin, &dir, i.dist);
     return o;
 }
-
 inline xVec3& xCam::convert(xVec3& o, const xCamCoordPolar& i)
 {
     F32 cp = i.dist * icos(i.phi);
@@ -234,7 +228,6 @@ inline xVec3& xCam::convert(xVec3& o, const xCamCoordPolar& i)
     o.z = i.origin.z + cp * icos(i.theta);
     return o;
 }
-
 inline xCamCoordCylinder& xCam::convert(xCamCoordCylinder& o, const xCamCoordSphere& i)
 {
     o.origin = i.origin;
@@ -246,7 +239,6 @@ inline xCamCoordCylinder& xCam::convert(xCamCoordCylinder& o, const xCamCoordSph
     o.theta = xatan2(offset.x, offset.z);
     return o;
 }
-
 inline xCamCoordSphere& xCam::convert(xCamCoordSphere& o, const xCamCoordCylinder& i)
 {
     o.origin = i.origin;
@@ -275,7 +267,6 @@ inline xQuat& xCam::convert(xQuat& o, const xCamOrientEuler& i)
     xQuatFromMat(&o, &mat);
     return o;
 }
-
 inline xCamOrientEuler& xCam::convert(xCamOrientEuler& o, const xQuat& i)
 {
     xMat3x3 mat;
@@ -288,20 +279,17 @@ inline void xCam::blend(F32& o, F32 a, F32 b, F32 s)
 {
     o = a * (1.0f - s) + b * s;
 }
-
 inline void xCam::blend_radian(F32& o, F32 a, F32 b, F32 s)
 {
     F32 diff = xrmod(M_PI + (b - a)) - M_PI;
     o = xrmod(a + diff * s);
 }
-
 inline void xCam::blend(xVec3& o, const xVec3& a, const xVec3& b, F32 s)
 {
     blend(o.x, a.x, b.x, s);
     blend(o.y, a.y, b.y, s);
     blend(o.z, a.z, b.z, s);
 }
-
 inline void xCam::blend(xCamCoordCylinder& o, const xCamCoordCylinder& a, const xCamCoordCylinder& b, F32 s)
 {
     blend(o.origin, a.origin, b.origin, s);
@@ -309,19 +297,16 @@ inline void xCam::blend(xCamCoordCylinder& o, const xCamCoordCylinder& a, const 
     blend(o.height, a.height, b.height, s);
     blend_radian(o.theta, a.theta, b.theta, s);
 }
-
 inline void xCam::blend(xCamCoordSphere& o, const xCamCoordSphere& a, const xCamCoordSphere& b, F32 s)
 {
     blend(o.origin, a.origin, b.origin, s);
     blend(o.dist, a.dist, b.dist, s);
     xQuatSlerp(&o.dir, &a.dir, &b.dir, s);
 }
-
 inline void xCam::blend(xQuat& o, const xQuat& a, const xQuat& b, F32 s)
 {
     xQuatSlerp(&o, &a, &b, s);
 }
-
 inline void xCam::blend(xCamOrientEuler& o, const xCamOrientEuler& a, const xCamOrientEuler& b, F32 s)
 {
     blend_radian(o.yaw, a.yaw, b.yaw, s);
@@ -347,7 +332,6 @@ inline void xCam::blend3(xCamConfigFollow::zone_data& o, const xCamConfigFollow:
     blend3(o.offset, i0.offset, i1.offset, i2.offset, s);
     blend3(o.face, i0.face, i1.face, i2.face, s);
 }
-
 inline void xCam::spring_interp(F32& s, F32& v, F32 s0, F32 s1, F32 dt, F32 speed, F32 e)
 {
     F32 ds = s0 - s1;
@@ -477,7 +461,6 @@ inline xVec3& xCamBlend::convert(const xCam& cam, xVec3& c) const
         return c;
     }
 }
-
 inline xCamCoordCylinder& xCamBlend::convert(const xCam& cam, xCamCoordCylinder& c) const
 {
     switch (cam.coord_type) {
@@ -489,7 +472,6 @@ inline xCamCoordCylinder& xCamBlend::convert(const xCam& cam, xCamCoordCylinder&
         return c;
     }
 }
-
 inline xCamCoordSphere& xCamBlend::convert(const xCam& cam, xCamCoordSphere& c) const
 {
     switch (cam.coord_type) {
@@ -501,7 +483,6 @@ inline xCamCoordSphere& xCamBlend::convert(const xCam& cam, xCamCoordSphere& c) 
         return c;
     }
 }
-
 inline xQuat& xCamBlend::convert(const xCam& cam, xQuat& c) const
 {
     switch (cam.orient_type) {
@@ -513,7 +494,6 @@ inline xQuat& xCamBlend::convert(const xCam& cam, xQuat& c) const
         return c;
     }
 }
-
 inline xCamOrientEuler& xCamBlend::convert(const xCam& cam, xCamOrientEuler& c) const
 {
     switch (cam.orient_type) {

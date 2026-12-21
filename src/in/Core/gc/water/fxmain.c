@@ -39,7 +39,6 @@ static RpMaterial* MaterialSetupEffect(RpMaterial* material, void* data)
     }
 
     RpMultiTextureSetEffect(dstMT, RpMultiTextureGetEffect(srcMT));
-
     RpGameCubeMTCallBack preRender, postRender;
     void* cbData;
     RpMultiTextureGetGameCubeMTCallBacks(srcMT, &preRender, &postRender, &cbData);

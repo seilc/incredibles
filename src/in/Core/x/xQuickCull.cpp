@@ -87,23 +87,18 @@ void xQuickCullForLine(xQCControl* ctrl, xQCData* q, const xLine3* ln)
 {
     xQCData a, b;
     xQuickCullCellForVec(ctrl, &a, &ln->p1);
-
     xQuickCullCellForVec(ctrl, &b, &ln->p2);
-
     xQuickCullCellMerge(q, &a, &b);
 }
 
 void xQuickCullForRay(xQCControl* ctrl, xQCData* q, const xRay3* r)
 {
     xLine3 ln;
-
     xLine3FromRay(ln, r);
 
     xQCData a, b;
     xQuickCullCellForVec(ctrl, &a, &ln.p1);
-
     xQuickCullCellForVec(ctrl, &b, &ln.p2);
-
     xQuickCullCellMerge(q, &a, &b);
 }
 
@@ -111,26 +106,15 @@ void xQuickCullForSphere(xQCControl* ctrl, xQCData* q, const xSphere* s)
 {
     xVec3 v1, v2;
     F32 radius_adjusted = 0.05f + s->r;
-
-    v1.x = -radius_adjusted,
-        v1.y = -radius_adjusted,
-        v1.z = -radius_adjusted;
-    v2.x = radius_adjusted,
-        v2.y = radius_adjusted,
-        v2.z = radius_adjusted;
-
-    v1.x += s->center.x,
-        v1.y += s->center.y,
-        v1.z += s->center.z;
+    v1.x = -radius_adjusted, v1.y = -radius_adjusted, v1.z = -radius_adjusted;
+    v2.x = radius_adjusted, v2.y = radius_adjusted, v2.z = radius_adjusted;
+    v1.x += s->center.x, v1.y += s->center.y, v1.z += s->center.z;
     v2.x += s->center.x,
         v2.y += s->center.y,
         v2.z += s->center.z;
-
     xQCData a, b;
     xQuickCullCellForVec(ctrl, &a, &v1);
-
     xQuickCullCellForVec(ctrl, &b, &v2);
-
     xQuickCullCellMerge(q, &a, &b);
 }
 
@@ -138,9 +122,7 @@ void xQuickCullForBox(xQCControl* ctrl, xQCData* q, const xBox* box)
 {
     xQCData a, b;
     xQuickCullCellForVec(ctrl, &a, &box->lower);
-
     xQuickCullCellForVec(ctrl, &b, &box->upper);
-
     xQuickCullCellMerge(q, &a, &b);
 }
 
@@ -148,7 +130,6 @@ void xQuickCullForOBB(xQCControl* ctrl, xQCData* q, const xBox* b, const xMat4x3
 {
     xBox worldbox;
     xBoxInitBoundOBB(&worldbox, b, m);
-
     xQuickCullForBox(ctrl, q, &worldbox);
 }
 

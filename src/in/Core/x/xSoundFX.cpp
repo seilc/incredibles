@@ -114,7 +114,6 @@ static bool xSoundFXWillSendDone(xSoundFX* sfx)
                 return true;
         }
     }
-
     return false;
 }
 
@@ -137,7 +136,6 @@ void xSoundFXInit(xSoundFX* t, xSoundFXAsset* asset)
             xSoundFXSetHandleSet(asset, true);
         }
     }
-
     if (t->linkCount)
         t->link = (xLinkAsset*)(t->asset + 1);
     else

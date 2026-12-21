@@ -54,7 +54,6 @@ private:
     {
         xVec3 loc;
     };
-
     void snap_reset(const xMat4x3& mat);
     void reset();
     void reset_zone();
@@ -87,10 +86,8 @@ private:
     void collide_compress();
     void debug_update(F32) {}
     void debug_init() {}
-
     static void cart_to_polar(const xVec3& loc, const xVec3& origin, F32& theta, F32& phi, F32& dist);
     static void polar_to_cart(xVec3& loc, const xVec3& origin, F32 theta, F32 phi, F32 dist);
-
     target_traits target_goal;
     target_traits target;
     struct

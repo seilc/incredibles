@@ -32,11 +32,9 @@ public:
         if (dist < 0.0f) {
             refresh_dist();
         }
-
         F32 rdist = dist - subdist;
         return rdist >= 0.0f ? rdist : 0.0f;
     }
-
     S32 size() const
     {
         return used;

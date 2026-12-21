@@ -12,7 +12,6 @@ void zConditionalInit(void* b, void* asset)
     zVarInit(zVarEntryTable);
 #endif
 }
-
 void zConditionalInit(xBase* b, zCondAsset* asset)
 {
     zConditional* c = (zConditional*)b;

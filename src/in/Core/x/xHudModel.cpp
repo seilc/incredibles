@@ -17,7 +17,6 @@ namespace xhud
     void model_widget::load(xBase& data, xDynAsset& asset, size_t)
     {
         init_base(data, asset, sizeof(xBase) + sizeof(model_widget));
-
         new (&data + 1) model_widget((model_asset&)asset);
     }
 
@@ -55,7 +54,6 @@ namespace xhud
     void model_widget::update(F32 dt)
     {
         updater(dt);
-
         if (!visible() || rc.a <= 0.5f / 255) {
             return;
         }
@@ -82,7 +80,6 @@ namespace xhud
         if (xfeq0(rc.a)) {
             return;
         }
-
         model->Scale.x = x_scale;
         model->Scale.y = y_scale;
         model->Scale.z = 1.0f;

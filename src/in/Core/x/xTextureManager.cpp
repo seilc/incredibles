@@ -18,7 +18,6 @@ inline U32 DiskSize(U32 fileSize)
 }
 
 }
-
 void xInternalTextureNode::FreeMemory()
 {
     if (Ready()) {
@@ -35,7 +34,6 @@ void xInternalTextureNode::FreeMemory()
         xTextureManager::Get().m_clearIDs[zeroIndex] = info.aid;
     }
 }
-
 xTextureHandle::xTextureHandle()
 {
     m_pNode = NULL;
@@ -48,7 +46,6 @@ void xTextureHandle::StopMovie()
 {
     dereference(true);
 }
-
 void xTextureHandle::dereference(bool clearPrev)
 {
     if (m_pNode) {
@@ -62,11 +59,9 @@ void xTextureHandle::dereference(bool clearPrev)
             }
         }
     }
-
     if (m_pMovie) {
         xTextureManager::Get().freeNode(m_pMovie);
     }
-
     m_pNode = NULL;
 }
 
@@ -76,7 +71,6 @@ void xTextureHandle::Reference(U32 assetID, bool clearPrev)
         RwTexture* pTexture = (RwTexture*)xSTFindAsset(assetID);
         if (!pTexture) {
             dereference(clearPrev);
-
             PKRAssetTOCInfo info;
             S32 found = xSTGetAssetInfo(assetID, &info);
             if (!found) {
@@ -97,7 +91,6 @@ void xTextureHandle::PlayMovie(U32 assetID, U32 looping, U32 freezeframed, U32 s
 {
     if (assetID) {
         dereference(false);
-
         PKRAssetTOCInfo info;
         S32 found = xSTGetAssetInfo(assetID, &info);
         if (found) {
@@ -133,7 +126,6 @@ RwTexture* xTextureHandle::GetTexture()
         } else if (m_pNode)
             return m_pNode->pTexture;
     }
-
     if (m_pPrevNode && m_pPrevNode->Ready()) {
         return m_pPrevNode->pTexture;
     }
@@ -144,20 +136,16 @@ RwTexture* xTextureHandle::GetTexture()
 bool xTextureHandle::IsReady()
 {
     if (m_pMovie) {
-        m_pMovie->pTexture = xFMVGetTexture(m_pMovie->pMovie, m_pMovie->m_looping, m_pMovie->m_freezeframed,
-                                            m_pMovie->m_startframe, m_pMovie->m_endframe, (U32)this);
+        m_pMovie->pTexture = xFMVGetTexture(m_pMovie->pMovie, m_pMovie->m_looping, m_pMovie->m_freezeframed, m_pMovie->m_startframe, m_pMovie->m_endframe, (U32)this);
         return true;
     }
-
     if (!m_pNode) {
         return true;
     }
-
     if (m_pNode->Unloaded()) {
         xTextureManager::Get().reload(this);
         return false;
     }
-
     m_pNode->LRU = xTextureManager::Get().GetLRU();
     return m_pNode->Ready();
 }
@@ -169,7 +157,6 @@ xTextureHandle& xTextureHandle::operator=(const xTextureHandle& handle)
     if (handle.m_pNode) {
         handle.m_pNode->refCount++;
     }
-
     return *this;
 }
 
@@ -205,13 +192,11 @@ void fileCallback(xFile* file)
     pNode->state = xInternalTextureNode::LOADED;
 #endif
 }
-
 xTextureManager& xTextureManager::Get()
 {
     static xTextureManager mgr;
     return mgr;
 }
-
 xTextureManager::xTextureManager()
 {
     m_lru = 0;
@@ -228,13 +213,11 @@ xTextureManager::xTextureManager()
     memset(m_texture_nodes, 0, sizeof(m_texture_nodes));
     memset(m_movie_nodes, 0, sizeof(m_movie_nodes));
 }
-
 void xTextureManager::AddTexture(xTextureHandle* handle, PKRAssetTOCInfo* pInfo)
 {
     if (!pInfo || !pInfo->aid) {
         return;
     }
-
     xInternalTextureNode* pNode = NULL;
     for (U32 i = 0; i < maxStreamingTextures; i++) {
         if (m_texture_nodes[i].used && m_texture_nodes[i].info.aid == pInfo->aid) {
@@ -256,13 +239,11 @@ void xTextureManager::AddTexture(xTextureHandle* handle, PKRAssetTOCInfo* pInfo)
     memcpy(&pNode->info, pInfo, sizeof(PKRAssetTOCInfo));
     handle->m_pNode = pNode;
 }
-
 void xTextureManager::AddMovie(xTextureHandle* handle, PKRAssetTOCInfo* pInfo)
 {
     if (!pInfo || !pInfo->aid) {
         return;
     }
-
     xInternalMovieNode* pNode = NULL;
     for (U32 i = 0; i < maxStreamingMovies; i++) {
         if (m_movie_nodes[i].used && m_movie_nodes[i].info.aid == pInfo->aid) {
@@ -315,7 +296,6 @@ void xTextureManager::reload(xTextureHandle* pHandle)
     pNode->state = xInternalTextureNode::LOADING;
 #endif
     pNode->pAssetMemory = RwMalloc(size, rwMEMHINTDUR_NADURATION);
-
     m_currentPoolSize += size;
     pNode->LRU = GetLRU();
 #if IN_JUL19
@@ -333,7 +313,6 @@ void xTextureManager::reload(xTextureHandle* pHandle)
     iFileReadAsync(&m_files[i], pNode->pAssetMemory, size, fileCallback);
 #else
     xFileSetUserData(pFile, pNode);
-
     const char* pHipFilename = xST_xAssetID_HIPFullPath(pNode->info.aid);
     iFileOpen(pHipFilename, IFILE_READ | 0x40, pFile);
     iFileSeek(pFile, pNode->info.sector * iFileGetSectorSize(XFILE_DRIVE_CDVD), 0);
@@ -374,18 +353,15 @@ void xTextureManager::freeNode(xInternalMovieNode*& pNode)
     if (pNode->pMovie) {
         iFMVClose(pNode->pMovie);
     }
-
     pNode->used = 0;
     pNode = NULL;
 }
-
 bool xTextureManager::freeElement(xInternalTextureNode* pPrevNode)
 {
     for (U32 i = 0; i < maxStreamingTextures; i++) {
         if (&m_texture_nodes[i] == pPrevNode) {
             continue;
         }
-
         if (!m_texture_nodes[i].refCount && m_texture_nodes[i].Ready()) {
             freeNode(&m_texture_nodes[i]);
             return true;
@@ -403,13 +379,11 @@ bool xTextureManager::freeElement(xInternalTextureNode* pPrevNode)
             index = i;
         }
     }
-
     if (index == -1) {
         if (pPrevNode->Ready()) {
             freeNode(pPrevNode);
             return true;
         }
-
         return false;
     }
 
@@ -422,7 +396,6 @@ void xTextureManager::FreeMemory()
     for (U32 i = 0; i < maxStreamingTextures; i++) {
         m_texture_nodes[i].FreeMemory();
     }
-
     for (U32 i = 0; i < maxStreamingMovies; i++) {
         xInternalMovieNode* pNode = &m_movie_nodes[i];
         if (pNode->used)

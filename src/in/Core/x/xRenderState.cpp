@@ -30,7 +30,6 @@ void xRenderStateSetZBias(F32 zbias)
 
         old_near_plane = RwCameraGetNearClipPlane(camera);
         old_far_plane = RwCameraGetFarClipPlane(camera);
-
         RwCameraEndUpdate(camera);
         RwCameraSetNearClipPlane(camera, zbias + old_near_plane);
         RwCameraSetFarClipPlane(camera, zbias + old_far_plane);
@@ -47,7 +46,6 @@ void xRenderStateResetZBias()
         RwCameraSetNearClipPlane(camera, old_near_plane);
         RwCameraSetFarClipPlane(camera, old_far_plane);
         RwCameraBeginUpdate(camera);
-
         old_far_plane = -HUGE;
         old_near_plane = -HUGE;
     }
@@ -60,7 +58,6 @@ void xRenderStateSetAlphaDiscard(S32 value)
     RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)&old_alpha_discard_value_gc);
     RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, value);
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_GEQUAL, value);
-
     if (value > 0) {
         _rwDlRenderStateSetZCompLoc(GX_FALSE);
         GXSetZCompLoc(GX_FALSE);
@@ -91,17 +88,14 @@ void xRenderFixUntexturedBegin(RpAtomic*)
 {
     return;
 }
-
 void xRenderFixUntexturedEnd(RpAtomic*)
 {
     return;
 }
-
 void xRenderFixIMBegin()
 {
     return;
 }
-
 void xRenderFixIMEnd()
 {
     return;

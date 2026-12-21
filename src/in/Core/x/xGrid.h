@@ -76,16 +76,13 @@ inline xGridBound* xGridIterNextCell(xGridIterator& it)
     if (it.curcell) {
         it.curcell = it.curcell->next;
     }
-
     while (it.curcell) {
         if (!it.curcell->deleted) {
             return it.curcell;
         }
-
         it.delfound = TRUE;
         it.curcell = it.curcell->next;
     }
-
     xGridIterClose(it);
     return NULL;
 }

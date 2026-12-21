@@ -131,7 +131,6 @@ namespace {
             MAX_PTANKS_POS_COLOR_SIZE_ROT_UV2 = 8;
             break;
         }
-
         MAX_PTANKS = MAX_PTANKS_COLOR_MAT + MAX_PTANKS_COLOR_MAT_UV2 + MAX_PTANKS_POS_COLOR_SIZE +
                      MAX_PTANKS_POS_COLOR_SIZE_UV2 + MAX_PTANKS_POS_COLOR_SIZE_ROT +
                      MAX_PTANKS_POS_COLOR_SIZE_ROT_UV2;
@@ -155,7 +154,6 @@ namespace {
         for (group_data* it = groups, *end = it + MAX_PGT; it != end; ++it) {
             total += it->max_size;
         }
-
         size_t ptanks_size = total * sizeof(ptank_context);
         size_t buckets_size = (total + 2 * MAX_PGT) * sizeof(ptank_context*);
         U8* mem = (U8*)xMEMALLOC(ptanks_size + buckets_size, 0);
@@ -183,13 +181,11 @@ namespace {
         if (!ptank) {
             return NULL;
         }
-
         RwFrame* frame = RwFrameCreate();
         if (!frame) {
             RpPTankAtomicDestroy(ptank);
             return NULL;
         }
-
         RwMatrixSetIdentity(RwFrameGetMatrix(frame));
         RpAtomicSetFrame(ptank, frame);
         RpPTankAtomicSetVertexAlpha(ptank, TRUE);
@@ -235,7 +231,8 @@ namespace {
 #if IN_JUL19
         U32 oldtest = xFXHighDynamicRangeBrightenPtank(context.ptank, (context.flags & ptank_pool::FLAG_BRIGHT) != 0);
 #else
-        U32 oldtest = xFXHighDynamicRangeBrightenPtank(context.ptank, (context.flags & ptank_pool::FLAG_BRIGHT) != 0, -1);
+        U32 oldtest = xFXHighDynamicRangeBrightenPtank(context.ptank,
+                                                       (context.flags & ptank_pool::FLAG_BRIGHT) != 0, -1);
 #endif
 
         RpAtomicRender(context.ptank);
@@ -257,7 +254,6 @@ namespace {
             if (!it->ptank) {
                 break;
             }
-
             it->flags = ptank_pool::FLAG_NOZTEST;
             it->next = *group.buckets;
             *group.buckets = it;
@@ -339,7 +335,6 @@ void xPTankPoolRender()
                     p->flags |= 0x20000;
                 }
             }
-
             g->used = 0;
             sort_buckets(*g);
         }
@@ -376,7 +371,6 @@ void ptank_pool::grab_block(ptank_group_type type)
     if (group.used >= group.size && create_ptanks(group, 1) < 1) {
         return;
     }
-
     ptank_context** end = group.buckets + group.buckets_used;
 
     for (ptank_context** it = group.buckets + 2; it < end; ++it) {

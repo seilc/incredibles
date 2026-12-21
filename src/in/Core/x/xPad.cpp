@@ -49,7 +49,6 @@ void xPadRumbleEnable(S32 idx, S32 enable)
     if (p->state != ePad_Enabled) {
         enable = FALSE;
     }
-
     if (enable) {
         if (p->flags & 0x4)
             p->flags |= 0x8;
@@ -78,7 +77,6 @@ S32 xPadUpdate(S32 idx, F32 time_passed)
     }
 
     xPad* p = &mPad[idx];
-
     S32 ret = iPadUpdate(p, &new_on);
     if (!ret) {
         p->pressed = 0;
@@ -215,7 +213,6 @@ void xPadAnalogIsDigital(S32 idx, S32 enable)
     }
 
     xPad* pad = &mPad[idx];
-
     if (enable)
         pad->flags |= 0x10;
     else
@@ -223,10 +220,8 @@ void xPadAnalogIsDigital(S32 idx, S32 enable)
 
     if (pad->al2d_timer >= 0.35f)
         pad->al2d_timer = 0.35f;
-
     if (pad->ar2d_timer >= 0.35f)
         pad->ar2d_timer = 0.35f;
-
     if (pad->d_timer >= 0.35f)
         pad->d_timer = 0.35f;
 }

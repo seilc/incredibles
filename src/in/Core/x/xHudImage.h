@@ -122,7 +122,6 @@ public:
     {
         return RwRasterGetWidth(m_pRaster);
     }
-
     F32 get_texture_height()
     {
         return RwRasterGetHeight(m_pRaster);

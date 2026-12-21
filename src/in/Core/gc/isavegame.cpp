@@ -296,7 +296,6 @@ S32 iSGTgtPhysSlotIdx(st_ISGSESSION*, S32 tidx)
 {
     S32 physslot = -1;
     S32 rc = 0;
-
     rc = iSG_mcidx2slot(tidx, &physslot);
     if (rc) return physslot;
     return -1;
@@ -669,7 +668,6 @@ char* iSGFileModDate(st_ISGSESSION* isgdata, const char* fname, S32* usr_sec, S3
     } else {
         sprintf(datestr, "<Unknown Modification>");
     }
-
     return datestr;
 }
 
@@ -714,7 +712,6 @@ S32 iSGSelectGameDir(st_ISGSESSION* isgdata, const char*)
     if (!fileCount) {
         return 0;
     }
-
     return 1;
 }
 
@@ -956,7 +953,6 @@ en_ASYNC_OPERR iSGOpError(st_ISGSESSION* isgdata, char* errbuf)
     } else {
         strncpy(errbuf, errmsgs[ISG_OPERR_UNKNOWN], 128);
     }
-
     errbuf[127] = '\0';
 
     return isgdata->as_operr;
@@ -1078,7 +1074,6 @@ static S32 iSG_mc_tryRepair(st_ISG_MEMCARD_DATA* mcdata)
 
         result = 0;
     }
-
     return result;
 }
 
@@ -1156,7 +1151,6 @@ static S32 iSG_mc_isGCcard(st_ISG_MEMCARD_DATA* mcdata, S32* badencode, S32* wor
             if (xSTGetLocalizationEnum() == eRegionJP) {
                 target_enc = CARD_ENCODE_SJIS;
             }
-
             if (typ_enc != target_enc) {
 #endif
                 if (badencode) *badencode = 1;
@@ -1184,7 +1178,6 @@ static S32 iSG_isSpaceForFile(st_ISG_MEMCARD_DATA* mcdata, S32 fsize, const char
     }
 
     needamt = iSG_cubeicon_size(mcdata->myphys, mcdata->sectsize);
-
     needamt += fsize;
     needamt = ISG_ROUNDUP(needamt, mcdata->sectsize);
 
@@ -1251,7 +1244,6 @@ static S32 iSG_mc_settgt(st_ISG_MEMCARD_DATA* mcdata, S32 cardslot)
     } else {
         mcdata->ismounted = 0;
     }
-
     return mcdata->ismounted ? 1 : 0;
 }
 
@@ -1333,7 +1325,6 @@ static S32 iSG_curKosher(CARDStat* stat, CARDFileInfo* finf)
 
         xMEMPOPTEMP(b);
     }
-
     return isok;
 }
 
@@ -1363,7 +1354,6 @@ static S32 iSG_fileKosher(st_ISG_MEMCARD_DATA* mcdata, const char* fname, S32 to
     } else {
         result = 1;
     }
-
     return result;
 }
 
@@ -1591,7 +1581,6 @@ static S32 iSG_mc_mount(S32 cardslot)
 {
     S32 result = 0;
     volatile S32 rc = 0;
-
     do {
         rc = CARDMount(cardslot, cardwork[cardslot], iSG_cb_unmount);
         isMounted = true;
@@ -1609,7 +1598,6 @@ static S32 iSG_mc_unmount(S32 cardslot)
 {
     S32 result = 0;
     S32 rc = 0;
-
     do {
         rc = CARDUnmount(cardslot);
     } while (rc == CARD_RESULT_BUSY);
@@ -1665,7 +1653,6 @@ static S32 iSG_mc_format(st_ISG_MEMCARD_DATA* mcdata, S32 force, S32* canRecover
             }
             result = -1;
             break;
-
         case CARD_RESULT_NOFILE:
         case CARD_RESULT_FATAL_ERROR:
             rc = 0;
@@ -2038,7 +2025,6 @@ static S32 iSG_mcqa_fwrite(st_ISG_MEMCARD_DATA* mcdata, char* data, S32 n)
 
             updintv = 0;
         }
-
         iTRC_CHECK();
     } while (asynpoll == CARD_RESULT_BUSY);
 
@@ -2166,13 +2152,11 @@ st_ISGSESSION* iSGAutoSave_Connect(S32 idx_target, void* cltdata, ISGChangeCallb
     if (!isg) {
         return isg;
     }
-
     S32 rc = iSGTgtSetActive(isg, idx_target);
     if (!rc) {
         iSGSessionEnd(isg);
         isg = NULL;
     }
-
     return isg;
 }
 

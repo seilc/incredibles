@@ -430,7 +430,6 @@ void zUpdateThumbIcon()
 void zSaveLoad_Tick()
 {
     saveload_time_current = (1.0f / OS_TIMER_CLOCK) * iTimeGet();
-
     saveload_time_elapsed = saveload_time_current - saveload_time_last;
     if (saveload_time_elapsed < 0.0f) {
         saveload_time_elapsed = SECS_PER_VBLANK;
@@ -585,32 +584,26 @@ S32 zSaveLoadSGDone(st_XSAVEGAME_DATA* xsgdata)
     HidePrompt(SL_UI_LOADSAVE_PROMPT_CONTROLLER, false);
     return xSGDone(xsgdata);
 }
-
 S32 zSaveLoad_getgame()
 {
     return currentGame;
 }
-
 S32 zSaveLoad_getcard()
 {
     return currentCard;
 }
-
 S32 zSaveLoad_getMCavailable()
 {
     return sAvailable;
 }
-
 S32 zSaveLoad_getMCneeded()
 {
     return sNeeded;
 }
-
 S32 zSaveLoad_getMCAccessType()
 {
     return sAccessType;
 }
-
 S32 zSaveLoadGetAutoSaveCard()
 {
     return autoSaveCard;
@@ -1902,7 +1895,6 @@ S32 zSaveLoad_GameSelect(S32 mode)
                 zSaveLoadGameTable[i].size = xSGGameSize(svinst, i);
 
                 zSaveLoadGameTable[i].size = (zSaveLoadGameTable[i].size + 8191) & ~8191;
-
                 zSaveLoadGameTable[i].size /= 8192;
                 zSaveLoadGameTable[i].size += 3;
 
@@ -2912,7 +2904,6 @@ S32 xSGT_SaveInfoCB(void*, st_XSAVEGAME_DATA*, S32* need, S32* most)
     S32 slen = 0;
 
     slen = xSGWriteStrLen(currSceneStr);
-
     *need = slen;
     *most = *need * 2;
 
@@ -2944,7 +2935,6 @@ S32 xSGT_SaveInfoPrefsCB(void*, st_XSAVEGAME_DATA*, S32* need, S32* most)
     slen += sizeof(F32);
     slen += sizeof(S32);
     slen += sizeof(S32);
-
     *need = slen;
     *most = *need * 2;
 
@@ -3033,7 +3023,6 @@ S32 xSGT_LoadPrefsCB(void*, st_XSAVEGAME_DATA* xsgdata, st_XSAVEGAME_READCONTEXT
     } else {
         xPadRumbleEnable(globals.currentActivePad, 0);
     }
-
     return !compdiff;
 }
 

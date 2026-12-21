@@ -11,11 +11,9 @@ static char* TrimWhitespace(char* str)
 {
     while (*str == ' ' || *str == '\t') str++;
     if (*str == '\0') return str;
-
     char* c = str + (strlen(str) - 1);
     while (*c == ' ' || *c == '\t') c--;
     c[1] = '\0';
-
     return str;
 }
 
@@ -40,12 +38,10 @@ xIniFile* xIniParse(char* buf, S32 len)
             break;
         }
     }
-
     if (clf > ccr) ccr = clf;
 
     sectionAlloc = copen;
     valueAlloc = ccr;
-
     ini = (xIniFile*)RwMalloc(sizeof(xIniFile)
                             + valueAlloc * sizeof(xIniValue)
                             + sectionAlloc * sizeof(xIniSection)
@@ -61,7 +57,6 @@ xIniFile* xIniParse(char* buf, S32 len)
     lastLine = (char*)(ini->Sections + sectionAlloc);
     strncpy(lastLine, buf + (lastCRLF + 1), len - (lastCRLF + 1));
     lastLine[len - (lastCRLF + 1)] = '\0';
-
     if (lastCRLF >= 0)
         buf[lastCRLF] = '\0';
     else
@@ -104,7 +99,6 @@ xIniFile* xIniParse(char* buf, S32 len)
                 }
             }
         }
-
         line = xStrTok(NULL, "\n\r", &ltoken);
         if (!line && lastLine) {
             line = xStrTok(lastLine, "\n\r", &ltoken);

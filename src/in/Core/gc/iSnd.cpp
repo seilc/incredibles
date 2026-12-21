@@ -142,7 +142,6 @@ static bool loadSoundInfoAsset(U32 uInfoArrayIndex, PKRAssetTOCInfo& rAssetInfo)
     gcSoundInfoAsset& rSoundAsset = sinfoArray[uInfoArrayIndex];
     U32 uFileSize = 0;
     const char* hipname = xST_xAssetID_HIPFullPath(rAssetInfo.aid);
-
     xFile hopFile;
     U32 open = iFileOpen(hipname, IFILE_READ, &hopFile);
 
@@ -196,8 +195,7 @@ static bool loadSoundInfoAsset(U32 uInfoArrayIndex, PKRAssetTOCInfo& rAssetInfo)
         rSoundAsset.pFMusicMod = FMUSIC_LoadSongEx(hipname, rSoundAsset.pFSBFileArray[0], uStaticBufferLength,
                                                    FSOUND_GCADPCM, NULL, 0);
 #else
-        rSoundAsset.pFMusicMod = FMUSIC_LoadSongEx(hipname, rSoundAsset.pFSBFileArray[0], uStaticBufferLength,
-                                                   FSOUND_NONBLOCKING | FSOUND_GCADPCM, NULL, 0);
+        rSoundAsset.pFMusicMod = FMUSIC_LoadSongEx(hipname, rSoundAsset.pFSBFileArray[0], uStaticBufferLength, FSOUND_NONBLOCKING | FSOUND_GCADPCM, NULL, 0);
 #endif
 
 #if IN_JUL19
@@ -216,7 +214,6 @@ static bool loadSoundInfoAsset(U32 uInfoArrayIndex, PKRAssetTOCInfo& rAssetInfo)
             iVSync();
 #endif
         }
-
         switch (nOpenState) {
         case 0:
             retval = true;
@@ -242,7 +239,6 @@ static bool loadSoundInfoAsset(U32 uInfoArrayIndex, PKRAssetTOCInfo& rAssetInfo)
 
     return retval;
 }
-
 static bool unloadSoundInfoAsset(U32 uInfoArrayIndex)
 {
     gcSoundInfoAsset& rSoundAsset = sinfoArray[uInfoArrayIndex];
@@ -498,12 +494,10 @@ bool iSndPlay(xSndVoiceInfo* vp)
     gcSoundInfoAsset* pSoundBankInfo = NULL;
     iSndFileInfo* pSndInfo = vp->pSndFileInfo;
     FSOUND_SAMPLE* pSample;
-
     if (!(vp->flags & xSnd_CUTSCENE)) {
         if (!pSndInfo) {
             goto failed;
         }
-
         pSoundBankInfo = &sinfoArray[pSndInfo->uSoundInfoIndex];
     }
 
@@ -528,9 +522,7 @@ bool iSndPlay(xSndVoiceInfo* vp)
             if (!pHeader) {
                 goto failed;
             }
-
-            vp->ps.pStream = FSOUND_Stream_Create(iSndExternalCB, 0x4000, uOpenMode | FSOUND_MONO, pHeader->sample_rate,
-                                                  (void*)vp->assetID);
+            vp->ps.pStream = FSOUND_Stream_Create(iSndExternalCB, 0x4000, uOpenMode | FSOUND_MONO, pHeader->sample_rate, (void*)vp->assetID);
             if (!vp->ps.pStream) {
                 goto failed;
             }
@@ -575,7 +567,6 @@ bool iSndPlay(xSndVoiceInfo* vp)
                 *pVoice = *vp;
 
                 vp->flags = 0;
-
                 U32 nIndex;
                 for (nIndex = 0; nIndex < MAX_TEMP_STREAMS; nIndex++) {
                     if (!pTempStreams[nIndex]) {
@@ -601,7 +592,6 @@ bool iSndPlay(xSndVoiceInfo* vp)
         if (!pSample) {
             goto failed;
         }
-
         U32 samplemode = 0;
         if (vp->flags & xSnd_CALC3D)
             samplemode = FSOUND_HW3D;
@@ -617,7 +607,6 @@ bool iSndPlay(xSndVoiceInfo* vp)
         if (nChannel == -1) {
             goto failed;
         }
-
         vp->ps.nChannel = nChannel;
     }
 
@@ -650,7 +639,6 @@ bool iSndPlay(xSndVoiceInfo* vp)
     iSndSetVol(&gSnd.voice[nRawChanZero], gSnd.voice[nRawChanZero].vol);
 #endif
     return iSndPlayDone(&gSnd.voice[nRawChanZero]);
-
 failed:
     return false;
 }
@@ -676,7 +664,6 @@ static bool iSndPlayDone(xSndVoiceInfo* vp)
         vPosInvX.x = -vPosInvX.x;
         FSOUND_3D_SetAttributes(gSnd.voice[nRawChanZero].ps.nChannel, (F32*)&vPosInvX, NULL);
     }
-
     if (m_eCurrentEffect == xSndEffect_CAVE) {
         if (gSnd.voice[nRawChanZero].flags & xSnd_EFFECTS) {
             FSOUND_AUXFX_SetLevels(gSnd.voice[nRawChanZero].ps.nChannel, 0xFF, 0);
@@ -757,7 +744,6 @@ xSndVoiceInfo* iSndGetFreeVoiceInfo(U32 priority, U32 flags)
             break;
         }
     }
-
     if (priority >= lo_priority) {
         if (gSnd.voice[lo_voice].ps.nChannel != -1) {
 #if !IN_JUL19
@@ -780,7 +766,6 @@ xSndVoiceInfo* iSndGetFreeVoiceInfo(U32 priority, U32 flags)
 #endif
         return &gSnd.voice[lo_voice];
     }
-
     return NULL;
 }
 
@@ -831,7 +816,6 @@ void iSndUpdate()
             } else {
                 bCloseStream = true;
             }
-
             if (bCloseStream) {
                 FSOUND_Stream_Close(pTempStreams[i]->ps.pStream);
                 pTempStreams[i]->ps.pStream = NULL;
@@ -894,8 +878,7 @@ void iSndUpdate()
 
     xVec3 vListenerPosInvX = gSnd.pos;
     vListenerPosInvX.x = -vListenerPosInvX.x;
-    FSOUND_3D_Listener_SetAttributes((F32*)&vListenerPosInvX, NULL, -gSnd.at.x, gSnd.at.y, gSnd.at.z, -gSnd.up.x,
-                                     gSnd.up.y, gSnd.up.z);
+    FSOUND_3D_Listener_SetAttributes((F32*)&vListenerPosInvX, NULL, -gSnd.at.x, gSnd.at.y, gSnd.at.z, -gSnd.up.x, gSnd.up.y, gSnd.up.z);
     FSOUND_Update();
 
 #if !IN_JUL19

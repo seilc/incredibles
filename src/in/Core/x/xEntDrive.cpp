@@ -85,7 +85,8 @@ void xEntDriveMount(xEntDrive* drv, xEnt* driver, F32 mt, const xCollis* coll)
 #if IN_JUL19
     xMat4x3Tolocal(&drv->driven_pos_in_driver, &drv->driver->frame->mat, &drv->last_driven_pos);
 #else
-    xMat4x3Tolocal(&drv->driven_pos_in_driver, (xMat4x3*)drv->driver->model->Mat, &drv->last_driven_pos);
+    xMat4x3Tolocal(&drv->driven_pos_in_driver, (xMat4x3*)drv->driver->model->Mat,
+                   &drv->last_driven_pos);
 #endif
 }
 
@@ -185,7 +186,6 @@ void xEntDriveUpdate(xEntDrive* drv, xScene*, F32 dt, const xCollis*)
     drv->dloc = 0.0f;
 
     xVec3 newq;
-
     if (drv->os && drv->old_driver) {
 #if IN_JUL19
         xMat4x3Toworld(&newq, &drv->old_driver->frame->mat, &drv->driven_pos_in_old_driver);
@@ -213,7 +213,6 @@ void xEntDriveUpdate(xEntDrive* drv, xScene*, F32 dt, const xCollis*)
                 || !xeq(drv->tri.d, drv->tri.coll->tri.d, 0.1f)) {
                 (xCollis::tri_data&)drv->tri = drv->tri.coll->tri;
             }
-
             xMat4x3 oldmat = *(xMat4x3*)m.Mat;
 #if IN_JUL19
             *(xMat4x3*)m.Mat = drv->driver->frame->mat;

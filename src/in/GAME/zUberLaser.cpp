@@ -37,7 +37,6 @@ void zUberLaser::load(xBase& data, xDynAsset& asset, size_t asset_size)
     ulaser.baseType = eBaseTypeUberLaser;
     ulaser.eventFunc = handle_event;
 }
-
 void zUberLaser::handle_event(xBase*, xBase* to, U32 event, const F32*, xBase* widget_param, U32)
 {
     zUberLaser* ulaser = (zUberLaser*)to;
@@ -76,9 +75,7 @@ inline F32 distance(const xVec3& P, const xVec3& A, const xVec3& B)
     if (D_length < 0.001f) {
         return 0.0f;
     }
-
     D /= D_length;
-
     xVec3 PD = P - A;
 
     F32 dot = D.dot(PD);
@@ -157,7 +154,6 @@ void uber_laser::setup()
 
     beam_raster = RwTextureGetRaster(beam_texture);
 }
-
 void uber_laser::destroy()
 {
     if (model) {
@@ -202,7 +198,6 @@ uber_laser::uber_laser() : lightweight<uber_laser, MAX_UBER_LASERS>(false), cfg(
         model = NULL;
         return;
     }
-
     model = xModelInstanceAlloc(imodel, NULL, 0);
 #if IN_JUL19
     model->Pipe.Flags |= eBRIGHT;
@@ -253,7 +248,6 @@ uber_laser::uber_laser(xEnt* owner, const xVec3& start, const xVec3& end, F32, x
     fire.setup(&cfg->fire_config, false);
 #endif
 }
-
 void uber_laser::start_ring()
 {
     static S32 trail_type = zExplosion::find_type(xStrHash("Ring Trail"));
@@ -267,7 +261,6 @@ void uber_laser::start_ring()
         trail[i].start(trail_type, ring_start);
     }
 }
-
 void uber_laser::stop_ring()
 {
     for (S32 i = 0; i < cfg->use_num_trails; i++) {
@@ -280,13 +273,11 @@ void uber_laser::stop_ring()
 #endif
     }
 }
-
 void uber_laser::update_ring(F32 dt)
 {
     if (ring_delta < cfg->ring_speed_min) {
         return;
     }
-
     ring_size += ring_delta * dt;
     ring_delta = MAX(0.0f, ring_delta + dt * (cfg->ring_accel * ring_delta));
 
@@ -309,7 +300,6 @@ void uber_laser::update_ring(F32 dt)
         angle += angle_delta;
     }
 }
-
 void uber_laser::update(F32 dt)
 {
 #if IN_JUL19
@@ -366,9 +356,7 @@ void uber_laser::update(F32 dt)
 
 #if !IN_JUL19
     if (damage) {
-        sphere_damage(
-            owner, end, cfg->explosion_size_multiplier * (explosion_size * cfg->damage_sphere_multiplier),
-            cfg->target_damage, 20.0f, 10.0f);
+        sphere_damage(owner, end, cfg->explosion_size_multiplier * (explosion_size * cfg->damage_sphere_multiplier), cfg->target_damage, 20.0f, 10.0f);
     }
 #endif
 
@@ -425,7 +413,6 @@ void uber_laser::update(F32 dt)
             break;
         }
     }
-
     F32 distance_to_laser = distance(ZPLAYER->frame->mat.pos, start, start + direction * length);
     if (laser_render_type == CARD) {
         if (distance_to_laser < cfg->switch_to_cylinder_distance) {
@@ -455,7 +442,6 @@ void uber_laser::update(F32 dt)
         ray.min_t = 0.0f;
         ray.max_t = length;
         ray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;
-
         collision_record.flags = 0;
         collision_record.dist = HUGE;
         collision_record.optr = NULL;
@@ -477,7 +463,6 @@ void uber_laser::update(F32 dt)
             info.hitLocation = ray.origin + ray.dir * collision_record.dist;
             info.source = zHS_LASER;
             info.target = zHT_GENERAL;
-
             xVec3 knockback = ZPLAYER->frame->mat.pos - start;
             knockback -= direction * direction.dot(knockback);
             knockback.safe_normalize(g_X3);
@@ -512,7 +497,6 @@ uber_laser& uber_laser::operator=(const uber_laser& ulaser)
 
     return *this;
 }
-
 void uber_laser::render() const
 {
     if ((state == FIRE || state == TARGET) && laser_render_type == CYLINDER) {
@@ -584,7 +568,6 @@ void uber_laser::render() const
             xMat4x3Copy((xMat4x3*)orb_model_outer->Mat, (xMat4x3*)orb_model_inner->Mat);
 
             size.assign(0.9f);
-
             xMat3x3 scale;
             xMat3x3Scale(&scale, &size);
 
@@ -647,7 +630,6 @@ void uber_laser::post_render_2d() const
             right.assign(1.0f, 0.0f, 0.0f);
         else
             right *= 1.0f / xsqrt(right_mag2);
-
         xVec3 half_right = right * (0.5f * cfg->thickness * width);
 
         set_vert(vert[laser_count * 6], start - half_right, 0.001f, 0.001f, cfg->color);
@@ -662,7 +644,6 @@ void uber_laser::post_render_2d() const
         laser_count++;
     }
 }
-
 void uber_laser::post_render_end()
 {
     if (laser_count > 0) {

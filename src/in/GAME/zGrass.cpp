@@ -83,7 +83,6 @@ void zGrass::scene_enter()
 void zGrass::scene_exit()
 {
     if (!grass) return;
-
     grass->destroy_caches();
     grass->destroy_white_light();
 }
@@ -96,7 +95,6 @@ void zGrass::setup()
 void zGrass::reset()
 {
     if (!grass) return;
-
     knoll_type* knoll = grass->knolls;
     knoll_type* const end_knoll = knoll + grass->knolls_size;
     for (; knoll != end_knoll; knoll++)
@@ -168,7 +166,6 @@ void zGrass::event_handler(xBase*, xBase* to, U32 event, const F32*, xBase*, U32
     if (!w->knoll) {
         return;
     }
-
     switch (event) {
     case eEventVisible:
     case eEventFastVisible:
@@ -198,19 +195,16 @@ void zGrass::create_knolls(knoll_type*& knolls, S32& knolls_size)
         if (!mesh) {
             continue;
         }
-
         U32 model_id;
         RpAtomic* atomic = xModelFindAtomic(asset->model, &model_id);
         if (!atomic) {
             continue;
         }
-
         xModelPipe pipe = xModelGetPipe(atomic);
         bool prelight_only = (pipe.Flags & eLIGHT_MASK) == ePIPELIGHT_PRELIGHTONLY;
         if (!prelight_only) {
             continue;
         }
-
         knolls_size++;
     }
 
@@ -219,7 +213,6 @@ void zGrass::create_knolls(knoll_type*& knolls, S32& knolls_size)
     }
 
     knolls = new (eMemStaticType_0, 0) knoll_type[knolls_size];
-
     knoll_type* knoll = knolls;
     for (S32 i = 0; i < asses; i++) {
         U32 asset_size;
@@ -238,7 +231,6 @@ void zGrass::create_knolls(knoll_type*& knolls, S32& knolls_size)
         if (!prelight_only) {
             continue;
         }
-
         if (asset->width_min < 0.1f)
             asset->width_min = 0.1f;
         if (asset->height_min < 0.25f)
@@ -306,7 +298,6 @@ void zGrass::create_caches()
 {
     caches_size = 0;
     RpAtomic* atomics_found[MAX_CACHES];
-
     knoll_type* knoll = knolls, * end_knoll = knoll + knolls_size;
     for (; knoll != end_knoll; knoll++) {
         RpAtomic** t = atomics_found;
@@ -324,7 +315,6 @@ void zGrass::create_caches()
                 break;
             }
         }
-
         knoll->cache_index = caches_size - 1;
     }
 
@@ -333,7 +323,6 @@ void zGrass::create_caches()
     }
 
     caches = new (eMemStaticType_0, 0) grass_cache[caches_size];
-
     grass_cache* cache = caches, * end_cache = cache + caches_size;
     RpAtomic** atomic = atomics_found;
     for (; cache != end_cache; cache++, ++atomic) {
@@ -442,7 +431,6 @@ void zGrass::refresh_grid_cell_boxes()
             if (!tri->emit) {
                 continue;
             }
-
             const knoll_type& knoll = knolls[tri->knoll_index];
             const grass_cache& cache = caches[tri->cache_index];
             F32 atomic_radius = cache.atomic->boundingSphere.radius;
@@ -502,7 +490,6 @@ void zGrass::partition_meshes()
         if (zupper < knoll->mesh->max.z) zupper = knoll->mesh->max.z;
         world_mesh.tri_size += knoll->mesh->numFaces;
     }
-
     grid.ylower = ylower;
     grid.yupper = yupper;
 
@@ -519,7 +506,6 @@ void zGrass::partition_meshes()
     grid.boxes = new (eMemStaticType_0, 0) xBox*[(grid_size + 0xFF) / 256];
 
     world_mesh.tri = new (eMemStaticType_0, 0) grass_mesh_tri[world_mesh.tri_size];
-
     grass_mesh_tri* otri, * const end_otri = world_mesh.tri + world_mesh.tri_size;
 
     otri = world_mesh.tri;
@@ -531,13 +517,12 @@ void zGrass::partition_meshes()
             const xVec3& p1 = knoll.vert[itri->b].position;
             const xVec3& p2 = knoll.vert[itri->c].position;
             S32 grid_index = get_grid_index(p0, p1, p2);
-
             otri->sort_key = (grid_index << 16) | (knoll.cache_index << 8) | i;
             otri->source_index = itri - knoll.tri;
         }
     }
-
-    quicksort_int(world_mesh.tri, world_mesh.tri_size, sizeof(grass_mesh_tri), (U8*)&world_mesh.tri->sort_key - (U8*)world_mesh.tri);
+    quicksort_int(world_mesh.tri, world_mesh.tri_size, sizeof(grass_mesh_tri),
+                  (U8*)&world_mesh.tri->sort_key - (U8*)world_mesh.tri);
 
     S32 tri_index = 0, tri_total = 0;
     for (S32 i = 0; i < grid_size; i++) {
@@ -547,7 +532,6 @@ void zGrass::partition_meshes()
             S32 grid_index = (U32)otri->sort_key >> 16;
             if (grid_index != i) break;
         }
-
         S32 tri_size = tri_index - grid.cells[i].first_tri;
         grid.cells[i].tri_size = tri_size;
     }
@@ -607,13 +591,11 @@ void zGrass::emit_clones(clone_node*& clones, clone_node*& last_clone, const gra
         if (height < height_min) {
             continue;
         }
-
         F32 rand_width = rand_width_min + rand_width_scale * xurand();
         F32 width = rand_width;
         if (width < width_min) {
             continue;
         }
-
         // BUG: shadows the int orient
         F32 orient = 2.0f * M_PI * xurand();
 
@@ -692,7 +674,6 @@ void zGrass::populate_cell(view_cell& vcell, S32 grid_index)
         if (!tri->emit) {
             continue;
         }
-
         clone_node* clones;
         clone_node* last_clone;
         emit_clones(clones, last_clone, *tri);
@@ -908,7 +889,6 @@ void zGrass::process_view_area()
             if (!(vcell.flags & vcell.FLAG_INSTANCED)) {
                 populate_cell(vcell, grid_index);
             }
-
             if (vcell.culling == rwSPHEREINSIDE) {
                 for (clone_node* clone = vcell.clones; clone; clone = clone->next)
                     clone->culling = rwSPHEREINSIDE;
@@ -916,7 +896,6 @@ void zGrass::process_view_area()
             else if (cull_clones(vcell.clones)) {
                 continue;
             }
-
             vcell.flags |= vcell.FLAG_VISIBLE;
 
             if (xzdist2 <= min_dist2)
@@ -1006,11 +985,11 @@ void zGrass::render_view_area()
     view_cell (&vcells)[GRASS_MAX_VIEW_CELL_WIDTH][GRASS_MAX_VIEW_CELL_WIDTH] = view_area.cells[view_area.current_cells];
     S32 sizex = view_area.sizex, sizez = view_area.sizez;
 
-    clone_node** output_buffer = (clone_node**)xMEMPUSHTEMP(sizeof(clone_node*) * MAX_CLONES * caches_size);
+    clone_node** output_buffer = (clone_node**)xMEMPUSHTEMP(
+        sizeof(clone_node*) * MAX_CLONES * caches_size);
     S32 output_size[MAX_CACHES];
     for (S32 i = 0; i < caches_size; i++)
         output_size[i] = 0;
-
     for (S32 viz = 0; viz != sizez; viz++) {
         for (S32 vix = 0; vix != sizex; vix++) {
             view_cell& vcell = vcells[viz][vix];

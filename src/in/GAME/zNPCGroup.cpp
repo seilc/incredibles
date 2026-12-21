@@ -8,7 +8,6 @@ void group::EventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBa
 {
     ((group*)to)->handle_event(from, to, toEvent, toParam, toParamWidget, toParamWidgetID);
 }
-
 void group::init(xBase& data, xDynAsset& asset, size_t asset_size)
 {
     xBaseInit(&data, &asset);

@@ -92,7 +92,6 @@ static void AddToLODList(xEnt* ent)
                     distscale = 1.0f;
                 }
             }
-
             while (minst) {
                 minst->FadeEnd = xsqrt(distscale * sLODTableList[i].noRenderDist);
                 minst->FadeStart = minst->FadeEnd - sLODFadeDistance;
@@ -153,18 +152,15 @@ void zLOD_Setup(F32 fadeDistance)
     if (!count) {
         return;
     }
-
     for (i = 0; i < count; i++) {
         data = xSTFindAssetByType('LODT', i, &tmpsize);
         sLODTableCount += *(U32*)data;
     }
-
     if (!sLODTableCount) {
         return;
     }
 
     sLODTableList = (zLODTable*)xMEMALLOC(sLODTableCount * sizeof(zLODTable), 0);
-
     zLODTable* tableCurr = sLODTableList;
     for (i = 0; i < count; i++) {
         data = xSTFindAssetByType('LODT', i, &tmpsize);
@@ -182,7 +178,6 @@ void zLOD_Setup(F32 fadeDistance)
                 sLODTableList[i].baseBucket = NULL;
             }
         }
-
         for (j = 0; j < MAX_LOD_LEVELS; j++) {
             if (sLODTableList[i].lodBucket[j]) {
                 RpAtomic* model = (RpAtomic*)xSTFindAsset((U32)sLODTableList[i].lodBucket[j]);
@@ -192,7 +187,6 @@ void zLOD_Setup(F32 fadeDistance)
                     sLODTableList[i].lodBucket[j] = NULL;
                 }
             }
-
             sLODTableList[i].lodDist[j] *= sLODTableList[i].lodDist[j];
         }
     }
@@ -208,12 +202,10 @@ void zLOD_Update(U32 percent_update)
     if (!sManagerCount) {
         return;
     }
-
     U32 numUpdates = sManagerCount * percent_update / 100;
     if (!numUpdates) {
         numUpdates++;
     }
-
     while (numUpdates--) {
         sManagerIndex++;
         if (sManagerIndex >= sManagerCount) {

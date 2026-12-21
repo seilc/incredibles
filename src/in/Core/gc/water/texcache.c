@@ -31,7 +31,6 @@ static GXTexRegion* TexRegionCallback(const GXTexObj* t_obj, GXTexMapID)
             texRegion = &CIRegions[countCI++ % NUM_CI_REGIONS];
         }
     }
-
     return texRegion;
 }
 
@@ -49,19 +48,22 @@ void TexCacheInit()
     GXSetTlutRegionCallback(TlutRegionCallback);
 
     for (i = 0; i < NUM_STANDARD_REGIONS; i++) {
-        GXInitTexCacheRegion(&StandardRegions[i], GX_FALSE, lowOffset, GX_TEXCACHE_32K, highOffset, GX_TEXCACHE_32K);
+        GXInitTexCacheRegion(&StandardRegions[i], GX_FALSE, lowOffset, GX_TEXCACHE_32K, highOffset,
+                             GX_TEXCACHE_32K);
         lowOffset += 0x8000;
         highOffset += 0x8000;
     }
 
     for (i = 0; i < NUM_MIPMAP32_REGIONS; i++) {
-        GXInitTexCacheRegion(&Mipmap32Regions[i], GX_TRUE, lowOffset, GX_TEXCACHE_32K, highOffset, GX_TEXCACHE_32K);
+        GXInitTexCacheRegion(&Mipmap32Regions[i], GX_TRUE, lowOffset, GX_TEXCACHE_32K, highOffset,
+                             GX_TEXCACHE_32K);
         lowOffset += 0x10000;
         highOffset += 0x10000;
     }
 
     for (i = 0; i < NUM_CI_REGIONS; i++) {
-        GXInitTexCacheRegion(&CIRegions[i], GX_FALSE, lowOffset, GX_TEXCACHE_32K, lowOffset + 0x8000, GX_TEXCACHE_32K);
+        GXInitTexCacheRegion(&CIRegions[i], GX_FALSE, lowOffset, GX_TEXCACHE_32K,
+                             lowOffset + 0x8000, GX_TEXCACHE_32K);
         lowOffset += 0x10000;
     }
 

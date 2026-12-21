@@ -92,7 +92,6 @@ bool zCamPreset::get_checkpoint(xVec3& loc, F32& yaw) const
     PKRAssetTOCInfo ainfo;
 
     xSTGetAssetInfo(asset->checkpoint, &ainfo);
-
     xBaseAsset* checkpoint = (xBaseAsset*)ainfo.mempos;
     U32 type = ainfo.typeref->typetag;
 
@@ -113,7 +112,6 @@ bool zCamPreset::get_checkpoint(xVec3& loc, F32& yaw) const
 
         return true;
     }
-
     return false;
 }
 

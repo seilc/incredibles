@@ -17,7 +17,6 @@ xMorphSeqFile* xMorphSeqSetup(void* data, xMorphFindAssetCallback FindAssetCB)
     char* namelist;
     void* assetPtr;
     U32 skipsize;
-
     header = (xMorphSeqFile*)data;
     timelist = (F32*)(header + 1);
     framelist = (xMorphFrame*)(timelist + header->TimeCount);
@@ -27,7 +26,6 @@ xMorphSeqFile* xMorphSeqSetup(void* data, xMorphFindAssetCallback FindAssetCB)
     if (header->Flags & 0x80000000) {
         return header;
     }
-
     header->Flags |= 0x80000000;
     if (!(header->Flags & 0x1)) {
         namelist = NULL;
@@ -86,7 +84,6 @@ void xMorphRender(xMorphSeqFile* seq, RwMatrix* mat, F32 time)
     times = (F32*)(seq + 1);
     tcount = seq->TimeCount;
     frame = (xMorphFrame*)(times + seq->TimeCount);
-
     if (time < 0.0f) time = 0.0f;
     if (time > times[tcount-1]) time = times[tcount-1];
 
@@ -111,7 +108,6 @@ void xMorphRender(xMorphSeqFile* seq, RwMatrix* mat, F32 time)
             weight[3] = (S32)(lerp * (frame->WeightEnd[3] - frame->WeightStart[3])) + frame->WeightStart[3];
             wptr = weight;
         }
-
         iMorphRender(frame->Model, mat, frame->Targets, wptr, frame->Flags & 0x1, frame->Scale);
     }
 }

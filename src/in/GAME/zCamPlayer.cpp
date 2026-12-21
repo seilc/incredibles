@@ -258,7 +258,6 @@ void zCamPlayer::snap_reset(const xMat4x3& mat)
     xVec3 mount_origin = { target_goal.loc.x, target_goal.loc.y + tweak::pivot_height, target_goal.loc.z };
     F32 start_theta, start_phi, start_dist;
     cart_to_polar(mat.pos, mount_origin, start_theta, start_phi, start_dist);
-
     xVec3 start_euler;
     xMat3x3GetEuler(&mat, &start_euler);
     F32 start_yaw_offset = xrmod(start_euler.x - start_theta) - M_PI;
@@ -338,7 +337,6 @@ void zCamPlayer::reset_basis()
 
     rest_dist = basis.dist;
     rest_dist_vel = 0.0f;
-
     rest_phi = basis.phi;
     rest_phi_vel = 0.0f;
 }
@@ -359,7 +357,6 @@ void zCamPlayer::reset_mount()
     } else {
         floor_height = target_goal.loc.y;
     }
-
     mount_height = floor_height;
     mount_offset = mount_height - target_goal.loc.y;
 }
@@ -454,7 +451,6 @@ void zCamPlayer::update_mount(F32 dt)
 {
     if (globals.player.bCheatMode) {
         mount_height = floor_height = target.loc.y;
-
         mount_offset = 0.0f;
         grounded = false;
         return;
@@ -464,11 +460,9 @@ void zCamPlayer::update_mount(F32 dt)
         floor_height = target.loc.y;
         mount_height += target.motion.y;
     }
-
     if (ZPLAYER->IsFloorColliding()) {
         floor_height = ZPLAYER->GetFloorPosition()->y;
     }
-
     F32 prev_mount_height = mount_height;
     spring_interp(mount_height, blend_vel.mount, mount_height, floor_height, dt, tweak::blend_speed::mount);
 
@@ -598,7 +592,6 @@ void zCamPlayer::update_zone_dist(F32 dt)
     if (xabs(ddist) >= xabs(dist_away)) {
         ddist = dist_away;
     }
-
     zone.cur.dist += ddist;
 
     if (xsamesign(ddist, vel_drift.ddist) && xabs(ddist) > xabs(vel_drift.ddist)) {
@@ -817,8 +810,10 @@ void zCamPlayer::update_restoration(F32 dt)
         }
     }
 
-    spring_interp(basis.phi, blend_vel.restore_phi, basis.phi, rest_phi, dt, tweak::blend_speed::rest_phi);
-    xAccelMove(rest_phi, rest_phi_vel, tweak::rest_phi_accel, dt, input.phi, tweak::rest_phi_max_vel);
+    spring_interp(basis.phi, blend_vel.restore_phi, basis.phi, rest_phi, dt,
+                  tweak::blend_speed::rest_phi);
+    xAccelMove(rest_phi, rest_phi_vel, tweak::rest_phi_accel, dt, input.phi,
+               tweak::rest_phi_max_vel);
 
     xVec3 mount_origin = { basis.origin.x, basis.origin.y + mount_offset + tweak::pivot_height, basis.origin.z };
     polar_to_cart(basis.loc, mount_origin, basis.theta, basis.phi, basis.dist);
@@ -963,7 +958,6 @@ void zCamPlayer::collide_pivot()
     if (flags & 0x40) {
         return;
     }
-
     losbar.stern_loc = basis.loc;
     if (!losbar.collide_pivot()) return;
 

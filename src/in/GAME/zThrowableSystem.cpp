@@ -219,7 +219,6 @@ struct PointTarget
     U8 priority;
     bool lobAtMe;
 };
-
 RunningThrow* runningThrows;
 PointTarget* addedTargets;
 U32 addedTargetsCount;
@@ -714,7 +713,6 @@ void zThrowableSystemRemoveTarget(const xVec3* target)
         }
     }
 }
-
 void zThrowableSystemClearAddedTargets()
 {
     xMemorySetV32A32(addedTargets, 0, sizeof(PointTarget) * addedTargetsMaxCount);
@@ -811,7 +809,6 @@ void zThrowableSystemAddBasicTypes()
             if (table->rows[j].shrapnel) {
                 throwProperties[throwPropertiesCount].shrapnel = (zShrapnelAsset*)xSTFindAsset(table->rows[j].shrapnel);
             }
-
             throwModelMap[throwModelMapCount].model = table->rows[j].model;
             throwModelMap[throwModelMapCount].property = throwPropertiesCount;
             throwModelMap[throwModelMapCount].animCode = staticProperties.animCode;
@@ -1154,7 +1151,6 @@ void zThrowableSystemUpdate(F32 dt)
             if (ground) {
                 prop = (zSurfaceProps*)ground->moprops;
             }
-
             if (prop && prop->asset && prop->asset->swimmable_surface) {
 #if !IN_JUL19
                 thr.splashed = true;
@@ -1410,7 +1406,6 @@ inline U32 zThrowableSystemGeneralCollideCB(xEnt* thrown, xEnt* hit, const xVec3
     if (row && row->damage != 0) {
         damage = row->damage;
     }
-
     xVec3 knockback;
     xVec3SMul(&knockback, velocity, 0.25f);
     knockback.y = 0.0f;

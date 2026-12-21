@@ -41,7 +41,6 @@ inline void checkpoint_collision_hack(zEnt* ent)
     if (ent->asset->modelInfoID != model_id) {
         return;
     }
-
     static xTWEAKABLE F32 xlower = -0.5f, xupper = 0.5f;
     static xTWEAKABLE F32 ylower = 0.0f, yupper = 5.0f;
     xBound& bound = ent->bound;
@@ -363,7 +362,6 @@ void zEntAnimEventCore(xModelInstance* model, xAnimTable* atbl, U32 animEvent, c
                     } else {
                         sprintf(name, "stop%d", anum);
                     }
-
                     xAnimState* ast = xAnimTableGetState(atbl, name);
                     if (ast) {
                         xAnimPlaySetState(single, ast);
@@ -589,7 +587,6 @@ xModelAssetParam* zEntGetModelParams(U32 assetID, U16* size)
     } else {
         *size = 0;
     }
-
     return NULL;
 }
 
@@ -608,7 +605,6 @@ char* zParamGetString(xModelAssetParam* param, U32 size, const char* tok, const 
 {
     return zParamGetString(param, size, (char*)tok, (char*)def);
 }
-
 char* zParamGetString(xModelAssetParam* param, U32 size, char* tok, char* def)
 {
     U32 testhash = xStrHash(tok);
@@ -616,7 +612,6 @@ char* zParamGetString(xModelAssetParam* param, U32 size, char* tok, char* def)
         if (param->HashID == testhash) {
             return (char*)param->String;
         }
-
         size -= param->WordLength * 4 + 8;
         param = (xModelAssetParam*)((U8*)param + param->WordLength * 4 + 8);
     }
@@ -627,18 +622,15 @@ S32 zParamGetInt(xModelAssetParam* param, U32 size, const char* tok, S32 def)
 {
     return zParamGetInt(param, size, (char*)tok, def);
 }
-
 S32 zParamGetInt(xModelAssetParam* param, U32 size, char* tok, S32 def)
 {
     char* str = zParamGetString(param, size, tok, NULL);
     if (!str) {
         return def;
     }
-
     if (strcmp(xStrupr(str), "TRUE") == 0) {
         return 1;
     }
-
     return atoi(str);
 }
 
@@ -646,7 +638,6 @@ F32 zParamGetFloat(xModelAssetParam* param, U32 size, const char* tok, F32 def)
 {
     return zParamGetFloat(param, size, (char*)tok, def);
 }
-
 F32 zParamGetFloat(xModelAssetParam* param, U32 size, char* tok, F32 def)
 {
     char* str = zParamGetString(param, size, tok, NULL);
@@ -694,7 +685,6 @@ void zEntGetShadowParams(xEnt* ent, xVec3* center, F32* radius, F32* strength, x
     } else {
         *strength = 0.3f;
     }
-
     if (ent->model->BoneCount) {
         xBox* bbox = &ent->model->combinedAnimBound;
 

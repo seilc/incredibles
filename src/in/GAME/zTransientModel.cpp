@@ -204,7 +204,6 @@ instance_list::node_type* module_type::fade_away(zTransientModelEmitter::activit
         act.head = it->next;
     if (act.tail == it)
         act.tail = it->prev;
-
     instance_list::node_type* dead = it;
     it = it->next;
     act.active--;
@@ -294,7 +293,6 @@ void zTransientModelEmitter::activate(const config_type& cfg)
 {
     if (module->activities.full())
         return;
-
     act = alloc_activity();
     act->owner = this;
     act->cfg = &cfg;
@@ -370,7 +368,6 @@ void zTransientModelEmitter::spawn(const xMat4x3& mat, F32 fade_in_time)
     xMat4x3& model_mat = *(xMat4x3*)inst.model->Mat;
     xMat3x3MulScaleC(&model_mat, &mat, scale, scale, scale);
     model_mat.pos = mat.pos;
-
     F32& radius = model->Data->worldBoundingSphere.radius;
     xVec3& center = (xVec3&)model->Data->worldBoundingSphere.center;
     radius = model->Data->boundingSphere.radius * scale;

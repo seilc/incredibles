@@ -93,7 +93,6 @@ struct zParticleLocator::activity_data
 };
 
 namespace {
-
     zParticleLocator::activity_data* activities;
     S32 activities_used;
 
@@ -129,14 +128,12 @@ namespace {
     {
         xMat4x3Mul(activity.attach_mat, &activity.attach.entity.mat, (xMat4x3*)activity.attach_to->model->Mat);
     }
-
     void update_attach_entity_bone(zParticleLocator::activity_data& activity, F32)
     {
         xMat4x3 bone_mat;
         xModelGetBoneMat(bone_mat, *activity.attach_to->model, activity.attach.entity.bone);
         xMat4x3Mul(activity.attach_mat, &activity.attach.entity.mat, &bone_mat);
     }
-
     bool setup_attach_entity(zParticleLocator::activity_data& activity, const zParticleAsset& asset)
     {
         xEnt* attach_to = activity.attach_to;
@@ -173,7 +170,6 @@ namespace {
     {
         offset = 0.0f;
     }
-
     bool setup_volume_point(zParticleLocator::activity_data& activity, const zParticleAsset&)
     {
         activity.get_offset = get_offset_point;
@@ -188,10 +184,8 @@ namespace {
         F32 rr = (1.0f / 4294967296.0f) * xrand_RandomInt32();
         rr = 1.0f - rr * rr * rr;
         rr *= data.radius;
-
         offset.assign(rr * r * icos(ang), rr * r * isin(ang), rr * uz);
     }
-
     void get_offset_sphere_edge(xVec3& offset, volume_data& data)
     {
         F32 ang = (2.0f * M_PI / 4294967296.0f) * xrand_RandomInt32();
@@ -199,7 +193,6 @@ namespace {
         F32 r = data.radius * xsqrt(1.0f - uz * uz);
         offset.assign(r * icos(ang), r * isin(ang), uz * data.radius);
     }
-
     bool setup_volume_sphere(zParticleLocator::activity_data& activity, const zParticleAsset& asset)
     {
         S32 edge_only = asset.volume_flags & k_PARTICLE_VOLUME_EDGE;
@@ -214,7 +207,6 @@ namespace {
         F32 rr = data.radius * xsqrt((1.0f / 4294967296.0f) * xrand_RandomInt32());
         offset.assign(rr * icos(ang), rr * isin(ang), 0.0f);
     }
-
     void get_offset_circle_edge(xVec3& offset, volume_data& data)
     {
         F32 ang = data.circle.ang_delta * xrand_RandomInt32();
@@ -240,7 +232,6 @@ namespace {
         F32 d = (1.0f / 4294967296.0f) * data.line.length * xrand_RandomInt32();
         offset.assign(0.0f, 0.0f, d);
     }
-
     void get_offset_capsule(xVec3& offset, volume_data& data)
     {
         F32 ang = (2.0f * M_PI / 4294967296.0f) * xrand_RandomInt32();
@@ -250,7 +241,6 @@ namespace {
             F32 rr = (1.0f / 4294967296.0f) * xrand_RandomInt32();
             rr = 1.0f - rr * rr * rr;
             rr *= data.radius;
-
             offset.assign(rr * r * icos(ang), rr * r * isin(ang), rr * uz);
             if (uz > 0.0f)
                 offset.z += data.line.length;
@@ -261,7 +251,6 @@ namespace {
             offset.assign(rr * isin(ang), rr * icos(ang), d * data.line.length);
         }
     }
-
     void get_offset_capsule_edge(xVec3& offset, volume_data& data)
     {
         F32 ang = (2.0f * M_PI / 4294967296.0f) * xrand_RandomInt32();
@@ -279,7 +268,6 @@ namespace {
             offset.assign(rr * isin(ang), rr * icos(ang), d * data.line.length);
         }
     }
-
     void get_offset_cylinder(xVec3& offset, volume_data& data)
     {
         F32 ang = (2.0f * M_PI / 4294967296.0f) * xrand_RandomInt32();
@@ -288,7 +276,6 @@ namespace {
         F32 dx = rr * isin(ang), dy = rr * icos(ang);
         offset.assign(rr * isin(ang), rr * icos(ang), d);
     }
-
     void get_offset_cylinder_edge(xVec3& offset, volume_data& data)
     {
         F32 ang = (2.0f * M_PI / 4294967296.0f) * xrand_RandomInt32();
@@ -297,7 +284,6 @@ namespace {
         F32 rr = data.radius, dx = rr * isin(ang), dy = rr * icos(ang);
         offset.assign(rr * isin(ang), rr * icos(ang), d);
     }
-
     bool setup_volume_line(zParticleLocator::activity_data& activity, const zParticleAsset& asset)
     {
         const zParticleAsset::volume_line_data& line = asset.volume.line;
@@ -319,7 +305,6 @@ namespace {
             F32 rr = r * (edge_only ? 2.0f : 4.0f / 3.0f);
             ovolume.line.cap_weight = 4294967296.0f * (rr / (d + rr));
         }
-
         return true;
     }
 
@@ -332,9 +317,7 @@ namespace {
         while (true) {
             if (vert_index < *vertices)
                 break;
-
             vert_index -= *vertices;
-
             models++;
             vertices++;
         }
@@ -358,7 +341,6 @@ namespace {
             if (!attach_to) {
                 return false;
             }
-
             S32 model_index = 0, models_size = 0, total_vertices = 0;
             for (xModelInstance* m = attach_to->model; m; m = m->Next, model_index++) {
                 if (model.exclude & (1 << model_index))
@@ -375,7 +357,6 @@ namespace {
             activity.volume.model_vert.total_vertices = total_vertices;
             activity.volume.model_vert.models_size = models_size;
         }
-
         return true;
     }
 
@@ -430,7 +411,6 @@ bool zParticleLocator::activate(const zParticleAsset& asset, xEnt* attach_to)
             return true;
         }
     }
-
     free_activity(activity);
     activity = NULL;
     return false;

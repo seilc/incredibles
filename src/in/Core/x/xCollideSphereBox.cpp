@@ -130,7 +130,6 @@ namespace {
         face.edges[2].edge.d = box.upper.z;
         face.edges[3].edge.d = -box.lower.x;
     }
-
     template <>
     inline void fill<1>(xBoxFace& face, const xBox& box)
     {
@@ -148,7 +147,6 @@ namespace {
         face.edges[2].edge.d = box.upper.x;
         face.edges[3].edge.d = -box.lower.y;
     }
-
     template <>
     inline void fill<2>(xBoxFace& face, const xBox& box)
     {
@@ -166,7 +164,6 @@ namespace {
         face.edges[2].edge.d = box.upper.y;
         face.edges[3].edge.d = -box.lower.z;
     }
-
     template <>
     inline void fill<3>(xBoxFace& face, const xBox& box)
     {
@@ -184,7 +181,6 @@ namespace {
         face.edges[2].edge.d = box.upper.x;
         face.edges[3].edge.d = -box.lower.z;
     }
-
     template <>
     inline void fill<4>(xBoxFace& face, const xBox& box)
     {
@@ -202,7 +198,6 @@ namespace {
         face.edges[2].edge.d = box.upper.y;
         face.edges[3].edge.d = -box.lower.x;
     }
-
     template <>
     inline void fill<5>(xBoxFace& face, const xBox& box)
     {

@@ -72,56 +72,42 @@ void zFlameThrowerWidget::EventCB(xBase*, xBase* to, U32 toEvent, const F32* toP
         if (f) {
             f->kill();
         }
-
         if (flameThrowerWidget.asset->visible) {
-            flamethrower ft(flameThrowerWidget.asset->position, flameThrowerWidget.asset->direction,
-                            flameThrowerWidget.asset->on_length, 0.15f, flameThrowerWidget.asset->color,
-                            flameThrowerWidget.asset->damage, flameThrowerWidget.asset->knockback,
-                            flameThrowerWidget.asset->damage_radius);
+            flamethrower ft(flameThrowerWidget.asset->position, flameThrowerWidget.asset->direction, flameThrowerWidget.asset->on_length, 0.15f, flameThrowerWidget.asset->color, flameThrowerWidget.asset->damage, flameThrowerWidget.asset->knockback, flameThrowerWidget.asset->damage_radius);
             flameThrowerWidget.flamethrower_handle = flamethrower::add(ft);
             flameThrowerWidget.length = flameThrowerWidget.asset->on_length;
         }
     }
         break;
-
     case eEventFlamethrowerStart:
     {
         flamethrower* f = flamethrower::get(flameThrowerWidget.flamethrower_handle);
         if (f) {
             f->kill();
         }
-
-        flamethrower ft(flameThrowerWidget.asset->position, flameThrowerWidget.asset->direction,
-                        flameThrowerWidget.asset->on_length, 0.15f, flameThrowerWidget.asset->color,
-                        flameThrowerWidget.asset->damage, flameThrowerWidget.asset->knockback,
-                        flameThrowerWidget.asset->damage_radius);
+        flamethrower ft(flameThrowerWidget.asset->position, flameThrowerWidget.asset->direction, flameThrowerWidget.asset->on_length, 0.15f, flameThrowerWidget.asset->color, flameThrowerWidget.asset->damage, flameThrowerWidget.asset->knockback, flameThrowerWidget.asset->damage_radius);
         flameThrowerWidget.flamethrower_handle = flamethrower::add(ft);
         flameThrowerWidget.length = flameThrowerWidget.asset->on_length;
         break;
     }
-
     case eEventFlamethrowerStop:
     {
         flamethrower* ft = flamethrower::get(flameThrowerWidget.flamethrower_handle);
         if (ft) {
             ft->set_length(flameThrowerWidget.asset->off_length);
         }
-
         flameThrowerWidget.length = flameThrowerWidget.asset->off_length;
         break;
     }
-
     case eEventFlamethrowerSetLength:
     {
         flamethrower* ft = flamethrower::get(flameThrowerWidget.flamethrower_handle);
         if (ft) {
             ft->set_length(toParam[0]);
         }
-
         flameThrowerWidget.length = toParam[0];
         break;
     }
-
     case eEventInvisible:
     {
         flamethrower* ft = flamethrower::get(flameThrowerWidget.flamethrower_handle);
@@ -130,18 +116,13 @@ void zFlameThrowerWidget::EventCB(xBase*, xBase* to, U32 toEvent, const F32* toP
         }
         break;
     }
-
     case eEventVisible:
     {
         flamethrower* f = flamethrower::get(flameThrowerWidget.flamethrower_handle);
         if (f) {
             f->kill();
         }
-
-        flamethrower ft(flameThrowerWidget.asset->position, flameThrowerWidget.asset->direction,
-                        flameThrowerWidget.length, 0.0f, flameThrowerWidget.asset->color,
-                        flameThrowerWidget.asset->damage, flameThrowerWidget.asset->knockback,
-                        flameThrowerWidget.asset->damage_radius);
+        flamethrower ft(flameThrowerWidget.asset->position, flameThrowerWidget.asset->direction, flameThrowerWidget.length, 0.0f, flameThrowerWidget.asset->color, flameThrowerWidget.asset->damage, flameThrowerWidget.asset->knockback, flameThrowerWidget.asset->damage_radius);
         flameThrowerWidget.flamethrower_handle = flamethrower::add(ft);
         break;
     }
@@ -208,7 +189,6 @@ void flamethrower::update(F32 dt)
     collision_update(dt);
     collide();
 }
-
 void flamethrower::collide()
 {
     collision_particle* p = coll_particle;
@@ -221,16 +201,13 @@ void flamethrower::collide()
         }
 
         sphere_damage(NULL, p->pos, damage_radius * radius_modifier, damage, 0, knockback, 1.0f);
-
         if (draw_damage) {
             xDrawSetColor(g_RED);
             xDrawSphere(&p->pos, damage_radius * radius_modifier);
         }
-
         p++;
     }
 }
-
 void flamethrower::collision_emit(const xVec3& position, const xVec3& direction, const xVec3& velocity, F32 dt)
 {
     F32 time_passed = coll_emit_remaining / flamethrower_config.emit_rate;
@@ -267,7 +244,6 @@ void flamethrower::collision_emit(const xVec3& position, const xVec3& direction,
         p++;
     }
 }
-
 void flamethrower::collision_update(F32 dt)
 {
     collision_particle* p = coll_particle;
@@ -464,7 +440,6 @@ void zFlameThrower::Update(F32 dt, xVec3 velocity)
         if (!isCulled) {
             UpdatePTankPool();
         }
-
         if (DO_COLLISION) {
             UpdateCollision();
         }
@@ -691,7 +666,6 @@ void zFlameThrower::UpdatePTankPool()
 
     pool.flush();
 }
-
 F32 zFlameThrower::get_collide_distance(const xVec3& position, const xVec3& direction)
 {
     xRay3 ray;
@@ -700,7 +674,6 @@ F32 zFlameThrower::get_collide_distance(const xVec3& position, const xVec3& dire
     ray.min_t = 0.0f;
     ray.max_t = 20.0f;
     ray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;
-
     xCollis collision_record;
     collision_record.flags = 0;
     collision_record.dist = HUGE;
@@ -717,7 +690,6 @@ F32 zFlameThrower::get_collide_distance(const xVec3& position, const xVec3& dire
     if (collision_record.flags & k_HIT_IT) {
         return collision_record.dist;
     }
-
     return HUGE;
 }
 
@@ -743,11 +715,9 @@ void zFlameThrower::UpdateParticles(F32 dt, xVec3 velocity)
 
             F32 use_dt = CLAMP(dt, 0.0f, particle.life);
             isActive = true;
-
             if (particle.freeze_time > 0.0f) {
                 particle.pos += particle.vel * use_dt;
             }
-
             particle.vel.y -= particle.gravity * use_dt;
             particle.vel -= particle.vel * cfg.PARTICLE_A_FRICTION * use_dt;
 
@@ -959,7 +929,6 @@ bool zFlameThrower::CollisionCB(xEnt& ent)
     dir.y = 0.0f;
     dir.normalize();
     dir *= 4.0f;
-
     zCombatDamage(&ent, zCombatDamageInfo(NULL, 10, zHS_MELEE_MID, zHT_GENERAL, dir, xVec3::m_Null, xVec3::m_Null));
 
     return true;
@@ -1061,7 +1030,6 @@ void zFlameThrowerMgr::FreeMem(zFlameThrower* mem)
     if (mem->next) {
         mem->next->prev = mem->prev;
     }
-
     if (mem->prev) {
         mem->prev->next = mem->next;
     } else {
@@ -1071,7 +1039,6 @@ void zFlameThrowerMgr::FreeMem(zFlameThrower* mem)
     if (freeList) {
         freeList->prev = mem;
     }
-
     mem->prev = NULL;
     mem->next = freeList;
     freeList = mem;

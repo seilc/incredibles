@@ -62,7 +62,6 @@ void zWaterhoseWidget::EventCB(xBase*, xBase* to, U32 toEvent, const F32* toPara
     case eEventWaterhoseStart:
         if (!waterhoseWidget.waterhose) {
             waterhoseWidget.waterhose = new zWaterhose(waterhoseWidget.asset->startPos, waterhoseWidget.asset->endPos);
-
             waterhoseWidget.waterhose->sndGroupHandle = xSndMgrGetSoundGroup(waterhoseWidget.asset->sound);
             xVec3 pos = (waterhoseWidget.asset->endPos - waterhoseWidget.asset->startPos) / 2.0f + waterhoseWidget.asset->startPos;
             waterhoseWidget.waterhose->sndHandle = xSndMgrPlay(waterhoseWidget.waterhose->sndGroupHandle, 0, &pos);
@@ -235,7 +234,6 @@ void zWaterhose::Update(F32 dt)
         if (!isCulled) {
             UpdatePTankPool();
         }
-
         UpdateCrossCards(dt);
         UpdateCollision();
 
@@ -708,7 +706,6 @@ void zWaterhose::GetSecondEmitterPoint()
     xMat4x3 matC;
     xVec3 pos;
     xMat4x3& mat = emitterMat;
-
     mat.pos.y += yOffset;
 
     dir.x = 0.0f;
@@ -772,7 +769,6 @@ void zWaterhose::RenderCrossCardSection(S32 i)
         } else {
             color.a = 255.0f * (1.0f - (p - 2) / 4.0f);
         }
-
         SetVert(vert[p * 2 + 1], crossCardMesh.line[0][p], s, t + texScroll, color);
 
         t -= 0.5f;
@@ -988,7 +984,6 @@ void zWaterhoseMgr::FreeMem(zWaterhose* mem)
     if (mem->next) {
         mem->next->prev = mem->prev;
     }
-
     if (mem->prev) {
         mem->prev->next = mem->next;
     } else {
@@ -998,7 +993,6 @@ void zWaterhoseMgr::FreeMem(zWaterhose* mem)
     if (freeList) {
         freeList->prev = mem;
     }
-
     mem->prev = NULL;
     mem->next = freeList;
     freeList = mem;

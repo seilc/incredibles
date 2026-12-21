@@ -131,7 +131,6 @@ void energy_system::add_tweaks(const char* prefix)
 void energy_system::add_tweaks(const char* prefix, xTWEAKABLE config* energy)
 {
 }
-
 void energy_system::emit(const xVec3& pos, const xMat3x3& mat, F32 dt, xVec3* new_target)
 {
     if (!enabled) {
@@ -159,7 +158,6 @@ void energy_system::emit(const xVec3& pos, const xMat3x3& mat, F32 dt, xVec3* ne
     emit_points(mat, dt);
     emit_streaks(mat, dt);
 }
-
 void energy_system::emit_points(const xMat3x3& mat, F32 dt)
 {
     F32 time_passed = (1.0f - emit_remaining_points) / use_config->points.point_emit_rate;
@@ -217,13 +215,11 @@ void energy_system::emit_points(const xMat3x3& mat, F32 dt)
         emit -= count;
     }
 }
-
 void energy_system::emit_streaks(const xMat3x3& mat, F32 dt)
 {
     if (use_config->streaks.streak_emit_rate == 0.0f) {
         return;
     }
-
     F32 time_passed = (1.0f - emit_remaining_streaks) / use_config->streaks.streak_emit_rate;
     emit_remaining_streaks = emit_remaining_streaks + use_config->streaks.streak_emit_rate * dt;
 
@@ -268,7 +264,6 @@ void energy_system::emit_streaks(const xMat3x3& mat, F32 dt)
         emit -= count;
     }
 }
-
 S32 energy_system::point_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*)
 {
     ptank_pool__pos_color_size& pool = (ptank_pool__pos_color_size&)pool_;
@@ -309,7 +304,6 @@ S32 energy_system::point_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, v
             p->a = system->master_alpha;
             goto render;
         }
-
         p->a += use_config->alpha_delta * dt;
         if (p->rot_multiplier > 0.0f)
             p->rot_multiplier = MAX(0.0f, p->rot_multiplier - use_config->points.rot_slow * dt);
@@ -377,7 +371,6 @@ S32 energy_system::point_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, v
 
             if (p->speed == -1.0f) {
                 F32 u = p->master_lifetime / use_config->master_lifetime;
-
                 // BUG: blends to color_r in all three channels
                 F32 r = use_config->color_r * u + use_config->master_color_r * (1.0f - u);
                 F32 g = use_config->color_r * u + use_config->master_color_g * (1.0f - u);
@@ -420,7 +413,6 @@ static void world_to_screen(xVec3& screen_loc, const xVec3& loc)
     return screen_loc;
 #endif
 }
-
 S32 energy_system::streak_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*)
 {
     ptank_pool__pos_color_size_rot& pool = (ptank_pool__pos_color_size_rot&)pool_;
@@ -494,13 +486,11 @@ S32 energy_system::streak_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, 
             pool.color->g = use_config->color_g;
             pool.color->b = use_config->color_b;
         }
-
         p++;
     }
 
     return end - (particle*)mem;
 }
-
 void energy_system::start()
 {
     emit_remaining_points = 0.0f;
@@ -521,15 +511,12 @@ void energy_system::start()
         p->master_lifetime = use_config->master_lifetime;
         p->system = this;
     }
-
     enabled = true;
 }
-
 void energy_system::end()
 {
     enabled = false;
 }
-
 void energy_system::hide()
 {
     end();

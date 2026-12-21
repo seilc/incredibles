@@ -27,11 +27,9 @@ void xLightVolume::scene_exit()
 void xLightVolume::reset_all()
 {
     activity_type* act = activities, *end_act = act + activities_used;
-
     for (; act != end_act; act++) {
         act->owner->activity = 0;
     }
-
     activities_used = 0;
 }
 
@@ -45,7 +43,6 @@ bool xLightVolume::activate()
     if (activities_used >= MAX_ACTIVE) {
         return false;
     }
-
     activity = &activities[activities_used];
     activities_used++;
     activity->owner = this;
@@ -58,7 +55,6 @@ void xLightVolume::deactivate()
     activities_used--;
 
     activity_type* tail_activity = &activities[activities_used];
-
     if (activity != tail_activity) {
         *activity = *tail_activity;
         activity->owner->activity = activity;

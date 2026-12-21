@@ -75,7 +75,6 @@ template <class T> struct basic_rect
         left = x; right = x + w;
         top = y; bottom = y + h;
     }
-
     basic_rect& set_bounds(T left, T top, T right, T bottom)
     {
         x = left; w = right - left;
@@ -164,21 +163,18 @@ inline F32 xMath2NearestPointOnLine(F32& Px, F32& Py, F32 Cx, F32 Cy, F32 Ax, F3
     F32 ABy = By - Ay;
     F32 ACx = Cx - Ax;
     F32 ACy = Cy - Ay;
-
     F32 AB_AC = ABx * ACx + ABy * ACy;
     if (AB_AC <= 0.0f) {
         Px = Ax;
         Py = Ay;
         return 0.0f;
     }
-
     F32 AB_AB = ABx * ABx + ABy * ABy;
     if (AB_AC >= AB_AB) {
         Px = Bx;
         Py = By;
         return 1.0f;
     }
-
     F32 t = AB_AC / AB_AB;
     Px = Ax + ABx * t;
     Py = Ay + ABy * t;

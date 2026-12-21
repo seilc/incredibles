@@ -42,7 +42,6 @@ void xModelWarpSceneEnter()
 {
     camtex.create(512, 256, false, 32, 32);
     camtex.set_background(g_CLEAR);
-
     render_contexts_size = 0;
 
     tweak::add_tweaks();

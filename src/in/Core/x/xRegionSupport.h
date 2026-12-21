@@ -66,7 +66,6 @@ inline xRegion xRegionString(const char* pszRegion)
             return iRegion;
         }
     }
-
     return eRegionUnknown;
 }
 

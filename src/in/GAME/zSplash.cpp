@@ -379,7 +379,6 @@ namespace
 
         F32 Y0 = cfg.cone.dy_birth, Ym = cfg.cone.dy_max, Yd = Ym - Y0, T1 = cfg.cone.dy_airtime, iT1 = 1.0f / T1;
         F32 temp = xsqrt(Ym * Yd);
-
         initial.dy = cfg.cone.dy_birth;
         initial.dy_vel = iT1 * (2.0f * (temp + (Ym - Y0)));
         initial.dy_accel = iT1 * (iT1 * (-2.0f * (2.0f * temp + (2.0f * Ym - Y0))));
@@ -423,7 +422,6 @@ namespace
     void refresh_plume(plume_config& cfg)
     {
         plume_emitter& initial = cfg.initial;
-
         initial.emit_time = 0.0f;
         initial.emit_end = cfg.emit_end;
         initial.emitted = 0.0f;
@@ -466,7 +464,6 @@ namespace
         const xIniValue* val = binary_find(values, values + values_size, name, compare_ini_values());
         return val == values + values_size ? NULL : val;
     }
-
     inline void read_value(F32& v, const char* name, const xIniValue* values, S32 values_size)
     {
         const xIniValue* iv = get_value(name, values, values_size);
@@ -480,12 +477,10 @@ namespace
         if (iv)
             v = atoi(iv->val);
     }
-
     inline void read_value(xColor& v, const char* name, const xIniValue* values, S32 values_size)
     {
         const xIniValue* iv = get_value(name, values, values_size);
         if (!iv) return;
-
         char* nextoken;
         char* s = xStrTok((char*)iv->val, " \t,;{}", &nextoken);
         for (U8* c = (U8*)&v, *endc = c + 4; c != endc && s; c++) {
@@ -493,7 +488,6 @@ namespace
             s = xStrTok(NULL, " \t,;{}", &nextoken);
         }
     }
-
     inline void read_hashed_text(U32& v, const char* name, const xIniValue* values, S32 values_size)
     {
         const xIniValue* iv = get_value(name, values, values_size);
@@ -578,7 +572,6 @@ namespace
             if (stricmp(iv->tok, "start") != 0) {
                 continue;
             }
-
             char* nextoken;
             char* s = xStrTok((char*)iv->val, ",;{}", &nextoken);
             if (!s) continue;
@@ -609,7 +602,6 @@ namespace
         if (iv == end_iv) {
             return;
         }
-
         const char* type = iv->val;
 
         if (stricmp(type, "chain") == 0) {
@@ -619,7 +611,6 @@ namespace
         }
 
         quicksort_istr(values, sec.count, sizeof(xIniValue));
-
         if (stricmp(type, "splash") == 0) {
             plan.type = TYPE_SPLASH;
             load_splash(plan.splash, values, values_size);
@@ -637,7 +628,6 @@ namespace
     void load_globals(xIniValue* values, S32 values_size)
     {
         quicksort_istr(values, values_size, sizeof(xIniValue));
-
         for (S32 i = 0; i < MAX_TEXTURES; i++)
             read_hashed_text(texture_ids[i], texture_key_names[i], values, values_size);
 
@@ -655,7 +645,6 @@ namespace
         mem = iFileLoad(ini_filename, NULL, &memsize);
         if (!mem)
             return;
-
         ini = xIniParse((char*)mem, memsize);
         if (ini) {
             sections = (xIniSection*)RwMallocL(ini->NumSections * sizeof(xIniSection), rwMEMHINTDUR_NADURATION, 774);
@@ -680,7 +669,6 @@ namespace
 
             planners = new (eMemStaticType_0, 0) splash_planner[types_size];
             type_mappings = new (eMemStaticType_0, 0) type_mapping[types_size];
-
             splash_planner* plan = planners;
             splash_planner* end_plan = planners + types_size;
             xIniSection* sec = sections;
@@ -701,10 +689,8 @@ namespace
 
         if (mem)
             RwFree(mem);
-
         if (ini)
             xIniDestroy(ini);
-
         if (sections)
             RwFree(sections);
     }
@@ -713,7 +699,6 @@ namespace
     {
         return &splash_emitters[splash_emitters_size++];
     }
-
     void free_splash_emitter(splash_emitter* emitter)
     {
         splash_emitters_size--;
@@ -724,7 +709,6 @@ namespace
     {
         return &plume_emitters[plume_emitters_size++];
     }
-
     void free_plume_emitter(plume_emitter* emitter)
     {
         plume_emitters_size--;
@@ -735,7 +719,6 @@ namespace
     {
         return &bubble_emitters[bubble_emitters_size++];
     }
-
     void free_bubble_emitter(bubble_emitter* emitter)
     {
         bubble_emitters_size--;
@@ -753,7 +736,6 @@ namespace
         chain_emitters_size--;
         *chain_emitter = chain_emitters[chain_emitters_size];
     }
-
     void emit_splash_internal(S32 type, const xVec3& loc)
     {
         const splash_planner& plan = planners[type];
@@ -913,14 +895,12 @@ namespace
                 if (p->length > p->length_max) {
                     p->length = p->length_max;
                 }
-
                 *pool.color = p->color;
                 pool.color->a = p->alpha * (1.0f - t);
 
                 pool.mat->right.x = p->vel.y * az - ay * p->vel.z;
                 pool.mat->right.y = p->vel.z * ax - az * p->vel.x;
                 pool.mat->right.z = p->vel.x * ay - ax * p->vel.y;
-
                 F32 mag = pool.mat->right.length();
                 pool.mat->right *= (mag == 0.0f) ? 0.0f : p->width / mag;
 
@@ -950,7 +930,6 @@ namespace
     void update_splash_emitters(F32 dt)
     {
         splash_emitter* e = splash_emitters, *ende = e + splash_emitters_size;
-
         while (e != ende) {
             F32 old_age = e->age;
             e->age += e->age_rate * dt;
@@ -964,11 +943,9 @@ namespace
             F32 y0 = e->dy;
             e->radius += e->radius_vel * dt;
             e->dxz += e->dxz_vel * dt;
-
             F32 dyv = e->dy_accel * dt;
             e->dy += 0.5f * dyv * dt + e->dy_vel * dt;
             e->dy_vel += dyv;
-
             if (e->dy < 0.0f) e->dy = 0.0f;
 
             emit_splash_mist(*e, r0, y0, dt);
@@ -980,11 +957,9 @@ namespace
             if (e->age <= e->streak.emit_end) {
                 emit_splash_streak(*e, dt);
             }
-
             if (e->age >= e->mist.emit_end) {
                 e->mist.rate = 0.0f;
             }
-
             e++;
         }
     }
@@ -995,7 +970,6 @@ namespace
         S32 emit = splash.streak.emitted;
         if (emit <= 0)
             return;
-
         splash.streak.emitted -= emit;
 
         F32 cx = splash.center.x, cy = splash.center.y, cz = splash.center.z;
@@ -1006,7 +980,6 @@ namespace
             if (!have) {
                 break;
             }
-
             streak_particle* p = (streak_particle*)mem, *endp = p + have;
             for (; p != endp; p++) {
                 F32 ang = 2.0f * M_PI * xurand(), ca = icos(ang), sa = isin(ang);
@@ -1036,9 +1009,7 @@ namespace
         S32 emit = splash.ring.emitted;
         if (emit <= 0)
             return;
-
         splash.ring.emitted -= emit;
-
         F32 r1 = splash.radius + splash.dxz;
         F32 y1 = splash.dy;
         F32 dr = r1 - r0, dy = y1 - y0;
@@ -1049,7 +1020,6 @@ namespace
             if (!have) {
                 break;
             }
-
             ring_particle* p = (ring_particle*)mem, *endp = p + have;
             for (; p != endp; p++) {
                 F32 ang = 2.0f * M_PI * xurand(), ca = icos(ang), sa = isin(ang);
@@ -1082,9 +1052,7 @@ namespace
         S32 emit = splash.mist.emitted;
         if (emit <= 0)
             return;
-
         splash.mist.emitted -= emit;
-
         F32 r1 = splash.radius + splash.dxz, y1 = splash.dy;
         F32 dr = r1 - r0, dy = y1 - y0;
         F32 cx = splash.center.x, cy = splash.center.y + y0, cz = splash.center.z;
@@ -1105,12 +1073,10 @@ namespace
             if (!have) {
                 break;
             }
-
             mist_particle* p = (mist_particle*)mem, *endp = p + have;
             while (p != endp) {
                 F32 ang = 2.0f * M_PI * xurand(), ca = icos(ang), sa = isin(ang);
                 F32 t = xurand(), r = dr * t + r0;
-
                 p->loc.x = r * ca + cx;
                 p->loc.y = dy * t + cy;
                 p->loc.z = r * sa + cz;
@@ -1176,7 +1142,6 @@ namespace
                 F32 alpha = a1 * t1 + a2 * t2 + a3 * t3;
                 if (alpha < 1.0f)
                     pool.color->a = alpha * p->color.a + 0.5f;
-
                 *pool.pos = p->loc;
                 pool.size->assign(p->size, p->size);
             }
@@ -1190,7 +1155,6 @@ namespace
     void update_plume_emitters(F32 dt)
     {
         plume_emitter* e = plume_emitters, *ende = e + plume_emitters_size;
-
         while (e != ende) {
             e->emit_time += dt;
             if (e->emit_time >= e->emit_end) {
@@ -1203,7 +1167,6 @@ namespace
             S32 emit = e->emitted;
             if (emit <= 0)
                 continue;
-
             e->emitted -= emit;
 
             F32 cx = e->center.x, cy = e->center.y, cz = e->center.z;
@@ -1214,13 +1177,11 @@ namespace
                 if (!have) {
                     break;
                 }
-
                 plume_particle* p = (plume_particle*)mem, *endp = p + have;
                 for (; p != endp; p++) {
                     F32 ang = 2.0f * M_PI * xurand();
                     F32 ca = icos(ang), sa = isin(ang);
                     F32 rr = e->radius * xsqrt(xurand());
-
                     p->loc.x = rr * ca + cx;
                     p->loc.y = cy;
                     p->loc.z = rr * sa + cz;
@@ -1230,7 +1191,6 @@ namespace
                     F32 vel_roll = e->vel_angle * (xurand() - 0.5f);
                     F32 svp = isin(vel_pitch), cvp = icos(vel_pitch);
                     F32 svr = isin(vel_roll), cvr = icos(vel_roll);
-
                     p->vel.x = svr * (vel_mag * cvp);
                     p->vel.y = cvr * (vel_mag * cvp);
                     p->vel.z = vel_mag * -svp;
@@ -1255,7 +1215,6 @@ namespace
     void update_bubble_emitters(F32 dt)
     {
         bubble_emitter* e = bubble_emitters, *ende = e + bubble_emitters_size;
-
         while (e != ende) {
             F32 old_age = e->age;
             e->age += e->age_rate * dt;
@@ -1280,7 +1239,6 @@ namespace
             const chain_link* link = links + e->next_link, *end_link = links + links_size;
             for (; link != end_link && link->time <= e->time; link++)
                 emit_splash_internal(link->type, e->loc);
-
             e->next_link = link - links;
 
             if (e->next_link >= links_size) {
@@ -1314,12 +1272,14 @@ namespace
 
         refresh_system(mist_system_id, PGT_POS_COLOR_SIZE, texture_ids[1], sizeof(mist_particle),
                        update_mist_particles);
-        refresh_system(ring_system_id, PGT_COLOR_MAT, texture_ids[2], sizeof(ring_particle), update_ring_particles);
+        refresh_system(ring_system_id, PGT_COLOR_MAT, texture_ids[2], sizeof(ring_particle),
+                       update_ring_particles);
         refresh_system(streak_system_id, PGT_COLOR_MAT, texture_ids[3], sizeof(streak_particle),
                        update_streak_particles);
         refresh_system(plume_system_id, PGT_POS_COLOR_SIZE, texture_ids[4], sizeof(plume_particle),
                        update_plume_particles);
-        refresh_system(trail_system_id, PGT_COLOR_MAT, texture_ids[6], sizeof(ring_particle), update_ring_particles);
+        refresh_system(trail_system_id, PGT_COLOR_MAT, texture_ids[6], sizeof(ring_particle),
+                       update_ring_particles);
         refresh_system(drips_system_id, PGT_POS_COLOR_SIZE, texture_ids[7], sizeof(plume_particle),
                        update_plume_particles);
     }
@@ -1388,18 +1348,15 @@ namespace
         if (splash_emitters_size <= 0) {
             return;
         }
-
         begin_render_cones();
 
         S32 verts_size = splash_emitters_size * 32 + (splash_emitters_size - 1) * 2;
-
         xIMLockContext lock;
         xIMLock(lock, XIM_TRISTRIP, verts_size);
 
         xVec3* pos = lock.pos;
         xVec2* uv = lock.uv;
         U32* color = (U32*)lock.color;
-
         F32 du = (1.0f / 15.0f) * cone_texture_repeats;
 
         const splash_emitter* splash = splash_emitters;
@@ -1429,7 +1386,6 @@ namespace
                 *color = splash_color;
                 color++;
                 u += du;
-
                 F32 tempc = c;
                 c = 0.9135454f * c - 0.40673664f * s;
                 s = 0.9135454f * s + 0.40673664f * tempc;
@@ -1790,7 +1746,6 @@ void zSplashUpdate(F32 dt)
 {
     if (!splash_emitters)
         return;
-
     debug_update(dt);
     update_chain_emitters(dt);
     update_splash_emitters(dt);
@@ -1802,7 +1757,6 @@ void zSplashRender()
 {
     if (!splash_emitters)
         return;
-
     render_cones();
 }
 
@@ -1828,7 +1782,6 @@ void zSplashEmit(S32 type, const xVec3& loc)
 {
     if (type == -1)
         return;
-
     xVec3 bias_loc = { loc.x, loc.y + tweak::emit_y_bias, loc.z };
     emit_splash_internal(type, bias_loc);
 }

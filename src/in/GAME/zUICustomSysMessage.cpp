@@ -48,7 +48,6 @@ bool zUICustomSysMessageManager::IsSignalAllowed(U32 toEvent)
 
         break;
     }
-
     return true;
 }
 #endif
@@ -73,7 +72,6 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
         if (toParamWidgetID) {
             itemMsg->SetText(xTextFindString(toParamWidgetID));
         }
-
         break;
     case eEventPadPressX:
         if ((itemOk->focus || itemYes->focus) && cb_function) {
@@ -121,7 +119,6 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
     case eEventUISetMotion:
         break;
     }
-
     return true;
 }
 

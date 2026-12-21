@@ -49,7 +49,6 @@ char* xUtil_idtag2string(U32 srctag, S32 bufidx)
     char* uc = (char*)&tag;
     S32 is_mot = FALSE;
     static char buf[6][10] = { 0 };
-
     if (bufidx < 0 || bufidx >= 7) strptr = buf[0];
     else strptr = buf[bufidx];
 
@@ -273,7 +272,6 @@ void isort_int(void* base, size_t num, size_t width, size_t key_offset)
 {
     isort(base, num, width, sort_int_functor(key_offset));
 }
-
 void isort_float(void* base, size_t num, size_t width, size_t key_offset)
 {
     isort(base, num, width, sort_float_functor(key_offset));

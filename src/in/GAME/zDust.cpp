@@ -126,7 +126,6 @@ namespace
 
         for (S32 row = 0; row < rows; row++, v += dv) {
             F32 u = 0.0f;
-
             for (S32 col = 0; col < columns; col++, u += du) {
                 uv->assign(u, v);
                 uv++;
@@ -139,7 +138,6 @@ namespace
     void create_dirt_system()
     {
         S32 uvpairs = tweak::dirt::texture_rows * tweak::dirt::texture_columns;
-
         dirt_uvs = (xVec2*)xMEMALLOC(uvpairs * sizeof(xVec2) * 2, 0);
         set_uv_frames(dirt_uvs, tweak::dirt::texture_rows, tweak::dirt::texture_columns);
 
@@ -319,7 +317,6 @@ namespace
         chain->x = x;
         chain->y = z;
         chain++;
-
         for (; chain != end_chain; chain++) {
             chain->x = dcos * x - dsin * z;
             z = dcos * z + dsin * x;
@@ -504,7 +501,6 @@ void zDustRingEmitter::kickup(const xVec3& center, F32 force, F32 dt)
         S32 emit = data->emitted[i];
         if (emit <= 0)
             continue;
-
         data->emitted[i] -= emit;
 
         U32 rval;

@@ -83,7 +83,6 @@ namespace {
         if (b1.OriginalData != b2.OriginalData) {
             return (U32)b1.OriginalData - (U32)b2.OriginalData;
         }
-
         return b2.ClipFlags - b1.ClipFlags;
     }
 }
@@ -95,7 +94,6 @@ U32 xModelBucket_HackPipeFlags(RpAtomic* data, U32 pipeFlags, U32 aid)
         if (RpMatFXAtomicQueryEffects(data)) {
             pipeFlags = (pipeFlags & ~ePIPELINE_MASK) | ePIPELINE_BOTH;
         }
-
         if (RpSkinGeometryGetSkin(data->geometry)) {
             pipeFlags = (pipeFlags & ~ePIPELINE_MASK) | ePIPELINE_BOTH;
         }
@@ -149,7 +147,6 @@ void xModelBucket_PreCountBucket(RpAtomic* data, xModelPipe& pipe, U32 subObject
         if (subObjects & 1) {
             modelcount++;
         }
-
         subObjects >>= 1;
         data = iModelFile_RWMultiAtomic(data);
     } while (data);
@@ -374,7 +371,6 @@ void xModelBucket_InsertBucket(RpAtomic* data, xModelPipe& pipe, U32 subObjects)
             sBucketCurr += numbuckets;
             sBucketClipCullCurr += 2;
         }
-
         subObjects >>= 1;
         data = iModelFile_RWMultiAtomic(data);
     } while (data);
@@ -444,7 +440,6 @@ void xModelBucket_Add(xModelInstance* minst)
     }
 
     RpAtomic* model = minst->Data;
-
     if (xModelCullSingle(minst)) {
         return;
     }
@@ -453,7 +448,6 @@ void xModelBucket_Add(xModelInstance* minst)
     F32 camdist2 = xsqr(model->worldBoundingSphere.center.x - cammat->pos.x) +
                    xsqr(model->worldBoundingSphere.center.y - cammat->pos.y) +
                    xsqr(model->worldBoundingSphere.center.z - cammat->pos.z);
-
     if (camdist2 >= xsqr(minst->FadeEnd)) {
         return;
     }
@@ -462,7 +456,6 @@ void xModelBucket_Add(xModelInstance* minst)
     F32 camdot = cammat->at.x * (model->worldBoundingSphere.center.x - cammat->pos.x) +
                  cammat->at.y * (model->worldBoundingSphere.center.y - cammat->pos.y) +
                  cammat->at.z * (model->worldBoundingSphere.center.z - cammat->pos.z);
-
     if (camdot < 1.5f * model->worldBoundingSphere.radius) {
         bucket = minst->Bucket[1];
     } else {
@@ -475,7 +468,6 @@ void xModelBucket_Add(xModelInstance* minst)
         if (alphaFade <= 0.0f) {
             return;
         }
-
         alphaFade = MIN(alphaFade, 1.0f);
     }
 
@@ -533,7 +525,6 @@ void xModelBucket_AddAlphaFade(xModelInstance* minst, F32 alphaFade)
     }
 
     RpAtomic* model = minst->Data;
-
     if (xModelCullSingle(minst)) {
         return;
     }
@@ -542,7 +533,6 @@ void xModelBucket_AddAlphaFade(xModelInstance* minst, F32 alphaFade)
     F32 camdist2 = xsqr(model->worldBoundingSphere.center.x - cammat->pos.x) +
                    xsqr(model->worldBoundingSphere.center.y - cammat->pos.y) +
                    xsqr(model->worldBoundingSphere.center.z - cammat->pos.z);
-
     if (camdist2 >= xsqr(minst->FadeEnd)) {
         return;
     }
@@ -551,7 +541,6 @@ void xModelBucket_AddAlphaFade(xModelInstance* minst, F32 alphaFade)
     F32 camdot = cammat->at.x * (model->worldBoundingSphere.center.x - cammat->pos.x) +
                  cammat->at.y * (model->worldBoundingSphere.center.y - cammat->pos.y) +
                  cammat->at.z * (model->worldBoundingSphere.center.z - cammat->pos.z);
-
     if (camdot < 1.5f * model->worldBoundingSphere.radius) {
         bucket = minst->Bucket[1];
     } else {
@@ -721,7 +710,6 @@ static void xModelBucket_RenderAlphaLayerInternal(S32 maxLayer)
         if (layer > maxLayer) {
             break;
         }
-
         minst = sAlphaList[sAlphaStart].MInst;
 
         RpAtomic* oldmodel = minst->Data;

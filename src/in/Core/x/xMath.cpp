@@ -18,7 +18,6 @@ void xMathInit()
     if (xmath_inited) {
         return;
     }
-
     xmath_inited = TRUE;
     rndseed = 0;
     xBinomInit();
@@ -29,7 +28,6 @@ void xMathExit()
     if (xmath_exited) {
         return;
     }
-
     xmath_exited = TRUE;
 }
 
@@ -59,18 +57,15 @@ U32 xMathSolveQuadratic(F32 a, F32 b, F32 c, F32* x1, F32* x2)
         *x1 = -c / b;
         return 1;
     }
-
     d = b * b - 4.0f * a * c;
     if (d < 0.0f) {
         return 0;
     }
-
     p = 1.0f / (2.0f * a);
     *x1 = -b * p;
     if (d == 0.0f) {
         return 1;
     }
-
     *x2 = *x1;
     dx = p * xsqrt(d);
     if (a > 0.0f) {
@@ -80,7 +75,6 @@ U32 xMathSolveQuadratic(F32 a, F32 b, F32 c, F32* x1, F32* x2)
         *x1 += dx;
         *x2 -= dx;
     }
-
     return 2;
 }
 
@@ -93,7 +87,6 @@ F32 xAngleClamp(F32 a)
     if (b < 0.0f) {
         b += 2.0f * M_PI;
     }
-
     return b;
 }
 
@@ -104,7 +97,6 @@ F32 xAngleClampFast(F32 a)
     } else if (a >= 2.0f * M_PI) {
         a -= 2.0f * M_PI;
     }
-
     return a;
 }
 
@@ -116,7 +108,6 @@ F32 xDangleClamp(F32 a)
     } else if (b < -M_PI) {
         b += 2.0f * M_PI;
     }
-
     return b;
 }
 
@@ -135,15 +126,12 @@ static void xBinomInit()
 {
     binom_triangle[0] = 1;
     S32 *row0 = binom_triangle, *row1 = binom_triangle + 1;
-
     for (S32 i = 1; i < 32; i++) {
         row1[0] = row1[i] = 1;
-
         const S32 *col00 = row0, *col01 = row0 + 1;
         S32 *col1 = row1 + 1, *end_col1 = row1 + i;
         for (; col1 < end_col1; ++col00, ++col01, ++col1)
             *col1 = *col00 + *col01;
-
         row0 = row1;
         row1 += i + 1;
     }
@@ -392,13 +380,11 @@ F32 xFuncPiece_Eval(xFuncPiece* func, F32 param, xFuncPiece** iterator)
     F32 result;
 
     while (func && func->end < param - EPSILON) func = func->next;
-
     if (func) {
         result = func->coef[func->order];
         for (S32 i = func->order - 1; i >= 0; i--) {
             result = result * param + func->coef[i];
         }
-
         if (iterator) *iterator = func;
     } else {
         result = 0.0f;
@@ -407,7 +393,6 @@ F32 xFuncPiece_Eval(xFuncPiece* func, F32 param, xFuncPiece** iterator)
 
     return result;
 }
-
 void xFuncPiece_Derivative(xFuncPiece* deriv, xFuncPiece* func)
 {
     while (func && deriv) {
@@ -467,7 +452,6 @@ void xFuncPiece_EndPointsAllInitial(xFuncPiece* func, F32 pi, F32 pf, F32 fi, F3
     func->coef[3] = fdiff * xfinv3 - vi * xfinv2 - 0.5f * ai * xfinv;
     xFuncPiece_ShiftPiece(func, func, -pi);
 }
-
 void xFuncPiece_ShiftPiece(xFuncPiece* shift, xFuncPiece* func, F32 newZero)
 {
     S32 i, j;
@@ -488,7 +472,6 @@ void xFuncPiece_ShiftPiece(xFuncPiece* shift, xFuncPiece* func, F32 newZero)
     for (i = 0; i <= shift->order; i++) {
         shift->coef[i] = temp.coef[i];
     }
-
     shift->end = func->end - newZero;
 }
 
@@ -505,7 +488,6 @@ void xResponseCurve::eval_linear(F32 t, F32* value) const
     F32* end = value + _values;
     size_t stride = _values * sizeof(F32) + sizeof(node);
     find_active_node(t, stride);
-
     const inode& n1 = *(const inode*)((const U8*)curve + active_node * stride);
     const inode& n2 = *(const inode*)((const U8*)&n1 + stride);
     F32 dt = n2.t - n1.t;
@@ -529,7 +511,6 @@ void xResponseCurve::eval_smooth(F32 t, F32* value) const
     F32* end = value + _values;
     size_t stride = _values * sizeof(F32) + sizeof(node);
     find_active_node(t, stride);
-
     const inode& n1 = *(const inode*)((const U8*)curve + active_node * stride);
     const inode& n2 = *(const inode*)((const U8*)&n1 + stride);
     F32 dt = n2.t - n1.t;

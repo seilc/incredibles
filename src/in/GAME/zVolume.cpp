@@ -173,7 +173,6 @@ void zVolumeEventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
                 return;
             }
         }
-
         gOccludeList[gOccludeCount] = vol;
         gOccludeCount++;
 

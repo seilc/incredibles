@@ -45,7 +45,6 @@ unit_meter_widget::unit_meter_widget(const unit_meter_asset& a)
         registered = true;
         xTWEAK("Temp|HUD Unit Anim Delta", &tweak_anim_time_delta, 0.0f, 10.0f, NULL, NULL, 0);
     }
-
     res.offset.x = NSCREENX(a.offset.x);
     res.offset.y = NSCREENY(a.offset.y);
 }

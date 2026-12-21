@@ -106,7 +106,6 @@ void zEGenerator_Reset(zEGenerator* egen, xScene*)
     } else {
         egen->chkby = k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_PC;
     }
-
     egen->bupdate(egen, &((xMat4x3*)egen->model->Mat)->pos);
 }
 
@@ -348,7 +347,6 @@ void zEGeneratorEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBas
     case eEventCameraCollideOn:
         zCollGeom_CamEnable(egen);
         break;
-
     case eEventCameraCollideOff:
         zCollGeom_CamDisable(egen);
         break;

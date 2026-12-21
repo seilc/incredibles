@@ -138,7 +138,6 @@ static void MorphCommon(RpAtomic* model, RwMatrix* mat, S16** v_array, S16* weig
         if (dorender) {
             iModelRender(model, mat);
         }
-
         s_tgt->verts = vold;
         if (normals) s_tgt->normals = nold;
     } else {
@@ -171,7 +170,6 @@ void iMorphOptimize(RpAtomic* model, S32 normals)
     if (RpGeometryGetUserDataArrayCount(geom) != 0) {
         return;
     }
-
     RwInt32 numV = RpGeometryGetNumVertices(geom);
     RwInt32 usridx = RpGeometryAddUserDataArray(geom, "MORPHSTATE", rpINTUSERDATA, (normals + 1) * numV * sizeof(RwV3d) + sizeof(DirtyMorph) + 24);
     RpUserDataArray* usr = RpGeometryGetUserDataArray(geom, usridx);
@@ -194,24 +192,20 @@ void FastS16unpack(F32* dest, S16* v, S32 count, F32 scale)
         dest[i] = scale * v[i];
     }
 }
-
 void FastS16weight2(F32* dest, S16** v_array, S16* weight, S32 count, F32 scale)
 {
     S32 i;
     S16 *v0 = v_array[0], *v1 = v_array[1];
     F32 w0 = scale * weight[0], w1 = scale * weight[1];
-
     for (i = 0; i < count; i++) {
         dest[i] = w0 * v0[i] + w1 * v1[i];
     }
 }
-
 void FastS16weight4(F32* dest, S16** v_array, S16* weight, S32 count, F32 scale)
 {
     S32 i;
     S16 *v0 = v_array[0], *v1 = v_array[1], *v2 = v_array[2], *v3 = v_array[3];
     F32 w0 = scale * weight[0], w1 = scale * weight[1], w2 = scale * weight[2], w3 = scale * weight[3];
-
     for (i = 0; i < count; i++) {
         dest[i] = w0 * v0[i] + w1 * v1[i] + w2 * v2[i] + w3 * v3[i];
     }

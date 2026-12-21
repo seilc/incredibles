@@ -223,14 +223,12 @@ F32 move::turn_to_face(const xVec3* direction, F32 dt, F32 turning_speed)
     if (turning_speed == -1.0f) {
         turning_speed = turn_speed;
     }
-
     return apply_angle_diff(get_angle_difference(direction), dt, turning_speed);
 }
 
 F32 move::apply_angle_diff(F32 angle_difference, F32 dt, F32 turning_speed)
 {
     F32 delta_angle = CLAMP(angle_difference, -turning_speed * dt, turning_speed * dt);
-
     xMat3x3 drot;
     xMat3x3Rot(&drot, &xVec3::m_UnitAxisY, delta_angle);
     xMat3x3Mul(&owner->frame->mat, &owner->frame->oldmat, &drot);
@@ -271,13 +269,11 @@ void move::accelerate(F32 dt, const xVec3& direction, bool change_anim_speed, F3
         owner->model->Anim->Single->State->Speed = owner->model->Anim->Single->CurrentSpeed;
     }
 }
-
 void move::stop()
 {
     xVec3Init(owner->frame->setDpos(), 0.0f, 0.0f, 0.0f);
     speed = 0.0f;
 }
-
 void move::setup()
 {
     F32 turn_speed_degrees;
@@ -287,7 +283,6 @@ void move::setup()
     owner->get_parameter("MinSpeed", &min_speed, 4.0f);
     acceleration = 1000.0f;
 }
-
 void move::reset()
 {
     speed = 0.0f;

@@ -37,7 +37,6 @@ void xSpacePartitionTree2D::create(F32 minx, F32 miny, F32 maxx, F32 maxy, F32 m
     else
         max_depth = (S32)(ilogdepth * xlog(min_width / cell_size[0]));
     if (max_depth > MAX_DEPTH) max_depth = MAX_DEPTH;
-
     F32* cs = cell_size + 1, *end_cs = cs + max_depth;
     F32* ics = cell_isize + 1;
     F32* cf = cell_frac + 1;
@@ -49,7 +48,6 @@ void xSpacePartitionTree2D::create(F32 minx, F32 miny, F32 maxx, F32 maxy, F32 m
 
     node_buffer_size = max_entries * 4;
     node_buffer = new (eMemStaticType_0, 0) entry_node[node_buffer_size];
-
     entry_buffer_size = max_entries;
     entry_buffer = new (eMemStaticType_0, 0) entry_data[entry_buffer_size];
 
@@ -85,7 +83,6 @@ void xSpacePartitionTree2D::clear()
     for (; fc != end_fc; fc = fc->next_free_cell)
         fc->next_free_cell = fc + 4;
     end_fc->next_free_cell = NULL;
-
     free_cells_size = cell_buffer_size - grid_size;
     safety_free_cells_size = (max_depth + 1) * 4;
 
@@ -99,7 +96,6 @@ void xSpacePartitionTree2D::create_cell(cell& c, U16 parent, S32 cid)
     c.children = INVALID_INDEX;
     c.entries = INVALID_INDEX;
     c.cid = cid;
-
     if (parent == INVALID_INDEX) {
         c.level = max_depth;
         c.xcode = c.ycode = 0;

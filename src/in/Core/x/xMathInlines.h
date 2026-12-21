@@ -8,7 +8,6 @@ inline F32 xsqrt(register F32 x)
     register F32 rsqrt;
     register F32 nwork0;
     register F32 nwork1;
-
     if (x <= 0.0f || isinf(x)) {
         return x;
     }
@@ -24,7 +23,6 @@ inline F32 xsqrt(register F32 x)
     if (rsqrt > EPSILON) {
         return 1.0f / rsqrt;
     }
-
     return 100000.0f;
 }
 
@@ -70,7 +68,6 @@ inline F32 xasin(F32 x)
     if (x < -1.0f) {
         x = -1.0f;
     }
-
     return std::asinf(x);
 }
 
@@ -85,7 +82,6 @@ inline void xsqrtfast(F32& o, register F32 fVal)
             frsqrte fRetVal, fVal
             fres fRetVal, fRetVal
         }
-
     o = fRetVal;
 }
 

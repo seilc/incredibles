@@ -17,7 +17,6 @@ void zReferenceInit(zReference* t, zReferenceAsset* a)
     if (a->initial) {
         t->current = zSceneFindObject(a->initial);
     }
-
     t->eventFunc = zReferenceEventCB;
 }
 

@@ -165,7 +165,6 @@ struct xDecalEmitter
         F32 cull_size;
         xMat4x3 mat;
     };
-
     void init(S32 max_size, const char* debug_name);
     void set_default_config();
     void set_texture(const char* name);

@@ -10,7 +10,6 @@ void zEntEvent(char* to, U32 toEvent)
 {
     U32 id = xStrHash(to);
     xBase* sendTo = zSceneFindObject(id);
-
     if (sendTo)
         zEntEvent(sendTo, toEvent);
 }
@@ -18,7 +17,6 @@ void zEntEvent(char* to, U32 toEvent)
 void zEntEvent(U32 toID, U32 toEvent)
 {
     xBase* sendTo = zSceneFindObject(toID);
-
     if (sendTo)
         zEntEvent(sendTo, toEvent);
 }
@@ -72,7 +70,6 @@ void zEntEvent(xBase* from, U32, xBase* to, U32 toEvent, const F32* toParam,
                             if (!b)
                                 b = (xBase*)xSTFindAsset(idx->paramWidgetAssetID);
                         }
-
                         zEntEvent(to, toEvent, sendTo, idx->dstEvent, idx->param, b, idx->paramWidgetAssetID);
                     }
                 }

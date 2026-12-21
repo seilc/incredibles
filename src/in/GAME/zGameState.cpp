@@ -176,7 +176,6 @@ void zGameStateSwitchEvent(S32 event)
                             &new_mode, &new_state)) {
         // yay
     }
-
     if (new_mode != old_mode) {
         zGameModeSwitch((eGameMode)new_mode);
     }
@@ -258,7 +257,6 @@ void zGameModeSwitch(eGameMode modeNew)
         if (globals.sceneCur->sceneID != SCENE_ID_MNU_START) {
             xSndMgrStopSounds(xSndCat_DIALOG, true);
         }
-
         if (!globals.sceneCur->pendingPortal) {
             xSndMgrPauseSounds(xSndCat_CUTSCENE, false);
 #endif

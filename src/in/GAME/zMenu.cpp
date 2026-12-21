@@ -276,13 +276,11 @@ U32 zMenuLoop(S32 force_draw_black)
 #endif
                 zGameStateSwitch(eTitleState_Attract);
             }
-
             if (sOneLiner_timer < 0.0f) {
 #if IN_JUL19
                 xSndMgrPlay(xSndMgrGetSoundGroup("FROZONE_START_MENU_IDLE_GRP"), 0, NULL);
 #else
-                frozone_speaks = xSndMgrPlay(
-                    xSndMgrGetSoundGroup("FROZONE_START_MENU_IDLE_GRP"), 0, NULL);
+                frozone_speaks = xSndMgrPlay(xSndMgrGetSoundGroup("FROZONE_START_MENU_IDLE_GRP"), 0, NULL);
 #endif
                 sOneLiner_timer = ONELINER_WAITTIME;
 #if !IN_JUL19
@@ -317,7 +315,6 @@ U32 zMenuLoop(S32 force_draw_black)
                 zMenuResetIdleTimer();
             }
         }
-
         time_last = time_current;
 
         xPadUpdate(globals.currentActivePad, time_elapsed);
@@ -394,7 +391,6 @@ U32 zMenuLoop(S32 force_draw_black)
             }
 #endif
         }
-
         gFrameCount++;
 
         if (ostrich_delay > 0)
@@ -440,7 +436,6 @@ static U32 zMenuUpdateMode()
             retVal = IDTAG(
                 globals.sceneStart[0], globals.sceneStart[1], globals.sceneStart[2], globals.sceneStart[3]);
         }
-
         time_last = elapsed1 + iTimeGet();
     }
     else if (gGameMode == eGameMode_Save) {
@@ -452,13 +447,11 @@ static U32 zMenuUpdateMode()
         if (retVal) {
 #endif
             globals.autoSaveFeature = true;
-            retVal = IDTAG(
-                globals.sceneStart[0], globals.sceneStart[1], globals.sceneStart[2], globals.sceneStart[3]);
+            retVal = IDTAG(globals.sceneStart[0], globals.sceneStart[1], globals.sceneStart[2], globals.sceneStart[3]);
 #if !IN_JUL19
         }
 #endif
     }
-
     return retVal;
 }
 
@@ -686,7 +679,6 @@ void zMenuFirstBootSet(S32 val)
 {
     sFirstBoot = val;
 }
-
 void zMenuPause(bool bPause)
 {
     if (!bPause) {

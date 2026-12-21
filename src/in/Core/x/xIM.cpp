@@ -16,10 +16,8 @@ void xIMLock(xIMLockContext& context, xIMFormat format, S32 vertCount)
 
     context.pos = (xVec3*)data_buffer;
     data_buffer += pos_qwords*16;
-
     context.uv = (xVec2*)data_buffer;
     data_buffer += uv_qwords*16;
-
     context.color = (xColor*)data_buffer;
     data_buffer += color_qwords*16;
 

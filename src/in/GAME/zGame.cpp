@@ -160,7 +160,6 @@ static U32 PickNextSoak()
         while (soaklevels[soakcnt])
             soakcnt++;
     }
-
     if (soakcnt == 0) {
         return nextsoak;
     }
@@ -212,7 +211,8 @@ static U32 PickNextSoak()
 
     static U32 sumtotal = 0;
     sumtotal++;
-    iprintf("SOAKTEST: Portal -> Next scene: %s  Total switches: %d (%s)\n", name, sumtotal, spiral);
+    iprintf("SOAKTEST: Portal -> Next scene: %s  Total switches: %d (%s)\n", name, sumtotal,
+            spiral);
     printf("SOAKTEST: Portal -> Next scene: %s  Total switches: %d (%s)\n", name, sumtotal, spiral);
 
     return nextsoak;
@@ -321,9 +321,11 @@ void zGameSetup()
         if (globals.ForceCinematic <= csncount) {
             for (S32 cnum = 0; cnum < csncount; cnum++) {
                 if (cnum == globals.ForceCinematic - 1) {
-                    zEntEvent(zSceneFindObject(((xCutsceneMgrAsset*)xSTFindAssetByType('CSNM', cnum, NULL))->id), eEventPreload);
+                    zEntEvent(
+                        zSceneFindObject(((xCutsceneMgrAsset*)xSTFindAssetByType('CSNM', cnum, NULL))->id), eEventPreload);
                 } else {
-                    zEntEvent(zSceneFindObject(((xCutsceneMgrAsset*)xSTFindAssetByType('CSNM', cnum, NULL))->id), eEventDisable);
+                    zEntEvent(
+                        zSceneFindObject(((xCutsceneMgrAsset*)xSTFindAssetByType('CSNM', cnum, NULL))->id), eEventDisable);
                 }
             }
         } else {
@@ -385,7 +387,6 @@ void zGamePreRender()
 static S64 t0, t1, w0, w1, gloop_time, gwait_time;
 static S32 gloop_ct;
 static F32 gloop_time_secs, gwait_time_secs, gloop_net_time_secs;
-
 void zGameLoop()
 {
     S32 ostrich_delay = 10;
@@ -679,7 +680,6 @@ void zGameLoop()
         {
             char str[8];
             SCENEIDSTR(xglobals->sceneCur->sceneID, str);
-
             char tmpstr[256];
             S32 memfree = (iMemMgrGetMinFreeSpace() + 511) >> 10;
 
@@ -693,15 +693,13 @@ void zGameLoop()
                 OSReport(tmpstr);
             }
 
-            static xtextbox tb =
-                xtextbox::create(xfont::create(0, NSCREENX(18.0f), NSCREENY(24.0f), 0.0f), screen_bounds, 0);
+            static xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(18.0f), NSCREENY(24.0f), 0.0f), screen_bounds, 0);
             tb.bounds = screen_bounds;
             tb.bounds.contract(NSCREENX(8.0f), NSCREENY(84.0f), NSCREENX(8.0f), NSCREENY(24.0f));
             tb.set_text(tmpstr);
             tb.render(false);
         }
 #endif
-
         xDrawEnd();
 
         if (IsPS2Demo() && xglobals->PS2demo->quit) {
@@ -790,11 +788,9 @@ S32 zGameIsPaused()
     if (gGameMode == eGameMode_Pause) {
         return TRUE;
     }
-
     if (gGameMode == eGameMode_Save) {
         return TRUE;
     }
-
     if (gGameMode == eGameMode_Title) {
         return TRUE;
     }
@@ -803,7 +799,6 @@ S32 zGameIsPaused()
     if (gGameMode == eGameMode_Load) {
         return TRUE;
     }
-
     if (gGameMode == eGameMode_Save) {
         return TRUE;
     }
@@ -816,11 +811,9 @@ S32 zGameIsPaused()
         return FALSE;
 #endif
     }
-
     if (gGameMode == eGameMode_Boot) {
         return TRUE;
     }
-
     return FALSE;
 }
 
@@ -912,7 +905,6 @@ static void zGameUpdateMode()
 #endif
             }
         }
-
         if (gGameState == eGameState_Play) {
             iTimeGameAdvance(sTimeElapsed);
 
@@ -1073,11 +1065,9 @@ void zGameScreenTransitionUpdate(F32 percentComplete, char* msg)
     if (globals.asyncLoadingScreen) {
         return;
     }
-
     if (zMenuIsFirstBoot()) {
         return;
     }
-
     zGameScreenTransitionUpdate(percentComplete, msg, NULL);
 }
 
@@ -1225,7 +1215,6 @@ void zGameScreenTransitionEnd()
         RpLightDestroy(DirectionalLight);
         DirectionalLight = NULL;
     }
-
     if (gWorld) {
         if (sGameScreenTransCam) {
             RpWorldRemoveCamera(gWorld, sGameScreenTransCam);
@@ -1290,15 +1279,11 @@ void zGameDemoText(F32 fTime)
     static F32 lastTime = 0.0f;
     static F32 presentTime = 0.0f;
     static const char* TXT_DEMO = NULL;
-
     if (!TXT_DEMO)
         TXT_DEMO = xTextFindString("TXT_DEMO");
-
     if (lastTime > fTime)
         lastTime = fTime;
-
     F32 elapsedTime = fTime - lastTime;
-
     lastTime = fTime;
     presentTime += elapsedTime;
     if (presentTime > 1.0f) {
@@ -1315,7 +1300,6 @@ void zGameDemoText(F32 fTime)
         fAlpha = -0.2f * fPot + 0.8f * (1.0f - fPot);
         fAlpha = CLAMP(fAlpha, 0.0f, 1.0f);
     }
-
     U8 alpha = 255.0f * fAlpha + 0.5f;
     xColor color = { 0xFF, 0xFF, 0x00, alpha };
     xColor dropcolor = { 0x52, 0x00, 0x8B, alpha };

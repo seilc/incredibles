@@ -436,7 +436,6 @@ zCheatStatus Cheat_BigHeadMode()
 {
     return Cheat_HeadRescale(3.0f);
 }
-
 zCheatStatus Cheat_SmallHeadMode()
 {
     return Cheat_HeadRescale(0.5f);
@@ -633,10 +632,8 @@ void zCheatInit()
 
         cheats[UNLOCK_INDEX].name = unlock_clear;
     }
-
     zCheatRemoveAll();
 }
-
 void zCheatRemoveAll()
 {
     cheatTimer = 0.0f;
@@ -650,7 +647,6 @@ void zCheatRemoveAll()
     globals.invertCameraX = false;
     globals.invertCameraY = false;
 }
-
 void zCheatReset()
 {
     if (globals.sceneCur->sceneID == IDTAG('M','N','U','S')) {
@@ -664,7 +660,6 @@ void zCheatReset()
         }
     }
 }
-
 void zCheatUpdate(F32 dt)
 {
     if (cheatTimer > 0.5f && cheatTimer - dt <= 0.5f) {
@@ -681,7 +676,6 @@ void zCheatUpdate(F32 dt)
             ZPLAYER, pos, ZPLAYER->frame->mat.at, 20.0f, 2.0f, 0.1f, 10, 1.0f, 50.0f, 7.0f, 0, true, g_WHITE);
         z::laser::add(gazerLaser);
     }
-
     if (gCheats.scaleHead && targetHead != headScale) {
         if (headScale > targetHead) {
             headScale -= dt;
@@ -694,25 +688,21 @@ void zCheatUpdate(F32 dt)
                 headScale = targetHead;
             }
         }
-
         if (headScale == 1.0f && targetHead == 1.0f) {
             gCheats.scaleHead = false;
         }
     }
-
     if (gCheats.discoMode) {
         discoTimer -= dt;
         if (discoTimer <= 0.0f) {
             newDiscoColor();
         }
     }
-
     cheatTimer -= dt;
     if (cheatTimer < 0.0f) {
         zCheatRemoveTimed();
     }
 }
-
 F32 zCheatGetHeadScale()
 {
     return headScale;
@@ -736,6 +726,5 @@ zCheatStatus zCheatProcess(const char* name)
         else
             low = mid + 1;
     }
-
     return zCheatStatus_Bad;
 }

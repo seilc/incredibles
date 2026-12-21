@@ -452,7 +452,6 @@ void iSystemRWExit()
 #endif
 {
     RwBool ret;
-
     ret = RwEngineStop();
     ret = RwEngineClose();
     ret = RwEngineTerm();
@@ -517,7 +516,6 @@ char* malloc(s32 msize)
 void free(char* p)
 {
     extern S32 the_heap;
-
     if (p != NULL) {
         OSFreeToHeap(the_heap, p);
     }
@@ -528,31 +526,24 @@ void free(char* p)
 s32 iGetMinute()
 {
     OSCalendarTime td;
-
     OSTicksToCalendarTime(OSGetTime(), &td);
     return td.min;
 }
-
 s32 iGetHour()
 {
     OSCalendarTime td;
-
     OSTicksToCalendarTime(OSGetTime(), &td);
     return td.hour;
 }
-
 s32 iGetDay()
 {
     OSCalendarTime td;
-
     OSTicksToCalendarTime(OSGetTime(), &td);
     return td.mday;
 }
-
 s32 iGetMonth()
 {
     OSCalendarTime td;
-
     OSTicksToCalendarTime(OSGetTime(), &td);
     return td.mon + 1;
 }
@@ -588,7 +579,6 @@ u32 iGetCurrFormattedTime(char* p)
     OSCalendarTime td;
     char* tp = p;
     S32 am = FALSE;
-
     OSTicksToCalendarTime(OSGetTime(), &td);
     if (td.hour < 12) {
         am = TRUE;
@@ -638,16 +628,14 @@ void* iSystemARAMAlloc(U32 numbytes_to_use)
                 }
                 AramMgr[blockIndex].uAllocByteCount += AramMgr[segIndex].uAllocByteCount;
                 AramMgr[segIndex].uAllocByteCount = 0;
-                AramMgr[segIndex].pAramAddress =
-                    AramMgr[blockIndex].pAramAddress + AramMgr[blockIndex].uAllocByteCount;
+                AramMgr[segIndex].pAramAddress = AramMgr[blockIndex].pAramAddress + AramMgr[blockIndex].uAllocByteCount;
                 segIndex++;
             }
             if (uNumBytes <= AramMgr[blockIndex].uAllocByteCount) {
                 AramMgr[blockIndex].uFlags |= 1;
                 AramMgr[blockIndex].uAllocByteCount = uNumBytes;
                 if (!(AramMgr[blockIndex + 1].uFlags & 1)) {
-                    U32 pOldEndAddress =
-                        AramMgr[blockIndex + 1].pAramAddress + AramMgr[blockIndex + 1].uAllocByteCount;
+                    U32 pOldEndAddress = AramMgr[blockIndex + 1].pAramAddress + AramMgr[blockIndex + 1].uAllocByteCount;
                     AramMgr[blockIndex + 1].pAramAddress = AramMgr[blockIndex].pAramAddress + uNumBytes;
                     AramMgr[blockIndex + 1].uAllocByteCount = pOldEndAddress - AramMgr[blockIndex + 1].pAramAddress;
                 }
@@ -769,7 +757,6 @@ void iSystemAlarmCallBack(OSAlarm* alarm, OSContext*)
 void iSystemSleep(S32 milliSecondsToSleep, U32 cancelAlarmsTag)
 {
     GCAlarm gcAlarm;
-
     gcAlarm.thread = OSGetCurrentThread();
     OSCreateAlarm(&gcAlarm.alarm);
     OSSetAlarm(&gcAlarm.alarm, OSMillisecondsToTicks(milliSecondsToSleep), iSystemAlarmCallBack);

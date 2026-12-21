@@ -839,7 +839,6 @@ void zLaunch_Init(zLaunch* launch, zLaunchAsset* asset)
         if (assetInfo.typeref->typetag == 'MRKR') {
             launch->target = (xVec3*)obj;
         }
-
         xDynAsset* da = (xDynAsset*)obj;
         if (da->type == xStrHash(location_asset::type_name())) {
             launch->target = &((location_asset*)obj)->loc;
@@ -905,7 +904,6 @@ bool zLaunch_Update(zLaunch* launch, F32 dt)
             yawDiff -= 2.0f * M_PI;
         else if (yawDiff < -M_PI)
             yawDiff += 2.0f * M_PI;
-
         bool inRange = false;
         if (len2 < sLaunchMaxDist2) {
             if (yawDiff > -sLaunchHalfYawRange && yawDiff < sLaunchHalfYawRange) {
@@ -1007,7 +1005,6 @@ bool zLaunch_Update(zLaunch* launch, F32 dt)
     } else if (alphaDiff < maxDown) {
         alphaDiff = maxDown;
     }
-
     launch->currAlpha += alphaDiff;
     if (launch->currAlpha < 0.0f)
         launch->currAlpha = 0.0f;
@@ -1039,7 +1036,6 @@ void zLaunch_Render(zLaunch* launch)
 #else
         xColor color;
         color.a = 255.0f * launch->currAlpha;
-
         zReticle_GetSwirlColor(&color);
         zReticle_RenderSwirl(&mat, sLogoAngle, color);
         mat.pos.y += 0.01f;
@@ -1087,7 +1083,6 @@ void zLaunch_GotoLiftState(zLaunch* launch)
     if (peak < launch->target->y)
         peak = launch->target->y;
     peak += asset->height;
-
     F32 peakTime = xsqrt(2.0f * (peak - launch->path.initPos.y) / asset->gravity);
     F32 fallTime = xsqrt(2.0f * (peak - launch->target->y) / asset->gravity);
 
@@ -1125,7 +1120,6 @@ void zLaunch_EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
 static U32 zLaunch_PlayGrab(xAnimTransition*, xAnimSingle*, void* object)
 {
     zCommonPlayer* commonPlayer = (zCommonPlayer*)ZPLAYER;
-
     xAnimSingle* single = commonPlayer->model->Anim->Single;
     if (strcmp(single->State->Name, "ActionLaunchGrab01") == 0 && commonPlayer->currAction &&
         commonPlayer->currAction->object == object) {

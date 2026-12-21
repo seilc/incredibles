@@ -22,7 +22,6 @@ void xEnvLoadJSPList(xEnv* env, S32 dataType)
         for (S32 i = 0; i < jsp_count; i++) {
             PKRAssetTOCInfo info;
             buf = xSTFindAssetByType('JSP ', i, &bufsize);
-
             xSTGetAssetInfoByType('JSP ', i, &info);
 
             S32 rc = iEnvLoadJSP(env->geom, info.aid, buf, bufsize, dataType, index);

@@ -40,7 +40,6 @@ static void genericPlatRender(xEnt* ent)
     if (!ent->model || !xEntIsVisible(ent)) {
         return;
     }
-
     xModelRender(ent->model);
 }
 
@@ -109,11 +108,8 @@ void zPlatform_Init(zPlatform* plat, xEntAsset* asset)
             xAnimTableNewState(
                 plat->atbl, "Idle", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
                 xAnimDefaultBeforeEnter);
-
             if (spring_anim) {
-                xAnimTableNewState(
-                    plat->atbl, "Spring", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
-                    xAnimDefaultBeforeEnter);
+                xAnimTableNewState(plat->atbl, "Spring", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter);
                 xAnimTableNewTransition(
                     plat->atbl, "Spring", "Idle", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 0, 0, 0.1f);
                 spring_file = xAnimFileNew(spring_anim, "");
@@ -143,14 +139,12 @@ void zPlatform_Init(zPlatform* plat, xEntAsset* asset)
     xEntOpacityInit(&plat->opacity, plat);
 
     plat->destructible = NULL;
-
     U32 size = 0;
     U32 newid = xStrHashCat(plat->model->modelID, "_destruct");
     xDestructibleAsset* destruct = (xDestructibleAsset*)xSTFindAsset(newid, &size);
     if (destruct) {
         zDestructibleAsset_Init(newid, plat->destructible, plat, plat->asset->modelInfoID);
     }
-
     if (plat->destructible) {
         plat->destructible->base_model = plat->model;
         plat->destructible->base_collision = plat->collModel;
@@ -174,7 +168,8 @@ void zPlatform_Setup(zPlatform* plat, xScene* sc)
 
     xEntMotionSetup(&plat->motion, sc);
 
-    sRumbleBreakaway = (xRumble::effect*)zSceneFindObject(xStrHash("RUMBLE_COLLAPSE_PLATFORM_WARN"));
+    sRumbleBreakaway = (xRumble::effect*)zSceneFindObject(
+        xStrHash("RUMBLE_COLLAPSE_PLATFORM_WARN"));
 
     if (plat->subType == ePlatformTypePaddle) {
         plat->tmr = 1e-9f;
@@ -347,27 +342,22 @@ static F32 SolvePaddleMotion(zPlatform* plat, F32* time, F32 tmr)
     } else {
         return destOrient;
     }
-
     F32 absDelta = xabs(destOrient - srcOrient);
 
     if (plat->state == 3 || plat->state == 4) {
         time[0] = 0.0f;
         time[1] = 0.2f;
         time[2] = 0.0f;
-
         if (tmr >= 0.0f) {
             if (tmr > 0.1f) {
                 tmr = 0.2f - tmr;
             }
-
             F32 stutterAmount = 100.0f * tmr;
             if (destOrient < srcOrient) {
                 stutterAmount = -stutterAmount;
             }
-
             return destOrient + stutterAmount;
         }
-
         return destOrient;
     }
 
@@ -428,7 +418,6 @@ static F32 SolvePaddleMotion(zPlatform* plat, F32* time, F32 tmr)
             F32 ttot = time[0] + time[1] + time[2];
             tmr = ttot - tmr;
             if (tmr > ttot) tmr = ttot;
-
             if (time[0] && (!time[1] || tmr <= time[0])) {
                 lerp = 0.5f * A * tmr * tmr / absDelta;
             } else {
@@ -439,7 +428,6 @@ static F32 SolvePaddleMotion(zPlatform* plat, F32* time, F32 tmr)
 
         return srcOrient + lerp * (destOrient - srcOrient);
     }
-
     return 0.0f;
 }
 
@@ -467,7 +455,6 @@ void zPlatform_PaddleStartRotate(xEnt* entplat, S32 direction, S32 stutter)
                 plat->ctr = plat->plat_asset->paddle.countOrient - 1;
         }
     }
-
     F32 time[3];
     SolvePaddleMotion(plat, time, -1.0f);
     plat->tmr = time[0] + time[1] + time[2];
@@ -610,8 +597,7 @@ static void zPlatFM_Update(zPlatform* plat, xScene*, F32 dt)
                 xMat3x3RotZ(&postR, ds);
                 xMat3x3Mul(pmat, pmat, &postR);
             } else if (i == 12) {
-                F32 scale_adjust = (1.0f + fmrt->total_change[i] - fmrt->dss[i]) /
-                                   (1.0f + fmrt->total_change[i] - fmrt->dss[i] - ds);
+                F32 scale_adjust = (1.0f + fmrt->total_change[i] - fmrt->dss[i]) / (1.0f + fmrt->total_change[i] - fmrt->dss[i] - ds);
                 xVec3SMul((xVec3*)&plat->model->Mat->right, (xVec3*)&plat->model->Mat->right, scale_adjust);
                 xVec3SMul((xVec3*)&plat->model->Mat->up, (xVec3*)&plat->model->Mat->up, scale_adjust);
                 xVec3SMul((xVec3*)&plat->model->Mat->at, (xVec3*)&plat->model->Mat->at, scale_adjust);
@@ -628,18 +614,13 @@ static void zPlatFM_Update(zPlatform* plat, xScene*, F32 dt)
 
                 v3quantize(pmat->pos., pmat->pos., 0.01f);
                 v3quantize(pmat->right., pmat->right., 0.01f);
-
                 F32 len;
                 xVec3NormalizeMacro(&pmat->right, &pmat->right, &len);
-
                 v3quantize(pmat->up., pmat->up., 0.01f);
-
                 xVec3NormalizeMacro(&pmat->up, &pmat->up, &len);
-
                 F32 rdotu = -v3dot(pmat->right., pmat->up.);
                 v3maddto(pmat->up., pmat->right., rdotu);
                 xVec3NormalizeMacro(&pmat->up, &pmat->up, &len);
-
                 v3cross(pmat->at., pmat->right., pmat->up.);
 
                 xVec3SMulByMacro(&pmat->right, rts);
@@ -697,7 +678,6 @@ void zPlatformBreakaway_Update(zPlatform* plat, xScene* sc, F32 dt)
                 zEntEvent(plat, eEventBreak);
                 break;
             }
-
             xAnimState* ast = xAnimTableGetState(plat->atbl, "loop2");
             if (ast) {
                 xAnimSingle* single = plat->model->Anim->Single;
@@ -708,7 +688,6 @@ void zPlatformBreakaway_Update(zPlatform* plat, xScene* sc, F32 dt)
             } else {
                 plat->tmr = 0.0f;
             }
-
             zEntEvent(plat, eEventBreak);
         }
         break;
@@ -737,7 +716,6 @@ void zPlatformBreakaway_Update(zPlatform* plat, xScene* sc, F32 dt)
                     xAnimState* ast = xAnimTableGetState(plat->atbl, "loop3");
                     if (!ast)
                         break;
-
                     xAnimSingle* single = plat->model->Anim->Single;
                     xAnimPlaySetState(single, ast);
                     single->CurrentSpeed = 1.0f;
@@ -768,7 +746,6 @@ void zPlatformBreakaway_Update(zPlatform* plat, xScene* sc, F32 dt)
                 plat->state = 5;
                 break;
             }
-
             xAnimState* ast = xAnimTableGetState(plat->atbl, "loop4");
             if (ast) {
                 xAnimSingle* single = plat->model->Anim->Single;
@@ -779,7 +756,6 @@ void zPlatformBreakaway_Update(zPlatform* plat, xScene* sc, F32 dt)
             } else {
                 plat->tmr = 0.0f;
             }
-
             plat->state = 5;
         }
         break;
@@ -863,8 +839,7 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
         if (plat == drv->old_driver || plat == drv->driver) {
             F32 s = plat == drv->driver ? drv->s : drv->os;
             xEnt* p = drv->driven;
-            xVec3SMul(
-                p->frame->setDpos(), xModelGetFrame(plat->model)->right, dt * (s * plat->plat_asset->cb.speed));
+            xVec3SMul(p->frame->setDpos(), xModelGetFrame(plat->model)->right, dt * (s * plat->plat_asset->cb.speed));
             ZPLAT_PRINT(p->frame->getDpos().x, p->frame->getDpos().y, p->frame->getDpos().z);
             xVec3AddTo(*(xVec3*)&p->model->Mat->pos, p->frame->getDpos());
         }
@@ -936,7 +911,6 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
                 plat->tmr = 0.0f;
                 plat->state = 0;
             }
-
             orient = DEG2RAD(SolvePaddleMotion(plat, time, plat->tmr));
             xMat3x3RotC(&orientrot, 0.0f, 1.0f, 0.0f, orient);
             xMat3x3Euler(&origrot, plat->asset->ang.x, plat->asset->ang.y, plat->asset->ang.z);
@@ -991,7 +965,6 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
     xVec3* pos = &plat->frame->mat.pos;
     xVec3* orot = &plat->frame->oldrot.axis;
     xVec3* rot = &plat->frame->rot.axis;
-
     if (plat->subType == ePlatformTypeTeeter) {
         if (orot->x != rot->x || orot->y != rot->y || orot->z != rot->z) {
             moving = TRUE;
@@ -1020,7 +993,6 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
             zEntEvent(plat, eEventStopMoving);
         }
     }
-
     plat->moving = moving;
 }
 
@@ -1041,7 +1013,6 @@ void zPlatform_Shake(zPlatform* plat, F32, F32 ampl, F32 freq)
             xFFXShakeFree(ss);
             return;
         }
-
         ss->disp.x = 0.0f;
         ss->disp.y = -ampl;
         ss->disp.z = 0.0f;
@@ -1067,7 +1038,6 @@ static void zPlatform_Tremble(zPlatform* plat, F32 ampl, F32 freq, F32 dur)
         }
 
         xVec3SMul(&ss->disp, &globals.cam->mat.right, ampl);
-
         ss->dur = dur;
         ss->alpha = 1.0f / dur;
         ss->freq = freq;
@@ -1105,7 +1075,6 @@ void zPlatform_Dismount(zPlatform* plat)
         if (plat->state == 1 || (plat->subType == ePlatformTypeSpringboard && plat->state == 2)) {
             plat->state = 0;
         }
-
         if (sRumbleBreakaway) {
             zEntEvent(sRumbleBreakaway, eEventStopRumbleEffect, globals.currentActivePad);
         }
@@ -1152,7 +1121,8 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
     zPlatform* plat = (zPlatform*)to;
 
     if (plat->destructible && from != to) {
-        zDestructibleAsset_EventCB(to, from, plat->destructible, toEvent, toParam, toParamWidget, toParamWidgetID);
+        zDestructibleAsset_EventCB(to, from, plat->destructible, toEvent, toParam, toParamWidget,
+                                   toParamWidgetID);
     }
 
     switch (toEvent) {
@@ -1465,7 +1435,6 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
     case eEventCameraCollideOn:
         zCollGeom_CamEnable(plat);
         break;
-
     case eEventCameraCollideOff:
         zCollGeom_CamDisable(plat);
         break;
@@ -1484,7 +1453,6 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
     case eEventSetSpeed:
         xEntMotionSetSpeed(&plat->motion, toParam[0]);
         break;
-
     case eEventIncreaseSpeed:
         xEntMotionSetSpeed(&plat->motion, toParam[0] + xEntMotionGetSpeed(&plat->motion));
         break;
@@ -1507,7 +1475,6 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
             if (toParam[0]) {
                 mt = toParam[0];
             }
-
             xEntDriveMount(&plat->drv, (xEnt*)toParamWidget, mt, NULL);
         }
 
@@ -1524,7 +1491,6 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
             if (toParam[0]) {
                 mt = toParam[0];
             }
-
             xEntDriveDismount(&plat->drv, mt);
         }
         break;
@@ -1575,7 +1541,6 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
             plat->driveInfo->flags |= 0x1;
         }
         break;
-
     case eEventDrivenbyOff:
         if (plat->driveInfo) {
             plat->driveInfo->flags &= ~0x1;

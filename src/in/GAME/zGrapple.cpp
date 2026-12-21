@@ -15,7 +15,6 @@ void zGrapple_Init(xBase& data, xDynAsset& asset, size_t asset_size)
 void zGrapple_Init(zGrapple* grapple, zGrappleAsset* asset)
 {
     xBaseInit(grapple, asset);
-
     grapple->grappleAsset = asset;
     grapple->eventFunc = zGrapple_EventCB;
 

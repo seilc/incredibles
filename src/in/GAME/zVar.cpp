@@ -120,7 +120,6 @@ namespace
                 hour = 12;
             }
         }
-
         sprintf(time, "%d:%c%c %s", hour, zSaveLoadGameTable[i].date[14], zSaveLoadGameTable[i].date[15], ampm);
         sprintf(date, "%s %s", date, time);
         time[31] = '\0';
@@ -247,7 +246,6 @@ namespace
     {
         static char buffer[64];
         char spaceStr[32];
-
         S32 spaceAvailable = zSaveLoad_getMCavailable();
         memset(spaceStr, 0, sizeof(spaceStr));
         memset(buffer, 0, sizeof(buffer));
@@ -266,7 +264,6 @@ namespace
     const char* var_text_MCName()
     {
         static char buffer[32];
-
         switch (zSaveLoad_getcard()) {
         case 0:
             strcpy(buffer, "{i:LD MC1 TXT}");
@@ -287,7 +284,6 @@ namespace
         sprintf(buffer, "%d", 30);
         return buffer;
     }
-
     const char* var_text_MCMinSpace()
     {
         static char buffer[32];
@@ -342,7 +338,6 @@ namespace
     }
 
     U32 selSceneID;
-
     const char* var_text_SelectedArea()
     {
         return zSceneGetAreaName(selSceneID);
@@ -431,7 +426,6 @@ namespace
             else if (c > 0) start = i + 1;
             else return &t;
         }
-
         return NULL;
     }
 
@@ -439,7 +433,6 @@ namespace
     {
         if (ti.action.size != 1 || ti.action.text[0] != ':' || ti.value.size <= 1)
             return;
-
         j.context = (void*)var_text(ti.value);
         j.context_size = 0;
         if (!j.context) return;
@@ -458,7 +451,6 @@ const char* var_text(const substr& name)
 {
     const var_type* var = find_var(name);
     if (var == NULL) return NULL;
-
     return var->get_text();
 }
 

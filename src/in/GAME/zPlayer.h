@@ -324,7 +324,6 @@ struct zPlayer : zEnt
         if (combat) {
             return combat->currentHitPoints;
         }
-
         return 0;
     }
 
@@ -334,7 +333,6 @@ struct zPlayer : zEnt
         if (combat) {
             return combat->maximumHitPoints;
         }
-
         return 0;
     }
 
@@ -344,7 +342,6 @@ struct zPlayer : zEnt
             currentIsNearLedgeValid = true;
             currentIsNearLedge = IsNearLedgeNow();
         }
-
         return currentIsNearLedge;
     }
 

@@ -71,7 +71,6 @@ zFrag* zFrag_Alloc(zFragType type)
     if (sNumActiveFrags == MAX_FRAGS) {
         return NULL;
     }
-
     zFrag* result = sFirstFreeFrag.next;
 
     if (result->prev) result->prev->next = result->next;
@@ -115,7 +114,6 @@ void zShrapnel_GameInit()
 {
     S32 i;
     zShrapnelInitTable* curr;
-
     i = 0;
     curr = sShrapnelTable;
     while (curr->name) {
@@ -187,7 +185,6 @@ void zShrapnel_SetShrapnelAssetInitCB(zShrapnelAsset* sasset)
             sasset->initCB = curr->initCB;
             break;
         }
-
         i++;
         curr = &sShrapnelTable[i];
     }
@@ -208,7 +205,6 @@ void zShrapnel_SceneInit(zScene*)
     sFragPool[0].prev = &sFirstFreeFrag;
 
     sFragPool[MAX_FRAGS - 1].next = NULL;
-
     sNumActiveFrags = 0;
     sProjectileList.next = NULL;
     sLightningList.next = NULL;
@@ -296,7 +292,6 @@ void zShrapnel_Update(F32 dt)
     if (!sNumActiveFrags) {
         return;
     }
-
     zFrag* curr = sFirstActiveFrag.next;
     zFrag* next;
 
@@ -307,30 +302,24 @@ void zShrapnel_Update(F32 dt)
         } else if (curr->update) {
             curr->update(curr, dt);
         }
-
         curr = next;
     }
 
     if (sProjectileList.next) {
         zFrag_ProjectileManager(dt);
     }
-
     if (sLightningList.next) {
         zFrag_LightningManager(dt);
     }
-
     if (sParticleList.next) {
         zFrag_ParticleManager(dt);
     }
-
     if (sSoundList.next) {
         zFrag_SoundManager(dt);
     }
-
     if (sExplosionList.next) {
         zFrag_ExplosionManager(dt);
     }
-
     if (sDistortionList.next) {
         zFrag_DistortionManager(dt);
     }
@@ -346,7 +335,6 @@ void zShrapnel_Reset()
                 xModelInstanceFree(frag->info.projectile.model);
                 frag->info.projectile.model = NULL;
             }
-
             zFrag_Free(frag);
             frag = next;
         }
@@ -566,7 +554,8 @@ void zShrapnel_CinematicInit(zShrapnelAsset* shrap, RpAtomic* cinModel, RwMatrix
 void zFragLoc_Setup(zFragLocation* loc, xModelInstance* parent)
 {
     if ((loc->type & ~1) == eFragLocTag) {
-        iModelTagSetup(&loc->info.tag, parent->Data, loc->info.tag.v.x, loc->info.tag.v.y, loc->info.tag.v.z);
+        iModelTagSetup(&loc->info.tag, parent->Data, loc->info.tag.v.x, loc->info.tag.v.y,
+                       loc->info.tag.v.z);
     }
 }
 
@@ -622,7 +611,6 @@ void zFragLoc_InitMat(zFragLocation* loc, xMat4x3* mat, xModelInstance* parent)
 void zFragLoc_InitVec(zFragLocation* loc, xVec3* vec, xModelInstance* parent)
 {
     xMat4x3 tmpMat;
-
     switch (loc->type & ~1) {
     case eFragLocBone:
     case eFragLocBoneLocal:
@@ -652,7 +640,6 @@ void zFragLoc_InitVec(zFragLocation* loc, xVec3* vec, xModelInstance* parent)
         xVec3AddTo(&tmpMat.pos, &offset);
         break;
     }
-
     xVec3Copy(vec, &tmpMat.pos);
 
     if (loc->rand_radius > 0.0f) {
@@ -929,7 +916,6 @@ bool zFrag_DefaultInit(zFrag* frag, zFragAsset* fasset)
     default:
         break;
     }
-
     return true;
 }
 
@@ -1014,7 +1000,6 @@ void zFrag_ProjectileCollData(zFrag* frag)
 inline void zFrag_ProjectileSetupPath(zFrag* frag, zFragProjectileAsset* passet)
 {
     zFragProjectile* proj = &frag->info.projectile;
-
     zFragLoc_Setup(&passet->launch, frag->parent[0]);
 
     zFragLoc_InitMat(&passet->launch, (xMat4x3*)proj->model->Mat, frag->parent[0]);
@@ -1052,7 +1037,6 @@ inline void zFrag_ProjectileSetupPath(zFrag* frag, zFragProjectileAsset* passet)
         baseVel.x += 6.0f * xurand() - 3.0f;
         baseVel.z += 6.0f * xurand() - 3.0f;
     }
-
     xVec3AddTo(&proj->path.initVel, &baseVel);
 
     if (proj->fasset->flags & k_ZFRAGPROJECTILEASSET_ORIENT_TO_PATH) {
@@ -1066,7 +1050,6 @@ inline void zFrag_ProjectileSetupPath(zFrag* frag, zFragProjectileAsset* passet)
             else
                 xVec3Init(&proj->axis, 0.0f, -1.0f, 0.0f);
         }
-
         xVec3 back;
         xVec3Inv(&back, &proj->axis);
         xMat3x3LookVec((xMat3x3*)proj->model->Mat, &back);
@@ -1099,7 +1082,6 @@ inline void zFrag_ProjectileSetupPath(zFrag* frag, zFragProjectileAsset* passet)
         } else {
             xVec3Init(&proj->axis, 0.0f, 1.0f, 0.0f);
         }
-
         proj->angVel = DEG2RAD(proj->angVel);
     } else {
         if (baseVel.x < 0.01f && baseVel.x > -0.01f && baseVel.z < 0.01f && baseVel.z > -0.01f) {
@@ -1168,10 +1150,8 @@ void zFrag_ProjectileManager(F32 dt)
     while (frag) {
         zFragProjectile* proj;
         zFrag* next = frag->next;
-
         frag->lifetime -= dt;
         frag->alivetime += dt;
-
         proj = &frag->info.projectile;
         if (frag->lifetime < 0.0f) {
             zFrag_DeleteProjectile(frag);
@@ -1262,7 +1242,6 @@ void zFrag_ProjectileManager(F32 dt)
                     if (len2 > EPSILON) {
                         xVec3SMul(&proj->axis, &newAxis, 1.0f / xsqrt(len2));
                     }
-
                     xVec3 back;
                     xVec3Inv(&back, &proj->axis);
                     xMat3x3LookVec((xMat3x3*)proj->model->Mat, &back);
@@ -1319,7 +1298,6 @@ void zFrag_LightningManager(F32 dt)
 
         inst = ligh->lightning;
         lasset = ligh->fasset;
-
         frag->lifetime -= dt;
         frag->alivetime += dt;
 #if IN_JUL19
@@ -1415,7 +1393,6 @@ static void zFrag_DefaultExplosionUpdate(zFrag* frag, F32)
     } else {
         xVec3Copy(&loc, &f->initPos);
     }
-
     S32 type = zExplosion::find_type(a->type);
     if (a->loc.type & 1) {
         f->trail.start(type, loc);
@@ -1480,7 +1457,8 @@ static void zFrag_DefaultDistortionUpdate(zFrag* frag, F32)
         a->repeat_delay = 0.0f;
     }
 
-    xScreenWarp::emit(f->loc, a->radius, a->duration, (xScreenWarp::type_enum)f->type, a->intensity, a->freq, flags);
+    xScreenWarp::emit(f->loc, a->radius, a->duration, (xScreenWarp::type_enum)f->type, a->intensity,
+                      a->freq, flags);
 
     if (frag->prev) frag->prev->next = frag->next;
     if (frag->next) frag->next->prev = frag->prev;
@@ -1534,7 +1512,6 @@ static void zFrag_DistortionManager(F32 dt)
         if (a->loc.type & 1) {
             zFragLoc_InitVec(&a->loc, &f->loc, frag->parent[0]);
         }
-
         if (a->repeat_delay > 0.0f) {
             f->repeat_time += dt;
             if (f->repeat_time >= a->repeat_delay) {
@@ -1555,7 +1532,6 @@ void zFrag_DefaultShrapnelUpdate(zFrag* frag, F32)
     if (sasset && sasset->initCB) {
         sasset->initCB(sasset, frag->parent[0], NULL, NULL);
     }
-
     zFrag_Free(frag);
 }
 
@@ -1595,7 +1571,6 @@ void zFrag_ProjectileRenderer()
                         model_mat.up *= scale;
                         model_mat.at *= scale;
                     }
-
                     xModelBucket_Add(proj->model);
                 } else {
                     xModelBucket_AddAlphaFade(proj->model, frag->lifetime);

@@ -101,7 +101,6 @@ void iCameraSetBlurriness(F32 amount)
         sMBD.motionBlurAlpha = 254.0f * amount + 0.5f;
     }
 }
-
 void iScrFxCameraCreated(RwCamera* pCamera)
 {
     sMBD.motionBlurAlpha = 144;
@@ -137,7 +136,6 @@ static void iCameraOverlayRender(RwCamera*, RwRaster* ras, RwRGBA col)
     for (U32 i = 0; i < 4; i++) {
         RwIm2DVertexSetIntRGBA(&sMBD.vertex[i], col.red, col.green, col.blue, col.alpha);
     }
-
     RwRect rect = { 0, 0, 0, 0 };
 
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
@@ -344,11 +342,9 @@ void iScrFxLensFlare_Render(RwCamera* camera, iScrFxLensFlare* flare, void (*ren
     if (!camera || !flare) {
         return;
     }
-
     if (!gxFlareTexture) {
         return;
     }
-
     RwFrame* frame = gxFlareFrame;
     RwFrameTranslate(frame, (RwV3d*)&flare->pos, rwCOMBINEREPLACE);
     RwFrameUpdateObjects(frame);

@@ -52,7 +52,6 @@ bool xSweptSphereToPoint(const xSweptSphere& sphere, const xVec3& pt, xCollideSp
 
     return false;
 }
-
 bool xSweptSphereToLineSement(const xSweptSphere& sphere, const xVec3& segment_start, const xVec3& segment_dir, F32 segment_length, xCollideSphereToLineSegmentResults& results)
 {
     xPlane shear;

@@ -134,7 +134,6 @@ namespace
         spark_particle* p = (spark_particle*)mem, *end = p + count;
         while (p != end) {
             p->age += dt;
-
             F32 age1 = p->age;
             F32 t1 = age1 * p->age_rate;
             if (t1 >= 1.0f) {
@@ -144,7 +143,6 @@ namespace
             }
 
             F32 age2 = age1 * age1;
-
             xVec4 loc;
             loc.x = p->loc.x + p->vel.x * age1;
             loc.y = p->loc.y + p->vel.y * age1 + -10.0f * age2;
@@ -159,7 +157,6 @@ namespace
                 F32 green = base_green * it1;
                 F32 blue = base_blue * it1;
                 F32 glow = base_glow * it1;
-
                 *(U32*)pool_color = (U32)glow + ((U32)blue << 8) + ((U32)green << 16) + ((U32)red << 24);
                 *pool_pos = (xVec3&)loc;
                 pool_size->assign(loc.w);
@@ -186,7 +183,6 @@ void zParticleCustomEmitSpark(const xVec3* loc, const xVec3* vel, S32 amount, F3
         S32 have = xParticleBatchEmit(system_id.spark, amount, &mem);
         if (!have)
             break;
-
         spark_particle* p = (spark_particle*)mem;
         spark_particle* endp = p + have;
         for (; p != endp; p++) {
@@ -234,7 +230,6 @@ namespace
         glint_particle* p = (glint_particle*)mem, *end = p + count;
         while (p != end) {
             p->age += dt;
-
             F32 age1 = p->age;
             F32 t1 = age1 * p->age_rate;
             if (t1 >= 1.0f) {
@@ -256,13 +251,11 @@ namespace
             F32 Uz = Vz * Uscale;
 
             F32 age2 = age1 * age1;
-
             xVec4 loc;
             loc.x = p->loc.x + Vx * age1 - 0.5f * Ux;
             loc.y = p->loc.y + Vy * age1 + -10.0f * age2 - 0.5f * Uy;
             loc.z = p->loc.z + Vz * age1 - 0.5f * Uz;
             loc.w = 0.5f * length;
-
             xIF_SPHERE_VISIBLE((RwV3d&)loc, loc.w) {
                 FPTANK_NEXT(color_mat);
 
@@ -307,7 +300,6 @@ void zParticleCustomEmitGlint(const xVec3* loc, const xVec3* vel, const F32* len
         S32 have = xParticleBatchEmit(system_id.glint, amount, &mem);
         if (!have)
             break;
-
         glint_particle* p = (glint_particle*)mem;
         glint_particle* endp = p + have;
         for (; p != endp; p++) {
@@ -380,7 +372,6 @@ namespace
             loc.y = p->loc.y + 0.5f * asize;
             loc.z = p->loc.z;
             loc.w = asize;
-
             xIF_SPHERE_VISIBLE((RwV3d&)loc, loc.w) {
                 FPTANK_NEXT(pos_color_size);
 
@@ -468,7 +459,6 @@ namespace
         dust_particle* p = (dust_particle*)mem, *end = p + count;
         while (p != end) {
             p->age += dt;
-
             F32 t1 = p->age * p->age_rate;
             if (t1 >= 1.0f) {
                 end--;
@@ -488,7 +478,6 @@ namespace
             loc.y = p->loc.y + p->scale_yoffset * size;
             loc.z = p->loc.z;
             loc.w = size;
-
             xIF_SPHERE_VISIBLE((RwV3d&)loc, loc.w) {
                 FPTANK_NEXT(pos_color_size_uv2);
 
@@ -590,9 +579,7 @@ namespace
         const F32 base_alpha = 255.9f * tweak::fire_smoke::color_alpha;
 
         const F32 a1 = 8.067227f * base_alpha, a2 = -14.789916f * base_alpha, a3 = 6.722689f * base_alpha;
-
         const U32 color = ((U32)base_blue << 8) + ((U32)base_green << 16) + ((U32)base_red << 24);
-
         fire_smoke_particle* p = (fire_smoke_particle*)mem;
         fire_smoke_particle* end = p + count;
         while (p != end) {
@@ -639,7 +626,6 @@ void zParticleCustomEmitFireSmoke(const xVec3* loc, const xVec3* vel, S32 amount
 {
     life_range *= 1.0f / 4294967296.0f;
     size_range *= 1.0f / 4294967296.0f;
-
     F32 age = 0.0f;
     F32 dage = dt / amount;
     while (amount > 0) {
@@ -647,7 +633,6 @@ void zParticleCustomEmitFireSmoke(const xVec3* loc, const xVec3* vel, S32 amount
         S32 have = xParticleBatchEmit(system_id.fire_smoke, amount, &mem);
         if (!have)
             break;
-
         fire_smoke_particle* p = (fire_smoke_particle*)mem;
         fire_smoke_particle* endp = p + have;
         for (; p != endp; p++) {
@@ -673,7 +658,6 @@ void zParticleCustomEmitFireSmoke(const xVec3* loc, const xVec3* vel, S32 amount
 void zParticleCustomSceneEnter()
 {
     particle_batch_group.create();
-
     register_particle_system(system_id.spark, PGT_POS_COLOR_SIZE, tweak::spark::texture, rwBLENDONE, rwBLENDONE, 8,
                              ptank_pool::FLAG_BRIGHT, sizeof(spark_particle), update_spark_particles, "spark");
     register_particle_system(system_id.glint, PGT_COLOR_MAT, tweak::glint::texture, rwBLENDONE, rwBLENDONE, 8,

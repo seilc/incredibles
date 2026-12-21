@@ -58,24 +58,20 @@ namespace {
             start = current = end = this->value = value;
             t = trate = 0.0f;
         }
-
         void go(S32 value, F32 time)
         {
             if (time <= 0.0f || value == this->value) {
                 reset(value);
                 return;
             }
-
             start = current;
             end = value;
             t = 0.0f;
             trate = 1.0f / time;
         }
-
         void update(F32 dt)
         {
             if (trate == 0.0f) return;
-
             t += trate * dt;
             if (t >= 1.0f) {
                 start = current = end;
@@ -85,7 +81,6 @@ namespace {
                 F32 s = t;
                 current = 0.5f + ((1.0f - s) * start + s * end);
             }
-
             value = (S32)(0.5f + current);
         }
     };
@@ -212,7 +207,6 @@ void xFXHighDynamicRangeRender(RwCamera*)
 {
     S32 i;
     U16 sX, sY;
-
     if (!tweak::render || !enabled)
         return;
 
@@ -273,7 +267,6 @@ void xFXHighDynamicRangeRender(RwCamera*)
     GXSetProjection(mProjection, GX_ORTHOGRAPHIC);
 
     GXSetCurrentMtx(GX_PNMTX0);
-
     Mtx44 mIdentity;
     MTXIdentity(mIdentity);
     GXLoadPosMtxImm(mIdentity, GX_PNMTX0);
@@ -584,7 +577,6 @@ void xFXHighDynamicRangeSetBackground(S32 glow, S32 darken, F32 time)
     else if (glow > 255)
         glow = 255;
     background_glow.go(glow, time);
-
     if (darken < 0)
         darken = background_darken_normal;
     else if (darken > 255)
@@ -596,7 +588,6 @@ void xFXHighDynamicRangeSetBackgroundDefault(S32 glow, S32 darken, bool apply)
 {
     background_glow_normal = CLAMP(glow, 0, 255);
     background_darken_normal = CLAMP(darken, 0, 255);
-
     if (apply) {
         background_glow.reset(background_glow_normal);
         background_darken.reset(background_darken_normal);

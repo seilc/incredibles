@@ -28,14 +28,11 @@ static void Tridiag_Solve(F32* a, F32* b, F32* c, xVec3* d, xVec3* x, S32 n)
     F32 beta;
     F32* gamma;
     xVec3* delta;
-
     gamma = (F32*)RwMalloc(n * sizeof(F32), rwMEMHINTDUR_NADURATION);
     delta = (xVec3*)RwMalloc(n * sizeof(xVec3), rwMEMHINTDUR_NADURATION);
 
     gamma[0] = c[0] / b[0];
-
     for (idx = 0; idx < 3; idx++) ((F32*)delta)[idx] = ((F32*)d)[idx] / b[0];
-
     for (j = 1; j < n; j++) {
         beta = b[j] - a[j] * gamma[j - 1];
         gamma[j] = c[j] / beta;
@@ -45,7 +42,6 @@ static void Tridiag_Solve(F32* a, F32* b, F32* c, xVec3* d, xVec3* x, S32 n)
     }
 
     for (idx = 0; idx < 3; idx++) ((F32*)&x[n - 1])[idx] = ((F32*)&delta[n - 1])[idx];
-
     for (j = n - 2; j >= 0; j--) {
         for (idx = 0; idx < 3; idx++) ((F32*)&x[j])[idx] = ((F32*)&delta[j])[idx] - gamma[j] * ((F32*)&x[j + 1])[idx];
     }
@@ -114,7 +110,6 @@ static F32 ArcLength3(xCoef3* coef, F64 ustart, F64 uend)
             sum += 4.0 * sqrt((((A * u + B) * u + C) * u + D) * u + E);
         u += h;
     }
-
     return (sum +
         sqrt((((A * ustart + B) * ustart + C) * ustart + D) * ustart + E) +
         sqrt((((A * uend + B) * uend + C) * uend + D) * uend + E))
@@ -198,16 +193,13 @@ static void BasisBspline(F32 N[7][4], F32* t)
     for (k = 2; k <= 4; k++)
         for (i = 0; i < 8 - k; i++) {
             F32 Ntemp[4] = {};
-
             d1 = t[i + k - 1] - t[i]; if (d1 != 0.0f) d1 = 1.0f / d1;
-
             d2 = t[i + k] - t[i + 1]; if (d2 != 0.0f) d2 = 1.0f / d2;
 
             for (c = 5 - k; c <= 3; c++) {
                 Ntemp[c - 1] += d1 * N[i][c] - d2 * N[i + 1][c];
                 Ntemp[c] += -t[i] * N[i][c] * d1 + t[i + k] * N[i + 1][c] * d2;
             }
-
             N[i][0] = Ntemp[0];
             N[i][1] = Ntemp[1];
             N[i][2] = Ntemp[2];
@@ -233,10 +225,8 @@ static U32 SegBspline(xSpline3* spl, F32 u)
         if (spl->knot[mid] >= u) max = mid;
         else min = mid;
     }
-
     return min - 3;
 }
-
 static void EvalBspline3(xSpline3* spl, F32 u, U32 deriv, xVec3* o)
 {
     U32 seg;
@@ -252,7 +242,6 @@ static void EvalBspline3(xSpline3* spl, F32 u, U32 deriv, xVec3* o)
         spl->bctrl + seg + 1,
         spl->bctrl + seg + 2,
         spl->bctrl + seg + 3);
-
     EvalCoef3(&coef, u, deriv, o);
 }
 
@@ -290,7 +279,6 @@ static xCoef3* CoefSeg3(xSpline3* spl, U32 seg, xCoef3* tempCoef)
         CoefToUnity3(tempCoef, tempCoef, spl->knot[seg + 3], spl->knot[seg + 4]);
         break;
     }
-
     return tempCoef;
 }
 
@@ -306,7 +294,6 @@ void xSpline3_EvalSeg(xSpline3* spl, F32 u, U32 deriv, xVec3* o)
     }
 
     if (u < 0.0f) u = 0.0f;
-
     flr = std::floorf(u);
     seg = (U32)flr;
     if (seg >= spl->N) {
@@ -349,7 +336,6 @@ static F32 ArcEvalIterate(xSpline3* spl, F32 s, U32 deriv, xVec3* o, U32 iterati
     sampTot = spl->arcSample * spl->N;
     min = -1;
     max = sampTot - 1;
-
     while (min + 1 != max) {
         test = (min + max) >> 1;
         if (s > spl->arcLength[test])
@@ -371,7 +357,6 @@ static F32 ArcEvalIterate(xSpline3* spl, F32 s, U32 deriv, xVec3* o, U32 iterati
         EvalCoef3(coef, umin, deriv, o);
         return seg + umin;
     }
-
     if (s >= smax) {
         EvalCoef3(coef, umax, deriv, o);
         return seg + umax;
@@ -419,13 +404,10 @@ void xSpline3_ArcInit(xSpline3* spl, U32 sample)
 {
     U32 i, seg, oldalloc;
     F32 len, arcsum;
-
     len = 0.0f;
     xCoef3 tempCoef, *coef;
-
     if (sample < 1) sample = 1;
     spl->arcSample = sample;
-
     oldalloc = spl->arcLength ? spl->allocN * spl->arcSample : 0;
     if (oldalloc < spl->N * sample) {
         spl->arcLength = (F32*)xMEMALLOC(spl->arcSample * spl->allocN * sizeof(F32), 0);
@@ -445,11 +427,9 @@ void xSpline3_ArcInit(xSpline3* spl, U32 sample)
 static xSpline3* AllocSpline3(xVec3* points, F32* time, U32 numpoints, U32 numalloc, U32 flags, U32 type)
 {
     xSpline3* spl = (xSpline3*)xMEMALLOC(sizeof(xSpline3), 0);
-
     if (numalloc < numpoints) {
         numalloc = numpoints;
     }
-
     spl->type = type;
     spl->flags = flags;
     spl->N = numpoints - 1;

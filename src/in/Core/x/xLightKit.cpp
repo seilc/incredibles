@@ -34,7 +34,6 @@ xLightKit* xLightKit_Prepare(void* data)
                 MAX3(currlight->color.red, currlight->color.green, currlight->color.blue);
 
             s = 1.0f / MAX(s, EPSILON);
-
             currlight->color.red *= s;
             currlight->color.green *= s;
             currlight->color.blue *= s;
@@ -59,10 +58,8 @@ xLightKit* xLightKit_Prepare(void* data)
 
         if (currlight->type >= 2) {
             RwFrame* frame = RwFrameCreate();
-
             RwMatrix tmpmat;
             memset(&tmpmat, 0, sizeof(RwMatrix));
-
             tmpmat.right.x = -currlight->matrix[0];
             tmpmat.right.y = -currlight->matrix[1];
             tmpmat.right.z = -currlight->matrix[2];
@@ -75,11 +72,9 @@ xLightKit* xLightKit_Prepare(void* data)
             tmpmat.pos.x = currlight->matrix[12];
             tmpmat.pos.y = currlight->matrix[13];
             tmpmat.pos.z = currlight->matrix[14];
-
             RwV3dNormalize(&tmpmat.right, &tmpmat.right);
             RwV3dNormalize(&tmpmat.up, &tmpmat.up);
             RwV3dNormalize(&tmpmat.at, &tmpmat.at);
-
             RwFrameTransform(frame, &tmpmat, rwCOMBINEREPLACE);
 
             RpLightSetFrame(currlight->platLight, frame);
@@ -139,19 +134,16 @@ void xLightKit_Destroy(xLightKit* lkit)
     for (i = 0; i < lkit->lightCount; i++) {
         if (currLight->platLight) {
             _rwFrameSyncDirty();
-
             RwFrame* tframe = RpLightGetFrame(currLight->platLight);
 
             if (tframe) {
                 RpLightSetFrame(currLight->platLight, NULL);
                 RwFrameDestroy(tframe);
             }
-
             RpLightDestroy(currLight->platLight);
 
             currLight->platLight = NULL;
         }
-
         currLight++;
     }
 }

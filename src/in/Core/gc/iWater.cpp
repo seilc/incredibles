@@ -108,7 +108,6 @@ static RpLight* CreateDirectionalLight()
 
             return light;
         }
-
         RpLightDestroy(light);
     }
 
@@ -191,11 +190,9 @@ static S32 iWaterBumpGenBegin(RwCamera* bumpCamera, RwRGBA* bgColor)
     if (saveCamera) {
         RwCameraEndUpdate(saveCamera);
     }
-
     if (bgColor) {
         RwCameraClear(bumpCamera, bgColor, rwCAMERACLEARIMAGE);
     }
-
     if (!RwCameraBeginUpdateWrapper(bumpCamera)) {
         return FALSE;
     }
@@ -206,9 +203,7 @@ static S32 iWaterBumpGenBegin(RwCamera* bumpCamera, RwRGBA* bgColor)
 
     return TRUE;
 }
-
 static S32 iWaterUpdateEMBM(F32, S32 check);
-
 static void iWaterBumpGenEnd()
 {
 #if IN_RETAIL
@@ -252,7 +247,6 @@ static RwTexture* iWaterBumpGen(RwTexture* bump, RwTexture* src)
         clonedShadowCamera = RwCameraClone(ShadowCamera);
         RwCameraSetRaster(clonedShadowCamera, bumpRaster);
     }
-
     bumpCamera = clonedShadowCamera;
 
     if (iWaterBumpGenBegin(bumpCamera, &black)) {
@@ -262,7 +256,6 @@ static RwTexture* iWaterBumpGen(RwTexture* bump, RwTexture* src)
                 iWaterBumpGenRenderLayer(bumpCamera, src, bp->u + bp->us * foo, bp->v + bp->vs * foo, bp->alpha, bp->scale);
             }
         }
-
         iWaterBumpGenEnd();
     }
 
@@ -387,7 +380,6 @@ void iWaterSceneEnter(RpWorld*)
             numWaterObjects++;
         }
     }
-
     if (numWaterObjects == 0) {
         gGCwaterDisable = TRUE;
         return;
@@ -523,7 +515,6 @@ void iWaterSceneExit()
         if (frame) {
             RwFrameDestroy(frame);
         }
-
         RpLightDestroy(iWaterDirectionalLight);
         iWaterDirectionalLight = NULL;
     }
@@ -601,7 +592,6 @@ static S32 iWaterUpdateEMBM(F32 dt, S32 check)
 
 #if IN_RETAIL
         RwFrame* frame = RpLightGetFrame(iWaterDirectionalLight);
-
         xVec3 at;
         at = g_O3;
         xVec3AddScaled(&at, &g_Y3, yscale);

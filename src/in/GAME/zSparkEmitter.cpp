@@ -120,7 +120,6 @@ void zSparkEmitter::Reset()
 
     if (time_until_emit < 0.01f) time_until_emit = 0.01f; else if (time_until_emit > 1000.0f) time_until_emit = 1000.0f;
 }
-
 void zSparkEmitter::Event(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
                           U32 toParamWidgetID)
 {

@@ -98,7 +98,6 @@ namespace xAsset
         F32 ACx = c->x - Ax;
         F32 ACz = c->z - Az;
         F32 Ny = ABz * ACx - ACz * ABx;
-
         if (!Ny) {
             return 0.0f;
         }
@@ -109,7 +108,6 @@ namespace xAsset
         F32 ACy = c->y - Ay;
         F32 Nx = ABy * ACz - ACy * ABz;
         F32 Nz = ABx * ACy - ACx * ABy;
-
         return (Nx * (Ax - x) + Ay * Ny + Nz * (Az - z)) * iNy;
     }
 } // namespace xAsset

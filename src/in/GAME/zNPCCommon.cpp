@@ -210,7 +210,6 @@ namespace zNPC
 
                 zCombatDamage(this, info);
             }
-
             hit++;
         }
     }
@@ -293,7 +292,6 @@ namespace zNPC
         if (!combat) {
             return;
         }
-
         combat->currentHitPoints -= damageInfo.damage;
 
         if (combat->currentHitPoints <= 0) {

@@ -130,7 +130,6 @@ void zMainSetPAL()
 {
     gVidMode = eGameVidModePAL;
 }
-
 void zMainSetNTSC()
 {
     gVidMode = eGameVidModeNTSC;
@@ -244,7 +243,6 @@ void zMainLanguageSelection()
             highlighted = i;
         }
     }
-
     RwTexture* texture;
     RwRaster* background = NULL;
     texture = (RwTexture*)xSTFindAsset(xStrHash("background"));
@@ -282,7 +280,6 @@ void zMainLanguageSelection()
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
 
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, background);
-
         basic_rect<F32> bounds;
         bounds.x = 0.0f;
         bounds.y = 0.0f;
@@ -358,7 +355,6 @@ void zMainLanguageSelection()
             bounds.y = flayY;
             bounds.w = flagWidth;
             bounds.h = flagHeight;
-
             render_rect(bounds);
         }
 
@@ -810,7 +806,6 @@ static void zMainLoop()
             if (showLoadingScreen) {
                 gzAsyncSceneID = menuModeID;
                 loadSceneID = menuModeID;
-
                 zLoadingScreen screen;
                 globals.InitializingLoadingScreen = true;
                 zAsync::Init(&screen);
@@ -819,7 +814,6 @@ static void zMainLoop()
 
                 iAsyncStart(zAsync::RenderThread);
             }
-
             zMainShowProgressBar(60);
 
             zMenuInitLoad(menuModeID);
@@ -1399,11 +1393,9 @@ void zMainShowProgressBar(S32 percentage)
     if (spotToInsertColor > textstrlen(loadingText)) {
         spotToInsertColor = textstrlen(loadingText);
     }
-
     char textBuffer[128];
     char* working;
     const char* restOfString;
-
     strcpy(textBuffer, "{font=0}{h*2}{w*2}");
     working = textBuffer + strlen(textBuffer);
     textstrncpy(working, loadingText, spotToInsertColor, &working, &restOfString);

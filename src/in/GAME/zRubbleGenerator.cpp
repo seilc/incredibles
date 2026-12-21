@@ -172,7 +172,6 @@ void zRubble::DestructibleInit(xDestructibleAsset* d_asset)
     if (destructible) {
         DeallocateDestructible();
     }
-
     destructible = &destructData.destructible;
     destructible->asset = d_asset;
     xDestructibleAssetState* d_states = (xDestructibleAssetState*)&d_asset->states;
@@ -181,15 +180,12 @@ void zRubble::DestructibleInit(xDestructibleAsset* d_asset)
 
     U32 i = 0;
     for (i = 0; i < d_asset->nstates; i++) {
-        xDestructibleAssetAttachedAnimList* ds_state_anim_list =
-            (xDestructibleAssetAttachedAnimList*)&d_states->animlist;
+        xDestructibleAssetAttachedAnimList* ds_state_anim_list = (xDestructibleAssetAttachedAnimList*)&d_states->animlist;
         destructible->dstates[i].animList = NULL;
-
         RpAtomic* imodel = (RpAtomic*)xSTFindAsset(d_states->modelID);
         if (!imodel) {
             imodel = (RpAtomic*)xSTFindAsset(xStrHashCat(d_states->modelID, ".dff"));
         }
-
         destructible->dstates[i].model = xEntLoadModel(NULL, imodel);
 
         xDestructibleAssetNextState(d_states, ds_state_anim_list);
@@ -493,8 +489,7 @@ void zRubbleGenerator::Spawn(const zRubbleMarker& from)
         return;
     }
 
-    U32 modelIndex =
-        xrand_RandomChoice(modelUsedMask, modelUsedSetBits, asset->modelCount, (xRandomChoiceRule)asset->repeatType);
+    U32 modelIndex = xrand_RandomChoice(modelUsedMask, modelUsedSetBits, asset->modelCount, (xRandomChoiceRule)asset->repeatType);
 
     const ModelData& data = models[modelIndex];
 
@@ -603,12 +598,10 @@ bool zRubbleGenerator::CheckSpawnStatus(RpAtomic* file, U32 which) const
     if (hit) {
         return false;
     }
-
     xGridCheckBound(colls_oso_grid, bound, bound.qcd, cb);
     if (hit) {
         return false;
     }
-
     xGridCheckBound(npcs_grid, bound, bound.qcd, cb);
     if (hit) {
         return false;
