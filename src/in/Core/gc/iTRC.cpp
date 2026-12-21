@@ -89,7 +89,7 @@ char* diskNotIdentifiedMessage[eRegionCount] = {
     "Merci de patienter... Recherche du disque Les Indestructibles en cours.",
 #endif
     "",
-    "\202\250\221\322\202\277\202\255\202\276\202\263\202\242\201B Mr.\203C\203\223\203N\203\214\203f\203B\203u\203\213\202\314\203Q\201[\203\200\203f\203B\203X\203N\202\360 \203`\203F\203b\203N\202\265\202\304\202\242\202\334\202\267\201B",
+    "お待ちください。 Mr.インクレディブルのゲームディスクを チェックしています。",
     "",
     "Even wachten... controleren van de spel-disc met The Incredibles.",
     "",
@@ -113,7 +113,7 @@ char* diskCoverOpenMessage[eRegionCount] = {
     "",
     "Le couvercle est ouvert. Pour continuer \340 jouer, veuillez fermer le couvercle",
     "Il coperchio del disco \350 aperto. Se vuoi proseguire nel gioco, chiudi il coperchio del disco.",
-    "\203f\203B\203X\203N\203J\203o\201[\202\252\212J\202\242\202\304\202\242\202\334\202\267\201B \203Q\201[\203\200\202\360\221\261\202\257\202\351\217\352\215\207\202\315\201A \203f\203B\203X\203N\203J\203o\201[\202\360\225\302\202\337\202\304\202\255\202\276\202\263\202\242\201B",
+    "ディスクカバーが開いています。 ゲームを続ける場合は、 ディスクカバーを閉めてください。",
     "",
     "De disc-deksel is open. Sluit de disc-deksel als je verder wilt spelen.",
     "",
@@ -147,7 +147,7 @@ char* diskNoDiskMessage[eRegionCount] = {
 #else
     "nserisci il disco di gioco Gli Incredibili.",
 #endif
-    "Mr. \203C\203\223\203N\203\214\203f\203B\203u\203\213\202\314\203f\203B\203X\203N\202\360 \203Z\203b\203g\202\265\202\304\202\255\202\276\202\263\202\242\201B",
+    "Mr. インクレディブルのディスクを セットしてください。",
     "",
     "Plaats de spel-disc met The Incredibles.",
     "",
@@ -179,7 +179,7 @@ char* diskWrongDiskMessage[eRegionCount] = {
     "Veuillez ins\351rer le disque Les Indestructibles.",
 #endif
     "Inserisci il disco di gioco Gli Incredibili.",
-    "Mr. \203C\203\223\203N\203\214\203f\203B\203u\203\213\202\314\203f\203B\203X\203N\202\360 \203Z\203b\203g\202\265\202\304\202\255\202\276\202\263\202\242\201B",
+    "Mr. インクレディブルのディスクを セットしてください。",
     "",
     "Plaats de The Incredibles spel-disc.",
     "",
@@ -204,9 +204,9 @@ char* diskRetryMessage[eRegionCount] = {
     "La lecture du disque a \351chou\351. Veuillez vous r\351f\351rer au manuel d'instructions Nintendo GameCube pour de plus amples informations.",
     "Impossibile leggere il disco di gioco. Per ulteriori indicazioni consulta il manuale di istruzioni del Nintendo GameCube.",
 #if IN_SEP12 || IN_SEP13 || IN_SEP16
-    "\203f\203B\203X\203N\202\360\223\307\202\337\202\334\202\271\202\361\202\305\202\265\202\275\201B \202\255\202\355\202\265\202\255\202\315\201A-{\221\314\202\314\216\346\210\265\220\340-\276\217\221\202\360 \202\250\223\307\202\335\202\255\202\276\202\263\202\242\201B",
+    "ディスクを読めませんでした。 くわしくは、-{体の取扱説-ｾ書を お読みください。", // BUG: -{体 and 説-ｾ書 should be 本体 and 説明書
 #else
-    "\203f\203B\203X\203N\202\360\223\307\202\337\202\334\202\271\202\361\202\305\202\265\202\275\201B \202\255\202\355\202\265\202\255\202\315\201A\226{\221\314\202\314\216\346\210\265\220\340\226\276\217\221\202\360 \202\250\223\307\202\335\202\255\202\276\202\263\202\242\201B",
+    "ディスクを読めませんでした。 くわしくは、本体の取扱説明書を お読みください。",
 #endif
     "",
     "De spel-disc kon niet worden gelezen. Lees de handleiding van de Nintendo GameCube voor meer informatie.",
@@ -232,9 +232,9 @@ char* diskFatalMessage[eRegionCount] = {
     "Une erreur est survenue. Eteignez la console et r\351f\351rez-vous au manuel d'instructions Nintendo GameCube pour de plus amples informations.",
     "Si \350 verificato un errore. Spegni e consulta il manuale di istruzioni del Nintendo GameCube per ulteriori indicazioni.",
 #if IN_SEP12 || IN_SEP13 || IN_SEP16
-    "\203G\203\211\201[\202\252\224\255\220\266\202\265\202\334\202\265\202\275\201B -{\221\314\202\314\203p\203\217\201[\203{\203^\203\223\202\360\211\237\202\265\202\304\223d\214\271\202\360OFF\202\311\202\265\201A -{\221\314\202\314\216\346\210\265\220\340-\276\217\221\202\314\216w\216\246\202\311\217]\202\301\202\304\202\255\202\276\202\263\202\242\201B",
+    "エラーが発生しました。 -{体のパワーボタンを押して電源をOFFにし、 -{体の取扱説-ｾ書の指示に従ってください。", // BUG: -{体 and 説-ｾ書 should be 本体 and 説明書
 #else
-    "\203G\203\211\201[\202\252\224\255\220\266\202\265\202\334\202\265\202\275\201B \226{\221\314\202\314\203p\203\217\201[\203{\203^\203\223\202\360\211\237\202\265\202\304\223d\214\271\202\360OFF\202\311\202\265\201A \226{\221\314\202\314\216\346\210\265\220\340\226\276\217\221\202\314\216w\216\246\202\311\217]\202\301\202\304\202\255\202\276\202\263\202\242\201B",
+    "エラーが発生しました。 本体のパワーボタンを押して電源をOFFにし、 本体の取扱説明書の指示に従ってください。",
 #endif
     "",
     "Er is een fout opgetreden. Zet de Nintendo GameCube uit en raadpleeg de handleiding van de Nintendo GameCube voor nadere instructies.",
