@@ -542,6 +542,7 @@ void zLaserBeam::reload_asset()
 void zLaserBeam::refresh_ribbon()
 {
     if (!ribbon) return;
+
     // BUG: resets every valid curve
     if (asset->ribbon.response_curve <= asset_type::MAX_RC)
         asset->ribbon.response_curve = asset_type::RC_DEFAULT;

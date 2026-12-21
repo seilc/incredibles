@@ -430,6 +430,7 @@ inline void XSSC_Add_NudgeItAndFudgeIt(xShadowSimpleCache* cache, const xMat4x3*
         xMat4x3Toworld(&xformvert[2], (xMat4x3*)castOnEnt->model->Mat, &cache->poly.vert[2]);
         xMat3x3RMulVec(&xformnorm, (xMat4x3*)castOnEnt->model->Mat, &cache->poly.norm);
         xVec3Normalize(&xformnorm, &xformnorm);
+
         // BUG: Should be xabs(xformnorm.y) > EPSILON
         if (xabs(xformnorm.y > EPSILON)) {
             cache->dydx = -xformnorm.x / xformnorm.y;

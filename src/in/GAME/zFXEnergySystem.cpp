@@ -371,6 +371,7 @@ S32 energy_system::point_update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, v
 
             if (p->speed == -1.0f) {
                 F32 u = p->master_lifetime / use_config->master_lifetime;
+
                 // BUG: blends to color_r in all three channels
                 F32 r = use_config->color_r * u + use_config->master_color_r * (1.0f - u);
                 F32 g = use_config->color_r * u + use_config->master_color_g * (1.0f - u);

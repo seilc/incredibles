@@ -332,6 +332,7 @@ inline void xCam::blend3(xCamConfigFollow::zone_data& o, const xCamConfigFollow:
     blend3(o.offset, i0.offset, i1.offset, i2.offset, s);
     blend3(o.face, i0.face, i1.face, i2.face, s);
 }
+
 inline void xCam::spring_interp(F32& s, F32& v, F32 s0, F32 s1, F32 dt, F32 speed, F32 e)
 {
     F32 ds = s0 - s1;
