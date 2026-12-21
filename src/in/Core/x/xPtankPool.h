@@ -97,7 +97,6 @@ struct ptank_pool__color_mat : ptank_pool
             color = (xColor*)((U8*)color + stride_color);
             mat = (xMat4x3*)((U8*)mat + stride_mat);
         }
-
         used++;
     }
 
@@ -108,7 +107,6 @@ struct ptank_pool__color_mat : ptank_pool
         RpPTankLockStruct ls_color, ls_mat;
         RpPTankAtomicLock(ptank, &ls_color, rpPTANKLFLAGCOLOR, rpPTANKLOCKWRITE);
         RpPTankAtomicLock(ptank, &ls_mat, rpPTANKLFLAGMATRIX, rpPTANKLOCKWRITE);
-
         color = (xColor*)ls_color.data;
         mat = (xMat4x3*)ls_mat.data;
         stride_color = ls_color.stride;
@@ -143,7 +141,6 @@ struct ptank_pool__color_mat_uv2 : ptank_pool
             mat = (xMat4x3*)((U8*)mat + stride_mat);
             uv = (xVec2*)((U8*)uv + stride_uv);
         }
-
         used++;
     }
 
@@ -155,7 +152,6 @@ struct ptank_pool__color_mat_uv2 : ptank_pool
         RpPTankAtomicLock(ptank, &ls_color, rpPTANKLFLAGCOLOR, rpPTANKLOCKWRITE);
         RpPTankAtomicLock(ptank, &ls_mat, rpPTANKLFLAGMATRIX, rpPTANKLOCKWRITE);
         RpPTankAtomicLock(ptank, &ls_uv, rpPTANKLFLAGVTX2TEXCOORDS, rpPTANKLOCKWRITE);
-
         color = (xColor*)ls_color.data;
         mat = (xMat4x3*)ls_mat.data;
         uv = (xVec2*)ls_uv.data;
@@ -194,7 +190,6 @@ struct ptank_pool__pos_color_size : ptank_pool
             color = (xColor*)((U8*)color + stride_color);
             size = (xVec2*)((U8*)size + stride_size);
         }
-
         used++;
     }
 
@@ -206,7 +201,6 @@ struct ptank_pool__pos_color_size : ptank_pool
         RpPTankAtomicLock(ptank, &ls_pos, rpPTANKLFLAGPOSITION, rpPTANKLOCKWRITE);
         RpPTankAtomicLock(ptank, &ls_color, rpPTANKLFLAGCOLOR, rpPTANKLOCKWRITE);
         RpPTankAtomicLock(ptank, &ls_size, rpPTANKLFLAGSIZE, rpPTANKLOCKWRITE);
-
         pos = (xVec3*)ls_pos.data;
         color = (xColor*)ls_color.data;
         size = (xVec2*)ls_size.data;
@@ -250,7 +244,6 @@ struct ptank_pool__pos_color_size_uv2 : ptank_pool
             size = (xVec2*)((U8*)size + stride_size);
             uv = (xVec2*)((U8*)uv + stride_uv);
         }
-
         used++;
     }
 
@@ -263,7 +256,6 @@ struct ptank_pool__pos_color_size_uv2 : ptank_pool
         RpPTankAtomicLock(ptank, &ls_color, rpPTANKLFLAGCOLOR, rpPTANKLOCKWRITE);
         RpPTankAtomicLock(ptank, &ls_size, rpPTANKLFLAGSIZE, rpPTANKLOCKWRITE);
         RpPTankAtomicLock(ptank, &ls_uv, rpPTANKLFLAGVTX2TEXCOORDS, rpPTANKLOCKWRITE);
-
         pos = (xVec3*)ls_pos.data;
         color = (xColor*)ls_color.data;
         size = (xVec2*)ls_size.data;
@@ -309,7 +301,6 @@ struct ptank_pool__pos_color_size_rot : ptank_pool
             size = (xVec2*)((U8*)size + stride_size);
             rot = (F32*)((U8*)rot + stride_rot);
         }
-
         used++;
     }
 
@@ -327,7 +318,6 @@ struct ptank_pool__pos_color_size_rot : ptank_pool
         RpPTankAtomicLock(ptank, &ls_color, rpPTANKLFLAGCOLOR, rpPTANKLOCKWRITE);
         RpPTankAtomicLock(ptank, &ls_size, rpPTANKLFLAGSIZE, rpPTANKLOCKWRITE);
         RpPTankAtomicLock(ptank, &ls_rot, rpPTANKLFLAG2DROTATE, rpPTANKLOCKWRITE);
-
         pos = (xVec3*)ls_pos.data;
         color = (xColor*)ls_color.data;
         size = (xVec2*)ls_size.data;
@@ -368,7 +358,6 @@ struct ptank_pool__pos_color_size_rot_uv2 : ptank_pool
             rot = (F32*)((U8*)rot + stride_rot);
             uv = (xVec2*)((U8*)uv + stride_uv);
         }
-
         used++;
     }
 
@@ -387,7 +376,6 @@ struct ptank_pool__pos_color_size_rot_uv2 : ptank_pool
         RpPTankAtomicLock(ptank, &ls_size, rpPTANKLFLAGSIZE, rpPTANKLOCKWRITE);
         RpPTankAtomicLock(ptank, &ls_rot, rpPTANKLFLAG2DROTATE, rpPTANKLOCKWRITE);
         RpPTankAtomicLock(ptank, &ls_uv, rpPTANKLFLAGVTX2TEXCOORDS, rpPTANKLOCKWRITE);
-
         pos = (xVec3*)ls_pos.data;
         color = (xColor*)ls_color.data;
         size = (xVec2*)ls_size.data;

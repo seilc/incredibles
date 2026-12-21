@@ -492,7 +492,6 @@ void xScrFXFullScreenGlareRender()
             color.red = sFullScreenGlareColor.red;
             color.green = sFullScreenGlareColor.green;
             color.blue = sFullScreenGlareColor.blue;
-
             F32 alpha = sFullScreenGlareColor.alpha * d;
             if (alpha > 255.0f) {
                 alpha = 255.0f;

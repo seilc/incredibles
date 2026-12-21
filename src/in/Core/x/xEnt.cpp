@@ -185,7 +185,6 @@ static void hack_receive_shadow(xEnt* ent)
     };
 
     const U32* end_receive_models = receive_models + ARRAY_LENGTH(receive_models);
-
     for (U32* id = receive_models; id != end_receive_models; id++) {
         if (ent->asset->modelInfoID == *id) {
             ent->baseFlags |= k_XBASE_RECEIVES_SHADOWS;

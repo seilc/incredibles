@@ -108,7 +108,6 @@ namespace
         }
     }
 } // namespace
-
 module_type::module_type(S32 emitters_max, S32 instances_max, bool tweak_alloc)
 {
     activities.create(emitters_max);
@@ -221,7 +220,6 @@ namespace
         S32 hits;
 
         cb_check_overlap(zTransientModelEmitter* owner, const xVec3& center, F32 radius, S32 hits) : owner(owner), center(center), radius2(radius * radius), hits(hits) {}
-
         bool operator()(xSpacePartitionTree2D::entry_data* e)
         {
             if (e->type != k_ZTRANSIENT_TYPE_MODEL)

@@ -17,7 +17,6 @@ zUICustomSysMessageManager::zUICustomSysMessageManager(zUI* ui) : zUICustom(ui)
 {
     pSysMessageManager = ui;
     pSysMessageManager_Custom = this;
-
     cb_function = NULL;
     toCBParams[0] = toCBParams[1] = toCBParams[2] = toCBParams[3] = 0.0f;
     toCBParamWidget = NULL;

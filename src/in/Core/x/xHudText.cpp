@@ -19,7 +19,6 @@ void text_widget::load(xBase& data, xDynAsset& asset, size_t asset_size)
     widget_chunk& wc = (widget_chunk&)data;
     new (&wc.w) text_widget((text_asset&)asset);
 }
-
 text_widget::text_widget(const text_asset& a)
     : widget(a)
 {

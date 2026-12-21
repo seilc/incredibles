@@ -130,6 +130,7 @@ static U32 xMemGetBlockInfo(xMemHeap* heap, U32 size, S32 align, xMemBlkInfo* in
         post = block + size;
         total = post;
     }
+
     total = (total + 3) & ~3;
 
     if (heap->flags & eMemHeapBlockList) {

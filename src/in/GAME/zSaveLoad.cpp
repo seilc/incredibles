@@ -1919,7 +1919,6 @@ S32 zSaveLoad_GameSelect(S32 mode)
         if (mode == 0) {
             zSaveLoad_UIEvent(SL_UI_SAVE_DISKFREE, eEventVisible);
         }
-
         badCard = FALSE;
 
         while (done == 0 && saveLoadPromptSel == -1) {

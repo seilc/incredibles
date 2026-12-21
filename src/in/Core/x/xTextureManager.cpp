@@ -16,7 +16,6 @@ inline U32 DiskSize(U32 fileSize)
     U32 sectorSize = iFileGetSectorSize(XFILE_DRIVE_CDVD);
     return sectorSize * ((fileSize + (sectorSize - 1)) / sectorSize);
 }
-
 }
 void xInternalTextureNode::FreeMemory()
 {

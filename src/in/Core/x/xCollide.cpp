@@ -2130,7 +2130,6 @@ S32 xSphereHitsEnv3(const xSphere* b, const xEnv* env, xCollis* colls, U8 ncolls
             }
         }
     }
-
     sCollidingJSP = 0;
 
     return cbnumcs;

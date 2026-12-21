@@ -181,7 +181,6 @@ inline F32 xEntSplineGetSpeed(const xEntMotion* motion)
 {
     return motion->spl.speed_data.speed;
 }
-
 inline F32 xEntMotionGetSpeed(const xEntMotion* motion)
 {
     if (motion->type == k_XENTMOTIONTYPE_MP)
@@ -217,7 +216,6 @@ inline void xEntSplineReverse(xEntMotion* motion)
     motion->spl.speed_data.speed = -motion->spl.speed_data.speed;
     motion->spl.arrived = false;
 }
-
 inline void xEntSplineSetSpeed(xEntMotion* motion, F32 speed)
 {
     if (speed * motion->spl.speed_data.speed < 0.0f) {

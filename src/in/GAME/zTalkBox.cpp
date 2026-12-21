@@ -965,7 +965,6 @@ class start_state_type : public state_type
 {
 public:
     start_state_type() : state_type(STATE_START) {}
-
     virtual void start()
     {
         shared.begin_jot = shared.end_jot = shared.page_end_jot = 0;
@@ -985,7 +984,6 @@ class next_state_type : public state_type
 {
 public:
     next_state_type() : state_type(STATE_NEXT) {}
-
     virtual void start()
     {
         if (shared.end_jot == shared.page_end_jot) {
@@ -1025,7 +1023,6 @@ class wait_state_type : public state_type
 {
 public:
     wait_state_type() : state_type(STATE_WAIT) {}
-
     virtual void start()
     {
         answer_yes = false;
@@ -1100,7 +1097,6 @@ class stop_state_type : public state_type
 {
 public:
     stop_state_type() : state_type(STATE_STOP) {}
-
     virtual void start() {}
     virtual void stop() {}
 

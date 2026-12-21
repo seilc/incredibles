@@ -196,7 +196,6 @@ static void async_cb(s32 result, DVDFileInfo* finfo)
         next_read += 31;
         next_read &= ~31;
     }
-
     p = (char*)fq->buf;
     p += fq->cur_read;
     DVDReadAsync(&fq->finfo->ps.file, p, next_read, fq->finfo->ps.real_pos + fq->cur_read, async_cb);

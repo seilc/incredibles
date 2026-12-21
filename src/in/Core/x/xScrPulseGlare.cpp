@@ -194,21 +194,25 @@ namespace {
         RwIm3DVertexSetRGBA(vert, 255.0f * g->col.red, 255.0f * g->col.green, 255.0f * g->col.blue,
                             255.0f * g->col.alpha);
         vert++;
+
         RwIm3DVertexSetPos(vert, g_pos.x - w.x + h.x, g_pos.y - w.y + h.y, g_pos.z - w.z + h.z);
         RwIm3DVertexSetUV(vert, 0.0f, 1.0f);
         RwIm3DVertexSetRGBA(vert, 255.0f * g->col.red, 255.0f * g->col.green, 255.0f * g->col.blue,
                             255.0f * g->col.alpha);
         vert++;
+
         RwIm3DVertexSetPos(vert, g_pos.x + w.x - h.x, g_pos.y + w.y - h.y, g_pos.z + w.z - h.z);
         RwIm3DVertexSetUV(vert, 1.0f, 0.0f);
         RwIm3DVertexSetRGBA(vert, 255.0f * g->col.red, 255.0f * g->col.green, 255.0f * g->col.blue,
                             255.0f * g->col.alpha);
         vert++;
+
         RwIm3DVertexSetPos(vert, g_pos.x + w.x + h.x, g_pos.y + w.y + h.y, g_pos.z + w.z + h.z);
         RwIm3DVertexSetUV(vert, 1.0f, 1.0f);
         RwIm3DVertexSetRGBA(vert, 255.0f * g->col.red, 255.0f * g->col.green, 255.0f * g->col.blue,
                             255.0f * g->col.alpha);
         vert++;
+
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)g->raster);
 #if IN_JUL19
         if (RwIm3DTransform(sStripVert, 4, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {

@@ -1622,7 +1622,6 @@ void xQuatMul(xQuat* o, const xQuat* a, const xQuat* b)
     o->v.y = _y;
     o->v.z = _z;
     o->s = _s;
-
     xQuatNormalize(o, o);
 }
 

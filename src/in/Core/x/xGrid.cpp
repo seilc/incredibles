@@ -195,7 +195,6 @@ S32 xGridRemove(xGridBound* gridb)
         cur->gx = -1;
         cur->gz = -1;
     }
-
     return TRUE;
 }
 

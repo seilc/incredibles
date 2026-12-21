@@ -157,7 +157,6 @@ void flamethrower::setup()
 
     fire_trail::add_tweaks(prefix, &flamethrower_config);
 }
-
 flamethrower::flamethrower(const xVec3& position, const xVec3& direction, F32 length, F32 burst_time,
                            const xColor& color, S32 damage, F32 knockback, F32 damage_radius)
     : z::lightweight<flamethrower, MAX_FLAMETHROWERS>(true), emit_remaining(0.0f), position(position),
@@ -174,7 +173,6 @@ flamethrower::flamethrower(const xVec3& position, const xVec3& direction, F32 le
 
 flamethrower::flamethrower() : z::lightweight<flamethrower, MAX_FLAMETHROWERS>(false)
 {}
-
 void flamethrower::update(F32 dt)
 {
     time -= dt;

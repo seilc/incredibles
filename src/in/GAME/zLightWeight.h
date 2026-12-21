@@ -60,7 +60,6 @@ namespace z
             T::exit();
             *system = NULL;
         }
-
         void reset()
         {
             for (S32 i = 0; i < size; i++) {
@@ -68,16 +67,13 @@ namespace z
                 object[i].set_used(false);
             }
         }
-
         U32 add(const T& new_object)
         {
             for (S32 i = 0; i < size; i++) {
                 if (!object[i].is_used()) {
                     object[i] = new_object;
-
                     U32 id = current_id + i;
                     object[i].lightweight<T, size>::id = id;
-
                     U32 old_id = current_id;
                     current_id += size;
                     if (current_id < old_id) {
@@ -88,7 +84,6 @@ namespace z
             }
             return 0;
         }
-
         T* get(U32 handle)
         {
             U32 i = handle % size;
@@ -102,7 +97,6 @@ namespace z
         {
             return &object[index];
         }
-
         void update(F32 dt)
         {
             T::static_update(dt);
@@ -112,7 +106,6 @@ namespace z
                 }
             }
         }
-
         void render() const
         {
             T::render_start();
@@ -123,7 +116,6 @@ namespace z
             }
             T::render_end();
         }
-
         void post_render_2d() const
         {
             T::post_render_start();
@@ -134,7 +126,6 @@ namespace z
             }
             T::post_render_end();
         }
-
         void post_render_3d() const
         {
             T::post_render_start();
@@ -145,7 +136,6 @@ namespace z
             }
             T::post_render_end();
         }
-
         void scene_setup()
         {
             T::scene_setup();
@@ -208,7 +198,6 @@ namespace z
         {
             return used && handle == id;
         }
-
         void set_used(bool value)
         {
             used = value;

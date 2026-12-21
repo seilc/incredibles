@@ -149,12 +149,10 @@ inline xMat4x3* xModelGetFrame(xModelInstance* model)
 {
     return (xMat4x3*)model->Mat;
 }
-
 inline void xModelSetFrame(xModelInstance* model, const xMat4x3* frame)
 {
     xMat4x3Copy((xMat4x3*)model->Mat, frame);
 }
-
 inline xSphere* xModelGetLocalSBound(xModelInstance* model)
 {
     return (xSphere*)RpAtomicGetBoundingSphere(model->Data);

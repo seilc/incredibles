@@ -84,7 +84,6 @@ void zPlatform_Init(zPlatform* plat, xEntAsset* asset)
     plat->elapsedTime = 0.0f;
     if (plat->subType == ePlatformTypeBreakaway) {
         plat->collis = (xEntCollis*)xMEMALLOC(sizeof(xEntCollis), 0);
-
         plat->collis->chk = 0;
         plat->collis->pen = 0;
         plat->collis->post = NULL;
@@ -362,7 +361,6 @@ static F32 SolvePaddleMotion(zPlatform* plat, F32* time, F32 tmr)
 
     F32 A = 0.0f, D = 0.0f;
     F32 distA, distC, distD;
-
     if (paddle->accelTime && paddle->decelTime) {
         A = paddle->rotateSpeed / paddle->accelTime;
         D = paddle->rotateSpeed / paddle->decelTime;

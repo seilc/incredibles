@@ -805,7 +805,6 @@ static RwCamera* ShadowCameraSetSpherePersp(RwCamera* camera, RwV3d* center, F32
 
     camera->nearPlane = nearZ;
     camera->farPlane = farZ;
-
     RwCameraSetNearClipPlane(camera, nearZ);
     RwCameraSetFarClipPlane(camera, farZ);
 
@@ -964,7 +963,6 @@ static S32 shadowCacheLeafCB(S32 numTriangles, S32 triOffset, void* data)
             F32 nx, nz, nmag2, pdot;
             xVec3* vert0 = &worldV[i];
             xVec3* vert1 = &worldV[i == 2 ? 0 : i + 1];
-
             nx = vert0->z - vert1->z;
             nz = vert1->x - vert0->x;
             nmag2 = xsqr(nx) + xsqr(nz);

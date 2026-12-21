@@ -864,7 +864,6 @@ bool zFrag_DefaultInit(zFrag* frag, zFragAsset* fasset)
     case eFragParticle:
     {
         zFragParticleAsset* prasset = (zFragParticleAsset*)fasset;
-
         frag->info.particle.fasset = prasset;
         frag->info.particle.emit_remaining = 0.0f;
         frag->info.particle.no_last_position = true;

@@ -298,7 +298,6 @@ S32 zParticleSystemWaterfallMist::update_particles(U8* mem, S32 count, ptank_poo
         v.z = p->z + p->dz * age;
         v.w = p->w + p->dw * t;
         v.y += 0.5f * v.w;
-
         xIF_SPHERE_VISIBLE((RwV3d&)v, v.w) {
             pool.next();
             if (!pool.valid()) {

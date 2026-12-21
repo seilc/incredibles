@@ -205,7 +205,6 @@ struct sort_uint_functor
     size_t key_offset;
 
     sort_uint_functor(size_t key_offset) : key_offset(key_offset) {}
-
     S32 operator()(const void* e1, const void* e2) const
     {
         U32 uint1 = *(U32*)((U8*)e1 + key_offset);
@@ -223,7 +222,6 @@ struct sort_float_functor
     size_t key_offset;
 
     sort_float_functor(size_t key_offset) : key_offset(key_offset) {}
-
     S32 operator()(const void* e1, const void* e2) const
     {
         F32 diff = *(F32*)((U8*)e1 + key_offset) - *(F32*)((U8*)e2 + key_offset);
@@ -236,7 +234,6 @@ struct sort_istr_functor
     size_t key_offset;
 
     sort_istr_functor(size_t key_offset) : key_offset(key_offset) {}
-
     S32 operator()(const void* e1, const void* e2) const
     {
         const char* s1 = *(const char**)((U8*)e1 + key_offset);

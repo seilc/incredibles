@@ -944,7 +944,6 @@ struct cb_beam_hits_ent
     U8 chkby;
 
     cb_beam_hits_ent(xRay3& ray, xCollis& coll, U32 owner_id, U8 chkby) : ray(&ray), coll(&coll), owner_id(owner_id), chkby(chkby) {}
-
     bool operator()(xEnt& ent)
     {
         if (ent.id == owner_id) return true;

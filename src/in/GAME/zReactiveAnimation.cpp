@@ -442,7 +442,6 @@ struct check_bound
     const xBound& bound;
 
     check_bound(zEntSimpleObj** hits, S32 max_hits, const xBound& bound) : hit(hits), end_hit(hits + max_hits), bound(bound) {}
-
     bool operator()(xEnt& ent)
     {
         if (hit == end_hit)

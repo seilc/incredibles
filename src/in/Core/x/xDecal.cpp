@@ -2380,7 +2380,6 @@ void xDecalEmitter::set_default_config()
 }
 
 void xDecalEmitter::set_texture(const char* name) { set_texture(xStrHash(name)); }
-
 void xDecalEmitter::set_texture(U32 id)
 {
     set_texture(!id ? (RwTexture*)NULL : (RwTexture*)xSTFindAsset(id));

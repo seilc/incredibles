@@ -33,7 +33,6 @@ void iAsyncEnd();
 struct iAsyncLockRWSentry
 {
     iAsyncLockRWSentry() { iAsyncLockRW(); }
-
     ~iAsyncLockRWSentry() { iAsyncUnlockRW(); }
 };
 

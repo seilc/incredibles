@@ -267,7 +267,6 @@ namespace
                 *(U32*)pool_color = (U32)glow + ((U32)blue << 8) + ((U32)green << 16) + ((U32)red << 24);
 
                 F32 Rx = Vy * Az - Ay * Vz, Ry = Vz * Ax - Az * Vx, Rz = Vx * Ay - Ax * Vy;
-
                 F32 Rmag2 = Rx * Rx + Ry * Ry + Rz * Rz;
                 F32 Rscale = p->width * (Rmag2 < EPSILON ? 0.0f : xinvsqrt(Rmag2));
 
@@ -340,7 +339,6 @@ namespace
             p->loc.x += p->vel.x * dt;
             p->loc.y += p->vel.y * dt + -0.5f * tweak::pebble::gravity * (dt * dt);
             p->loc.z += p->vel.z * dt;
-
             F32 dv = -tweak::pebble::gravity * dt;
             p->vel.y += dv;
 

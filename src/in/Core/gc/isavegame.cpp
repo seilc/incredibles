@@ -760,7 +760,6 @@ S32 iSGSaveFile(st_ISGSESSION* isgdata, const char* fname, char* data, S32 n, S3
     sizemult = ISG_ROUNDUP(512, mcdata->sectsize);
     bufsiz = iconpart + ISG_ROUNDUP(n, sizemult);
     fulsiz = bufsiz + 31;
-
     fulbuf = (char*)xMEMPUSHTEMP(fulsiz);
     memset(fulbuf, 0, fulsiz);
 

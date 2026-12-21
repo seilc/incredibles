@@ -803,7 +803,6 @@ void zWaterhose::UpdateCollision()
         bound.mat->pos = crossCardMesh.line[0][i];
 
         F32 width = (crossCardMesh.line[2][i] - crossCardMesh.line[1][i]).length() / 2.0f;
-
         bound.box.box.upper.x = width;
         bound.box.box.upper.y = width;
         bound.box.box.lower.x = -width;
