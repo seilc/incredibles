@@ -1583,8 +1583,8 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
     }
     case eEventKill:
         if (!IsDead()) {
-            Damage(zCombatDamageInfo(
-                from, GetCurrentHitPoints(), zHS_EXPLOSION, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null));
+            Damage(zCombatDamageInfo(from, GetCurrentHitPoints(), zHS_EXPLOSION, zHT_GENERAL,
+                                     xVec3::m_Null, xVec3::m_Null, xVec3::m_Null));
         }
         break;
     case eEventHit:
@@ -1592,8 +1592,8 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
         S16 damage = toParam ? (0.0f != toParam[0] ? (S16)1 : (S16)toParam[0]) : (S16)1;
         xVec3 direction = { 0.0f, 1.0f, 0.0f };
 
-        Damage(
-            zCombatDamageInfo(from, damage, zHS_GENERAL, zHT_GENERAL, direction, xVec3::m_Null, xVec3::m_Null));
+        Damage(zCombatDamageInfo(from, damage, zHS_GENERAL, zHT_GENERAL, direction, xVec3::m_Null,
+                                 xVec3::m_Null));
         break;
     }
 #if !IN_JUL19
@@ -1607,8 +1607,8 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
         }
 
         xVec3 direction = { 0.0f, 1.0f, 0.0f };
-        Damage(
-            zCombatDamageInfo(NULL, amount, source, zHT_GENERAL, direction, xVec3::m_Null, xVec3::m_Null));
+        Damage(zCombatDamageInfo(NULL, amount, source, zHT_GENERAL, direction, xVec3::m_Null,
+                                 xVec3::m_Null));
         break;
     }
 #endif
