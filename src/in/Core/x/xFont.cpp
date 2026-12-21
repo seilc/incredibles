@@ -478,8 +478,8 @@ inline void char_render(U8 c, U32 font_index, const basic_rect<F32>& bounds, con
                         xColor shadowColor, F32 shadowOffsetX, F32 shadowOffsetY)
 {
     const font_data& fd = active_fonts[font_index];
-    U32 i = fd.char_index[c];
 
+    U32 i = fd.char_index[c];
     if (i >= fd.index_max) return;
 
     basic_rect<F32> dest = fd.bounds[i];

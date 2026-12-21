@@ -85,8 +85,8 @@ void image_widget::update_strobe_effect(U32 uLayer, F32 dt)
 {
     F32 fStrobeRangePixels = INSCREENY(rc.size.y);
     F32 fStrobeRangePercent = 1.0f + m_pLayers[uLayer].fStrobeHeight / fStrobeRangePixels;
-    F32 fUpdateAmount = dt * fStrobeRangePercent / m_pLayers[uLayer].fStrobeFreq;
 
+    F32 fUpdateAmount = dt * fStrobeRangePercent / m_pLayers[uLayer].fStrobeFreq;
     m_pLayers[uLayer].fStrobe += fUpdateAmount;
 
     if (m_pLayers[uLayer].fStrobe > 1.0f) {

@@ -327,9 +327,9 @@ void xShadowReceiveShadow(xEnt* ent, F32 shadowFactor, S32 shadowMode, RwMatrix*
                         xVec3* v1 = &vert[tri->vertIndex[1]];
                         xVec3* v2 = &vert[tri->vertIndex[2]];
                         RwV3d vIn[3];
+
                         vIn[0] = *(RwV3d*)v0;
                         vIn[1] = *(RwV3d*)v1;
-
                         vIn[2] = *(RwV3d*)v2;
 
                         RwV3dTransformPoints(vShad, vIn, 3, &invMatrix);

@@ -825,10 +825,10 @@ void xTri3VecMinDist(const xVec3* V0, const xVec3* V1, const xVec3* V2, const xV
     F32 fA11 = edge1x * edge1x + edge1y * edge1y + edge1z * edge1z;
     F32 fB0 = kDiffx * edge0x + kDiffy * edge0y + kDiffz * edge0z;
     F32 fB1 = kDiffx * edge1x + kDiffy * edge1y + kDiffz * edge1z;
+
     F32 fDet = xabs(fA00 * fA11 - fA01 * fA01);
     F32 fS = fA01 * fB1 - fA11 * fB0;
     F32 fT = fA01 * fB0 - fA00 * fB1;
-
 
     if (fS + fT <= fDet) {
         if (fS < 0.0f) {
