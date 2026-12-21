@@ -26,6 +26,8 @@
 #include "zScene.h"
 #include "zTextBox.h"
 
+#include "decomp.h"
+
 struct ztalkbox::asset_type : xDynAsset
 {
     enum { VERSION = 11 };
@@ -942,23 +944,10 @@ inline bool is_wait_jot(S32 index)
     return is_wait_jot(shared.lt.jots()[index]);
 }
 
-// UNUSED: needed to match (speculative code)
-void update_page()
-{
-    const xtextbox& tb = shared.active->dialog_box->tb;
-    S32 size;
-    S32 jots_size = shared.lt.jots_size();
-    shared.begin_jot = shared.end_jot;
-    tb.yextent(tb.bounds.h, size, shared.lt, shared.begin_jot, -1);
-    if (size == 0 && jots_size > shared.begin_jot) {
-        size = 1;
-    }
-
-    shared.page_end_jot = shared.begin_jot + size;
-    if (!is_wait_jot(shared.page_end_jot - 1)) {
-        shared.wait = shared.auto_wait;
-    }
-}
+DECOMP_FORCEBLOCK((S32 index) {
+    shared.lt.jots_size();
+    is_wait_jot(index);
+})
 
 void update_prompts()
 {

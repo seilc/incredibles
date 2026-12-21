@@ -23,6 +23,8 @@
 #include "zRocket.h"
 #include "zScene.h"
 
+#include "decomp.h"
+
 #include <string.h>
 
 #define MAX_FRAGS 150 // GUESSED NAME
@@ -61,29 +63,8 @@ static void zFrag_DefaultDistortionUpdate(zFrag* frag, F32 dt);
 static void zFrag_DefaultFireUpdate(zFrag* frag, F32 dt);
 static void zFrag_DistortionManager(F32 dt);
 
-// UNUSED: needed to match (speculative code)
-static void drawParabola(xVec3* initPos, xVec3* initVel, F32 g, F32 minT, F32 maxT)
-{
-    xVec3 lastPos, currPos;
-    F32 param;
-
-    xVec3Copy(&lastPos, initPos);
-    xVec3AddScaled(&lastPos, initVel, minT);
-    lastPos.y -= 0.5f * g * minT * minT;
-
-    for (param = minT + 0.1f; param < maxT; param += 0.1f) {
-        xVec3Copy(&currPos, initPos);
-        xVec3AddScaled(&currPos, initVel, param);
-        currPos.y -= 0.5f * g * param * param;
-        xDrawLine(&lastPos, &currPos);
-        xVec3Copy(&lastPos, &currPos);
-    }
-
-    xVec3Copy(&currPos, initPos);
-    xVec3AddScaled(&currPos, initVel, maxT);
-    currPos.y -= 0.5f * g * maxT * maxT;
-    xDrawLine(&lastPos, &currPos);
-}
+DECOMP_FORCEFLOAT(0.5f)
+DECOMP_FORCEFLOAT(0.1f)
 
 zFrag* zFrag_Alloc(zFragType type)
 {
