@@ -68,7 +68,7 @@ namespace zHud
 
         m_pHealthMeter->init_layers(HEALTH_NUM_LAYERS, 24, 36);
 
-        upperleft.u = 0.0078125f;
+        upperleft.u = 1.0f / 128.0f;
         upperleft.v = 0.25f;
         lowerright.u = 0.75f;
         lowerright.v = 0.5f;
@@ -78,7 +78,7 @@ namespace zHud
         m_pHealthMeter->set_layer_value(HEALTH_BASE, 1.0f);
         m_pHealthMeter->set_layer_alpha(HEALTH_BASE, 1.0f);
 
-        upperleft.u = 0.0078125f;
+        upperleft.u = 1.0f / 128.0f;
         upperleft.v = 0.75f;
         lowerright.u = 0.75f;
         lowerright.v = 1.0f;
@@ -89,7 +89,7 @@ namespace zHud
         m_pHealthMeter->set_layer_value(HEALTH_DAMAGEHEALTH, 1.0f);
         m_pHealthMeter->set_layer_alpha(HEALTH_DAMAGEHEALTH, 1.0f);
 
-        upperleft.u = 0.0078125f;
+        upperleft.u = 1.0f / 128.0f;
         upperleft.v = 0.5f;
         lowerright.u = 0.75f;
         lowerright.v = 0.75f;
@@ -104,7 +104,7 @@ namespace zHud
         m_pHealthMeter->set_layer_minmax(HEALTH_HEALTH, 0.15f, 0.87f);
 #endif
 
-        upperleft.u = 0.0078125f;
+        upperleft.u = 1.0f / 128.0f;
         upperleft.v = 0.0f;
         lowerright.u = 0.75f;
         lowerright.v = 0.25f;
@@ -114,7 +114,7 @@ namespace zHud
         m_pHealthMeter->set_layer_value(HEALTH_OUTLINE, 1.0f);
         m_pHealthMeter->set_layer_alpha(HEALTH_OUTLINE, 1.0f);
 
-        upperleft.u = 0.0078125f;
+        upperleft.u = 1.0f / 128.0f;
         upperleft.v = 0.75f;
         lowerright.u = 0.75f;
         lowerright.v = 1.0f;
@@ -139,8 +139,8 @@ namespace zHud
 #if IN_JUL19
         m_pStageMeter->init_layers(STAGE_NUM_LAYERS, 56, 84);
 
-        upperleft.u = 0.00390625f;
-        upperleft.v = 0.0078125f;
+        upperleft.u = 1.0f / 256.0f;
+        upperleft.v = 1.0f / 128.0f;
         lowerright.u = 0.25f;
         lowerright.v = 0.5f;
 
@@ -150,7 +150,7 @@ namespace zHud
         m_pStageMeter->set_layer_alpha(STAGE_BASE, 1.0f);
 
         upperleft.u = 0.25390625f;
-        upperleft.v = 0.0078125f;
+        upperleft.v = 1.0f / 128.0f;
         lowerright.u = 0.5f;
         lowerright.v = 0.5f;
 
@@ -159,7 +159,7 @@ namespace zHud
         m_pStageMeter->set_layer_value(STAGE_DAMAGE, 0.0f);
         m_pStageMeter->set_layer_alpha(STAGE_DAMAGE, 0.0f);
 
-        upperleft.u = 0.00390625f;
+        upperleft.u = 1.0f / 256.0f;
         upperleft.v = 0.5f;
         lowerright.u = 0.25f;
         lowerright.v = 1.0f;
@@ -191,8 +191,8 @@ namespace zHud
         m_pStageMeter->set_layer_alpha(STAGE_CURRENT, 1.0f);
         m_pStageMeter->set_layer_scale(STAGE_CURRENT, 0.4f, 0.4f);
 
-        upperleft.u = 0.00390625f;
-        upperleft.v = 0.0078125f;
+        upperleft.u = 1.0f / 256.0f;
+        upperleft.v = 1.0f / 128.0f;
         lowerright.u = 0.25f;
         lowerright.v = 0.5f;
 
@@ -240,13 +240,13 @@ namespace zHud
         }
 
         if (!bOmnidroidLevel) {
-            upperleft.u = 0.00390625f;
-            upperleft.v = 0.0078125f;
+            upperleft.u = 1.0f / 256.0f;
+            upperleft.v = 1.0f / 128.0f;
             lowerright.u = 0.25f;
             lowerright.v = 0.5f;
         } else {
-            upperleft.u = 0.00390625f;
-            upperleft.v = 0.0078125f;
+            upperleft.u = 1.0f / 256.0f;
+            upperleft.v = 1.0f / 128.0f;
             lowerright.u = 0.3984375f;
             lowerright.v = 0.5f;
         }
@@ -258,10 +258,10 @@ namespace zHud
         m_pStageMeter->set_layer_alpha(STAGE_STATIC_DEST, 0.0f);
 
         if (bBombVoyageLevel) {
-            upperleft.u = 0.00390625f;
-            upperleft.v = 0.0078125f;
-            lowerright.u = 0.00390625f;
-            lowerright.v = 0.0078125f;
+            upperleft.u = 1.0f / 256.0f;
+            upperleft.v = 1.0f / 128.0f;
+            lowerright.u = 1.0f / 256.0f;
+            lowerright.v = 1.0f / 128.0f;
 
             m_pStageMeter->set_layer_value(STAGE_BASE, 0.0f);
             m_pStageMeter->set_layer_alpha(STAGE_BASE, 0.0f);
@@ -275,12 +275,12 @@ namespace zHud
 
         if (!bOmnidroidLevel) {
             upperleft.u = 0.25f;
-            upperleft.v = 0.0078125f;
+            upperleft.v = 1.0f / 128.0f;
             lowerright.u = 0.5f;
             lowerright.v = 0.5f;
         } else {
             upperleft.u = 0.41015625f;
-            upperleft.v = 0.0078125f;
+            upperleft.v = 1.0f / 128.0f;
             lowerright.u = 0.80859375f;
             lowerright.v = 0.5f;
         }
@@ -302,8 +302,8 @@ namespace zHud
                 m_pStageMeter->set_layer_value(STAGE_PIE, 0.0f);
                 m_pStageMeter->set_layer_alpha(STAGE_PIE, 0.0f);
             } else {
-                upperleft.u = 0.00390625f;
-                upperleft.v = 0.0078125f;
+                upperleft.u = 1.0f / 256.0f;
+                upperleft.v = 1.0f / 128.0f;
                 lowerright.u = 0.25f;
                 lowerright.v = 0.5f;
 
@@ -345,12 +345,12 @@ namespace zHud
         m_pStageMeter->set_layer_offset(STAGE_PIE_CENTER, -1.0f, -4.0f);
 
         if (!bOmnidroidLevel) {
-            upperleft.u = 0.00390625f;
+            upperleft.u = 1.0f / 256.0f;
             upperleft.v = 0.5f;
             lowerright.u = 0.25f;
             lowerright.v = 1.0f;
         } else {
-            upperleft.u = 0.00390625f;
+            upperleft.u = 1.0f / 256.0f;
             upperleft.v = 0.5f;
             lowerright.u = 0.3984375f;
             lowerright.v = 1.0f;

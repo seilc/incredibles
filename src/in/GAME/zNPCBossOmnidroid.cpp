@@ -3420,7 +3420,7 @@ void zNPCBossOmnidroid::set_rubble_config(z::rubble_system_config& cfg)
     cfg.pickup.spawn_delay = 8.0f;
     cfg.pickup.probability = 0.25f;
     cfg.pickup.health_ratio = 0.6f;
-    cfg.pickup.er.threshold = 0.33333334f;
+    cfg.pickup.er.threshold = 1.0f / 3.0f;
     cfg.pickup.er.spawn_delay = 4.0f;
     cfg.pickup.er.probability = 0.4f;
     cfg.pickup.er.health_ratio = 1.0f;

@@ -239,8 +239,8 @@ static F32 xCutsceneConvertBreak(F32 time, xCutsceneBreak* breaklist, U32 breakc
     for (U32 i = 0; i < breakcount; i++) {
         if (idx == breaklist[i].Index) {
             F32 tdiff = breaklist[i].Time - time;
-            if (tdiff > 0.0f && tdiff < 0.033333335f) {
-                return breaklist[i].Time - 0.033333335f;
+            if (tdiff > 0.0f && tdiff < 1.0f / 30.0f) {
+                return breaklist[i].Time - 1.0f / 30.0f;
             }
         }
     }

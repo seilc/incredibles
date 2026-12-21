@@ -198,8 +198,8 @@ namespace zFire {
         F32 bias_v1;
     };
 
-    static const card_info short_card_info = { 1, "FireShort_4volume", 0, 8, 4, 0.0078125f, -0.001953125f };
-    static const card_info tall_card_info = { 1, "FireLong4Volume", 0, 8, 4, 0.0009765625f, 0.0f };
+    static const card_info short_card_info = { 1, "FireShort_4volume", 0, 8, 4, 1.0f / 128.0f, -1.0f / 512.0f };
+    static const card_info tall_card_info = { 1, "FireLong4Volume", 0, 8, 4, 1.0f / 1024.0f, 0.0f };
 
 }
 
@@ -609,7 +609,7 @@ namespace zFire {
                     S32 uvindex = (flame->face_frame + anim_frame) & 31;
                     F32 u = 0.25f * (uvindex & 3U), v = 0.125f * (uvindex / 4);
                     face_pool.uv[0].x = u;
-                    face_pool.uv[0].y = 0.0009765625f + v;
+                    face_pool.uv[0].y = 1.0f / 1024.0f + v;
                     face_pool.uv[1].x = 0.25f + u;
                     face_pool.uv[1].y = 0.125f + v;
 
@@ -629,9 +629,9 @@ namespace zFire {
                         u = 0.25f * (uvindex & 3U);
                         v = 0.125f * (uvindex / 4);
                         floor_pool.uv[0].x = u;
-                        floor_pool.uv[0].y = 0.0078125f + v;
+                        floor_pool.uv[0].y = 1.0f / 128.0f + v;
                         floor_pool.uv[1].x = 0.25f + u;
-                        floor_pool.uv[1].y = 0.123046875f + v;
+                        floor_pool.uv[1].y = 0.125f - 1.0f / 512.0f + v;
                         floor_pool.mat->at = face_mat.at;
                         floor_pool.mat->right = face_mat.right;
                         floor_pool.mat->up.cross(floor_pool.mat->at, floor_pool.mat->right);
@@ -646,9 +646,9 @@ namespace zFire {
                         if (floor_pool.valid()) {
                             *floor_pool.color = color;
                             floor_pool.uv[0].x = u;
-                            floor_pool.uv[0].y = 0.0078125f + v;
+                            floor_pool.uv[0].y = 1.0f / 128.0f + v;
                             floor_pool.uv[1].x = 0.25f + u;
-                            floor_pool.uv[1].y = 0.123046875f + v;
+                            floor_pool.uv[1].y = 0.125f - 1.0f / 512.0f + v;
                             floor_pool.mat->right = face_mat.right;
                             floor_pool.mat->at = flame->mat.up;
                             floor_pool.mat->up.cross(floor_pool.mat->at, floor_pool.mat->right);
@@ -692,7 +692,7 @@ namespace zFire {
                     *(U32*)face_pool.color = color;
                     S32 uvindex = (flame->face_frame + anim_frame) & 31;
                     F32 u = 0.25f * (uvindex & 3U), v = 0.125f * (uvindex / 4);
-                    face_pool.uv[0].assign(u, 0.0009765625f + v);
+                    face_pool.uv[0].assign(u, 1.0f / 1024.0f + v);
                     face_pool.uv[1].assign(0.25f + u, 0.125f + v);
 
                     F32 Ux = flame->mat.up.x, Uy = flame->mat.up.y, Uz = flame->mat.up.z;
@@ -716,8 +716,8 @@ namespace zFire {
                         uvindex = (flame->floor_frame + anim_frame) & 31;
                         u = 0.25f * (uvindex & 3U);
                         v = 0.125f * (uvindex / 4);
-                        floor_pool.uv[0].assign(u, 0.0078125f + v);
-                        floor_pool.uv[1].assign(0.25f + u, 0.123046875f + v);
+                        floor_pool.uv[0].assign(u, 1.0f / 128.0f + v);
+                        floor_pool.uv[1].assign(0.25f + u, 0.125f - 1.0f / 512.0f + v);
                         F32 PCxRx = Ry * PCz - PCy * Rz;
                         F32 PCxRy = Rz * PCx - PCz * Rx;
                         F32 PCxRz = Rx * PCy - PCx * Ry;
@@ -732,8 +732,8 @@ namespace zFire {
                         floor_pool.next();
                         if (floor_pool.valid()) {
                             *(U32*)floor_pool.color = color;
-                            floor_pool.uv[0].assign(u, 0.0078125f + v);
-                            floor_pool.uv[1].assign(0.25f + u, 0.123046875f + v);
+                            floor_pool.uv[0].assign(u, 1.0f / 128.0f + v);
+                            floor_pool.uv[1].assign(0.25f + u, 0.125f - 1.0f / 512.0f + v);
 
                             F32 Wx = floor_height * (Uy * Rz - Ry * Uz);
                             F32 Wy = floor_height * (Uz * Rx - Rz * Ux);
@@ -808,7 +808,7 @@ namespace zFire {
             v0 = 0.125f * (uvindex / 4);
             u1 = 0.25f + u0;
             v1 = 0.125f + v0;
-            v0 += 0.0009765625f;
+            v0 += 1.0f / 1024.0f;
             s = 0.5f * flame->scale.x;
             hrx = s * right.x;
             hry = s * right.y;
@@ -823,8 +823,8 @@ namespace zFire {
             u0 = 0.25f * (uvindex & 3U);
             v0 = 0.125f * (uvindex / 4);
             u1 = 0.25f + u0;
-            v1 = 0.123046875f + v0;
-            v0 += 0.0078125f;
+            v1 = 0.125f - 1.0f / 512.0f + v0;
+            v0 += 1.0f / 128.0f;
             s = 0.5f * flame->scale.x * (tweak::flame_short_width / tweak::flame_tall_width);
             hrx = s * right.x;
             hry = s * right.y;
@@ -998,7 +998,7 @@ namespace zFire {
             S32 uvindex = (flame->face_frame + anim_frame) & 31;
             F32 u0 = 0.25f * (uvindex & 3U), v0 = 0.125f * (uvindex / 4);
             F32 u1 = 0.25f + u0, v1 = 0.125f + v0;
-            v0 += 0.0009765625f;
+            v0 += 1.0f / 1024.0f;
 
             face_uv->assign(u0, v0); face_uv++;
             face_uv->assign(u0, v1); face_uv++;
@@ -1015,8 +1015,8 @@ namespace zFire {
             u0 = 0.25f * (uvindex & 3U);
             v0 = 0.125f * (uvindex / 4);
             u1 = 0.25f + u0;
-            v1 = 0.123046875f + v0;
-            v0 += 0.0078125f;
+            v1 = 0.125f - 1.0f / 512.0f + v0;
+            v0 += 1.0f / 128.0f;
             floor_uv->assign(u0, v0); floor_uv++;
             floor_uv->assign(u1, v0); floor_uv++;
             floor_uv->assign(u0, v1); floor_uv++;

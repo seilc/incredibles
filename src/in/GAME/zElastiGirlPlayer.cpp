@@ -181,9 +181,9 @@ void zElastiGirlPlayer::ParseIni()
     GetParameter("rightArmAnchor.dir", &rightArm.anchor.dir, g_O3);
 
     GetParameter("sectionRadius", &sSectionRadius, 0.0345f);
-    GetParameter("texUMin", &sMinU, 0.00390625f);
+    GetParameter("texUMin", &sMinU, 1.0f / 256.0f);
     GetParameter("texURange", &sRangeU, 0.3671875f);
-    GetParameter("texVMin", &sMinV, 0.00390625f);
+    GetParameter("texVMin", &sMinV, 1.0f / 256.0f);
     GetParameter("texVRange", &sRangeV, 0.6796875f);
     GetParameter("ambientRed", &sAmbientRed, 0.25f);
     GetParameter("ambientGreen", &sAmbientGreen, 0.0f);
