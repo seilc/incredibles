@@ -91,8 +91,8 @@ namespace
                                          U32 dst_blend, S32 order_index, S32 flags, S32 stride,
                                          xParticleBatchUpdateCallback update, const char* debug_name)
     {
-        register_particle_system(system_id, pool_type, texture_id, src_blend, dst_blend, order_index, flags, stride,
-                                 update);
+        register_particle_system(system_id, pool_type, texture_id, src_blend, dst_blend,
+                                 order_index, flags, stride, update);
     }
 
     void register_particle_system(S32& system_id, ptank_group_type pool_type, U32 texture_id, U32 src_blend,
@@ -658,18 +658,16 @@ void zParticleCustomEmitFireSmoke(const xVec3* loc, const xVec3* vel, S32 amount
 void zParticleCustomSceneEnter()
 {
     particle_batch_group.create();
-    register_particle_system(system_id.spark, PGT_POS_COLOR_SIZE, tweak::spark::texture, rwBLENDONE, rwBLENDONE, 8,
-                             ptank_pool::FLAG_BRIGHT, sizeof(spark_particle), update_spark_particles, "spark");
-    register_particle_system(system_id.glint, PGT_COLOR_MAT, tweak::glint::texture, rwBLENDONE, rwBLENDONE, 8,
-                             ptank_pool::FLAG_BRIGHT, sizeof(glint_particle), update_glint_particles, "glint");
-    register_particle_system(system_id.pebble, PGT_POS_COLOR_SIZE, tweak::pebble::texture, rwBLENDSRCALPHA,
-                             rwBLENDINVSRCALPHA, 0, ptank_pool::FLAG_ZWRITE, sizeof(pebble_particle),
-                             update_pebble_particles, "pebble");
-    register_particle_system(system_id.dust, PGT_POS_COLOR_SIZE_UV2, tweak::dust::texture, rwBLENDSRCALPHA,
-                             rwBLENDINVSRCALPHA, 6, 0, sizeof(dust_particle), update_dust_particles, "dust");
-    register_particle_system(system_id.fire_smoke, PGT_POS_COLOR_SIZE, tweak::fire_smoke::texture, rwBLENDSRCALPHA,
-                             rwBLENDINVSRCALPHA, 6, 0, sizeof(fire_smoke_particle), update_fire_smoke_particles,
-                             "fire_smoke");
+    register_particle_system(system_id.spark, PGT_POS_COLOR_SIZE, tweak::spark::texture, rwBLENDONE,
+                             rwBLENDONE, 8, ptank_pool::FLAG_BRIGHT, sizeof(spark_particle), update_spark_particles, "spark");
+    register_particle_system(system_id.glint, PGT_COLOR_MAT, tweak::glint::texture, rwBLENDONE,
+                             rwBLENDONE, 8, ptank_pool::FLAG_BRIGHT, sizeof(glint_particle), update_glint_particles, "glint");
+    register_particle_system(system_id.pebble, PGT_POS_COLOR_SIZE, tweak::pebble::texture,
+                             rwBLENDSRCALPHA, rwBLENDINVSRCALPHA, 0, ptank_pool::FLAG_ZWRITE, sizeof(pebble_particle), update_pebble_particles, "pebble");
+    register_particle_system(system_id.dust, PGT_POS_COLOR_SIZE_UV2, tweak::dust::texture,
+                             rwBLENDSRCALPHA, rwBLENDINVSRCALPHA, 6, 0, sizeof(dust_particle), update_dust_particles, "dust");
+    register_particle_system(system_id.fire_smoke, PGT_POS_COLOR_SIZE, tweak::fire_smoke::texture,
+                             rwBLENDSRCALPHA, rwBLENDINVSRCALPHA, 6, 0, sizeof(fire_smoke_particle), update_fire_smoke_particles, "fire_smoke");
 
     tweak::add_tweaks();
 }

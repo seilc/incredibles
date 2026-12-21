@@ -633,15 +633,15 @@ static void zMainParseINIGlobals(xIniFile* ini)
     GCN_DEMO_PARAM = xIniGetInt(ini, "GCNDemo", 0);
 
     if (GCN_DEMO_PARAM)
-        SCENE_ID_MNU_INGAME = IDTAG(xIniGetString(ini, "MNUD", "MNUD")[0], xIniGetString(ini, "MNUD", "MNUD")[1],
-                                    xIniGetString(ini, "MNUD", "MNUD")[2], xIniGetString(ini, "MNUD", "MNUD")[3]);
+        SCENE_ID_MNU_INGAME = IDTAG(xIniGetString(ini, "MNUD", "MNUD")[0],
+                                    xIniGetString(ini, "MNUD", "MNUD")[1], xIniGetString(ini, "MNUD", "MNUD")[2], xIniGetString(ini, "MNUD", "MNUD")[3]);
     else
-        SCENE_ID_MNU_INGAME = IDTAG(xIniGetString(ini, "MNUI", "MNUI")[0], xIniGetString(ini, "MNUI", "MNUI")[1],
-                                    xIniGetString(ini, "MNUI", "MNUI")[2], xIniGetString(ini, "MNUI", "MNUI")[3]);
+        SCENE_ID_MNU_INGAME = IDTAG(xIniGetString(ini, "MNUI", "MNUI")[0],
+                                    xIniGetString(ini, "MNUI", "MNUI")[1], xIniGetString(ini, "MNUI", "MNUI")[2], xIniGetString(ini, "MNUI", "MNUI")[3]);
 #endif
     const char* SCENE_ID_MNU_START_TEXT = xIniGetString(ini, "MNUS", "MNUS");
-    SCENE_ID_MNU_START = IDTAG(SCENE_ID_MNU_START_TEXT[0], SCENE_ID_MNU_START_TEXT[1], SCENE_ID_MNU_START_TEXT[2],
-                               SCENE_ID_MNU_START_TEXT[3]);
+    SCENE_ID_MNU_START = IDTAG(SCENE_ID_MNU_START_TEXT[0], SCENE_ID_MNU_START_TEXT[1],
+                               SCENE_ID_MNU_START_TEXT[2], SCENE_ID_MNU_START_TEXT[3]);
 
     const char* videosys = "";
     videosys = xIniGetString(ini, "VideoSystem", "");
@@ -782,8 +782,8 @@ static void zMainLoop()
 
     static U32 menuModeID = SCENE_ID_MNU_START;
 
-    static U32 gameSceneID = IDTAG(globals.sceneStart[0], globals.sceneStart[1], globals.sceneStart[2],
-                                   globals.sceneStart[3]);
+    static U32 gameSceneID = IDTAG(globals.sceneStart[0], globals.sceneStart[1],
+                                   globals.sceneStart[2], globals.sceneStart[3]);
 
     U32 newGameSceneID = gameSceneID;
 
@@ -1351,8 +1351,8 @@ const char* zStealthDebugGetAssertionInfo()
 
     static char buffer[128];
     const char* config = "MASTER";
-    sprintf(buffer, "%d %d\t%s\t%c%c%c%c\t%.4f %.4f %.4f\t%s", BUILDNUM, 0, config, sceneStr[3], sceneStr[2],
-            sceneStr[1], sceneStr[0], pos.x, pos.y, pos.z, playerstring);
+    sprintf(buffer, "%d %d\t%s\t%c%c%c%c\t%.4f %.4f %.4f\t%s", BUILDNUM, 0, config, sceneStr[3],
+            sceneStr[2], sceneStr[1], sceneStr[0], pos.x, pos.y, pos.z, playerstring);
     return buffer;
 }
 

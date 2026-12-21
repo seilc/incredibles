@@ -105,13 +105,12 @@ void zPlatform_Init(zPlatform* plat, xEntAsset* asset)
         if (spring_anim || idle_anim) {
             gxAnimUseGrowAlloc = 1;
             plat->atbl = xAnimTableNew("");
-            xAnimTableNewState(
-                plat->atbl, "Idle", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL,
-                xAnimDefaultBeforeEnter);
+            xAnimTableNewState(plat->atbl, "Idle", AnimState_EndLoop, 0, 1.0f, NULL, NULL, 0.0f,
+                               NULL, NULL, xAnimDefaultBeforeEnter);
             if (spring_anim) {
                 xAnimTableNewState(plat->atbl, "Spring", AnimState_EndTransition, 0, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter);
-                xAnimTableNewTransition(
-                    plat->atbl, "Spring", "Idle", NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 0, 0, 0.1f);
+                xAnimTableNewTransition(plat->atbl, "Spring", "Idle", NULL, NULL,
+                                        AnimTransition_Default, 0, 0.0f, 0.0f, 0, 0, 0.1f);
                 spring_file = xAnimFileNew(spring_anim, "");
                 xAnimTableAddFile(plat->atbl, spring_file, "Spring");
             }
@@ -859,9 +858,8 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
                 }
 
                 plat->frame->rot.axis.z += dtilt;
-                xMat3x3Euler(
-                    (xMat3x3*)plat->model->Mat, plat->frame->rot.axis.x, plat->frame->rot.axis.y,
-                    plat->frame->rot.axis.z);
+                xMat3x3Euler((xMat3x3*)plat->model->Mat, plat->frame->rot.axis.x,
+                             plat->frame->rot.axis.y, plat->frame->rot.axis.z);
 
                 xVec3* scale = &plat->asset->scale;
                 xVec3SMulBy((xVec3*)&plat->model->Mat->right, scale->x);
@@ -891,9 +889,8 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
             }
 
             plat->frame->rot.axis.z += dangle;
-            xMat3x3Euler(
-                (xMat3x3*)plat->model->Mat, plat->frame->rot.axis.x, plat->frame->rot.axis.y,
-                plat->frame->rot.axis.z);
+            xMat3x3Euler((xMat3x3*)plat->model->Mat, plat->frame->rot.axis.x,
+                         plat->frame->rot.axis.y, plat->frame->rot.axis.z);
 
             xVec3* scale = &plat->asset->scale;
             xVec3SMulBy((xVec3*)&plat->model->Mat->right, scale->x);

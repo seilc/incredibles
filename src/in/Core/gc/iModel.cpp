@@ -89,8 +89,8 @@ static RpAtomic* FindAndInstanceAtomicCallback(RpAtomic* atomic, void*)
     RpSkin* pSkin = RpSkinGeometryGetSkin(pGeom);
 
     if (pSkin && !pHier) {
-        pHier = RpHAnimHierarchyCreate(RpSkinGetNumBones(pSkin), NULL, NULL, rpHANIMHIERARCHYLOCALSPACEMATRICES,
-                                       rpHANIMSTDKEYFRAMESIZE);
+        pHier = RpHAnimHierarchyCreate(RpSkinGetNumBones(pSkin), NULL, NULL,
+                                       rpHANIMHIERARCHYLOCALSPACEMATRICES, rpHANIMSTDKEYFRAMESIZE);
         RpHAnimFrameSetHierarchy(RpAtomicGetFrame(atomic), pHier);
     }
     if (pHier && pSkin) {
@@ -498,8 +498,7 @@ U32 iModelVertEval(RpAtomic* model, U32 index, U32 count, RwMatrix* mat, xVec3* 
     skin = RpSkinGeometryGetSkin(RpAtomicGetGeometry(model));
     if (skin) {
         SkinXform(dest, vert, mat, RpSkinGetSkinToBoneMatrices(skin),
-                  (const F32*)&RpSkinGetVertexBoneWeights(skin)[index], &RpSkinGetVertexBoneIndices(skin)[index],
-                  count);
+                  (const F32*)&RpSkinGetVertexBoneWeights(skin)[index], &RpSkinGetVertexBoneIndices(skin)[index], count);
     } else {
         RwV3dTransformPoints((RwV3d*)dest, (RwV3d*)vert, count, mat);
     }

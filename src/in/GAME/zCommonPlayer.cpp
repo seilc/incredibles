@@ -2794,8 +2794,8 @@ void zCommonPlayer::Init_Combat()
     user_data = xMEMALLOC(sizeof(zCombat), 0);
     zCombat* combat = GetCombat();
 
-    combat->Init(GetHierarchyBoundInitData(), GetHierarchyMasterRadius(), attackTableStates, attackTableStateCount,
-                 defaultMaxHitpoints, "Player", GetBoneNames(), -1, 1.0f);
+    combat->Init(GetHierarchyBoundInitData(), GetHierarchyMasterRadius(), attackTableStates,
+                 attackTableStateCount, defaultMaxHitpoints, "Player", GetBoneNames(), -1, 1.0f);
 
     combat->envCollisionCB = envCollisionCB;
 }
@@ -4014,10 +4014,10 @@ bool zCommonPlayer::AutoDampenControls(F32* angle, F32* mag, F32)
     xFuncPiece pathX, pathZ;
     pathX.next = NULL;
     pathZ.next = NULL;
-    xFuncPiece_EndPointsAllInitial(&pathX, 0.0f, maxParam, autoMovePointer->loc.x, model->Mat->pos.x, -finalAim.x,
-                                   0.0f);
-    xFuncPiece_EndPointsAllInitial(&pathZ, 0.0f, maxParam, autoMovePointer->loc.z, model->Mat->pos.z, -finalAim.z,
-                                   0.0f);
+    xFuncPiece_EndPointsAllInitial(&pathX, 0.0f, maxParam, autoMovePointer->loc.x,
+                                   model->Mat->pos.x, -finalAim.x, 0.0f);
+    xFuncPiece_EndPointsAllInitial(&pathZ, 0.0f, maxParam, autoMovePointer->loc.z,
+                                   model->Mat->pos.z, -finalAim.z, 0.0f);
 
     xFuncPiece_Derivative(&pathX, &pathX);
     xFuncPiece_Derivative(&pathZ, &pathZ);

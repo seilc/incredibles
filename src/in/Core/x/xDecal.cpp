@@ -1433,8 +1433,8 @@ namespace
             RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, indices, immediate_indices_used);
             RwIm3DEnd();
 #else
-            xIMRenderIndexedLegacy(verts, immediate_verts_used, (const RwMatrix*)mat, rwPRIMTYPETRILIST, indices,
-                                   immediate_indices_used);
+            xIMRenderIndexedLegacy(verts, immediate_verts_used, (const RwMatrix*)mat,
+                                   rwPRIMTYPETRILIST, indices, immediate_indices_used);
 #endif
             immediate_verts_used = immediate_indices_used = 0;
         }

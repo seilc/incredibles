@@ -237,10 +237,7 @@ static void EvalBspline3(xSpline3* spl, F32 u, U32 deriv, xVec3* o)
     xCoef3 coef;
 
     BasisBspline(N, spl->knot + seg);
-    BasisToCoef3(&coef, N,
-                 spl->bctrl + seg,
-                 spl->bctrl + seg + 1,
-                 spl->bctrl + seg + 2,
+    BasisToCoef3(&coef, N, spl->bctrl + seg, spl->bctrl + seg + 1, spl->bctrl + seg + 2,
                  spl->bctrl + seg + 3);
     EvalCoef3(&coef, u, deriv, o);
 }
@@ -253,28 +250,16 @@ static xCoef3* CoefSeg3(xSpline3* spl, U32 seg, xCoef3* tempCoef)
     case 1:
         return spl->coef + seg;
     case 2:
-        BasisToCoef3(tempCoef,
-                     sBasisHermite,
-                     spl->points + seg,
-                     spl->p12 + seg * 2,
-                     spl->p12 + seg * 2 + 1,
-                     spl->points + seg + 1);
+        BasisToCoef3(tempCoef, sBasisHermite, spl->points + seg, spl->p12 + seg * 2,
+                     spl->p12 + seg * 2 + 1, spl->points + seg + 1);
         break;
     case 3:
-        BasisToCoef3(tempCoef,
-                     sBasisBezier,
-                     spl->points + seg,
-                     spl->p12 + seg * 2,
-                     spl->p12 + seg * 2 + 1,
-                     spl->points + seg + 1);
+        BasisToCoef3(tempCoef, sBasisBezier, spl->points + seg, spl->p12 + seg * 2,
+                     spl->p12 + seg * 2 + 1, spl->points + seg + 1);
         break;
     case 4:
         BasisBspline(N, spl->knot + seg);
-        BasisToCoef3(tempCoef,
-                     N,
-                     spl->bctrl + seg,
-                     spl->bctrl + seg + 1,
-                     spl->bctrl + seg + 2,
+        BasisToCoef3(tempCoef, N, spl->bctrl + seg, spl->bctrl + seg + 1, spl->bctrl + seg + 2,
                      spl->bctrl + seg + 3);
         CoefToUnity3(tempCoef, tempCoef, spl->knot[seg + 3], spl->knot[seg + 4]);
         break;
@@ -307,21 +292,13 @@ void xSpline3_EvalSeg(xSpline3* spl, F32 u, U32 deriv, xVec3* o)
         EvalCoef3(spl->coef + seg, u, deriv, o);
         break;
     case 2:
-        BasisToCoef3(&tempCoef,
-                     sBasisHermite,
-                     spl->points + seg,
-                     spl->p12 + seg * 2,
-                     spl->p12 + seg * 2 + 1,
-                     spl->points + seg + 1);
+        BasisToCoef3(&tempCoef, sBasisHermite, spl->points + seg, spl->p12 + seg * 2,
+                     spl->p12 + seg * 2 + 1, spl->points + seg + 1);
         EvalCoef3(&tempCoef, u, deriv, o);
         break;
     case 3:
-        BasisToCoef3(&tempCoef,
-                     sBasisBezier,
-                     spl->points + seg,
-                     spl->p12 + seg * 2,
-                     spl->p12 + seg * 2 + 1,
-                     spl->points + seg + 1);
+        BasisToCoef3(&tempCoef, sBasisBezier, spl->points + seg, spl->p12 + seg * 2,
+                     spl->p12 + seg * 2 + 1, spl->points + seg + 1);
         EvalCoef3(&tempCoef, u, deriv, o);
         break;
     }

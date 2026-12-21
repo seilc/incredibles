@@ -710,14 +710,14 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
     }
 
     for (i = 0; i < zaTbl->NumStates; i++) {
-        astate = xAnimTableAddFileID(table, fList[zaState[i].FileIndex], zaState[i].StateID, zaState[i].SubStateID,
-                                     zaState[i].SubStateCount);
+        astate = xAnimTableAddFileID(table, fList[zaState[i].FileIndex], zaState[i].StateID,
+                                     zaState[i].SubStateID, zaState[i].SubStateCount);
         if (!astate) {
             xAnimTransition* atran;
             char* tmpstr = (char*)xMEMALLOC(8, 0);
             sprintf(tmpstr, "Debug%02d", debugNum++);
-            astate = xAnimTableNewState(table, tmpstr, AnimState_EndTransition, 0x80000000, 1.0f, NULL, NULL, 0.0f, NULL,
-                                        NULL, xAnimDefaultBeforeEnter);
+            astate = xAnimTableNewState(table, tmpstr, AnimState_EndTransition, 0x80000000, 1.0f,
+                                        NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter);
             atran = xAnimTableNewTransition(table, tmpstr, NULL, NULL, NULL, AnimTransition_Default, 0, 0.0f, 0.0f, 0, 0, 0.2f);
             atran->Dest = table->StateList;
             xAnimTableAddFileID(table, fList[zaState[i].FileIndex], astate->ID, 0, 0);
@@ -789,10 +789,8 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
 
         if (state)
             for (j = 0; j < zaState[i].EffectCount; j++) {
-                xAnimEffect* effect = xAnimStateNewEffect(state, zaEffect->Flags, zaEffect->Probability,
-                                                          zaEffect->StartTime, zaEffect->EndTime,
-                                                          effectFuncList[zaEffect->EffectType],
-                                                          zaEffect->UserDataSize);
+                xAnimEffect* effect = xAnimStateNewEffect(state, zaEffect->Flags,
+                                                          zaEffect->Probability, zaEffect->StartTime, zaEffect->EndTime, effectFuncList[zaEffect->EffectType], zaEffect->UserDataSize);
                 memcpy(effect + 1, zaEffect + 1, zaEffect->UserDataSize);
                 zaEffect = (xAnimAssetEffect*)((U8*)zaEffect + zaEffect->UserDataSize + sizeof(xAnimAssetEffect));
             }

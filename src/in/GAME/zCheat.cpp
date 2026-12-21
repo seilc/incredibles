@@ -360,8 +360,7 @@ zCheatStatus Cheat_KonamiCode()
     if (!Violet() && !Dash()) {
         if (ZPLAYER->GetCombat()->currentHitPoints > 0) {
             ZPLAYER->GetCombat()->currentHitPoints = MIN(
-                ZPLAYER->GetCombat()->currentHitPoints + 30,
-                ZPLAYER->GetCombat()->maximumHitPoints);
+                ZPLAYER->GetCombat()->currentHitPoints + 30, ZPLAYER->GetCombat()->maximumHitPoints);
         }
         return zCheatStatus_Ok;
     }

@@ -326,9 +326,8 @@ void load_assets()
     frodata->spawn_system_id = create_particle_system(frodata->spawn_system_id, tweak::spawn::texture,
                                                       rwBLENDSRCALPHA, rwBLENDONE, sizeof(spawn_particle),
                                                       update_spawn_particles);
-    frodata->decay_system_id = create_particle_system(frodata->decay_system_id, tweak::decay::texture,
-                                                      rwBLENDSRCALPHA, rwBLENDINVSRCALPHA, sizeof(decay_particle),
-                                                      update_decay_particles);
+    frodata->decay_system_id = create_particle_system(frodata->decay_system_id,
+                                                      tweak::decay::texture, rwBLENDSRCALPHA, rwBLENDINVSRCALPHA, sizeof(decay_particle), update_decay_particles);
 }
 
 frobridge_spike* alloc_spike()

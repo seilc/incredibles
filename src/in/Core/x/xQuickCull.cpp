@@ -31,9 +31,8 @@ void xQuickCullInit(xQCControl* ctrl, F32 xmin, F32 ymin, F32 zmin, F32 xmax, F3
 
 void xQuickCullInit(xQCControl* ctrl, const xBox* box)
 {
-    xQuickCullInit(ctrl,
-                   box->lower.x, box->lower.y, box->lower.z,
-                   box->upper.x, box->upper.y, box->upper.z);
+    xQuickCullInit(ctrl, box->lower.x, box->lower.y, box->lower.z, box->upper.x, box->upper.y,
+                   box->upper.z);
 }
 
 S32 xQuickCullIsects(const xQCData* a, const xQCData* b)

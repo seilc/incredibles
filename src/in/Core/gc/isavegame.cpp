@@ -678,11 +678,11 @@ void iSGMakeTimeStamp(char* str)
     OSTicksToCalendarTime(OSGetTime(), &caltym);
 
     if (zMainIsPAL())
-        sprintf(str, "%02d.%02d.%04d %02d:%02d:%02d", caltym.mday, caltym.mon + 1, caltym.year, caltym.hour,
-                caltym.min, caltym.sec);
+        sprintf(str, "%02d.%02d.%04d %02d:%02d:%02d", caltym.mday, caltym.mon + 1, caltym.year,
+                caltym.hour, caltym.min, caltym.sec);
     else
-        sprintf(str, "%02d/%02d/%04d %02d:%02d:%02d", caltym.mon + 1, caltym.mday, caltym.year, caltym.hour,
-                caltym.min, caltym.sec);
+        sprintf(str, "%02d/%02d/%04d %02d:%02d:%02d", caltym.mon + 1, caltym.mday, caltym.year,
+                caltym.hour, caltym.min, caltym.sec);
 }
 
 S32 iSGSelectGameDir(st_ISGSESSION* isgdata, const char*)

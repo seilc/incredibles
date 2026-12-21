@@ -835,8 +835,8 @@ bool zFrag_DefaultInit(zFrag* frag, zFragAsset* fasset)
             frag->info.projectile.alpha = 1.0f;
             frag->info.projectile.numBounces = 0;
 #if !IN_JUL19
-            zShrapnel_CalcBounceCoefficients(frag->info.projectile.bounceC1, frag->info.projectile.bounceC2,
-                                             proj->fasset->bounce, 0.0f);
+            zShrapnel_CalcBounceCoefficients(frag->info.projectile.bounceC1,
+                                             frag->info.projectile.bounceC2, proj->fasset->bounce, 0.0f);
 #endif
 
             frag->info.projectile.scale = passet->minScale;
@@ -1515,8 +1515,8 @@ static void zFrag_DistortionManager(F32 dt)
         if (a->repeat_delay > 0.0f) {
             f->repeat_time += dt;
             if (f->repeat_time >= a->repeat_delay) {
-                xScreenWarp::emit(f->loc, a->radius, a->duration, (xScreenWarp::type_enum)f->type, a->intensity,
-                                  a->freq, 0);
+                xScreenWarp::emit(f->loc, a->radius, a->duration, (xScreenWarp::type_enum)f->type,
+                                  a->intensity, a->freq, 0);
                 f->repeat_time -= a->repeat_delay;
             }
         }

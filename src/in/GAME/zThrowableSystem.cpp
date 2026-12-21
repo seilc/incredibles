@@ -1367,8 +1367,8 @@ bool TargetFind::AddPossibleTarget(const xEnt* ent, const xVec3* pos, U8 priorit
     F32 velocity = property->velocity;
     hack_throw_target(ent, velocity);
 
-    if (!CanHit(boundCenter, *pos, *direction, velocity, property->gravity, cosMaxAngle, lobAtMe, &lengthToTarget,
-                &cosAngle)) {
+    if (!CanHit(boundCenter, *pos, *direction, velocity, property->gravity, cosMaxAngle, lobAtMe,
+                &lengthToTarget, &cosAngle)) {
 #endif
         return true;
     }

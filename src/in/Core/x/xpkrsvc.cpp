@@ -333,9 +333,8 @@ static S32 PKR_SetActive(st_PACKER_READ_DATA* pr, en_LAYER_TYPE layer)
         for (j = 0; j < laynode->assref.cnt; j++) {
             assnode = (st_PACKER_ATOC_NODE*)laynode->assref.list[j];
 
-            xOutBabble("PACKER", "PKR: Setting Active LID: %d (%s) AID: 0x%08X (%s)\n", laynode->laytyp,
-                       g_strz_layername[laynode->laytyp], assnode->aid,
-                       (assnode->loadflag & PKR_LDASS_READY) ? "Ready" : "Not Ready! - Skipping");
+            xOutBabble("PACKER", "PKR: Setting Active LID: %d (%s) AID: 0x%08X (%s)\n",
+                       laynode->laytyp, g_strz_layername[laynode->laytyp], assnode->aid, (assnode->loadflag & PKR_LDASS_READY) ? "Ready" : "Not Ready! - Skipping");
 
             if (assnode->loadflag & PKR_LDASS_ACTIVE) continue;
             if (!(assnode->loadflag & PKR_LDASS_READY)) {
@@ -343,8 +342,8 @@ static S32 PKR_SetActive(st_PACKER_READ_DATA* pr, en_LAYER_TYPE layer)
             }
 
             if (!assnode->typeref) {
-                xOutWarn("PACKER", "PKR: Asset '%s' has unhandled type %s (default support: Retrieve asset by ID only!)\n",
-                         assnode->name, xUtil_idtag2string(assnode->asstype));
+                xOutWarn("PACKER",
+                         "PKR: Asset '%s' has unhandled type %s (default support: Retrieve asset by ID only!)\n", assnode->name, xUtil_idtag2string(assnode->asstype));
                 continue;
             }
 
@@ -715,8 +714,8 @@ static void PKR_xform_asset(st_PACKER_ATOC_NODE* assnode, S32 dumpable_layer)
 
     if (!(assnode->infoflag & PKR_INFO_READ_TRANSFORM)) {
         if (assnode->typeref && assnode->typeref->readXForm) {
-            xOutWarn("PACKER", "PKR: Asset '%s', (of type %s) supports read transformations but was not flagged for transform processing during loading - is this intentional?\n",
-                     assnode->name, xUtil_idtag2string(assnode->asstype));
+            xOutWarn("PACKER",
+                     "PKR: Asset '%s', (of type %s) supports read transformations but was not flagged for transform processing during loading - is this intentional?\n", assnode->name, xUtil_idtag2string(assnode->asstype));
         } else {
             return;
         }
@@ -732,13 +731,13 @@ static void PKR_xform_asset(st_PACKER_ATOC_NODE* assnode, S32 dumpable_layer)
     }
 
     if (assnode->d_size == 0) {
-        xOutWarn("PACKER", "PKR: Read XForm of %s (%s) has no data - processing anyway\n", assnode->name,
-                 xUtil_idtag2string(assnode->asstype));
+        xOutWarn("PACKER", "PKR: Read XForm of %s (%s) has no data - processing anyway\n",
+                 assnode->name, xUtil_idtag2string(assnode->asstype));
         assnode->memloc = NULL;
     }
 
-    xformloc = (char*)atype->readXForm(assnode->ownpr->userdata, assnode->aid, assnode->memloc, assnode->d_size,
-                                       (U32*)&assnode->x_size);
+    xformloc = (char*)atype->readXForm(assnode->ownpr->userdata, assnode->aid, assnode->memloc,
+                                       assnode->d_size, (U32*)&assnode->x_size);
 
     if (!dumpable_layer && assnode->memloc == xformloc && assnode->x_size) {
     }
@@ -1004,8 +1003,8 @@ static S32 PKR_FRIEND_assetIsGameDup(U32 aid, const st_PACKER_READ_DATA* skippr,
             }
         }
 
-        xOutWarn("PACKER", "PKR: Dupe Game Asset 0x%08X '%s' (%s)\n\t(Orig: '%s' Dupe: '%s')\n", tmp_ass->aid, tmp_ass->name,
-                 xUtil_idtag2string(tmp_ass->asstype), tmp_pr->packfile, !skippr ? "<unknown>" : skippr->packfile);
+        xOutWarn("PACKER", "PKR: Dupe Game Asset 0x%08X '%s' (%s)\n\t(Orig: '%s' Dupe: '%s')\n",
+                 tmp_ass->aid, tmp_ass->name, xUtil_idtag2string(tmp_ass->asstype), tmp_pr->packfile, !skippr ? "<unknown>" : skippr->packfile);
 
         if (ourtype != 0 && ourtype != tmp_ass->asstype) {
             xOutCrit("PACKER", "---: ---- '%s' - inconsistent types (%s/%s)\n", tmp_ass->name,
@@ -1013,13 +1012,13 @@ static S32 PKR_FRIEND_assetIsGameDup(U32 aid, const st_PACKER_READ_DATA* skippr,
         }
 
         if (oursize >= 0 && oursize != tmp_ass->d_size) {
-            xOutErr("PACKER", "---: ---- '%s' - inconsistent sizes (%d/%d) (%s)\n", tmp_ass->name, tmp_ass->d_size, oursize,
-                    xUtil_idtag2string(tmp_ass->asstype));
+            xOutErr("PACKER", "---: ---- '%s' - inconsistent sizes (%d/%d) (%s)\n", tmp_ass->name,
+                    tmp_ass->d_size, oursize, xUtil_idtag2string(tmp_ass->asstype));
         }
 
         if (chksum != 0 && chksum != tmp_ass->d_chksum) {
-            xOutErr("PACKER", "---: ---- '%s' - inconsistent data (0x%08X/0x%08X) (%s)\n", tmp_ass->name, tmp_ass->d_chksum,
-                    chksum, xUtil_idtag2string(tmp_ass->asstype));
+            xOutErr("PACKER", "---: ---- '%s' - inconsistent data (0x%08X/0x%08X) (%s)\n",
+                    tmp_ass->name, tmp_ass->d_chksum, chksum, xUtil_idtag2string(tmp_ass->asstype));
         }
 
         is_dup = TRUE;
@@ -1076,7 +1075,8 @@ static st_PACKER_LTOC_NODE* PKR_newlaynode(en_LAYER_TYPE laytyp, S32 refcnt)
 {
     st_PACKER_LTOC_NODE* laynode = NULL;
 
-    laynode = (st_PACKER_LTOC_NODE*)PKR_getmem('LNOD', sizeof(st_PACKER_LTOC_NODE), 0x8000 + laytyp, 64);
+    laynode = (st_PACKER_LTOC_NODE*)PKR_getmem('LNOD', sizeof(st_PACKER_LTOC_NODE), 0x8000 + laytyp,
+                                               64);
     memset(laynode, 0, sizeof(st_PACKER_LTOC_NODE));
 
     laynode->laytyp = laytyp;
@@ -1713,8 +1713,8 @@ static void* PKR_getmem(U32 id, S32 amount, U32 aid, S32 align, S32 isTemp, char
     if (g_memalloc_runtot < 0) g_memalloc_runtot = amount;
 
     if (memptr) {
-        xOutInfo("PACKER", "PKR: MID:%s AID:0x%08X grab at 0x%08X size %8d (paired #%3d)\n", xUtil_idtag2string(id), aid,
-                 memptr, amount, g_memalloc_pair);
+        xOutInfo("PACKER", "PKR: MID:%s AID:0x%08X grab at 0x%08X size %8d (paired #%3d)\n",
+                 xUtil_idtag2string(id), aid, memptr, amount, g_memalloc_pair);
     } else {
         xOutWarn("PACKER", "PKR: Allocation for %s size %d failed\n", xUtil_idtag2string(id),
                  amount);
@@ -1728,15 +1728,15 @@ static void PKR_relmem(U32 id, S32 blksize, void* memptr, U32 aid, S32 isTemp)
     g_memalloc_pair--;
     g_memalloc_runfree += blksize;
     if (g_memalloc_runfree < 0) g_memalloc_runfree = blksize;
-    xOutInfo("PACKER", "PKR: MID:%s AID:0x%08X free at 0x%08X size %8d (paired #%3d)\n", xUtil_idtag2string(id), aid,
-             memptr, blksize, g_memalloc_pair);
+    xOutInfo("PACKER", "PKR: MID:%s AID:0x%08X free at 0x%08X size %8d (paired #%3d)\n",
+             xUtil_idtag2string(id), aid, memptr, blksize, g_memalloc_pair);
 
     if (memptr) {
         if (blksize > 0) {
             if (isTemp) RwFree(memptr);
             else
-                xOutInfo("PACKER", "PKR: ... note - skipped dealloc (game) (MID: %s 0x%08X)\n", xUtil_idtag2string(id, 1),
-                         memptr);
+                xOutInfo("PACKER", "PKR: ... note - skipped dealloc (game) (MID: %s 0x%08X)\n",
+                         xUtil_idtag2string(id, 1), memptr);
         }
     }
 }

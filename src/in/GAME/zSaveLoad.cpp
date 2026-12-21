@@ -1793,8 +1793,8 @@ static void BuildIt(char* build_txt, S32 i)
     }
 #endif
 
-    sprintf(biggerbuf, "%d%%  %s    (%d %s)\n%s", zSaveLoadGameTable[i].progress, date2, zSaveLoadGameTable[i].size,
-            displaySizeUnit, zSaveLoadGameTable[i].label);
+    sprintf(biggerbuf, "%d%%  %s    (%d %s)\n%s", zSaveLoadGameTable[i].progress, date2,
+            zSaveLoadGameTable[i].size, displaySizeUnit, zSaveLoadGameTable[i].label);
 
     strncpy(build_txt, biggerbuf, 128);
 
@@ -1886,8 +1886,7 @@ S32 zSaveLoad_GameSelect(S32 mode)
 
                 if (strcmpi(zSaveLoadGameTable[i].label, zSceneGetLevelName(SCENE_ID_MNU_START)) == 0) {
                     strcpy(zSaveLoadGameTable[i].label,
-                           zSceneGetLevelName(IDTAG(globals.sceneStart[0], globals.sceneStart[1],
-                                                    globals.sceneStart[2], globals.sceneStart[3])));
+                           zSceneGetLevelName(IDTAG(globals.sceneStart[0], globals.sceneStart[1], globals.sceneStart[2], globals.sceneStart[3])));
                 }
 
                 strcpy(zSaveLoadGameTable[i].date, xSGGameModDate(svinst, i));

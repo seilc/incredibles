@@ -58,15 +58,13 @@ void zUIText::setup_textbox(xtextbox& tb, const zUITextAsset* asset) const
     tb.font.shadowOffsetX = asset->shadowOffsetX;
     tb.font.shadowOffsetY = asset->shadowOffsetY;
 
-    tb.font.clip.assign(
-        1.0f / SCREEN_WIDTH * current.x, 1.0f / SCREEN_HEIGHT * current.y,
-        1.0f / SCREEN_WIDTH * current.width, 1.0f / SCREEN_HEIGHT * current.height);
+    tb.font.clip.assign(1.0f / SCREEN_WIDTH * current.x, 1.0f / SCREEN_HEIGHT * current.y,
+                        1.0f / SCREEN_WIDTH * current.width, 1.0f / SCREEN_HEIGHT * current.height);
 
     tb.bounds = tb.font.clip;
 
-    tb.bounds.contract(
-        1.0f / SCREEN_WIDTH * asset->textBoxInsetLeft, 1.0f / SCREEN_HEIGHT * asset->textBoxInsetTop,
-        1.0f / SCREEN_WIDTH * asset->textBoxInsetRight, 1.0f / SCREEN_HEIGHT * asset->textBoxInsetBottom);
+    tb.bounds.contract(1.0f / SCREEN_WIDTH * asset->textBoxInsetLeft,
+                       1.0f / SCREEN_HEIGHT * asset->textBoxInsetTop, 1.0f / SCREEN_WIDTH * asset->textBoxInsetRight, 1.0f / SCREEN_HEIGHT * asset->textBoxInsetBottom);
 
     tb.flags = 0;
 
@@ -129,15 +127,13 @@ void zUIText::DoRender() const
     tb.font.shadowOffsetX = asset->shadowOffsetX;
     tb.font.shadowOffsetY = asset->shadowOffsetY;
 
-    tb.font.clip.assign(
-        1.0f / SCREEN_WIDTH * current.x, 1.0f / SCREEN_HEIGHT * current.y,
-        1.0f / SCREEN_WIDTH * current.width, 1.0f / SCREEN_HEIGHT * current.height);
+    tb.font.clip.assign(1.0f / SCREEN_WIDTH * current.x, 1.0f / SCREEN_HEIGHT * current.y,
+                        1.0f / SCREEN_WIDTH * current.width, 1.0f / SCREEN_HEIGHT * current.height);
 
     tb.bounds = tb.font.clip;
 
-    tb.bounds.contract(
-        1.0f / SCREEN_WIDTH * asset->textBoxInsetLeft, 1.0f / SCREEN_HEIGHT * asset->textBoxInsetTop,
-        1.0f / SCREEN_WIDTH * asset->textBoxInsetRight, 1.0f / SCREEN_HEIGHT * asset->textBoxInsetBottom);
+    tb.bounds.contract(1.0f / SCREEN_WIDTH * asset->textBoxInsetLeft,
+                       1.0f / SCREEN_HEIGHT * asset->textBoxInsetTop, 1.0f / SCREEN_WIDTH * asset->textBoxInsetRight, 1.0f / SCREEN_HEIGHT * asset->textBoxInsetBottom);
 
     tb.flags = 0;
 
