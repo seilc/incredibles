@@ -3,6 +3,8 @@
 
 #include "xMath.h"
 
+#include "decomp.h"
+
 const xVec3 g_O3 = { 0, 0, 0 };
 const xVec3 g_X3 = { 1, 0, 0 };
 const xVec3 g_Y3 = { 0, 1, 0 };
@@ -1663,14 +1665,9 @@ F32 xQuatNormalize(xQuat* o, const xQuat* q)
     return len;
 }
 
-// UNUSED: needed to match (speculative code)
-void xQuatInv(xQuat* o, const xQuat* q)
-{
-    F32 len2 = xQuatLength2(q);
-    F32 one_len = 1.0f / len2;
+DECOMP_FORCEBLOCK((xQuat* o, const xQuat* q) {
     xQuatConj(o, q);
-    xQuatSMul(o, o, one_len);
-}
+})
 
 void xQuatSlerp(xQuat* o, const xQuat* a, const xQuat* b, F32 t)
 {

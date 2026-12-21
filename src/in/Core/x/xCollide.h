@@ -91,7 +91,6 @@ S32 xParabolaHitsEnv(xParabola* p, const xEnv* env, xCollis* colls);
 S32 xCapsuleIsectsModelClosestToLine(const xCapsule* c, const xModelInstance* model, xCollis* colls);
 S32 xCapsuleIsectsEnvClosestToLine(const xCapsule* c, const xEnv* env, xCollis* colls);
 void xCapsuleHitsEnt(xScene*, xRay3*, xQCData*, xEnt* ent, void* data); // UNUSED
-S32 xCapsuleIsectsSceneClosestToLine(const xCapsule* c, xScene* sc, xCollis* colls); // UNUSED
 U32 xBoxHitsSphere(const xBox* a, const xSphere* b, xCollis* coll);
 U32 xObbHitsObb(const xBox* a, const xMat4x3* a_mat, const xBox* b, const xMat4x3* b_mat, xCollis* coll);
 U32 xBoxHitsObb(const xBox* a, const xBox* b, const xMat4x3* mat, xCollis* coll);

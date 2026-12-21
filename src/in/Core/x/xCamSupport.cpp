@@ -17,6 +17,8 @@
 #include "xutil.h"
 #include "zGrid.h"
 
+#include "decomp.h"
+
 #include <string.h>
 
 #define MAX_SUBDIV_SIZE 16 // GUESSED NAME
@@ -381,35 +383,12 @@ struct cache_entity_callback
     }
 };
 
-// UNUSED: needed to match (speculative code)
-bool pivot_depen_bar(xVec3& cap_offset, xVec3& impact, xVec3& rot_axis, const xCapsule& cap, F32 impact_t, F32, const xVec3& tohit)
-{
-    cap_offset.assign(cap.end.x - cap.start.x, cap.end.y - cap.start.y, cap.end.z - cap.start.z);
-    impact.assign(cap.start.x + cap_offset.x * impact_t + tohit.x, cap.start.y + cap_offset.y * impact_t + tohit.y, cap.start.z + cap_offset.z * impact_t + tohit.z);
-    xVec3 impact_offset = { impact.x - cap.start.x, impact.y - cap.start.y, impact.z - cap.start.z };
-
-    F32 R = cap.r;
-    F32 G = impact_offset.length();
-    if (G <= R) {
-        return false;
-    }
-
-    F32 touch_angle = xasin(R / G);
-    F32 X0 = xsqrt(G * G - R * R);
-
-    rot_axis.cross(cap_offset, impact_offset);
-    F32 crossmag = rot_axis.length();
-    rot_axis /= crossmag;
-    F32 dotmag = cap_offset.dot(impact_offset) / (X0 * cap_offset.length());
-    F32 impact_angle = xacos(dotmag);
-    F32 angle = impact_angle - touch_angle;
-
-    xMat3x3 rot_mat;
-    xMat3x3Rot(&rot_mat, &rot_axis, angle);
-    xMat3x3RMulVec(&cap_offset, &rot_mat, &cap_offset);
-
-    return true;
-}
+DECOMP_FORCEBLOCK((xMat3x3* m, xVec3* v, F32 f) {
+    xasin(f);
+    xacos(f);
+    xMat3x3Rot(m, v, f);
+    xMat3x3RMulVec(v, m, v);
+})
 
 F32 arc_sphere_to_plane(const xMat4x3& circle_mat, F32 Rc, F32 Rs, const xVec3& Nplane, F32 Dplane)
 {
