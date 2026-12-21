@@ -411,12 +411,12 @@ void zGrass::refresh_grid_cell_boxes()
             const knoll_type& knoll = knolls[tri->knoll_index];
             const grass_cache& cache = caches[tri->cache_index];
             F32 atomic_radius = cache.atomic->boundingSphere.radius;
-
             const zGrassMeshVertex& v0 = knoll.vert[tri->vert_index[0]];
             F32 xtrilower = v0.position.x, xtriupper = v0.position.x;
             F32 ytrilower = v0.position.y, ytriupper = v0.position.y;
             F32 ztrilower = v0.position.z, ztriupper = v0.position.z;
             F32 maxheight = v0.height;
+
             for (S32 vi = 1; vi < 3; vi++) {
                 const zGrassMeshVertex& v = knoll.vert[tri->vert_index[vi]];
                 if (xtrilower > v.position.x) xtrilower = v.position.x;

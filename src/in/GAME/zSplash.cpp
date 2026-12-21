@@ -597,8 +597,8 @@ namespace
                 break;
         }
         if (iv == end_iv) return;
-        const char* type = iv->val;
 
+        const char* type = iv->val;
         if (stricmp(type, "chain") == 0) {
             plan.type = TYPE_CHAIN;
             load_chain(plan.chain, values, values_size);

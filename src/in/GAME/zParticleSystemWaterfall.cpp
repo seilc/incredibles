@@ -43,8 +43,8 @@ S32 zParticleSystemWaterfall::update_particles(U8* mem, S32 count, ptank_pool& a
 #else
     FPTANK_BEGIN(pos_color_size, apool);
 #endif
-    particle_instance* p = (particle_instance*)mem, *end = p + count;
 
+    particle_instance* p = (particle_instance*)mem, *end = p + count;
     while (p != end) {
         p->vel.y += p->gravity * dt;
         p->loc.y += p->vel.y * dt;

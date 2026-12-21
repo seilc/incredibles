@@ -172,11 +172,11 @@ namespace {
     RpAtomic* create_ptank(U32 flags)
     {
         flags |= rpPTANKDFLAGARRAY;
+
 #if !IN_JUL19
         iAsyncLockRWSentry rw_sentry;
 #endif
         U32 plat_flags = 0;
-
         RpAtomic* ptank = RpPTankAtomicCreate(BLOCK_SIZE, flags, plat_flags);
         if (!ptank)
             return NULL;
@@ -365,8 +365,8 @@ void ptank_pool::grab_block(ptank_group_type type)
 
     if (group.used >= group.size && create_ptanks(group, 1) < 1)
         return;
-    ptank_context** end = group.buckets + group.buckets_used;
 
+    ptank_context** end = group.buckets + group.buckets_used;
     for (ptank_context** it = group.buckets + 2; it < end; ++it) {
         if (*it) {
             ptank_context*& context = *it;

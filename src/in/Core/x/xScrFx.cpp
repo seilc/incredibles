@@ -336,13 +336,13 @@ void xScrFxDrawSafeArea()
     F32 fSafeArea = 0.85f;
     if (bHiDef)
         fSafeArea = 0.9f;
+
     U32 screenWidth = videoMode.width;
     U32 screenHeight = videoMode.height;
     U32 safeX = screenWidth * fSafeArea;
     U32 safeY = screenHeight * fSafeArea;
     U32 xMargin = (screenWidth - safeX) / 2;
     U32 yMargin = (screenHeight - safeY) / 2;
-
     S32 top = yMargin;
     S32 bottom = screenHeight - yMargin;
     S32 left = xMargin;
@@ -471,8 +471,8 @@ void xScrFXFullScreenGlareRender()
         xVec3 glareDir;
         xVec3Normalize(&glareDir, &sFullScreenGlareDir);
         F32 dp = glareDir.dot(v);
-
         F32 d = dp;
+
         d = d + 0.5f;
         d = d * (d * xsqr(d));
         d *= sFullScreenGlareIntensity;
@@ -528,8 +528,8 @@ void xScrFXGlareRender(const xMat4x3& mat)
             glareDir.z = g->pos.z - mat.pos.z;
             xVec3Normalize(&glareDir, &glareDir);
             F32 dot = glareDir.dot(v);
-
             F32 val = (1.0f + dot) / 2.0f;
+
             val = val * (val * xsqr(val));
 
 #if IN_JUL19

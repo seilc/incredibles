@@ -511,10 +511,10 @@ static U32 iModelTagUserData(xModelTag* tag, const RpAtomic* model, F32 x, F32 y
         memset(tag, 0, sizeof(xModelTag));
         return 0;
     }
+
     F32 distSqr, closeDistSqr = 1000000000.0f;
     S32 numTags, t;
     xModelTag* tagList;
-
     numTags = *(S32*)array->data;
     tagList = (xModelTag*)((S32*)array->data + 1);
 

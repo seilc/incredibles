@@ -155,8 +155,8 @@ void xFX_SceneEnter(RpWorld* world)
         const xSurface* sp = zSurfaceGetSurface(i);
         zSurfaceProps* pp = (zSurfaceProps*)sp->moprops;
         if (!pp || !pp->asset) continue;
-        zSurfMatFX* fxp = &pp->asset->matfx;
 
+        zSurfMatFX* fxp = &pp->asset->matfx;
         if (fxp->flags) {
             if (fxp->flags == 0x10)
                 fxp->flags |= 0x1;

@@ -280,11 +280,11 @@ void zHangable_Update(F32 dt)
             xVec3 relVel;
             xVec3Sub(&relVel, &hangObj->vel, &hangObj->objVel);
             F32 velSq = xVec3Length2(&relVel);
-
             F32 kinetic = 0.5f * velSq;
             F32 potential = height * asset->offGravity;
             F32 total = kinetic + potential;
             F32 reqTotal = asset->offGravity * (1.0f - icos(minArcRadians));
+
             if (total < reqTotal) {
                 xVec3 velAddDir;
                 xVec3Cross(&velAddDir, &hangObj->rotAxis, &hangDisp);

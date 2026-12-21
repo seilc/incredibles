@@ -233,9 +233,9 @@ bool blink_text_motive_update(widget& w, motive& m, F32 dt)
 
     F32 percent_done = m.current_blink_time / m.time_to_blink;
     percent_done = CLAMP(percent_done, 0.0f, 1.0f);
+
     F32 curr_blink_period = percent_done * m.end_blink_period + (1.0f - percent_done) * m.start_blink_period;
     F32 on_time = 0.5f * curr_blink_period;
-
     if (m.period_blink_time > on_time + m.fade_blink_time) {
         curr_color = m.off_blink_color;
     } else if (m.period_blink_time > on_time) {

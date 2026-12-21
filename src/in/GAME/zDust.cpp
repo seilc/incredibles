@@ -520,8 +520,8 @@ void zDustRingEmitter::kickup(const xVec3& center, F32 force, F32 dt)
 
                 F32 rr = 1.0f - (1.0f / 65535.0f) * (rval >> 16);
                 rr *= rr;
-                F32 rand_radius = radius_delta * rr + radius_min;
 
+                F32 rand_radius = radius_delta * rr + radius_min;
                 p->loc.x = rand_radius * dx + cx;
                 p->loc.y = cy;
                 p->loc.z = rand_radius * dz + cz;

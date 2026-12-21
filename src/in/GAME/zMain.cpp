@@ -1368,8 +1368,8 @@ void zMainShowProgressBar(S32 percentage)
     const char* loadingText = xTextFindString("UI TXT LOADING");
     if (!loadingText || !*loadingText)
         loadingText = "Loading";
-    S32 spotToInsertColor = textstrlen(loadingText) * percentageDone / 100;
 
+    S32 spotToInsertColor = textstrlen(loadingText) * percentageDone / 100;
     if (spotToInsertColor < 0)
         spotToInsertColor = 0;
     if (spotToInsertColor > textstrlen(loadingText))

@@ -84,9 +84,9 @@ void xIMRender(xIMLockContext& context, const xMat4x3* mat)
     const xColor* color = context.color;
 
     RwIm3DVertex* vert_buffer = (RwIm3DVertex*)xMEMPUSHTEMP(verts_size * sizeof(RwIm3DVertex));
-
     RwIm3DVertex* vert = vert_buffer;
     RwIm3DVertex* end_vert = vert + verts_size;
+
     for (; vert != end_vert; color++, pos++, uv++, vert++) {
         RwIm3DVertexSetPos(vert, pos->x, pos->y, pos->z);
         RwIm3DVertexSetUV(vert, uv->x, uv->y);

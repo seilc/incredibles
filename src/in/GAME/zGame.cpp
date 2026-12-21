@@ -1282,8 +1282,8 @@ void zGameDemoText(F32 fTime)
     xColor color = { 0xFF, 0xFF, 0x00, alpha };
     xColor dropcolor = { 0x52, 0x00, 0x8B, alpha };
     basic_rect<F32> bounds = { 0.0f, 0.25f, 1.0f, 1.0f };
-
     static xtextbox tb = xtextbox::create(xfont::create(0, NSCREENX(27.0f), NSCREENY(32.0f), 0.0f, color, bounds, dropcolor, -3.0f, 3.0f), bounds);
+
 
     tb.font.color = color;
     tb.font.shadowColor = dropcolor;

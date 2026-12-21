@@ -282,8 +282,8 @@ void xModelBucket_SetMaterialFX(RpAtomic* model, xModelPipe& pipe)
 
             RpMatFXAtomicEnableEffects(model);
             RpGeometry* geom = RpAtomicGetGeometry(model);
-
             bool skinned = RpSkinGeometryGetSkin(geom) != NULL;
+
             if (skinned) {
                 RpSkinAtomicSetType(model, rpSKINTYPEMATFX);
             }

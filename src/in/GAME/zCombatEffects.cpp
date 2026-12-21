@@ -855,9 +855,9 @@ void emit_decal(const decal_data& decal, const xVec3& loc, const xVec3& dir)
 {
     if (decal.emitter >= MAX_DECAL_EMITTERS) return;
     xDecalEmitter& emitter = decal_emitters[decal.emitter].emitter;
-
     S32 first = range_limit<S32>(decal.first, 0, emitter.texture_units());
     S32 last = range_limit<S32>(decal.last, 0, emitter.texture_units());
+
     if (first >= last) return;
     S32 which = first + (xrand_RandomInt32() >> 13) % (last - first);
 

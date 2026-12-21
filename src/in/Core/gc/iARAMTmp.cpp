@@ -166,8 +166,8 @@ U32 iARAMTmpBegin(U32 type, U32 max, bool doTRCCheck)
         OSReport("block %08X - %08X (%6.0f KB)\n", bp->base, bp->base + bp->size - 1, bp->size / 1024.0f);
 #endif
         total += bp->size;
-        S32 size = OSRoundUp32B(bp->size);
 
+        S32 size = OSRoundUp32B(bp->size);
         bp->aram = iSystemARAMAlloc(size);
 
         DCFlushRange((void*)bp->base, size);

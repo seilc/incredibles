@@ -26,10 +26,10 @@ S32 NURBS::find_span(F32 u)
 {
     if (u == knot[n + 1])
         return n;
+
     S32 low = p;
     S32 high = n + 1;
     S32 mid = (low + high) / 2;
-
     while (u < knot[mid] || u >= knot[mid + 1]) {
         if (u < knot[mid]) {
 #if !IN_JUL19
