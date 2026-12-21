@@ -1307,7 +1307,7 @@ static S32 iSG_curKosher(CARDStat* stat, CARDFileInfo* finf)
                 strcpy((char*)game_name, "Die Unglaublichen");
             else if (xSTGetLocalizationEnum() == eRegionJP) {
                 U8 mister[32] = "Mr.";
-                U8 incredibles_sjis[32] = "\x83\x43\x83\x93\x83\x4E\x83\x8C\x83\x66\x83\x42\x83\x75\x83\x8B";
+                U8 incredibles_sjis[32] = "インクレディブル";
                 strtosjis(mister, game_name);
                 strcpy((char*)&game_name[6], (char*)incredibles_sjis);
             } else
@@ -1468,7 +1468,7 @@ static char* iSG_bfr_icondata(char* buffer, CARDStat*, char* label, S32 sectsize
         strcpy((char*)game_name, "Die Unglaublichen");
     else if (xSTGetLocalizationEnum() == eRegionJP) {
         U8 mister[32] = "Mr.";
-        U8 incredibles_sjis[32] = "\x83\x43\x83\x93\x83\x4E\x83\x8C\x83\x66\x83\x42\x83\x75\x83\x8B";
+        U8 incredibles_sjis[32] = "インクレディブル";
         strtosjis(mister, game_name);
         strcpy((char*)&game_name[6], (char*)incredibles_sjis);
     } else
