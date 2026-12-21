@@ -205,7 +205,6 @@ class SparkParticleSystem : public ParticleSystem
         if (!texture) {
             return;
         }
-
         batch_system.context = this;
         batch_system.update = update;
         batch_system.order_group = 'HOBO';

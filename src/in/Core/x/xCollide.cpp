@@ -1625,7 +1625,6 @@ void xBoxForModelLocal(xBox& o, const xModelInstance* m, bool childModels)
             } else {
                 idx = 0;
             }
-
             for (; idx < geom->numVertices; idx++) {
                 iBoxBoundVec(&o, &o, (xVec3*)&mtgt->verts[idx]);
             }

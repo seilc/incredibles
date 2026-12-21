@@ -86,7 +86,6 @@ inline void xVec3Cross(xVec3* o, const xVec3* a, const xVec3* b)
 {
     v3cross(o->, a->, b->);
 }
-
 inline void xVec3Cross(xVec3& o, const xVec3& a, const xVec3& b)
 {
     v3cross(o., a., b.);
