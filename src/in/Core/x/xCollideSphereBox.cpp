@@ -217,8 +217,8 @@ namespace {
     }
 
     template <S32 A>
-
     bool check_moving_away(const xVec3& dir);
+
     template <> inline bool check_moving_away<0>(const xVec3& dir) { return dir.y >= -0.0001f; }
 
     template <> inline bool check_moving_away<3>(const xVec3& dir) { return dir.y <= 0.0001f; }
