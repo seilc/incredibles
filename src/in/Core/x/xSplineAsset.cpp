@@ -50,6 +50,7 @@ S32 NURBS::find_span(F32 u)
 
     return mid;
 }
+
 void NURBS::find_basis_functions(F32 u, S32 i, F32* N)
 {
     N[0] = 1.0f;

@@ -141,6 +141,7 @@ struct zSmashRingEmitter::activity_data
     F32 alpha1_start;
     F32 dalpha1;
 };
+
 module_type::module_type(S32 rings_max, S32 ring_emitters_max, bool tweak_alloc)
     : rings_max(rings_max), ring_emitters_max(ring_emitters_max), emitter_ids_max(ring_emitters_max)
 {

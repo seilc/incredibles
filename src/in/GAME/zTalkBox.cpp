@@ -155,6 +155,7 @@ struct sound_context
     U8 anim;
     U8 pad[3];
 };
+
 struct teleport_context
 {
     bool use_loc;
@@ -162,15 +163,18 @@ struct teleport_context
     xVec3 loc;
     F32 yaw;
 };
+
 struct TriggerPadsContext
 {
     U32 triggerPadTalkBoxID;
     U8 triggerPads;
 };
+
 class state_type
 {
 public:
     state_enum type;
+
     state_type(state_enum type) : type(type) {}
     virtual void start() {}
     virtual void stop() {}

@@ -219,6 +219,7 @@ struct PointTarget
     U8 priority;
     bool lobAtMe;
 };
+
 RunningThrow* runningThrows;
 PointTarget* addedTargets;
 U32 addedTargetsCount;

@@ -93,6 +93,7 @@ struct zParticleLocator::activity_data
 };
 
 namespace {
+
     zParticleLocator::activity_data* activities;
     S32 activities_used;
 
