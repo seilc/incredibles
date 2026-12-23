@@ -11,8 +11,7 @@
 
 namespace
 {
-    const xFXRibbon::curve_node ribbon_curve[2] =
-    {
+    const xFXRibbon::curve_node ribbon_curve[2] = {
         { 0.0f, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f },
         { 1.0f, { 0xFF, 0xFF, 0xFF, 0xFF }, 1.0f }
     };
@@ -120,6 +119,7 @@ void EnergyStream::setup()
     default_config.target_velocity = 10.0f;
     default_config.velocity_blend_k = 10.0f;
     default_config.change_distance = 1.0f;
+
     add_tweaks("FX|", &default_config);
 }
 
@@ -238,7 +238,8 @@ void EnergyStream::update_ribbon(F32 dt)
             F32 u = (F32)count / ribbon->size();
             i->loc = spline->evaluate(u);
             i->norm = globals.cam->mat.right;
-            i->scale = ribbon_size[(count + ribbon_size_start) % cfg->ribbon_segments];
+            S32 s = (count + ribbon_size_start) % cfg->ribbon_segments;
+            i->scale = ribbon_size[s];
             i->alpha = cfg->alpha;
         }
     }
