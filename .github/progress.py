@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print a Discord message (JSON payload) with each version's Game progress, from objdiff reports.
+"""Print a Discord message (JSON payload) with the game's progress, from objdiff reports.
 This file is the same in every game's repo. The game's own facts are in progress.json beside it.
 
 Usage:
@@ -17,11 +17,16 @@ The message starts with one line for all versions together. It shows:
 - the Game files complete, over the Game files, each version's copy of a file counted, as its code is
 - the change in each since PREV_DIR, when it moved and every version has a PREV_DIR report
 - a 🎉 when the percentage passed a multiple of 10% since PREV_DIR
-The second line lists each version's percentage, the names in bold, with its change since PREV_DIR when it moved.
-A version takes a 🎉 only when it reached 100% since PREV_DIR, as the versions mostly pass the other multiples of 10% together.
+The second line lists each platform's percentage, the names in bold.
+Its change since PREV_DIR follows when it moved and every version of the platform has a PREV_DIR report.
+A platform is the part of a version's name before the "_", its versions summed (PS2_AUG10 and PS2_AUG05 are PS2).
+A version without a "_" gets its own percentage.
+A platform takes a 🎉 only when it reached 100% since PREV_DIR.
+treemap.py shows each version's own percentage and change.
 
 With PREV_DIR, the Game files whose match changed come next. A file not yet complete also lists its changed functions.
 A file's line shows its change in the first version that has one, and names the versions when not all of them changed.
+A platform whose versions all changed is named instead of them.
 Newly matched files come first, then rising ones, then falling ones, each group sorted by bytes changed, biggest first.
 More than COLLAPSE functions of one file now at 100.00% become one count line.
 
@@ -143,7 +148,13 @@ def pct(m, key, total):
 def summed(loaded):
     """The code and the files of load()'s results summed, each version's copy of a file counted as its bytes are."""
     return {key: sum(m.get(key, 0) for m, _ in loaded)
-            for key in ("fuzzy_code", "total_code", "matched_files", "total_files")}
+            for key in ("fuzzy_code", "matched_code", "total_code", "matched_files", "total_files")}
+
+
+def summed_rows(rows):
+    """summed() of main()'s rows, now and in PREV_DIR, the latter None unless every row has a PREV_DIR report."""
+    prev = summed([prev for _, _, prev in rows]) if all(prev for _, _, prev in rows) else None
+    return summed([cur for _, cur, _ in rows]), prev
 
 
 def pct_change(cur, prev):
@@ -247,21 +258,23 @@ def main():
     if not changed and not changes:
         return
 
-    versions = []
-    for ver, (cur, _), prev in rows:
-        cur_pct, moved, _, _ = pct_change(cur, prev and prev[0])
-        done = prev and 0 < cur.get("total_code", 0) == cur.get("matched_code") \
-            and prev[0].get("matched_code") != prev[0].get("total_code")
-        versions.append(f"**{ver}** {cur_pct:.2f}%" + (f" ({moved:+.2f}%)" if moved is not None else "")
+    platforms = {}
+    for row in rows:
+        platforms.setdefault(row[0].split("_")[0], []).append(row)
+    percents = []
+    for platform, group in platforms.items():
+        cur, prev = summed_rows(group)
+        cur_pct, moved, _, _ = pct_change(cur, prev)
+        done = prev and 0 < cur["total_code"] == cur["matched_code"] and prev["matched_code"] != prev["total_code"]
+        percents.append(f"**{platform}** {cur_pct:.2f}%" + (f" ({moved:+.2f}%)" if moved is not None else "")
                         + (" 🎉" if done else ""))
-    cur = summed([loaded for _, loaded, _ in rows])
-    prev = summed([prev for _, _, prev in rows]) if all(prev for _, _, prev in rows) else None
+    cur, prev = summed_rows(rows)
     cur_pct, moved, gained, party = pct_change(cur, prev)
     stats = f"{cur['fuzzy_code']:,} / {cur['total_code']:,}"
     stats = f"({moved:+.2f}% {gained:+,}), {stats}" if moved is not None else stats
     files = cur["matched_files"] - prev["matched_files"] if prev else 0
     stats += f" · {cur['matched_files']:,} / {cur['total_files']:,} files" + (f" ({files:+})" if files else "")
-    lines = [f"{GAME} is **{cur_pct:.2f}%** decompiled{party or '.'} `{stats}`", " · ".join(versions)]
+    lines = [f"{GAME} is **{cur_pct:.2f}%** decompiled{party or '.'} `{stats}`", " · ".join(percents)]
 
     vers = [ver for ver, _, prev in rows if prev]
     items = []
@@ -269,7 +282,11 @@ def main():
         rank, gained, line, funcs = per_ver[0][1]  # the first version in VERSIONS order with the change
         builds = [ver for ver, _ in per_ver]
         if builds != vers:
-            line += f" ({', '.join(ABBREVS.get(b, b) for b in builds)})"
+            names = []
+            for platform, group in platforms.items():
+                vers_changed = [ver for ver, _, _ in group if ver in builds]
+                names += [platform] if len(vers_changed) == len(group) else vers_changed
+            line += f" ({', '.join(ABBREVS.get(name, name) for name in names)})"
         items.append((rank, -abs(gained), line.lower(), [line] + funcs))
     groups = [group for *_, group in sorted(items)]
     if not groups:
