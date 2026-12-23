@@ -3,8 +3,8 @@
 
 #include "xHierarchyBound.h"
 #include "xString.h"
-#include "xstransvc.h"
 #include "xutil.h"
+#include "xstransvc.h"
 #include "zAnimCache.h"
 #include "zCombat.h"
 

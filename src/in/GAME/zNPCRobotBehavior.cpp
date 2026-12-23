@@ -5,6 +5,7 @@
 #include "xGlobals.h"
 #include "zMain.h"
 #include "xEvent.h"
+#include "zPlayer.h"
 #include "zThrowableSystem.h"
 #include "zshell.h"
 #include "zNPCBotLeap.h"

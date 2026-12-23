@@ -1,6 +1,7 @@
 #ifndef XBEHAVEMGR_H
 #define XBEHAVEMGR_H
 
+#include "xBase.h"
 #include "xFactory.h"
 
 template <class T> struct xListItem

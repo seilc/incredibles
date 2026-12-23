@@ -1,6 +1,7 @@
 #ifndef ZNPCBOSSOMNIDROID10_H
 #define ZNPCBOSSOMNIDROID10_H
 
+#include "xGrid.h"
 #include "zBase.h"
 #include "zCombatEffects.h"
 #include "zIncrediSlam.h"

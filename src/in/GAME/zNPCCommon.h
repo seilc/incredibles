@@ -1,6 +1,7 @@
 #ifndef ZNPCCOMMON_H
 #define ZNPCCOMMON_H
 
+#include "zCombat.h"
 #include "zNPC.h"
 #include "zNPCGroup.h"
 #include "zNPCNavigation.h"

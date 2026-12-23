@@ -15,6 +15,7 @@
 #include "xScrFx.h"
 #include "xSndMgr.h"
 #include "xstransvc.h"
+#include "xSurface.h"
 #if IN_JUL19
 #include "zBomb.h"
 #endif

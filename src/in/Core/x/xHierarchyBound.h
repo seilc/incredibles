@@ -3,6 +3,8 @@
 
 #include "xMath3.h"
 
+#include <string.h>
+
 struct xSweptSphere;
 
 struct xHierarchyNode

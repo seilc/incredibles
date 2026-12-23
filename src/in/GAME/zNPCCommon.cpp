@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "zNPCCommon.h"
 
+#include "xOneLinerManager.h"
 #include "zScene.h"
 #include "zCombatSystem.h"
 #include "zGlobals.h"

@@ -8,6 +8,7 @@
 #include "xGlobals.h"
 #include "xPad.h"
 #include "xstransvc.h"
+#include "xString.h"
 #include "xSubTitles.h"
 #include "xTRC.h"
 #include "iARAMTmp.h"

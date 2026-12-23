@@ -3,8 +3,9 @@
 
 #include "xCollide.h"
 #include "xQuickCull.h"
-#include "xJSP.h"
 
+struct xJSPHeader;
+struct xClumpCollBSPTriangle;
 struct RpCollTree;
 struct xBound;
 struct xEnv;
@@ -111,6 +112,24 @@ struct xSweptSphere
         contactInWorldSpace = false;
     }
 #endif
+};
+
+struct SphereCollisionResults
+{
+    xVec3 tested_dir;
+    F32 dist;
+    S32 collisionFlags;
+    xVec3 contact;
+    xVec3 normal;
+    F32 colliding_sphere_raidus;
+    U32 oid;
+    void* optr;
+    xModelInstance* mptr;
+    xJSPHeader* jsp;
+    xClumpCollBSPTriangle* bspTriangle;
+    xCollideSphereHitType hit_triangle_type;
+    xPlane tri_plane;
+    S32 sphere_index;
 };
 
 struct xCollideLineSegment

@@ -5,14 +5,14 @@
 #include "xPad.h"
 #include "xUpdateCull.h"
 #include "iFog.h"
+#include "iSnd.h"
 #include "iTime.h"
-
-#include "zPlayer.h"
-#include "zScene.h"
 
 #include <rwcore.h>
 #include <rpworld.h>
 
+struct zScene;
+struct zPlayer;
 struct xCamGroup;
 struct xCamScreen;
 

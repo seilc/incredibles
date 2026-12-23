@@ -9,6 +9,7 @@
 #include "xMath.h"
 #include "xSplineAsset.h"
 #include "xstransvc.h"
+#include "xSurface.h"
 #include "zAssetTypes.h"
 #include "zBomb.h"
 #include "zDashPlayer.h"

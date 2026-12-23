@@ -4,8 +4,10 @@
 #include "xBase.h"
 #include "xEntAsset.h"
 #include "xCollide.h"
-#include "xGrid.h"
+#include "xGridBound.h"
 #include "xBound.h"
+#include "xShadowSimple.h"
+#include "xScene.h"
 
 struct xEnt;
 struct xScene;

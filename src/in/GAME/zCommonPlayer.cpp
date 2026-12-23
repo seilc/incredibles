@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "zCommonPlayer.h"
 
+#include "xSurface.h"
 #include "zAnimCache.h"
 #include "zCam.h"
 #include "zCamPlayer.h"

@@ -22,6 +22,7 @@
 #include "zGrid.h"
 #include "iCamera.h"
 #include "iModel.h"
+#include "zScene.h"
 
 #include "decomp.h"
 

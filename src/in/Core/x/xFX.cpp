@@ -15,6 +15,7 @@
 #include "iFX.h"
 #include "zFX.h"
 #include "zRenderState.h"
+#include "zScene.h"
 #include "zSurface.h"
 
 #include "decomp.h"

@@ -13,6 +13,7 @@
 #include "xSndMgr.h"
 #include "xSplineAsset.h"
 #include "xString.h"
+#include "xSurface.h"
 #include "zBomb.h"
 #include "zCam.h"
 #include "zCombatCombo.h"

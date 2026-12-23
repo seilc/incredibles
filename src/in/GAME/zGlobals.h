@@ -3,8 +3,10 @@
 
 #include "xGlobals.h"
 #include "xSndMgr.h"
-#include "zCutsceneMgr.h"
+#include "zPlayer.h"
+#include "zScene.h"
 
+struct zCutsceneMgr;
 struct zGrapplePoint;
 struct zAssetPickupTable;
 

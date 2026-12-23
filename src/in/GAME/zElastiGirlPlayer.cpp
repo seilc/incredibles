@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "zElastiGirlPlayer.h"
 
+#include "xCollideSweptSphere.h"
 #include "zGlobals.h"
 #include "zHashes.h"
 #include "zIncrediSlam.h"

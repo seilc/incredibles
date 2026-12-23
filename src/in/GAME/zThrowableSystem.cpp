@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "zThrowableSystem.h"
 
+#include "xSurface.h"
 #include "xutil.h"
 #include "xBound.h"
 #include "xClumpColl.h"

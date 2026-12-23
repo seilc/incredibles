@@ -1,14 +1,15 @@
 #ifndef ZPLAYER_H
 #define ZPLAYER_H
 
+#include "xSndMgr.h"
 #include "zEnt.h"
 #include "zInteraction.h"
 #include "xShadowSimple.h"
 #include "xEntDrive.h"
 #include "zCombat.h"
-#include "xOneLinerManager.h"
 #include "xModelBlur.h"
 
+class xOneLinerManager;
 struct zPlayer;
 struct zSlideCam;
 struct xJSPHeader;

@@ -12,6 +12,7 @@
 #include "xstransvc.h"
 #include "zGlobals.h"
 #include "zNPCMelee.h"
+#include "zShrapnel.h"
 #include "zShrapnelAsset.h"
 
 #include <new>

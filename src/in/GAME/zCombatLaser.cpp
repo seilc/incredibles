@@ -12,6 +12,7 @@
 #include "xScrPulseGlare.h"
 #include "xSndMgr.h"
 #include "xstransvc.h"
+#include "xSurface.h"
 #include "zBase.h"
 #include "zBulletMarkAsset.h"
 #include "zCombat.h"

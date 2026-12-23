@@ -1,14 +1,13 @@
 #ifndef XGRID_H
 #define XGRID_H
 
-#include "types.h"
+#include "xGridBound.h"
 
 struct xEnt;
 struct xQCData;
 struct xBound;
 struct xBox;
 struct xVec3;
-struct xGridBound;
 
 struct xGrid
 {
@@ -28,20 +27,6 @@ struct xGrid
     xGridBound** cells;
     xGridBound* other;
     S32 iter_active;
-};
-
-struct xGridBound
-{
-    void* data;
-    U16 gx;
-    U16 gz;
-    U8 oversize;
-    bool deleted;
-    U8 gpad;
-    U8 pad;
-    xGrid* grid;
-    xGridBound** head;
-    xGridBound* next;
 };
 
 struct xGridIterator

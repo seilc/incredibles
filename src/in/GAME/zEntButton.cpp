@@ -2,7 +2,6 @@
 #include "zEntButton.h"
 
 #include "xEvent.h"
-#include "xFont.h"
 #include "xFX.h"
 #include "xstransvc.h"
 #include "xString.h"
@@ -14,7 +13,7 @@
 #include "zMain.h"
 #include "zPlayer.h"
 #include "zScene.h"
-#include "zShrapnel.h"
+#include "zShrapnelAsset.h"
 
 static F32 sRedMultiplier = 1.0f;
 static F32 sGreenMultiplier = 1.0f;

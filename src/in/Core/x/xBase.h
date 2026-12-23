@@ -3,8 +3,8 @@
 
 #include "xBaseAsset.h"
 #include "xLinkAsset.h"
-#include "xserializer.h"
 
+struct xSerial;
 struct xBase;
 
 typedef void(*xBaseEventCallback)(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID); // GUESSED NAME

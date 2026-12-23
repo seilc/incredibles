@@ -2,6 +2,7 @@
 #include "xModel.h"
 
 #include "xGlobals.h"
+#include "xLightKit.h"
 #include "xMath.h"
 #include "xMath2.h"
 #include "xModelAsset.h"

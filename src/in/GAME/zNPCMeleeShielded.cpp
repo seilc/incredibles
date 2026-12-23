@@ -10,6 +10,7 @@
 #include "zMain.h"
 #include "zNPCWeapon.h"
 #include "zParticleFXCommon.h"
+#include "zPlayer.h"
 #include "zShrapnelAsset.h"
 
 #include <string.h>

@@ -6,6 +6,7 @@
 #include "xSndMgr.h"
 #include "xEvent.h"
 #include "xRand.h"
+#include "zScene.h"
 
 static void xSoundFXPlay(xSoundFX* sfx);
 static void xSoundFXStop(xSoundFX* sfx);

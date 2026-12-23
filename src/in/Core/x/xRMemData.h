@@ -1,10 +1,10 @@
 #ifndef XRMEMDATA_H
 #define XRMEMDATA_H
 
-#include "xBase.h"
-
 #include <stddef.h>
 #include <new>
+
+struct xBase;
 
 // RyzMemGrow::flg_grow
 #define RMEM_GROW_ENABLED (1<<0)

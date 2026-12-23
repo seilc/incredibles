@@ -1,5 +1,6 @@
 #include "xCommon.h"
 #include "zCineFXShared.h"
+#include "zGlobals.h"
 
 void zCinFX_CycleOnce_Upd(const zCutsceneMgr*, NCINEntry* fxrec, S32 killit)
 {

@@ -1,6 +1,8 @@
 #include "xCommon.h"
 #include "zPlayer.h"
 
+#include "xOneLinerManager.h"
+#include "xSurface.h"
 #include "zPlayerBase.h"
 #include "xEvent.h"
 #include "zGlobals.h"

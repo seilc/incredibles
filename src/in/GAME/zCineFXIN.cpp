@@ -9,6 +9,7 @@
 #include "xstransvc.h"
 #include "zCineFX.h"
 #include "zCineFXShared.h"
+#include "zCutsceneMgr.h"
 #include "zExplosion.h"
 #include "zFrozoneIce.h"
 #include "zGlobals.h"

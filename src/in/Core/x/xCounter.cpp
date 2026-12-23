@@ -5,6 +5,7 @@
 #include "xEvent.h"
 #include "xFont.h"
 #include "xScene.h"
+#include "xserializer.h"
 #include "zBase.h"
 
 namespace

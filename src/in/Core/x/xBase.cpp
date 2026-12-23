@@ -1,5 +1,6 @@
 #include "xCommon.h"
 #include "xBase.h"
+#include "xserializer.h"
 
 void xBaseInit(xBase* xb, const xBaseAsset* asset)
 {

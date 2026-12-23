@@ -10,6 +10,8 @@
 #include "zBomb.h"
 #include "zEnt.h"
 #include "zMain.h"
+#include "zPlayer.h"
+#include "zScene.h"
 #include "zShrapnel.h"
 
 #include <string.h>

@@ -4,6 +4,7 @@
 #include "xEvent.h"
 #include "xFXHighDynamicRange.h"
 #include "xMath.h"
+#include "xOneLinerManager.h"
 #include "xRand.h"
 #include "xstransvc.h"
 #include "zCommonPlayer.h"

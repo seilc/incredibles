@@ -13,6 +13,7 @@
 #include "xSndMgr.h"
 #include "xstransvc.h"
 #include "xString.h"
+#include "xSurface.h"
 #include "xutil.h"
 #include "zBomb.h"
 #include "zGlobals.h"

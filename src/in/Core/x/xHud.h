@@ -2,6 +2,7 @@
 #define XHUD_H
 
 #include "xBase.h"
+#include "xFont.h"
 #include "xDynAsset.h"
 #include "xModel.h"
 #include "xColor.h"

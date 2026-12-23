@@ -4,6 +4,7 @@
 #include "xEvent.h"
 #include "xFX.h"
 #include "xMarkerAsset.h"
+#include "xSurface.h"
 #include "zOtherAsset.h"
 #include "xstransvc.h"
 #include "zNPCBotLeap.h"

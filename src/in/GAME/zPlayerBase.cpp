@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "zPlayerBase.h"
 
+#include "zCutsceneMgr.h"
 #include "zPlayer.h"
 #include "zGlobals.h"
 #include "zMain.h"

@@ -5,11 +5,11 @@
 #include "xMath3.h"
 #include "zHitParameters.h"
 #include "xHierarchyBound.h"
-#include "zShrapnel.h"
 #include "zAnimCache.h"
 #include "zCombatEffects.h"
 #include "xSkyDome.h"
 
+struct zShrapnelAsset;
 struct xEnv;
 struct xSurface;
 struct xSweptSphere;

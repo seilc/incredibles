@@ -4,11 +4,11 @@
 #include "iModel.h"
 #include "xAnim.h"
 #include "xModelBucket.h"
-#include "xSurface.h"
 
 #include <rwcore.h>
 #include <rpworld.h>
 
+struct xSurface;
 struct xModelPool;
 struct xSphere;
 struct xLightKit;

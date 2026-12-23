@@ -3,6 +3,7 @@
 
 #include "xCam.h"
 #include "xGlobals.h"
+#include "xLightKit.h"
 #include "xMath.h"
 #include "xModel.h"
 #include "xModelBucket.h"

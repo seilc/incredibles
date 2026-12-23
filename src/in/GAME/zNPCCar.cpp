@@ -12,6 +12,7 @@
 #include "xSndMgr.h"
 #include "xstransvc.h"
 #include "xString.h"
+#include "xutil.h"
 #include "zCombat.h"
 #include "zDashPlayer.h"
 #include "zGrid.h"

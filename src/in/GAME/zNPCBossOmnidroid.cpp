@@ -19,6 +19,7 @@
 #include "zCam.h"
 #include "zCamPlayer.h"
 #include "zCommonPlayer.h"
+#include "zCutsceneMgr.h"
 #include "zEntSimpleObj.h"
 #include "zFire.h"
 #include "zGlobals.h"

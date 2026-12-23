@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "zVioletPlayer.h"
 
+#include "xOneLinerManager.h"
 #include "zCheat.h"
 #include "zCombatSystem.h"
 #include "zDuplicator.h"

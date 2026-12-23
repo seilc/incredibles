@@ -10,6 +10,7 @@
 #include "zMain.h"
 #include "zPlayer.h"
 #include "zshell.h"
+#include "zShrapnel.h"
 #include "zSplash.h"
 
 namespace zNPC

@@ -10,6 +10,7 @@
 #include "xPtankPool.h"
 #include "xRand.h"
 #include "xstransvc.h"
+#include "xutil.h"
 #include "zBomb.h"
 #include "zFXEnergySystem.h"
 #include "zHudBossMeter.h"

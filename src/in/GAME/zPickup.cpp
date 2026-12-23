@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "zPickup.h"
 
+#include "xOneLinerManager.h"
 #include "zGlobals.h"
 #include "zMain.h"
 #include "zPlayer.h"

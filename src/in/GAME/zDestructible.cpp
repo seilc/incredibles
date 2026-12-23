@@ -8,6 +8,7 @@
 #include "xGlobals.h"
 #include "xModel.h"
 #include "xModelPipe.h"
+#include "xOneLinerManager.h"
 #include "xQuickCull.h"
 #include "xRand.h"
 #include "xRumbleEmitter.h"
