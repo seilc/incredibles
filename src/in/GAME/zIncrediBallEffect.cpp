@@ -33,7 +33,8 @@ namespace {
 
     using namespace tweak;
 
-    struct {
+    struct
+    {
         xVec3* verts;
         S32 verts_size;
         U16* strip_indices;

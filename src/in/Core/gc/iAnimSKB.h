@@ -3,7 +3,8 @@
 
 #include "xMath3.h"
 
-struct iAnimSKBHeader {
+struct iAnimSKBHeader
+{
     U32 Magic;
     void* ExtractedData;
     U16 BoneCount;
@@ -12,7 +13,8 @@ struct iAnimSKBHeader {
     F32 Scale[3];
 };
 
-struct iAnimSKBKey {
+struct iAnimSKBKey
+{
     U16 TimeIndex;
     S16 Quat[4];
     S16 Tran[3];
