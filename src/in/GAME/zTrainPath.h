@@ -1,11 +1,12 @@
 #ifndef ZTRAINPATH_H
 #define ZTRAINPATH_H
 
+#include "xBase.h"
 #include "xDynAsset.h"
 #include "zTrainPathJunctionAsset.h"
 #include "xSplineAsset.h"
 
-struct zTrainPathJunction : xBase
+class zTrainPathJunction : public xBase
 {
     zTrainPathJunctionAsset* junct_asset;
     x::NURBS* in_spline;
@@ -16,6 +17,7 @@ struct zTrainPathJunction : xBase
 
     static zTrainPathJunction* all_junctions;
 
+public:
     static void AddJunction(zTrainPathJunction* junction);
     static void InitDone();
     static zTrainPathJunction* GetPathEnd(x::NURBS* curve, bool along_increasing_u);

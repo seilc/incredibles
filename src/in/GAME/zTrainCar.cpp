@@ -77,11 +77,11 @@ S32 zTrainCar::spark_particle_batch_id = -1;
 
 zFollowPath::segment* zFollowPath::segment::Alloc(segment*& free_segments)
 {
-    segment* seg;
+    segment* seg = NULL;
 
     if (free_segments) {
         seg = free_segments;
-        free_segments = seg->next;
+        free_segments = free_segments->next;
     } else {
         seg = (segment*)xMEMALLOC(sizeof(segment), 0);
     }
@@ -222,6 +222,7 @@ void IntersectLineWithCircle(const xVec3& line_origin, const xVec3& line_dir, co
     F32 b = 2.0f * line_origin.dot(line_dir) - 2.0f * circle_center.dot(line_dir);
     F32 c = line_origin.length2() - 2.0f * line_origin.dot(circle_center) + circle_center.length2() -
             circle_radius_squ;
+
     F32 under_sqrt_term = b * b - 4.0f * a * c;
 
     if (under_sqrt_term < 0.0f) {
@@ -250,6 +251,7 @@ void zPathWalker::FindPoint(const xVec3& from_point, F32 distance, xVec3& found_
 
         xVec3 to_next_pos;
         xVec3Sub(to_next_pos, segment->next->pos, from_point);
+
         F32 to_next_squ = to_next_pos.length2();
 
         if (to_next_squ < dist_squ) {
@@ -261,8 +263,8 @@ void zPathWalker::FindPoint(const xVec3& from_point, F32 distance, xVec3& found_
         if (segment->curve) {
             F32 intersect_u;
 
-            if (segment->curve->circle_intersect(intersect_u, found_pos, last_used_u, segment->back_u, from_point,
-                                                 distance) == 1) {
+            if (segment->curve->circle_intersect(intersect_u, found_pos, last_used_u,
+                                                 segment->back_u, from_point, distance) == 1) {
                 last_used_u = intersect_u;
             } else {
                 return;
@@ -533,14 +535,14 @@ void zTrainCar::Update(xScene* scene, F32 dt)
     zTrainCar* front = GetLeadCar();
 
     if (train_asset->have_sparks == 1 && have_positions == true) {
-        UpdateSparks(dt, prev_front_axle_pos, front_axle_pos, frame->mat.right, train_asset->axle_width,
-                     leftover_sparks[0], front->front_car->velocity);
-        UpdateSparks(dt, prev_front_axle_pos, front_axle_pos, frame->mat.right, -train_asset->axle_width,
-                     leftover_sparks[1], front->front_car->velocity);
-        UpdateSparks(dt, prev_rear_axle_pos, rear_axle_pos, frame->mat.right, train_asset->axle_width,
-                     leftover_sparks[2], front->front_car->velocity);
-        UpdateSparks(dt, prev_rear_axle_pos, rear_axle_pos, frame->mat.right, -train_asset->axle_width,
-                     leftover_sparks[3], front->front_car->velocity);
+        UpdateSparks(dt, prev_front_axle_pos, front_axle_pos, frame->mat.right,
+                     train_asset->axle_width, leftover_sparks[0], front->front_car->velocity);
+        UpdateSparks(dt, prev_front_axle_pos, front_axle_pos, frame->mat.right,
+                     -train_asset->axle_width, leftover_sparks[1], front->front_car->velocity);
+        UpdateSparks(dt, prev_rear_axle_pos, rear_axle_pos, frame->mat.right,
+                     train_asset->axle_width, leftover_sparks[2], front->front_car->velocity);
+        UpdateSparks(dt, prev_rear_axle_pos, rear_axle_pos, frame->mat.right,
+                     -train_asset->axle_width, leftover_sparks[3], front->front_car->velocity);
     }
 
     have_positions = true;
@@ -649,8 +651,8 @@ void zTrainCar::FrontCarUpdateFrontAxle(F32 dt, xVec3& front_axle_pos)
                 F32 end = front_car->current_path->end();
 
                 if (new_u > end) {
-                    front_car->follow_path->ExtendSameCurve(end, front_axle_pos, front_car->spline_dir,
-                                                            front_car->spline_dir_mag);
+                    front_car->follow_path->ExtendSameCurve(end, front_axle_pos,
+                                                            front_car->spline_dir, front_car->spline_dir_mag);
                     distance *= (end - front_car->front_u) / (new_u - front_car->front_u);
 
                     if (!FrontCarJumpCurve(front_axle_pos, true)) {
@@ -667,8 +669,8 @@ void zTrainCar::FrontCarUpdateFrontAxle(F32 dt, xVec3& front_axle_pos)
                 F32 start = front_car->current_path->start();
 
                 if (new_u < start) {
-                    front_car->follow_path->ExtendSameCurve(start, front_axle_pos, front_car->spline_dir,
-                                                            front_car->spline_dir_mag);
+                    front_car->follow_path->ExtendSameCurve(start, front_axle_pos,
+                                                            front_car->spline_dir, front_car->spline_dir_mag);
                     distance *= (start - front_car->front_u) / (new_u - front_car->front_u);
 
                     if (!FrontCarJumpCurve(front_axle_pos, false)) {
@@ -682,8 +684,8 @@ void zTrainCar::FrontCarUpdateFrontAxle(F32 dt, xVec3& front_axle_pos)
                 distance = 0.0f;
             }
 
-            front_car->follow_path->ExtendSameCurve(front_car->front_u, front_axle_pos, front_car->spline_dir,
-                                                    front_car->spline_dir_mag);
+            front_car->follow_path->ExtendSameCurve(front_car->front_u, front_axle_pos,
+                                                    front_car->spline_dir, front_car->spline_dir_mag);
         }
     }
 }
@@ -707,8 +709,8 @@ bool zTrainCar::FrontCarJumpCurve(xVec3& front_axle_pos, bool going_increasing_u
         front_car->front_u = front_car->current_path->end();
     }
 
-    front_car->follow_path->JumpToCurve(front_car->current_path, front_car->front_u, going_increasing_u_new,
-                                        front_axle_pos, front_car->spline_dir, front_car->spline_dir_mag);
+    front_car->follow_path->JumpToCurve(front_car->current_path, front_car->front_u,
+                                        going_increasing_u_new, front_axle_pos, front_car->spline_dir, front_car->spline_dir_mag);
     return true;
 }
 
@@ -770,8 +772,8 @@ void zTrainCar::Detach()
     lead_car->front_car->follow_path->GetFrontPoint(front_axle_pos, traveling_positive_u);
 
     xVec3 rear_axle_pos;
-    walker.FindPoint(front_axle_pos, lead_car->train_asset->front_axle_dist + lead_car->train_asset->rear_axle_dist,
-                     rear_axle_pos);
+    walker.FindPoint(front_axle_pos,
+                     lead_car->train_asset->front_axle_dist + lead_car->train_asset->rear_axle_dist, rear_axle_pos);
 
     zTrainCar* ahead_car = lead_car;
     zTrainCar* this_car = lead_car->child_car;
@@ -782,8 +784,7 @@ void zTrainCar::Detach()
         }
 
         walker.FindPoint(rear_axle_pos,
-                         ahead_car->train_asset->rear_hitch_dist + this_car->train_asset->front_hitch_dist,
-                         front_axle_pos);
+                         ahead_car->train_asset->rear_hitch_dist + this_car->train_asset->front_hitch_dist, front_axle_pos);
 
         if (this_car == this) {
             if (!walker.CanSplitPath()) {
@@ -804,8 +805,7 @@ void zTrainCar::Detach()
         }
 
         walker.FindPoint(front_axle_pos,
-                         this_car->train_asset->front_axle_dist + this_car->train_asset->rear_axle_dist,
-                         rear_axle_pos);
+                         this_car->train_asset->front_axle_dist + this_car->train_asset->rear_axle_dist, rear_axle_pos);
         ahead_car = this_car;
         this_car = this_car->child_car;
     }

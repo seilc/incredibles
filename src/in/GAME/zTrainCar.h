@@ -4,9 +4,8 @@
 #include "xEnt.h"
 #include "zTrainCarAsset.h"
 
-namespace zNPC
-{
-    struct navigation_mesh_driven;
+namespace zNPC {
+struct navigation_mesh_driven;
 }
 
 struct zDestructible;

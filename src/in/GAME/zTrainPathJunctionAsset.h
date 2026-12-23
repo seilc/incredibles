@@ -3,8 +3,9 @@
 
 #include "xDynAsset.h"
 
-struct zTrainPathJunctionAsset : xDynAsset
+class zTrainPathJunctionAsset : public xDynAsset
 {
+public:
     U32 in_spline;
     bool in_is_from_forward;
     U32 out1_spline;
