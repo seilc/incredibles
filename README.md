@@ -25,24 +25,15 @@ See https://decomp.dev/api for an API overview.
 [Discord Badge]: https://img.shields.io/discord/829152115322257436?color=%237289DA&logo=discord&logoColor=%23FFFFFF
 [discord]: https://discord.gg/dVbGFdYU6A
 
-A decompilation of *The Incredibles* for the GameCube and PlayStation 2. All of Heavy Iron's GameCube code is
-decompiled, the engine included. The PlayStation 2 code is still in progress. The repository builds 10 versions of the
-game, from 5 retail releases, a demo disc, and 4 prototypes. Each one matches its original executable.
+A decompilation of *The Incredibles* for the GameCube and PlayStation 2. All of Heavy Iron's GameCube code is decompiled, the engine included. The PlayStation 2 code is still in progress. The repository builds 10 versions of the game, from 5 retail releases, a demo disc, and 4 prototypes. Each one matches its original executable.
 
-The game runs on [EvilEngine](https://heavyironmodding.org/wiki/EvilEngine), Heavy Iron Studios' (unofficially named)
-game engine for the PlayStation 2, GameCube, and Xbox. Much of the engine code comes from the
-[Ratatouille prototype](https://github.com/seilc/rat) and [Rise of the Underminer](https://github.com/seilc/rotu)
-decompilations, since all three games share the engine. The game can also be built from
-[evilengine](https://github.com/seilc/evilengine), which merges the decompilations of the EvilEngine games into one
-source tree.
+The game runs on [EvilEngine](https://heavyironmodding.org/wiki/EvilEngine), Heavy Iron Studios' (unofficially named) game engine for the PlayStation 2, GameCube, and Xbox. Much of the engine code comes from the [Ratatouille prototype](https://github.com/seilc/rat) and [Rise of the Underminer](https://github.com/seilc/rotu) decompilations, since all three games share the engine. The game can also be built from [evilengine](https://github.com/seilc/evilengine), which merges the decompilations of the EvilEngine games into one source tree.
 
 ![Progress treemap][treemap]
 
 This repository does **not** contain any game assets or assembly whatsoever. An existing copy of the game is required.
 
-Code matched before October 23, 2026 was decompiled by hand by the contributors below. Since then, new code has been
-ported or decompiled with the help of an LLM, then reviewed and checked against the original binaries. Names, types, and
-the layout of the source may still be guesses where the binaries don't show them.
+Code matched before October 23, 2026 was decompiled by hand by the contributors below. Since then, new code has been ported or decompiled with the help of an LLM, then reviewed and checked against the original binaries. Names, types, and the layout of the source may still be guesses where the binaries don't show them.
 
 ## Versions
 
@@ -107,8 +98,7 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
   git clone https://github.com/seilc/incredibles.git
   ```
 
-- For a GameCube version, use [Dolphin Emulator](https://dolphin-emu.org/) to extract your game to `orig/<VERSION>`,
-  such as `orig/GC_US`.
+- For a GameCube version, use [Dolphin Emulator](https://dolphin-emu.org/) to extract your game to `orig/<VERSION>`, such as `orig/GC_US`.
   - To save space, the only necessary file is `sys/main.dol`. Any others can be deleted.
 - For a PlayStation 2 version, copy `SLUS_209.05` from the disc to `orig/<VERSION>`, such as `orig/PS2_AUG10`.
 - Configure:
@@ -127,17 +117,13 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
   ninja
   ```
 
-  A GameCube executable is written to `build/<VERSION>/main.dol`. A PlayStation 2 build writes
-  `build/<VERSION>/SLUS_209.05.elf` and `SLUS_209.05.rom`, the program as the console loads it. The match is checked on
-  the `.rom` file.
+  A GameCube executable is written to `build/<VERSION>/main.dol`. A PlayStation 2 build writes `build/<VERSION>/SLUS_209.05.elf` and `SLUS_209.05.rom`, the program as the console loads it. The match is checked on the `.rom` file.
 
 ## Running
 
-To run a GameCube build, copy its executable over `sys/main.dol` in a full extracted copy of the disc, then open that
-file in Dolphin.
+To run a GameCube build, copy its executable over `sys/main.dol` in a full extracted copy of the disc, then open that file in Dolphin.
 
-To run a PlayStation 2 build, start [PCSX2](https://pcsx2.net/) with the build and an image of the same version's
-disc. PCSX2 needs the build's full path:
+To run a PlayStation 2 build, start [PCSX2](https://pcsx2.net/) with the build and an image of the same version's disc. PCSX2 needs the build's full path:
 
 ```sh
 pcsx2-qt -elf /path/to/incredibles/build/PS2_AUG10/SLUS_209.05.elf disc.iso
@@ -145,11 +131,9 @@ pcsx2-qt -elf /path/to/incredibles/build/PS2_AUG10/SLUS_209.05.elf disc.iso
 
 ## Code style
 
-Much of the code comes from the Ratatouille decompilation and keeps its layout, so some of it looks inconsistent on
-purpose.
+Much of the code comes from the Ratatouille decompilation and keeps its layout, so some of it looks inconsistent on purpose.
 
-Please don't run an auto-formatter over the C/C++ source. New code uses 4-space indents, puts function braces on their
-own line, and keeps control-statement braces on the same line.
+Please don't run an auto-formatter over the C/C++ source. New code uses 4-space indents, puts function braces on their own line, and keeps control-statement braces on the same line.
 
 ## Diffing
 
@@ -188,8 +172,6 @@ Writing [documentation](https://github.com/bfbbdecomp/bfbb/blob/master/docs/Walk
 Continuous Integration for the original build.
 
 **[@encounter](https://github.com/encounter)** -
-Creating [decomp-toolkit](https://github.com/encounter/decomp-toolkit),
-[dtk-template](https://github.com/encounter/dtk-template), and [objdiff](https://github.com/encounter/objdiff).
+Creating [decomp-toolkit](https://github.com/encounter/decomp-toolkit), [dtk-template](https://github.com/encounter/dtk-template), and [objdiff](https://github.com/encounter/objdiff).
 
-And to [everyone else](https://github.com/seilc/incredibles/graphs/contributors) who has contributed to the project
-in any way.
+And to [everyone else](https://github.com/seilc/incredibles/graphs/contributors) who has contributed to the project in any way.
