@@ -17,6 +17,10 @@ inline U32 xVec3Equals(const xVec3* a, const xVec3* b)
     return xeq(a->x, b->x, 0.0f) && xeq(a->y, b->y, 0.0f) && xeq(a->z, b->z, 0.0f);
 }
 
+inline void xVec3Add(xVec3* o, const xVec3* a, const xVec3* b)
+{
+    xVec3AddMacro(o, a, b);
+}
 inline void xVec3Add(xVec3& o, const xVec3& a, const xVec3& b)
 {
     o.x = a.x + b.x;

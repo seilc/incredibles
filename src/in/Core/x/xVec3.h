@@ -46,17 +46,8 @@ struct xVec3
     F32 distance(const xVec3& c) const { return (c - *this).length(); }
     F32 distance2(const xVec3& c) const { return (c - *this).length2(); }
 
-    void assign(F32 x, F32 y, F32 z)
-    {
-        this->x = x;
-        this->y = y;
-        this->z = z;
-    }
-
-    void assign(F32 xyz)
-    {
-        assign(xyz, xyz, xyz);
-    }
+    void assign(F32 x, F32 y, F32 z) { this->x = x; this->y = y; this->z = z; }
+    void assign(F32 xyz) { assign(xyz, xyz, xyz); }
 
     xVec3 operator+(const xVec3& v) const { xVec3 r = *this; r += v; return r; }
     xVec3 operator-(const xVec3& v) const { xVec3 r = *this; r -= v; return r; }
@@ -135,13 +126,6 @@ F32 xVec3NormalizeSafe(xVec3& o, const xVec3& v);
 F32 xVec3Dist(const xVec3* a, const xVec3* b);
 F32 xVec3Dist2(const xVec3* a, const xVec3* b);
 void xVec3Lerp(xVec3* o, const xVec3* a, const xVec3* b, F32 f);
-
-inline void xVec3Add(xVec3* o, const xVec3* a, const xVec3* b)
-{
-    o->x = a->x + b->x;
-    o->y = a->y + b->y;
-    o->z = a->z + b->z;
-}
 
 // GUESSED NAMES
 #define xVec3AddMacro(o, a, b) ((o)->x = (a)->x + (b)->x, (o)->y = (a)->y + (b)->y, (o)->z = (a)->z + (b)->z)
