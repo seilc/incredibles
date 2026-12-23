@@ -416,14 +416,17 @@ cflags_rttilerd = [
 # Game-specific flags
 cflags_incredibles = [
     *cflags_base,
-    "-lang=C++",
-    "-pool off",
-    "-common on",
-    "-str reuse,pool,readonly",
-    "-use_lmw_stmw on",
+    "-lang=c++",
     '-pragma "cpp_extensions on"',
     "-O4,s",
+    "-str reuse,pool,readonly",
     "-inline off",
+    "-pool off",
+    "-common off",
+    "-use_lmw_stmw on",
+    "-sdata 64",
+    "-sdata2 64",
+    "-prefix prefix.mch",
     "-ir src/in",
     "-i src/bink/bink",
     "-i src/fmod/include",
@@ -448,10 +451,6 @@ cflags_incredibles = [
     f"-DGERMAN={int(config.version == 'GC_DE')}",
     f"-DJAPANESE={int(config.version in ('GC_JP', 'GC_SEP13'))}",
     f"-DIN_RETAIL={int(config.version in ('GC_US', 'GC_EU', 'GC_FR', 'GC_DE', 'GC_JP'))}",
-    "-prefix prefix.mch",
-    "-sdata 64",
-    "-sdata2 64",
-    "-common off",
 ]
 
 config.linker_version = "GC/2.6"
