@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: [US, FR, EU, DE, JP, SEP13, SEP12, JUL19]
+        version: [GC_US, GC_FR, GC_EU, GC_DE, GC_JP, GC_SEP13, GC_SEP12, GC_JUL19]
 
     steps:
       - name: Checkout

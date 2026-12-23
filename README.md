@@ -1,17 +1,17 @@
 # The Incredibles
 
-[![Build Status]][actions] [![US Progress]][treemap] [![FR Progress]][treemap] [![EU Progress]][treemap] [![DE Progress]][treemap] [![JP Progress]][treemap] [![SEP13 Progress]][treemap] [![SEP12 Progress]][treemap] [![JUL19 Progress]][treemap] <!--[![Code Progress]][progress] [![Data Progress]][progress]--> [![Discord Badge]][discord]
+[![Build Status]][actions] [![GC_US Progress]][treemap] [![GC_FR Progress]][treemap] [![GC_EU Progress]][treemap] [![GC_DE Progress]][treemap] [![GC_JP Progress]][treemap] [![GC_SEP13 Progress]][treemap] [![GC_SEP12 Progress]][treemap] [![GC_JUL19 Progress]][treemap] <!--[![Code Progress]][progress] [![Data Progress]][progress]--> [![Discord Badge]][discord]
 
 [Build Status]: https://github.com/seilc/incredibles/actions/workflows/build.yml/badge.svg
 [actions]: https://github.com/seilc/incredibles/actions/workflows/build.yml
-[US Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FUS.json
-[FR Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FFR.json
-[EU Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FEU.json
-[DE Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FDE.json
-[JP Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FJP.json
-[SEP13 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FSEP13.json
-[SEP12 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FSEP12.json
-[JUL19 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FJUL19.json
+[GC_US Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGC_US.json
+[GC_FR Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGC_FR.json
+[GC_EU Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGC_EU.json
+[GC_DE Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGC_DE.json
+[GC_JP Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGC_JP.json
+[GC_SEP13 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGC_SEP13.json
+[GC_SEP12 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGC_SEP12.json
+[GC_JUL19 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGC_JUL19.json
 [treemap]: https://seilc.github.io/incredibles/treemap.png
 <!--
 decomp.dev progress badges (hidden until the project is registered on decomp.dev)
@@ -44,16 +44,18 @@ the layout of the source may still be guesses where the binaries don't show them
 
 ## Versions
 
+Each version's name starts with its platform, `GC_` for the GameCube.
+
 | Version | Disc ID | What it is |
 | --- | --- | --- |
-| `US` | `GICE78` | Retail, USA |
-| `FR` | `GICF78`<br>`GICJ78` | Retail, France (*Les Indestructibles*)<br>[Prototype (Sep 20, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_20,_2004_prototype)) |
-| `EU` | `GICP78` | Retail, Europe |
-| `DE` | `GICD78`<br>`GICH78` | Retail, Germany (*Die Unglaublichen*)<br>Retail, Netherlands |
-| `JP` | `GICJG9` | Retail, Japan (*Mr. Incredible*) |
-| `SEP13` | `GICJ78` | [Japanese demo disc, Build 302 (Sep 13, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_13,_2004_TGS_demo)) |
-| `SEP12` | `GICE78` | [Prototype, USA, Build 300 (Sep 12, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_12,_2004_prototype)) |
-| `JUL19` | `GICE78` | [Prototype, USA (Jul 19, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Jul_19,_2004_prototype)) |
+| `GC_US` | `GICE78` | Retail, USA |
+| `GC_FR` | `GICF78`<br>`GICJ78` | Retail, France (*Les Indestructibles*)<br>[Prototype (Sep 20, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_20,_2004_prototype)) |
+| `GC_EU` | `GICP78` | Retail, Europe |
+| `GC_DE` | `GICD78`<br>`GICH78` | Retail, Germany (*Die Unglaublichen*)<br>Retail, Netherlands |
+| `GC_JP` | `GICJG9` | Retail, Japan (*Mr. Incredible*) |
+| `GC_SEP13` | `GICJ78` | [Japanese demo disc, Build 302 (Sep 13, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_13,_2004_TGS_demo)) |
+| `GC_SEP12` | `GICE78` | [Prototype, USA, Build 300 (Sep 12, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Sep_12,_2004_prototype)) |
+| `GC_JUL19` | `GICE78` | [Prototype, USA (Jul 19, 2004)](https://hiddenpalace.org/Disney-Pixar_The_Incredibles_(Jul_19,_2004_prototype)) |
 
 ## Dependencies
 
@@ -101,16 +103,16 @@ sudo xattr -rd com.apple.quarantine '/Applications/Wine Crossover.app'
   git clone https://github.com/seilc/incredibles.git
   ```
 
-- Using [Dolphin Emulator](https://dolphin-emu.org/), extract your game to `orig/<VERSION>`, such as `orig/US`.
+- Using [Dolphin Emulator](https://dolphin-emu.org/), extract your game to `orig/<VERSION>`, such as `orig/GC_US`.
   - To save space, the only necessary file is `sys/main.dol`. Any others can be deleted.
 - Configure:
 
   ```sh
   python configure.py             # USA
-  python configure.py -v JUL19    # Jul 19, 2004 prototype
+  python configure.py -v GC_JUL19 # Jul 19, 2004 prototype
   ```
 
-  Leave out `-v` to get `US`. Any version from the table above works.
+  Leave out `-v` to get `GC_US`. Any version from the table above works.
 
 - Build:
 

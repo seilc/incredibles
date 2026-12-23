@@ -29,14 +29,14 @@ from tools.project import (
 # Game versions
 DEFAULT_VERSION = 0
 VERSIONS = [
-    "US",  # 0: GICE78, US retail
-    "FR",  # 1: GICF78, French retail
-    "EU",  # 2: GICP78, European retail
-    "DE",  # 3: GICD78 and GICH78, German and Dutch retail
-    "JP",  # 4: GICJG9, Japanese retail
-    "SEP13",  # 5: GICJ78, the Sep 13, 2004 Japanese demo disc
-    "SEP12",  # 6: GICE78, the Sep 12, 2004 prototype
-    "JUL19",  # 7: GICE78, the Jul 19, 2004 prototype
+    "GC_US",  # 0: GICE78, US retail
+    "GC_FR",  # 1: GICF78, French retail
+    "GC_EU",  # 2: GICP78, European retail
+    "GC_DE",  # 3: GICD78 and GICH78, German and Dutch retail
+    "GC_JP",  # 4: GICJG9, Japanese retail
+    "GC_SEP13",  # 5: GICJ78, the Sep 13, 2004 Japanese demo disc
+    "GC_SEP12",  # 6: GICE78, the Sep 12, 2004 prototype
+    "GC_JUL19",  # 7: GICE78, the Jul 19, 2004 prototype
 ]
 
 parser = argparse.ArgumentParser()
@@ -437,17 +437,17 @@ cflags_incredibles = [
     "-DMASTERDEBUG=0",
     "-DMASTER=1",
     "-DBUILDNUM=0",
-    f"-DIN_JUL19={int(config.version == 'JUL19')}",
-    f"-DIN_SEP12={int(config.version == 'SEP12')}",
-    f"-DIN_SEP13={int(config.version == 'SEP13')}",
-    f"-DIN_SEP16={int(config.version == 'EU')}",
-    f"-DIN_OCT05={int(config.version == 'JP')}",
-    f"-DPAL={int(config.version in ('EU', 'FR', 'DE'))}",
-    f"-DENGLISH={int(config.version in ('US', 'EU', 'SEP12', 'JUL19'))}",
-    f"-DFRENCH={int(config.version == 'FR')}",
-    f"-DGERMAN={int(config.version == 'DE')}",
-    f"-DJAPANESE={int(config.version in ('JP', 'SEP13'))}",
-    f"-DIN_RETAIL={int(config.version in ('US', 'EU', 'FR', 'DE', 'JP'))}",
+    f"-DIN_JUL19={int(config.version == 'GC_JUL19')}",
+    f"-DIN_SEP12={int(config.version == 'GC_SEP12')}",
+    f"-DIN_SEP13={int(config.version == 'GC_SEP13')}",
+    f"-DIN_SEP16={int(config.version == 'GC_EU')}",
+    f"-DIN_OCT05={int(config.version == 'GC_JP')}",
+    f"-DPAL={int(config.version in ('GC_EU', 'GC_FR', 'GC_DE'))}",
+    f"-DENGLISH={int(config.version in ('GC_US', 'GC_EU', 'GC_SEP12', 'GC_JUL19'))}",
+    f"-DFRENCH={int(config.version == 'GC_FR')}",
+    f"-DGERMAN={int(config.version == 'GC_DE')}",
+    f"-DJAPANESE={int(config.version in ('GC_JP', 'GC_SEP13'))}",
+    f"-DIN_RETAIL={int(config.version in ('GC_US', 'GC_EU', 'GC_FR', 'GC_DE', 'GC_JP'))}",
     "-prefix prefix.mch",
     "-sdata 64",
     "-sdata2 64",
