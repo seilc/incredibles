@@ -26,7 +26,10 @@ SECTIONS {
         . = ALIGN(0x80);
         * (.vudata)
         . = ALIGN(0x80);
+        # CodeWarrior's read-only objects start on 8-byte boundaries
+        ALIGNALL(0x8);
         * (.rodata)
+        ALIGNALL(0x1);
         . = ALIGN(0x80);
         * (.init)
 
