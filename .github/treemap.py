@@ -9,7 +9,9 @@ Each directory holds <VERSION>_report/report.json, as for progress.py.
 
 There is one panel per version with a report, in VERSIONS order.
 The panels go in the fewest rows of at most MAX_ROW, split evenly, so 17 panels make rows of 5, 4, 4, and 4.
-Each is headed by the version's name and, smaller, its code's match as progress.py computes it.
+Each is headed by the version's name and, smaller on a second line, its code's match as progress.py computes it.
+With PREV_DIR, the match's change follows when it moved, and a 🎉 when it passed a multiple of 10%.
+The 🎉 comes from the system's Noto Color Emoji font, and is left out where that isn't installed.
 A panel holds its version's files, its folders in order of size overall, each under a label.
 With one row the folders are stacked.
 With more, the rows are shorter, so each top folder gets a column instead, its folders stacked, Core on the right.
@@ -39,7 +41,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 import progress
-from progress import CATEGORY, VERSIONS, pct, split_wads
+from progress import CATEGORY, VERSIONS, pct_change, split_wads
 
 WIDTH, HEIGHT = 1000, 420  # HEIGHT with one row of panels
 ROW_HEIGHT, ROWS_EXTRA = 200, 60  # the height with more rows: 460 for two, 860 for four
@@ -50,7 +52,9 @@ PANEL_GAP = 10  # between panels, and between rows
 COLUMN_GAP = 5  # between a panel's folder columns
 TITLE_FONT = 18  # the headings' largest size
 PCT_SCALE = 0.7  # the match percentage's font size against its version name's
-HEADING = TITLE_FONT + 4
+PCT_LINE = 15  # the height of the match percentage's line
+EMOJI_SIZE = 109  # the only size in Noto Color Emoji
+HEADING = TITLE_FONT + PCT_LINE + 4
 LABEL_FONT = 11  # the folder labels' largest size
 LABEL = LABEL_FONT + 3
 MIN_FONT = 9
@@ -205,18 +209,30 @@ def font(size, scale=1.0):
     return ImageFont.load_default(size=max(1, round(size * scale)))
 
 
+def party_emoji(size):
+    """A 🎉 size pixels wide, or None without the font."""
+    try:
+        emoji_font = ImageFont.truetype("NotoColorEmoji.ttf", EMOJI_SIZE)
+    except OSError:
+        return None
+    left, top, right, bottom = emoji_font.getbbox("🎉")
+    image = Image.new("RGBA", (right - left, bottom - top))
+    ImageDraw.Draw(image).text((-left, -top), "🎉", font=emoji_font, embedded_color=True)
+    return image.resize((size, round(size * image.height / image.width)))
+
+
 def fit_size(draw, size, lines):
     """The largest font size from size down to MIN_FONT at which every line fits its width, else MIN_FONT.
-    Each line is a ([(text, font scale)], width) pair."""
-    while size > MIN_FONT and any(sum(draw.textlength(text, font=font(size, scale)) for text, scale in pieces) > width
-                                  for pieces, width in lines):
+    Each line is a (text, font scale, width) tuple."""
+    while size > MIN_FONT and any(draw.textlength(text, font=font(size, scale)) > width
+                                  for text, scale, width in lines):
         size -= 1
     return size
 
 
 def main():
     cur_dir, out, prev_dir = sys.argv[1], sys.argv[2], (sys.argv[3] if len(sys.argv) > 3 else None)
-    panels = []  # (version, its percentage, {folder: [(bytes, unit, changed)]})
+    panels = []  # (version, its percentage and change, whether it gets a 🎉, {folder: [(bytes, unit, changed)]})
     size = {}
     for ver in VERSIONS:
         units = load(cur_dir, ver)
@@ -235,42 +251,49 @@ def main():
             size[folder] = size.get(folder, 0) + code
         if not folders:
             continue
-        percent = f"{pct(progress.load(cur_dir, ver)[0], 'fuzzy_code', 'total_code'):.2f}%"
-        panels.append((ver, percent, folders))
+        cur_pct, moved, _, party = pct_change(progress.load(cur_dir, ver)[0],
+                                              progress.load(prev_dir, ver)[0] if prev else None)
+        percent = f"{cur_pct:.2f}%" + (f" ({moved:+.2f}%)" if moved is not None else "")
+        panels.append((ver, percent, bool(party), folders))
     order = sorted(size, key=lambda f: -size[f])
-    panels = [(ver, percent, {f: folders[f] for f in order if f in folders}) for ver, percent, folders in panels]
+    panels = [(ver, percent, party, {f: folders[f] for f in order if f in folders})
+              for ver, percent, party, folders in panels]
 
     rows = split_rows(panels)
     side = len(rows) > 1
     image_height = HEIGHT if len(rows) <= 1 else ROWS_EXTRA + ROW_HEIGHT * len(rows)
     row_height = (image_height - 2 * MARGIN - (len(rows) - 1) * PANEL_GAP) / max(1, len(rows))
-    titles = []  # (x, the names' baseline, version, percentage, the room up to the next panel's or the image's edge)
+    titles = []  # (x, the names' baseline, version, percentage, 🎉, the room up to the next panel's or the image's edge)
     folder_rows = []  # [{folder: (rectangle, its label's room)}] of each panel
     for r, row in enumerate(rows):
         top = MARGIN + r * (row_height + PANEL_GAP)
         height = row_height - HEADING
-        row_columns = [columns(folders, side) for _, _, folders in row]
+        row_columns = [columns(folders, side) for *_, folders in row]
         widths = split_width([sum(column_weight(c, height) for c in panel_columns) for panel_columns in row_columns],
                              WIDTH - 2 * MARGIN - (len(row) - 1) * PANEL_GAP)
         x = MARGIN
-        for i, ((ver, percent, _), panel_columns, width) in enumerate(zip(row, row_columns, widths)):
+        for i, ((ver, percent, party, _), panel_columns, width) in enumerate(zip(row, row_columns, widths)):
             after = PANEL_GAP if i < len(row) - 1 else MARGIN
-            titles.append((x, top + TITLE_FONT, ver, percent, width + after - 2 * GAP))
+            titles.append((x, top + TITLE_FONT, ver, percent, party, width + after - 2 * GAP))
             folder_rows.append(folder_boxes(panel_columns, x, top + HEADING, x + width, top + row_height, after))
             x += width + PANEL_GAP
 
     image = Image.new("RGB", (WIDTH, image_height), SURFACE)
     draw = ImageDraw.Draw(image)
-    title_size = fit_size(draw, TITLE_FONT, [([(ver + " ", 1.0), (percent, PCT_SCALE)], room)
-                                             for _, _, ver, percent, room in titles])
-    label_size = fit_size(draw, LABEL_FONT, [([(folder, 1.0)], room)
+    title_size = fit_size(draw, TITLE_FONT, [(ver, 1.0, room) for _, _, ver, _, _, room in titles]
+                          + [(percent, PCT_SCALE, room - TITLE_FONT * party) for *_, percent, party, room in titles])
+    emoji = party_emoji(round(title_size * PCT_SCALE))
+    label_size = fit_size(draw, LABEL_FONT, [(folder, 1.0, room)
                                              for boxes in folder_rows for folder, (_, room) in boxes.items()])
 
     outlines = []
-    for (x, baseline, ver, percent, _), (_, _, folders), boxes in zip(titles, panels, folder_rows):
-        draw.text((x, baseline), ver + " ", font=font(title_size), fill=INK, anchor="ls")
-        draw.text((x + draw.textlength(ver + " ", font=font(title_size)), baseline), percent,
-                  font=font(title_size, PCT_SCALE), fill=INK, anchor="ls")
+    for (x, baseline, ver, percent, party, _), (*_, folders), boxes in zip(titles, panels, folder_rows):
+        draw.text((x, baseline), ver, font=font(title_size), fill=INK, anchor="ls")
+        baseline += PCT_LINE
+        draw.text((x, baseline), percent, font=font(title_size, PCT_SCALE), fill=INK, anchor="ls")
+        if party and emoji:
+            x += draw.textlength(percent + " ", font=font(title_size, PCT_SCALE))
+            image.paste(emoji, (round(x), round(baseline) - emoji.height + GAP), emoji)
         for folder, ((x0, y0, x1, y1), _) in boxes.items():
             draw.text((x0, y0), folder, font=font(label_size), fill=INK)
             units = sorted(folders[folder], key=lambda u: -u[0])
