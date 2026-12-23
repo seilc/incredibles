@@ -256,7 +256,6 @@ in/Core/p2/iFMV.cpp:
 
 in/Core/p2/iFX.cpp:
 	.text       start:0x0015F6D0 end:0x001600E0
-	.vutext     start:0x0049EA80 end:0x004A1F60
 	.data       start:0x00506310 end:0x00506390
 	.sdata      start:0x00607730 end:0x00607738
 
@@ -269,7 +268,6 @@ in/Core/p2/iMath3.cpp:
 
 in/Core/p2/iMemMgr.cpp:
 	.text       start:0x001620A0 end:0x00162CB0
-	.vutext     start:0x004A1F60 end:0x004FBE80
 	.rodata     start:0x005E6500 end:0x005E66D0
 	.init       start:0x005FCDD0 end:0x005FCE20
 	.ctor       start:0x005FD018 end:0x005FD01C
@@ -1769,7 +1767,6 @@ in/GAME/zTurretSmoke.cpp:
 
 in/Core/p2/iWater.cpp:
 	.text       start:0x00472450 end:0x00472B90
-	.vutext     start:0x004FBE80 end:0x00500080
 	.sbss       start:0x00609640 end:0x00609654
 	.bss        start:0x006BEA60 end:0x006BEBE0
 
