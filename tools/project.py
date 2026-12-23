@@ -1678,7 +1678,7 @@ def generate_objdiff_config(
         "Wii/1.5": "mwcc_43_188",
         "Wii/1.6": "mwcc_43_202",
         "Wii/1.7": "mwcc_43_213",
-        "PS2/3.0.1b103": "mwcps2-3.0.1b103-040528",
+        "PS2/3.0.1b87": "mwcps2-3.0.1b87-031208",
     }
 
     def add_unit(

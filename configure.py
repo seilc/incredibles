@@ -173,7 +173,7 @@ config.binutils_tag = "2.42-2"
 if config.platform == Platform.GC_WII:
     config.compilers_tag = "20251118"
 elif config.platform == Platform.PS2:
-    config.compilers_tag = "mwcps2-3.0.1b103-040528"
+    config.compilers_tag = "mwcps2-3.0.1b87-031208"
 config.dtk_tag = "v1.8.3"
 config.objdiff_tag = "v3.6.1"
 config.sjiswrap_tag = "v1.2.2"
@@ -239,6 +239,11 @@ if config.platform == Platform.GC_WII:
         "-fp hardware",
         '-pragma "cats off"',
         "-fp_contract on",
+        "-DGAMECUBE=1",
+    ]
+elif config.platform == Platform.PS2:
+    cflags_base += [
+        "-DPS2=1",
     ]
 
 # Debug flags
@@ -437,9 +442,9 @@ cflags_incredibles_base = [
     *cflags_base,
     "-lang=c++",
     '-pragma "cpp_extensions on"',
-    "-O4,s",
     "-str reuse,pool,readonly",
-    "-ir src/in",
+    "-i src/in/Core/x",
+    "-i src/in/GAME",
     "-DDEBUG=0",
     "-DRELEASE=0",
     "-DMASTERDEBUG=0",
@@ -461,6 +466,7 @@ cflags_incredibles_base = [
 # Game flags for the GameCube
 cflags_incredibles_gc = [
     *cflags_incredibles_base,
+    "-O4,s",
     "-inline off",
     "-pool off",
     "-common off",
@@ -468,6 +474,7 @@ cflags_incredibles_gc = [
     "-sdata 64",
     "-sdata2 64",
     "-prefix prefix.mch",
+    "-i src/in/Core/gc",
     "-i src/bink/bink",
     "-i src/fmod/include",
     "-i src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Include",
@@ -480,8 +487,13 @@ cflags_incredibles_gc = [
 # Game flags for the PlayStation 2
 cflags_incredibles_ps2 = [
     *cflags_incredibles_base,
+    "-O4,p",
+    "-sym on",
     "-nostdinc",
-    "-inline auto,deferred",
+    "-inline auto,deferred,level=8",
+    "-i src/in/Core/p2",
+    "-i src/rwsdk/include",
+    "-i src/sce/ee/gcc/include",
 ]
 
 if config.platform == Platform.GC_WII:
@@ -497,7 +509,7 @@ if config.platform == Platform.GC_WII:
         }
     ]
 elif config.platform == Platform.PS2:
-    config.linker_version = "PS2/3.0.1b103"
+    config.linker_version = "PS2/3.0.1b87"
     cflags_incredibles = cflags_incredibles_ps2
     # Only compile the objects that match, since the others may not compile on this platform at all.
     config.compile_incomplete = False
