@@ -29,7 +29,9 @@ from typing import Dict, List, NamedTuple, Optional, Set, Tuple
 SHT_PROGBITS, SHT_SYMTAB, SHT_STRTAB, SHT_NOBITS, SHT_REL = 1, 2, 3, 8, 9
 SHF_WRITE, SHF_ALLOC, SHF_EXECINSTR, SHF_MIPS_GPREL = 1, 2, 4, 0x10000000
 STT_OBJECT, STT_FUNC, STT_SECTION = 1, 2, 3
-STB_LOCAL, STB_GLOBAL, STB_WEAK = 0, 1, 2
+STB_LOCAL, STB_GLOBAL = 0, 1
+# CodeWarrior's own binding for a weak symbol. mwldps2 keeps it over an STB_WEAK one, whatever the link order
+STB_MW_WEAK = 13
 R_MIPS_32, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16, R_MIPS_LITERAL = 2, 4, 5, 6, 7, 8
 R_MIPS_DVP_27_S4 = 123  # A branch in VU code. It stays as it is, so VU code can't move.
 
@@ -41,7 +43,7 @@ SECTION_FLAGS = {
 }
 SMALL_DATA_SECTIONS = (".lit4", ".sdata", ".sbss")
 SYMBOL_TYPES = {"function": STT_FUNC, "object": STT_OBJECT, "label": 0}
-SYMBOL_SCOPES = {"local": STB_LOCAL, "global": STB_GLOBAL, "weak": STB_WEAK}
+SYMBOL_SCOPES = {"local": STB_LOCAL, "global": STB_GLOBAL, "weak": STB_MW_WEAK}
 
 
 def sign_extend(value: int) -> int:
