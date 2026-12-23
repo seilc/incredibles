@@ -1,0 +1,65 @@
+MEMORY {
+    main (RWX) : ORIGIN = 0x00100000, LENGTH = 0x0
+    heap (RW)  : ORIGIN = AFTER(main), LENGTH = 0x0
+}
+
+FORCE_ACTIVE {
+    $FORCEACTIVE
+}
+
+SECTIONS {
+    .main : {
+        _heap_size = 0x10000;
+        _stack_size = 0x10000;
+        _memtop = 0x2000000;
+        _stack = _memtop - _stack_size;
+        end = _stack - _heap_size;
+        _end = end;
+
+        * (.text)
+        . = ALIGN(0x80);
+        * (.vutext)
+
+        . = ALIGN(0x80);
+        __data_start = .;
+        * (.data)
+        . = ALIGN(0x80);
+        * (.vudata)
+        . = ALIGN(0x80);
+        * (.rodata)
+        . = ALIGN(0x80);
+        * (.init)
+
+        . = ALIGN(0x10);
+        __static_init = .;
+        * (.ctor)
+        __static_init_end = .;
+        * (.vtables)
+        . = ALIGN(0x10);
+        __exception_table_start__ = .;
+        __exception_table_end__ = .;
+        _overlay_group_addresses = .;
+        WRITEW(0x00100000);
+        __data_end = .;
+
+        . = ALIGN(0x80);
+        _gp = . + 0x7FF0;
+        * (.lit4)
+        . = ALIGN(0x80);
+        * (.sdata)
+        . = ALIGN(0x80);
+        _fbss = .;
+        * (.sbss)
+        __bss_start = .;
+        . = ALIGN(0x80);
+        * (.bss)
+        . = ALIGN(0x80);
+        __bss_end = .;
+
+        _hiheap_start = .;
+        _hiheap_size = end - _hiheap_start;
+    } > main
+
+    .heap : {
+    } > heap
+}

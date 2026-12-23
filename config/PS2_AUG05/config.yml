@@ -1,0 +1,6 @@
+# Read by tools/ps2_split.py.
+object: orig/PS2_AUG05/SLUS_209.05
+hash: a016574fd753680a4f3ab13f35d3d529aac5fa74
+symbols: config/PS2_AUG05/symbols.txt
+splits: config/PS2_AUG05/splits.txt
+ldscript_template: config/PS2_AUG05/ldscript.lcf

@@ -11,7 +11,7 @@ jobs:
   build:
     # Fork PRs get no secrets, so they can't pull the build image. Skip them.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-    # Private build container with the original DOL and the compilers (seilc/incredibles-build).
+    # Private build container with the original executables and the compilers (seilc/incredibles-build).
     container:
       image: ghcr.io/seilc/incredibles-build:main
       credentials:
@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: [GC_US, GC_FR, GC_EU, GC_DE, GC_JP, GC_SEP13, GC_SEP12, GC_JUL19]
+        version: [GC_US, GC_FR, GC_EU, GC_DE, GC_JP, GC_SEP13, GC_SEP12, GC_JUL19, PS2_AUG10, PS2_AUG05]
 
     steps:
       - name: Checkout
@@ -37,7 +37,7 @@ jobs:
       - name: Prepare
         run: cp -a /orig .
 
-      # The default target (progress) depends on the SHA-1 check of the DOL.
+      # The default target (progress) depends on the SHA-1 check of the executable.
       - name: Build
         run: |
           python configure.py --map --version ${{ matrix.version }} \

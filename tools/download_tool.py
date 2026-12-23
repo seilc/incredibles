@@ -16,6 +16,7 @@ import os
 import platform
 import shutil
 import stat
+import tarfile
 import urllib.request
 import zipfile
 from typing import Callable, Dict
@@ -72,6 +73,11 @@ def objdiff_cli_url(tag: str) -> str:
     return f"{repo}/releases/download/{tag}/objdiff-cli-{system}-{arch}{suffix}"
 
 
+def ps2_compiler_url(tag: str) -> str:
+    repo = "https://github.com/decompme/compilers"
+    return f"{repo}/releases/download/compilers/{tag}.tar.gz"
+
+
 def sjiswrap_url(tag: str) -> str:
     repo = "https://github.com/encounter/sjiswrap"
     return f"{repo}/releases/download/{tag}/sjiswrap-windows-x86.exe"
@@ -93,16 +99,24 @@ TOOLS: Dict[str, Callable[[str], str]] = {
     "compilers": compilers_url,
     "dtk": dtk_url,
     "objdiff-cli": objdiff_cli_url,
+    "ps2_compiler": ps2_compiler_url,
     "sjiswrap": sjiswrap_url,
     "wibo": wibo_url,
 }
 
 
 def download(url, response, output) -> None:
-    if url.endswith(".zip"):
+    if url.endswith((".zip", ".tar.gz")):
         data = io.BytesIO(response.read())
-        with zipfile.ZipFile(data) as f:
-            f.extractall(output)
+        if url.endswith(".zip"):
+            with zipfile.ZipFile(data) as f:
+                f.extractall(output)
+        else:
+            with tarfile.open(fileobj=data) as f:
+                # Older Python releases have no filters
+                if hasattr(tarfile, "data_filter"):
+                    f.extraction_filter = tarfile.data_filter
+                f.extractall(output)
         # Make all files executable
         for root, _, files in os.walk(output):
             for name in files:

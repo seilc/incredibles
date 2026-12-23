@@ -16,6 +16,7 @@ import math
 import os
 import platform
 import sys
+from enum import Enum
 from pathlib import Path
 from typing import (
     IO,
@@ -46,6 +47,11 @@ Library = Dict[str, Any]
 
 
 PrecompiledHeader = Dict[str, Any]
+
+
+class Platform(Enum):
+    GC_WII = "gc_wii"
+    PS2 = "ps2"
 
 
 class Object:
@@ -115,7 +121,8 @@ class Object:
 
         # Resolve paths
         build_dir = config.out_path()
-        obj.src_path = Path(obj.options["src_dir"]) / obj.options["source"]
+        if obj.completed or config.compile_incomplete:
+            obj.src_path = Path(obj.options["src_dir"]) / obj.options["source"]
         if obj.options["asm_dir"] is not None:
             obj.asm_path = (
                 Path(obj.options["asm_dir"]) / obj.options["source"]
@@ -159,7 +166,9 @@ class ProjectConfig:
         self.objdiff_path: Optional[Path] = None  # If None, download
 
         # Project config
+        self.platform: Platform = Platform.GC_WII  # Platform of the version
         self.non_matching: bool = False
+        self.compile_incomplete: bool = True  # Compile objects that aren't completed
         self.build_rels: bool = True  # Build REL files
         self.check_sha_path: Optional[Path] = None  # Path to version.sha1
         self.config_path: Optional[Path] = None  # Path to config.yml
@@ -379,6 +388,7 @@ class BuildConfigUnit(TypedDict):
 # Module configuration
 class BuildConfigModule(TypedDict):
     name: str
+    file_name: str  # PlayStation 2 only
     module_id: int
     ldscript: str
     entry: str
@@ -410,14 +420,15 @@ def load_build_config(
     f = open(build_config_path, "r", encoding="utf-8")
     build_config: BuildConfig = json.load(f)
     config_version = build_config.get("version")
-    if config_version is None:
+    from_dtk = config.platform == Platform.GC_WII
+    if from_dtk and config_version is None:
         print("Invalid config.json, regenerating...")
         f.close()
         os.remove(build_config_path)
         return None
 
     dtk_version = str(config.dtk_tag)[1:]  # Strip v
-    if versiontuple(config_version) < versiontuple(dtk_version):
+    if from_dtk and versiontuple(config_version) < versiontuple(dtk_version):
         print("Outdated config.json, regenerating...")
         f.close()
         os.remove(build_config_path)
@@ -621,12 +632,14 @@ def generate_build_ninja(
     compilers_implicit: Optional[Path] = None
     if config.compilers_path is None and config.compilers_tag is not None:
         compilers_implicit = compilers
+        if config.platform == Platform.PS2:
+            compilers_implicit = compilers / config.linker_version
         n.build(
-            outputs=compilers,
+            outputs=compilers_implicit,
             rule="download_tool",
             implicit=download_tool,
             variables={
-                "tool": "compilers",
+                "tool": "ps2_compiler" if config.platform == Platform.PS2 else "compilers",
                 "tag": config.compilers_tag,
             },
         )
@@ -658,7 +671,7 @@ def generate_build_ninja(
     n.build(
         outputs="tools",
         rule="phony",
-        inputs=[dtk, sjiswrap, wrapper, compilers, binutils, objdiff],
+        inputs=[dtk, sjiswrap, wrapper, compilers_implicit or compilers, binutils, objdiff],
     )
     n.newline()
 
@@ -668,7 +681,8 @@ def generate_build_ninja(
     compiler_path = compilers / "$mw_version"
 
     # MWCC
-    mwcc = compiler_path / "mwcceppc.exe"
+    mwcc_name = "mwccps2.exe" if config.platform == Platform.PS2 else "mwcceppc.exe"
+    mwcc = compiler_path / mwcc_name
     mwcc_cmd = f"{wrapper_cmd}{mwcc} $cflags -MMD -c $in -o $basedir"
     mwcc_implicit: List[Optional[Path]] = [compilers_implicit or mwcc, wrapper_implicit]
 
@@ -693,7 +707,8 @@ def generate_build_ninja(
     mwcc_sjis_extab_implicit: List[Optional[Path]] = [*mwcc_sjis_implicit, dtk]
 
     # MWLD
-    mwld = compiler_path / "mwldeppc.exe"
+    mwld_name = "mwldps2.exe" if config.platform == Platform.PS2 else "mwldeppc.exe"
+    mwld = compiler_path / mwld_name
     mwld_cmd = f"{wrapper_cmd}{mwld} $ldflags -o $out @$out.rsp"
     mwld_implicit: List[Optional[Path]] = [compilers_implicit or mwld, wrapper_implicit]
 
@@ -732,12 +747,21 @@ def generate_build_ninja(
     )
     n.newline()
 
-    n.comment("Generate DOL")
-    n.rule(
-        name="elf2dol",
-        command=f"{dtk} elf2dol $in $out",
-        description="DOL $out",
-    )
+    ps2_split = config.tools_dir / "ps2_split.py"
+    if config.platform == Platform.PS2:
+        n.comment("Extract the loaded program")
+        n.rule(
+            name="elf2rom",
+            command=f"$python {ps2_split} elf2rom $in $out",
+            description="ROM $out",
+        )
+    else:
+        n.comment("Generate DOL")
+        n.rule(
+            name="elf2dol",
+            command=f"{dtk} elf2dol $in $out",
+            description="DOL $out",
+        )
     n.newline()
 
     n.comment("MWCC build")
@@ -881,6 +905,7 @@ def generate_build_ninja(
     class LinkStep:
         def __init__(self, config: BuildConfigModule) -> None:
             self.name = config["name"]
+            self.file_name = config.get("file_name", self.name)
             self.module_id = config["module_id"]
             self.ldscript: Optional[Path] = Path(config["ldscript"])
             self.entry = config["entry"]
@@ -890,23 +915,33 @@ def generate_build_ninja(
             self.inputs.append(serialize_path(obj))
 
         def output(self) -> Path:
-            if self.module_id == 0:
+            if config.platform == Platform.PS2:
+                return build_path / f"{self.file_name}.rom"
+            elif self.module_id == 0:
                 return build_path / f"{self.name}.dol"
             else:
                 return build_path / self.name / f"{self.name}.rel"
 
         def partial_output(self) -> Path:
             if self.module_id == 0:
-                return build_path / f"{self.name}.elf"
+                return build_path / f"{self.file_name}.elf"
             else:
                 return build_path / self.name / f"{self.name}.plf"
 
         def write(self, n: ninja_syntax.Writer) -> None:
             n.comment(f"Link {self.name}")
             if self.module_id == 0:
-                elf_path = build_path / f"{self.name}.elf"
-                elf_ldflags = f"$ldflags -lcf {serialize_path(self.ldscript)}"
-                if config.generate_map:
+                elf_path = self.partial_output()
+                if config.platform == Platform.PS2:
+                    # mwldps2 takes the linker script as an input
+                    elf_ldflags = f"$ldflags {serialize_path(self.ldscript)}"
+                else:
+                    elf_ldflags = f"$ldflags -lcf {serialize_path(self.ldscript)}"
+                if config.generate_map and config.platform == Platform.PS2:
+                    # mwldps2 names the map itself
+                    elf_map = elf_path.with_name(f"{elf_path.name}.xMAP")
+                    elf_ldflags += " -map unused"
+                elif config.generate_map:
                     elf_map = map_path(elf_path)
                     elf_ldflags += f" -map {serialize_path(elf_map)}"
                 else:
@@ -1204,12 +1239,12 @@ def generate_build_ninja(
 
         # Check if all compiler versions exist
         for mw_version in used_compiler_versions:
-            mw_path = compilers / mw_version / "mwcceppc.exe"
+            mw_path = compilers / mw_version / mwcc_name
             if config.compilers_path and not os.path.exists(mw_path):
                 sys.exit(f"Compiler {mw_path} does not exist")
 
         # Check if linker exists
-        mw_path = compilers / str(config.linker_version) / "mwldeppc.exe"
+        mw_path = compilers / str(config.linker_version) / mwld_name
         if config.compilers_path and not os.path.exists(mw_path):
             sys.exit(f"Linker {mw_path} does not exist")
 
@@ -1232,9 +1267,9 @@ def generate_build_ninja(
         ###
         n.build(
             outputs=link_steps[0].output(),
-            rule="elf2dol",
+            rule="elf2rom" if config.platform == Platform.PS2 else "elf2dol",
             inputs=link_steps[0].partial_output(),
-            implicit=dtk,
+            implicit=ps2_split if config.platform == Platform.PS2 else dtk,
             order_only="post-link",
         )
 
@@ -1450,54 +1485,61 @@ def generate_build_ninja(
         ###
         # Helper tools
         ###
-        # TODO: make these rules work for RELs too
-        dol_link_step = link_steps[0]
-        dol_elf_path = dol_link_step.partial_output()
-        n.comment("Check for mismatching symbols")
-        n.rule(
-            name="dol_diff",
-            command=f"{dtk} -L error dol diff $in",
-            description=f"DIFF {dol_elf_path}",
-        )
-        n.build(
-            inputs=[config.config_path, dol_elf_path],
-            outputs="dol_diff",
-            rule="dol_diff",
-        )
-        n.build(
-            outputs="diff",
-            rule="phony",
-            inputs="dol_diff",
-        )
-        n.newline()
+        if config.platform == Platform.GC_WII:
+            # TODO: make these rules work for RELs too
+            dol_link_step = link_steps[0]
+            dol_elf_path = dol_link_step.partial_output()
+            n.comment("Check for mismatching symbols")
+            n.rule(
+                name="dol_diff",
+                command=f"{dtk} -L error dol diff $in",
+                description=f"DIFF {dol_elf_path}",
+            )
+            n.build(
+                inputs=[config.config_path, dol_elf_path],
+                outputs="dol_diff",
+                rule="dol_diff",
+            )
+            n.build(
+                outputs="diff",
+                rule="phony",
+                inputs="dol_diff",
+            )
+            n.newline()
 
-        n.comment("Apply symbols from linked ELF")
-        n.rule(
-            name="dol_apply",
-            command=f"{dtk} dol apply $in",
-            description=f"APPLY {dol_elf_path}",
-        )
-        n.build(
-            inputs=[config.config_path, dol_elf_path],
-            outputs="dol_apply",
-            rule="dol_apply",
-            implicit=[ok_path],
-        )
-        n.build(
-            outputs="apply",
-            rule="phony",
-            inputs="dol_apply",
-        )
-        n.newline()
+            n.comment("Apply symbols from linked ELF")
+            n.rule(
+                name="dol_apply",
+                command=f"{dtk} dol apply $in",
+                description=f"APPLY {dol_elf_path}",
+            )
+            n.build(
+                inputs=[config.config_path, dol_elf_path],
+                outputs="dol_apply",
+                rule="dol_apply",
+                implicit=[ok_path],
+            )
+            n.build(
+                outputs="apply",
+                rule="phony",
+                inputs="dol_apply",
+            )
+            n.newline()
 
     ###
     # Split DOL
     ###
     build_config_path = build_path / "config.json"
+    if config.platform == Platform.PS2:
+        split_tool = ps2_split
+        split_cmd = f"$python {ps2_split} split $in $out_dir"
+    else:
+        split_tool = dtk
+        split_cmd = f"{dtk} dol split $in $out_dir"
     n.comment("Split DOL into relocatable objects")
     n.rule(
         name="split",
-        command=f"{dtk} dol split $in $out_dir",
+        command=split_cmd,
         description="SPLIT $in",
         depfile="$out_dir/dep",
         deps="gcc",
@@ -1506,7 +1548,7 @@ def generate_build_ninja(
         inputs=config.config_path,
         outputs=build_config_path,
         rule="split",
-        implicit=dtk,
+        implicit=split_tool,
         variables={"out_dir": build_path},
     )
     n.newline()
@@ -1636,6 +1678,7 @@ def generate_objdiff_config(
         "Wii/1.5": "mwcc_43_188",
         "Wii/1.6": "mwcc_43_202",
         "Wii/1.7": "mwcc_43_213",
+        "PS2/3.0.1b103": "mwcps2-3.0.1b103-040528",
     }
 
     def add_unit(
@@ -1704,7 +1747,7 @@ def generate_objdiff_config(
         else:
             cflags_str = make_flags_str(all_cflags)
             unit_config["scratch"] = {
-                "platform": "gc_wii",
+                "platform": config.platform.value,
                 "compiler": compiler_version,
                 "c_flags": cflags_str,
                 "preset_id": obj.options["scratch_preset_id"],
@@ -1968,7 +2011,7 @@ def generate_compile_commands(
                 "clang",
                 "-nostdinc",
                 "-fno-builtin",
-                "--target=powerpc-eabi",
+                "--target=mipsel-elf" if config.platform == Platform.PS2 else "--target=powerpc-eabi",
                 *cflags,
                 "-c",
                 obj.src_path,
@@ -2061,6 +2104,8 @@ def calculate_progress(config: ProjectConfig) -> None:
 
     print_category("All", report_data["measures"])
     for category in report_data.get("categories", []):
+        if category["measures"].get("total_units", 0) == 0:
+            continue
         if config.print_progress_categories is True or (
             isinstance(config.print_progress_categories, list)
             and category["id"] in config.print_progress_categories
