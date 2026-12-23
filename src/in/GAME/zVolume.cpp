@@ -104,7 +104,7 @@ void zVolume_OccludePrecalc(xVec3* camPos)
             depthdot = -depthdot;
         }
 
-        if (iabs(camdot - depthdot) < 1.0f) {
+        if (xabs(camdot - depthdot) < 1.0f) {
             continue;
         }
 

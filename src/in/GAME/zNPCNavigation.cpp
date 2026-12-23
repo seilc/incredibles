@@ -583,7 +583,7 @@ namespace zNPC
         }
 
         xVec3 to_destination = position - destination;
-        if (iabs(to_destination.y) < 3.0f) {
+        if (xabs(to_destination.y) < 3.0f) {
             to_destination.y = 0.0f;
         }
 
