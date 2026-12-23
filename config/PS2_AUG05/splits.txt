@@ -881,7 +881,7 @@ in/GAME/zNPCMelee.cpp:
 	.bss        start:0x0067F410 end:0x0067F4F0
 
 in/GAME/zNPCShooter.cpp:
-	.text       start:0x0021E150 end:0x00221AF0
+	.text       start:0x0021E150 end:0x00221A90
 	.rodata     start:0x005E9A08 end:0x005E9B70
 	.init       start:0x005FCF00 end:0x005FCF20
 	.ctor       start:0x005FD030 end:0x005FD034
@@ -889,14 +889,14 @@ in/GAME/zNPCShooter.cpp:
 	.bss        start:0x0067F4F0 end:0x0067F500
 
 in/GAME/zNPCTurret.cpp:
-	.text       start:0x00221AF0 end:0x00224B30
+	.text       start:0x00221A90 end:0x00224AD0
 	.rodata     start:0x005E9B70 end:0x005E9E60
 	.vtables    start:0x005FE790 end:0x005FEE20
 	.sbss       start:0x00608E28 end:0x00608E30
 	.bss        start:0x0067F500 end:0x0067F538
 
 in/GAME/zNPCMine.cpp:
-	.text       start:0x00224B30 end:0x00225500
+	.text       start:0x00224AD0 end:0x00225500
 	.rodata     start:0x005E9E60 end:0x005E9F20
 	.vtables    start:0x005FEE20 end:0x005FF120
 
@@ -1050,11 +1050,11 @@ in/GAME/zSlideCamera.cpp:
 	.vtables    start:0x006010A0 end:0x006010D0
 
 in/Core/x/xSoundFX.cpp:
-	.text       start:0x002A2290 end:0x002A2CD0
+	.text       start:0x002A2290 end:0x002A2C70
 	.sbss       start:0x00608EE8 end:0x00608EF8
 
 in/GAME/zNPCCar.cpp:
-	.text       start:0x002A2CD0 end:0x002A5CB0
+	.text       start:0x002A2C70 end:0x002A5CB0
 	.data       start:0x0050DE90 end:0x0050DEA0
 	.rodata     start:0x005EE810 end:0x005EEA60
 	.vtables    start:0x006010D0 end:0x00601320
@@ -1202,7 +1202,7 @@ in/Core/x/xTextureManager.cpp:
 	.bss        start:0x00686DE0 end:0x00688670
 
 in/GAME/zCheat.cpp:
-	.text       start:0x002C63E0 end:0x002C7EB0
+	.text       start:0x002C63E0 end:0x002C7E50
 	.data       start:0x0050E0D0 end:0x0050E1E8
 	.rodata     start:0x005EEEC0 end:0x005EF020
 	.sdata      start:0x00607BD8 end:0x00607BE4
@@ -1210,7 +1210,7 @@ in/GAME/zCheat.cpp:
 	.bss        start:0x00688670 end:0x006886B0
 
 in/GAME/zNPCTank.cpp:
-	.text       start:0x002C7EB0 end:0x002CE740
+	.text       start:0x002C7E50 end:0x002CE740
 	.data       start:0x0050E1E8 end:0x0050E208
 	.rodata     start:0x005EF020 end:0x005EF620
 	.vtables    start:0x00601880 end:0x00602140
@@ -1219,10 +1219,10 @@ in/GAME/zNPCTank.cpp:
 	.bss        start:0x006886B0 end:0x00688830
 
 in/Core/x/xTextAsset.cpp:
-	.text       start:0x002CE740 end:0x002CE890
+	.text       start:0x002CE740 end:0x002CE810
 
 in/GAME/zNPCMeleeShielded.cpp:
-	.text       start:0x002CE890 end:0x002CFC60
+	.text       start:0x002CE810 end:0x002CFC60
 	.data       start:0x0050E208 end:0x0050E228
 	.rodata     start:0x005EF620 end:0x005EF770
 	.vtables    start:0x00602140 end:0x00602350
@@ -1240,12 +1240,12 @@ in/GAME/zLightWeight.cpp:
 	.bss        start:0x00688880 end:0x006888B0
 
 in/Core/x/xRegionSupport.cpp:
-	.text       start:0x002D0CE0 end:0x002D0DE0
+	.text       start:0x002D0CE0 end:0x002D0D70
 	.data       start:0x0050E240 end:0x0050E298
 	.rodata     start:0x005EF7E0 end:0x005EF820
 
 in/GAME/zNPCLobber.cpp:
-	.text       start:0x002D0DE0 end:0x002D2760
+	.text       start:0x002D0D70 end:0x002D2760
 	.data       start:0x0050E298 end:0x0050E2B0
 	.rodata     start:0x005EF820 end:0x005EF950
 	.vtables    start:0x00602390 end:0x006025D0
@@ -1262,14 +1262,14 @@ in/GAME/zTransient.cpp:
 	.text       start:0x002D3CE0 end:0x002D42C0
 
 in/GAME/zExplosion.cpp:
-	.text       start:0x002D42C0 end:0x002DBC40
+	.text       start:0x002D42C0 end:0x002DBBE0
 	.data       start:0x0050E2B0 end:0x0050E3E8
 	.rodata     start:0x005EF950 end:0x005EFF80
 	.sbss       start:0x00608FC4 end:0x00609014
 	.bss        start:0x006889D0 end:0x00689180
 
 in/GAME/zNPCVelocipod.cpp:
-	.text       start:0x002DBC40 end:0x002E4170
+	.text       start:0x002DBBE0 end:0x002E4170
 	.data       start:0x0050E3E8 end:0x0050E470
 	.rodata     start:0x005EFF80 end:0x005F03D0
 	.vtables    start:0x006025D0 end:0x006030D0
@@ -1509,14 +1509,14 @@ in/Core/p2/hiworld/VCL_HIWorld_Node.c:
 	.bss        start:0x006A8010 end:0x006A80F0
 
 in/GAME/zNPCInvisAware.cpp:
-	.text       start:0x0036DDB0 end:0x0036FD70
+	.text       start:0x0036DDB0 end:0x0036FD10
 	.rodata     start:0x005F7940 end:0x005F7B00
 	.vtables    start:0x006043C0 end:0x00604920
 	.sdata      start:0x00607CC0 end:0x00607CC4
 	.sbss       start:0x00609200 end:0x0060920C
 
 in/GAME/zNPCBotLob.cpp:
-	.text       start:0x0036FD70 end:0x00371AE0
+	.text       start:0x0036FD10 end:0x00371AE0
 	.data       start:0x00514278 end:0x00514288
 	.rodata     start:0x005F7B00 end:0x005F7C50
 	.vtables    start:0x00604920 end:0x00604C30
@@ -1595,7 +1595,7 @@ in/Core/x/xHudText.cpp:
 	.sbss       start:0x0060948C end:0x00609494
 
 in/GAME/zFlameThrower.cpp:
-	.text       start:0x0042D0A0 end:0x00431870
+	.text       start:0x0042D0A0 end:0x004317F0
 	.rodata     start:0x005F9940 end:0x005F9C88
 	.vtables    start:0x00604CE0 end:0x00604D50
 	.sdata      start:0x00608440 end:0x00608448
@@ -1603,7 +1603,7 @@ in/GAME/zFlameThrower.cpp:
 	.bss        start:0x006BA230 end:0x006BA2A0
 
 in/GAME/zNPCFlyShooter.cpp:
-	.text       start:0x00431870 end:0x004328D0
+	.text       start:0x004317F0 end:0x004328D0
 	.rodata     start:0x005F9C88 end:0x005F9D80
 	.vtables    start:0x00604D50 end:0x006051D0
 
@@ -1666,14 +1666,14 @@ in/GAME/zNPCGroup.cpp:
 	.text       start:0x004471D0 end:0x00447230
 
 in/GAME/zThrowableSystem.cpp:
-	.text       start:0x00447230 end:0x0044B140
+	.text       start:0x00447230 end:0x0044B0D0
 	.data       start:0x005DB2B0 end:0x005DB3B0
 	.rodata     start:0x005FA1C0 end:0x005FA268
 	.sdata      start:0x00608468 end:0x0060846C
 	.sbss       start:0x00609560 end:0x0060958C
 
 in/GAME/zNPCHelibot.cpp:
-	.text       start:0x0044B140 end:0x0044DBD0
+	.text       start:0x0044B0D0 end:0x0044DBD0
 	.rodata     start:0x005FA268 end:0x005FA400
 	.vtables    start:0x00605480 end:0x006057D0
 	.sdata      start:0x0060846C end:0x00608498
@@ -1684,13 +1684,13 @@ in/Core/p2/hiclone/VCL_HICloneFlat_Node.c:
 	.sdata      start:0x00608498 end:0x006084A8
 
 in/GAME/zHudDashMeter.cpp:
-	.text       start:0x0044DBD0 end:0x0044EA90
+	.text       start:0x0044DBD0 end:0x0044EA20
 	.rodata     start:0x005FA400 end:0x005FA488
 	.vtables    start:0x006057D0 end:0x00605800
 	.sbss       start:0x00609590 end:0x00609594
 
 in/GAME/zNPCBossOmnidroid10.cpp:
-	.text       start:0x0044EA90 end:0x00458A00
+	.text       start:0x0044EA20 end:0x004589A0
 	.data       start:0x005DB450 end:0x005DB5C0
 	.rodata     start:0x005FA488 end:0x005FB0A8
 	.vtables    start:0x00605800 end:0x00605B80
@@ -1698,7 +1698,7 @@ in/GAME/zNPCBossOmnidroid10.cpp:
 	.bss        start:0x006BA420 end:0x006BA620
 
 in/GAME/zNPCBotLeap.cpp:
-	.text       start:0x00458A00 end:0x0045E230
+	.text       start:0x004589A0 end:0x0045E230
 	.rodata     start:0x005FB0A8 end:0x005FB410
 	.vtables    start:0x00605B80 end:0x00605F60
 	.sdata      start:0x006084C0 end:0x006084CC
@@ -1797,7 +1797,7 @@ in/GAME/zEnergyStream.cpp:
 	.bss        start:0x006BEC50 end:0x006BECC0
 
 in/GAME/zNPCStreamer.cpp:
-	.text       start:0x00477630 end:0x004784A0
+	.text       start:0x00477630 end:0x00478430
 	.rodata     start:0x005FBD48 end:0x005FBE00
 	.init       start:0x005FCF40 end:0x005FCF70
 	.ctor       start:0x005FD038 end:0x005FD03C
@@ -1805,7 +1805,7 @@ in/GAME/zNPCStreamer.cpp:
 	.sdata      start:0x006084E4 end:0x006084E8
 
 in/GAME/zNPCBossBombChopper.cpp:
-	.text       start:0x004784A0 end:0x0047C880
+	.text       start:0x00478430 end:0x0047C880
 	.data       start:0x005DBA90 end:0x005DBAA8
 	.rodata     start:0x005FBE00 end:0x005FC2A0
 	.vtables    start:0x006069B0 end:0x00606E80
@@ -1876,12 +1876,12 @@ in/GAME/zIncrediBallEffect.cpp:
 	.bss        start:0x006BFF50 end:0x006BFFC0
 
 in/GAME/zRubbleSystem.cpp:
-	.text       start:0x004885F0 end:0x0048C540
+	.text       start:0x004885F0 end:0x0048C4D0
 	.data       start:0x005DBAC0 end:0x005DBAF0
 	.vtables    start:0x00606F08 end:0x00606F50
 
 in/GAME/zNPCPlayers.cpp:
-	.text       start:0x0048C540 end:0x0048CE20
+	.text       start:0x0048C4D0 end:0x0048CE20
 	.rodata     start:0x005FC3A0 end:0x005FC3C8
 	.vtables    start:0x00606F50 end:0x006072D0
 	.sbss       start:0x006096C8 end:0x006096CC
