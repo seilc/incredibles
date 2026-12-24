@@ -654,7 +654,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xPartition.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xpkrsvc.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xPtankPool.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/Core/x/xQuickCull.cpp"),
+            GameObject(Matching, "in/Core/x/xQuickCull.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xRand.cpp"),
             GameObject(Matching, "in/Core/x/xRegionSupport.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xRenderState.cpp"),

@@ -37,8 +37,26 @@ void xQuickCullInit(xQCControl* ctrl, const xBox* box)
 
 S32 xQuickCullIsects(const xQCData* a, const xQCData* b)
 {
+#if PS2
+    S32 result;
+    __asm__ volatile(
+        ".set noreorder\n"
+        "lw $8, 0(%1)\n"
+        "lw $10, 4(%1)\n"
+        "lw $9, 0(%2)\n"
+        "lw $11, 4(%2)\n"
+        "pextlw $8, $9, $8\n"
+        "pextlw $10, $10, $11\n"
+        "pcgtb $8, $8, $10\n"
+        "sltiu %0, $8, 1\n"
+        ".set reorder\n"
+        : "=r"(result)
+        : "r"(a), "r"(b)
+        : "$8", "$9", "$10", "$11");
+#else
     S32 result = !(a->xmin > b->xmax || a->ymin > b->ymax || a->zmin > b->zmax ||
                    b->xmin > a->xmax || b->ymin > a->ymax || b->zmin > a->zmax);
+#endif
 
     return result;
 }
@@ -108,9 +126,7 @@ void xQuickCullForSphere(xQCControl* ctrl, xQCData* q, const xSphere* s)
     v1.x = -radius_adjusted, v1.y = -radius_adjusted, v1.z = -radius_adjusted;
     v2.x = radius_adjusted, v2.y = radius_adjusted, v2.z = radius_adjusted;
     v1.x += s->center.x, v1.y += s->center.y, v1.z += s->center.z;
-    v2.x += s->center.x,
-        v2.y += s->center.y,
-        v2.z += s->center.z;
+    v2.x += s->center.x, v2.y += s->center.y, v2.z += s->center.z;
     xQCData a, b;
     xQuickCullCellForVec(ctrl, &a, &v1);
     xQuickCullCellForVec(ctrl, &b, &v2);
