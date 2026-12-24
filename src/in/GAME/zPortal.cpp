@@ -55,19 +55,31 @@ void zPortalEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*, 
         zPortalReset((zPortal*)to);
         break;
     case eEventTeleportPlayer:
-        if (ZPLAYER->IsDead()) {
-            break;
-        }
-
-#if IN_JUL19
-        zSceneSwitch((zPortal*)to, 0);
-#else
-        if ((globals.demoType != zDT_PUBLICITY && globals.demoType != zDT_E3) ||
+#if IN_AUG05
+        if ((!ZPLAYER->IsDead() && globals.demoType != zDT_PUBLICITY) ||
             ((zPortal*)to)->passet->sceneID == globals.sceneCur->sceneID) {
+            zSceneSwitch((zPortal*)to, 0);
+        }
+#elif IN_AUG10
+        // BUG: always true, a demo type can't be both
+        if (!ZPLAYER->IsDead() &&
+            (globals.demoType != zDT_PUBLICITY || globals.demoType != zDT_E3 ||
+             ((zPortal*)to)->passet->sceneID == globals.sceneCur->sceneID)) {
+            zSceneSwitch((zPortal*)to, 0);
+        }
+#elif IN_JUL19
+        if (!ZPLAYER->IsDead()) {
+            zSceneSwitch((zPortal*)to, 0);
+        }
+#else
+        if (!ZPLAYER->IsDead() &&
+            ((globals.demoType != zDT_PUBLICITY && globals.demoType != zDT_E3) ||
+             ((zPortal*)to)->passet->sceneID == globals.sceneCur->sceneID)) {
             zSceneSwitch((zPortal*)to, toParam[0] != 0.0f);
         }
 #endif
 
         break;
     }
+    return;
 }

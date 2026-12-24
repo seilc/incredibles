@@ -777,7 +777,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/GAME/zPlatform.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zPlayer.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zPlayerBase.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/GAME/zPortal.cpp"),
+            GameObject(Matching, "in/GAME/zPortal.cpp"),
             GameObject(Matching, "in/GAME/zReference.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zRenderState.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zSaveLoad.cpp"),
