@@ -3056,7 +3056,7 @@ void zCommonPlayer::Update_LedgeTestEnemyAbove(F32)
     xVec3AddScaled(end, start, frame->mat.at, 1.0f);
 
     xSweptSphere sws;
-    xSweptSpherePrepare(&sws, &start, &end, 0.5f, false);
+    xSweptSpherePrepare(&sws, &start, &end, 0.5f);
     if (!xSweptSphereToNPC(&sws, globals.sceneCur, this, 0xFF)) {
         LedgeTestEnemyAboveNone();
         return;
@@ -4443,7 +4443,7 @@ void zCommonPlayer::AddStates(xAnimTable* table)
     xAnimTableNewState(table, "LedgeDown01", AnimState_EndTransition, 0x40, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeDownMatrixManipulator);
     xAnimTableNewState(table, "LedgeUp01", AnimState_EndTransition, 0x440, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeUpMatrixManipulator);
     xAnimTableNewState(table, "LedgeJumpUp01", AnimState_EndTransition, 0x4, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeJumpMatrixManipulator);
-    xAnimTableNewState(table, "LedgeJumpUpCycle01", AnimState_EndLoop, 0x4, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, NULL);
+    xAnimTableNewState(table, "LedgeJumpUpCycle01", AnimState_EndLoop, 0x4, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL);
     xAnimTableNewState(table, "LedgeJumpUpGrab01", AnimState_EndTransition, 0x400, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeMatrixManipulator);
     xAnimTableNewState(table, "LedgeJumpAway01", AnimState_EndTransition, 0x4, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeJumpMatrixManipulator);
     xAnimTableNewState(table, "LedgeDeath01", AnimState_EndTransition, 0x240, 1.0f, NULL, NULL, 0.0f, NULL, NULL, NULL, NULL, anLedgeDownMatrixManipulator);

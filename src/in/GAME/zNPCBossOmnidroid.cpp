@@ -1100,7 +1100,7 @@ namespace
     xModelInstance* _load_model(U32 id, F32 scale)
     {
 #if IN_JUL19
-        xModelInstance* model = xModelInstanceAlloc(xModelFindAtomic(id, NULL), boss, 0);
+        xModelInstance* model = xModelInstanceAlloc(xModelFindAtomic(id), boss, 0);
 #else
         xModelInstance* model = xModelInstanceAlloc(xModelFindAtomic(id, &id), boss, 0);
         model->modelID = id;
@@ -5933,13 +5933,13 @@ void zNPCBossOmnidroid::clawrang_type::setup()
 #else
     remount_mat = ((xMat4x3*)boss->model->Mat)[ankle_bone];
 
-    ribbon_center_right.create(0);
+    ribbon_center_right.create();
     ribbon_center_right.set_config(&tweak::clawrangs::ribbon_center::cfg);
-    ribbon_center_up.create(0);
+    ribbon_center_up.create();
     ribbon_center_up.set_config(&tweak::clawrangs::ribbon_center::cfg);
-    ribbon_wake[0].create(0);
+    ribbon_wake[0].create();
     ribbon_wake[0].set_config(&tweak::clawrangs::ribbon_wake::cfg);
-    ribbon_wake[1].create(0);
+    ribbon_wake[1].create();
     ribbon_wake[1].set_config(&tweak::clawrangs::ribbon_wake::cfg);
 
     setup_collision();

@@ -47,7 +47,7 @@ namespace z
                 if (!imodel) {
                     imodel = (RpAtomic*)xSTFindAsset(xStrHashCat(xStrHash(model_name), ".dff"));
                 }
-                node->model = xModelInstanceAlloc(imodel, NULL, 0, 0, NULL);
+                node->model = xModelInstanceAlloc(imodel, NULL, 0);
             }
 
             map = node;

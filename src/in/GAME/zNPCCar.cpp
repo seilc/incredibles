@@ -390,7 +390,7 @@ namespace zNPC
 
             xSweptSphere sws;
             xVec3 end = pos + frame->getDpos();
-            xSweptSpherePrepare(&sws, &pos, &end, collisionSphere.r, false);
+            xSweptSpherePrepare(&sws, &pos, &end, collisionSphere.r);
             for (S32 i = 0; i < count && !hit; i++) {
                 hit = xSweptSphereToSphere(&sws, spheres[i]) != 0;
             }

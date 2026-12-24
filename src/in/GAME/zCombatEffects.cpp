@@ -1207,7 +1207,7 @@ void zCombatEffects::PunchEffect::Init()
     RwTexture* texture = (RwTexture*)xSTFindAsset(xStrHash("Hit_Flash"));
     if (texture) {
         streak_head_raster = RwTextureGetRaster(texture);
-        xFXHighDynamicRangeTunePalette(streak_head_raster, 1.0f, true);
+        xFXHighDynamicRangeTunePalette(streak_head_raster, 1.0f);
     }
 #endif
 }
