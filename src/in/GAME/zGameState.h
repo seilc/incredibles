@@ -3,6 +3,14 @@
 
 #include "types.h"
 
+typedef enum _GameOstrich
+{
+    eGameOstrich_Loading,
+    eGameOstrich_PlayingMovie,
+    eGameOstrich_InScene,
+    eGameOstrich_Total
+} eGameOstrich; // GUESSED NAME
+
 enum eGameMode
 {
     eGameMode_Boot,
@@ -19,16 +27,6 @@ enum eGameMode
     eGameMode_Game,
     eGameMode_Count
 };
-
-typedef enum _GameOstrich
-{
-    eGameOstrich_Loading,
-    eGameOstrich_PlayingMovie,
-    eGameOstrich_InScene,
-    eGameOstrich_Total
-} eGameOstrich; // GUESSED NAME
-
-// Fake enums, copied from bfbb decomp
 
 enum eGameState
 {
@@ -97,8 +95,7 @@ S32 zGameStateGet();
 S32 zGameModeGet();
 eGameOstrich zGameGetOstrich();
 void zGameSetOstrich(eGameOstrich o);
-S32 zGameStateFindEvent(U32* eventList, S32 eventCount, S32 targetMode, S32 targetEvent,
-                           S32* new_mode, S32* new_state);
+S32 zGameStateFindEvent(U32* array, S32 size, S32 mode, S32 event, S32* ret_mode, S32* ret_state);
 void zGameStateSwitchEvent(S32 event);
 void zGameStateSwitch(S32 theNewState);
 void zGameModeSwitch(eGameMode modeNew);
