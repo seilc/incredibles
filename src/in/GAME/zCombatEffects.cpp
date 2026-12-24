@@ -927,7 +927,7 @@ void zCombatEffects::init_emitters()
 }
 
 void zCombatEffects::hit_effect(const zAttackTableState* runningAttack, xSurface* surface, const xVec3* hit_loc,
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
                                 const xVec3* hit_norm, const xVec3*, const xEnt* target)
 #else
                                 const xVec3* hit_norm, const xVec3*, const xEnt* target, bool connect)
@@ -987,7 +987,7 @@ void zCombatEffects::hit_effect(const zAttackTableState* runningAttack, xSurface
                 emit_surface_decal(*hit_loc, *hit_norm, decalData);
         }
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         emit_decal(hit_effect.decal_splash, *hit_loc, *hit_norm);
 #else
         if (connect)

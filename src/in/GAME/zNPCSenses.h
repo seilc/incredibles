@@ -25,7 +25,7 @@ namespace zNPC
         F32 timeSinceUpdate;
         F32 nextLOSCheckTime;
         bool canSee;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         bool canDetect; // GUESSED NAME
 #endif
         F32 viewDist;

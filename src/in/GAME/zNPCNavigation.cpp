@@ -102,7 +102,7 @@ namespace zNPC
     void navigate::reset()
     {
         dpos_apply = true;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         spawn_point = NULL;
 #endif
 
@@ -417,7 +417,7 @@ namespace zNPC
         return triangle != NO_TRIANGLE;
     }
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     void navigate::jump_on_spawn(xMovePoint* point)
     {
         spawn_point = NULL;
@@ -831,7 +831,7 @@ namespace zNPC
     {
         switch (toEvent) {
         case eEventJumpTo:
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         {
             xVec3 jump_dir;
             xVec3 jump_pos = *((xMovePoint*)toParamWidget)->pos;
@@ -853,7 +853,7 @@ namespace zNPC
 
     void npc_move::check_movement(F32 dt)
     {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         if (owner->navigation_behavior->wait_on_spawn_jump()) {
             return;
         }
@@ -885,7 +885,7 @@ namespace zNPC
 
     void npc_move::move_to(const xVec3& destination, F32 dt, bool move_away, bool face_dir, bool change_anim_speed)
     {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         if (owner->navigation_behavior->wait_on_spawn_jump()) {
             return;
         }

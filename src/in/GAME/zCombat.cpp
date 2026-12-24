@@ -192,8 +192,10 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
             runningAttackTimer = 0.0f;
             hitObjectCount = 0;
             hitEnv = false;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
             hitObject = false;
+#endif
+#if !IN_JUL19
             if (ent == ZPLAYER)
                 hasAddedToCount = false;
 #endif
@@ -426,7 +428,7 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
         hitObjects[hitObjectCount++] = target;
     }
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     bool connect = false;
 #endif
 
@@ -459,7 +461,7 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
                 params.damage = 1000;
             }
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             if (target->baseType == eBaseTypeNPC) {
 #else
             if (target->baseType == eBaseTypeNPC && ((zNPC::common*)target)->giveBonus()) {
@@ -476,7 +478,7 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
 #endif
             }
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             stats::add("Attack Hits", 1.0f);
 #else
             if (hitEffect) {
@@ -509,7 +511,7 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
     }
 
     if (hitEffect) {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         zCombatEffects::hit_effect(runningAttack, surface, hit_loc, hit_norm, move_dir, target);
 #else
         zCombatEffects::hit_effect(runningAttack, surface, hit_loc, hit_norm, move_dir, target, connect);
@@ -629,7 +631,7 @@ void zCombat::CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphe
 #endif
         }
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         hitObject = true;
 #endif
 

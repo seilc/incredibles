@@ -801,7 +801,7 @@ namespace zNPC
 
     U32 icbm_attack::can_shoot_player(xAnimTransition* tran, xAnimSingle* anim)
     {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         return !missile_state.runnable(0.0f) && firing_attack_generic<move>::can_shoot_player(tran, anim);
 #else
         return !missile_state.runnable(0.0f) && facing_player && owner->senses.CanSeeTarget() &&

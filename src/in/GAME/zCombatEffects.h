@@ -15,7 +15,7 @@ namespace zCombatEffects {
 
 void init_emitters();
 void hit_effect(const zAttackTableState* runningAttack, xSurface* surface, const xVec3* hit_loc, const xVec3* hit_norm,
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
                 const xVec3*, const xEnt* target);
 #else
                 const xVec3*, const xEnt* target, bool connect);

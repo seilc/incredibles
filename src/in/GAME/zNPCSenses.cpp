@@ -32,7 +32,7 @@ namespace zNPC
 
     void Senses::Reset(common* owner)
     {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         canDetect = true;
 #endif
         targetEnt = ZPLAYER;
@@ -113,7 +113,7 @@ namespace zNPC
         bool lastCanSee = canSee;
         canSee = true;
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         if (targetEnt->baseType == eBaseTypePlayer && !((zPlayer*)targetEnt)->IsVisible()) {
 #else
         if ((targetEnt->baseType == eBaseTypePlayer && !((zPlayer*)targetEnt)->IsVisible()) || !canDetect) {
@@ -154,7 +154,7 @@ namespace zNPC
             xVec2 facing;
             facing.assign(owner->frame->mat.at.x, owner->frame->mat.at.z);
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             facing.normalize();
 #else
             F32 len2 = facing.length2();
@@ -170,7 +170,7 @@ namespace zNPC
                         return false;
                     }
                 }
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
             }
 #endif
         } else {

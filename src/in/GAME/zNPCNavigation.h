@@ -61,7 +61,7 @@ namespace zNPC
         F32 jump_height;
         const xVec3* last_destination;
         bool move_away;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         xMovePoint* spawn_point; // GUESSED NAME
 #endif
 
@@ -86,7 +86,7 @@ namespace zNPC
         void remove();
         bool add();
         bool pos_on_mesh(const xVec3& pos);
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         void jump_on_spawn(xMovePoint* point);
         bool wait_on_spawn_jump();
 #endif

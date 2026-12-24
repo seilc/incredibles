@@ -1,6 +1,7 @@
 #ifndef ZNPCCOMMON_H
 #define ZNPCCOMMON_H
 
+#include "xRand.h"
 #include "zCombat.h"
 #include "zNPC.h"
 #include "zNPCGroup.h"
@@ -33,7 +34,7 @@ namespace zNPC
             bool hurtByPlayer : 1;
 
             bool carried : 1;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             bool pad2 : 7;
 #else
             bool invincible : 1;
@@ -48,18 +49,17 @@ namespace zNPC
         navigate* navigation_behavior;
         behavior_manager manager;
         Senses senses;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
         xShadowSimpleCache simpShadow_embedded;
 #endif
         F32 shadow_radius;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
         xEntShadow entShadow_embedded;
 #endif
         S16 incredi_power_points;
         S32 grab_bone;
         xVec3 grab_offset;
 
-        // clang-format off
         common();
         virtual ~common();
         virtual void init_npc(xEntAsset* asset);
@@ -90,7 +90,7 @@ namespace zNPC
         virtual void kill(bool still_collide = false);
 #endif
         virtual bool grabbable(GrabType grabType);
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         virtual bool giveBonus() { return true; }
 #endif
         virtual bool punchable();
@@ -107,11 +107,10 @@ namespace zNPC
         virtual U8 get_target_priority() const { return 10; }
         virtual void debug_render();
         virtual void move() {}
-        // clang-format on
 
         void apply_anim_physics();
         bool can_attack();
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         bool can_attack_cinematic();
 #endif
         void check_transient_damage();

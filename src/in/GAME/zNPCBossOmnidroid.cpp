@@ -1865,7 +1865,7 @@ void zNPCBossOmnidroid::reset()
     xEntReset(this);
 
     commonFlags.not_throw_target = true;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     commonFlags.invincible = true;
 #endif
 

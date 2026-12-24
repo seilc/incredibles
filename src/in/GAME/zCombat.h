@@ -5,10 +5,10 @@
 #include "xMath3.h"
 #include "zHitParameters.h"
 #include "xHierarchyBound.h"
-#include "zAnimCache.h"
 #include "zCombatEffects.h"
 #include "xSkyDome.h"
 
+struct zAnimCacheEntry;
 struct zShrapnelAsset;
 struct xEnv;
 struct xSurface;
@@ -263,7 +263,7 @@ struct zCombat
     bool runningBlur;
     bool hitting;
     bool hitEnv;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     bool hitObject;
 #endif
     U8 hitObjectCount;

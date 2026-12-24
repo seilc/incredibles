@@ -75,7 +75,7 @@ namespace zNPC
         virtual void setup();
         virtual const char* get_type_name() const { return "human|melee_shielded"; }
         virtual void reset();
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         virtual bool giveBonus() { return !shield_state.isShielded(); }
 #endif
     };

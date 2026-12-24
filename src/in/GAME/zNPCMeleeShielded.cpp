@@ -81,7 +81,7 @@ namespace zNPC
         collType = k_XENT_COLLTYPE_NPC;
         flags = k_XENT_IS_VISIBLE | k_XENT_NO_SHADOW;
         chkby = k_XENT_COLLTYPE_PC;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         penby = k_XENT_COLLTYPE_PC;
 #endif
         baseFlags = k_XBASE_IS_ENABLED | k_XBASE_IS_ENTITY;

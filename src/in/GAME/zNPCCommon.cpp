@@ -17,6 +17,7 @@
 #include "xString.h"
 #include "zNPCCombat.h"
 #include "xModelAsset.h"
+#include "xMovePoint.h"
 
 #include "decomp.h"
 
@@ -51,7 +52,6 @@ namespace zNPC
         ((common*)b)->set_update_cull();
         return b;
     }
-
     void set_update_cull()
     {
         zSceneForAllBase(update_cull_cb, eBaseTypeNPC);
@@ -75,16 +75,15 @@ namespace zNPC
                 ent->frame->mode = 0;
             }
 
-            if (((common*)ent)->alive()) {
-                common* npc = (common*)ent;
+            common* npc = (common*)ent;
 
+            if (npc->alive()) {
                 npc->update_npc(dt);
 
-                if (npc->commonFlags.cast_shadow && !npc->commonFlags.complex_shadow &&
-#if IN_JUL19
-                    npc->simpShadow_embedded.alpha != 0) {
+#if IN_JUL19 || IN_AUG05
+                if (npc->commonFlags.cast_shadow && !npc->commonFlags.complex_shadow && npc->simpShadow_embedded.alpha != 0) {
 #else
-                    npc->simpShadow->alpha != 0) {
+                if (npc->commonFlags.cast_shadow && !npc->commonFlags.complex_shadow && npc->simpShadow->alpha != 0) {
 #endif
                     xShadowSimple_Add(npc->simpShadow, npc, npc->shadow_radius);
                 }
@@ -99,7 +98,6 @@ namespace zNPC
                     zCombatSystemUpdateEntity(ent, dt);
                 }
             }
-
             xEntEndUpdate(ent, xscn, dt);
         }
 
@@ -108,19 +106,16 @@ namespace zNPC
             if (((common*)ent)->alive())
                 ((common*)ent)->move();
         }
-
         void bupdate_wrapper(xEnt* ent, xVec3*)
         {
             if (((common*)ent)->alive())
                 ((common*)ent)->update_bounds();
         }
-
         void event_wrapper(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
                            xBase* toParamWidget, U32 toParamWidgetID)
         {
             ((common*)to)->system_event(from, to, toEvent, toParam, toParamWidget, toParamWidgetID);
         }
-
         void render_wrapper(xEnt* ent)
         {
             if (xEntIsVisible(ent) && !(ent->model->Flags & ModelInstance_NoRender)) {
@@ -132,7 +127,6 @@ namespace zNPC
     common::common()
     {
     }
-
     common::~common()
     {
         manager.exit();
@@ -154,86 +148,68 @@ namespace zNPC
 
     bool common::can_attack()
     {
-#if IN_JUL19
-        if (globals.player.ControlOff) {
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
+        if (globals.player.ControlOff)
 #else
-        if (globals.player.ControlOff && invincible) {
+        if (globals.player.ControlOff && invincible)
 #endif
             return false;
-        }
-
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         return can_attack_cinematic();
     }
 
     bool common::can_attack_cinematic()
     {
 #endif
-        if (group_data) {
+        if (group_data)
             return group_data->can_attack();
-        }
 
         return true;
     }
-
     void common::check_transient_damage()
     {
         zTransient::damage_result hits[MAX_TRANSIENT_HITS];
         xBox box;
 
         xBoundGetBox(box, bound);
-
         S32 hits_found = zTransient::check_damage(hits, box, MAX_TRANSIENT_HITS, 8, 3);
 
-        zTransient::damage_result* hit = hits;
-        zTransient::damage_result* end_hit = hits + hits_found;
+        zTransient::damage_result* hit = hits, *end_hit = hits + hits_found;
+        for (; hit != end_hit; hit++) {
+            if (!xBoundHitsBound(bound, hit->bound))
+                continue;
 
-        while (hit != end_hit) {
-            if (xBoundHitsBound(bound, hit->bound)) {
-                xVec3* npccenter = xBoundCenter(&bound);
-                xVec3* hitcenter = xBoundCenter(&hit->bound);
+            xVec3* npccenter = xBoundCenter(&bound);
+            xVec3* hitcenter = xBoundCenter(&hit->bound);
+            xVec3 hitdir = { npccenter->x - hitcenter->x, npccenter->y - hitcenter->y, npccenter->z - hitcenter->z };
 
-                xVec3 hitdir = { npccenter->x - hitcenter->x, npccenter->y - hitcenter->y, npccenter->z - hitcenter->z };
+            hitdir.up_normalize();
 
-                hitdir.up_normalize();
-
-                zCombatDamageInfo info;
-                info.from = NULL;
-                info.damage = (S32)hit->damage;
-                info.source = hit->source;
-                info.target = zHT_GENERAL;
-                info.knockback.x = hitdir.x * hit->knockback;
-                info.knockback.y = hitdir.y * hit->knockback;
-                info.knockback.z = hitdir.z * hit->knockback;
-                info.hitLocation = *hitcenter;
-
-                zCombatDamage(this, info);
-            }
-            hit++;
+            zCombatDamageInfo info;
+            info.from = NULL;
+            info.damage = (S32)hit->damage;
+            info.source = hit->source;
+            info.target = zHT_GENERAL;
+            info.knockback.x = hitdir.x * hit->knockback;
+            info.knockback.y = hitdir.y * hit->knockback;
+            info.knockback.z = hitdir.z * hit->knockback;
+            info.hitLocation = *hitcenter;
+            zCombatDamage(this, info);
         }
     }
-
     void common::update_npc(F32 dt)
     {
         check_transient_damage();
 
         senses.Update(this, dt);
         BehaviorUpdate(dt);
-
         apply_anim_physics();
-
 #if !IN_JUL19
-        if (!alive()) {
-            return;
-        }
+        if (!alive()) return;
 #endif
-
         manager.update(dt);
-
 #if !IN_JUL19
-        if (!alive()) {
-            return;
-        }
+        if (!alive()) return;
 #endif
 
         if (navigation_behavior) {
@@ -243,22 +219,18 @@ namespace zNPC
         }
 
         base::update_npc(dt);
-
 #if IN_JUL19
         if (senses.targetDist <= near_target_radius) {
 #else
-        if (senses.targetDist <= near_target_radius &&
-            (!get_combat() || get_combat()->currentHitPoints > 0)) {
+        if (senses.targetDist <= near_target_radius && (!get_combat() || get_combat()->currentHitPoints > 0)) {
 #endif
             ZPLAYER->SetEnemyIsNear(true);
         }
     }
-
     void common::add_states(xAnimTable* table)
     {
         manager.add_states(table);
     }
-
     void common::add_transitions(xAnimTable* table)
     {
         manager.add_transitions(table);
@@ -286,12 +258,10 @@ namespace zNPC
             return;
 
         zCombat* combat = get_combat();
-
         if (!combat) {
             return;
         }
-        combat->currentHitPoints -= damageInfo.damage;
-
+        combat->currentHitPoints = combat->currentHitPoints - damageInfo.damage;
         if (combat->currentHitPoints <= 0) {
             combat->currentHitPoints = 0;
         }
@@ -299,29 +269,22 @@ namespace zNPC
         combat->lastHitDamage = damageInfo.damage;
         combat->lastHitSource = damageInfo.source;
         combat->lastHitTarget = damageInfo.target;
-
         if (ZPLAYER == damageInfo.from) {
-            if (is_human()) {
+            if (is_human())
                 ZPLAYER->pOneLinerSys->Inform(eOL_STRUCK_HUMANS, this, -1.0f);
-            } else {
+            else
                 ZPLAYER->pOneLinerSys->Inform(eOL_STRUCK_ROBOTS, this, -1.0f);
-            }
         }
     }
-
     bool common::valid_damage(const zCombatDamageInfo& damageInfo)
     {
-#if IN_JUL19
-        if (invincible) {
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
+        if (invincible) return false;
 #else
-        if (commonFlags.invincible) {
+        if (commonFlags.invincible) return false;
 #endif
-            return false;
-        }
-
         if (!damageInfo.from)
             return true;
-
         if (damageInfo.from->baseType == eBaseTypeNPC) {
             switch (damageInfo.source) {
             case zHS_MELEE_HIGH:
@@ -332,22 +295,18 @@ namespace zNPC
                 return false;
             }
         }
-
         return damageInfo.from != this;
     }
-
     void common::damage(const zCombatDamageInfo& damageInfo)
     {
         if (!valid_damage(damageInfo)) {
             return;
         }
-
         zCombatDamageInfo newInfo = damageInfo;
 
         manager.damage(newInfo);
         deliver_damage(newInfo);
     }
-
     void common::scene_setup()
     {
         manager.scene_setup();
@@ -404,8 +363,8 @@ namespace zNPC
 
         global_parameters = zEntGetModelParams(asset->modelInfoID, &global_parameters_size);
 
+        U32 bufsize;
         if (npc_asset && npc_asset->settings != 0) {
-            U32 bufsize;
             void* info = xSTFindAsset(npc_asset->settings, &bufsize);
 
             local_parameters_size = bufsize - sizeof(U32);
@@ -414,7 +373,6 @@ namespace zNPC
             local_parameters_size = 0;
             local_parameters = NULL;
         }
-
         if (movepoint_asset_id != 0) {
             movepoint = (xMovePoint*)zSceneFindObject(movepoint_asset_id);
         } else {
@@ -425,7 +383,9 @@ namespace zNPC
 
 #if !IN_JUL19
         get_parameter("Collision", &tempBool, true);
+#if !IN_AUG05 && !IN_AUG10
         get_parameter("NoAttackDuringCinematic", &invincible, true);
+#endif
 
         if (!tempBool) {
             chkby &= (U8)~k_XENT_COLLTYPE_PC;
@@ -435,23 +395,17 @@ namespace zNPC
 
         simpShadow = NULL;
         entShadow = NULL;
-
         get_parameter("CastShadow", &tempBool, true);
         commonFlags.cast_shadow = tempBool;
-
         get_parameter("ComplexShadow", &tempBool, false);
         commonFlags.complex_shadow = tempBool;
-
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         if (commonFlags.cast_shadow) {
             simpShadow = (xShadowSimpleCache*)xMEMALLOC(sizeof(xShadowSimpleCache), 0);
-
             if (commonFlags.complex_shadow) {
                 entShadow = (xEntShadow*)xMEMALLOC(sizeof(xEntShadow), 0);
-
                 xVec3Copy(&entShadow->pos, &asset->pos);
                 xVec3Init(&entShadow->vec, 0.0f, 1.0f, 0.0f);
-
                 entShadow->shadowModel = NULL;
             }
         }
@@ -464,64 +418,51 @@ namespace zNPC
     {
         activate();
     }
-
     void common::activate()
     {
         commonFlags.active = true;
         chkby = commonFlags.old_chkby;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         penby = k_XENT_COLLTYPE_PC;
 #endif
-
         xGridAdd(&npcs_grid, this);
         xEntShow(this);
     }
-
     void common::deactivate()
     {
         if (model->Anim) {
             xAnimPlaySetState(model->Anim->Single, xAnimTableGetState(model->Anim->Table, "ERROR"));
         }
-
         commonFlags.active = false;
         chkby = k_XENT_COLLTYPE_NONE;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         penby = k_XENT_COLLTYPE_NONE;
 #endif
-
         xGridRemove(&gridb);
         xEntHide(this);
     }
 
     void common::imminent_death()
     {
-        if (commonFlags.dying) {
-            return;
-        }
-
+        if (commonFlags.dying) return;
         if (incredi_power_points != 0 && commonFlags.shouldGivePower) {
             S32 powerMult = zCombo_GetPowerMult();
-
             ZPLAYER->GiveIncrediPower(incredi_power_points * powerMult, false);
         }
-
         commonFlags.dying = true;
     }
-
 #if IN_JUL19
     void common::kill()
 #else
     void common::kill(bool still_collide)
 #endif
     {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         if (commonFlags.active && get_type() != NPC_TYPE_MINE) {
             stats::add("Killed", 1.0f);
         }
 #endif
-
         imminent_death();
-
 #if IN_JUL19
         deactivate();
 #else
@@ -531,27 +472,23 @@ namespace zNPC
             commonFlags.active = false;
         }
 #endif
-
         manager.exit_states();
         manager.kill();
-
-#if IN_JUL19
-        stats::add("Killed", 1.0f);
-#else
-        if (navigation_behavior) {
+#if !IN_JUL19
+        if (navigation_behavior)
             navigation_behavior->remove();
-        }
 #endif
 
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
+        stats::add("Killed", 1.0f);
+#endif
         zEntEvent(this, eEventDeath);
-
         commonFlags.dying = false;
         commonFlags.shouldGivePower = true;
 #if !IN_JUL19
         commonFlags.carried = false;
 #endif
     }
-
     bool common::alive()
     {
         return commonFlags.active;
@@ -559,10 +496,8 @@ namespace zNPC
 
     bool common::grabbable(GrabType grabType)
     {
-        if (manager.get_current_behavior()) {
+        if (manager.get_current_behavior())
             return manager.get_current_behavior()->grabbable(grabType);
-        }
-
         return false;
     }
 
@@ -577,19 +512,15 @@ namespace zNPC
 
     bool common::punchable()
     {
-        if (manager.get_current_behavior()) {
+        if (manager.get_current_behavior())
             return manager.get_current_behavior()->punchable();
-        }
-
         return false;
     }
-
     void common::render_extra()
     {
         if (!xEntIsVisible(this) || (model->Flags & ModelInstance_NoRender)) {
             return;
         }
-
         manager.render_extra();
     }
 
@@ -606,68 +537,49 @@ namespace zNPC
 
         switch (to_event) {
 #if !IN_JUL19
-        case eEventThrown:
         case eEventDrop:
-        {
+        case eEventThrown:
             commonFlags.carried = false;
             break;
-        }
         case eEventPickup:
-        {
             commonFlags.carried = true;
             break;
-        }
 #endif
+        case eEventUnknown:
+            break;
         case eEventSetSpeed:
-        {
             move_speed_multiply = to_param[0];
             break;
-        }
         case eEventReset:
-        {
             reset();
             break;
-        }
         case eEventVisible:
         case eEventFastVisible:
-        {
             xEntShow(this);
             break;
-        }
         case eEventInvisible:
         case eEventFastInvisible:
-        {
             xEntHide(this);
             break;
-        }
         case eEventSetUpdateDistance:
-        {
             if (globals.updateMgr) {
                 if (to_param[0] <= 0.0f) {
                     xUpdateCull_SetCB(globals.updateMgr, this, xUpdateCull_AlwaysTrueCB, NULL);
                 } else {
                     FloatAndVoid dist;
                     dist.f = xsqr(to_param[0]);
-
-                    xUpdateCull_SetCB(globals.updateMgr, this, xUpdateCull_DistanceSquaredCB,
-                                      dist.v);
+                    xUpdateCull_SetCB(globals.updateMgr, this, xUpdateCull_DistanceSquaredCB, dist.v);
                 }
             }
 
             break;
-        }
         case eEventSetLightKit:
-        {
             xModelSetLightKit(model, (xLightKit*)to_param_widget);
             break;
-        }
         case eEventNPCSetActiveOn:
-        {
             revive();
             break;
-        }
         case eEventNPCSetActiveOff:
-        {
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
             if (ZPLAYER->GetCarriedEntity() != this) {
 #endif
@@ -677,47 +589,34 @@ namespace zNPC
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
             }
 #endif
-
             break;
-        }
         case eEventNPCAlert:
-        {
             senses.AlertTargetPos(this, *xEntGetPos(ZPLAYER));
             break;
-        }
         case eEventTarget:
-        {
             if (to_param_widget && xBaseIsEntity(to_param_widget)) {
                 senses.targetEnt = (xEnt*)to_param_widget;
             }
-
             break;
-        }
         case eEventNPCTakeNoDamageOn:
-        {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             invincible = true;
 #else
             commonFlags.invincible = true;
 #endif
             break;
-        }
         case eEventNPCTakeNoDamageOff:
-        {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             invincible = false;
 #else
             commonFlags.invincible = false;
 #endif
             break;
-        }
         case eEventKill:
-        {
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
             if (ZPLAYER->GetCarriedEntity() != this) {
 #endif
                 zCombat* combat = get_combat();
-
                 if (combat) {
                     zCombatDamageInfo info;
                     info.damage = combat->currentHitPoints;
@@ -726,7 +625,6 @@ namespace zNPC
                     info.knockback = g_O3;
                     info.source = zHS_GENERAL;
                     info.target = zHT_GENERAL;
-
                     zCombatDamage(this, info);
                 }
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
@@ -734,78 +632,63 @@ namespace zNPC
 #endif
 
             break;
-        }
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         case eEventNPCDetectOff:
-        {
             senses.canDetect = false;
             break;
-        }
         case eEventNPCDetectOn:
-        {
             senses.canDetect = true;
             break;
-        }
 #endif
-        case eEventUnknown:
-        {
-            break;
-        }
         }
 
-        return manager.system_event(from, to, to_event, to_param, to_param_widget,
-                                    to_param_widget_id);
+        return manager.system_event(from, to, to_event, to_param, to_param_widget, to_param_widget_id);
     }
-
     void common::set_shadow_strength(F32 percent)
     {
-        if (!commonFlags.cast_shadow) {
-            return;
-        }
-
-        if (commonFlags.complex_shadow) {
-            shadow_strength = 0.3f * percent;
-        } else {
-            if (xeq(percent, 1.0f, EPSILON)) {
-#if IN_JUL19
-                simpShadow_embedded.alpha = 80;
-#else
-                simpShadow->alpha = 80;
-#endif
+        if (commonFlags.cast_shadow) {
+            if (commonFlags.complex_shadow) {
+                shadow_strength = 0.3f * percent;
             } else {
-#if IN_JUL19
-                simpShadow_embedded.alpha = 0;
+                if (xeq(percent, 1.0f, EPSILON)) {
+#if IN_JUL19 || IN_AUG05
+                    simpShadow_embedded.alpha = 80;
 #else
-                simpShadow->alpha = 0;
+                    simpShadow->alpha = 80;
 #endif
+                } else {
+#if IN_JUL19 || IN_AUG05
+                    simpShadow_embedded.alpha = 0;
+#else
+                    simpShadow->alpha = 0;
+#endif
+                }
             }
         }
     }
-
     void common::setup()
     {
-#if !IN_JUL19
-        if (!duplicator && get_type() != NPC_TYPE_MINE) {
-#endif
+#if IN_JUL19
+        stats::add("Created", 1.0f);
+#elif IN_AUG05 || IN_AUG10
+        if (duplicator == NULL)
             stats::add("Created", 1.0f);
-#if !IN_JUL19
-        }
+#else
+        if (duplicator == NULL && get_type() != NPC_TYPE_MINE)
+            stats::add("Created", 1.0f);
 #endif
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         invincible = false;
 #else
         commonFlags.invincible = false;
 
         if (commonFlags.cast_shadow) {
             simpShadow = (xShadowSimpleCache*)xMEMALLOC(sizeof(xShadowSimpleCache), 0);
-
             if (commonFlags.complex_shadow) {
                 entShadow = (xEntShadow*)xMEMALLOC(sizeof(xEntShadow), 0);
-
                 xVec3Copy(&entShadow->pos, &asset->pos);
                 xVec3Init(&entShadow->vec, 0.0f, 1.0f, 0.0f);
-
                 entShadow->shadowModel = NULL;
             }
         }
@@ -814,10 +697,8 @@ namespace zNPC
         xEntSetup(this);
 
         pflags &= (U8)~0x4;
-
         S32 hit_points;
         const char* table;
-
         get_parameter("HitPoints", &hit_points, 50);
         get_parameter("MoveSpeedMult", &move_speed_multiply, 1.0f);
 
@@ -837,16 +718,13 @@ namespace zNPC
 
         if (commonFlags.cast_shadow) {
             xShadowSimple_CacheInit(simpShadow, this);
-
             if (commonFlags.complex_shadow) {
                 shadow_strength = 0.3f;
             } else {
                 xSphere s;
                 xBoundGetSphere(s, bound);
-
                 get_parameter("ShadowRadius", &shadow_radius, 1.25f * s.r);
-
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
                 simpShadow_embedded.alpha = 80;
 #else
                 simpShadow->alpha = 80;
@@ -867,7 +745,6 @@ namespace zNPC
 
         const char* group_name;
         get_parameter("NPCGroup", &group_name, "default_group");
-
         group_data = (group*)zSceneFindObject(xStrHash(group_name));
 
         model->Anim->BeforeAnimMatrices = BeforeAnimMatrices;
@@ -890,7 +767,6 @@ namespace zNPC
 #if !IN_JUL19
         commonFlags.carried = false;
 #endif
-
         get_parameter("NearPlayerRadius", &near_target_radius, 15.0f);
 
         if (!alive() || (npc_asset->npcFlags & 0x1)) {
@@ -903,9 +779,9 @@ namespace zNPC
         case NPC_TYPE_VIOLET_GUN:
         case NPC_TYPE_FIRE_STREAMER:
         case NPC_TYPE_WATER_STREAMER:
-        case NPC_TYPE_FRIENDLY:
         case NPC_TYPE_MELEE_SHIELDED:
         case NPC_TYPE_LOBBER:
+        case NPC_TYPE_FRIENDLY:
             commonFlags.human = true;
             break;
         default:
@@ -932,7 +808,7 @@ namespace zNPC
 
     void common::reset()
     {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         invincible = false;
 #endif
         xEntReset(this);
@@ -948,20 +824,18 @@ namespace zNPC
         F32 scale = 1.0f;
 
         get_parameter("Scale", &scale, 1.0f);
-
         scale_model(model, scale);
         initialize_bounds(scale);
 
         chkby = commonFlags.old_chkby;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         penby = k_XENT_COLLTYPE_PC;
 #endif
-
         if (commonFlags.cast_shadow) {
             if (commonFlags.complex_shadow) {
                 shadow_strength = 0.3f;
             } else {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
                 simpShadow_embedded.alpha = 80;
 #else
                 simpShadow->alpha = 80;
@@ -970,7 +844,7 @@ namespace zNPC
         }
 
         if (get_combat()) {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
             get_parameter("HitPoints", &get_combat()->currentHitPoints, 50);
 #else
             get_combat()->currentHitPoints = get_combat()->maximumHitPoints;
@@ -986,14 +860,14 @@ namespace zNPC
         commonFlags.not_throw_target = false;
 #if !IN_JUL19
         commonFlags.carried = false;
+#endif
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         commonFlags.invincible = false;
 #endif
 
-        if (!alive() || (npc_asset->npcFlags & 0x1)) {
+        if (!alive() || (npc_asset->npcFlags & 0x1))
             deactivate();
-        }
     }
-
     void common::render_npc()
     {
         xEntRender(this);
