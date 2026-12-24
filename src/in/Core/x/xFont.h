@@ -15,6 +15,7 @@ inline F32 INSCREENX(F32 v) { return SCREEN_WIDTH * v; }
 inline F32 INSCREENY(F32 v) { return SCREEN_HEIGHT * v; }
 
 static const basic_rect<F32> screen_bounds = { 0, 0, 1, 1 };
+static const basic_rect<F32> default_adjust = { 0, 0, 1, 1 };
 
 class xfont
 {

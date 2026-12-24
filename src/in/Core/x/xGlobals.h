@@ -85,7 +85,7 @@ struct xGlobals
     bool NoMusic;
     bool NoCutscenes;
     bool NoPadCheck;
-    S8 currentActivePad;
+    char currentActivePad;
     bool firstStartPressed;
     bool fromLauncher;
 #if !IN_JUL19

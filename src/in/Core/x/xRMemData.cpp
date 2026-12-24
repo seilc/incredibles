@@ -3,6 +3,8 @@
 
 #include <string.h>
 
+static U32 g_total_alloc = 0;
+
 void* RyzMemData::operator new(size_t amt, S32, RyzMemGrow* growCtxt)
 {
     void* mem;

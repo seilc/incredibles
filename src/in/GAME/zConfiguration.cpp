@@ -120,14 +120,14 @@ void zConfig_setScenePlayer_MapEntry(U32 sceneID, U32 _player_tag)
 U32 zConfig_findNextScene(U32 sceneID, U32 numChars, U32& startIdx)
 {
     for (U32 i = startIdx; i < scene_player_map_max; i++) {
-        S8 c0 = (scene_player_map[i].scene_tag >> 24) & 0xff;
-        S8 c1 = (scene_player_map[i].scene_tag >> 16) & 0xff;
-        S8 c2 = (scene_player_map[i].scene_tag >> 8) & 0xff;
-        S8 c3 = scene_player_map[i].scene_tag & 0xff;
-        S8 s0 = (sceneID >> 24) & 0xff;
-        S8 s1 = (sceneID >> 16) & 0xff;
-        S8 s2 = (sceneID >> 8) & 0xff;
-        S8 s3 = sceneID & 0xff;
+        char c0 = (scene_player_map[i].scene_tag >> 24) & 0xff;
+        char c1 = (scene_player_map[i].scene_tag >> 16) & 0xff;
+        char c2 = (scene_player_map[i].scene_tag >> 8) & 0xff;
+        char c3 = scene_player_map[i].scene_tag & 0xff;
+        char s0 = (sceneID >> 24) & 0xff;
+        char s1 = (sceneID >> 16) & 0xff;
+        char s2 = (sceneID >> 8) & 0xff;
+        char s3 = sceneID & 0xff;
 
         switch (numChars) {
         case 1:

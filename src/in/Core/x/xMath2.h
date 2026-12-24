@@ -132,6 +132,8 @@ template <class T> struct basic_rect
 
 extern const xVec2 g_O2;
 extern const xVec2 g_X2;
+extern const xVec2 g_Y2;
+extern const xMat3x2 g_I2;
 
 inline void xVec2Init(xVec2* v, F32 x, F32 y)
 {

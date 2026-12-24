@@ -49,10 +49,22 @@ struct xGoal : xListItem<xGoal>, xFactoryInst
     S32 flg_able;
     S32 (*fun_process)(xGoal*, void*, en_trantype*, F32, void*);
     void* cbdata;
+
+    virtual void Clear() = 0;
+};
+
+enum en_psynote
+{
+    PSY_NOTE_HASRESUMED,
+    PSY_NOTE_HASENTERED,
+    PSY_NOTE_ANIMCHANGED,
+    PSY_NOTE_NOMORE,
+    PSY_NOTE_FORCE = FORCEENUMSIZEINT
 };
 
 struct xPSYNote
 {
+    virtual void Notice(en_psynote note, xGoal* goal, void*) {}
 };
 
 enum en_pendtype
@@ -85,7 +97,7 @@ struct xPsyche : RyzMemData
     S32 flg_psyche;
     xGoal* goallist;
     xGoal* goalstak[5];
-    F32 tmr_stack[1][5];
+    F32 tmr_stack[5][1];
     S32 staktop;
     xGoal* pendgoal;
     en_pendtype pendtype;
