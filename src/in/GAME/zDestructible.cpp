@@ -23,6 +23,7 @@
 #endif
 #include "zCombo.h"
 #include "zEntSimpleObj.h"
+#include "zEvent.h"
 #include "zGlobals.h"
 #include "zGrid.h"
 #include "zHitParameters.h"

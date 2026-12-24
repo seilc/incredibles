@@ -14,6 +14,7 @@
 #include "zCombo.h"
 #include "zConditional.h"
 #include "zDispatcher.h"
+#include "zEvent.h"
 #include "zGlobals.h"
 #include "zHashes.h"
 #include "zMain.h"

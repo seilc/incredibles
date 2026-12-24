@@ -5,7 +5,6 @@
 #include "iScrFX.h"
 #endif
 #include "xCollideSweptSphere.h"
-#include "xEvent.h"
 #include "xOneLinerManager.h"
 #include "xRumbleEmitter.h"
 #include "xRumbleManager.h"
@@ -20,6 +19,7 @@
 #include "zCombatLaser.h"
 #include "zCombatSystem.h"
 #include "zDashTrack.h"
+#include "zEvent.h"
 #include "zExplosion.h"
 #include "zFXFireTrail.h"
 #include "zGlobals.h"

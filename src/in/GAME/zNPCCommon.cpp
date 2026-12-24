@@ -12,7 +12,7 @@
 #include "zCombo.h"
 #include "zNPCTypes.h"
 #include "zUIIncredibles.h"
-#include "xEvent.h"
+#include "zEvent.h"
 #include "zDuplicator.h"
 #include "xString.h"
 #include "zNPCCombat.h"

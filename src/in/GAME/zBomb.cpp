@@ -4,7 +4,6 @@
 #include "xBound.h"
 #include "xCollide.h"
 #include "xCollideSweptSphere.h"
-#include "xEvent.h"
 #include "xGrid.h"
 #include "xModel.h"
 #include "xModelBucket.h"
@@ -12,6 +11,7 @@
 #include "xString.h"
 #include "xstransvc.h"
 #include "zCombat.h"
+#include "zEvent.h"
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
 #include "zCommonPlayer.h"
 #endif

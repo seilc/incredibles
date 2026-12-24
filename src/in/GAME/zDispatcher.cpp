@@ -3,7 +3,6 @@
 
 #include "iTRC.h"
 #include "xCM.h"
-#include "xEvent.h"
 #include "xFXHighDynamicRange.h"
 #include "xHud.h"
 #include "xIni.h"
@@ -19,6 +18,7 @@
 #include "xstransvc.h"
 #include "zBulletTime.h"
 #include "zCam.h"
+#include "zEvent.h"
 #include "zFMV.h"
 #include "zGame.h"
 #include "zGameState.h"

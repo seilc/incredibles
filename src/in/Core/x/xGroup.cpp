@@ -2,9 +2,9 @@
 #include "xGroup.h"
 
 #include "xstransvc.h"
-#include "xEvent.h"
 #include "xRand.h"
 #include "xEnt.h"
+#include "zEvent.h"
 #include "zScene.h"
 
 void xGroupInit(void* b, void* asset)

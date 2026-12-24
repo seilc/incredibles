@@ -1,7 +1,6 @@
 #include "xCommon.h"
 #include "zEntButton.h"
 
-#include "xEvent.h"
 #include "xFX.h"
 #include "xstransvc.h"
 #include "xString.h"
@@ -9,6 +8,7 @@
 #include "xSndMgr.h"
 #include "xUpdateCull.h"
 #include "zCollGeom.h"
+#include "zEvent.h"
 #include "zGlobals.h"
 #include "zMain.h"
 #include "zPlayer.h"

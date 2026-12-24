@@ -2,9 +2,9 @@
 #include "zGrapple.h"
 
 #include "xEnt.h"
-#include "xEvent.h"
 #include "xGroup.h"
 #include "zBase.h"
+#include "zEvent.h"
 #include "zScene.h"
 
 void zGrapple_Init(xBase& data, xDynAsset& asset, size_t asset_size)

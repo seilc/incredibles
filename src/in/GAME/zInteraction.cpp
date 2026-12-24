@@ -1,7 +1,6 @@
 #include "xCommon.h"
 #include "zInteraction.h"
 
-#include "xEvent.h"
 #include "xFXHighDynamicRange.h"
 #include "xMath.h"
 #include "xOneLinerManager.h"
@@ -9,6 +8,7 @@
 #include "xstransvc.h"
 #include "zCommonPlayer.h"
 #include "zEntSimpleObj.h"
+#include "zEvent.h"
 #include "zGlobals.h"
 #include "zHashes.h"
 #include "zMain.h"

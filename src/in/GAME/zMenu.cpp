@@ -28,6 +28,7 @@
 #include "zCam.h"
 #include "zCommonPlayer.h"
 #include "zEnt.h"
+#include "zEvent.h"
 #include "zFMV.h"
 #include "zGame.h"
 #include "zGameExtras.h"

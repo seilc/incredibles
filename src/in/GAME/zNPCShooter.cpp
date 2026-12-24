@@ -2,9 +2,9 @@
 #include "zNPCShooter.h"
 
 #include "xCollide.h"
-#include "xEvent.h"
 #include "xMath.h"
 #include "xstransvc.h"
+#include "zEvent.h"
 #include "zGlobals.h"
 #include "zHashes.h"
 #include "zNPCArmor.h"

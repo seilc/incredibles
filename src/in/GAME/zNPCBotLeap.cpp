@@ -3,7 +3,6 @@
 
 #include "xCam.h"
 #include "xCollide.h"
-#include "xEvent.h"
 #include "xFXHighDynamicRange.h"
 #include "xGlobals.h"
 #include "xIM.h"
@@ -18,6 +17,7 @@
 #include "xstransvc.h"
 #include "zBomb.h"
 #include "zEnergyStream.h"
+#include "zEvent.h"
 #include "zGlobals.h"
 #include "zMain.h"
 #include "zShrapnel.h"

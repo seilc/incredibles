@@ -3,7 +3,6 @@
 
 #include "xCollideSweptSphere.h"
 #include "xEnt.h"
-#include "xEvent.h"
 #include "xFX.h"
 #include "xGrid.h"
 #include "xRumbleEmitter.h"
@@ -11,6 +10,7 @@
 #include "xSndMgr.h"
 #include "xSurface.h"
 #include "xstransvc.h"
+#include "zEvent.h"
 #if !IN_JUL19
 #include "zBulletTime.h"
 #endif

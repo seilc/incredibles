@@ -4,6 +4,7 @@
 #include "xEnt.h"
 #include "xstransvc.h"
 #include "xString.h"
+#include "zEvent.h"
 #include "zScene.h"
 
 char zEventLogBuf[MAX_EVENT_LOG_LINES][256];

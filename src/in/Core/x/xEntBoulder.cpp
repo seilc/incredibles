@@ -2,7 +2,6 @@
 #include "xEntBoulder.h"
 
 #include "xCollideSweptSphere.h"
-#include "xEvent.h"
 #include "xGroup.h"
 #include "xRand.h"
 #include "xShadow.h"
@@ -11,6 +10,7 @@
 #include "zCollGeom.h"
 #include "zCombat.h"
 #include "zEntButton.h"
+#include "zEvent.h"
 #include "zGlobals.h"
 #include "zGrid.h"
 #include "zMain.h"

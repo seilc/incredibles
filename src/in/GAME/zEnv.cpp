@@ -8,7 +8,7 @@
 #include "zLight.h"
 #include "xstransvc.h"
 #include "xGroup.h"
-#include "xEvent.h"
+#include "zEvent.h"
 #include "iLight.h"
 
 void zEnvInit(void* env, void* easset)

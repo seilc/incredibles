@@ -6,6 +6,7 @@
 #include "xPad.h"
 #include "xRenderState.h"
 #include "xstransvc.h"
+#include "zEvent.h"
 #include "zGame.h"
 #include "zGlobals.h"
 #include "zMenu.h"

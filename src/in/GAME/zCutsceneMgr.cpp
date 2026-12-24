@@ -3,7 +3,6 @@
 
 #include "xCam.h"
 #include "xCutscene.h"
-#include "xEvent.h"
 #include "xFX.h"
 #include "xScrFx.h"
 #include "xSndMgr.h"
@@ -16,6 +15,7 @@
 #include "iTime.h"
 #include "iTRC.h"
 #include "zCineFX.h"
+#include "zEvent.h"
 #include "zGame.h"
 #include "zGameState.h"
 #include "zGlobals.h"

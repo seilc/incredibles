@@ -9,7 +9,6 @@
 #include "xHudUnitMeter.h"
 #include "xDebugTweak.h"
 #include "xCam.h"
-#include "xEvent.h"
 #include "xFont.h"
 #include "xGlobals.h"
 #include "xLightKit.h"
@@ -21,6 +20,7 @@
 #include "iCamera.h"
 #include "zBase.h"
 #include "zEnt.h"
+#include "zEvent.h"
 #include "zScene.h"
 
 #include "decomp.h"

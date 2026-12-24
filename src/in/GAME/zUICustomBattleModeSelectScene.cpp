@@ -1,7 +1,6 @@
 #include "xCommon.h"
 #include "zUICustomBattleModeSelectScene.h"
 
-#include "xEvent.h"
 #include "xFont.h"
 #include "xGroup.h"
 #include "xMath.h"
@@ -9,6 +8,7 @@
 #include "xTextAsset.h"
 #include "xutil.h"
 #include "zConfiguration.h"
+#include "zEvent.h"
 #include "zGlobals.h"
 #include "zScene.h"
 #include "zUIIncredibles.h"

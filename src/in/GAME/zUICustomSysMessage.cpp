@@ -5,7 +5,7 @@
 #include "zGlobals.h"
 #include "zMain.h"
 #include "xString.h"
-#include "xEvent.h"
+#include "zEvent.h"
 #include "xTextAsset.h"
 
 bool gDontAutoMenu = false;

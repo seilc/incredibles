@@ -3,7 +3,6 @@
 
 #include "xCollide.h"
 #include "xEnt.h"
-#include "xEvent.h"
 #include "xFXHighDynamicRange.h"
 #include "xIM.h"
 #include "xLightKit.h"
@@ -14,6 +13,7 @@
 #include "xRenderState.h"
 #include "xstransvc.h"
 #include "xutil.h"
+#include "zEvent.h"
 #if !IN_JUL19
 #include "iAsync.h"
 #endif

@@ -3,7 +3,6 @@
 
 #include "xCam.h"
 #include "xCollide.h"
-#include "xEvent.h"
 #include "xFXHighDynamicRange.h"
 #include "xIM.h"
 #include "xMath.h"
@@ -15,6 +14,7 @@
 #include "zBase.h"
 #include "zBomb.h"
 #include "zCombat.h"
+#include "zEvent.h"
 #include "zGlobals.h"
 #include "zMain.h"
 #include "zPlayer.h"

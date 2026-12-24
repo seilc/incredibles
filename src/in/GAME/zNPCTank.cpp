@@ -3,7 +3,6 @@
 
 #include "xCam.h"
 #include "xDecal.h"
-#include "xEvent.h"
 #include "xGlobals.h"
 #include "xMath.h"
 #include "xParticleBatch.h"
@@ -12,6 +11,7 @@
 #include "xstransvc.h"
 #include "xutil.h"
 #include "zBomb.h"
+#include "zEvent.h"
 #include "zFXEnergySystem.h"
 #include "zHudBossMeter.h"
 #include "zMain.h"

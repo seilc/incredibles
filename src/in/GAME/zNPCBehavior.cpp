@@ -2,7 +2,6 @@
 #include "zNPCBehavior.h"
 
 #include "xCam.h"
-#include "xEvent.h"
 #include "xGlobals.h"
 #include "xMath.h"
 #include "xMovePoint.h"
@@ -13,6 +12,7 @@
 #include "xstransvc.h"
 #include "zCombat.h"
 #include "zCombatSystem.h"
+#include "zEvent.h"
 #include "zMain.h"
 #include "zNPCCommon.h"
 #include "zPlayer.h"

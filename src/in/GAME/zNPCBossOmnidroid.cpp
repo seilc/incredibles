@@ -2,7 +2,6 @@
 #include "zNPCBossOmnidroid.h"
 
 #include "xCollideFast.h"
-#include "xEvent.h"
 #include "xFXHighDynamicRange.h"
 #include "xGroup.h"
 #include "xIM.h"
@@ -21,6 +20,7 @@
 #include "zCommonPlayer.h"
 #include "zCutsceneMgr.h"
 #include "zEntSimpleObj.h"
+#include "zEvent.h"
 #include "zFire.h"
 #include "zGlobals.h"
 #include "zGrid.h"

@@ -26,7 +26,7 @@
 #include "zMain.h"
 #include "zGrid.h"
 #include "zNPCTypes.h"
-#include "xEvent.h"
+#include "zEvent.h"
 #include "xModelAsset.h"
 #include "xstransvc.h"
 #include "xSndMgr.h"

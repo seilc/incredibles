@@ -5,7 +5,6 @@
 #include "xClumpColl.h"
 #include "xCollide.h"
 #include "xCollideSweptSphere.h"
-#include "xEvent.h"
 #include "xGrid.h"
 #include "xMath.h"
 #include "xMemory.h"
@@ -16,6 +15,7 @@
 #include "xSndMgr.h"
 #include "xstransvc.h"
 #include "xSurface.h"
+#include "zEvent.h"
 #if IN_JUL19
 #include "zBomb.h"
 #endif

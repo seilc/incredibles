@@ -1,8 +1,8 @@
 #include "xCommon.h"
 #include "xSkyDome.h"
 
-#include "xEvent.h"
 #include "iCamera.h"
+#include "zEvent.h"
 
 struct SkyDomeInfo
 {

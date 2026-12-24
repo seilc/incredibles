@@ -5,7 +5,6 @@
 #include "xCollideSweptSphere.h"
 #endif
 #include "xDecal.h"
-#include "xEvent.h"
 #include "xGrid.h"
 #include "xIm3DHelper.h"
 #include "xQuickCull.h"
@@ -15,6 +14,7 @@
 #include "xutil.h"
 #include "zCombat.h"
 #include "zDashPlayer.h"
+#include "zEvent.h"
 #include "zGrid.h"
 #include "xGlobals.h"
 #include "zMain.h"

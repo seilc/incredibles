@@ -4,7 +4,6 @@
 #include "containers.h"
 #include "xAnim.h"
 #include "xEnt.h"
-#include "xEvent.h"
 #include "xFont.h"
 #include "xMath2.h"
 #include "xModel.h"
@@ -13,6 +12,7 @@
 #include "xSurface.h"
 #include "zAnimList.h"
 #include "zEnt.h"
+#include "zEvent.h"
 #include "zGlobals.h"
 #include "zScene.h"
 

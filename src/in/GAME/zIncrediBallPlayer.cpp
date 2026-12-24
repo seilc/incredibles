@@ -3,7 +3,6 @@
 
 #include "xCollideSweptSphere.h"
 #include "xDecal.h"
-#include "xEvent.h"
 #include "xJSP.h"
 #include "xMath.h"
 #include "xOneLinerManager.h"
@@ -18,6 +17,7 @@
 #include "zCombat.h"
 #include "zCombatSystem.h"
 #include "zDashPlayer.h"
+#include "zEvent.h"
 #include "zHashes.h"
 #include "zHudIncredimeter.h"
 #include "zIncrediBallEffect.h"

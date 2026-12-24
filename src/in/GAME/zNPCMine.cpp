@@ -11,7 +11,7 @@
 #include "zNPCBossOmnidroid.h"
 #if IN_JUL19
 #include "xDraw.h"
-#include "xEvent.h"
+#include "zEvent.h"
 #endif
 
 #if IN_JUL19

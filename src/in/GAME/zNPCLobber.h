@@ -1,7 +1,7 @@
 #ifndef ZNPCLOBBER_H
 #define ZNPCLOBBER_H
 
-#include "xEvent.h"
+#include "zEvent.h"
 #include "zNPCCommon.h"
 #include "zNPCBehavior.h"
 #include "zNPCMelee.h"

@@ -2,7 +2,6 @@
 #include "zNPCBehaviorFX.h"
 
 #include "xCam.h"
-#include "xEvent.h"
 #include "xIm3DHelper.h"
 #include "xMath.h"
 #include "xParticleBatch.h"
@@ -12,6 +11,7 @@
 #include "xstransvc.h"
 #include "xutil.h"
 #include "zCombatLaser.h"
+#include "zEvent.h"
 #if !IN_JUL19
 #include "zExplosion.h"
 #endif

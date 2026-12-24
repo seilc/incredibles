@@ -10,7 +10,7 @@
 #include "zRenderState.h"
 #include "zScene.h"
 #include "xModel.h"
-#include "xEvent.h"
+#include "zEvent.h"
 
 namespace zNPC
 {

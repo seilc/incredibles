@@ -4,9 +4,6 @@
 #include "xCam.h"
 #include "xCollide.h"
 #include "xDecal.h"
-#if IN_JUL19
-#include "xEvent.h"
-#endif
 #include "xFXHighDynamicRange.h"
 #include "xGlobals.h"
 #include "xIM.h"
@@ -18,6 +15,9 @@
 #include "xScene.h"
 #include "xstransvc.h"
 #include "zCombat.h"
+#if IN_JUL19
+#include "zEvent.h"
+#endif
 #include "zGlobals.h"
 #include "zMain.h"
 #include "zPlayer.h"

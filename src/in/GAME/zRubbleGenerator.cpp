@@ -3,7 +3,6 @@
 
 #include "xBound.h"
 #include "xEntMotion.h"
-#include "xEvent.h"
 #include "xFont.h"
 #include "xGrid.h"
 #include "xGroup.h"
@@ -22,6 +21,7 @@
 #include "zDestructible.h"
 #include "zEntSimpleObj.h"
 #include "zEnv.h"
+#include "zEvent.h"
 #include "zGlobals.h"
 #include "zGrid.h"
 #include "zHashes.h"

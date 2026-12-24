@@ -2,7 +2,6 @@
 #include "zEnt.h"
 
 #include "iModel.h"
-#include "xEvent.h"
 #include "xMath.h"
 #include "xModel.h"
 #include "xModelAsset.h"
@@ -12,6 +11,7 @@
 #include "xutil.h"
 #include "zAnimList.h"
 #include "zAnimListAsset.h"
+#include "zEvent.h"
 #include "zGlobals.h"
 #include "zHashes.h"
 #include "zMain.h"

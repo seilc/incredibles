@@ -1,11 +1,11 @@
 #include "xCommon.h"
 #include "zNPCMeleeShielded.h"
 
-#include "xEvent.h"
 #include "xGrid.h"
 #include "xMovePoint.h"
 #include "xString.h"
 #include "xstransvc.h"
+#include "zEvent.h"
 #include "zGrid.h"
 #include "xGlobals.h"
 #include "zMain.h"
