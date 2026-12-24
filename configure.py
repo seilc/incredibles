@@ -701,7 +701,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/GAME/zCamPlayer.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zCamSwing.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zCheat.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/GAME/zCollGeom.cpp"),
+            GameObject(Matching, "in/GAME/zCollGeom.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zCombat.cpp"),
             GameObject(Matching, "in/GAME/zCombatCombo.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zCombatEffects.cpp"),

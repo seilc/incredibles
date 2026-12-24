@@ -130,7 +130,7 @@ void zCollGeom_Init()
                     sCollisionGeomTable[k].sTableList[i].colModel[j] = (RpAtomic*)xSTFindAsset((U32)sCollisionGeomTable[k].sTableList[i].colModel[j]);
                 }
             }
-            if (!sCollisionGeomTable[k].sTableList[i].colModel[0]) {
+            if (sCollisionGeomTable[k].sTableList[i].colModel[0] == NULL) {
                 if (sCollisionGeomTable[k].sTableList[i].camcolModel) {
                     U32 aid = (U32)sCollisionGeomTable[k].sTableList[i].camcolModel;
                     sCollisionGeomTable[k].sTableList[i].camcolModel = (RpAtomic*)xSTFindAsset(aid);
