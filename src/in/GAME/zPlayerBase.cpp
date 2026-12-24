@@ -1,7 +1,9 @@
 #include "xCommon.h"
 #include "zPlayerBase.h"
 
+#if !IN_JUL19 && !IN_AUG05
 #include "zCutsceneMgr.h"
+#endif
 #include "zPlayer.h"
 #include "zGlobals.h"
 #include "zMain.h"
@@ -14,8 +16,12 @@ void zPlayerUpdate(xEnt* ent, xScene* sc, F32 dt)
 {
     zPlayer* player = (zPlayer*)ent;
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
     if (globals.cmgr) {
+        return;
+    }
+#elif IN_AUG10
+    if (globals.cmgr && globals.cmgr->csn->Ready) {
         return;
     }
 #else
@@ -29,7 +35,7 @@ void zPlayerUpdate(xEnt* ent, xScene* sc, F32 dt)
 #endif
 
     player->sc = sc;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
     player->TranslateMovement();
 #endif
     player->BeginUpdate(dt);
@@ -39,7 +45,7 @@ void zPlayerUpdate(xEnt* ent, xScene* sc, F32 dt)
 
 void zPlayerRender(zEnt* ent)
 {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     ((zPlayer*)ent)->Render();
 #else
     if (!((zPlayer*)ent)->Get_cutsceneReady()) {
@@ -132,7 +138,7 @@ void zPlayer_LoadCheckPoint()
         xSndMgrSetEffect(globals.player.checkpoint.currentEffect);
 
     ZPLAYER->LoadCheckPoint();
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     ZPLAYER->SetCamera();
 #else
     ZPLAYER->BoundUpdate(&xEntGetFrame(ZPLAYER)->pos);
