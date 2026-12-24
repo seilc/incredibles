@@ -15,79 +15,59 @@ bool behavior_manager::system_event(xBase* from, xBase* to, U32 to_event,
                                     const F32* to_param, xBase* to_param_widget,
                                     U32 to_param_widget_id)
 {
-    if (current_behavior && current_behavior->system_event(from, to, to_event, to_param,
-                                                           to_param_widget, to_param_widget_id)) {
-        return true;
-    }
+    if (current_behavior)
+        if (current_behavior->system_event(from, to, to_event, to_param, to_param_widget, to_param_widget_id))
+            return true;
 
     set_iteration_pointers();
-
     for (behavior_node* i = behavior_list; i != NULL; i = i->iteration_next) {
-        if (i->data != current_behavior &&
-            i->data->system_event(from, to, to_event, to_param, to_param_widget,
-                                  to_param_widget_id)) {
-            return true;
-        }
+        if (i->data != current_behavior)
+            if (i->data->system_event(from, to, to_event, to_param, to_param_widget, to_param_widget_id))
+                return true;
     }
-
     return false;
 }
-
-void behavior_manager::before_anim_matrices(xAnimPlay* play, xQuat* quat, xVec3* tran,
-                                            S32 boneCount)
+void behavior_manager::before_anim_matrices(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 boneCount)
 {
     set_iteration_pointers();
-
     for (behavior_node* i = behavior_list; i != NULL; i = i->iteration_next) {
         if (i->prev_ran) {
             i->data->before_anim_matrices(play, quat, tran, boneCount);
         }
     }
 }
-
-bool behavior_manager::collision_response(const xVec3& current_dir,
-                                          const SphereCollisionResults& scene_collide,
-                                          xVec3& response_dpos)
+bool behavior_manager::collision_response(const xVec3& current_dir, const SphereCollisionResults& scene_collide, xVec3& response_dpos)
 {
     bool collide_on = true;
 
     set_iteration_pointers();
-
     for (behavior_node* i = behavior_list; i != NULL; i = i->iteration_next) {
-        collide_on &=
-            i->data->collision_response(current_dir, scene_collide, response_dpos, collide_on);
+        collide_on &= i->data->collision_response(current_dir, scene_collide, response_dpos, collide_on);
     }
 
     return collide_on;
 }
-
 void behavior_manager::register_collision(const SphereCollisionResults& scene_collide)
 {
     set_iteration_pointers();
-
     for (behavior_node* i = behavior_list; i != NULL; i = i->iteration_next) {
         i->data->register_collision(scene_collide);
     }
 }
-
 void behavior_manager::add_states(xAnimTable* table)
 {
     set_iteration_pointers();
-
     for (behavior_node* i = behavior_list; i != NULL; i = i->iteration_next) {
         i->data->add_states(table);
     }
 }
-
 void behavior_manager::add_transitions(xAnimTable* table)
 {
     set_iteration_pointers();
-
     for (behavior_node* i = behavior_list; i != NULL; i = i->iteration_next) {
         i->data->add_transitions(table);
     }
 }
-
 void behavior_manager::init()
 {
     set_iteration_pointers();
@@ -103,13 +83,11 @@ void behavior_manager::damage(zCombatDamageInfo& damageInfo)
 #if !IN_JUL19
     killed = false;
 #endif
-
-    if (current_behavior && current_behavior->damage(damageInfo)) {
-        return;
-    }
+    if (current_behavior)
+        if (current_behavior->damage(damageInfo))
+            return;
 
     set_iteration_pointers();
-
 #if IN_JUL19
     for (behavior_node* i = behavior_list; i != NULL; i = i->iteration_next) {
 #else
@@ -139,7 +117,6 @@ void behavior_manager::select_current(F32 dt)
                 }
             } else {
                 F32 state_delay = i->data->delay();
-
                 if (i->delay <= 0.0f && state_delay > 0.0f) {
                     i->delay = state_delay * xurand();
                 }
@@ -155,7 +132,6 @@ void behavior_manager::update(F32 dt)
 #if !IN_JUL19
     killed = false;
 #endif
-
     if (!manual_update) {
         select_current(dt);
     }
@@ -165,9 +141,7 @@ void behavior_manager::update(F32 dt)
         return;
     }
 #endif
-
     set_iteration_pointers();
-
 #if IN_JUL19
     for (behavior_node* i = behavior_list; i != NULL; i = i->iteration_next) {
 #else
@@ -183,7 +157,6 @@ void behavior_manager::update(F32 dt)
             if (!i->prev_ran) {
                 i->data->enter_state(NULL);
             }
-
             i->prev_ran = true;
             i->data->update(dt);
         } else if (i->prev_ran) {
@@ -211,14 +184,12 @@ void behavior_manager::add_behavior(behavior* new_behavior, S8 priority)
         } else {
             behavior_node* last_node = removed_list;
 
-            for (behavior_node* i = removed_list->next; i != NULL; i = i->next) {
+            for (behavior_node* i = removed_list->next; i != NULL; last_node = i, i = i->next) {
                 if (i->data == new_behavior) {
                     node = i;
                     last_node->next = i->next;
                     break;
                 }
-
-                last_node = i;
             }
         }
     }
@@ -245,7 +216,10 @@ void behavior_manager::add_behavior(behavior* new_behavior, S8 priority)
     if (!behavior_list) {
         behavior_list = node;
         node->next = NULL;
-    } else if (node->priority >= behavior_list->priority) {
+        return;
+    }
+
+    if (node->priority >= behavior_list->priority) {
         node->next = behavior_list;
         behavior_list = node;
     } else {
@@ -255,7 +229,6 @@ void behavior_manager::add_behavior(behavior* new_behavior, S8 priority)
                 node->next = NULL;
                 break;
             }
-
             if (i->next->priority < node->priority) {
                 node->next = i->next;
                 i->next = node;
@@ -267,14 +240,11 @@ void behavior_manager::add_behavior(behavior* new_behavior, S8 priority)
 
 void behavior_manager::set_behavior(behavior* new_behavior)
 {
-    if (new_behavior == current_behavior) {
+    if (new_behavior == current_behavior)
         return;
-    }
-
     if (current_behavior) {
         current_behavior->exit_state();
     }
-
     behavior* prev_behavior = current_behavior;
     current_behavior = new_behavior;
 
@@ -282,13 +252,11 @@ void behavior_manager::set_behavior(behavior* new_behavior)
         new_behavior->enter_state(prev_behavior);
     }
 }
-
 behavior* behavior_manager::get_behavior(U32 type)
 {
     if (!behavior_list) {
         return NULL;
     }
-
     for (behavior_node* i = behavior_list; i != NULL; i = i->next) {
         if (i->data->type == type) {
             return i->data;
@@ -303,7 +271,6 @@ void behavior_manager::reset_behavior(behavior* new_behavior)
     if (current_behavior) {
         current_behavior->exit_state();
     }
-
     behavior* prev_behavior = current_behavior;
     current_behavior = new_behavior;
 
@@ -311,33 +278,25 @@ void behavior_manager::reset_behavior(behavior* new_behavior)
         new_behavior->enter_state(prev_behavior);
     }
 }
-
 void behavior_manager::remove_behavior(behavior* which)
 {
-    if (!behavior_list) {
-        return;
-    }
-
-    if (behavior_list->data == which) {
-        behavior_list = behavior_list->next;
-        return;
-    }
-
-    behavior_node* last_node = behavior_list;
-
-    for (behavior_node* i = behavior_list->next; i != NULL; i = i->next) {
-        if (i->data == which) {
-            last_node->next = i->next;
-            last_node->iteration_next = i->iteration_next;
-            i->next = removed_list;
-            removed_list = i;
-            break;
+    if (behavior_list) {
+        if (behavior_list->data == which) {
+            behavior_list = behavior_list->next;
+        } else {
+            behavior_node* last_node = behavior_list;
+            for (behavior_node* i = behavior_list->next; i != NULL; last_node = i, i = i->next) {
+                if (i->data == which) {
+                    last_node->next = i->next;
+                    last_node->iteration_next = i->iteration_next;
+                    i->next = removed_list;
+                    removed_list = i;
+                    break;
+                }
+            }
         }
-
-        last_node = i;
     }
 }
-
 void behavior_manager::render()
 {
     set_iteration_pointers();
@@ -348,11 +307,9 @@ void behavior_manager::render()
         }
     }
 }
-
 void behavior_manager::reset()
 {
     exit_states();
-
 #if !IN_JUL19
     killed = false;
 #endif
@@ -365,13 +322,11 @@ void behavior_manager::reset()
         i->data->reset();
     }
 }
-
 void behavior_manager::setup()
 {
 #if !IN_JUL19
     killed = false;
 #endif
-
     set_iteration_pointers();
 
     for (behavior_node* i = behavior_list; i != NULL; i = i->iteration_next) {
@@ -397,7 +352,6 @@ void behavior_manager::scene_setup()
         i->data->scene_setup();
     }
 }
-
 void behavior_manager::render_extra()
 {
     set_iteration_pointers();
@@ -408,16 +362,13 @@ void behavior_manager::render_extra()
         }
     }
 }
-
 void behavior_manager::exit_states()
 {
     if (current_behavior) {
         current_behavior->exit_state();
         current_behavior = NULL;
     }
-
     set_iteration_pointers();
-
     for (behavior_node* i = behavior_list; i != NULL; i = i->iteration_next) {
         if (i->prev_ran && !i->data->exclusive()) {
             i->data->exit_state();
@@ -425,13 +376,11 @@ void behavior_manager::exit_states()
         }
     }
 }
-
 void behavior_manager::kill()
 {
 #if !IN_JUL19
     killed = true;
 #endif
-
     set_iteration_pointers();
 
     for (behavior_node* i = behavior_list; i != NULL; i = i->iteration_next) {
@@ -445,11 +394,8 @@ bool behavior::in_state(const char* state, F32 look_ahead, xModelInstance* model
         model = owner->model;
 
     xAnimState* astate = model->Anim->Single->State;
-
-    if (!astate) {
+    if (!astate)
         return false;
-    }
-
     if (strcmp(state, astate->Name) != 0) {
         return false;
     }
@@ -468,29 +414,24 @@ bool behavior::in_state(const char* state, F32 look_ahead, xModelInstance* model
 
     return false;
 }
-
 void behavior::set_state(const char* new_state, F32 blend, xModelInstance* model)
 {
     if (!model)
         model = owner->model;
 
     xAnimTransition* transition = xAnimTempTransitionAlloc();
-
     transition->BlendRecip = 1.0f / blend;
     transition->Dest = xAnimTableGetState(model->Anim->Table, new_state);
 
     if (transition->Dest)
         xAnimPlayStartTransition(model->Anim, transition);
 }
-
-void behavior::set_state(const char* new_state, F32 blend, F32 dest_time,
-                         xModelInstance* model)
+void behavior::set_state(const char* new_state, F32 blend, F32 dest_time, xModelInstance* model)
 {
     if (!model)
         model = owner->model;
 
     xAnimTransition* transition = xAnimTempTransitionAlloc();
-
     transition->BlendRecip = 1.0f / blend;
     transition->Dest = xAnimTableGetState(model->Anim->Table, new_state);
     transition->DestTime = dest_time;
