@@ -390,7 +390,9 @@ static void Model_Unload(void* userdata, U32)
 
 static void* BSP_Read(void*, U32 assetid, void* indata, U32 insize, U32* outsize)
 {
+#if GAMECUBE
     printf("BSP_Read BEGIN\n");
+#endif
 
     RwStream* stream;
     RwMemory rwmem = { 0 };
@@ -403,7 +405,9 @@ static void* BSP_Read(void*, U32 assetid, void* indata, U32 insize, U32* outsize
         printf("BSP_Read RwStreamOpen failed\n");
 
     if (!RwStreamFindChunk(stream, rwID_WORLD, NULL, NULL)) {
+#if GAMECUBE
         printf("BSP_Read RwStreamFindChunk failed\n");
+#endif
         RwChunkHeaderInfo chunkHeaderInfo;
         RwStreamReadChunkHeaderInfo(stream, &chunkHeaderInfo);
         *outsize = 0;
@@ -417,7 +421,9 @@ static void* BSP_Read(void*, U32 assetid, void* indata, U32 insize, U32* outsize
     RwStreamClose(stream, NULL);
     *outsize = sizeof(RpWorld*);
 
+#if GAMECUBE
     printf("BSP_Read END %d\n", *outsize);
+#endif
     return bsp;
 }
 
@@ -499,7 +505,11 @@ void* RWTX_Read(void*, U32, void* indata, U32 insize, U32* outsize)
         RwTexDictionaryRemoveTexture(tex);
         RwTexDictionaryDestroy(txd);
         RwTextureAddRef(tex);
+#if PS2
+        RwTextureSetFilterMode(tex, rwFILTERLINEAR);
+#else
         RwTextureSetFilterMode(tex, rwFILTERLINEARMIPLINEAR);
+#endif
         *outsize = sizeof(RwTexture);
         return tex;
     }
