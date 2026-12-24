@@ -6,7 +6,7 @@ namespace z
     namespace lightweight_manager
     {
         S32 system_count = 0;
-        lightweight_system_base* system[10];
+        lightweight_system_base* system[MAX_LIGHTWEIGHT_SYSTEMS];
 
         void setup()
         {

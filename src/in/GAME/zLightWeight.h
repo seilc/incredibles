@@ -17,10 +17,12 @@ namespace z
         virtual void exit() = 0;
     };
 
+#define MAX_LIGHTWEIGHT_SYSTEMS 10
+
     namespace lightweight_manager
     {
         extern S32 system_count;
-        extern lightweight_system_base* system[10];
+        extern lightweight_system_base* system[MAX_LIGHTWEIGHT_SYSTEMS];
 
         void setup();
         void exit();
