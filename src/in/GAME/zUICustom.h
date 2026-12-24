@@ -32,6 +32,8 @@ public:
     virtual bool IsSystem(zUI*) { return false; }
 #if !IN_JUL19
     virtual bool IsSignalAllowed(U32) { return true; }
+#endif
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     virtual bool IsForcePreUpdate() { return false; }
 #endif
 

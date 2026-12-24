@@ -57,12 +57,14 @@ public:
     void PreUpdate(F32 dt);
     void UpdateImage();
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     bool IsForcePreUpdate()
     {
         return true;
     }
+#endif
 
+#if !IN_JUL19
     S32 numItems; // GUESSED NAME
 #endif
     zUIText* removeButton;
