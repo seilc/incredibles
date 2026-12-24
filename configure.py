@@ -706,7 +706,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zCombatCombo.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zCombatEffects.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zCombatLaser.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/GAME/zCombatSystem.cpp"),
+            GameObject(MatchingExcept("PS2_AUG10"), "in/GAME/zCombatSystem.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zCommonPlayer.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zConditional.cpp"),
             GameObject(Matching, "in/GAME/zConfiguration.cpp"),
