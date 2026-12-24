@@ -61,9 +61,7 @@ namespace
 #endif
         return 1;
     }
-
-    void bomb_event_handler_func(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
-                                 U32 toParamWidgetID)
+    void bomb_event_handler_func(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID)
     {
         ((z::bomb*)to)->handle_event(from, to, toEvent, toParam, toParamWidget, toParamWidgetID);
     }
@@ -97,7 +95,6 @@ namespace z
             xGridRemove(&gridb);
         }
     }
-
     void bomb::scene_setup()
     {
         weak_bombs = false;
@@ -113,7 +110,6 @@ namespace z
 #endif
         }
     }
-
     void bomb::setup()
     {
         ent_asset.baseFlags = 0;
@@ -139,7 +135,6 @@ namespace z
         bounce_group = xSndMgrGetSoundGroup(xStrHash("BOMB_BOUNCE"));
         tick_group = xSndMgrGetSoundGroup(xStrHash("BOMB_TICK"));
         warning_group = xSndMgrGetSoundGroup(xStrHash("BOMB_WARNING"));
-
         smoke_config = smoke_trail::default_config;
         smoke_config.distance_emit = true;
         smoke_config.SMOKE_ALPHA_DELTA = -0.7f;
@@ -153,7 +148,6 @@ namespace z
         free_model(model);
         free_model(glow);
     }
-
     static void update_bomb_bounds(xEnt* ent, xVec3*)
     {
         ((bomb*)ent)->update_bounds();
@@ -174,7 +168,6 @@ namespace z
             collide_point = sws.worldContact;
             collide_normal = sws.worldNormal;
             dust_emit_time = 0.1f;
-
             if (velocity.dot(collide_normal) < -0.2f) {
                 xSndMgrPlay(bounce_group, xSnd_FOLLOW, &frame->mat.pos, NULL, this);
             }
@@ -186,10 +179,8 @@ namespace z
             detonate();
             return false;
         }
-
         return true;
     }
-
     void bomb::update_alert(F32 dt)
     {
         F32 old_time = time;
@@ -202,13 +193,11 @@ namespace z
         } else if (alert_time < 0.0f) {
             alert_on = !alert_on;
             alert_time = MAX(0.03f, 0.8f * (time / max_timer));
-
             if (alert_on) {
                 xSndMgrPlay(tick_group, xSnd_FOLLOW, &frame->mat.pos, NULL, this);
             }
         }
     }
-
     void bomb::update(F32 dt)
     {
         collided_last_frame = false;
@@ -236,7 +225,6 @@ namespace z
             update_rotation(frame->mat, frame->mat.pos, dt);
             update_position(this, frame->mat.pos, dt);
             update_bounds();
-
             if (!grounded) {
                 smoke_trail::emit(emit_remaining, old_pos, velocity, dt, &smoke_config);
             }
@@ -271,7 +259,6 @@ namespace z
             model->BlueMultiplier = 1.0f;
         }
     }
-
     void bomb::handle_event(xBase*, xBase*, U32 toEvent, const F32*, xBase*, U32)
     {
         switch (toEvent) {
@@ -283,7 +270,6 @@ namespace z
             break;
         }
     }
-
     void bomb::detonate()
     {
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
@@ -323,14 +309,12 @@ namespace z
             shrapnel->initCB(shrapnel, model, &velocity, NULL);
         }
     }
-
     void bomb::defuse()
     {
         live = false;
         blur_time = 0.0f;
         blur.deactivate();
     }
-
     void bomb::set_model_matrix() const
     {
         xMat4x3Copy((xMat4x3*)model->Mat, &frame->mat);
@@ -347,8 +331,10 @@ namespace z
 
     void bomb::post_render_3d() const
     {
-        if (glow && alert_on) {
-            xModelBucket_Add(glow);
+        if (glow) {
+            if (alert_on) {
+                xModelBucket_Add(glow);
+            }
         }
     }
 
@@ -358,8 +344,7 @@ namespace z
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
           is_carried(false),
 #endif
-          alert_time(0.8f),
-          max_timer(time), time(time), emit_remaining(0.0f), position(position), warning_sound(ISNDHANDLE_INVALID)
+          alert_time(0.8f), max_timer(time), time(time), emit_remaining(0.0f), position(position), warning_sound(ISNDHANDLE_INVALID)
     {
         baseType = eBaseTypeProjBomb;
         bupdate = update_bomb_bounds;
@@ -374,7 +359,6 @@ namespace z
         radius = 0.24f;
         asset = &ent_asset;
     }
-
     bomb& bomb::operator=(const bomb& b)
     {
         lightweight<bomb, 20>::operator=(b);
@@ -417,7 +401,6 @@ namespace z
         rotation_velocity = b.rotation_velocity;
         live = b.live;
         position = b.position;
-
         frame->mat.pos = b.position;
         frame->mat.at.assign(0.0f, 0.0f, 1.0f);
         frame->mat.up.assign(0.0f, 1.0f, 0.0f);
@@ -434,7 +417,6 @@ namespace z
         frame = (xEntFrame*)xMEMALLOC(sizeof(xEntFrame), 0);
         memset(frame, 0, sizeof(xEntFrame));
         blur.create();
-
         model = get_model(bomb_model_name);
         glow = get_model(bomb_glow_name);
         glow->Flags |= ModelInstance_ExternalColor;
@@ -517,11 +499,9 @@ void bound_damage(xBound& bound, xEnt* fromEnt, S32 player_damage, S32 obj_damag
     damage_callback cb(fromEnt, &bound, npc_damage, awayKnockback, upKnockback);
     xGridCheckBound(colls_grid, bound, bound.qcd, cb);
     xGridCheckBound(colls_oso_grid, bound, bound.qcd, cb);
-
     if (npc_damage > 0) {
         xGridCheckBound(npcs_grid, bound, bound.qcd, cb);
     }
-
     if (player_damage) {
 #else
     if (obj_damage > 0) {
@@ -577,9 +557,7 @@ void bound_damage(xBound& bound, xEnt* fromEnt, S32 player_damage, S32 obj_damag
         }
     }
 }
-
-void cylinder_damage(xEnt* fromEnt, const xVec3& epicenter, F32 blastRadius, F32 blastHeight_2, S32 player_damage,
-                     S32 npc_damage, F32 awayKnockback, F32 upKnockback)
+void cylinder_damage(xEnt* fromEnt, const xVec3& epicenter, F32 blastRadius, F32 blastHeight_2, S32 player_damage, S32 npc_damage, F32 awayKnockback, F32 upKnockback)
 {
     xBound bound;
     bound.type = k_XBOUNDTYPE_CYLINDER;
