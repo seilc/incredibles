@@ -3,7 +3,7 @@
 
 #include "iModel.h"
 
-#define MAX_ACTIVE 64
+#define MAX_ACTIVE 64 // GUESSED NAME
 
 struct xLightVolume::activity_type
 {
