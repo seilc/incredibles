@@ -7,7 +7,6 @@
 #include "xRumbleManager.h"
 #include "xSndMgr.h"
 #include "xSurface.h"
-#include "zEvent.h"
 #if !IN_JUL19
 #include "zBulletTime.h"
 #endif
@@ -17,6 +16,7 @@
 #include "zCommonPlayer.h"
 #include "zDestructible.h"
 #include "zEntButton.h"
+#include "zEvent.h"
 #include "zGrid.h"
 #include "zMain.h"
 #include "zNPCBossOmnidroid.h"
