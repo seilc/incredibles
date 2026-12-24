@@ -2772,14 +2772,14 @@ void zUIIncrediblesInit()
         }
     }
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     sceneCheckPointTotal = 0;
 #else
     isBM01 = globals.sceneCur->sceneID == IDTAG('B','M','0','1');
 #endif
     sceneCheckPointHit = 0;
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     if (globals.sceneCur && globals.sceneCur->parameters && globals.sceneCur->parameters->numCheckpoints) {
         sceneCheckPointTotal = globals.sceneCur->parameters->numCheckpoints;
         return;

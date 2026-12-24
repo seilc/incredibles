@@ -147,9 +147,11 @@ struct zPlayer : zEnt
     virtual bool AllowInteraction(zInteraction*) { return true; }
 #if IN_JUL19
     virtual void AttackHit() {}
-    virtual xEnt* GetGrabbed() { return NULL; }
 #else
     virtual void AttackHit(bool) {}
+#endif
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
+    virtual xEnt* GetGrabbed() { return NULL; }
 #endif
     virtual void BeginUpdate(F32 dt);
     virtual void Update(F32 dt);
@@ -171,8 +173,10 @@ struct zPlayer : zEnt
 
     void SetLorezModelID(U32 id) { lorezModelID = id; }
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     virtual xEnt* GetCarriedEntity() { return NULL; }
+#endif
+#if !IN_JUL19
     virtual S32* GetHeadBones() { return NULL; }
 #endif
     virtual void PostRenderCleanup() {}
@@ -230,14 +234,14 @@ struct zPlayer : zEnt
     virtual void ReactiveAnimationCollided() {}
     virtual xEnt* get_floor_entity() { return NULL; }
     virtual xVec3 get_target();
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     virtual F32 GetScreenFadeTime() { return 0.5f; }
     virtual F32 StartScreenFadeAt() { return 0.0f; }
 #endif
 
     S32 GetCollisionSpheres(const xSphere** sphereArray);
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     virtual bool IsInteractioning() { return false; }
 #endif
 

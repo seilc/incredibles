@@ -47,7 +47,7 @@ namespace zHud
         F32 m_fSpecialStrobeFreq;
         F32 m_fLastHealth;
         F32 m_fLastPower;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         F32 m_fPowerPercent; // GUESSED NAME
 #endif
         F32 m_fBingAlphaInitial;
@@ -71,10 +71,12 @@ namespace zHud
         F32 m_fIpointMaxScale;
         F32 m_fIpointMinScale;
         F32 m_fIpointFinalAlpha;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
         xSndGroupHandle full_incredimeter;
         xSndGroupHandle i_charge_up;
+#if !IN_AUG10
         xSndGroupHandle i_charge_down; // GUESSED NAME
+#endif
         xSndGroupHandle i_charge_used;
         iSndHandle i_charge_up_sound;
 #endif
@@ -88,7 +90,7 @@ namespace zHud
 
         Incredimeter();
 
-        void reset();
+        virtual void reset();
         void setup();
         void destroy();
         void set(F32 outerScroller, F32 bgScroller, F32 iScroller, bool effects_off);

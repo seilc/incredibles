@@ -67,6 +67,9 @@ struct xModelInstance
     xBox combinedAnimBound;
     U32 modelID;
     U32 shadowID;
+#if PS2
+    RpAtomic* shadowmapAtomic;
+#endif
     struct
     {
         xVec3* verts;

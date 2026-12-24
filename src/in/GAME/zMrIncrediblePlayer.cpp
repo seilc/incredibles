@@ -1184,12 +1184,14 @@ bool zMrIncrediblePlayer::AcceptInput(zAttackTableInput input)
     return true;
 }
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
 void zMrIncrediblePlayer::RunAttackFinish(zAttackTableEntry* entry)
 {
     zCommonPlayer::RunAttackFinish(entry);
     ledge.state = LedgeState_None;
+#if !IN_AUG10
     StopDodgeBlur();
+#endif
 }
 #endif
 

@@ -451,6 +451,8 @@ cflags_incredibles_base = [
     "-DMASTER=1",
     "-DBUILDNUM=0",
     f"-DIN_JUL19={int(config.version == 'GC_JUL19')}",
+    f"-DIN_AUG05={int(config.version == 'PS2_AUG05')}",
+    f"-DIN_AUG10={int(config.version == 'PS2_AUG10')}",
     f"-DIN_SEP12={int(config.version == 'GC_SEP12')}",
     f"-DIN_SEP13={int(config.version == 'GC_SEP13')}",
     f"-DIN_SEP16={int(config.version == 'GC_EU')}",

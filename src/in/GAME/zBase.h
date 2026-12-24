@@ -144,6 +144,8 @@ enum en_ZBASETYPE
     eBaseTypeSparkEmitter,
 #if !IN_JUL19
     eBaseTypeTimedSplash,
+#endif
+#if !IN_JUL19 && !IN_AUG05
     eBaseTypeRubbleChunk,
 #endif
     eBaseTypeCount

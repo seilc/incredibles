@@ -14,7 +14,7 @@ struct xCutsceneAudioTrack
 {
     U32 uLeftSoundId;
     U32 uRightSoundId;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     char szLeftSound[28];
     char szRightSound[28];
 #else
@@ -81,7 +81,7 @@ struct xCutsceneModelHack
 struct XCSNNosey
 {
     virtual void CanRenderNow() {}
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
     virtual void UpdatedAnimated(RpAtomic*, RwMatrix*, U32, U32) {}
 #else
     virtual void UpdatedAnimated(RpAtomic*, RwMatrix*, U32, U32, U32&) {}
@@ -129,7 +129,7 @@ struct xCutscene
     xCutsceneModelHack* ModelHack;
 #endif
     bool started;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     bool useDefaultTrack;
     U32 useDefaultTrackID;
 #endif

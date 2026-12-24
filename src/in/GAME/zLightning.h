@@ -47,7 +47,7 @@ typedef enum _tagLightningType
 #define f_LIGHTNING_TAPER_MASK 0x3
 #define f_LIGHTNING_BRANCH (1u<<13)
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
 struct zLightningParticle
 {
     union
@@ -83,7 +83,7 @@ struct zLightning
         F32 endVel[2];
         F32 paramSpan[2];
     } func;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     zLightningWidget* widget;
 #endif
     U32 numStrips;
@@ -101,7 +101,7 @@ struct zLightning
     F32 knockBackSpeed;
     RwRaster* mainTexture;
     RwRaster* branchTexture;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     zLightningParticle* particle;
     S32 nextParticle;
 #endif

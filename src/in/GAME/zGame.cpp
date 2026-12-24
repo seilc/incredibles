@@ -295,9 +295,11 @@ void zGameExit()
 
 void zGameSetup()
 {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     globals.beforeFirstFrame = true;
+#endif
 
+#if !IN_JUL19
     zUICustomStatBox::collect_data();
 #endif
 
@@ -363,7 +365,7 @@ void zGameSetup()
 
     zCamPreset::apply_on_scene_prepare();
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     globals.beforeFirstFrame = false;
 #endif
 }

@@ -40,7 +40,11 @@ protected:
 private:
     struct DebugAllocationHeader
     {
+#if PS2
+        static const U32 NUM_MAGIC = 5;
+#else
         static const U32 NUM_MAGIC = 1;
+#endif
         static const U32 MAGIC = 0xDEADBEEF;
 
         const char* file;

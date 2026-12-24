@@ -19,7 +19,9 @@ public:
     virtual void show() = 0;
     virtual void hide() = 0;
     virtual void handle_event(xBase*, U32, const F32*, xBase*, U32) {}
+#if !IN_AUG05 && !IN_AUG10
     virtual void reset() = 0;
+#endif
 
     hud_element* next()
     {

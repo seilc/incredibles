@@ -37,14 +37,18 @@ public:
     bool brighten;
     bool hdrPass;
     bool locked;
+#if !IN_AUG05 && !IN_AUG10
     bool forcepreupdate;
+#endif
 
     zUIAsset* GetAsset() const { return (zUIAsset*)asset; }
 
     virtual U32 GetSortKey() const = 0;
     virtual bool Blends() const;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
     virtual bool IsUIText() { return false; }
+#endif
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     virtual bool IsForcePreUpdate() { return forcepreupdate; }
 #endif
     virtual void DoInit();

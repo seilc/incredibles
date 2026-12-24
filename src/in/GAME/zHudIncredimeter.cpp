@@ -54,7 +54,7 @@ namespace zHud
         m_fSpecialStrobeFreq = -10.0f;
         m_fLastHealth = -1.0f;
         m_fLastPower = -1.0f;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         m_fPowerPercent = 0.0f;
 #endif
         m_bTwistOn = false;
@@ -95,10 +95,12 @@ namespace zHud
         U32 meterID = xStrHash("Incredimeter");
         RwTexCoords upperleft, lowerright;
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
         full_incredimeter = xSndMgrGetSoundGroup(xStrHash("INCREDIPOWER_FULL_SGRP"));
         i_charge_up = xSndMgrGetSoundGroup(xStrHash("I_METER_UP_SGRP"));
+#if !IN_AUG10
         i_charge_down = xSndMgrGetSoundGroup(xStrHash("I_METER_DOWN_SGRP"));
+#endif
         i_charge_used = xSndMgrGetSoundGroup(xStrHash("I_METER_USED_SGRP"));
         i_charge_up_sound = XSNDMGR_INVALID_SND_HANDLE;
 #endif
@@ -274,7 +276,7 @@ namespace zHud
 
             if (bgScroller > m_fLastPower) {
                 strobe_on();
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
                 incredipoint_fire();
 #else
                 if (ZPLAYER->brain_id != PLAYER_TYPE_VIOLET) {
@@ -285,9 +287,14 @@ namespace zHud
                 blur_strobe_on();
             }
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
+#if IN_AUG10
+            if (ZPLAYER->brain_id != PLAYER_TYPE_VIOLET && ZPLAYER->brain_id != PLAYER_TYPE_DASH_COSTUMED &&
+                ZPLAYER->brain_id != PLAYER_TYPE_DASH_REGULAR) {
+#else
             if (ZPLAYER->brain_id != PLAYER_TYPE_VIOLET && ZPLAYER->brain_id != PLAYER_TYPE_DASH_COSTUMED &&
                 ZPLAYER->brain_id != PLAYER_TYPE_DASH_REGULAR && !ZPLAYER->IsInteractioning()) {
+#endif
                 if (iScroller > m_fLastI) {
                     if (i_charge_up_sound == XSNDMGR_INVALID_SND_HANDLE) {
                         i_charge_up_sound = xSndMgrPlay(i_charge_up, 0, NULL);
@@ -297,6 +304,13 @@ namespace zHud
                         xSndMgrStop(i_charge_up_sound);
                         i_charge_up_sound = XSNDMGR_INVALID_SND_HANDLE;
 
+#if IN_AUG10
+                        F32 used_vol = 0.2f + m_fLastI;
+                        if (used_vol > 1.0f) {
+                            used_vol = 1.0f;
+                        }
+                        xSndMgrPlay(i_charge_used, 0, NULL, NULL, NULL, &used_vol);
+#else
                         if (m_fLastI < 0.9f) {
                             F32 used_vol = 0.2f + m_fLastI;
                             if (used_vol > 1.0f) {
@@ -306,14 +320,21 @@ namespace zHud
                         } else {
                             xSndMgrPlay(i_charge_used, 0, NULL);
                         }
+#endif
                     }
                 }
 
+#if IN_AUG10
+                if (bgScroller >= 0.99f && m_fLastPower < 1.0f) {
+#else
                 if (bgScroller >= 1.0f && m_fLastPower < 1.0f) {
+#endif
                     xSndMgrPlay(full_incredimeter, xSnd_UNIQUE, NULL);
                 }
 
+#if !IN_AUG10
                 m_fLastI = iScroller;
+#endif
             }
 #endif
 
@@ -324,13 +345,13 @@ namespace zHud
 
         m_fLastHealth = outerScroller;
         m_fLastPower = bgScroller;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         m_fLastI = iScroller;
 #endif
 
         if (!m_bTwistOn) {
             m_pImageWidget->set_layer_value(2, outerScroller);
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             m_pImageWidget->set_layer_value(4, bgScroller);
 #else
             m_fPowerPercent = bgScroller;
@@ -412,7 +433,7 @@ namespace zHud
 
         m_pImageWidget->set_layer_type(4, xhud::image_widget::VARIABLE_TOP, xhud::image_widget::BLEND);
         m_pImageWidget->set_layer_value(4, m_pImageWidget->get_layer_clamp_top(4));
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         m_pImageWidget->set_layer_minmax(4, 0.115f, 0.81f);
 #else
         m_pImageWidget->set_layer_minmax(4, 0.1f, 0.81f);
@@ -467,7 +488,7 @@ namespace zHud
 
     void Incredimeter::power_update()
     {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         F32 fPowerPercent = m_pImageWidget->get_layer_value(4);
 #else
         F32 fPowerPercent = m_fPowerPercent;
@@ -475,7 +496,7 @@ namespace zHud
         F32 fUsedPowerPercent = m_pImageWidget->get_layer_value(9);
 
         if (fUsedPowerPercent > fPowerPercent) {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             if (fPowerPercent <= 0.115f) {
 #else
             if (fPowerPercent <= 0.1f) {
@@ -505,12 +526,12 @@ namespace zHud
                     m_fPowerDownPauseTimeRemaining = 0.0f;
                 }
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
                 m_pImageWidget->set_layer_value(4, fUsedPowerPercent);
 #endif
             }
         } else {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
             m_pImageWidget->set_layer_value(4, m_fPowerPercent);
 #endif
 

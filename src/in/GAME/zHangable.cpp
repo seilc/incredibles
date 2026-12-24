@@ -148,7 +148,7 @@ void zHangable_Reset()
         zHangable* hangable = hangObj->hangable;
         hangable->flags = hangable->hangableAsset->hangFlags;
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         if (hangObj->object->driveInfo) {
             hangObj->object->driveInfo->flags |= 0x2;
         }

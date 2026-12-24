@@ -16,7 +16,7 @@ namespace zHud
     public:
         DiskIndicator();
 
-        void reset();
+        virtual void reset();
         void setup();
         void destroy();
         void spin(F32 fSeconds);

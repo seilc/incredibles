@@ -76,7 +76,7 @@ namespace zHud
     public:
         BossMeter();
 
-        void reset();
+        virtual void reset();
         void setup();
         void destroy();
         void update(F32 dt);

@@ -668,13 +668,13 @@ namespace zNPC
         }
         case eEventNPCSetActiveOff:
         {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
             if (ZPLAYER->GetCarriedEntity() != this) {
 #endif
                 deactivate();
                 manager.exit_states();
                 manager.kill();
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
             }
 #endif
 
@@ -713,7 +713,7 @@ namespace zNPC
         }
         case eEventKill:
         {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
             if (ZPLAYER->GetCarriedEntity() != this) {
 #endif
                 zCombat* combat = get_combat();
@@ -729,7 +729,7 @@ namespace zNPC
 
                     zCombatDamage(this, info);
                 }
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
             }
 #endif
 

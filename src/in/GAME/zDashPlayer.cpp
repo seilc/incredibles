@@ -3156,7 +3156,7 @@ namespace zDash
 #endif
     }
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     F32 dash::StartScreenFadeAt()
     {
         if (get_current_behavior() == &friction_death_state) {

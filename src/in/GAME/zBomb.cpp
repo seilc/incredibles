@@ -12,7 +12,7 @@
 #include "xString.h"
 #include "xstransvc.h"
 #include "zCombat.h"
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
 #include "zCommonPlayer.h"
 #endif
 #include "zEnt.h"
@@ -310,7 +310,7 @@ namespace z
         }
 #endif
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         if (((zCommonPlayer*)ZPLAYER)->Carrying() == this) {
 #else
         if (!globals.player.ControlOff && ZPLAYER->GetCarriedEntity() == this) {

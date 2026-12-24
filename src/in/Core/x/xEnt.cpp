@@ -56,7 +56,7 @@ static S32 all_ents_box_init;
 
 namespace
 {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     inline void HackHoldableTurret(xEnt* ent)
     {
         if (ent->id == HASH_TURRET_HOLDABLE_DEATH_SIMP || ent->id == HASH_S08_TURRET_HOLDABLE_DEATH_SIMP) {
@@ -533,7 +533,7 @@ void xEntSetup(xEnt* ent)
             xEnt* dent = (xEnt*)xSceneResolvID(g_xSceneCur, la->dstAssetID);
             if (dent) {
                 ent->driver = dent;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
                 ent->driveMode = (S32)la->param[0];
 #else
                 if ((S32)la->param[0]) {
@@ -577,13 +577,13 @@ void xEntSetup(xEnt* ent)
 
     if (ent->model) {
         if (ent->bound.type == k_XBOUNDTYPE_BOX) {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             xBoxForModel(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, false);
 #else
             xBoxForModel(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, true);
 #endif
         } else if (ent->bound.type == k_XBOUNDTYPE_OBB) {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             xBoxForModelLocal(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, false);
 #else
             xBoxForModelLocal(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model,
@@ -595,7 +595,7 @@ void xEntSetup(xEnt* ent)
     if (ent->moreFlags & k_MORE_FLAGS_ANIM_COLL)
         anim_coll::reset(*ent);
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     HackHoldableTurret(ent);
 #endif
 
@@ -638,7 +638,7 @@ void xEntReset(xEnt* ent)
     xEntAddShadowRecFlag(ent);
 
     xMat4x3 frame;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     if (!ent->driver || !ent->driver->frame || !ent->driveInfo || gInSceneResetOrInit) {
 #endif
         xMat3x3Euler(&frame, ent->asset->ang.x, ent->asset->ang.y, ent->asset->ang.z);
@@ -648,7 +648,7 @@ void xEntReset(xEnt* ent)
         xVec3SMulBy(&frame.at, ent->asset->scale.z);
 
         xVec3Copy(&frame.pos, &ent->asset->pos);
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     } else {
         xMat4x3Mul(&frame, &ent->driveInfo->driveMat, &ent->driver->frame->mat);
         if (ent->driver->driving_reset)
@@ -665,13 +665,13 @@ void xEntReset(xEnt* ent)
             xModelSetFrame(ent->collModel, &frame);
 
         if (ent->bound.type == k_XBOUNDTYPE_BOX) {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             xBoxForModel(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, false);
 #else
             xBoxForModel(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, true);
 #endif
         } else if (ent->bound.type == k_XBOUNDTYPE_OBB) {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             xBoxForModelLocal(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model, false);
 #else
             xBoxForModelLocal(ent->bound.box.box, ent->collModel ? ent->collModel : ent->model,
@@ -682,7 +682,7 @@ void xEntReset(xEnt* ent)
         if (ent->moreFlags & k_MORE_FLAGS_ANIM_COLL)
             anim_coll::reset(*ent);
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         HackHoldableTurret(ent);
 #endif
 
@@ -713,7 +713,7 @@ void xEntReset(xEnt* ent)
     if (ent->frame) {
         xMat4x3Copy(&ent->frame->mat, &frame);
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         ent->frame->oldmat = ent->frame->mat;
 #else
         if (!ent->driving_count || gInSceneResetOrInit) {
@@ -960,7 +960,7 @@ void xEntBeginUpdate(xEnt* ent, xScene*, F32 dt)
         return;
     xVec3Copy(&ent->frame->oldvel, &ent->frame->vel);
     ent->frame->oldmat = ent->frame->mat;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     ent->driving_reset = 0;
 #endif
     xRotCopy(&ent->frame->oldrot, &ent->frame->rot);
@@ -1081,8 +1081,12 @@ void xEntMove(xEnt* ent, xScene* sc, F32 dt)
 
     xEntMotionToMatrix(ent, ent->frame);
 
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
 #if IN_JUL19
     if (ent->driver) {
+#else
+    if (ent->driver && ent->driver->frame) {
+#endif
         xEntFrame* dframe = ent->driver->frame;
         if (ent->driveMode == 0) {
             xVec3 dpos;

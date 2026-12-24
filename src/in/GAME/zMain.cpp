@@ -711,7 +711,7 @@ static void zMainParseINIGlobals(xIniFile* ini)
 
 #if IN_JUL19
     globals.bAllowMasterCheats = xIniGetInt(ini, "AllowMasterCheats", 1) != 0;
-#else
+#elif !IN_AUG05 && !IN_AUG10
     globals.skipAsserts = xIniGetInt(ini, "SkipAsserts", 0) != 0;
     if (globals.fromLauncher)
         globals.skipAsserts = false;

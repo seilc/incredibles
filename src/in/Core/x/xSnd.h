@@ -22,7 +22,7 @@ typedef iSndGroupHandle xSndGroupHandle;
 // xSndVoiceInfo::flags
 enum
 {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     xSnd_ACTIVE = 0x4000,
     xSnd_CALC3D = 0x8000,
     xSnd_INAUDIBLE = 0x20000,

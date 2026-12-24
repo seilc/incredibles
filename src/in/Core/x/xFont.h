@@ -111,7 +111,7 @@ public:
     };
 
     static callback text_cb;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
     static bool japanese_word_breaking;
 #endif
 
@@ -172,7 +172,7 @@ public:
     static void register_tags(const tag_type* t, size_t size);
     static tag_type* find_format_tag(const substr& s, S32& index);
     static tag_type* find_format_tag(const substr& s) { S32 index; return find_format_tag(s, index); }
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
     static void set_japanese_word_breaking(bool enabled) { japanese_word_breaking = enabled; }
     static bool get_japanese_word_breaking() { return japanese_word_breaking; }
 #endif
@@ -204,7 +204,7 @@ struct xtextbox::jot
         bool dynamic : 1;
         bool page_break : 1;
         bool stateful : 1;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
         U16 dummy : 4;
 #else
         bool japanese_break : 1;

@@ -327,10 +327,12 @@ struct zMrIncrediblePlayer : zCommonPlayer
     virtual void Move(xScene* s, F32 dt, xEntFrame* frame);
     virtual void HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
     virtual void Reset();
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     xEnt* GetGrabbedObject() const { return carry.grabbed; }
 #else
     virtual xEnt* GetCarriedEntity() { return carry.grabbed; }
+#endif
+#if !IN_JUL19
     virtual S32* GetHeadBones();
 #endif
     virtual void RenderEffects();
@@ -345,10 +347,12 @@ struct zMrIncrediblePlayer : zCommonPlayer
 #endif
 #if IN_JUL19
     virtual void BreakGrab() { carry.grabbed = NULL; }
-    virtual xEnt* Carrying() { return carry.grabbed; }
-    virtual xEnt* GetGrabbed() { return carry.grabbed; }
 #else
     virtual void BreakGrab();
+#endif
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
+    virtual xEnt* Carrying() { return carry.grabbed; }
+    virtual xEnt* GetGrabbed() { return carry.grabbed; }
 #endif
     virtual bool DoCriticalCollisionCheck() const;
     virtual const char* GetComboSection(S32 section) const;
@@ -357,7 +361,7 @@ struct zMrIncrediblePlayer : zCommonPlayer
     virtual void AbsControl(F32 x, F32 z, F32 dt);
     virtual S32 SwingUpdate(F32 mag, F32 angle, F32 dt);
     virtual bool AcceptInput(zAttackTableInput input);
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
     virtual void RunAttackFinish(zAttackTableEntry* entry);
 #endif
 

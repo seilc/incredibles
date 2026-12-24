@@ -931,7 +931,7 @@ namespace zNPC
 
     bool stuck::runnable(F32)
     {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         if (((zMrIncrediblePlayer*)ZPLAYER)->GetGrabbedObject() == owner) {
 #else
         if (ZPLAYER->GetCarriedEntity() == owner) {
@@ -2360,7 +2360,7 @@ namespace zNPC
 
     bool carry::runnable(F32)
     {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         return ((zMrIncrediblePlayer*)ZPLAYER)->GetGrabbedObject() == owner || entered;
 #else
         zPlayer* player = ZPLAYER;

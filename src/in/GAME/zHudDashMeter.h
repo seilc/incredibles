@@ -73,7 +73,7 @@ namespace zHud
     public:
         DashMeter();
 
-        void reset();
+        virtual void reset();
         void setup();
 #if !IN_JUL19
         void setCheckpoint();

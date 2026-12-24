@@ -8,7 +8,7 @@ class xOneLiner;
 enum
 {
     eOL_DIED, // GUESSED NAME
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
     eOL_DIED_FALLING, // GUESSED NAME
 #endif
     // GUESSED NAMES
@@ -61,7 +61,9 @@ enum
     eOL_INVISIBLE,
     eOL_DASH_SPEED,
     eOL_DASH_FRICTION,
-    eOL_STOP_RUNNING,
+#endif
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
+    eOL_STOP_RUNNING, // GUESSED NAME
 #endif
     eOL_EVENT_SIZE // GUESSED NAME
 };

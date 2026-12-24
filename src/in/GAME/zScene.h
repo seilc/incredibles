@@ -22,7 +22,7 @@ struct zSceneParameters : xDynAsset
     U32 flags;
     F32 waterTileWidth;
     F32 lodFadeDistance;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     U32 pad[4];
 #else
     F32 waterTileOffsetX;

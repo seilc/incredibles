@@ -276,7 +276,7 @@ void xScrFxLetterbox(S32 enable)
     if (enable) {
         mLetterboxTO = sLetterBoxSize;
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         if (xglobals->beforeFirstFrame)
             mLetterboxO = mLetterboxTO;
 #endif

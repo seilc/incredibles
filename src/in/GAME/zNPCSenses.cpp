@@ -248,7 +248,7 @@ namespace zNPC
                 return true;
             }
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             xEnt* grabbed = ZPLAYER->GetGrabbed();
             if (collisionRecord.optr == grabbed) {
 #else

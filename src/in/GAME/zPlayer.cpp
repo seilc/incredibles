@@ -1449,8 +1449,13 @@ void zPlayer::Update_PlayerDeathState(F32 dt)
         zGameStateSwitch(eGameState_LoseChance);
     }
 #else
+#if IN_AUG05 || IN_AUG10
+    if (!Get_started_death_screen_fade()) {
+        xScrFxFade(&g_CLEAR, &g_BLACK, 0.5f, 1);
+#else
     if (model->Anim->Single->Time > ZPLAYER->StartScreenFadeAt() && !Get_started_death_screen_fade()) {
         xScrFxFade(&g_CLEAR, &g_BLACK, ZPLAYER->GetScreenFadeTime(), 1);
+#endif
         globals.draw_player_after_fx = true;
         Set_started_death_screen_fade();
         deathStartedAnim = false;

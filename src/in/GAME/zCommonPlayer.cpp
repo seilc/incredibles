@@ -612,7 +612,7 @@ void zCommonPlayer::Update(F32 dt)
     U32 playerMove = MoveInfo();
     bool running = (playerMove & 0x4) != 0;
 #endif
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     static F32 run_timer = 0.0f;
     if (model->Anim->Single->State->ID == xStrHash("Idle05") || model->Anim->Single->State->ID == xStrHash("Idle06")) {
         if (run_timer > 0.0f) {
@@ -1387,7 +1387,7 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
     }
 #endif
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     hitTimer = globals.player.g.DamageInvincibility;
 #else
     hitTimer = get_invincibility_time();
@@ -4399,7 +4399,7 @@ void zCommonPlayer::StepFX::Update_StepFXEmit(F32, const xVec3& unprojAnklePos, 
     }
 }
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
 F32 zCommonPlayer::get_invincibility_time()
 {
     return globals.player.g.DamageInvincibility;
@@ -4590,7 +4590,7 @@ U32 zCommonPlayer::HitLandCB(xAnimTransition*, xAnimSingle*)
 U32 zCommonPlayer::HitCB(xAnimTransition*, xAnimSingle*)
 {
     currentHitType = eHitType_None;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     hitTimer = globals.player.g.DamageInvincibility;
 #else
     hitTimer = get_invincibility_time();
@@ -4617,12 +4617,12 @@ U32 zCommonPlayer::InfiniteFallDeathCheck(xAnimTransition*, xAnimSingle*)
 
 U32 zCommonPlayer::DeathCB(xAnimTransition*, xAnimSingle*)
 {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
     pOneLinerSys->Inform(eOL_DIED, true, 0.0f);
 #endif
     stats::add("Deaths", 1.0f);
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
     zCombat* combat = GetCombat();
     if (combat && combat->lastHitSource == zHS_INFINITE_FALL) {
         pOneLinerSys->Inform(eOL_DIED_FALLING, true, 0.0f);

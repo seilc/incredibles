@@ -311,6 +311,8 @@ struct zElastiGirlPlayer : zCommonPlayer
 
 #if IN_JUL19
     virtual xEnt* Carrying() { return grabTarget; }
+#elif IN_AUG05 || IN_AUG10
+    virtual xEnt* Carrying() { return !egirlFlags.grabbing ? NULL : grabTarget; }
 #else
     virtual xEnt* GetCarriedEntity() { return !egirlFlags.grabbing ? NULL : grabTarget; }
 #endif

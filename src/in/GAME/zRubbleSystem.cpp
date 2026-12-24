@@ -1221,7 +1221,7 @@ namespace z
         S32 index = rubsys->rubble_chunks.get_buffer_index(it);
         memset(&ent, 0, sizeof(xEnt));
         ent.id = index;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
         ent.baseType = eBaseTypeOmnidroidal;
 #else
         ent.baseType = eBaseTypeRubbleChunk;

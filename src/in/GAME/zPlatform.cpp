@@ -936,7 +936,7 @@ void zPlatform_Update(xEnt* entplat, xScene* sc, F32 dt)
         }
     }
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     if (plat->driveInfo && (plat->driveInfo->flags & 0x8)) {
         F32 vecLen = xVec3Length((xVec3*)&plat->model->Mat->right);
         if (vecLen > EPSILON) {
@@ -1528,7 +1528,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         plat->opacity.delta_opacity_2 = toParam[2];
         break;
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     case eEventDrivenbyOn:
         if (plat->driveInfo) {
             plat->driveInfo->flags |= 0x1;

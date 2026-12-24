@@ -435,7 +435,8 @@ public:
     virtual void LoadCheckPoint();
 #if IN_JUL19
     virtual void SetTakeDamage(bool takeDamage);
-#else
+#endif
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     virtual F32 get_invincibility_time();
 #endif
     virtual S16 GetCurrentIncrediPower() const { return incrediPower; }
@@ -461,7 +462,7 @@ public:
     virtual void TakeIncrediPower(F32 points) { powerToTake -= points; }
     virtual bool IsVisible() const { return true; }
     virtual void BreakGrab() {}
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     virtual xEnt* Carrying() { return NULL; }
 #endif
     virtual zTurret* GetTurret() const { return turret; }
@@ -521,7 +522,7 @@ public:
     void Update_Control();
     virtual void HandleFootstepCustom(zSurfAssetIN*) {}
     virtual bool AcceptInput(zAttackTableInput) { return true; }
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
     void RunAttackFinish(zAttackTableEntry* entry);
 #else
     virtual void RunAttackFinish(zAttackTableEntry* entry);
@@ -531,7 +532,8 @@ public:
     virtual void SetJump(jump* new_jump);
 #if IN_JUL19
     virtual void SetEnemyIsNear(bool isNear);
-#else
+#endif
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     virtual bool IsInteractioning() { return currAction != NULL; }
 #endif
     virtual bool AllowInteraction(zInteraction*) { return true; }

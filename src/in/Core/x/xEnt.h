@@ -174,7 +174,7 @@ struct xEnt : xBase
     U16 moreFlags;
     U8 _isCulled : 2;
     U8 collisionEventReceived : 2;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     U8 driving_count;
 #else
     U8 driving_count : 7;
@@ -202,7 +202,7 @@ struct xEnt : xBase
     xFFX* ffx;
     xEnt* driver;
     xEnt* driven;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     S32 driveMode;
 #else
     xEntDriveInfo* driveInfo;

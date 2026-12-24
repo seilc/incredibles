@@ -29,7 +29,7 @@ struct TypeInfo
 struct Callbacks
 {
     void (*fxupd)(const zCutsceneMgr*, NCINEntry*, S32);
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
     void (*fxanim)(const zCutsceneMgr*, NCINEntry*, RpAtomic*, RwMatrix*, U32, U32);
 #else
     void (*fxanim)(const zCutsceneMgr*, NCINEntry*, RpAtomic*, RwMatrix*, U32, U32, U32&);

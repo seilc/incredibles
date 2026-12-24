@@ -23,7 +23,7 @@ struct NCINBeNosey : XCSNNosey
     NCINEntry* use_fxtab;
 
     virtual void CanRenderNow();
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
     virtual void UpdatedAnimated(RpAtomic* model, RwMatrix* animMat, U32 animIndex, U32 dataIndex);
 #else
     virtual void UpdatedAnimated(RpAtomic* model, RwMatrix* animMat, U32 animIndex, U32 dataIndex, U32& visFlags);
@@ -64,7 +64,7 @@ void NCINBeNosey::CanRenderNow()
     }
 }
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
 void NCINBeNosey::UpdatedAnimated(RpAtomic* model, RwMatrix* animMat, U32 animIndex, U32 dataIndex)
 #else
 void NCINBeNosey::UpdatedAnimated(RpAtomic* model, RwMatrix* animMat, U32 animIndex, U32 dataIndex, U32& visFlags)
@@ -88,7 +88,7 @@ void NCINBeNosey::UpdatedAnimated(RpAtomic* model, RwMatrix* animMat, U32 animIn
         if (!(fxrec->flg_stat & NCIN_FXF_ACTIVE))
             continue;
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
         fxrec->cb.fxanim(csnmgr, fxrec, model, animMat, animIndex, dataIndex);
 #else
         fxrec->cb.fxanim(csnmgr, fxrec, model, animMat, animIndex, dataIndex, visFlags);

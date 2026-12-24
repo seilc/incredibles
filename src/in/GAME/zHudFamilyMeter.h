@@ -27,7 +27,7 @@ namespace zHud
     public:
         FamilyMeter();
 
-        void reset();
+        virtual void reset();
         void setup();
         void destroy();
         void update(F32 dt);

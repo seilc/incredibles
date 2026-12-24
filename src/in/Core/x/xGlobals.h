@@ -88,7 +88,7 @@ struct xGlobals
     char currentActivePad;
     bool firstStartPressed;
     bool fromLauncher;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     bool skipAssertWithController;
 #endif
     bool FlashWIP;
@@ -99,8 +99,10 @@ struct xGlobals
     U32 minVSyncCnt;
     bool dontShowPadMessageDuringLoadingOrCutScene;
     bool autoSaveFeature;
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     bool skipAsserts;
     bool beforeFirstFrame;
+#endif
     S32 asyncLoadingScreen;
     S32 asyncLoadingFlags;
     char fromLauncherUser[32];

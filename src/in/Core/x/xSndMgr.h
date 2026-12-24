@@ -124,7 +124,7 @@ bool xSndMgrArePlaying(U32 uGroupId, U8 nMaxPlays);
 #endif
 U8 xSndMgrGetPriority(xSndGroupHandle hSound, bool bStreaming, bool bLooping);
 xSndVoiceInfo* xSndGetFreeVoiceInfo(const xSndGroupHeader* pSnd, U32 iFlags);
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
 iSndHandle xSndMgrPlay(xSndGroupHandle hSoundToPlay, U32 uFlags, const xVec3* pPos_WS, const xVec3* pVel = NULL, xEnt* pParentEnt = NULL, F32* pfOverrideVolume = NULL, F32* pfOverridePitch = NULL);
 #else
 iSndHandle xSndMgrPlay(xSndGroupHandle hSoundToPlay, U32 uFlags, const xVec3* pPos_WS, const xVec3* pVel = NULL, xEnt* pParentEnt = NULL, const F32* pfOverrideVolume = NULL, const F32* pfOverridePitch = NULL);

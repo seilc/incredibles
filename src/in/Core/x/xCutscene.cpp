@@ -709,7 +709,7 @@ void xCutscene_Render(xCutscene* csn, xEnt**, S32*, F32*)
                                     breakTime - csn->Play->StartTime, tworoot);
 
                 if (nosey && (nosey->flg_nosey & 0x2)) {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
                     nosey->UpdatedAnimated(model, animMat, animIndex, dataIndex);
 #else
                     nosey->UpdatedAnimated(model, animMat, animIndex, dataIndex, visFlags);

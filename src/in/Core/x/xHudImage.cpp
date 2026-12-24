@@ -170,7 +170,7 @@ void image_widget::render()
         case OFFSET_CENTERPT:
             bRendered = render_one_to_one(uLayer, m_pLayers[uLayer].eType);
             break;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         case OFFSET_PIE:
             bRendered = render_offset_pie(uLayer);
             break;
@@ -579,7 +579,7 @@ bool image_widget::render_offset_rotate_ccw(U32 uLayer)
     return true;
 }
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
 bool image_widget::render_offset_pie(U32 uLayer)
 {
     if (!m_pLayers || uLayer >= m_uLayerCount)
@@ -962,7 +962,7 @@ void image_widget::set_buffer_to_layer(RENDERTYPE eType)
         m_uVertexCount += 4;
         m_uIndexCount += 6;
         break;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     case OFFSET_PIE:
 #endif
     case COUNTER_CLOCKWISE:

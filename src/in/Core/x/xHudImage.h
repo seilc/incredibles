@@ -46,7 +46,7 @@ public:
         BOTTOMLEFT,
         BOTTOMRIGHT,
         TOPRIGHT,
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         STROBE_EFFECT,
         OFFSET_CENTERPT,
 #else

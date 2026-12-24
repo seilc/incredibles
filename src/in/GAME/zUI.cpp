@@ -101,7 +101,9 @@ void zUI::DoInit()
     unselectedMotion = GetAsset()->unselectedMotion == 0 ? NULL : (zUIMotionAsset*)xSTFindAsset(GetAsset()->unselectedMotion);
     hdrPass = false;
     locked = false;
+#if !IN_AUG05 && !IN_AUG10
     forcepreupdate = false;
+#endif
 }
 
 void zUI::DoSetup()
