@@ -1,7 +1,6 @@
 #include "xCommon.h"
 #include "zTrainPath.h"
 
-#include "xstransvc.h"
 #include "zEvent.h"
 
 zTrainPathJunction* zTrainPathJunction::all_junctions = NULL;
@@ -22,7 +21,8 @@ void zTrainPathJunction::InitDone()
 {
     init_done = true;
 
-    for (zTrainPathJunction* junct = all_junctions; junct != NULL; junct = junct->next) {
+    zTrainPathJunction* junct = all_junctions;
+    while (junct) {
         if (junct->junct_asset->in_spline) {
             junct->in_spline = (x::NURBS*)xSTFindAsset(junct->junct_asset->in_spline);
         }
@@ -34,16 +34,22 @@ void zTrainPathJunction::InitDone()
         if (junct->junct_asset->out2_spline) {
             junct->out2_spline = (x::NURBS*)xSTFindAsset(junct->junct_asset->out2_spline);
         }
+
+        junct = junct->next;
     }
 }
-
 zTrainPathJunction* zTrainPathJunction::GetPathEnd(x::NURBS* curve, bool along_increasing_u)
 {
-    for (zTrainPathJunction* junct = all_junctions; junct != NULL; junct = junct->next) {
-        if (junct->in_spline == curve &&
-            junct->junct_asset->in_is_from_forward == along_increasing_u) {
-            return junct;
+    zTrainPathJunction* junct = all_junctions;
+
+    while (junct) {
+        if (junct->in_spline == curve) {
+            if (junct->junct_asset->in_is_from_forward == along_increasing_u) {
+                return junct;
+            }
         }
+
+        junct = junct->next;
     }
 
     return NULL;

@@ -2,7 +2,6 @@
 #define ZTRAINPATH_H
 
 #include "xBase.h"
-#include "xDynAsset.h"
 #include "zTrainPathJunctionAsset.h"
 #include "xSplineAsset.h"
 
@@ -28,7 +27,8 @@ public:
 
     void Init(zTrainPathJunctionAsset* asset);
     void GetCurrentOut(x::NURBS*& out_curve, bool& travel_increasing_u);
-    void Event(xBase*, U32 toEvent, const F32*, xBase*, U32);
+    void Event(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget,
+               U32 toParamWidgetID);
 };
 
 #endif
