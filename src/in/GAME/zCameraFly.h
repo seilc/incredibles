@@ -1,12 +1,8 @@
 #ifndef ZCAMERAFLY_H
 #define ZCAMERAFLY_H
 
-#include "xDynAsset.h"
-
-struct CameraFly_asset : xDynAsset
-{
-    U32 flyID;
-};
+#include "xBase.h"
+#include "zCameraFlyAsset.h"
 
 struct zCameraFly : xBase
 {
