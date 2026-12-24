@@ -3,8 +3,6 @@
 
 #include "xHudAsset.h"
 
-#include "decomp.h"
-
 namespace xhud {
 
 namespace {
@@ -15,18 +13,43 @@ F32 tweak_pitch_scale = 0.01f;
 
 }
 
-DECOMP_FORCEFLOAT(1.0f)
+// UNUSED (code from TSSM GC)
+void meter_widget::set_value(F32 v)
+{
+    if (v < value - 0.01f) {
+        if (res->decrement_time < 0.01f) {
+            set_value_immediate(v);
+        } else {
+            end_value = v;
+            inc_value = -1.0f / res->decrement_time;
+            inc_accel = -1.0f * tweak_accel;
+            xSndMgrPlay(xSndMgrGetSoundGroup(res->sound.start_decrement), 0, NULL, NULL, NULL, NULL, NULL);
+        }
+    } else if (v > value + 0.01f) {
+        if (res->increment_time < 0.01f) {
+            set_value_immediate(v);
+        } else {
+            end_value = v;
+            inc_value = 1.0f / res->increment_time;
+            inc_accel = tweak_accel;
+            xSndMgrPlay(xSndMgrGetSoundGroup(res->sound.start_increment), 0, NULL, NULL, NULL, NULL, NULL);
+        }
+    } else {
+        set_value_immediate(v);
+    }
+}
+
+// UNUSED (code from TSSM GC, BFBB GC)
+void meter_widget::set_value_immediate(F32 v)
+{
+    value = v;
+    end_value = v;
+    inc_value = 0.0f;
+}
 
 meter_widget::meter_widget(const meter_asset& a)
-    : widget(a)
-    , res(&a)
-    , value(a.start_value)
-    , min_value(a.min_value)
-    , max_value(a.max_value)
-    , inc_value(0.0f)
-    , end_value(a.start_value)
-    , ping_delay(10.0f)
-    , pings()
+    : widget(a), res(&a), value(a.start_value), min_value(a.min_value), max_value(a.max_value), inc_value(0.0f),
+      end_value(a.start_value), ping_delay(10.0f), pings()
 {
     static bool registered = false;
     if (!registered) {

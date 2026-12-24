@@ -22,7 +22,7 @@ public:
 
     meter_widget(const meter_asset& a);
 
-    // UNUSED: needed to match (speculative code)
+    // UNUSED (reconstruction)
     ~meter_widget() {}
 
     void destruct();
@@ -32,6 +32,8 @@ public:
 
     virtual void update(F32 dt) { updater(dt); }
 
+    void set_value(F32 v); // UNUSED
+    void set_value_immediate(F32 v); // UNUSED
     void updater(F32 dt);
 
 protected:
