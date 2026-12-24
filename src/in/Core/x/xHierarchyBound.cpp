@@ -5,33 +5,31 @@
 
 #include "decomp.h"
 
-void xHierarchyBoundInit(xHierarchyBound* bound, const xHierarchyBoundInitData* init,
-                         F32 masterRadius, U32 extraBounds, F32 scale)
+void xHierarchyBoundInit(xHierarchyBound* bound, const xHierarchyBoundInitData* init, F32 masterRadius, U32 extraBounds, F32 scale)
 {
     U32 count = 0;
     while (init[count].bone >= -1)
         count++;
 
     bound->count = count;
-    bound->nodes = (xHierarchyNode*)xMEMALLOC((count + extraBounds) * sizeof(xHierarchyNode), 0);
+    bound->nodes = (xHierarchyNode*)xMEMALLOC(sizeof(xHierarchyNode) * (count + extraBounds), 0);
     for (U32 i = 0; i < count; i++) {
         xHierarchyNode& node = bound->nodes[i];
         node.bone = init[i].bone;
-        memset(&node.sphere.center, 0, sizeof(xVec3));
+        memset(&node.sphere.center, 0, sizeof(node.sphere.center));
         node.sphere.r = scale * init[i].radius;
         node.userData = init[i].userData;
     }
 
-    memset(&bound->master.center, 0, sizeof(xVec3));
+    memset(&bound->master.center, 0, sizeof(bound->master.center));
     bound->master.r = masterRadius * scale;
     bound->maxCount = count + extraBounds;
-    memset(&bound->nodes[count], 0, extraBounds * sizeof(xHierarchyNode));
+    memset(bound->nodes + count, 0, sizeof(xHierarchyNode) * extraBounds);
 }
 
 DECOMP_FORCEACTIVE(&xIsect::operator=)
 
-bool xHierarchyBoundTest(const xHierarchyBound* bound, const xRay3* testRay, U16* boundUserData,
-                         xIsect* isect, S8* subsphere)
+bool xHierarchyBoundTest(const xHierarchyBound* bound, const xRay3* testRay, U16* boundUserData, xIsect* isect, S8* subsphere)
 {
     xIsect localIsect;
 
@@ -55,8 +53,7 @@ bool xHierarchyBoundTest(const xHierarchyBound* bound, const xRay3* testRay, U16
     return false;
 }
 
-bool xHierarchyBoundTest(const xHierarchyBound* bound, xSweptSphere* sphere, U16* boundUserData,
-                         S8* subsphere)
+bool xHierarchyBoundTest(const xHierarchyBound* bound, xSweptSphere* sphere, U16* boundUserData, S8* subsphere)
 {
     if (!xSweptSphereToSphere(sphere, &bound->master))
         return false;
