@@ -374,7 +374,9 @@ struct zPlayer : zEnt
     void GetParameter(const char* name, S32* value, S32 default_value);
     void GetParameter(const char* name, S16* value, S16 default_value);
     void GetParameter(const char* name, xVec3* value, xVec3 default_value);
+#if !IN_JUL19
     void HeadScaleBeforeRender();
+#endif
     void Update_Entity(F32 dt);
     void Update_Teeter(F32 dt);
     void Update_PlaySoundInIdleAnim(F32 dt);
@@ -390,7 +392,7 @@ struct zPlayer : zEnt
     void Collide(xScene*, F32 dt, F32 settle_rate, F32 max_settle_amount, F32 ground_threshold);
     void CollideSettle(bool on_ground_last_frame, F32 dt, F32 settle_rate, F32 max_settle_amount, F32 ground_threshold);
     void AdjustDepenetration(xVec3& depenetration, F32 dt);
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     void ComputeDepenetration(const xSphere** spheres, S32 num_spheres, F32, const xVec3 initial_disp, xVec3& dpos);
 #else
     void ComputeDepenetration(const xSphere** spheres, S32 num_spheres, const xVec3 initial_disp, xVec3& dpos);
@@ -403,7 +405,9 @@ struct zPlayer : zEnt
 #if IN_JUL19
     void CollisionOnOff(bool off);
 #endif
+#if IN_JUL19 || IN_AUG05
     void TranslateMovement();
+#endif
     xAnimTable* CreateAnimTable();
 
     struct mblur_data

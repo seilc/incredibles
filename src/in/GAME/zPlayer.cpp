@@ -62,7 +62,7 @@ namespace
             xTWEAKABLE F32 color_blue = 1.5f;
             xTWEAKABLE F32 color_alpha = 1.0f;
             xTWEAKABLE F32 card_dist = 0.05f;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             xTWEAKABLE F32 zbias = 500.0f;
 #else
             xTWEAKABLE F32 zbias = 50.0f;
@@ -118,6 +118,8 @@ void zPlayer::Init(xEntAsset* asset)
 #else
     Set_wasRendered(false);
     Set_wasUpdated(false);
+#endif
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     Clear_cutsceneReady();
 #endif
 
@@ -336,12 +338,19 @@ bool zPlayer::Damage(const zCombatDamageInfo& damageInfo)
 
         switch (hitSource) {
         case zHS_GENERAL:
+#if IN_AUG05 || IN_AUG10
+            break;
+#else
         case zHS_KNOCKBACK:
             pOneLinerSys->Inform(eOL_HIT, damage, -1.0f);
             break;
+#endif
         case zHS_MELEE_HIGH:
         case zHS_MELEE_MID:
         case zHS_MELEE_LOW:
+#if IN_AUG05 || IN_AUG10
+            pOneLinerSys->Inform(eOL_HIT, damage, -1.0f);
+#endif
             pOneLinerSys->Inform(eOL_HIT_BY_ENEMIES, damageInfo.from, -1.0f);
             break;
         case zHS_LASER:
@@ -353,6 +362,11 @@ bool zPlayer::Damage(const zCombatDamageInfo& damageInfo)
             break;
         case zHS_FIRE:
             pOneLinerSys->Inform(eOL_BURNT, damage, -1.0f);
+            break;
+        case zHS_EVENT:
+#if IN_AUG05 || IN_AUG10
+        case zHS_KNOCKBACK:
+#endif
             break;
         }
     }
@@ -572,7 +586,7 @@ void zPlayer::CollideTrigger(xScene* sc)
 
     trigLastFramePos = end_pos;
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     if (IsDead() == true)
         return;
 #endif
@@ -929,6 +943,15 @@ void zPlayer::Render()
 
     wasRendered = true;
     wasUpdated = false;
+#elif IN_AUG05 || IN_AUG10
+    if (!Get_visible() || !Get_wasUpdated())
+        return;
+
+    if (gCheats.scaleHead)
+        HeadScaleBeforeRender();
+
+    Set_wasRendered(true);
+    Set_wasUpdated(false);
 #else
     flags |= k_XENT_NO_SHADOW;
 
@@ -993,12 +1016,14 @@ void zPlayer::RenderTransparent(F32 alpha)
 
 void zPlayer::Reset()
 {
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
+    Clear_cutsceneReady();
+#endif
 #if IN_JUL19
     chronosTimer = 0.0f;
     wasRendered = false;
     wasUpdated = false;
 #else
-    Clear_cutsceneReady();
     Set_wasRendered(false);
     Set_wasUpdated(false);
 #endif
@@ -1009,7 +1034,7 @@ void zPlayer::Reset()
     Set_visible(true);
 #endif
     oldSlidePen = 0;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     Clear_floor_collision();
 #endif
 
@@ -1057,7 +1082,7 @@ void zPlayer::Reset()
     collis->chk = k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_ENV;
 
     xEntReset(this);
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     zCamReset(*xEntGetFrame(this));
 #endif
 
@@ -1074,12 +1099,14 @@ void zPlayer::Reset()
 
     model = hirezModel;
 
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
+    xAnimPlaySetState(model->Anim->Single, model->Anim->Table->StateList);
+#else
     xAnimState* firstState = model->Anim->Table->StateList;
     xAnimSingle* single = model->Anim->Single;
 
     xAnimPlaySetState(single, firstState);
 
-#if !IN_JUL19
     if (firstState->BeforeEnter)
         firstState->BeforeEnter(single->Play, firstState, single->Play->Object);
 #endif
@@ -1280,7 +1307,7 @@ void zPlayer::EndUpdate(F32 dt)
     xEntEndUpdate(ent, sc, dt);
 
     xVec3Sub(&lastDeltaPos, &frame->mat.pos, &ent->frame->oldmat.pos);
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     if (gCheats.scaleHead)
         HeadScaleBeforeRender();
 #endif
@@ -1501,7 +1528,7 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
     switch (toEvent) {
     case eEventControlOff:
     {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         bool bPlayerControlWasOn = globals.player.ControlOff == 0 || globals.player.ControlOnEvent != 0;
 #endif
         zPlayerControlOff(CONTROL_OWNER_EVENT);
@@ -1511,7 +1538,7 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
 
         S32 gamestate = zGameStateGet();
         if (gamestate != eGameState_Dead) {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             zHud::hud_system::instance().hide();
 #else
             if (bPlayerControlWasOn) {
@@ -1529,13 +1556,13 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
     }
     case eEventControlOn:
     {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         bool bPlayerControlWasOff = globals.player.ControlOff != 0 && globals.player.ControlOnEvent == 0;
 #endif
         globals.player.ControlOnEvent = 1;
         xScrFxLetterbox(FALSE);
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         zHud::hud_system::instance().show();
 #else
         if (bPlayerControlWasOff)
@@ -1575,7 +1602,7 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
     }
 #endif
     case eEventPlayerDeath:
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         ztalkbox::end_conversation_all();
 #endif
         break;
@@ -1876,7 +1903,7 @@ void zPlayer::Collide(xScene*, F32 dt, F32 settle_rate, F32 max_settle_amount, F
         return;
 
     xVec3 depenetration;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     ComputeDepenetration((const xSphere**)player_spheres, numCollisionSpheres, dt, frame->getDpos(), depenetration);
 #else
     ComputeDepenetration((const xSphere**)player_spheres, numCollisionSpheres, frame->getDpos(), depenetration);
@@ -1884,7 +1911,7 @@ void zPlayer::Collide(xScene*, F32 dt, F32 settle_rate, F32 max_settle_amount, F
 
     AdjustDepenetration(depenetration, dt);
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     static bool apply_depen = true;
 #else
     static bool debug_apply_depen = true;
@@ -1963,7 +1990,7 @@ void zPlayer::CollideSettle(bool on_ground_last_frame, F32 dt, F32 settle_rate, 
                 Set_floor_collision();
                 Clear_floor_interior();
                 floor_entity = (xEnt*)sws.optr;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
                 if (floor_entity && floor_entity->baseType == eBaseTypeNPC) {
                     Set_floor_is_npc();
                 } else {
@@ -2001,7 +2028,7 @@ void zPlayer::CollideSettle(bool on_ground_last_frame, F32 dt, F32 settle_rate, 
             Clear_floor_interior();
         }
         floor_entity = (xEnt*)sws.optr;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         if (floor_entity && floor_entity->baseType == eBaseTypeNPC) {
             Set_floor_is_npc();
         } else {
@@ -2058,7 +2085,7 @@ void zPlayer::AdjustDepenetration(xVec3& depenetration, F32 dt)
     xVec3ScaleC(depenetration, max_depenetration);
 }
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
 void zPlayer::ComputeDepenetration(const xSphere** spheres, S32 num_spheres, F32, const xVec3 initial_disp, xVec3& dpos)
 #else
 void zPlayer::ComputeDepenetration(const xSphere** spheres, S32 num_spheres, const xVec3 initial_disp, xVec3& dpos)
@@ -2176,7 +2203,7 @@ bool zPlayer::FindShortestCollision(const xSphere** spheres, S32 num_spheres, co
         xSweptSpherePrepare(best_sws, start, dir, dist, spheres[i]->r);
 
         U32 collisionFlags;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         if (!FindShortestCollision(best_sws, collisionFlags, 0)) {
 #else
         if (!FindShortestCollision(best_sws, collisionFlags, k_XENT_COLLTYPE_PC)) {
@@ -2195,7 +2222,7 @@ bool zPlayer::FindShortestCollision(const xSphere** spheres, S32 num_spheres, co
             xSweptSpherePrepare(new_sws, start, dir, dist, spheres[i]->r);
 
             U32 new_collisionFlags;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             if (!FindShortestCollision(new_sws, new_collisionFlags, 0)) {
 #else
             if (!FindShortestCollision(new_sws, new_collisionFlags, k_XENT_COLLTYPE_PC)) {
@@ -2252,7 +2279,7 @@ void zPlayer::SweptSphereCollideCheckFloor(SphereCollisionResults& scene_collide
         }
 
         floor_entity = (xEnt*)scene_collide.optr;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         if (floor_entity && floor_entity->baseType == eBaseTypeNPC) {
             Set_floor_is_npc();
         } else {
@@ -2446,7 +2473,7 @@ namespace
             if (ent.collLev == k_XENT_COLLLEV_MODEL) {
                 coll[index].flags = k_HIT_CALC_ALL;
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
                 xSphereHitsModel(sphere, ent.model, &coll[index]);
 #else
                 xModelInstance* collmod = ent.collModel ? ent.collModel : ent.model;
@@ -2520,6 +2547,7 @@ bool zPlayer::IsNearLedgeNow() const
     return (ctc.flags & k_HIT_IT) == 0;
 }
 
+#if IN_JUL19 || IN_AUG05
 void zPlayer::TranslateMovement()
 {
     if (globals.pad0->on & k_XPAD_LEFT) {
@@ -2534,6 +2562,7 @@ void zPlayer::TranslateMovement()
         globals.pad0->analog1.y = globals.player.g.AnalogMax;
     }
 }
+#endif
 
 void zPlayer::mblur_setup()
 {
@@ -2555,7 +2584,7 @@ bool zPlayer::mblur_active() const
 bool zPlayer::mblur_activate(F32 lifetime, F32 alpha)
 {
     xModelInstance* blur_model = GetLorezModel();
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     xModelSetLightKit(blur_model, GetHirezModel()->LightKit);
 #endif
     if (blur_model == NULL)
