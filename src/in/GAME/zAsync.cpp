@@ -78,7 +78,11 @@ void Free()
     world = NULL;
 }
 
+#if PS2
+void RenderThread(void*)
+#else
 void* RenderThread(void*)
+#endif
 {
     static F32 rot = 0.0f;
 
@@ -121,7 +125,9 @@ void* RenderThread(void*)
                     iAsyncSuspend();
                 }
 #endif
+#if GAMECUBE
                 VIWaitForRetrace();
+#endif
                 continue;
             }
 
@@ -151,7 +157,9 @@ void* RenderThread(void*)
 
     globals.inLoadingScreen = false;
 
+#if !PS2
     return NULL;
+#endif
 }
 
 } // namespace zAsync

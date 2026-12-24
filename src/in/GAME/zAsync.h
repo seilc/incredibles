@@ -17,7 +17,11 @@ public:
 void Init(Screen* scr);
 void Allocate();
 void Free();
+#if PS2
+void RenderThread(void*);
+#else
 void* RenderThread(void*);
+#endif
 
 } // namespace zAsync
 
