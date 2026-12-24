@@ -157,7 +157,7 @@ static void xEntAddHittableFlag(xEnt* ent)
             ent->link[i].srcEvent == eEventHit_BubbleBowl || ent->link[i].srcEvent == eEventHit_Cruise ||
             ent->link[i].srcEvent == eEventHit_PatrickSlam || ent->link[i].srcEvent == eEventHit_Throw ||
             ent->link[i].srcEvent == eEventHit_PaddleLeft || ent->link[i].srcEvent == eEventHit_PaddleRight ||
-            ent->link[i].srcEvent == eEventHitPatrickCartwheel) {
+            ent->link[i].srcEvent == eEventHit_Cartwheel) {
             ent->moreFlags |= k_MORE_FLAGS_HITTABLE;
             return;
         }

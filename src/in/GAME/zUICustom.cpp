@@ -386,12 +386,12 @@ bool zUICustomStatBox::HandleEvent(xBase* from, U32 toEvent, const F32* toParam,
 #else
             if (globals.sceneCur->sceneID == IDTAG('N','I','0','3') && !bBattleSceneAvailable) {
 #endif
-                pSysMessageManager->Signal(ui, eEventUISysMsgWaitConfirm);
+                pSysMessageManager->Signal(ui, eEventUISysMessageWaitConfirm);
 
                 F32 toParams[4] = { 0 };
 
                 ((zUICustomSysMessageManager*)pSysMessageManager_Custom)->ShowSystemMessage(
-                    ZDSP_elcb_event, eEventUISysMsgWaitConfirm, eEventDispatcher_SetGameState_SceneSwitch, toParams, from,
+                    ZDSP_elcb_event, eEventUISysMessageWaitConfirm, eEventDispatcher_SetGameState_SceneSwitch, toParams, from,
                     NULL, 0, xTextFindString(xStrHash("UI TXT BATTLEMODE UNLOCKED")));
 
                 ((zUI*)from)->Signal(ui, eEventUIFocusOff_Unselect);

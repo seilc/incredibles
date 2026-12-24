@@ -48,13 +48,13 @@ DECOMP_FORCEACTIVE("UI PREV SCREEN HANDLER")
 #if !IN_JUL19
 void zSystemMsgUIEnterScene(zUI* from, zUI* ui, U32 sceneID)
 {
-    pSysMessageManager->Signal(ui, eEventUISysMsgWaitResponse);
+    pSysMessageManager->Signal(ui, eEventUISysMessageWaitResponse);
 
     F32 toParams[4] = { 0.0f, 1.0f, 0.0f, 0.0f };
     memcpy(toParams, &sceneID, sizeof(U32));
 
     ((zUICustomSysMessageManager*)pSysMessageManager_Custom)->ShowSystemMessage(
-        ZDSP_elcb_event, eEventUISysMsgWaitResponse, eEventWarpGo, toParams, from, NULL, 0,
+        ZDSP_elcb_event, eEventUISysMessageWaitResponse, eEventWarpGo, toParams, from, NULL, 0,
         xTextFindString(xStrHash("UI TXT SYS MSG CHANGE MISSION")));
 
     from->Signal(ui, eEventUIFocusOff_Unselect);
@@ -194,7 +194,7 @@ bool zUICustomBattleModeSelectPlayerManager::HandleEvent(xBase* from, U32 toEven
 #if !IN_JUL19
     case eEventPadPressDown:
         break;
-    case eEventUIMotionOutFinished:
+    case eEventUIMotionFinishedOut:
         break;
 #endif
     case eEventUISignalDeactivateScreen:

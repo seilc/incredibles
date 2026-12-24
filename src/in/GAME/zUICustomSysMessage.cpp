@@ -62,8 +62,8 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
         itemOk->visible = false;
         break;
 #endif
-    case eEventUISysMsgWaitResponse:
-    case eEventUISysMsgWaitConfirm:
+    case eEventUISysMessageWaitResponse:
+    case eEventUISysMessageWaitConfirm:
         fromUI = (zUI*)from;
         gSysMessageManager_active = true;
         fromUI->focus = false;
@@ -88,7 +88,7 @@ bool zUICustomSysMessageManager::HandleEvent(xBase* from, U32 toEvent, const F32
         }
 #endif
     case eEventPadPressTriangle:
-    case eEventUIMotionOutFinished:
+    case eEventUIMotionFinishedOut:
         gSysMessageManager_active = false;
         globals.pad0->pressed = 0;
 

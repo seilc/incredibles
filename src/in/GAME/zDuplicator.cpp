@@ -39,13 +39,13 @@ void event_wrapper(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBas
     case eEventJumpOnSpawn:
         duplicator->spawn_event = toEvent;
         break;
-    case eEventRandomJumpOnSpawn:
+    case eEventJumpRandomOnSpawn:
         duplicator->spawn_event = toEvent;
         break;
-    case eEventDuplicatorActivate:
+    case eEventDuplicatorActive:
         duplicator->active = true;
         break;
-    case eEventDuplicatorDeactivate:
+    case eEventDuplicatorInactive:
         duplicator->active = false;
         break;
     default:
@@ -164,7 +164,7 @@ void zDuplicator::update(xScene*, F32 dt)
     S32 old_npcs_alive = npcs_alive;
     npcs_alive = count_the_bodies();
     if (npcs_spawned >= duplicator_asset->maximum_to_spawn && npcs_alive <= 0 && old_npcs_alive > 0) {
-        zEntEvent(this, this, eEventSpawnedNPCsAllKilled);
+        zEntEvent(this, this, eEventSpawnedNPCAllKilled);
     }
     for (S32 i = npcs_alive; i < old_npcs_alive; i++) {
         zEntEvent(this, this, eEventSpawnedNPCKilled);
@@ -173,7 +173,7 @@ void zDuplicator::update(xScene*, F32 dt)
     S32 old_npcs_healthy = npcs_healthy;
     npcs_healthy = num_npcs_healthy();
     if (npcs_spawned >= duplicator_asset->maximum_to_spawn && npcs_healthy <= 0 && old_npcs_healthy > 0) {
-        zEntEvent(this, this, eEventSpawnedNPCsAllNoHealth);
+        zEntEvent(this, this, eEventSpawnedNPCAllNoHealth);
     }
     for (S32 i = npcs_healthy; i < old_npcs_healthy; i++) {
         zEntEvent(this, this, eEventSpawnedNPCNoHealth);
@@ -187,7 +187,7 @@ void zDuplicator::update(xScene*, F32 dt)
             spawn();
         }
         if (npcs_spawned >= duplicator_asset->maximum_to_spawn && duplicator_asset->maximum_to_spawn != 0) {
-            zEntEvent(this, this, eEventNPCSpawnDone);
+            zEntEvent(this, this, eEventSpawnDone);
         }
     }
 }
@@ -230,9 +230,9 @@ void zDuplicator::spawn()
             xEntEnable(npc_pool[i]);
             set_position(npc_pool[i]);
 
-            if (spawn_event == eEventJumpOnSpawn || spawn_event == eEventRandomJumpOnSpawn) {
+            if (spawn_event == eEventJumpOnSpawn || spawn_event == eEventJumpRandomOnSpawn) {
                 xMovePoint* movepoint = npc_pool[i]->movepoint;
-                if (spawn_event == eEventRandomJumpOnSpawn && movepoint->asset->numPoints) {
+                if (spawn_event == eEventJumpRandomOnSpawn && movepoint->asset->numPoints) {
                     S32 index = xrand_RandomChoice(movepoint->asset->numPoints + 1);
                     if (index != movepoint->asset->numPoints) {
                         movepoint = movepoint->nodes[index];

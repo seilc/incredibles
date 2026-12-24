@@ -1217,7 +1217,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         }
         break;
 
-    case eEventTranslateToAbsoluteX:
+    case eEventTransToAbsoluteX:
         if (plat->subType == ePlatformTypeFM) {
             F32 tp[4];
             tp[0] = toParam[0] - plat->model->Mat->pos.x;
@@ -1228,7 +1228,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         }
         break;
 
-    case eEventTranslateToAbsoluteY:
+    case eEventTransToAbsoluteY:
         if (plat->subType == ePlatformTypeFM) {
             F32 tp[4];
             tp[0] = toParam[0] - plat->model->Mat->pos.y;
@@ -1239,7 +1239,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         }
         break;
 
-    case eEventTranslateToAbsoluteZ:
+    case eEventTransToAbsoluteZ:
         if (plat->subType == ePlatformTypeFM) {
             F32 tp[4];
             tp[0] = toParam[0] - plat->model->Mat->pos.z;
@@ -1316,7 +1316,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         }
         break;
 
-    case eEventRotateToAbsoluteX:
+    case eEventRotToAbsoluteX:
         if (plat->subType == ePlatformTypeFM) {
             F32 desired_angle = xAngleClampFast(DEG2RAD(toParam[0]));
             // BUG: the Y axis's angle, not X's
@@ -1334,7 +1334,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         }
         break;
 
-    case eEventRotateToAbsoluteY:
+    case eEventRotToAbsoluteY:
         if (plat->subType == ePlatformTypeFM) {
             F32 desired_angle = xAngleClampFast(DEG2RAD(toParam[0]));
             F32 current_angle = xatan2(plat->model->Mat->at.x, plat->model->Mat->at.z);
@@ -1351,7 +1351,7 @@ void zPlatformEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
         }
         break;
 
-    case eEventRotateToAbsoluteZ:
+    case eEventRotToAbsoluteZ:
         if (plat->subType == ePlatformTypeFM) {
             F32 desired_angle = xAngleClampFast(DEG2RAD(toParam[0]));
             F32 current_angle = xatan2(plat->model->Mat->right.y, plat->model->Mat->right.x);

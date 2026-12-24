@@ -165,7 +165,7 @@ void zConditionalEventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32
 
         break;
     }
-    case eEventEvaluateCounterValue:
+    case eEvaluateCounterValue:
     {
         U32 event = zConditional_GetCount(t);
 

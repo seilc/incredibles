@@ -239,7 +239,7 @@ bool zUICustomBattleModeSelectSceneManager::HandleEvent(xBase* from, U32 toEvent
 #endif
         break;
     case eEventUISelect:
-    case eEventUIMotionInFinished:
+    case eEventUIMotionFinishedIn:
         getBattleScenes();
         activeItem = 0;
         if (((zUICustomBattleModeSelectSceneManager*)pBattleSceneManager)->manager_available) {

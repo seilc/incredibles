@@ -699,7 +699,7 @@ void zDestructibleAsset_EventCB(xBase* from, xBase* root_base, zDestructible* to
     case eEventHit_PatrickSlam:
     case eEventHit_Throw:
     case eEventHit_Cruise:
-    case eEventHitPatrickCartwheel:
+    case eEventHit_Cartwheel:
     {
         if (!dest->active) {
             break;

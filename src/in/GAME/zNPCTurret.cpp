@@ -85,7 +85,7 @@ namespace zNPC
     bool up_down::system_event(xBase*, xBase*, U32 toEvent, const F32* toParam, xBase*, U32)
     {
         switch (toEvent) {
-        case eEventNPCTurretSetAttackRadius:
+        case eEventNPCSetTurretAttackRadius:
             alert_radius = toParam[0];
             break;
         }
@@ -131,7 +131,7 @@ namespace zNPC
     bool up_down_spin::system_event(xBase*, xBase*, U32 toEvent, const F32* toParam, xBase*, U32)
     {
         switch (toEvent) {
-        case eEventNPCTurretSetAttackRadius:
+        case eEventNPCSetTurretAttackRadius:
             alert_radius = toParam[0];
             break;
         }

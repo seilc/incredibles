@@ -120,7 +120,7 @@ void xFunctionGenerator::HandleEvent(xBase*, U32 toEvent, const F32* toParam, xB
     case eEventStop:
         Stop();
         break;
-    case eEventOverrideFrequency:
+    case eEventOverrideFreqency:
         override = true;
         currentCycleWidth = toParam[0];
         currentPulseWidth = toParam[1];

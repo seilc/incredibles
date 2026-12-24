@@ -102,7 +102,7 @@ void zTrainPathJunction::Event(xBase* from, U32 toEvent, const F32* toParam,
         }
 
         break;
-    case eEventTrainJunctToggle:
+    case eEventTrainJunctSwitch:
         if (use_out1 == true) {
             Event(from, eEventTrainJunctOut2, toParam, toParamWidget, toParamWidgetID);
         } else {

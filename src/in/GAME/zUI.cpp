@@ -643,10 +643,10 @@ void zUI::ApplyMotion()
 
 #if IN_JUL19
             Signal(eEventUIMotionFinished);
-            Signal(in ? eEventUIMotionInFinished : eEventUIMotionOutFinished);
+            Signal(in ? eEventUIMotionFinishedIn : eEventUIMotionFinishedOut);
 #else
             Signal(&uiMotionBase, eEventUIMotionFinished);
-            Signal(&uiMotionBase, in ? eEventUIMotionInFinished : eEventUIMotionOutFinished);
+            Signal(&uiMotionBase, in ? eEventUIMotionFinishedIn : eEventUIMotionFinishedOut);
 #endif
             return;
         } else if (motionLoop) {

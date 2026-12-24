@@ -684,7 +684,7 @@ bool zUICustomLevelManager::HandleEvent(xBase* from, U32 toEvent, const F32* toP
 #if !IN_JUL19
     case eEventPadPressX:
     {
-        pSysMessageManager->Signal(ui, eEventUISysMsgWaitResponse);
+        pSysMessageManager->Signal(ui, eEventUISysMessageWaitResponse);
 
         F32 toParams[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
         toParams[0] = sceneList[sceneListDisplay + activeItem];
@@ -693,7 +693,7 @@ bool zUICustomLevelManager::HandleEvent(xBase* from, U32 toEvent, const F32* toP
         }
 
         ((zUICustomSysMessageManager*)pSysMessageManager_Custom)->ShowSystemMessage(
-            ZDSP_elcb_event, eEventUISysMsgWaitResponse, eEventWarpGo, toParams, from, NULL, 0,
+            ZDSP_elcb_event, eEventUISysMessageWaitResponse, eEventWarpGo, toParams, from, NULL, 0,
             xTextFindString(xStrHash("UI TXT SYS MSG CHANGE MISSION")));
 
         ((zUI*)from)->Signal(ui, eEventUIFocusOff_Unselect);

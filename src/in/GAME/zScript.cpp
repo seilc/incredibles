@@ -146,7 +146,7 @@ static bool zScriptExecuteEvents(zScript* t, F32 start, F32 end)
     for (i = 0; i < eventCount; i++) {
         if (currentScript->time >= start) {
             if (currentScript->time < end) {
-                if (currentScript->paramEvent != eEventScriptNoOp) {
+                if (currentScript->paramEvent != eEventScriptNoop) {
                     xBase* b = zSceneFindObject(currentScript->widget);
 #else
     xScriptEventAsset* currentScript = (xScriptEventAsset*)(t->tasset + 1);
@@ -156,7 +156,7 @@ static bool zScriptExecuteEvents(zScript* t, F32 start, F32 end)
     while (t->current != currentScript) {
         if (t->current->time >= start) {
             if (t->current->time < end) {
-                if (t->current->paramEvent != eEventScriptNoOp) {
+                if (t->current->paramEvent != eEventScriptNoop) {
                     xBase* b = zSceneFindObject(t->current->widget);
 #endif
 

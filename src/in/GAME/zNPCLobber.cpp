@@ -74,7 +74,7 @@ namespace zNPC
                                  U32 toParamWidgetID)
     {
         switch (toEvent) {
-        case eEventNPCTurretSetAttackRadius:
+        case eEventNPCSetTurretAttackRadius:
             outer_radius = *toParam;
             break;
         }

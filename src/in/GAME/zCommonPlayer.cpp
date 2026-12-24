@@ -1246,7 +1246,7 @@ void zCommonPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xB
         autoMoveMode = eAutoMoveOff;
         return;
 
-    case eEventPlayTriggerAnimation:
+    case eEventTriggerAnim:
         triggeredAnimIndex = toParam[0];
         triggeredAnimSender = from;
         break;
@@ -4651,7 +4651,7 @@ U32 zCommonPlayer::TriggeredAnimCheck(xAnimTransition* tran, xAnimSingle*)
 U32 zCommonPlayer::TriggeredAnimDoneCB(xAnimTransition*, xAnimSingle*)
 {
     F32 parms[4] = { triggeredAnimIndex };
-    zEntEvent(triggeredAnimSender, this, eEventTriggeredAnimationDone, parms);
+    zEntEvent(triggeredAnimSender, this, eEventTriggeredAnimDone, parms);
     triggeredAnimIndex = numTriggeredAnims;
     return 0;
 }

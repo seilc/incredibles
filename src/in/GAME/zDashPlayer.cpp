@@ -1228,7 +1228,7 @@ namespace zDash
                             U32 to_param_widget_id)
     {
         switch (to_event) {
-        case eEventDashSetJumpParameters:
+        case eEventSetDashJumpParameters:
             normal_jump.set(to_param[0], to_param[1], to_param[2]);
             break;
         }
@@ -1913,7 +1913,7 @@ namespace zDash
                              U32 to_param_widget_id)
     {
         switch (to_event) {
-        case eEventSetDashTimer:
+        case eEventDashTimerSet:
 #if IN_JUL19
             if (following_npc_position > dash_position) {
                 dead = true;

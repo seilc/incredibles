@@ -442,7 +442,7 @@ void zTrainCar::Event(xBase* from, U32 toEvent, const F32* toParam, xBase* toPar
     bool send_event_to_destructible = false;
 
     switch (toEvent) {
-    case eEventTrainSetSpeed:
+    case eEventTrainCarSpeed:
         if (toParam) {
             ChangeSpeed(toParam[0], toParam[1]);
         }
