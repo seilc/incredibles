@@ -92,7 +92,9 @@ public:
     bool render_half_ccw(U32 uLayer);
     bool render_rotate_ccw(U32 uLayer);
     bool render_offset_rotate_ccw(U32 uLayer);
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     bool render_offset_pie(U32 uLayer);
+#endif
     bool render_strobe_effect(U32 uLayer);
     bool render_special_strobe(U32 uLayer);
     bool render_random_v(U32 uLayer);

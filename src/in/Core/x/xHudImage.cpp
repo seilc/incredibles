@@ -148,7 +148,9 @@ void image_widget::render()
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
                 RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDZERO);
                 iDrawSetFBMSK(0x00FFFFFF);
+#if GAMECUBE
                 RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+#endif
             }
             else if (uNewMode == USE_DEST_ALPHA) {
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDDESTALPHA);
