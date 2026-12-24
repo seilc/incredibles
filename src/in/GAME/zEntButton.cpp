@@ -18,6 +18,8 @@
 static F32 sRedMultiplier = 1.0f;
 static F32 sGreenMultiplier = 1.0f;
 static F32 sBlueMultiplier = 1.0f;
+static F32 sColorMultiplier = 1.0f;
+static S32 sColorMultiplierSign = 1;
 
 static void zEntButton_Press(zEntButton* ent);
 
@@ -81,9 +83,12 @@ void zEntButton_Init(zEntButton* ent, xEntAsset* asset)
 void zEntButton_Move(zEntButton* ent, xScene* s, F32 dt, xEntFrame* frame)
 {
     if (ent->driver) {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
         xEntFrame* dframe = ent->driver->frame;
         if (ent->driveMode == 0) {
+#elif IN_AUG10
+        if (ent->driveMode == 0) {
+            xEntFrame* dframe = ent->driver->frame;
 #else
         if (ent->driveInfo == NULL) {
             xEntFrame* dframe = ent->driver->frame;
@@ -443,4 +448,5 @@ void zEntButtonEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase
     default:
         break;
     }
+    return;
 }
