@@ -161,8 +161,10 @@ void zLightningKill(zLightning* l);
 void _zLightningKill(zLightning* l);
 void zLightningModifyEndpoints(zLightning* l, const xVec3* start, const xVec3* end);
 void zLightningModifyEndpoints(zLightning* l, const xVec3* start, const xVec3* end, F32 scalePerLength);
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
 void zLightningUpdateParticles(zLightning* l, F32 dt);
 void zLightningUpdatePTankPool(zLightning* l);
+#endif
 void zLightningCollision(zLightning* l, xVec3& start, xVec3& end);
 void zLightningCollide(const xBound& bound);
 bool zLightningCollisionCB(xEnt& ent);
