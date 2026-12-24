@@ -13,7 +13,7 @@
 #include "zMain.h"
 #include "zPlayer.h"
 #include "zScene.h"
-#include "zShrapnel.h"
+#include "zShrapnelAsset.h"
 #include "zThrowableSystem.h"
 
 namespace
