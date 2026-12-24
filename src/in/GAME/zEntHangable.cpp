@@ -1,6 +1,7 @@
 #include "xCommon.h"
 #include "zEntHangable.h"
 
+#include "xutil.h"
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zHashes.h"
@@ -14,6 +15,7 @@ void zEntHangable_SetupFX()
 
 static void HangableSetup(zEntHangable* ent, xEntAsset* asset)
 {
+    xEntHangableAsset* hangAsset = (xEntHangableAsset*)(asset + 1);
     ent->pflags = 0;
     ent->chkby = k_XENT_COLLTYPE_NONE;
     ent->penby = k_XENT_COLLTYPE_NONE;
@@ -21,19 +23,19 @@ static void HangableSetup(zEntHangable* ent, xEntAsset* asset)
     ent->move = NULL;
     ent->eventFunc = zEntHangableEventCB;
 
-    xEntHangableAsset* hangAsset = (xEntHangableAsset*)(asset + 1);
     ent->hangInfo = hangAsset;
 
     xVec3* center = &ent->asset->pos;
     ent->pivot.x = center->x;
     ent->pivot.y = center->y + hangAsset->pivotOffset;
     ent->pivot.z = center->z;
+
     ent->endpos.x = center->x;
     ent->endpos.y = ent->pivot.y - hangAsset->leverArm;
     ent->endpos.z = center->z;
-    ent->vel.x = 0.0f;
-    ent->vel.y = 0.0f;
-    ent->vel.z = 0.0f;
+
+    ent->vel.x = 0.0f; ent->vel.y = 0.0f; ent->vel.z = 0.0f;
+
     ent->grabTimer = 0.0f;
     ent->spin = 0.0f;
     ent->state = 0;
@@ -45,9 +47,7 @@ static void HangableSetup(zEntHangable* ent, xEntAsset* asset)
 
     xMat3x3 hackMat;
     xMat3x3Euler(&hackMat, ent->asset->ang.x, ent->asset->ang.y, ent->asset->ang.z);
-    ent->swingplane.x = hackMat.right.x;
-    ent->swingplane.y = hackMat.right.y;
-    ent->swingplane.z = hackMat.right.z;
+    ent->swingplane.x = hackMat.right.x; ent->swingplane.y = hackMat.right.y; ent->swingplane.z = hackMat.right.z;
 }
 
 void zEntHangable_Init(void* ent, void* asset)
@@ -142,9 +142,8 @@ void zEntHangableEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam
     }
 
     if (!oldvisible && xEntIsVisible(ent)) {
-        ent->vel.x = 0.0f;
-        ent->vel.y = 0.0f;
-        ent->vel.z = 0.0f;
+        ent->vel.x = 0.0f; ent->vel.y = 0.0f; ent->vel.z = 0.0f;
+
         ent->endpos.x = ent->pivot.x;
         ent->endpos.y = ent->pivot.y - ent->hangInfo->leverArm;
         ent->endpos.z = ent->pivot.z;

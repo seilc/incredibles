@@ -719,7 +719,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/GAME/zElastiGirlPlayer.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zEnt.cpp"),
             GameObject(Matching, "in/GAME/zEntButton.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/GAME/zEntHangable.cpp"),
+            GameObject(Matching, "in/GAME/zEntHangable.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zEntSimpleObj.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zEntTrigger.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zEnv.cpp"),
