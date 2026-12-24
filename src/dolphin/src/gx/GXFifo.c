@@ -162,7 +162,7 @@ void GXSetCPUFifo(GXFifoObj* fifo) {
         GX_SET_PI_REG(3, (u32)realFifo->base & 0x3FFFFFFF);
         GX_SET_PI_REG(4, (u32)realFifo->top & 0x3FFFFFFF);
 
-        SET_REG_FIELD(691, reg, 21, 5, (u32)realFifo->wrPtr >> 5);
+        SET_REG_FIELD(691, reg, 21, 5, ((u32)realFifo->wrPtr & 0x3FFFFFFF) >> 5);
         SET_REG_FIELD(691, reg, 1, 26, 0);
         GX_SET_PI_REG(5, reg);
 
@@ -183,7 +183,7 @@ void GXSetCPUFifo(GXFifoObj* fifo) {
         reg = 0;
         GX_SET_PI_REG(3, (u32)realFifo->base & 0x3FFFFFFF);
         GX_SET_PI_REG(4, (u32)realFifo->top & 0x3FFFFFFF);
-        SET_REG_FIELD(726, reg, 21, 5, (u32)realFifo->wrPtr >> 5);
+        SET_REG_FIELD(726, reg, 21, 5, ((u32)realFifo->wrPtr & 0x3FFFFFFF) >> 5);
         SET_REG_FIELD(726, reg, 1, 26, 0);
         GX_SET_PI_REG(5, reg);
     }
