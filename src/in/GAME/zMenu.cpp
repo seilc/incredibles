@@ -47,6 +47,7 @@ static F32 sOneLiner_timer;
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
 static iSndHandle frozone_speaks = XSNDMGR_INVALID_SND_HANDLE;
 #endif
+static S32 promptSel = -1;
 static S32 card;
 static S32 sInMenu;
 #if GAMECUBE
@@ -149,7 +150,6 @@ void zMenuExit()
 void zMenuSetup()
 {
     zMenuResetIdleTimer();
-
     sAllowAttract = false;
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     sOneLiner_timer = 0.0f;
@@ -337,10 +337,8 @@ U32 zMenuLoop(S32 force_draw_black)
         S32 isPaused = zGameIsPaused();
         zSceneUpdate(time_elapsed);
 
-        if (!isPaused) {
+        if (!isPaused)
             ZPLAYER->update(ZPLAYER, globals.sceneCur, time_elapsed);
-        }
-
         xSndMgrUpdate();
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         for (U32 i = 0; i < k_XPAD_MAX; i++) {
@@ -443,8 +441,7 @@ static U32 zMenuUpdateMode()
             retVal = 0;
         }
         else if (retVal == SCENE_ID_MNU_START) {
-            retVal = IDTAG(globals.sceneStart[0], globals.sceneStart[1], globals.sceneStart[2],
-                           globals.sceneStart[3]);
+            retVal = IDTAG(globals.sceneStart[0], globals.sceneStart[1], globals.sceneStart[2], globals.sceneStart[3]);
         }
         time_last = elapsed1 + iTimeGet();
     }
@@ -457,8 +454,7 @@ static U32 zMenuUpdateMode()
         if (retVal) {
 #endif
             globals.autoSaveFeature = true;
-            retVal = IDTAG(globals.sceneStart[0], globals.sceneStart[1], globals.sceneStart[2],
-                           globals.sceneStart[3]);
+            retVal = IDTAG(globals.sceneStart[0], globals.sceneStart[1], globals.sceneStart[2], globals.sceneStart[3]);
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         }
 #endif
@@ -785,6 +781,7 @@ void zMenuFirstBootSet(S32 val)
 {
     sFirstBoot = val;
 }
+
 void zMenuPause(bool bPause)
 {
     if (!bPause) {
