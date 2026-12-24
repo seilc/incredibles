@@ -3,13 +3,13 @@
 
 #include "iAsync.h"
 #include "iCamera.h"
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
 #include "iTRC.h"
 #endif
 #include "containers.h"
 #include "xFont.h"
 #include "zGlobals.h"
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
 #include "zUIMgr.h"
 #endif
 
@@ -49,7 +49,7 @@ void Allocate()
         screen->Init();
     }
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     zUIMgrEnableHDR(false);
 #endif
 }
@@ -62,6 +62,8 @@ void Free()
 
 #if !IN_JUL19
     iAsyncEnd();
+#endif
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     GXDrawDone();
 #endif
 
@@ -88,7 +90,7 @@ void* RenderThread(void*)
     globals.inLoadingScreen = true;
 
     for (; !iAsyncIsDone();) {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         bool diskError = false;
 #endif
 
@@ -104,23 +106,23 @@ void* RenderThread(void*)
 
             RwRGBA bg = { 0, 0, 0, 0 };
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
             iAsyncLockRW();
 #endif
 
             RwCamera* currentCamera = RwCameraGetCurrentCamera();
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
             diskError = iTRCDisk::CheckDiskErrorInHigherPriorityThread();
 #endif
 
             if (currentCamera || xMemScratchInUse()) {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
                 iAsyncUnlockRW();
 #endif
                 iAsyncEndUpdate();
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
                 if (diskError) {
                     iAsyncSuspend();
                 }
@@ -145,7 +147,7 @@ void* RenderThread(void*)
                 RwCameraBeginUpdateWrapper(currentCamera);
             }
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
             iAsyncUnlockRW();
 #endif
         }
