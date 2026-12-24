@@ -736,7 +736,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/GAME/zGrid.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zHangable.cpp"),
             GameObject(Matching, "in/GAME/zHitParameters.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/GAME/zHud.cpp"),
+            GameObject(Matching, "in/GAME/zHud.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zHudIncredimeter.cpp"),
             GameObject(Matching, "in/GAME/zHudTextureFlasher.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zIncrediBallPlayer.cpp"),

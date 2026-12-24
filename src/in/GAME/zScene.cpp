@@ -1921,7 +1921,7 @@ void zSceneReset()
 
     gOccludeCount = 0;
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     if (!zHud::hud_system::instance().is_shown()) {
         zHud::hud_system::instance().show();
     }

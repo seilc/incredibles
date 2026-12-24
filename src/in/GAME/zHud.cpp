@@ -20,6 +20,9 @@ void EventHandlerFunc(xBase* from, xBase* to, U32 toEvent, const F32* toParam, x
 
 namespace zHud {
 
+RwCamera* HudCamera;
+RpWorld* HudWorld;
+
 void hud_element::init()
 {
     eventFunc = EventHandlerFunc;
@@ -37,7 +40,7 @@ void hud_system::shutdown()
 void hud_system::init()
 {
     last_paused = false;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     hide_count = 0;
 #endif
     xhud::init();
@@ -66,7 +69,7 @@ void hud_system::update(F32 dt)
 
 void hud_system::render()
 {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     if (globals.cmgr) {
         return;
     }
@@ -77,7 +80,7 @@ void hud_system::render()
 
 void hud_system::show()
 {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     hide_count--;
     if (hide_count < 0) {
         hide_count = 0;
@@ -87,21 +90,21 @@ void hud_system::show()
         for (hud_element* element = elements; element; element = element->next()) {
             element->show();
         }
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     }
 #endif
 }
 
 void hud_system::hide()
 {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     hide_count++;
     if (hide_count == 1) {
 #endif
         for (hud_element* element = elements; element; element = element->next()) {
             element->hide();
         }
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     }
 #endif
 }

@@ -32,7 +32,7 @@ public:
 class hud_system
 {
     hud_element* elements;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     S8 hide_count;
 #endif
     bool last_paused;
@@ -50,7 +50,7 @@ public:
     void add(hud_element* element);
     void destroy();
     static hud_system& instance();
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     bool is_shown() { return hide_count == 0; }
 #endif
 };
