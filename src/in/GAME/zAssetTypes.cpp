@@ -1,7 +1,7 @@
 #include "xCommon.h"
 #include "zAssetTypes.h"
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
 #include "iAsync.h"
 #endif
 #include "iModel.h"
@@ -262,13 +262,13 @@ static void* Model_Read(void*, U32 assetid, void* indata, U32 insize, U32* outsi
     RpAtomic* model = iModelFileNew(indata, insize);
     *outsize = sizeof(RpAtomic);
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     iAsyncLockRW();
 #endif
     RpClump* pClump = RpAtomicGetClump(model);
     RwFrame* pRootFrame = RpClumpGetFrame(pClump);
     RwFrameSetIdentity(pRootFrame);
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     iAsyncUnlockRW();
 #endif
 
@@ -462,7 +462,7 @@ void* RWTX_Read(void*, U32, void* indata, U32 insize, U32* outsize)
     RwStream* stream;
     RwTexture* tex = NULL;
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     iAsyncLockRWSentry rw_sentry;
 #endif
 
