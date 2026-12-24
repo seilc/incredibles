@@ -17,7 +17,7 @@ void debug_update();
 struct zCamWidget : xCam
 {
     bool transitioning;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     bool restore_original;
 #endif
     const xCamAsset* asset;
@@ -31,7 +31,7 @@ struct zCamWidget : xCam
     F32 last_s;
     xEnt* target_ent;
     xMat4x3 end_mat;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     xMat4x3 original_mat;
 #endif
 
@@ -51,11 +51,11 @@ struct zCamWidget : xCam
     virtual void start()
     {
         xCam::start();
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         original_mat = mat;
 #endif
         activated = true;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         restore_original = false;
 #endif
 
@@ -71,7 +71,7 @@ struct zCamWidget : xCam
         transitioning = false;
         target_ent = NULL;
         xCam::stop();
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         if (restore_original)
             mat = original_mat;
 #endif
@@ -170,7 +170,7 @@ void activate_camera(const xCamAsset& a, xEnt* ent)
     debug_update();
 }
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
 void deactivate_camera(bool force_cut)
 #else
 void deactivate_camera(bool force_cut, bool restore_original)
@@ -178,7 +178,7 @@ void deactivate_camera(bool force_cut, bool restore_original)
 {
     if (activated) {
         widget_cam->cfg_common.blend_time = force_cut ? 0.0f : widget_cam->asset->trans_time;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         widget_cam->restore_original = restore_original;
 #endif
         zCamRemove(*widget_cam, force_cut);
@@ -241,7 +241,7 @@ void zCamMarkerEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase
         break;
 
     case eEventEndConversation:
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         deactivate_camera(true);
 #else
         deactivate_camera(true, toParam[0] == 0.0f);
@@ -275,7 +275,7 @@ void zStaticCameraAsset_EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBas
         break;
 
     case eEventStaticCameraEnd:
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         deactivate_camera(false);
 #else
         deactivate_camera(false, false);
