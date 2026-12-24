@@ -35,11 +35,8 @@ struct PS2DemoGlobals
     U16 inactive_timeout;
     U16 gameplay_timeout;
     sceDemoEndReason exit_code;
-    struct
-    {
-        U32 FMV_playing : 1;
-        U32 more_padding : 31;
-    };
+    U32 FMV_playing : 1;
+    U32 more_padding : 31;
     F32 bail_timer;
     F32 inactive_timer;
     F32 gameplay_timer;
@@ -116,7 +113,11 @@ struct xGlobals
 
 extern xGlobals* xglobals;
 
+#if PS2
+inline bool IsPS2Demo() { return xglobals->PS2demo != NULL; }
+#else
 inline bool IsPS2Demo() { return false; }
+#endif
 
 extern U32 FB_XRES;
 extern U32 FB_YRES;
