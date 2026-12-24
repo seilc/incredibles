@@ -50,7 +50,8 @@ namespace {
 
         void reset(S32 value)
         {
-            start = current = end = this->value = value;
+            this->value = value;
+            start = current = end = value;
             t = trate = 0.0f;
         }
         void go(S32 value, F32 time)
@@ -530,7 +531,10 @@ void xFXHighDynamicRangeUpdate(F32 dt)
     background_darken.update(dt);
 }
 
-S32 xFXHighDynamicRangeGetBackgroundGlow() { return background_glow.value; }
+S32 xFXHighDynamicRangeGetBackgroundGlow()
+{
+    return background_glow.value;
+}
 
 void xFXHighDynamicRangeSetConfiguration(const xFXHighDynamicRangeConfiguration& configuration)
 {
