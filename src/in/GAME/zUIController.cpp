@@ -6,8 +6,7 @@
 void zUIController::DoInit()
 {
     zUI::DoInit();
-
-    if (linkCount)
+    if (linkCount > 0)
         link = (xLinkAsset*)(GetAsset() + 1);
 }
 
@@ -23,6 +22,5 @@ void zUIController_Init(xBase& data, xDynAsset& asset, size_t)
 void zUIController_Init(zUIController* ui, zUIControllerAsset* asset)
 {
     new (ui) zUIController();
-
     zUI_Init(ui, asset);
 }
