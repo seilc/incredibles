@@ -17,12 +17,11 @@ namespace ScreenFade
 void xScreenFade::load(asset_type& a)
 {
     memset(this, 0, sizeof(xScreenFade));
-
     xBaseInit(this, &a);
     baseType = eBaseTypeScreenFade;
     asset = &a;
     eventFunc = cb_dispatch;
-    if (linkCount) link = (xLinkAsset*)(&a + 1);
+    if (linkCount > 0) link = (xLinkAsset*)(&a + 1);
 
     state = eScreenFadeStateOff;
     src = g_CLEAR;
@@ -61,8 +60,8 @@ void xScreenFade::cb_dispatch(xBase* from, xBase* to, U32 event, const F32*, xBa
     xScreenFade& e = *(xScreenFade*)to;
 
     switch (event) {
-    case eEventReset:
     case eEventSceneEnd:
+    case eEventReset:
         e.reset();
         break;
     case eEventStartFade:
