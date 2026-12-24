@@ -767,7 +767,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/GAME/zNPCMine.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zNPCNavigation.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zNPCNavigationMesh.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/GAME/zNPCOracle.cpp"),
+            GameObject(Matching, "in/GAME/zNPCOracle.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zNPCShooter.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zNPCTank.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zNPCTurret.cpp"),

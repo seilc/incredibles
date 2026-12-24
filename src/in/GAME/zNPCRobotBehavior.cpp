@@ -700,7 +700,7 @@ namespace zNPC
         owner->get_parameter("DamageRadius", &damage_radius, 5.0f);
         damage_radius_2 = xsqr(damage_radius);
         owner->get_parameter("Damage", &damage, 10);
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         owner->get_parameter("NeverHurtThings", &never_hurt_things, false);
         hurt_things = !never_hurt_things;
 #endif
@@ -712,7 +712,7 @@ namespace zNPC
         set_state(owner->model->Anim->Table->StateList->Name, 0.15f, NULL);
         if (hurt_things) {
             sphere_damage(owner, owner->frame->mat.pos, damage_radius, damage, velocity_away, velocity_up);
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         } else {
 #else
         } else if (!never_hurt_things) {

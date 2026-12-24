@@ -7,14 +7,6 @@
 
 namespace zNPC
 {
-    struct oracle_hover_effect : hover_effect
-    {
-        virtual bool runnable(F32 dt)
-        {
-            return owner->get_combat()->currentHitPoints > 0 && hover_effect::runnable(dt);
-        }
-    };
-
     struct oracle_idle : behavior_implementation<common>
     {
         virtual const char* getName() { return "oracle_idle"; }
@@ -30,23 +22,28 @@ namespace zNPC
         F32 chargeTime;
         F32 timer;
 
+        U32 opened(xAnimTransition* tran, xAnimSingle* anim);
+
+        BEHAVIOR_ANIM_CALLBACK(oracle_charge, common, facing_player)
+        BEHAVIOR_ANIM_CALLBACK(oracle_charge, common, opened)
+
         oracle_charge(engine_exhaust* exhaust)
         {
             engine = exhaust;
         }
 
-        virtual const char* getName() { return "oracle_charge"; }
         virtual void add_states(xAnimTable* table);
         virtual void add_transitions(xAnimTable* table);
         virtual void exit_state();
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
         virtual void setup();
         virtual void update(F32 dt);
+        virtual const char* getName() { return "oracle_charge"; }
+    };
 
-        U32 opened(xAnimTransition* tran, xAnimSingle* anim);
-
-        BEHAVIOR_ANIM_CALLBACK(oracle_charge, common, opened)
-        BEHAVIOR_ANIM_CALLBACK(oracle_charge, common, facing_player)
+    struct oracle_hover_effect : hover_effect
+    {
+        virtual bool runnable(F32 dt) { return owner->get_combat()->currentHitPoints > 0 && hover_effect::runnable(dt); }
     };
 
     struct oracle : common

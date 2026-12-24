@@ -233,7 +233,7 @@ namespace zNPC
         F32 velocity_away;
         S16 damage;
         bool hurt_things;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         bool never_hurt_things; // GUESSED NAME
 #endif
 

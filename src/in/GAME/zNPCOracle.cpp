@@ -22,10 +22,8 @@ namespace zNPC
 
     void oracle_charge::add_transitions(xAnimTable* table)
     {
-        xAnimTableNewTransition(table, "OC_L_Ball01", "OC_T_Open01", anfacing_player, NULL, 0, 0,
-                                0.0f, 0.0f, 1, 0, 0.1f);
-        xAnimTableNewTransition(table, "OC_T_Open01", "OC_L_Attack01", NULL, anopened, AnimTransition_Default, 0,
-                                0.0f, 0.0f, 1, 0, 0.1f);
+        xAnimTableNewTransition(table, "OC_L_Ball01", "OC_T_Open01", anfacing_player, NULL, 0, 0, 0.0f, 0.0f, 1, 0, 0.1f);
+        xAnimTableNewTransition(table, "OC_T_Open01", "OC_L_Attack01", NULL, anopened, AnimTransition_Default, 0, 0.0f, 0.0f, 1, 0, 0.1f);
     }
 
     void oracle_charge::add_states(xAnimTable* table)
@@ -41,7 +39,6 @@ namespace zNPC
         attack_start(tran, anim);
         return 0;
     }
-
     void oracle_charge::exit_state()
     {
         engine->on(false);
@@ -58,7 +55,6 @@ namespace zNPC
         }
         charge_attack::enter_state(prev_behavior);
     }
-
     void oracle_charge::setup()
     {
         owner->get_parameter("DetonateRadius", &detonateRadius, 2.0f);

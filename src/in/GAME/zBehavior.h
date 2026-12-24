@@ -152,9 +152,10 @@ public:
 #define BEHAVIOR_ANIM_CALLBACK(type, owner_type, method)                                          \
     static U32 an##method(xAnimTransition* tran, xAnimSingle* anim, void* object)                 \
     {                                                                                             \
-        return !((owner_type*)object)->get_current_behavior()                                     \
-                   ? 0                                                                            \
-                   : ((type*)((owner_type*)object)->get_current_behavior())->method(tran, anim);  \
+        if (((owner_type*)object)->get_current_behavior() == NULL) {                              \
+            return 0;                                                                             \
+        }                                                                                         \
+        return ((type*)((owner_type*)object)->get_current_behavior())->method(tran, anim);        \
     }
 
 // GUESSED NAME
