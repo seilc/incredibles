@@ -219,6 +219,7 @@ inline zReactiveGenre* get_genre(zEntSimpleObj& ent)
 {
     return ent.reactGenre;
 }
+
 void setup_entity(zEntSimpleObj& ent, zReactiveGenre* genre)
 {
     ent.atbl = genre->table;
@@ -255,7 +256,6 @@ void setup_entities()
         setup_entity(ent, genre);
         total++;
     }
-
     total_reactives = total;
     activities_size = total;
     if (activities_size <= 0)
@@ -327,7 +327,7 @@ bool activate_entity(zEntSimpleObj& ent, zReactiveGenre& genre)
     react.sound_idle_handle = XSNDMGR_INVALID_SND_HANDLE;
 
     if (!genre.anim_idle)
-        react.kill_flags |= 0x2;
+        react.kill_flags |= k_ZREACTIVE_KILL_NO_IDLE;
 
     ent.reactiveAnimationData = &react;
     return true;
@@ -541,7 +541,7 @@ void apply_fire_damage(zEntSimpleObj& ent, F32)
         return;
 
     zReactiveAnimationData& react = *ent.reactiveAnimationData;
-    react.kill_flags |= 0x4;
+    react.kill_flags |= k_ZREACTIVE_KILL_BURNT;
     ent.model->Flags |= ModelInstance_ExternalColor;
     ent.model->RedMultiplier = ent.model->GreenMultiplier = ent.model->BlueMultiplier = 1.0f;
     play_anim(ent, genre.anim_burn, 1.0f, false);
@@ -698,14 +698,14 @@ bool zReactiveMoveThrough(zEntSimpleObj& ent, F32 speed)
 void zReactiveDamage(zEntSimpleObj& ent, zHitSource hs, F32 damage)
 {
     switch (hs) {
-    case zHS_EXPLOSION:
     case zHS_PROJECTILE:
+    case zHS_EXPLOSION:
+    case zHS_LASER:
+    case zHS_ENERGY:
     case zHS_FIRE:
 #if !IN_JUL19
     case zHS_LASERBEAM:
 #endif
-    case zHS_LASER:
-    case zHS_ENERGY:
         if (damage > 0.0f)
             apply_fire_damage(ent, damage);
         break;
@@ -722,14 +722,12 @@ void zReactiveAffectArea(const xSphere& sphere, F32 max_dist)
     F32 cx = sphere.center.x, cy = sphere.center.y, cz = sphere.center.z;
     F32 max_dist2 = xsqr(max_dist);
     F32 imax_dist = 1.0f / max_dist;
-
     for (S32 i = 0; i < hits_size; i++) {
         const xVec3& loc = *xEntGetCenter(hits[i]);
         F32 dx = cx - loc.x, dy = cy - loc.y, dz = cz - loc.z;
         F32 dist2 = xsqr(dx) + xsqr(dy) + xsqr(dz);
         if (dist2 > max_dist2)
             continue;
-
         F32 dist = xsqrt(dist2);
         F32 speed = 0.25f + 0.75f * (1.0f - dist * imax_dist);
         zReactiveMoveThrough(*hits[i], speed);
@@ -746,7 +744,7 @@ void zReactiveDeactivate(zEntSimpleObj& ent, bool immediate)
     if (immediate && state != genre.anim_burn)
         deactivate_entity(ent);
     else
-        react.kill_flags |= 0x8;
+        react.kill_flags |= k_ZREACTIVE_KILL_DEACTIVATED;
 }
 
 bool zReactiveSelectLOD(zEntSimpleObj& ent, F32 dist2)
@@ -759,7 +757,7 @@ bool zReactiveSelectLOD(zEntSimpleObj& ent, F32 dist2)
         return false;
 
     if (!active) {
-        ent.reactiveAnimationData->kill_flags |= 0x1;
+        ent.reactiveAnimationData->kill_flags |= k_ZREACTIVE_KILL_LOD;
         return true;
     }
 
@@ -769,7 +767,7 @@ bool zReactiveSelectLOD(zEntSimpleObj& ent, F32 dist2)
     }
 
     zReactiveAnimationData& react = *ent.reactiveAnimationData;
-    react.kill_flags &= ~(0x1 | 0x8);
+    react.kill_flags &= ~(k_ZREACTIVE_KILL_LOD | k_ZREACTIVE_KILL_DEACTIVATED);
     return true;
 }
 
