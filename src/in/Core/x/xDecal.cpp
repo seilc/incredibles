@@ -29,6 +29,7 @@
 #include "zEntSimpleObj.h"
 #include "zGlobals.h"
 #include "zGrid.h"
+#include "zHashes.h"
 #include "zPlatform.h"
 #include "zMain.h"
 #include "zPlayer.h"
@@ -77,7 +78,7 @@ namespace
                 xTWEAKABLE F32 sweep_arc = 0.5235988f;
                 xTWEAKABLE F32 sweep_speed = 0.0f;
                 xTWEAKABLE S32 blend_mode = 0;
-                xTWEAKABLE U32 texture = 0xA588A3D;
+                xTWEAKABLE U32 texture = HASH_button_ps2_triangle;
             }
 
             namespace emit_test
@@ -88,7 +89,7 @@ namespace
                 xTWEAKABLE F32 dist_min = 1.0f;
                 xTWEAKABLE F32 dist_max = 10.0f;
                 xTWEAKABLE S32 blend_mode = 0;
-                xTWEAKABLE U32 texture = 0xA588A3D;
+                xTWEAKABLE U32 texture = HASH_button_ps2_triangle;
             }
         }
     }

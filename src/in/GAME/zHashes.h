@@ -24,6 +24,7 @@
 #define HASH_bush_clump_ft                      0x55BA8A21 // xStrHash("bush_clump_ft")
 #define HASH_bush_clump_new_ft                  0xE3FC3B74 // xStrHash("bush_clump_new_ft")
 #define HASH_bush_clump_NJ                      0x55BA8E2F // xStrHash("bush_clump_NJ")
+#define HASH_button_ps2_triangle                0x0A588A3D // xStrHash("button_ps2_triangle")
 #define HASH_CA_T_Scan01                        0x68FB3C96 // xStrHash("CA_T_Scan01")
 #define HASH_car01_Damg_hs                      0x2CA6A499 // xStrHash("car01_Damg_hs")
 #define HASH_car01_MedShrapB_hs                 0xD85E7AF2 // xStrHash("car01_MedShrapB_hs")
