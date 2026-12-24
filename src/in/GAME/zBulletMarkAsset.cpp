@@ -6,7 +6,6 @@ zBulletMarkAssetMgr bulletmark_mgr;
 void zBulletMarkAsset_Init(xBase& data, xDynAsset& asset, size_t)
 {
     xBaseInit(&data, &asset);
-
     bulletmark_mgr.add((zBulletMarkAsset*)&asset);
 }
 
@@ -18,9 +17,8 @@ void zBulletMarkAssetMgr::init()
 zBulletMarkAsset* zBulletMarkAssetMgr::get(U32 id)
 {
     for (U32 i = 0; i < size; i++) {
-        if (data[i].textureID == id) {
+        if (data[i].textureID == id)
             return &data[i];
-        }
     }
 
     return NULL;

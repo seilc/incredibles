@@ -42,7 +42,6 @@ namespace xhud
     U32 model_widget::type() const
     {
         static U32 myid = xStrHash(model_asset::type_name());
-
         return myid;
     }
 
@@ -54,23 +53,17 @@ namespace xhud
     void model_widget::update(F32 dt)
     {
         updater(dt);
-        if (!visible() || rc.a <= 0.5f / 255) {
-            return;
-        }
-
+        if (!visible() || rc.a <= 0.5f / 255) return;
         xModelUpdate(model, dt);
         xModelEval(model);
     }
 
-    void model_widget::set_params(xModelInstance*& model, render_context& rc, F32 xs,
-                                  F32 ys, F32 lx, F32 ly)
+    void model_widget::set_params(xModelInstance*& model, render_context& rc, F32 xs, F32 ys, F32 lx, F32 ly)
     {
         x_scale = xs;
         y_scale = ys;
-
         model->Scale.x = xs;
         model->Scale.y = ys;
-
         rc.loc.x = lx;
         rc.loc.y = ly;
     }

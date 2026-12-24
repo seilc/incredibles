@@ -40,7 +40,6 @@ void zCombatCombo::update(F32 dt)
         if (timer < 0.0f) {
             init();
         }
-
         for (S32 i = get_size_queue() - 1; i >= 0; i--) {
             zHitStruct* hit = fetch_queue_ptr(i);
             hit->elapsed += dt;

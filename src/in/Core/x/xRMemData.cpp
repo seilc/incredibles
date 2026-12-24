@@ -10,12 +10,8 @@ void* RyzMemData::operator new(size_t amt, S32, RyzMemGrow* growCtxt)
     void* mem;
 
     S32 dogrow = TRUE;
-
-    if (!growCtxt) {
-        dogrow = FALSE;
-    } else if (!growCtxt->IsEnabled()) {
-        dogrow = FALSE;
-    }
+    if (!growCtxt) dogrow = FALSE;
+    else if (!growCtxt->IsEnabled()) dogrow = FALSE;
 
     if (dogrow) {
         mem = xMEMGROWALLOC(amt);

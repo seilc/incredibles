@@ -155,17 +155,14 @@ namespace
 
 void zNPCCombatInit()
 {
-    for (S32 i = 0; i < ARRAY_LENGTH(initData); i++) {
+    for (S32 i = 0; i < ARRAY_LENGTH(initData); i++)
         initData[i].id = xStrHash(initData[i].name);
-    }
-
     zNPCCombatReset();
 }
 
 void zNPCCombatReset()
 {
 }
-
 void zNPCCombatSetCombat(xEnt* ent, U32 id, const char* root, U32 atkTblID, U32, U16 hitPoints,
                          F32 scale)
 {
@@ -174,7 +171,6 @@ void zNPCCombatSetCombat(xEnt* ent, U32 id, const char* root, U32 atkTblID, U32,
     U32 size;
     zAttackTableState* pAttackTableStates = NULL;
     U32 stateCount = 0;
-
     if (atkTblID != 0) {
         zAttackTableAsset* pAsset = (zAttackTableAsset*)xSTFindAsset(atkTblID, &size);
         if (pAsset != NULL) {
@@ -190,8 +186,7 @@ void zNPCCombatSetCombat(xEnt* ent, U32 id, const char* root, U32 atkTblID, U32,
     if (pAttackTableStates != NULL) {
         zAnimCacheCreateData(pAttackTableStates, stateCount, ent->model->Anim);
     }
-
-    for (U32 i = 0; i < ARRAY_LENGTH(initData); i++) {
+    for (U32 i = 0; i < ARRAY_LENGTH(initData); i++)
         if (id == initData[i].id) {
             zNPCCombatInitData* init = initData[i].initData;
             combat->Init(init->hierarchy, init->masterRadius, pAttackTableStates, stateCount,
@@ -199,5 +194,4 @@ void zNPCCombatSetCombat(xEnt* ent, U32 id, const char* root, U32 atkTblID, U32,
             combat->envCollisionCB = NULL;
             return;
         }
-    }
 }

@@ -44,25 +44,9 @@ static void EffectFlicker(zLight* zlight, F32 seconds, F32 min, F32 rnd)
         l->color.r = zlight->tasset->lightColor[0] - (0.2f * leGetRandom() + 0.1f);
         l->color.g = zlight->tasset->lightColor[1] - (0.2f * leGetRandom() + 0.1f);
         l->color.b = zlight->tasset->lightColor[2] - (0.2f * leGetRandom() + 0.1f);
-
-        if (l->color.r > 1.0f) {
-            l->color.r = 1.0f;
-        } else if (l->color.r < 0.0f) {
-            l->color.r = 0.0f;
-        }
-
-        if (l->color.g > 1.0f) {
-            l->color.g = 1.0f;
-        } else if (l->color.g < 0.0f) {
-            l->color.g = 0.0f;
-        }
-
-        if (l->color.b > 1.0f) {
-            l->color.b = 1.0f;
-        } else if (l->color.b < 0.0f) {
-            l->color.b = 0.0f;
-        }
-
+        if (l->color.r > 1.0f) l->color.r = 1.0f; else if (l->color.r < 0.0f) l->color.r = 0.0f;
+        if (l->color.g > 1.0f) l->color.g = 1.0f; else if (l->color.g < 0.0f) l->color.g = 0.0f;
+        if (l->color.b > 1.0f) l->color.b = 1.0f; else if (l->color.b < 0.0f) l->color.b = 0.0f;
         iLightSetColor(l, &l->color);
     }
 }

@@ -29,13 +29,13 @@ void xCounterInit(xBase* b, xCounterAsset* asset)
 {
     xCounter* t = (xCounter*)b;
 
-    xBaseInit(t, asset);
+    xBaseInit(b, asset);
 
     t->eventFunc = xCounterEventCB;
     t->asset = asset;
 
     if (t->linkCount)
-        t->link = (xLinkAsset*)(t->asset + 1);
+        t->link = (xLinkAsset*)((U8*)t->asset + sizeof(xCounterAsset));
     else
         t->link = NULL;
 
@@ -52,7 +52,7 @@ void xCounterReset(xBase* b)
     xBaseInit(t, t->asset);
 
     if (t->linkCount) {
-        t->link = (xLinkAsset*)(t->asset + 1);
+        t->link = (xLinkAsset*)((U8*)t->asset + sizeof(xCounterAsset));
     } else {
         t->link = NULL;
     }
@@ -84,10 +84,8 @@ void xCounterEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam,
 
     switch (toEvent) {
     case eEventDecrement:
-    {
         if (t->state != 1) {
             t->count--;
-
             if (t->count <= 0) {
                 zEntEvent(t, t, eEventExpired);
             }
@@ -97,12 +95,9 @@ void xCounterEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam,
         }
 
         break;
-    }
     case eEventIncrement:
-    {
         if (t->state != 1) {
             t->count++;
-
             if (t->count <= 0) {
                 zEntEvent(t, t, eEventExpired);
             }
@@ -112,32 +107,23 @@ void xCounterEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam,
         }
 
         break;
-    }
     case eEventReset:
-    {
         t->state = 0;
         t->count = t->asset->count;
         break;
-    }
     case eEventExpired:
-    {
         t->count = 0;
         t->state = 1;
         break;
-    }
     case eEventSetCount:
-    {
         if (t->state != 1) {
-            if (toParamWidget && toParamWidget->baseType == eBaseTypeCounter) {
+            if (toParamWidget && toParamWidget->baseType == eBaseTypeCounter)
                 t->count = ((xCounter*)toParamWidget)->count;
-            } else
+            else
                 t->count = toParam[0];
         }
-
         break;
-    }
     default:
-    {
         if (t->state != 1) {
             if (toEvent >= eEventCount1 && toEvent <= eEventCount20) {
                 t->count = toEvent - (eEventCount1 - 1);
@@ -146,10 +132,9 @@ void xCounterEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam,
                 t->count = 0;
             }
         }
-
         break;
     }
-    }
+    return;
 }
 
 #ifndef NO_HACKS

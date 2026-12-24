@@ -15,12 +15,13 @@ U32 xRayHitsSphereFast(const xRay3* r, const xSphere* s)
         return TRUE;
     }
 
-    if ((r->flags & 0x800) && c > (2.0f * s->r + r->max_t) * r->max_t) {
-        return FALSE;
+    if (r->flags & 0x800) {
+        if (c > (2.0f * s->r + r->max_t) * r->max_t) {
+            return FALSE;
+        }
     }
 
     F32 b = xVec3Dot(&diff, &r->dir);
-
     if (b >= 0.0f) {
         return FALSE;
     }
@@ -57,11 +58,9 @@ U32 xRayHitsBoundFast(const xRay3* r, const xBound* b)
         xMat3x3Normalize(&mn, b->mat);
         xMat4x3Tolocal(&lr.origin, b->mat, &r->origin);
         xMat3x3Tolocal(&lr.dir, &mn, &r->dir);
-
-        lr.flags = r->flags;
         lr.max_t = r->max_t / ms;
         lr.min_t = r->min_t / ms;
-
+        lr.flags = r->flags;
         return xRayHitsBoxFast(&lr, &b->box.box);
     } else if (b->type == k_XBOUNDTYPE_BOX) {
         return xRayHitsBoxFast(r, &b->box.box);

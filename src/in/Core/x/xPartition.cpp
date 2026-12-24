@@ -50,7 +50,6 @@ void xPartitionVolume(Partition* part, xVolume* volume, S32 x_spaces, S32 y_spac
 
     xBound* xb = volume->GetBound();
     xBox* bb = &xb->box.box;
-
     part->min = bb->lower;
     part->max = bb->upper;
 
@@ -61,7 +60,6 @@ void xPartitionVolume(Partition* part, xVolume* volume, S32 x_spaces, S32 y_spac
     part->total_x = x_spaces;
     part->total_y = y_spaces;
     part->total_z = z_spaces;
-
     part->space_dim.x = dx / part->total_x;
     part->space_dim.y = dy / part->total_y;
     part->space_dim.z = dz / part->total_z;
@@ -86,7 +84,6 @@ void xPartitionWorld(Partition* part, xEnv* env, S32 x_spaces, S32 y_spaces, S32
     memset(part, 0, sizeof(Partition));
 
     xBox* bb = xEnvGetBBox(env);
-
     part->min = bb->lower;
     part->max = bb->upper;
 
@@ -97,7 +94,6 @@ void xPartitionWorld(Partition* part, xEnv* env, S32 x_spaces, S32 y_spaces, S32
     part->total_x = x_spaces;
     part->total_y = y_spaces;
     part->total_z = z_spaces;
-
     part->space_dim.x = dx / part->total_x;
     part->space_dim.y = dy / part->total_y;
     part->space_dim.z = dz / part->total_z;
@@ -126,8 +122,7 @@ S32 xPartitionInsert(Partition* part, void* insert_data, xVec3* insert_pos)
     }
 
     S32 idx = xPartitionGetTrueIdx(part, (S32)((insert_pos->x - part->min.x) / part->space_dim.x),
-                                   (S32)((insert_pos->y - part->min.y) / part->space_dim.y),
-                                   (S32)((insert_pos->z - part->min.z) / part->space_dim.z));
+                                   (S32)((insert_pos->y - part->min.y) / part->space_dim.y), (S32)((insert_pos->z - part->min.z) / part->space_dim.z));
     PartitionSpaceInsert(&part->space[idx], insert_data);
     return idx;
 }
@@ -148,7 +143,12 @@ S32 xPartitionUpdate(Partition* part, void* data, S32 old_idx, xVec3* current_po
         return cur_idx;
     }
 
-    PartSpace* src = (old_idx == -1) ? &part->global : &part->space[old_idx];
+    PartSpace* src;
+    if (old_idx == -1)
+        src = &part->global;
+    else
+        src = &part->space[old_idx];
+
     xPartitionSpaceMove(src, (cur_idx == -1) ? &part->global : &part->space[cur_idx], (U32)data);
     return cur_idx;
 }

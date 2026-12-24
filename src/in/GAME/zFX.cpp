@@ -20,7 +20,6 @@ void zFX_SceneExit(RpWorld* world)
 {
     xFX_SceneExit(world);
 }
-
 void zFX_SceneReset()
 {
     return;

@@ -36,11 +36,8 @@ void xFunctionGenerator::Update(F32 dt)
         if (asset->middleEnabled) {
             if (currentTime < asset->middleTime) {
                 F32 t = currentTime / asset->middleTime;
-
-                currentCycleWidth =
-                    t * (asset->middleCycleWidth - asset->startCycleWidth) + asset->startCycleWidth;
-                currentPulseWidth =
-                    t * (asset->middlePulseWidth - asset->startPulseWidth) + asset->startPulseWidth;
+                currentCycleWidth = t * (asset->middleCycleWidth - asset->startCycleWidth) + asset->startCycleWidth;
+                currentPulseWidth = t * (asset->middlePulseWidth - asset->startPulseWidth) + asset->startPulseWidth;
             } else {
                 currentCycleWidth = asset->middleCycleWidth;
                 currentPulseWidth = asset->middlePulseWidth;
@@ -51,19 +48,12 @@ void xFunctionGenerator::Update(F32 dt)
             if (currentTime < asset->endTime) {
                 if (!asset->middleEnabled) {
                     F32 t = currentTime / asset->endTime;
-
-                    currentCycleWidth = t * (asset->endCycleWidth - asset->startCycleWidth) +
-                                        asset->startCycleWidth;
-                    currentPulseWidth = t * (asset->endPulseWidth - asset->startPulseWidth) +
-                                        asset->startPulseWidth;
+                    currentCycleWidth = t * (asset->endCycleWidth - asset->startCycleWidth) + asset->startCycleWidth;
+                    currentPulseWidth = t * (asset->endPulseWidth - asset->startPulseWidth) + asset->startPulseWidth;
                 } else if (currentTime > asset->middleTime) {
-                    F32 t =
-                        (currentTime - asset->middleTime) / (asset->endTime - asset->middleTime);
-
-                    currentCycleWidth = t * (asset->endCycleWidth - asset->middleCycleWidth) +
-                                        asset->middleCycleWidth;
-                    currentPulseWidth = t * (asset->endPulseWidth - asset->middlePulseWidth) +
-                                        asset->middlePulseWidth;
+                    F32 t = (currentTime - asset->middleTime) / (asset->endTime - asset->middleTime);
+                    currentCycleWidth = t * (asset->endCycleWidth - asset->middleCycleWidth) + asset->middleCycleWidth;
+                    currentPulseWidth = t * (asset->endPulseWidth - asset->middlePulseWidth) + asset->middlePulseWidth;
                 }
             } else {
                 currentCycleWidth = asset->endCycleWidth;
@@ -78,11 +68,9 @@ void xFunctionGenerator::Update(F32 dt)
         if (!currentState) {
             F32 currentOffWidth = currentCycleWidth - currentPulseWidth;
             if (currentTime - lastDownTime > currentOffWidth) {
-                currentState = true;
                 firedAny = true;
-
+                currentState = true;
                 zEntEvent(this, this, eEventTrue);
-
                 if (!IsEnabled()) {
                     return;
                 }
@@ -93,11 +81,9 @@ void xFunctionGenerator::Update(F32 dt)
 
         if (currentState) {
             if (currentTime - lastUpTime > currentPulseWidth) {
-                currentState = false;
                 firedAny = true;
-
+                currentState = false;
                 zEntEvent(this, this, eEventFalse);
-
                 if (!IsEnabled()) {
                     return;
                 }
@@ -105,7 +91,6 @@ void xFunctionGenerator::Update(F32 dt)
                 lastDownTime = lastUpTime + currentPulseWidth;
             }
         }
-
         if (!firedAny) {
             break;
         }
@@ -113,7 +98,6 @@ void xFunctionGenerator::Update(F32 dt)
 
     if (asset->endEnabled && currentTime >= asset->endTime) {
         zEntEvent(this, this, eEventExpired);
-
         started = false;
     }
 }
