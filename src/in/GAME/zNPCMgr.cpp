@@ -5,8 +5,8 @@
 #include "xModelAsset.h"
 #include "zAssetTypes.h"
 #include "zNPC.h"
-#include "xstransvc.h"
 #include "xutil.h"
+#include "xstransvc.h"
 #include "zNPCMgrpv.h"
 
 #include <cstring>
@@ -103,9 +103,7 @@ void zNPCMgr::Startup()
 
 void zNPCMgr::Shutdown()
 {
-    if (npcFactory) {
-        delete npcFactory;
-    }
+    if (npcFactory) delete npcFactory;
     npcFactory = NULL;
 
     zNPCTypes_ShutdownTypes();
@@ -250,11 +248,10 @@ xEnt* zNPCMgr::CreateNPC(xEntAsset* asset)
     xFactoryInst* npc_inst;
     if (!flg_createForAnim) {
         npc_inst = FirstAllocFetch(nt);
-        if (!npc_inst) {
+        if (!npc_inst)
             npc_inst = npcFactory->CreateItem(nt, NULL, NULL);
-        } else {
+        else
             FirstAllocClear(nt);
-        }
     } else {
         npc_inst = npcFactory->CreateItem(nt, NULL, NULL);
     }

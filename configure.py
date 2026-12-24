@@ -763,7 +763,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/GAME/zNPCLobber.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zNPCMelee.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zNPCMeleeShielded.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/GAME/zNPCMgr.cpp"),
+            GameObject(MatchingExcept("PS2_AUG10"), "in/GAME/zNPCMgr.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zNPCMine.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zNPCNavigation.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zNPCNavigationMesh.cpp"),
