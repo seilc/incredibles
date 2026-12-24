@@ -14,10 +14,10 @@ inline void VertSetXYUV(RwIm2DVertex& rVert, F32 x, F32 y, F32 u, F32 v, F32 rec
 inline void SetFourVertsAlpha(RwIm2DVertex* pVerts, F32 fAlphaPercent)
 {
     U32 uAlpha = 255.0f * fAlphaPercent;
-    RwIm2DVertexSetIntRGBA(&pVerts[0], 0xFF, 0xFF, 0xFF, uAlpha);
-    RwIm2DVertexSetIntRGBA(&pVerts[1], 0xFF, 0xFF, 0xFF, uAlpha);
-    RwIm2DVertexSetIntRGBA(&pVerts[2], 0xFF, 0xFF, 0xFF, uAlpha);
-    RwIm2DVertexSetIntRGBA(&pVerts[3], 0xFF, 0xFF, 0xFF, uAlpha);
+    RwIm2DVertexSetIntRGBA(&pVerts[0], 0xFF, 0xFF, 0xFF, (U8)uAlpha);
+    RwIm2DVertexSetIntRGBA(&pVerts[1], 0xFF, 0xFF, 0xFF, (U8)uAlpha);
+    RwIm2DVertexSetIntRGBA(&pVerts[2], 0xFF, 0xFF, 0xFF, (U8)uAlpha);
+    RwIm2DVertexSetIntRGBA(&pVerts[3], 0xFF, 0xFF, 0xFF, (U8)uAlpha);
 }
 
 inline void SetFourVertsToQuad(RwIm2DVertex* pVerts, F32 fX, F32 fY, F32 fWidth, F32 fHeight, F32 u0, F32 v0, F32 u1, F32 v1,
