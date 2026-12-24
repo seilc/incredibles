@@ -84,8 +84,10 @@ typedef struct rxReq rxReq;
 
 #if PS2
 #define rwMATRIXALIGNMENT 16
+#define rwFRAMEALIGNMENT 16
 #elif GAMECUBE
 #define rwMATRIXALIGNMENT sizeof(RwUInt32)
+#define rwFRAMEALIGNMENT sizeof(RwUInt32)
 #endif
 
 #define RWALIGN(type, x) type __attribute__ ((aligned(x)))

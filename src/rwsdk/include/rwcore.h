@@ -4,8 +4,8 @@
 #include "rwplcore.h"
 
 typedef struct RwBBox RwBBox;
-typedef struct RwCamera RwCamera;
-typedef struct RwFrame RwFrame;
+typedef struct RwCamera RWALIGN(RwCamera, rwMATRIXALIGNMENT);
+typedef struct RwFrame RWALIGN(RwFrame, rwFRAMEALIGNMENT);
 typedef struct RwFrustumPlane RwFrustumPlane;
 typedef struct RwGameCubeDeviceConfig RwGameCubeDeviceConfig;
 typedef struct RwGameCubeRasterExtension RwGameCubeRasterExtension;
