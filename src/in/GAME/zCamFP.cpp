@@ -37,7 +37,6 @@ void zCamFP::create()
     cfg_common.priority = 129;
 #endif
 }
-
 void zCamFP::start()
 {
     xCam::start();
@@ -48,34 +47,25 @@ void zCamFP::start()
     cfg_common.priority = 129;
 #endif
 }
-
 void zCamFP::stop()
 {
     xCam::stop();
     CopyToPlayer(ZPLAYER);
 }
-
 void zCamFP::update(xScene&, F32 dt)
 {
     CopyPosFromPlayer(ZPLAYER);
 
-    if (fpFlags & 0x1) {
+    if (fpFlags & 0x1)
         CopyYawFromPlayer(ZPLAYER);
-    }
 
     orient.euler.yaw -= yawSpeed * analog.offset.x * dt;
-    if (orient.euler.yaw > M_PI) {
-        orient.euler.yaw -= 2.0f * M_PI;
-    } else if (orient.euler.yaw < -M_PI) {
-        orient.euler.yaw += 2.0f * M_PI;
-    }
+    if (orient.euler.yaw > M_PI) orient.euler.yaw -= 2.0f * M_PI;
+    else if (orient.euler.yaw < -M_PI) orient.euler.yaw += 2.0f * M_PI;
 
     orient.euler.pitch -= pitchSpeed * analog.offset.y * dt;
-    if (orient.euler.pitch < minPitch) {
-        orient.euler.pitch = minPitch;
-    } else if (orient.euler.pitch > maxPitch) {
-        orient.euler.pitch = maxPitch;
-    }
+    if (orient.euler.pitch < minPitch) orient.euler.pitch = minPitch;
+    else if (orient.euler.pitch > maxPitch) orient.euler.pitch = maxPitch;
 
     refresh_mat();
 }
