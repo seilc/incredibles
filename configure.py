@@ -685,7 +685,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/Core/x/xTRC.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xUpdateCull.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xutil.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/Core/x/xVec3.cpp"),
+            GameObject(Matching, "in/Core/x/xVec3.cpp"),
             GameObject(Matching, "in/Core/x/xVolume.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zZipLine.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zAnimCache.cpp"),
