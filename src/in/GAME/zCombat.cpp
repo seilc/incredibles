@@ -189,8 +189,6 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
             hitEnv = false;
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
             hitObject = false;
-#endif
-#if !IN_JUL19
             if (ent == ZPLAYER)
                 hasAddedToCount = false;
 #endif
@@ -203,7 +201,7 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
             if (animationState->UserFlags & 0x04000000) {
                 runningAttackTimer = ent->model->Anim->Single->Time;
                 runningAttack = FindAttackState(animationState->ID);
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
                 if (runningAttack && runningAttack->drainRate > 0.0f) {
                     stats::add("Incredi Moves", 1.0f);
                 } else {
@@ -279,7 +277,7 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
 
     if (runningAttackTimer >= runningAttack->attackStart &&
         (runningAttack->attackEnd <= runningAttack->attackStart || runningAttackTimer <= runningAttack->attackEnd)) {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         if (ent == ZPLAYER && !hasAddedToCount && ((zCommonPlayer*)ZPLAYER)->Get_usingPower()) {
             hasAddedToCount = true;
             stats::add("Incredi Moves", 1.0f);
@@ -307,7 +305,7 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
     UpdateBlur(ent, dt);
 }
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
 #define MAX_DAMAGE_INFO_STACK 2 // GUESSED NAME
 #else
 #define MAX_DAMAGE_INFO_STACK 4 // GUESSED NAME
@@ -431,7 +429,7 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
         xVec3 dir;
         if (runningAttack->velocityAway > EPSILON || runningAttack->velocityAway < -EPSILON ||
             runningAttack->velocityUp > EPSILON || runningAttack->velocityUp < -EPSILON) {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             dir = *xEntGetPos(target) - *xEntGetPos(attacker);
 #else
             dir = *xEntGetCenter(target) - *xEntGetCenter(attacker);
@@ -603,7 +601,7 @@ void zCombat::CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphe
         bool hitEffect = true;
         if (target->baseType == eBaseTypeNPC) {
             lastNPCDamaged = target;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         } else if (target->baseType == eBaseTypeStatic && ((zEntSimpleObj*)target)->reactiveAnimationData) {
 #else
         } else if (!(target->penby & k_XENT_COLLTYPE_PC)) {
