@@ -30,7 +30,6 @@ void zEnvInit(zEnv* env, xEnvAsset* easset)
     xEnvLoadJSPList(globals.sceneCur->env, 0);
 
     S32 mapper_count = xSTAssetCountByType('MAPR');
-
     for (S32 i = 0; i < mapper_count; i++) {
         U32 size;
         xBase* material_map = (xBase*)xSTFindAssetByType('MAPR', i, &size);
@@ -38,9 +37,11 @@ void zEnvInit(zEnv* env, xEnvAsset* easset)
         zSurfaceRegisterMapper(material_map->id);
     }
 
-    if (globals.sceneCur->env && globals.sceneCur->env->geom) {
-        zLightResetAll(globals.sceneCur->env);
-        iLightInit(globals.sceneCur->env->geom->world);
+    if (globals.sceneCur->env) {
+        if (globals.sceneCur->env->geom) {
+            zLightResetAll(globals.sceneCur->env);
+            iLightInit(globals.sceneCur->env->geom->world);
+        }
     }
 
     xEntGrowGlobalBoundingBox(&easset->minBounds);
@@ -52,6 +53,8 @@ void zEnvInit(zEnv* env, xEnvAsset* easset)
             xEntGrowGlobalBoundingBox(&globals.sceneCur->env->geom->jsp_bound[i].lower);
         }
     }
+
+    return;
 }
 
 void zEnvSetup(zEnv* env)
@@ -68,21 +71,23 @@ void zEnvRender(xEnv* env)
 {
     RpWorld* world = env->geom->world;
     S32 num = RpWorldGetNumMaterials(world);
-
     for (S32 i = 0; i < num; i++) {
         xSurface* sp = zSurfaceGetSurface(i);
         zSurfaceProps* pp = zSurfaceGetProps(sp);
 
-        if (pp && pp->asset && (pp->texanim_flags & 0x1)) {
+        if (!pp || !pp->asset) {
+            continue;
+        }
+
+        if (pp->texanim_flags & SURF_TEXANIM_ON) {
+            S32 tdx = 0;
             RpMaterial* mp = RpWorldGetMaterial(world, i);
 
             if (mp) {
-                xGroup* g = (xGroup*)pp->texanim[0].group_ptr;
-
+                xGroup* g = (xGroup*)pp->texanim[tdx].group_ptr;
                 if (g) {
-                    U32 texid = xGroupGetItem(g, pp->texanim[0].group_idx);
+                    U32 texid = xGroupGetItem(g, pp->texanim[tdx].group_idx);
                     RwTexture* texptr = (RwTexture*)xSTFindAsset(texid);
-
                     if (texptr) {
                         RpMaterialSetTexture(mp, texptr);
                     }

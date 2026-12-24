@@ -722,7 +722,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zEntHangable.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zEntSimpleObj.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zEntTrigger.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/GAME/zEnv.cpp"),
+            GameObject(MatchingExcept("PS2_AUG10"), "in/GAME/zEnv.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zExplosion.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zFire.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zFlameEmitter.cpp"),
