@@ -1,28 +1,16 @@
 #include "xCommon.h"
 #include "zWaterhose.h"
 
-#include "xBound.h"
-#include "xDebugTweak.h"
 #include "xEntMotion.h"
-#include "xGlobals.h"
 #include "xHud.h"
-#include "xMath.h"
 #include "xPtankPool.h"
-#include "xRand.h"
-#include "xSndMgr.h"
-#include "xString.h"
-#include "xstransvc.h"
 #include "zCam.h"
-#include "zCombat.h"
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zMain.h"
 #include "zPlayer.h"
 
 #include "decomp.h"
-
-#include <stdio.h>
-#include <string.h>
 
 #define WATERHOSE_MAX_HOSES 10 // GUESSED NAME
 

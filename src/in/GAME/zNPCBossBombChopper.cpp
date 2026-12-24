@@ -2,22 +2,16 @@
 #include "zNPCBossBombChopper.h"
 
 #include "zGlobals.h"
-#include "zNPCLobber.h"
 #include "zNPCWeapon.h"
 #include "zBomb.h"
-#include "zRocket.h"
 #include "zMain.h"
 #include "zHashes.h"
 #include "zThrowableSystem.h"
 #include "zHudBossMeter.h"
 #include "zCam.h"
-#include "xstransvc.h"
-#include "xMath.h"
 #include "xMovePoint.h"
 
 #include "decomp.h"
-
-#include <stdio.h>
 
 namespace
 {

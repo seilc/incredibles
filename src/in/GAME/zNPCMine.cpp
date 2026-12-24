@@ -1,10 +1,8 @@
 #include "xCommon.h"
 #include "zNPCMine.h"
 
-#include "xutil.h"
 #include "zGlobals.h"
 #include "zMain.h"
-#include "zPlayer.h"
 #if !IN_JUL19
 #include "zSplash.h"
 #endif

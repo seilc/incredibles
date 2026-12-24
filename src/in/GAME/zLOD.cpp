@@ -4,16 +4,10 @@
 #include "containers.h"
 #include "xCam.h"
 #include "xEnt.h"
-#include "xMath.h"
-#include "xModel.h"
-#include "xModelBucket.h"
-#include "xScene.h"
 #include "xstransvc.h"
 #include "zDestructible.h"
 #include "zGlobals.h"
 #include "zScene.h"
-
-#include <string.h>
 
 struct zLODManager
 {

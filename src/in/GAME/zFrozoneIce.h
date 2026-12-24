@@ -3,8 +3,6 @@
 
 #include "xVec3.h"
 
-#include <rwcore.h>
-
 struct zCutsceneMgr;
 struct NCINEntry;
 struct RpAtomic;

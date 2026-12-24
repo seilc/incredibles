@@ -5,7 +5,6 @@
 #include "xEntMotion.h"
 #include "zDestructible.h"
 #include "zEnt.h"
-#include "iSnd.h"
 
 struct xMovePoint;
 struct xPlatformAsset;

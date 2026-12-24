@@ -3,8 +3,6 @@
 
 #include "xBase.h"
 #include "xSoundFXAsset.h"
-#include "xMath3.h"
-#include "xSnd.h"
 
 struct xSoundFX : xBase
 {

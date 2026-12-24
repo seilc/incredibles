@@ -6,8 +6,6 @@
 #include "iFile.h"
 #include "iTRC.h"
 
-#include <string.h>
-
 #define STRAN_MAX_SCENES 16
 
 struct st_STRAN_SCENE

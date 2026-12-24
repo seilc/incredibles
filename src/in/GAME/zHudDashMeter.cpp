@@ -1,16 +1,11 @@
 #include "xCommon.h"
 #include "zHudDashMeter.h"
 
-#include "zScene.h"
 #include "zGame.h"
 #include "zGlobals.h"
 #include "zMain.h"
-#include "zPlayer.h"
 #include "zNPCTypes.h"
-#include "xString.h"
 #include "xTextAsset.h"
-
-#include <stdio.h>
 
 namespace zHud
 {

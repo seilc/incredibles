@@ -2,22 +2,13 @@
 #include "zNPCWeapon.h"
 
 #include "iAnim.h"
-#include "iModel.h"
 #include "xCam.h"
 #include "xParticleBatch.h"
-#include "xPtankPool.h"
 #include "xRand.h"
 #include "xSpacePartitionTree.h"
-#include "xString.h"
-#include "xstransvc.h"
 #include "zGlobals.h"
 #include "zNPCMelee.h"
 #include "zShrapnel.h"
-#include "zShrapnelAsset.h"
-
-#include <new>
-#include <stdio.h>
-#include <string.h>
 
 namespace zNPC
 {

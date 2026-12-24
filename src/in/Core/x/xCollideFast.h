@@ -1,7 +1,6 @@
 #ifndef XCOLLIDEFAST_H
 #define XCOLLIDEFAST_H
 
-#include "xCollide.h"
 #include "xBound.h"
 
 U32 xRayHitsSphereFast(const xRay3* r, const xSphere* s);

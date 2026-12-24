@@ -12,16 +12,11 @@ static char* ISG_GC_GAMENAME = "GICE";
 #include "iAsync.h"
 #endif
 #include "iCamera.h"
-#include "iEnv.h"
 #include "iFile.h"
 #include "iFMV.h"
-#include "iSnd.h"
 #include "iSystem.h"
-#include "iTime.h"
-#include "iTRC.h"
 #include "xBehaveMgr.h"
 #include "xCam.h"
-#include "xColor.h"
 #include "xEntBoulder.h"
 #include "xEntMotion.h"
 #include "xFont.h"
@@ -29,27 +24,15 @@ static char* ISG_GC_GAMENAME = "GICE";
 #include "xHud.h"
 #include "xIni.h"
 #include "xMemory.h"
-#include "xModel.h"
 #include "xOutputMgr.h"
-#include "xPad.h"
 #include "xProjectedTexture.h"
-#include "xRand.h"
-#include "xRegionSupport.h"
 #include "xRenderBuffer.h"
-#include "xsavegame.h"
 #include "xScrFx.h"
 #include "xserializer.h"
-#include "xShadowSimple.h"
-#include "xSnd.h"
-#include "xSndMgr.h"
-#include "xstransvc.h"
-#include "xString.h"
 #include "xSubTitles.h"
 #include "xTextAsset.h"
 #include "xTRC.h"
-#include "xutil.h"
 #include "zAssetTypes.h"
-#include "zAsync.h"
 #include "zCameraTweak.h"
 #include "zCheat.h"
 #include "zCineFX.h"
@@ -57,7 +40,6 @@ static char* ISG_GC_GAMENAME = "GICE";
 #include "zCombo.h"
 #include "zConfiguration.h"
 #include "zDispatcher.h"
-#include "zExplosion.h"
 #include "zFMV.h"
 #include "zGame.h"
 #include "zGameState.h"
@@ -71,16 +53,10 @@ static char* ISG_GC_GAMENAME = "GICE";
 #include "zShrapnel.h"
 #include "zSplash.h"
 #include "zTalkBox.h"
-#if IN_JUL19
-#include "zUICustom.h"
-#endif
 #include "zUIIncredibles.h"
 #include "zVar.h"
 
 #include <ctype.h>
-#include <rwcore.h>
-#include <stdio.h>
-#include <string.h>
 
 F32 VBLANKS_PER_SEC = 60.0f;
 F32 SECS_PER_VBLANK = 1.0f / VBLANKS_PER_SEC;

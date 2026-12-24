@@ -8,11 +8,8 @@
 #include "zUIText.h"
 #include "zUIController.h"
 #include "xGroup.h"
-#include "xstransvc.h"
 #include "zEvent.h"
 #include "xFont.h"
-
-#include <string.h>
 
 static bool show_stats = false;
 

@@ -5,8 +5,6 @@
 #include "zMain.h"
 #include "zPlayer.h"
 
-#include <string.h>
-
 #define kMaxRumblingPads 1
 
 namespace xRumble {

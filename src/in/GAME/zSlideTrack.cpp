@@ -1,17 +1,11 @@
 #include "xCommon.h"
 #include "zSlideTrack.h"
 
-#include "xBound.h"
-#include "xCollide.h"
-#include "xQuickCull.h"
 #include "xSimpleObjAsset.h"
 #include "zGlobals.h"
-#include "zScene.h"
 #include "zTrackPhysicsAsset.h"
 
 #include "decomp.h"
-
-#include <rpcollis.h>
 
 struct TrackPolyData
 {

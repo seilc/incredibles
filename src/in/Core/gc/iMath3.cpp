@@ -3,8 +3,6 @@
 
 #include "xMath2.h"
 
-#include <string.h>
-
 void iMath3Init()
 {
 }

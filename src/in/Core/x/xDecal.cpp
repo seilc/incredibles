@@ -3,29 +3,15 @@
 
 #include "xBound.h"
 #include "xCam.h"
-#include "xClumpColl.h"
 #include "xCollide.h"
-#include "xDebugTweak.h"
 #include "xDraw.h"
 #include "xEnt.h"
-#include "xEnv.h"
 #include "xFXHighDynamicRange.h"
-#include "xGlobals.h"
-#include "xGrid.h"
 #include "xIM.h"
-#include "xJSP.h"
-#include "xMath.h"
-#include "xModel.h"
 #include "xPTankPool.h"
-#include "xQuickCull.h"
 #include "xRand.h"
 #include "xRenderBuffer.h"
 #include "xRenderState.h"
-#include "xShadow.h"
-#include "xstransvc.h"
-#include "xString.h"
-#include "xutil.h"
-#include "xVec3.h"
 #include "zEntSimpleObj.h"
 #include "zGlobals.h"
 #include "zGrid.h"
@@ -36,14 +22,9 @@
 #include "zRenderState.h"
 #include "zScene.h"
 #include "iCamera.h"
-#include "iMath3.h"
-#include "iModel.h"
 
 #include <rpmatfx.h>
 #include <rpskin.h>
-#include <stdlib.h>
-#include <string.h>
-
 
 using namespace xDecal;
 

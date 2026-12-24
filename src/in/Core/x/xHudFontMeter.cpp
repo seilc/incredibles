@@ -3,8 +3,6 @@
 
 #include "xHudAsset.h"
 
-#include <stdio.h>
-
 namespace xhud {
 
 void font_meter_widget::load(xBase& data, xDynAsset& asset, size_t asset_size)

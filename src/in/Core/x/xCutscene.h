@@ -3,9 +3,7 @@
 
 #include "xFile.h"
 #include "xModel.h"
-#include "iSnd.h"
 
-#include <rwcore.h>
 #include <rpworld.h>
 
 struct xEnt;

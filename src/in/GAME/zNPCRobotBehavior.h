@@ -1,11 +1,8 @@
 #ifndef ZNPCROBOTBEHAVIOR_H
 #define ZNPCROBOTBEHAVIOR_H
 
-#include "zNPCCommon.h"
 #include "zNPCBehaviorFX.h"
-#include "xSnd.h"
 #include "xBallPhysics.h"
-#include "xDecal.h"
 
 struct zShrapnelAsset;
 

@@ -4,7 +4,6 @@
 #include "iModel.h"
 
 #include <rpusrdat.h>
-#include <string.h>
 
 struct DirtyMorph
 {

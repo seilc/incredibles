@@ -5,14 +5,10 @@
 #include "xDebugTweak.h"
 #include "xFX.h"
 #include "xIM.h"
-#include "xMath.h"
 #include "xParticleBatch.h"
-#include "xPtankPool.h"
 #include "xRand.h"
 #include "xRenderState.h"
 #include "xSpacePartitionTree.h"
-#include "xstransvc.h"
-#include "xutil.h"
 #if IN_JUL19
 #include "zCineFX.h"
 #endif

@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "zLightEffect.h"
 
-#include <stdlib.h>
-
 static F32 leGetRandom()
 {
     F32 ret = (U16)rand() / 65535.0f;

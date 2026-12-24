@@ -1,7 +1,6 @@
 #ifndef XCOLLIDESPHEREPOLYGON_H
 #define XCOLLIDESPHEREPOLYGON_H
 
-#include "xMath3.h"
 #include "xCollideSweptSphere.h"
 
 struct xCollideSphereToPointResults

@@ -1,24 +1,12 @@
 #include "xCommon.h"
 #include "zUIIncredibles.h"
 
-#include "iMath.h"
-#include "xFile.h"
-#include "xFont.h"
-#include "xGlobals.h"
-#include "xGroup.h"
 #include "xIni.h"
-#include "xMath.h"
-#include "xpkrsvc.h"
 #include "xRand.h"
 #include "xserializer.h"
-#include "xSnd.h"
-#include "xSndMgr.h"
-#include "xstransvc.h"
-#include "xString.h"
 #include "xTextAsset.h"
 #include "xTextureManager.h"
 #include "xutil.h"
-#include "zBase.h"
 #include "zConfiguration.h"
 #include "zDispatcher.h"
 #include "zEvent.h"
@@ -30,22 +18,14 @@
 #include "zMain.h"
 #include "zMusic.h"
 #include "zNPCBossOmnidroid10.h"
-#include "zPortal.h"
 #include "zRenderState.h"
 #include "zScene.h"
-#include "zScript.h"
-#include "zUI.h"
 #include "zUIController.h"
-#include "zUICustomBattleModeSelectPlayer.h"
 #include "zUICustomBattleModeSelectScene.h"
 #include "zUICustomSysMessage.h"
-#include "zUIImage.h"
-#include "zUIText.h"
 #include "zWireFrameAsset.h"
 
 #include <ctype.h>
-#include <stdio.h>
-#include <string.h>
 
 // GUESSED NAMES
 #define MAX_CHECKPOINTS 8

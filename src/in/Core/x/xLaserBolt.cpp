@@ -2,29 +2,20 @@
 #include "xLaserBolt.h"
 
 #include "xCam.h"
-#include "xCollide.h"
 #include "xDecal.h"
 #include "xFXHighDynamicRange.h"
-#include "xGlobals.h"
 #include "xIM.h"
-#include "xMath.h"
 #include "xMemory.h"
 #if IN_JUL19
 #include "xRenderBuffer.h"
 #endif
-#include "xScene.h"
-#include "xstransvc.h"
-#include "zCombat.h"
 #if IN_JUL19
 #include "zEvent.h"
 #endif
 #include "zGlobals.h"
 #include "zMain.h"
-#include "zPlayer.h"
 #include "zReactiveAnimation.h"
 #include "zRenderState.h"
-
-#include <string.h>
 
 void xLaserBoltEmitter::init(size_t max_bolts, const char* debug_name, bool)
 {

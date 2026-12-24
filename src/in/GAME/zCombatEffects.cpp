@@ -1,7 +1,6 @@
 #include "xCommon.h"
 #include "zCombatEffects.h"
 
-#include "containers.h"
 #include "xCam.h"
 #include "xDebugTweak.h"
 #include "xDecal.h"
@@ -12,32 +11,20 @@
 #if IN_JUL19
 #include "xIm3DHelper.h"
 #endif
-#include "xMath.h"
-#include "xParticleBatch.h"
-#include "xPtankPool.h"
 #include "xRand.h"
 #include "xScrFx.h"
 #include "xSpacePartitionTree.h"
-#include "xstransvc.h"
 #include "xSurface.h"
-#include "xutil.h"
 #include "zAnimCache.h"
-#include "zBase.h"
 #if IN_JUL19
 #include "zCam.h"
 #endif
-#include "zCombat.h"
 #include "zFXRibbonPool.h"
 #include "zGlobals.h"
 #include "zMain.h"
 #include "zNPCCommon.h"
 #include "zNPCTypes.h"
-#include "zPlayer.h"
 #include "zSurface.h"
-#include "zSurfAsset.h"
-
-#include <stdio.h>
-#include <string.h>
 
 // GUESSED NAMES
 #define MAX_DECAL_EMITTERS 1

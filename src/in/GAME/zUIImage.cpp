@@ -4,11 +4,8 @@
 #include "containers.h"
 #include "xCam.h"
 #include "xFont.h"
-#include "xstransvc.h"
 #include "zEvent.h"
 #include "zGlobals.h"
-
-#include <new>
 
 void zUIImage::SetTexture(U32 id, bool clearPrev)
 {

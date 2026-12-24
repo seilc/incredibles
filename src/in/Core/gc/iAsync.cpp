@@ -5,8 +5,6 @@
 #include "xPad.h"
 #include "xutil.h"
 
-#include <rwcore.h>
-
 RwLinkList asyncDirtyFrameList;
 #if IN_JUL19
 bool asyncThreadDone;

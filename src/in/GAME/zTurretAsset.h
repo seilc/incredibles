@@ -1,10 +1,8 @@
 #ifndef ZTURRETASSET_H
 #define ZTURRETASSET_H
 
-#include "xColor.h"
 #include "xDynAsset.h"
 #include "xSndMgr.h"
-#include "xVec3.h"
 
 #define MAX_TURRET_GUNS 2 // GUESSED NAME
 

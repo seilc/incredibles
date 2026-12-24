@@ -3,8 +3,6 @@
 
 #include "types.h"
 
-#include <rwcore.h>
-#include <rpworld.h>
 #include <rphanim.h>
 
 struct xModelTag;

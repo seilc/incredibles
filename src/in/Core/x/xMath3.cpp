@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "xMath3.h"
 
-#include "xMath.h"
-
 #include "decomp.h"
 
 const xVec3 g_O3 = { 0, 0, 0 };

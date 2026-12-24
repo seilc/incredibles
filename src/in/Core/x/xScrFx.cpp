@@ -2,19 +2,13 @@
 #include "xScrFx.h"
 
 #include "xEnt.h"
-#include "xGroup.h"
 #include "xIM.h"
-#include "xRand.h"
 #include "xScrPulseGlare.h"
-#include "xString.h"
-#include "xstransvc.h"
 #include "xutil.h"
 #if !IN_JUL19
 #include "iAsync.h"
 #endif
 #include "iCamera.h"
-#include "iDebug.h"
-#include "iMath.h"
 #include "iScrFX.h"
 #include "zHashes.h"
 #include "zBulletTime.h"
@@ -26,7 +20,6 @@
 #include "zScene.h"
 
 #include <float.h>
-#include <string.h>
 
 // GUESSED NAMES
 #define MAX_GLARES 10

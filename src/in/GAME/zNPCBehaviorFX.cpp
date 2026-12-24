@@ -3,19 +3,9 @@
 
 #include "xCam.h"
 #include "xIm3DHelper.h"
-#include "xMath.h"
-#include "xParticleBatch.h"
-#include "xPtankPool.h"
-#include "xRand.h"
 #include "xScrPulseGlare.h"
-#include "xstransvc.h"
-#include "xutil.h"
 #include "zCombatLaser.h"
 #include "zEvent.h"
-#if !IN_JUL19
-#include "zExplosion.h"
-#endif
-#include "zFlameThrower.h"
 #include "zGlobals.h"
 #include "zMain.h"
 #include "zNPCTypes.h"
@@ -24,8 +14,6 @@
 #endif
 #include "zShrapnelAsset.h"
 #include "zTurretSmoke.h"
-
-#include <stdio.h>
 
 #include "decomp.h"
 

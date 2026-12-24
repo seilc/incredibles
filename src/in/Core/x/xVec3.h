@@ -2,7 +2,6 @@
 #define XVEC3_H
 
 #include "xMath.h"
-#include "iMath.h"
 
 #include <rwcore.h>
 

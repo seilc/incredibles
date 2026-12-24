@@ -3,8 +3,6 @@
 
 #include "zScene.h"
 #include "zGlobals.h"
-#include "zMain.h"
-#include "xString.h"
 #include "zEvent.h"
 #include "xTextAsset.h"
 

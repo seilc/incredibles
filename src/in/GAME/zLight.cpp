@@ -5,13 +5,8 @@
 #include "zLightEffect.h"
 #include "zScene.h"
 #include "zVolume.h"
-#include "xEnt.h"
 #include "xPartition.h"
 #include "xShadow.h"
-#include "xString.h"
-#include "xMath.h"
-
-#include <string.h>
 
 #define k_MAX_ZLIGHT_REGS 8 // GUESSED NAME
 

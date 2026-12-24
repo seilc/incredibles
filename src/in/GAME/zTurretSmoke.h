@@ -1,9 +1,7 @@
 #ifndef ZTURRETSMOKE_H
 #define ZTURRETSMOKE_H
 
-#include "xColor.h"
 #include "xPtankPool.h"
-#include "xVec3.h"
 #include "zLightWeight.h"
 
 class zTurretSmokeSystem : public z::lightweight<zTurretSmokeSystem, 10>

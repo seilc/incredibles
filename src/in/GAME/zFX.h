@@ -2,7 +2,6 @@
 #define ZFX_H
 
 #include "types.h"
-#include <rwcore.h>
 #include <rpworld.h>
 
 extern U32 gFXSurfaceFlags;

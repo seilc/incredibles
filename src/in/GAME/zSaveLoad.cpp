@@ -2,22 +2,15 @@
 #include "zSaveLoad.h"
 
 #include "iCamera.h"
-#include "isavegame.h"
-#include "iTime.h"
 #include "iTRC.h"
 #include "xDraw.h"
 #include "xEnt.h"
 #include "xHudText.h"
 #include "xPad.h"
-#include "xsavegame.h"
 #include "xsavegamepv.h"
 #include "xserializer.h"
-#include "xSnd.h"
 #include "xSndMgr.h"
-#include "xString.h"
-#include "xstransvc.h"
 #include "xTextAsset.h"
-#include "xutil.h"
 #include "zCam.h"
 #include "zEvent.h"
 #include "zGame.h"
@@ -27,16 +20,12 @@
 #include "zMain.h"
 #include "zPlayer.h"
 #include "zScene.h"
-#include "zUI.h"
 #include "zUIIncredibles.h"
 #include "zUIText.h"
 
 #if IN_JUL19
 #include "decomp.h"
 #endif
-
-#include <stdio.h>
-#include <string.h>
 
 #define MAX_GAMESLOTS 3
 

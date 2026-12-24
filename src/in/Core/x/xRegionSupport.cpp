@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "xRegionSupport.h"
 
-#include <string.h>
-
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
 char* apszRegionCode[eRegionCount] = {
 #else

@@ -3,7 +3,6 @@
 
 #include "decomp.h"
 
-#include <cmath>
 #include <string.h>
 
 static F32 sBasisBezier[4][4] = {

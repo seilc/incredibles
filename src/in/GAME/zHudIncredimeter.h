@@ -3,7 +3,6 @@
 
 #include "zHud.h"
 #include "zHudTextureFlasher.h"
-#include "xHudImage.h"
 #include "xSnd.h"
 
 #define NUM_INCREDIPOINTS 6 // GUESSED NAME

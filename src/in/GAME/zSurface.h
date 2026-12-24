@@ -1,7 +1,6 @@
 #ifndef ZSURFACE_H
 #define ZSURFACE_H
 
-#include "xVec3.h"
 #include "zSurfAsset.h"
 
 struct xBase;

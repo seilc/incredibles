@@ -4,8 +4,6 @@
 #include "zNPCNavigationMesh.h"
 #include "xMemory.h"
 
-#include <string.h>
-
 #define MAX_DEFORMED_TRI_CIRCLES 10 // GUESSED NAME
 
 namespace zNPC

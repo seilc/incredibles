@@ -1,15 +1,11 @@
 #include "xCommon.h"
 #include "zUICustomBattleModeSelectPlayer.h"
 
-#include "xString.h"
 #include "xTextAsset.h"
-#include "xstransvc.h"
-#include "xutil.h"
 #include "zConfiguration.h"
 #include "zDispatcher.h"
 #include "zEvent.h"
 #include "zGlobals.h"
-#include "zScene.h"
 #include "zUICustomBattleModeSelectScene.h"
 #include "zUICustomSysMessage.h"
 #if IN_JUL19
@@ -17,9 +13,6 @@
 #endif
 
 #include "decomp.h"
-
-#include <stdio.h>
-#include <string.h>
 
 struct battle_player_details
 {

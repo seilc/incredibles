@@ -3,8 +3,6 @@
 
 #include "iModel.h"
 
-#include <string.h>
-
 xMorphSeqFile* xMorphSeqSetup(void* data, xMorphFindAssetCallback FindAssetCB)
 {
     S32 i, j;

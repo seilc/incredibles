@@ -8,10 +8,7 @@
 #include "zMain.h"
 #endif
 
-#include <rwcore.h>
-#include <dolphin.h>
 #include <fmodgc.h>
-#include <string.h>
 
 class ROMFont
 {

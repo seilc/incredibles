@@ -3,9 +3,6 @@
 
 #include "zNPCCommon.h"
 #include "zScene.h"
-#include "xBound.h"
-
-#include <string.h>
 
 namespace zNPC
 {

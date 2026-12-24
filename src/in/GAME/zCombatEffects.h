@@ -1,8 +1,6 @@
 #ifndef ZCOMBATEFFECTS_H
 #define ZCOMBATEFFECTS_H
 
-#include "xMath3.h"
-#include "xColor.h"
 #include "xParticleBatch.h"
 
 struct zAttackTableState;

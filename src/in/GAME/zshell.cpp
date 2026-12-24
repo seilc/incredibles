@@ -3,18 +3,12 @@
 
 #include "xCollideSweptSphere.h"
 #include "xGlobals.h"
-#include "xModel.h"
-#include "xModelBucket.h"
-#include "xString.h"
 #include "xstransvc.h"
 #include "zBomb.h"
-#include "zEnt.h"
 #include "zMain.h"
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zShrapnel.h"
-
-#include <string.h>
 
 namespace z
 {

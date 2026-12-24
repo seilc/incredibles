@@ -6,16 +6,9 @@
 #include "xFXHighDynamicRange.h"
 #include "xHud.h"
 #include "xIni.h"
-#include "xMath.h"
-#include "xPad.h"
-#include "xRumbleEmitter.h"
 #include "xRumbleManager.h"
-#include "xScrFx.h"
-#include "xSnd.h"
 #include "xSndMgr.h"
-#include "xString.h"
 #include "xTextureManager.h"
-#include "xstransvc.h"
 #include "zBulletTime.h"
 #include "zCam.h"
 #include "zEvent.h"
@@ -31,14 +24,10 @@
 #include "zSaveLoad.h"
 #include "zScene.h"
 #include "zUI.h"
-#include "zUICustom.h"
 #include "zUICustomBattleModeSelectScene.h"
 #include "zUIIncredibles.h"
 #include "zUIMgr.h"
 #include "zVar.h"
-
-#include <stdio.h>
-#include <string.h>
 
 // GUESSED NAMES
 #define MAX_WORLDS 20

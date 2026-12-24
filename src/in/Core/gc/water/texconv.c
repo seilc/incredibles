@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "water/texconv.h"
 
-#include <rwcore.h>
-
 #if IN_SEP12 || IN_SEP13
 static RwImage* ImageForwardDiff(RwImage* srcImage)
 #else

@@ -1,7 +1,6 @@
 #ifndef ZTURRET_H
 #define ZTURRET_H
 
-#include "xBase.h"
 #include "zTurretAsset.h"
 
 struct xAnimState;

@@ -4,15 +4,11 @@
 #if !IN_JUL19
 #include "iAsync.h"
 #endif
-#include "iMemMgr.h"
 #include "xFXHighDynamicRange.h"
 #include "xGlobals.h"
 #include "xutil.h"
 #include "zRenderState.h"
 #include "zScene.h"
-
-#include <stdlib.h>
-#include <string.h>
 
 namespace {
 #if IN_JUL19

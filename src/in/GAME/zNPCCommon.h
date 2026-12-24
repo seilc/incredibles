@@ -8,7 +8,6 @@
 #include "zNPCNavigation.h"
 #include "zBehavior.h"
 #include "zNPCSenses.h"
-#include "xShadowSimple.h"
 
 struct zDuplicator;
 

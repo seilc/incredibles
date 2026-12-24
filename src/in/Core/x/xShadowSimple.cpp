@@ -1,18 +1,12 @@
 #include "xCommon.h"
 #include "xShadowSimple.h"
 
-#include "xClumpColl.h"
-#include "xEnt.h"
-#include "xEnv.h"
 #include "xGlobals.h"
 #include "xIM.h"
-#include "xJSP.h"
 #include "xScene.h"
 #include "xstransvc.h"
 #include "zGrid.h"
 #include "zHashes.h"
-
-#include <string.h>
 
 struct xShadowSimpleQueue
 {

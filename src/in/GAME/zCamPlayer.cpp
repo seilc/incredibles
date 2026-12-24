@@ -1,16 +1,11 @@
 #include "xCommon.h"
 #include "zCamPlayer.h"
 
-#include "xEnt.h"
 #include "xEntDrive.h"
-#include "xGlobals.h"
-#include "xMath.h"
 #include "xRand.h"
 #include "zGlobals.h"
 #include "zMain.h"
 #include "zPlayer.h"
-
-#include <string.h>
 
 namespace {
     namespace tweak {

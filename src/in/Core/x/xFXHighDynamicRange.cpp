@@ -2,13 +2,8 @@
 #include "xFXHighDynamicRange.h"
 
 #include "xDebugTweak.h"
-#include "xColor.h"
-#include "xGlobals.h"
-#include "xMath.h"
-#include "iDraw.h"
 #include "zGameState.h"
 #include "zGlobals.h"
-#include "zMain.h"
 #include "zMenu.h"
 #include "zRenderState.h"
 

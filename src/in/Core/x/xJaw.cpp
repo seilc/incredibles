@@ -3,8 +3,6 @@
 
 #include "xstransvc.h"
 
-#include <cmath>
-
 void* xJaw_FindData(U32 soundID)
 {
     S32 i;

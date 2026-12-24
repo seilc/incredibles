@@ -2,18 +2,11 @@
 #include "zFlameEmitter.h"
 
 #include "containers.h"
-#include "xDebugTweak.h"
 #include "xDynAsset.h"
 #include "xFont.h"
-#include "xMath.h"
-#include "xRand.h"
-#include "xSndMgr.h"
-#include "zBase.h"
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zScene.h"
-
-#include <string.h>
 
 struct zFlameEmitter::asset_type : xDynAsset
 {

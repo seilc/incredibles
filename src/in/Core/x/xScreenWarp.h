@@ -4,8 +4,6 @@
 #include "xMath2.h"
 #include "xMath3.h"
 
-#include <rwcore.h>
-
 namespace xScreenWarp {
 
     enum type_enum

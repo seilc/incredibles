@@ -1,22 +1,12 @@
 #include "xCommon.h"
 #include "zBomb.h"
 
-#include "xBound.h"
 #include "xCollide.h"
 #include "xCollideSweptSphere.h"
 #include "xGrid.h"
-#include "xModel.h"
-#include "xModelBucket.h"
-#include "xSndMgr.h"
-#include "xString.h"
-#include "xstransvc.h"
-#include "zCombat.h"
-#include "zEvent.h"
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
 #include "zCommonPlayer.h"
 #endif
-#include "zEnt.h"
-#include "zEnv.h"
 #include "zGlobals.h"
 #include "zGrid.h"
 #include "zHashes.h"
@@ -25,8 +15,6 @@
 #include "zScene.h"
 #include "zShrapnel.h"
 #include "zThrowableSystem.h"
-
-#include <string.h>
 
 namespace
 {

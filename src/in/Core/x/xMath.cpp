@@ -3,8 +3,6 @@
 
 #include "decomp.h"
 
-#include <stdlib.h>
-
 static S32 xmath_inited;
 static S32 xmath_exited;
 static U32 rndseed;

@@ -2,7 +2,6 @@
 #include "iDraw.h"
 
 #include "xDebugTweak.h"
-#include "xMath.h"
 #include "zMain.h"
 
 U32 lastSetFBMSK;

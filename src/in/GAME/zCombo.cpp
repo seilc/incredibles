@@ -7,16 +7,11 @@
 #include "xIni.h"
 #include "xPad.h"
 #include "xPtankPool.h"
-#include "xString.h"
 #include "xTextAsset.h"
-#include "xstransvc.h"
 #include "zScene.h"
 #include "zUIIncredibles.h"
 
 #include <ctype.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
 zComboReward* comboReward;
 static S32 comboNumRewards;

@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "xCollideFast.h"
 
-#include "iMath3.h"
-
 U32 xRayHitsSphereFast(const xRay3* r, const xSphere* s)
 {
     xVec3 diff;

@@ -6,9 +6,6 @@
 #include "zMain.h"
 #include "zPlayer.h"
 #include "zNPCTypes.h"
-#include "xSndMgr.h"
-#include "xString.h"
-#include "xMath.h"
 
 namespace zHud
 {

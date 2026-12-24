@@ -1,32 +1,23 @@
 #include "xCommon.h"
 #include "zSpotlight.h"
 
-#include "xCollide.h"
 #include "xEnt.h"
 #include "xFXHighDynamicRange.h"
 #include "xIM.h"
-#include "xLightKit.h"
 #include "xLightVolume.h"
 #include "xMemory.h"
-#include "xModel.h"
 #include "xRenderBuffer.h"
 #include "xRenderState.h"
-#include "xstransvc.h"
-#include "xutil.h"
 #include "zEvent.h"
 #if !IN_JUL19
 #include "iAsync.h"
 #endif
-#include "iDraw.h"
-#include "zBase.h"
 #include "zCam.h"
 #include "zGlobals.h"
 #include "zMain.h"
 #include "zPlayer.h"
 #include "zRenderState.h"
 #include "zScene.h"
-
-#include <stdlib.h>
 
 namespace
 {

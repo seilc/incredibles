@@ -3,8 +3,6 @@
 
 #include "xFX.h"
 
-#include <rpworld.h>
-
 static void* _iGCUVRenderCallback(void* object, RxGameCubePipeData* pipeData)
 {
     U32 numMeshes;

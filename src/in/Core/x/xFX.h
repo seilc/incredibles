@@ -5,7 +5,6 @@
 #include "xColor.h"
 #include "containers.h"
 
-#include <rwcore.h>
 #include <rpworld.h>
 
 struct xFXRing

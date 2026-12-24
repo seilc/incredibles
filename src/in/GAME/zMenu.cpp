@@ -3,46 +3,28 @@
 
 #include "iCamera.h"
 #include "iFile.h"
-#include "iPad.h"
-#include "isavegame.h"
-#include "iTime.h"
-#include "iTRC.h"
 #include "xAnim.h"
 #include "xCM.h"
-#include "xColor.h"
 #include "xDraw.h"
 #include "xEntMotion.h"
 #include "xEvent.h"
 #include "xHud.h"
-#include "xPad.h"
-#include "xRand.h"
 #include "xRumbleManager.h"
-#include "xsavegame.h"
-#include "xScrFx.h"
 #include "xSkyDome.h"
 #include "xSndMgr.h"
-#include "xstransvc.h"
 #include "xTRC.h"
-#include "xUpdateCull.h"
-#include "xutil.h"
 #include "zCam.h"
 #include "zCommonPlayer.h"
-#include "zEnt.h"
 #include "zEvent.h"
 #include "zFMV.h"
 #include "zGame.h"
 #include "zGameExtras.h"
 #include "zGameState.h"
-#include "zGlobals.h"
 #include "zMain.h"
 #include "zMusic.h"
 #include "zSaveLoad.h"
 #include "zScene.h"
 #include "zUITextAsset.h"
-
-#include <rwcore.h>
-#include <stdio.h>
-#include <string.h>
 
 #define ZMENU_PRINT // GUESSED NAME
 

@@ -4,18 +4,14 @@
 #include "xFXHighDynamicRange.h"
 #include "xRand.h"
 #include "xScrFx.h"
-#include "xutil.h"
 #include "zBomb.h"
 #include "zCombatLaser.h"
 #include "zCommonPlayer.h"
-#include "zGlobals.h"
 #include "zMain.h"
 #include "zNPCTypes.h"
 #include "zScene.h"
 #include "zUICustomBattleModeSelectScene.h"
 #include "zUIIncredibles.h"
-
-#include <string.h>
 
 zCheats gCheats;
 bool gCheatBouncyHenchmen;

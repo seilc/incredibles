@@ -2,7 +2,6 @@
 #define ZSPARKEMITTER_H
 
 #include "xBase.h"
-#include "xVec3.h"
 #include "zSparkEmitterAsset.h"
 
 struct xDynAsset;

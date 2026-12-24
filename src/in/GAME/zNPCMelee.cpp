@@ -1,24 +1,16 @@
 #include "xCommon.h"
 #include "zNPCMelee.h"
 
-#include "zEvent.h"
 #include "xFX.h"
 #include "xMarkerAsset.h"
 #include "xMovePoint.h"
 #include "xSurface.h"
 #include "zOtherAsset.h"
-#include "xstransvc.h"
-#include "zNPCBotLeap.h"
 #include "zShrapnel.h"
-#include "xRand.h"
 #include "zMain.h"
 #include "zCheat.h"
 #include "zCombo.h"
 #include "zFXRibbonPool.h"
-#include "xScene.h"
-#include "zGlobals.h"
-#include "xModelPipe.h"
-#include "zCommonPlayer.h"
 #include "zMrIncrediblePlayer.h"
 #include "zThrowableSystem.h"
 #include "zParticleFXCommon.h"
@@ -27,7 +19,6 @@
 #include "xCollideSweptSphere.h"
 #include "xDraw.h"
 #include "zSurface.h"
-#include "zSplash.h"
 #include "zBomb.h"
 #include "zNPCTypes.h"
 #include "zQuaternion.h"
@@ -35,8 +26,6 @@
 #if IN_JUL19
 #include "zBulletTime.h"
 #endif
-
-#include <string.h>
 
 F32 sProjBoundShift = 1.5f;
 

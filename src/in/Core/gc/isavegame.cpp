@@ -5,21 +5,14 @@
 static char* ISG_GC_GAMENAME = "GICE";
 #endif
 
-#include "xMath.h"
-#include "xRegionSupport.h"
 #include "xstransvc.h"
 #include "xSndMgr.h"
-#include "xutil.h"
 #include "iFile.h"
 #include "iTRC.h"
 #include "zGlobals.h"
 #include "zMain.h"
 
 #include "decomp.h"
-
-#include <dolphin.h>
-#include <stdio.h>
-#include <string.h>
 
 // GUESSED NAMES
 #define ISG_MAX_TARGET 2

@@ -2,17 +2,13 @@
 #include "xBallPhysics.h"
 
 #include "xCollideSweptSphere.h"
-#include "xEnt.h"
 #include "xGlobals.h"
-#include "xSndMgr.h"
 #include "xSurface.h"
 #include "zMain.h"
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zSplash.h"
 #include "zSurface.h"
-
-#include <string.h>
 
 void xBallPhysics::reset_physics()
 {

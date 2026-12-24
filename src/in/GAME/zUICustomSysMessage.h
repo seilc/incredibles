@@ -1,8 +1,6 @@
 #ifndef ZUICUSTOMSYSMESSAGE_H
 #define ZUICUSTOMSYSMESSAGE_H
 
-#include "zUICustom.h"
-#include "xBase.h"
 #include "zUIText.h"
 
 class zUICustomSysMessageManager : public zUICustom

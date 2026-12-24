@@ -5,8 +5,6 @@
 #include "zMenu.h"
 #include "zGame.h"
 
-#include <string.h>
-
 xPad mPad[k_XPAD_MAX];
 xPad* gDebugPad;
 xPad* gPlayerPad;

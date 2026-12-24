@@ -2,11 +2,8 @@
 #include "zGrid.h"
 
 #include "xEnt.h"
-#include "xMath.h"
-#include "xModel.h"
 #include "xSurface.h"
 #include "xutil.h"
-#include "zBase.h"
 #include "zHashes.h"
 #include "zReactiveAnimation.h"
 #include "zScene.h"

@@ -3,8 +3,6 @@
 
 #include "zScene.h"
 #include "xGlobals.h"
-#include "xString.h"
-#include "xstransvc.h"
 #include "xHudAsset.h"
 
 namespace zHud

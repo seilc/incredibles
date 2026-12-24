@@ -6,10 +6,8 @@
 #include "xCam.h"
 #include "xGlobals.h"
 #include "xIM.h"
-#include "xMath.h"
 #include "xRenderBuffer.h"
 #include "xScene.h"
-#include "xString.h"
 #include "xstransvc.h"
 #include "xSurface.h"
 #include "iFX.h"
@@ -20,7 +18,6 @@
 
 #include "decomp.h"
 
-#include <string.h>
 #include <rpmatfx.h>
 
 // GUESSED NAMES

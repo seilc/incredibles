@@ -2,11 +2,6 @@
 #include "zNPCHelibot.h"
 
 #include "xCam.h"
-#include "xMath.h"
-#include "xParticleBatch.h"
-#include "xRand.h"
-#include "xString.h"
-#include "xstransvc.h"
 #include "zHashes.h"
 #include "xGlobals.h"
 #include "zMain.h"

@@ -1,11 +1,8 @@
 #ifndef XSNDMGR_H
 #define XSNDMGR_H
 
-#include "iSnd.h"
 #include "xEnt.h"
-#include "xMath3.h"
 #include "xSnd.h"
-#include "xString.h"
 
 #define XSNDMGR_INVALID_SND_HANDLE ((iSndHandle)0xFFFFFFFF)
 

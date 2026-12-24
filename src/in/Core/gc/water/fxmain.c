@@ -5,9 +5,6 @@
 #include "water/texcache.h"
 #include "water/textures.h"
 
-#include <rwcore.h>
-#include <rpworld.h>
-#include <rpmatfx.h>
 #include <rpskin.h>
 
 #define NUM_EFFECTS (sizeof(EffectOpenFunctions) / sizeof(EffectOpenFunctions[0])) // GUESSED NAME

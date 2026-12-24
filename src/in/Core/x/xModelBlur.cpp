@@ -4,12 +4,8 @@
 #include "xFXCameraTexture.h"
 #include "xDebugTweak.h"
 #include "xModel.h"
-#include "xLightKit.h"
 #include "xDraw.h"
-#include "xMath.h"
-#include "iDraw.h"
 #include "zGlobals.h"
-#include "zMain.h"
 #include "zRenderState.h"
 
 #define MAX_PATH_NODES 32 // GUESSED NAME

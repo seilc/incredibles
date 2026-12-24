@@ -1,13 +1,10 @@
 #include "xCommon.h"
 #include "zTurret.h"
 
-#include "xAnim.h"
 #include "xCam.h"
 #include "xDraw.h"
-#include "xEnt.h"
 #include "xIm3DHelper.h"
 #include "xOneLinerManager.h"
-#include "xstransvc.h"
 #include "zEvent.h"
 #if !IN_JUL19
 #include "zBulletTime.h"
@@ -17,14 +14,10 @@
 #include "zCommonPlayer.h"
 #include "zConfiguration.h"
 #include "zEntSimpleObj.h"
-#include "zGlobals.h"
-#include "zHud.h"
 #include "zHudIncredimeter.h"
-#include "zHudTextureFlasher.h"
 #include "zMain.h"
 #include "zNPCTypes.h"
 #include "zOtherAsset.h"
-#include "zScene.h"
 
 namespace
 {

@@ -2,7 +2,6 @@
 #define ZFLAMETHROWER_H
 
 #include "xBase.h"
-#include "xMath3.h"
 #include "xColor.h"
 #include "xSnd.h"
 #include "zLightWeight.h"

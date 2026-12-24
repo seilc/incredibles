@@ -2,14 +2,11 @@
 #include "zEnv.h"
 
 #include "zGlobals.h"
-#include "zMain.h"
 #include "zSurface.h"
 #include "xSurface.h"
 #include "zLight.h"
 #include "xstransvc.h"
-#include "xGroup.h"
 #include "zEvent.h"
-#include "iLight.h"
 
 void zEnvInit(void* env, void* easset)
 {

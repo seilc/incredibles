@@ -2,23 +2,13 @@
 #include "zNPCTank.h"
 
 #include "xCam.h"
-#include "xDecal.h"
 #include "xGlobals.h"
-#include "xMath.h"
-#include "xParticleBatch.h"
-#include "xPtankPool.h"
-#include "xRand.h"
-#include "xstransvc.h"
 #include "xutil.h"
 #include "zBomb.h"
-#include "zEvent.h"
-#include "zFXEnergySystem.h"
 #include "zHudBossMeter.h"
 #include "zMain.h"
 #include "zNPCArmor.h"
 #include "zPlayer.h"
-
-#include <stdio.h>
 
 namespace
 {

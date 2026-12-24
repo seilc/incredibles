@@ -5,8 +5,6 @@
 #include "xMath2.h"
 #include "xColor.h"
 
-#include <rwcore.h>
-
 enum xIMFormat
 {
     XIM_TRISTRIP = 4,

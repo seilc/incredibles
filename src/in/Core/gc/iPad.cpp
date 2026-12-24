@@ -7,9 +7,6 @@
 #endif
 #include "xTRC.h"
 #include "zGlobals.h"
-#include "zMain.h"
-#include "iTime.h"
-#include "iTRC.h"
 
 F32 g_rumblingThreshold = 0.5f;
 

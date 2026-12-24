@@ -4,8 +4,6 @@
 #include "xString.h"
 
 #include <cstring>
-#include <stdlib.h>
-#include <rwcore.h>
 
 static char* TrimWhitespace(char* str)
 {

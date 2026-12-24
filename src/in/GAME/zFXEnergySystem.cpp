@@ -6,7 +6,6 @@
 #include "xDebugTweak.h"
 #include "xGlobals.h"
 #include "xParticleBatch.h"
-#include "xPtankPool.h"
 #include "xRand.h"
 #include "xSpacePartitionTree.h"
 #include "xstransvc.h"

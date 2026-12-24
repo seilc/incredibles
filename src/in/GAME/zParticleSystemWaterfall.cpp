@@ -3,16 +3,9 @@
 
 #include "containers.h"
 #include "xCam.h"
-#include "xColor.h"
 #include "xGlobals.h"
-#include "xMath.h"
-#include "xPtankPool.h"
 #include "xRand.h"
 #include "xSpacePartitionTree.h"
-#include "xstransvc.h"
-#include "zParticleLocator.h"
-
-#include <stddef.h>
 
 zParticleGenerator* zParticleSystemWaterfall::create_generator(zParticleAsset& asset)
 {

@@ -3,7 +3,6 @@
 
 #include "types.h"
 
-#include <rwcore.h>
 #include <rpworld.h>
 
 #define MAX_MORPH_TARGETS 4 // GUESSED NAME

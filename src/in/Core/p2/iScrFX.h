@@ -3,8 +3,6 @@
 
 #include "xVec3.h"
 
-#include <rwcore.h>
-
 struct iScrFxLensFlare
 {
     xVec3 pos;

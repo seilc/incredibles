@@ -4,7 +4,6 @@
 #include "xBase.h"
 #include "xEnvAsset.h"
 #include "xEnv.h"
-#include "xMath3.h"
 
 // xEnvAsset::flags
 #define XENVASSET_FLAGS_0x1 0x1

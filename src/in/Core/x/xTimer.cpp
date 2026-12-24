@@ -5,7 +5,6 @@
 #include "zEvent.h"
 #include "zHashes.h"
 #include "zGlobals.h"
-#include "zMain.h"
 #include "zTalkBox.h"
 
 static U32 sPauseTimerHash[] = {

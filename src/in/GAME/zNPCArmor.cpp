@@ -4,16 +4,9 @@
 #include "zNPCTypes.h"
 #include "zShrapnel.h"
 #include "zGlobals.h"
-#include "xString.h"
-#include "xstransvc.h"
-#include "xRand.h"
 #include "zEvent.h"
 
 #include "decomp.h"
-
-#include <new>
-#include <stdio.h>
-#include <string.h>
 
 namespace zNPC
 {

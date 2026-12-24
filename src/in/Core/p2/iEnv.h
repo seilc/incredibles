@@ -4,9 +4,6 @@
 #include "xMath3.h"
 #include "xJSP.h"
 
-#include <rwcore.h>
-#include <rpworld.h>
-
 struct xEnvAsset;
 
 struct iEnvMatOrder

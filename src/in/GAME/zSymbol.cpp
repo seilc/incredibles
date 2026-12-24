@@ -3,9 +3,7 @@
 
 #include "xCam.h"
 #include "xModelAsset.h"
-#include "xstransvc.h"
 #include "xString.h"
-#include "zEnt.h"
 #include "zGlobals.h"
 
 namespace z

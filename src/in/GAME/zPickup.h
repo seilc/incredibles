@@ -4,7 +4,6 @@
 #include "xBase.h"
 #include "xDynAsset.h"
 #include "xTableAsset.h"
-#include "xVec3.h"
 #include "xModel.h"
 #include "xSnd.h"
 

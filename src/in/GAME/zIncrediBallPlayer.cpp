@@ -3,18 +3,11 @@
 
 #include "xCollideSweptSphere.h"
 #include "xDecal.h"
-#include "xJSP.h"
-#include "xMath.h"
 #include "xOneLinerManager.h"
-#include "xRand.h"
-#include "xSndMgr.h"
-#include "xString.h"
 #include "xSurface.h"
 #include "xTRC.h"
-#include "xutil.h"
 #include "zGlobals.h"
 #include "zCam.h"
-#include "zCombat.h"
 #include "zCombatSystem.h"
 #include "zDashPlayer.h"
 #include "zEvent.h"
@@ -22,17 +15,12 @@
 #include "zHudIncredimeter.h"
 #include "zIncrediBallEffect.h"
 #include "zMain.h"
-#include "zNPCCommon.h"
 #include "zNPCMeleeShielded.h"
-#include "zNPCNavigation.h"
 #include "zParticleFXCommon.h"
 #include "zPickup.h"
 #include "zRenderState.h"
 #include "zSplash.h"
 #include "zSurface.h"
-#include "zUIIncredibles.h"
-
-#include <stdio.h>
 
 namespace zIncrediBall
 {

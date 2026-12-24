@@ -3,7 +3,6 @@
 
 #include "xEnt.h"
 #include "xEntBoulderAsset.h"
-#include "xShadowSimple.h"
 
 struct xEntBoulder : xEnt
 {

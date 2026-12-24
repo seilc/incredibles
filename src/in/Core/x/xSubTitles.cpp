@@ -6,8 +6,6 @@
 #include "xFont.h"
 #include "zVar.h"
 
-#include <string.h>
-
 #if !IN_JUL19
 namespace
 {

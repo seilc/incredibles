@@ -4,10 +4,6 @@
 #include "zCam.h"
 #include "zEvent.h"
 #include "zGlobals.h"
-#include "zMain.h"
-#include "xpkrsvc.h"
-#include "xstransvc.h"
-#include "xString.h"
 #include "xPointer.h"
 
 void zCamPreset::load(xBase& data, xDynAsset& asset, size_t)

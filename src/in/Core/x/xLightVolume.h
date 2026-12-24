@@ -4,8 +4,6 @@
 #include "xColor.h"
 #include "xModel.h"
 
-#include <rpworld.h>
-
 class xLightVolume
 {
 public:

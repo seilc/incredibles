@@ -5,8 +5,6 @@
 #include "xGlobals.h"
 #include "xCam.h"
 
-#include <string.h>
-
 static void xUpdateCull_Swap(xUpdateCullMgr* m, U32 a, U32 b)
 {
     xUpdateCullEnt* cullA = m->mgr[a];

@@ -1,7 +1,6 @@
 #ifndef ZCONDITIONAL_H
 #define ZCONDITIONAL_H
 
-#include "xBase.h"
 #include "zCondAsset.h"
 
 struct zVarEntry;

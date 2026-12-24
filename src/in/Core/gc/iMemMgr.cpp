@@ -9,10 +9,6 @@
 #include "decomp.h"
 #endif
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
 #define MAX_TEMP 32
 
 namespace {

@@ -10,8 +10,6 @@
 #include "zScene.h"
 #endif
 
-#include <string.h>
-
 #define MAX_MEMBLOCKS 32
 
 struct memBlock

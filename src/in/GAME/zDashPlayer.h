@@ -1,9 +1,6 @@
 #ifndef ZDASHPLAYER_H
 #define ZDASHPLAYER_H
 
-#include "xBase.h"
-#include "xSnd.h"
-#include "xBound.h"
 #include "zPlayer.h"
 #include "zBehavior.h"
 #include "zDashCam.h"

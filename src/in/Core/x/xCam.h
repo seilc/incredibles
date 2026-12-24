@@ -1,7 +1,6 @@
 #ifndef XCAM_H
 #define XCAM_H
 
-#include "xMath2.h"
 #include "xMath3.h"
 #include "xPad.h"
 

@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "zCameraTweak.h"
 
-#include "xMath.h"
-#include "iMath.h"
 #include "zEvent.h"
 
 #include "decomp.h"

@@ -2,7 +2,6 @@
 #include "xSoundFX.h"
 
 #include "xGlobals.h"
-#include "zMain.h"
 #include "xSndMgr.h"
 #include "zEvent.h"
 #include "xRand.h"

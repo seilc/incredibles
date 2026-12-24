@@ -2,7 +2,6 @@
 #define ZGLOBALS_H
 
 #include "xGlobals.h"
-#include "xSndMgr.h"
 #include "zPlayer.h"
 #include "zScene.h"
 

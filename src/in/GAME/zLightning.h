@@ -3,11 +3,7 @@
 
 #include "iSnd.h"
 #include "xBase.h"
-#include "xColor.h"
-#include "xVec3.h"
 #include "zLightningAsset.h"
-
-#include <rwcore.h>
 
 struct xBound;
 struct xEnt;

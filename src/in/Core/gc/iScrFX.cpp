@@ -1,7 +1,6 @@
 #include "xCommon.h"
 #include "iScrFX.h"
 
-#include "xMath.h"
 #include "xScrFx.h"
 #include "iCamera.h"
 

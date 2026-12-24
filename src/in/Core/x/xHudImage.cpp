@@ -3,14 +3,9 @@
 
 #include "xHudAsset.h"
 #include "xFont.h"
-#include "xMath.h"
 #include "xRand.h"
-#include "xstransvc.h"
 #include "zMain.h"
 #include "iDraw.h"
-#include "iMath.h"
-
-#include <string.h>
 
 // GUESSED NAME
 #define ADD_TRI(a, b, c)                        \

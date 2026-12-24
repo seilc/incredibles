@@ -4,7 +4,6 @@
 #include "xCam.h"
 #include "xCamAsset.h"
 #include "xEnt.h"
-#include "xMath.h"
 #include "zCam.h"
 #include "zEvent.h"
 

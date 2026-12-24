@@ -3,11 +3,6 @@
 
 #include "xFile.h"
 #include "xTRC.h"
-#include "iTRC.h"
-
-#include <rwcore.h>
-#include <stdio.h>
-#include <string.h>
 
 #define MAX_FILE_QUEUE 4 // GUESSED NAME
 

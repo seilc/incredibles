@@ -3,8 +3,6 @@
 
 #include "xColor.h"
 
-#include <rwcore.h>
-
 struct xBase;
 struct xCreditsData;
 

@@ -2,7 +2,6 @@
 #define ZEGENASSET_H
 
 #include "xEntAsset.h"
-#include "xVec3.h"
 
 struct zEGenAsset : xEntAsset
 {

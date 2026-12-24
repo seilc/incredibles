@@ -4,17 +4,9 @@
 #include "xCounter.h"
 #include "xEnt.h"
 #include "xEntMotion.h"
-#include "xFont.h"
 #include "xHud.h"
-#include "xRegionSupport.h"
-#include "xSnd.h"
-#include "xSndMgr.h"
-#include "xString.h"
 #include "xTextAsset.h"
 #include "xTimer.h"
-#include "xsavegame.h"
-#include "xstransvc.h"
-#include "xutil.h"
 #include "iSystem.h"
 #include "zConfiguration.h"
 #include "zGlobals.h"
@@ -27,10 +19,6 @@
 #include "zUIIncredibles.h"
 
 #include "decomp.h"
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
 #if !IN_JUL19
 U32 zVarEntryCB_IsSignedIn(void*) { return 0; }

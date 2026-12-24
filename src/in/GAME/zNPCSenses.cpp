@@ -2,15 +2,9 @@
 #include "zNPCSenses.h"
 
 #include "zNPCCommon.h"
-#include "zPlayer.h"
 #include "zTurret.h"
 #include "zGlobals.h"
 #include "zMain.h"
-#include "zBase.h"
-#include "xScene.h"
-#include "xCollide.h"
-#include "xRand.h"
-#include "iTime.h"
 
 namespace zNPC
 {

@@ -1,21 +1,12 @@
 #include "xCommon.h"
 #include "xScene.h"
 
-#include "xAnim.h"
-#include "xClumpColl.h"
-#include "xCollide.h"
 #include "xEnt.h"
 #include "xGrid.h"
-#include "xJSP.h"
-#include "xMath.h"
 #include "xMemory.h"
-#include "xModel.h"
 #include "xSurface.h"
 #include "zGrid.h"
 #include "zSurface.h"
-
-#include <rpcollis.h>
-#include <string.h>
 
 xScene* g_xSceneCur;
 

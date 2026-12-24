@@ -1,18 +1,9 @@
 #include "xCommon.h"
 #include "xOneLinerManager.h"
 
-#include "xOneLinerPlayer.h"
 #include "xOneLinerAsset.h"
-#include "xSndMgr.h"
-#include "xstransvc.h"
-#include "xRand.h"
-#include "iTime.h"
 #include "zGlobals.h"
-#include "zMain.h"
 #include "zMusic.h"
-
-#include <string.h>
-#include <stdlib.h>
 
 static S32 compare(const void* p1, const void* p2)
 {

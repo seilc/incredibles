@@ -1,10 +1,5 @@
 #include "water/fxembm.h"
 
-#include <rwcore.h>
-#include <rpworld.h>
-#include <rpmatfx.h>
-#include <string.h>
-
 static RpMTEffect* CreateEMBMEffect()
 {
     RpMTEffect* effect = RpGameCubeMTEffectCreate(4, 5, 3, 1, 1);

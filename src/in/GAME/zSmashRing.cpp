@@ -2,15 +2,11 @@
 #include "zSmashRing.h"
 
 #include "xIM.h"
-#include "xMath.h"
 #include "xRand.h"
 #include "xstransvc.h"
-#include "xutil.h"
 #include "zGlobals.h"
 #include "zRenderState.h"
 #include "zScene.h"
-
-#include <string.h>
 
 // GUESSED NAMES
 #define MAX_RASTERS 32

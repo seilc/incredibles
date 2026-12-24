@@ -4,7 +4,6 @@
 #include "xCam.h"
 #include "xEnt.h"
 #include "xMovePoint.h"
-#include "xScene.h"
 #include "xSpline.h"
 #include "xSplineAsset.h"
 #include "xstransvc.h"

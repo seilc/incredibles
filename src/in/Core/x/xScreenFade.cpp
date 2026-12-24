@@ -4,8 +4,6 @@
 #include "zBase.h"
 #include "zEvent.h"
 
-#include <string.h>
-
 namespace ScreenFade
 {
     namespace GlobalData

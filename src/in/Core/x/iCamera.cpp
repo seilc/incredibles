@@ -7,7 +7,6 @@
 #include "iAsync.h"
 #endif
 #include "iScrFX.h"
-#include "iMemMgr.h"
 #include "xGlobals.h"
 #include "xShadow.h"
 

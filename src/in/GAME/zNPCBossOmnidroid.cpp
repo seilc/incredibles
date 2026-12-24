@@ -3,26 +3,16 @@
 
 #include "xCollideFast.h"
 #include "xFXHighDynamicRange.h"
-#include "xGroup.h"
 #include "xIM.h"
-#include "xMath.h"
-#include "xMath2.h"
 #include "xMemory.h"
-#include "xModelPipe.h"
 #include "xMovePoint.h"
-#include "xRand.h"
 #include "xScrFx.h"
-#include "xSndMgr.h"
-#include "xstransvc.h"
-#include "xutil.h"
 #include "zCam.h"
-#include "zCamPlayer.h"
 #include "zCommonPlayer.h"
 #include "zCutsceneMgr.h"
 #include "zEntSimpleObj.h"
 #include "zEvent.h"
 #include "zFire.h"
-#include "zGlobals.h"
 #include "zGrid.h"
 #include "zHashes.h"
 #include "zHudBossMeter.h"
@@ -30,17 +20,12 @@
 #include "zMrIncrediblePlayer.h"
 #include "zOtherAsset.h"
 #include "zParticleCustom.h"
-#include "zPlayer.h"
 #include "zReactiveAnimation.h"
 #include "zRenderState.h"
-#include "zScene.h"
-#include "zSmashRing.h"
 #include "zThrowableSystem.h"
 #include "zUIIncredibles.h"
 
 #include "decomp.h"
-
-#include <string.h>
 
 namespace
 {

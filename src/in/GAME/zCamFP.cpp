@@ -1,9 +1,7 @@
 #include "xCommon.h"
 #include "zCamFP.h"
 
-#include "xEnt.h"
 #include "xGlobals.h"
-#include "xModel.h"
 #include "zMain.h"
 #include "zPlayer.h"
 

@@ -3,8 +3,6 @@
 
 #include "xHud.h"
 
-#include <rwcore.h>
-
 inline void VertSetXYUV(RwIm2DVertex& rVert, F32 x, F32 y, F32 u, F32 v, F32 recipZ)
 {
     RwIm2DVertexSetScreenX(&rVert, x);

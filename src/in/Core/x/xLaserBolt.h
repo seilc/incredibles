@@ -2,12 +2,9 @@
 #define XLASERBOLT_H
 
 #include "xMath2.h"
-#include "xMath3.h"
 #include "xRand.h"
 #include "xSndMgr.h"
 #include "containers.h"
-
-#include <rwcore.h>
 
 struct xBase;
 struct xEnt;

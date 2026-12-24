@@ -1,11 +1,6 @@
 #ifndef ZNPCTANK_H
 #define ZNPCTANK_H
 
-#include "zNPCCommon.h"
-#include "zNPCBehaviorFX.h"
-#include "zNPCLobber.h"
-#include "zNPCRobotBehavior.h"
-#include "zNPCSmoke.h"
 #include "zNPCBotLeap.h"
 #include "zIncrediSlam.h"
 

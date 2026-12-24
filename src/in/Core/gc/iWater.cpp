@@ -5,18 +5,10 @@
 #include "xDebugTweak.h"
 #include "xEnt.h"
 #include "xFX.h"
-#include "xLightKit.h"
-#include "xMath.h"
-#include "xModel.h"
 #include "xShadow.h"
 #include "xstransvc.h"
-#include "xutil.h"
-#include "xVec3.h"
 #include "iCamera.h"
-#include "iDebug.h"
-#include "iModel.h"
 #include "zHashes.h"
-#include "zBase.h"
 #include "zEntSimpleObj.h"
 #include "zGlobals.h"
 #include "zMain.h"
@@ -25,10 +17,6 @@
 #include "water/fxembm.h"
 #include "water/texconv.h"
 #include "water/textures.h"
-
-#include <rwcore.h>
-#include <rpworld.h>
-#include <rpmatfx.h>
 
 // GUESSED NAME
 #define WATER_PRESET(width, shininess, height)  \

@@ -3,13 +3,9 @@
 
 #include "xCam.h"
 #include "xGlobals.h"
-#include "xMemMgr.h"
 #include "xParticleBatch.h"
-#include "xPtankPool.h"
 
 #include "decomp.h"
-
-#include <string.h>
 
 template <class P>
 class zParticleSystemHelperEmitter

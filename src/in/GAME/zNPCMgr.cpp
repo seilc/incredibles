@@ -8,7 +8,6 @@
 #include "xstransvc.h"
 #include "xutil.h"
 #include "zNPCMgrpv.h"
-#include "zNPCTypes.h"
 
 #include <cstring>
 

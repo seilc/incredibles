@@ -1,7 +1,6 @@
 #ifndef ZTASKBOX_H
 #define ZTASKBOX_H
 
-#include "xBase.h"
 #include "zTalkBox.h"
 
 struct xDynAsset;

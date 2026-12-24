@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "xLightVolume.h"
 
-#include "iModel.h"
-
 #define MAX_ACTIVE 64 // GUESSED NAME
 
 struct xLightVolume::activity_type

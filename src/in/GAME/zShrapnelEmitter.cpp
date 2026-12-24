@@ -1,16 +1,11 @@
 #include "xCommon.h"
 #include "zShrapnelEmitter.h"
 
-#include "xModel.h"
-#include "xModelPipe.h"
 #include "xRand.h"
 #include "xstransvc.h"
-#include "xutil.h"
 #include "zGlobals.h"
 #include "zScene.h"
 #include "zShrapnel.h"
-
-#include <string.h>
 
 // GUESSED NAMES
 #define DEFAULT_SPHERE_EMITTERS_MAX 16

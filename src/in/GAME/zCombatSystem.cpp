@@ -4,8 +4,6 @@
 #include "zCombat.h"
 #include "zGlobals.h"
 
-#include <stdlib.h>
-
 #define MAX_FILES 16
 
 enum

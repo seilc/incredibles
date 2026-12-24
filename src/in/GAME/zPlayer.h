@@ -4,7 +4,6 @@
 #include "xSndMgr.h"
 #include "zEnt.h"
 #include "zInteraction.h"
-#include "xShadowSimple.h"
 #include "xEntDrive.h"
 #include "zCombat.h"
 #include "xModelBlur.h"

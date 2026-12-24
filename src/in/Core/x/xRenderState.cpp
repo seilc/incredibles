@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "xRenderState.h"
 
-#include "xMath.h"
-
 #if !IN_JUL19
 RwReal old_near_plane = -HUGE;
 RwReal old_far_plane = -HUGE;

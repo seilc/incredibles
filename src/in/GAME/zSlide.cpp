@@ -1,11 +1,7 @@
 #include "xCommon.h"
 #include "zSlide.h"
 
-#include "xCollide.h"
-#include "xScene.h"
 #include "zGlobals.h"
-#include "zPlayer.h"
-#include "zScene.h"
 
 static const xVec3 Y_AXIS = { 0.0f, 1.0f, 0.0f };
 static F32 slidelocktimer;

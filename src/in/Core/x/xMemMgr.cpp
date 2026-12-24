@@ -1,11 +1,8 @@
 #include "xCommon.h"
 #include "xMemMgr.h"
 
-#include "xMath.h"
 #include "xutil.h"
 
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 enum

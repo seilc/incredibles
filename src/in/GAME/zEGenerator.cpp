@@ -6,7 +6,6 @@
 #include "xEntMotion.h"
 #include "xMovePoint.h"
 #include "xRand.h"
-#include "xString.h"
 #include "xstransvc.h"
 #include "zCollGeom.h"
 #include "zEvent.h"
@@ -14,8 +13,6 @@
 #include "zLightning.h"
 #include "zScene.h"
 #include "zShrapnel.h"
-
-#include <string.h>
 
 struct xEntBoulder;
 

@@ -4,9 +4,6 @@
 #include "iMorph.h"
 #include "xMath3.h"
 
-#include <rwcore.h>
-#include <rpworld.h>
-
 struct xMorphSeqFile
 {
     U32 Magic;

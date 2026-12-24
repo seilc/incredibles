@@ -4,7 +4,6 @@
 #include "xsavegamepv.h"
 #include "xutil.h"
 
-#include <stdio.h>
 #include <string.h>
 
 // GUESSED NAMES, except XSG_STG_INIT, XSG_STG_ABORT

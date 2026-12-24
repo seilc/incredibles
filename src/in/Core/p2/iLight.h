@@ -4,7 +4,6 @@
 #include "xMath3.h"
 #include "xColor.h"
 
-#include <rwcore.h>
 #include <rpworld.h>
 
 struct iLight

@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "iMath.h"
 
-#include <cmath>
-
 F32 isin(F32 f)
 {
     return std::sinf(f);

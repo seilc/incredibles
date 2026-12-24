@@ -1,21 +1,13 @@
 #include "xCommon.h"
 #include "zGrass.h"
 
-#include "xCam.h"
-#include "xModel.h"
-#include "xModelPipe.h"
 #include "xRenderState.h"
-#include "xstransvc.h"
-#include "xutil.h"
-#include "zBase.h"
 #include "zCam.h"
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zGrassMeshAsset.h"
 #include "zRenderState.h"
 #include "zScene.h"
-
-#include <string.h>
 
 namespace {
 

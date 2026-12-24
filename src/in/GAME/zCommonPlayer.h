@@ -2,9 +2,7 @@
 #define ZCOMMONPLAYER_H
 
 #include "zPlayer.h"
-#include "zCombat.h"
 #include "zGlobals.h"
-#include "xSnd.h"
 
 struct pointer_asset;
 struct zParEmitter;

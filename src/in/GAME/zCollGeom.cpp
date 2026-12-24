@@ -1,9 +1,7 @@
 #include "xCommon.h"
 #include "zCollGeom.h"
 
-#include "iModel.h"
 #include "xEnt.h"
-#include "xModel.h"
 #include "xstransvc.h"
 #include "xString.h"
 #include "zBase.h"

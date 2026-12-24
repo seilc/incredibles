@@ -1,7 +1,6 @@
 #ifndef ZUICUSTOMBATTLEMODESELECTPLAYER_H
 #define ZUICUSTOMBATTLEMODESELECTPLAYER_H
 
-#include "zUICustom.h"
 #include "zUIImage.h"
 #include "zUIText.h"
 

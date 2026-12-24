@@ -3,16 +3,10 @@
 
 #include "xCam.h"
 #include "xPtankPool.h"
-#include "xRand.h"
-#include "xString.h"
-#include "xstransvc.h"
-#include "zBase.h"
 #include "zEvent.h"
 #include "zParticleLocator.h"
 #include "zParticleSystems.h"
 #include "zScene.h"
-
-#include <stdlib.h>
 
 // GUESSED NAMES
 #define EXTRA_GENERATORS 128

@@ -1,10 +1,7 @@
 #ifndef ZNPCTURRET_H
 #define ZNPCTURRET_H
 
-#include "zNPCCommon.h"
-#include "zNPCBehavior.h"
 #include "zNPCBehaviorFX.h"
-#include "zFXEnergySystem.h"
 #include "zRocket.h"
 
 namespace zNPC

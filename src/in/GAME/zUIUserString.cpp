@@ -4,10 +4,6 @@
 #include "xTextAsset.h"
 #include "zCheat.h"
 #include "zEvent.h"
-#include "zUI.h"
-
-#include <new>
-#include <string.h>
 
 void zUIUserString::DoInit()
 {

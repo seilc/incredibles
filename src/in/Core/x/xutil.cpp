@@ -1,13 +1,9 @@
 #include "xCommon.h"
 #include "xutil.h"
 
-#include "xRand.h"
-
 #include "decomp.h"
 
 #include <ctype.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 static S32 g_xutilinit;

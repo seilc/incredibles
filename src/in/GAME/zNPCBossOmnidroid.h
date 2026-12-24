@@ -1,18 +1,13 @@
 #ifndef ZNPCBOSSOMNIDROID_H
 #define ZNPCBOSSOMNIDROID_H
 
-#include "xDecal.h"
 #include "xFX.h"
 #include "xLaserBolt.h"
-#include "xModelBlur.h"
-#include "xShadowSimple.h"
-#include "zBase.h"
 #include "zDust.h"
 #include "zExplosion.h"
 #include "zFXEnergySystem.h"
 #include "zNPCCommon.h"
 #include "zRubbleSystem.h"
-#include "zShrapnelEmitter.h"
 #include "zTransientModel.h"
 
 struct xSurface;

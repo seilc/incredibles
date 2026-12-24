@@ -3,11 +3,7 @@
 
 #include "xCam.h"
 #include "xGlobals.h"
-#include "xParticleBatch.h"
-#include "xRand.h"
 #include "xSpacePartitionTree.h"
-#include "xString.h"
-#include "xstransvc.h"
 
 static const xColor NPCSmokeColor = { 0xFF, 0xFF, 0xFF, 0x28 };
 

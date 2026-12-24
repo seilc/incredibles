@@ -6,12 +6,9 @@
 #include "iCamera.h"
 #include "zGameState.h"
 #include "zGlobals.h"
-#include "zMain.h"
 #include "zMenu.h"
 #include "zUIIncredibles.h"
 #include "zVar.h"
-
-#include <string.h>
 
 TRCPadInfo gTrcPad[k_MAX_TRC_PADS];
 TRCDiskInfo gTrcDisk;

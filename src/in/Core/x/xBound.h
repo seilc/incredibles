@@ -1,7 +1,6 @@
 #ifndef XBOUND_H
 #define XBOUND_H
 
-#include "xMath3.h"
 #include "xQuickCull.h"
 #include "xCollide.h"
 

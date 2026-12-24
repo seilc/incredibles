@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "zUIController.h"
 
-#include <new>
-
 void zUIController::DoInit()
 {
     zUI::DoInit();

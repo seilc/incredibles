@@ -1,9 +1,7 @@
 #include "xCommon.h"
 #include "xCamFollow.h"
 
-#include "xCollideFast.h"
 #include "xCollideSweptSphere.h"
-#include "xEnt.h"
 #include "xScene.h"
 
 #include "decomp.h"

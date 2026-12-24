@@ -4,15 +4,11 @@
 #include "xString.h"
 #include "xRand.h"
 #include "xModel.h"
-#include "xMath.h"
 #include "xMorph.h"
 #include "iAnim.h"
 #include "iAnimSKB.h"
 
 #include <ctype.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
 static xMemPool sxAnimTempTranPool;
 static xMemPool sxAnimTempStatePool;

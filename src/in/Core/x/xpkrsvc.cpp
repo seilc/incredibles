@@ -1,6 +1,5 @@
 #include "xCommon.h"
 #include "xpkrsvc.h"
-#include "xhipio.h"
 #include "xOutputMgr.h"
 #include "xutil.h"
 #include "zHashes.h"
@@ -9,7 +8,6 @@
 #endif
 #include "zMain.h"
 
-#include <rwcore.h>
 #include <string.h>
 
 #define PKR_MAX_NAMLEN 128

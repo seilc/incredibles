@@ -2,8 +2,6 @@
 #define XHUDASSET_H
 
 #include "xHud.h"
-#include "xDynAsset.h"
-#include "xLinkAsset.h"
 
 namespace xhud {
 

@@ -2,13 +2,9 @@
 #include "xEntBoulder.h"
 
 #include "xCollideSweptSphere.h"
-#include "xGroup.h"
-#include "xRand.h"
 #include "xShadow.h"
 #include "xSurface.h"
-#include "xUpdateCull.h"
 #include "zCollGeom.h"
-#include "zCombat.h"
 #include "zEntButton.h"
 #include "zEvent.h"
 #include "zGlobals.h"
@@ -19,8 +15,6 @@
 #include "zPlayer.h"
 #include "zShrapnel.h"
 #include "zSurface.h"
-
-#include <string.h>
 
 static xEntCollis sBoulderCollis;
 

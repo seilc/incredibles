@@ -1,8 +1,6 @@
 #ifndef ZNPCPLAYERS_H
 #define ZNPCPLAYERS_H
 
-#include "zNPCCommon.h"
-#include "zNPCFriendly.h"
 #include "zNPCVelocipod.h"
 
 namespace zNPC

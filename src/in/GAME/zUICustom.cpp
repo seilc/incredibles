@@ -1,13 +1,7 @@
 #include "xCommon.h"
 #include "zUICustom.h"
 
-#include "xEvent.h"
 #include "xFont.h"
-#include "xGroup.h"
-#include "xMath.h"
-#include "xPad.h"
-#include "xSndMgr.h"
-#include "xString.h"
 #include "xTextAsset.h"
 #include "xTRC.h"
 #include "xutil.h"
@@ -22,15 +16,9 @@
 #include "zPlayer.h"
 #include "zSaveLoad.h"
 #include "zScene.h"
-#include "zUI.h"
 #include "zUICustomBattleModeSelectScene.h"
 #include "zUICustomSysMessage.h"
-#include "zUIImage.h"
 #include "zUIIncredibles.h"
-#include "zUIText.h"
-
-#include <stdio.h>
-#include <string.h>
 
 #if !IN_JUL19
 class zUICustomStatImage : public zUICustom

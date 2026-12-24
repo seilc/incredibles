@@ -1,10 +1,6 @@
 #include "xCommon.h"
 #include "xCurveAsset.h"
 
-#include "xMath.h"
-
-#include <stdlib.h>
-
 F32 xCurveAssetEvaluate(const xCurveAsset* curve_asset, F32 t)
 {
     F32 max_t = curve_asset->delta * (curve_asset->numPoints - 1);

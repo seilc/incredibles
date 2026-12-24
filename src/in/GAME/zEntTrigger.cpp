@@ -1,12 +1,8 @@
 #include "xCommon.h"
 #include "zEntTrigger.h"
 
-#include "iMath3.h"
-#include "xCollide.h"
 #include "zEvent.h"
 #include "zScene.h"
-
-#include <string.h>
 
 void zEntTriggerInit(void* ent, void* asset)
 {

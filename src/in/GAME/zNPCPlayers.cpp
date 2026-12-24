@@ -8,9 +8,6 @@
 #include "zIncrediBallEffect.h"
 #include "zFrozoneIce.h"
 #include "zRenderState.h"
-#include "zScene.h"
-#include "xModel.h"
-#include "zEvent.h"
 
 namespace zNPC
 {

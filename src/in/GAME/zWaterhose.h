@@ -2,14 +2,11 @@
 #define ZWATERHOSE_H
 
 #include "xBase.h"
-#include "xMath3.h"
 #include "xColor.h"
 #include "xPad.h"
 #include "xDebugTweak.h"
 #include "xSnd.h"
 #include "zWaterhoseAsset.h"
-
-#include <rwcore.h>
 
 struct xBound;
 struct xEnt;

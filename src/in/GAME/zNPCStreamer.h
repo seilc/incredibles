@@ -4,7 +4,6 @@
 #include "xSndMgr.h"
 #include "zNPCArmor.h"
 #include "zNPCBehaviorFX.h"
-#include "zNPCCommon.h"
 #include "zNPCMelee.h"
 
 namespace zNPC

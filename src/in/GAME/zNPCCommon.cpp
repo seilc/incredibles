@@ -7,21 +7,17 @@
 #include "zGlobals.h"
 #include "zMain.h"
 #include "zTransient.h"
-#include "xstransvc.h"
 #include "zGrid.h"
 #include "zCombo.h"
 #include "zNPCTypes.h"
 #include "zUIIncredibles.h"
 #include "zEvent.h"
 #include "zDuplicator.h"
-#include "xString.h"
 #include "zNPCCombat.h"
 #include "xModelAsset.h"
 #include "xMovePoint.h"
 
 #include "decomp.h"
-
-#include <string.h>
 
 #define MAX_TRANSIENT_HITS 8 // GUESSED NAME
 

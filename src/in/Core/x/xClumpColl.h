@@ -3,7 +3,6 @@
 
 #include "types.h"
 
-#include <rwcore.h>
 #include <rpcollis.h>
 
 struct xClumpCollBSPBranchNode

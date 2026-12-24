@@ -2,11 +2,8 @@
 #include "xHierarchyBound.h"
 
 #include "xCollideSweptSphere.h"
-#include "iMath3.h"
 
 #include "decomp.h"
-
-#include <string.h>
 
 void xHierarchyBoundInit(xHierarchyBound* bound, const xHierarchyBoundInitData* init,
                          F32 masterRadius, U32 extraBounds, F32 scale)

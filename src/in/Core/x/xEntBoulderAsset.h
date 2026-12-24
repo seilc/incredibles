@@ -3,7 +3,6 @@
 
 #include "xDynAsset.h"
 #include "xSndMgr.h"
-#include "xVec3.h"
 
 struct xEntBoulderAsset
 {

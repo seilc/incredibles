@@ -1,13 +1,9 @@
 #include "xCommon.h"
 #include "zAnimCache.h"
 
-#include "xAnim.h"
 #include "xModel.h"
 #include "iAnim.h"
-#include "iModel.h"
 #include "zCombat.h"
-
-#include <cmath>
 
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
 #define kMaxSamples 5120

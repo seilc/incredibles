@@ -4,7 +4,6 @@
 #include "xBase.h"
 #include "xColor.h"
 #include "xDynAsset.h"
-#include "xMath3.h"
 #include "xSndMgr.h"
 #include "zExplosion.h"
 #include "zFXEnergySystem.h"

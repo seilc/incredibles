@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "xGroup.h"
 
-#include "xstransvc.h"
-#include "xRand.h"
 #include "xEnt.h"
 #include "zEvent.h"
 #include "zScene.h"

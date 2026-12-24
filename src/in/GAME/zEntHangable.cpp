@@ -1,12 +1,9 @@
 #include "xCommon.h"
 #include "zEntHangable.h"
 
-#include "xModel.h"
-#include "xUpdateCull.h"
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zHashes.h"
-#include "zMain.h"
 
 static U32 sChandelierHash;
 

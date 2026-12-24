@@ -2,8 +2,6 @@
 #define ZNPCLOBBER_H
 
 #include "zEvent.h"
-#include "zNPCCommon.h"
-#include "zNPCBehavior.h"
 #include "zNPCMelee.h"
 #include "zNPCBehaviorFX.h"
 

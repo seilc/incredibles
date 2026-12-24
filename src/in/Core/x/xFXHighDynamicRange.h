@@ -3,7 +3,6 @@
 
 #include "iDraw.h"
 
-#include <rwcore.h>
 #include <rpworld.h>
 
 struct xFXHighDynamicRangeConfiguration

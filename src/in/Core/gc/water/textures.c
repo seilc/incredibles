@@ -4,8 +4,6 @@
 #include "xstransvc.h"
 #include "zHashes.h"
 
-#include <rwcore.h>
-
 RwTexture* iWaterBumpTex;
 RwTexture* iWaterEnvTex;
 U32 iWaterBumpTexID = HASH_gc_wbump;

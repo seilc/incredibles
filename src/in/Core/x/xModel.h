@@ -5,9 +5,6 @@
 #include "xAnim.h"
 #include "xModelBucket.h"
 
-#include <rwcore.h>
-#include <rpworld.h>
-
 struct xSurface;
 struct xModelPool;
 struct xSphere;

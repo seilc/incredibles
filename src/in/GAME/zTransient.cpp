@@ -7,7 +7,6 @@
 #include "xPad.h"
 #include "xTransient.h"
 #include "zExplosion.h"
-#include "zFire.h"
 #include "zFlameEmitter.h"
 #include "zGlobals.h"
 #include "zScene.h"

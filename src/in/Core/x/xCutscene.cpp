@@ -3,29 +3,17 @@
 
 #include "xCam.h"
 #include "xGlobals.h"
-#include "xLightKit.h"
-#include "xMath.h"
-#include "xModel.h"
-#include "xModelBucket.h"
 #include "xMorph.h"
 #include "xRenderBuffer.h"
 #include "xShadow.h"
 #include "xSndMgr.h"
-#include "xstransvc.h"
-#include "xString.h"
 #include "xSubTitles.h"
 #include "iAnim.h"
 #include "iCutscene.h"
-#include "iModel.h"
-#include "iMorph.h"
-#include "iSnd.h"
 #include "zCam.h"
 #include "zCameraFly.h"
 #include "zCutsceneMgr.h"
 #include "zGame.h"
-
-#include <string.h>
-#include <cmath>
 
 #define MAX_CUTSCENE_TABLES 16
 #define FAKE_MAX 8

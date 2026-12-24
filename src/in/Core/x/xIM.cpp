@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "xIM.h"
 
-#include <rwcore.h>
-
 void xIMLock(xIMLockContext& context, xIMFormat format, S32 vertCount)
 {
     S32 pos_qwords = (vertCount * sizeof(xVec3) + (16-1)) / 16;

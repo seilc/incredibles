@@ -4,16 +4,10 @@
 #include "zNPCCommon.h"
 #include "zNPCMgr.h"
 #include "zNPCTypes.h"
-#include "zCombat.h"
 #include "zScene.h"
 #include "zUIIncredibles.h"
 #include "zEvent.h"
 #include "xMovePoint.h"
-#include "xRand.h"
-#include "xString.h"
-
-#include <stdio.h>
-#include <string.h>
 
 void update_wrapper(xEnt* ent, xScene* xscn, F32 dt)
 {

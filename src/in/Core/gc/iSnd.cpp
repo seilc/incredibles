@@ -1,7 +1,6 @@
 #include "xCommon.h"
 #include "iSnd.h"
 
-#include "xSnd.h"
 #include "xSndMgr.h"
 #include "xstransvc.h"
 #include "xFile.h"
@@ -11,8 +10,6 @@
 #include "zMain.h"
 
 #include <fmodgc.h>
-#include <rwcore.h>
-#include <string.h>
 
 #define MAX_SND_TABLES (12)
 #define MAX_TEMP_STREAMS (8) // GUESSED NAME

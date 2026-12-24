@@ -7,8 +7,6 @@
 #include "zEvent.h"
 #include "zGlobals.h"
 
-#include <new>
-
 void zUIBox::DoInit()
 {
     zUI::DoInit();

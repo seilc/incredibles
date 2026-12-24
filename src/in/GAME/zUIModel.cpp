@@ -2,21 +2,14 @@
 #include "zUIModel.h"
 
 #include "containers.h"
-#include "xAnim.h"
 #include "xEnt.h"
 #include "xFont.h"
-#include "xMath2.h"
-#include "xModel.h"
-#include "xScene.h"
-#include "xstransvc.h"
 #include "xSurface.h"
 #include "zAnimList.h"
 #include "zEnt.h"
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zScene.h"
-
-#include <new>
 
 void zUIModel::DoInit()
 {

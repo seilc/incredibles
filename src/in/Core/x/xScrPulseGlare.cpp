@@ -5,8 +5,6 @@
 #include "xIM.h"
 #include "xstransvc.h"
 
-#include <cmath>
-
 #define zMAX_PULSE_GLARES 128
 
 namespace {

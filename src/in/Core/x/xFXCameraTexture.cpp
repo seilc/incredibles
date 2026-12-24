@@ -5,15 +5,11 @@
 #include "iAsync.h"
 #endif
 #include "zGlobals.h"
-#include "zMain.h"
-#include "xLightKit.h"
 #include "iDraw.h"
 #include "zRenderState.h"
 #include "iCamera.h"
 
 #include "decomp.h"
-
-#include <string.h>
 
 bool xFXCameraTexture::create(S32 w, S32 h, bool need_zwrite, S32 bpp, S32 zbpp)
 {

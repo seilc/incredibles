@@ -3,8 +3,6 @@
 
 #include "xGlobals.h"
 #include "xLightKit.h"
-#include "xMath.h"
-#include "xMath2.h"
 #include "xModelAsset.h"
 #include "xMemory.h"
 #include "xMorph.h"
@@ -14,7 +12,6 @@
 #if !IN_JUL19
 #include "iAsync.h"
 #endif
-#include "iModel.h"
 
 RpMorphTarget anim_coll_old_mt;
 static xModelPool* sxModelPoolList;

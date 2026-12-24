@@ -4,8 +4,6 @@
 #include "xstransvc.h"
 #include "zHashes.h"
 
-#include <rwcore.h>
-
 #define MAX_ACTION_LINES 8 // GUESSED NAME
 
 typedef struct _tagActionLine

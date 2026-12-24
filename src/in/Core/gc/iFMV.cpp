@@ -2,29 +2,20 @@
 #include "iFMV.h"
 
 #include "xCam.h"
-#include "xColor.h"
 #include "xFile.h"
 #include "xFMV.h"
 #include "xGlobals.h"
-#include "xPad.h"
 #include "xstransvc.h"
 #include "xString.h"
 #include "xSubTitles.h"
 #include "xTRC.h"
 #include "iARAMTmp.h"
 #include "iCamera.h"
-#include "iDebug.h"
-#include "iFile.h"
-#include "iPad.h"
 #include "iSystem.h"
-#include "iTime.h"
-#include "iTRC.h"
 #include "zGame.h"
 #include "zGameState.h"
 
 #include <bink.h>
-#include <rwcore.h>
-#include <dolphin.h>
 #include <cstring>
 
 #if IN_JUL19

@@ -4,8 +4,6 @@
 #include "xCutsceneMgr.h"
 #include "xModelPipe.h"
 
-#include <rpworld.h>
-
 struct zCutsceneMgr : xCutsceneMgr
 {
     bool pausedMusic;

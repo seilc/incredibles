@@ -1,23 +1,13 @@
 #include "xCommon.h"
 #include "zDestructible.h"
 
-#include "xBound.h"
-#include "xCollide.h"
 #include "xEvent.h"
 #include "xFont.h"
 #include "xGlobals.h"
-#include "xModel.h"
-#include "xModelPipe.h"
 #include "xOneLinerManager.h"
-#include "xQuickCull.h"
 #include "xRand.h"
 #include "xRumbleEmitter.h"
-#include "xScene.h"
-#include "xSndMgr.h"
 #include "xSoundFX.h"
-#include "xString.h"
-#include "xstransvc.h"
-#include "zBase.h"
 #if IN_JUL19
 #include "zBulletTime.h"
 #endif
@@ -26,15 +16,11 @@
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zGrid.h"
-#include "zHitParameters.h"
 #include "zMain.h"
 #include "zPlatform.h"
 #include "zPlayer.h"
 #include "zScene.h"
 #include "zUIIncredibles.h"
-
-#include <cmath>
-#include <string.h>
 
 namespace
 {

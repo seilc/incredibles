@@ -3,8 +3,6 @@
 
 #include "xDraw.h"
 
-#include <string.h>
-
 namespace zNPC
 {
     void oracle_idle::add_states(xAnimTable* table)

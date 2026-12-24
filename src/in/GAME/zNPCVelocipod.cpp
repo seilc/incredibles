@@ -1,29 +1,18 @@
 #include "xCommon.h"
 #include "zNPCVelocipod.h"
 
-#include "xCam.h"
-#include "xCollide.h"
 #include "xCollideSweptSphere.h"
-#include "xRand.h"
-#include "xMath.h"
 #include "xSplineAsset.h"
-#include "xstransvc.h"
 #include "xSurface.h"
-#include "zAssetTypes.h"
 #include "zBomb.h"
 #include "zDashPlayer.h"
-#include "zEvent.h"
 #include "zGlobals.h"
 #include "zHudBossMeter.h"
 #include "zIncrediBallPlayer.h"
 #include "zMain.h"
-#include "zPlayer.h"
 #include "zShrapnelAsset.h"
 #include "zSurface.h"
-#include "zSurfAsset.h"
 #include "zTurret.h"
-
-#include <string.h>
 
 namespace zNPC
 {

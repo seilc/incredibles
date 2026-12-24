@@ -1,12 +1,8 @@
 #include "xCommon.h"
 #include "iAnimSKB.h"
 
-#include "xMath.h"
-#include "iMath.h"
-
 #include "decomp.h"
 
-#include <cmath>
 #include <rtslerp.h>
 
 struct SKAKey

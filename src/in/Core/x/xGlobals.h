@@ -8,7 +8,6 @@
 #include "iSnd.h"
 #include "iTime.h"
 
-#include <rwcore.h>
 #include <rpworld.h>
 
 struct zScene;

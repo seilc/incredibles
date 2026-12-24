@@ -4,24 +4,13 @@
 #include "iAnim.h"
 #include "iAnimSKB.h"
 #include "iCamera.h"
-#include "iModel.h"
 #include "xCam.h"
-#include "xCollide.h"
 #include "xEntMotion.h"
 #include "xFX.h"
 #include "xFont.h"
 #include "xGrid.h"
-#include "xLightKit.h"
-#include "xModel.h"
-#include "xModelBucket.h"
-#include "xModelPipe.h"
 #include "xNavigationMeshAsset.h"
 #include "xRenderState.h"
-#include "xSkyDome.h"
-#include "xString.h"
-#include "xUpdateCull.h"
-#include "xstransvc.h"
-#include "xutil.h"
 #include "zCam.h"
 #include "zCollGeom.h"
 #include "zDestructible.h"
@@ -35,9 +24,6 @@
 #include "zReactiveAnimation.h"
 #include "zScene.h"
 #include "zToss.h"
-
-#include <stdlib.h>
-#include <string.h>
 
 static U32 sMgrCount;
 static zSimpleMgr* sMgrList;

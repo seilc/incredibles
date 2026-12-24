@@ -1,7 +1,6 @@
 #include "xCommon.h"
 #include "zNPCCombat.h"
 
-#include "xHierarchyBound.h"
 #include "xString.h"
 #include "xutil.h"
 #include "xstransvc.h"

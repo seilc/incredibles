@@ -1,10 +1,8 @@
 #include "xCommon.h"
 #include "zNPCNavigation.h"
 
-#include "xMath.h"
 #include "xMovePoint.h"
 #include "xRand.h"
-#include "xstransvc.h"
 #include "zEvent.h"
 #include "zNPCCommon.h"
 

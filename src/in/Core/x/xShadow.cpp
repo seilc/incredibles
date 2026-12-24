@@ -1,33 +1,21 @@
 #include "xCommon.h"
 #include "xShadow.h"
 
-#include "xClumpColl.h"
 #include "xCollide.h"
 #include "xCam.h"
 #include "xCollideSweptSphere.h"
 #include "xDebugTweak.h"
-#include "xEnv.h"
 #include "xEnt.h"
 #include "xGlobals.h"
 #include "xGrid.h"
-#include "xJSP.h"
-#include "xMath.h"
 #include "xIM.h"
-#include "xLightKit.h"
-#include "xModel.h"
 #include "xRenderBuffer.h"
-#include "xShadowSimple.h"
-#include "zBase.h"
 #include "zEnt.h"
 #include "zGrid.h"
 #include "iCamera.h"
-#include "iModel.h"
 #include "zScene.h"
 
 #include "decomp.h"
-
-#include <stdlib.h>
-#include <string.h>
 
 xTWEAKABLE F32 SHADOW_BIAS_AMT = 0.008f;
 xTWEAKABLE F32 SHADOW_MINNORMY = 0.0871557f;

@@ -1,11 +1,8 @@
 #ifndef ZCOMBATLASER_H
 #define ZCOMBATLASER_H
 
-#include "iSnd.h"
 #include "xCollide.h"
-#include "xColor.h"
 #include "xDecal.h"
-#include "xVec3.h"
 #include "zLightWeight.h"
 
 struct xBase;

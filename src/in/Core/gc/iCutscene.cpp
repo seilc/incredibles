@@ -4,10 +4,6 @@
 #include "xCutscene.h"
 #include "xstransvc.h"
 #include "xSndMgr.h"
-#include "iFile.h"
-#include "iModel.h"
-
-#include <string.h>
 
 U32 read_sizzze;
 

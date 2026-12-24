@@ -1,14 +1,11 @@
 #include "xCommon.h"
 #include "iEnv.h"
 
-#include "xClumpColl.h"
 #include "xModel.h"
 #include "xRenderState.h"
 #include "zJSPExtraData.h"
 #include "zMain.h"
 #include "iCamera.h"
-#include "iMath3.h"
-#include "iModel.h"
 
 static S32 sBeginDrawFX;
 static RpWorld* sPipeWorld;

@@ -3,8 +3,6 @@
 
 #include "water/fxmain.h"
 
-#include <rpworld.h>
-
 extern S32 gGCwaterDisable;
 extern RpLight* iWaterDirectionalLight;
 extern FxParam* iWaterEMBM;

@@ -1,15 +1,11 @@
 #include "xCommon.h"
 #include "zTextBox.h"
 
-#include "xstransvc.h"
 #include "xTextAsset.h"
 #include "xutil.h"
 #include "zBase.h"
 #include "zEvent.h"
 #include "zMain.h"
-
-#include <rwcore.h>
-#include <string.h>
 
 namespace {
 

@@ -2,14 +2,11 @@
 #include "zCombat.h"
 
 #include "xCollideSweptSphere.h"
-#include "xEnt.h"
 #include "xFX.h"
 #include "xGrid.h"
-#include "xRumbleEmitter.h"
 #include "xRumbleManager.h"
 #include "xSndMgr.h"
 #include "xSurface.h"
-#include "xstransvc.h"
 #include "zEvent.h"
 #if !IN_JUL19
 #include "zBulletTime.h"
@@ -20,8 +17,6 @@
 #include "zCommonPlayer.h"
 #include "zDestructible.h"
 #include "zEntButton.h"
-#include "zEntSimpleObj.h"
-#include "zGlobals.h"
 #include "zGrid.h"
 #include "zMain.h"
 #include "zNPCBossOmnidroid.h"

@@ -4,8 +4,6 @@
 #include "zPlayer.h"
 #include "zBehavior.h"
 #include "zIncrediBallCam.h"
-#include "xModelBlur.h"
-#include "xSnd.h"
 
 struct zParEmitter;
 struct zSurfAssetIN;

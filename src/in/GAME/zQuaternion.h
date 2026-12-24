@@ -3,8 +3,6 @@
 
 #include "xVec3.h"
 
-#include <cmath>
-
 class zQuat
 {
 public:

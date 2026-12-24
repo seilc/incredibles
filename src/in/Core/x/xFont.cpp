@@ -2,25 +2,16 @@
 #include "xFont.h"
 
 #include "xDebugTweak.h"
-#include "xMath.h"
 #include "xModel.h"
-#include "xModelBucket.h"
 #include "xstransvc.h"
 #include "xCounter.h"
 #include "xTextAsset.h"
 #include "xTimer.h"
-#include "xutil.h"
 #include "zGame.h"
 #include "zGlobals.h"
 #include "zScene.h"
-#include "iTime.h"
 
 #include "decomp.h"
-
-#include <rwcore.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
 // GUESSED NAMES
 #define CHARS_PER_CODEPAGE ((U32)144)

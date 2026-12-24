@@ -1,10 +1,6 @@
 #include "xCommon.h"
 #include "xString.h"
 
-#include "xMath.h"
-
-#include <stdlib.h>
-
 #define CHAR_MAP_SIZE 32 // GUESSED NAME
 
 U32 xStrHash(const char* str)

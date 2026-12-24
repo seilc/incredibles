@@ -5,7 +5,6 @@
 #include "xMath3.h"
 #include "xMath2.h"
 
-#include <rwcore.h>
 #include <rpworld.h>
 
 class xFXCameraTexture

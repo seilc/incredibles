@@ -4,8 +4,6 @@
 #include "xEnt.h"
 #include "xFactory.h"
 
-#include <stdio.h>
-
 struct xModelAssetInfo;
 struct xModelAssetParam;
 struct xMovePoint;

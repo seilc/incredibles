@@ -2,9 +2,6 @@
 #define ZNPCSMOKE_H
 
 #include "zNPCCommon.h"
-#include "xColor.h"
-#include "xPtankPool.h"
-#include "xVec3.h"
 
 class zNPCSmokeSystem
 {

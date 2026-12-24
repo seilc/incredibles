@@ -9,30 +9,17 @@
 #include "zCheat.h"
 #include "zMain.h"
 #include "zFXFireTrail.h"
-#include "xShadowSimple.h"
-#include "xstransvc.h"
 #include "zScene.h"
-#include "xMath.h"
 #include "zHashes.h"
 #include "zDashPlayer.h"
 #include "zHud.h"
 #include "zHudIncredimeter.h"
 #include "zHudBossMeter.h"
 #include "zHudFamilyMeter.h"
-#include "zCombat.h"
-#include "zUIIncredibles.h"
 #include "xJaw.h"
-#include "xString.h"
-#include "iModel.h"
-#include "xutil.h"
-#include "xLightKit.h"
 #include "zEntTrigger.h"
 #include "zTransient.h"
-#include "xCollide.h"
-#include "xBound.h"
-#include "xPad.h"
 #include "zCam.h"
-#include "zCamPlayer.h"
 #include "iDraw.h"
 #include "xScrFx.h"
 #include "zGameState.h"
@@ -44,7 +31,6 @@
 #include "zReactiveAnimation.h"
 #include "xModelAsset.h"
 #include "xCollideSweptSphere.h"
-#include "zBehavior.h"
 #include "xMemory.h"
 #include "zGrid.h"
 #if IN_JUL19
@@ -52,8 +38,6 @@
 #else
 #include "xSpacePartitionTree.h"
 #endif
-
-#include <stdio.h>
 
 #define MAX_COLLISION_DEPTH 8 // GUESSED NAME
 

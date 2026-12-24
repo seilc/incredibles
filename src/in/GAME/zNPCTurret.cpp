@@ -5,9 +5,6 @@
 #include "xSpacePartitionTree.h"
 #include "zEvent.h"
 #include "zGlobals.h"
-#include "zScene.h"
-
-#include <string.h>
 
 namespace zNPC
 {

@@ -6,13 +6,9 @@
 #include "xDebugTweak.h"
 #endif
 #include "xFont.h"
-#include "xRegionSupport.h"
-#include "xstransvc.h"
 #include "xTextAsset.h"
 #include "zEvent.h"
 #include "zGlobals.h"
-
-#include <new>
 
 namespace
 {

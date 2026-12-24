@@ -2,15 +2,9 @@
 #include "zCineFXIN.h"
 
 #include "iAnim.h"
-#include "xModel.h"
-#include "xModelBlur.h"
-#include "xModelBucket.h"
-#include "xString.h"
-#include "xstransvc.h"
 #include "zCineFX.h"
 #include "zCineFXShared.h"
 #include "zCutsceneMgr.h"
-#include "zExplosion.h"
 #include "zFrozoneIce.h"
 #include "zGlobals.h"
 #include "zHashes.h"
@@ -19,10 +13,7 @@
 #include "zNPCBotLeap.h"
 #include "zParticleFXCommon.h"
 #include "zParticleSystemHelper.h"
-#include "zPlayer.h"
 #include "zRenderState.h"
-#include "zRocket.h"
-#include "zScene.h"
 #include "zShrapnel.h"
 
 struct dust_settings

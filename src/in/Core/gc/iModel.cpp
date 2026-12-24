@@ -2,7 +2,6 @@
 #include "iModel.h"
 
 #include "xModel.h"
-#include "xVec3.h"
 #include "xGlobals.h"
 #include "iAnim.h"
 #include "iCamera.h"
@@ -12,7 +11,6 @@
 #include <rpmatfx.h>
 #include <rpusrdat.h>
 #include <rtskinsp.h>
-#include <string.h>
 
 #define HANIMMATRIXSTACKHEIGHT 32
 #if IN_JUL19

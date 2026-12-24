@@ -2,12 +2,9 @@
 #include "zUI.h"
 
 #include "xFont.h"
-#include "xMath.h"
 #include "xMemory.h"
 #include "xPad.h"
 #include "xTRC.h"
-#include "xstransvc.h"
-#include "zBase.h"
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zScene.h"

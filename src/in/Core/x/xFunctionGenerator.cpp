@@ -3,8 +3,6 @@
 
 #include "zEvent.h"
 
-#include <new>
-
 namespace
 {
     void FunctionGeneratorEventWrapper(xBase* from, xBase* to, U32 toEvent,

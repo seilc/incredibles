@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "zHudTextureFlasher.h"
 
-#include "xMath.h"
-
 namespace zHud
 {
     void TextureFlasher::setup(xhud::image_widget* pImageWidget, U32 uLayer, F32 onTime,

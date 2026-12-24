@@ -2,11 +2,8 @@
 #include "xOneLinerPlayer.h"
 
 #include "xOneLinerManager.h"
-#include "xMath.h"
 #include "xRand.h"
 #include "iTime.h"
-
-#include <string.h>
 
 #define MAX_TRACKED 10 // GUESSED NAME
 

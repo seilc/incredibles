@@ -4,21 +4,17 @@
 #include "xModel.h"
 #include "xGlobals.h"
 #include "xCam.h"
-#include "xMath.h"
 #include "xEnt.h"
 #include "xRenderState.h"
 #include "xFXHighDynamicRange.h"
 #include "xutil.h"
-#include "iModel.h"
 #include "iCamera.h"
-#include "iDraw.h"
 #if !IN_JUL19
 #include "iAsync.h"
 #endif
 
 #include <rpmatfx.h>
 #include <rpskin.h>
-#include <stdlib.h>
 
 struct xModelAlphaBucket
 {

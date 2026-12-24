@@ -1,10 +1,6 @@
 #include "xCommon.h"
 #include "zNPCBotLob.h"
 
-#include "xMath.h"
-#include "xRand.h"
-#include "xString.h"
-#include "xstransvc.h"
 #include "zBomb.h"
 #include "xGlobals.h"
 #include "zMain.h"

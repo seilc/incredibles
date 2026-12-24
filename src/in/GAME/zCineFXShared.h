@@ -3,7 +3,6 @@
 
 #include "xVec3.h"
 
-#include <rwcore.h>
 #include <rpworld.h>
 
 struct zCutsceneMgr;

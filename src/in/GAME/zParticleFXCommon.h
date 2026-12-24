@@ -1,9 +1,7 @@
 #ifndef ZPARTICLEFXCOMMON_H
 #define ZPARTICLEFXCOMMON_H
 
-#include "xMath.h"
 #include "xMath2.h"
-#include "xMath3.h"
 #include "xPtankPool.h"
 #include "xRand.h"
 

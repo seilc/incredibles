@@ -1,26 +1,18 @@
 #include "xCommon.h"
 #include "xCollideSweptSphere.h"
 
-#include "xClumpColl.h"
-#include "xCollide.h"
 #if IN_JUL19
 #include "xCollideCache.h"
 #endif
 #include "xCollideFast.h"
 #include "xCollideSphereBox.h"
-#include "xCollideSpherePolygon.h"
 #include "xCollideSpherePolygonUnprocessed.h"
-#include "xEnv.h"
-#include "xScene.h"
-#include "zEntSimpleObj.h"
 #include "zGrid.h"
 #include "zReactiveAnimation.h"
 
 #if IN_JUL19
 #include "decomp.h"
 #endif
-
-#include <rpcollis.h>
 
 struct zSweptSphereGlobals
 {

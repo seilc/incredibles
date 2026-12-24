@@ -6,13 +6,8 @@
 #include "zCombatSystem.h"
 #include "zDuplicator.h"
 #include "zEvent.h"
-#include "zGlobals.h"
 #include "zLight.h"
-#include "zScene.h"
-#include "xHierarchyBound.h"
-#include "xRand.h"
 #include "xShadow.h"
-#include "xSndMgr.h"
 #include "iDraw.h"
 
 namespace {

@@ -2,7 +2,6 @@
 #define ZNPCMELEE_H
 
 #include "zNPCCommon.h"
-#include "zNPCBehavior.h"
 
 struct zShrapnelAsset;
 struct xFXRibbon;

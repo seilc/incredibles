@@ -5,8 +5,6 @@
 #include "xEnv.h"
 #include "xVolume.h"
 
-#include <string.h>
-
 void xPartitionReset()
 {
 }

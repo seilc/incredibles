@@ -8,9 +8,6 @@
 #include "iAsync.h"
 #endif
 
-#include <stdio.h>
-#include <string.h>
-
 enum
 {
     // GUESSED NAMES, except rwID_HI_JSPINFO

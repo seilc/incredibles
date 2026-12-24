@@ -1,8 +1,6 @@
 #include "xCommon.h"
 #include "xClumpColl.h"
 
-#include "xMath.h"
-
 #include <rtintsec.h>
 
 U8 xClumpColl_FilterFlags = 0x4;

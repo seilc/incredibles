@@ -9,8 +9,6 @@
 #include "zHashes.h"
 #include "zRenderState.h"
 
-#include <string.h>
-
 namespace {
     namespace tweak {
         xTWEAKABLE S32 mesh_rows = 15;

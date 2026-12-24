@@ -1,27 +1,16 @@
 #include "xCommon.h"
 #include "zFlameThrower.h"
 
-#include "xBound.h"
 #include "xCam.h"
 #include "xCollide.h"
-#include "xDebugTweak.h"
 #include "xDraw.h"
-#include "xMath.h"
-#include "xPtankPool.h"
-#include "xRand.h"
-#include "xScene.h"
-#include "xString.h"
-#include "xstransvc.h"
 #include "zBomb.h"
 #include "zCam.h"
-#include "zCombat.h"
 #include "zEvent.h"
 #include "zFXFireTrail.h"
 #include "zGlobals.h"
 #include "zMain.h"
 #include "zPlayer.h"
-
-#include <stdio.h>
 
 #if IN_JUL19
 #define FLAMETHROWER_MAX_ACTIVE 10 // GUESSED NAME

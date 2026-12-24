@@ -4,8 +4,6 @@
 #include "xString.h"
 #include "xRand.h"
 
-#include <string.h>
-
 U32 ErrorCB(xAnimTransition*, xAnimSingle*, void*)
 {
     return 0;

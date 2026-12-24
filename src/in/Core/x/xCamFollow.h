@@ -2,7 +2,6 @@
 #define XCAMFOLLOW_H
 
 #include "xCam.h"
-#include "xMath2.h"
 
 struct xCamFollow : xCam
 {

@@ -4,7 +4,6 @@
 #if !IN_JUL19
 #include "containers.h"
 #endif
-#include "xDebugTweak.h"
 #include "xEnt.h"
 #include "xGlobals.h"
 #include "xRand.h"
@@ -13,7 +12,6 @@
 #endif
 #include "xstransvc.h"
 #include "xutil.h"
-#include "zBase.h"
 #if !IN_JUL19
 #include "zBulletTime.h"
 #include "zCutsceneMgr.h"
@@ -25,7 +23,6 @@
 #if !IN_JUL19
 #include <fmodgc.h>
 #endif
-#include <string.h>
 
 #define XSND_DEFAULT_PRIORITY ((U8)128) // GUESSED NAME
 

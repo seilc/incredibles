@@ -1,7 +1,6 @@
 #ifndef ZGRASS_H
 #define ZGRASS_H
 
-#include "iMath.h"
 #include "xBase.h"
 #include "xColor.h"
 #include "xDynAsset.h"

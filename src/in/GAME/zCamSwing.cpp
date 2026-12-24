@@ -1,10 +1,7 @@
 #include "xCommon.h"
 #include "zCamSwing.h"
 
-#include "xEnt.h"
 #include "xGlobals.h"
-#include "xMath.h"
-#include "xModel.h"
 #include "zMain.h"
 #include "zPlayer.h"
 

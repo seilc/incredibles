@@ -7,8 +7,6 @@
 #include "xstransvc.h"
 #include "xString.h"
 
-#include <string.h>
-
 inline void xIm3DHelperSetVertex(RwIm3DVertex& vert, const xVec3& pos, F32 u, F32 v, xColor color)
 {
     RwIm3DVertexSetPos(&vert, pos.x, pos.y, pos.z);

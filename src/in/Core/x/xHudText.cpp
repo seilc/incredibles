@@ -9,8 +9,6 @@
 
 #include "decomp.h"
 
-#include <string.h>
-
 namespace xhud {
 
 void text_widget::load(xBase& data, xDynAsset& asset, size_t asset_size)

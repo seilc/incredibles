@@ -1,19 +1,14 @@
 #include "xCommon.h"
 #include "zBulletTime.h"
 
-#include "xBase.h"
 #include "xCam.h"
 #include "xEnt.h"
 #include "xRand.h"
 #include "xScrFx.h"
-#include "xutil.h"
-#include "xVec3.h"
 #include "zBulletTimeAsset.h"
 #include "zCam.h"
 #include "zGlobals.h"
 #include "zMain.h"
-#include "zPlayer.h"
-#include "zScene.h"
 
 #define MAX_SNAPSHOTS 12 // GUESSED NAME
 

@@ -1,8 +1,6 @@
 #ifndef ZNPCCAR_H
 #define ZNPCCAR_H
 
-#include "zNPCCommon.h"
-#include "zNPCBehavior.h"
 #include "zNPCVelocipod.h"
 
 #if IN_JUL19

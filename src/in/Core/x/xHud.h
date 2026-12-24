@@ -5,9 +5,6 @@
 #include "xFont.h"
 #include "xDynAsset.h"
 #include "xModel.h"
-#include "xColor.h"
-
-#include <stddef.h>
 
 namespace xhud {
 

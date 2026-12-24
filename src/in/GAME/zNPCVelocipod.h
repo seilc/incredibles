@@ -1,13 +1,8 @@
 #ifndef ZNPCVELOCIPOD_H
 #define ZNPCVELOCIPOD_H
 
-#include "zNPCCommon.h"
-#include "zNPCBehaviorFX.h"
 #include "zNPCBotLeap.h"
 #include "zNPCFriendly.h"
-#include "zNPCSmoke.h"
-#include "xSndMgr.h"
-#include "xString.h"
 #include "zAssetTypes.h"
 
 namespace zNPC

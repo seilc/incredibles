@@ -2,7 +2,6 @@
 #define XSOUNDFXASSET_H
 
 #include "xBaseAsset.h"
-#include "xVec3.h"
 #include "xSnd.h"
 
 struct xSoundFXAsset : xBaseAsset

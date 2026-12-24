@@ -4,14 +4,10 @@
 #include "xCam.h"
 #include "xIm3DHelper.h"
 #include "xOneLinerManager.h"
-#include "xSndMgr.h"
-#include "xstransvc.h"
-#include "xString.h"
 #include "zEvent.h"
 #include "zGlobals.h"
 #include "zMain.h"
 #include "zNPCShooter.h"
-#include "zScene.h"
 #include "zUIIncredibles.h"
 
 namespace

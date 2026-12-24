@@ -3,7 +3,6 @@
 
 #include "xEnt.h"
 #include "xGroup.h"
-#include "zBase.h"
 #include "zEvent.h"
 #include "zScene.h"
 

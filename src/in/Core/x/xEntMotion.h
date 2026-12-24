@@ -3,7 +3,6 @@
 
 #include "xBound.h"
 #include "xEntMotionAsset.h"
-#include "xMath3.h"
 
 struct xEnt;
 struct xEntFrame;
