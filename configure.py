@@ -619,7 +619,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xFactory.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xFFX.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xFMV.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/Core/x/xFog.cpp"),
+            GameObject(Matching, "in/Core/x/xFog.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xFont.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xFX.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xGrid.cpp"),

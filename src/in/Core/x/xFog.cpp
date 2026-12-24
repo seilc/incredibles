@@ -16,9 +16,9 @@ void xFogInit(void* b, void* tasset)
 
 void xFogInit(xBase* b, xFogAsset* tasset)
 {
-    xFog* t = (xFog*)b;
-
     xBaseInit(b, tasset);
+
+    xFog* t = (xFog*)b;
 
     t->eventFunc = xFogEventCB;
     t->tasset = tasset;
@@ -65,9 +65,7 @@ void xFogEventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
         fog.bgcolor.blue = t->tasset->bkgndColor[2];
         fog.bgcolor.alpha = t->tasset->bkgndColor[3];
         fog.table = NULL;
-
         iCameraSetFogParams(&fog, t->tasset->transitionTime);
-
         break;
     }
     case eEventOff:
