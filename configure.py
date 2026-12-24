@@ -790,7 +790,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/GAME/zSurface.cpp"),
             GameObject(Matching, "in/GAME/zSymbol.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zTalkBox.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/GAME/zTaskBox.cpp"),
+            GameObject(Matching, "in/GAME/zTaskBox.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zTextBox.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zTrainCar.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zTrainPath.cpp"),

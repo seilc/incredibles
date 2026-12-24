@@ -62,7 +62,7 @@ void ztaskbox::load(const asset_type& a)
     baseType = eBaseTypeTaskBox;
     asset = &a;
     eventFunc = cb_dispatch;
-    if (linkCount) link = (xLinkAsset*)(&a + 1);
+    if (linkCount > 0) link = (xLinkAsset*)(&a + 1);
     state = STATE_INVALID;
     if (a.enable) {
         flag.enabled = 1;
@@ -163,16 +163,16 @@ void ztaskbox::initiate()
 
 void ztaskbox::succeed()
 {
-    if (state == STATE_BEGIN || state == STATE_DESCRIPTION ||
-        state == STATE_REMINDER)
-        set_state(STATE_SUCCESS);
+    if (state != STATE_BEGIN && state != STATE_DESCRIPTION && state != STATE_REMINDER) return;
+
+    set_state(STATE_SUCCESS);
 }
 
 void ztaskbox::fail()
 {
-    if (state == STATE_BEGIN || state == STATE_DESCRIPTION ||
-        state == STATE_REMINDER)
-        set_state(STATE_FAILURE);
+    if (state != STATE_BEGIN && state != STATE_DESCRIPTION && state != STATE_REMINDER) return;
+
+    set_state(STATE_FAILURE);
 }
 
 void ztaskbox::complete()
@@ -313,4 +313,5 @@ void ztaskbox::cb_dispatch(xBase*, xBase* to, U32 event, const F32*, xBase*, U32
     case eEventTaskBox_OnComplete:
         break;
     }
+    return;
 }
