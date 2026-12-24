@@ -59,7 +59,9 @@ namespace zHud
         F32 m_countdown_fade_time;
         F32 m_countdown_total_time;
         xColor m_countdown_color;
+#if !IN_AUG05 && !IN_AUG10
         F32 m_last_time; // GUESSED NAME
+#endif
         U8 m_flashing_red;
         bool m_flashing;
 #endif
@@ -77,8 +79,13 @@ namespace zHud
         void setup();
 #if !IN_JUL19
         void setCheckpoint();
+#if IN_AUG05 || IN_AUG10
+        void setCountdownFlashing(bool bOn);
+        void setCountdownFlashingRed(bool bOn);
+#else
         void setCountdownFlashing(F32 fTime);
         void setCountdownFlashingRed(F32 fTime);
+#endif
 #endif
         void destroy();
         void update(F32 dt);

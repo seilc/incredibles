@@ -32,7 +32,9 @@ namespace zHud
         m_countdown_fade_time = 0.5f;
         m_countdown_total_time = 0.0f;
         m_countdown_color = g_CLEAR;
+#if !IN_AUG05 && !IN_AUG10
         m_last_time = 0.0f;
+#endif
 #endif
 
         m_IconPos[PROGRESS].fMin = 0.0f;
@@ -243,6 +245,39 @@ namespace zHud
                                                      xhud::scale_text_motive_reset));
     }
 
+#if IN_AUG05 || IN_AUG10
+    inline void DashMeter::setCountdownFlashing(bool bOn)
+    {
+        if (m_flashing != bOn) {
+            m_pCountDownWidget->clear_motives();
+
+            if (bOn) {
+                m_pCountDownWidget->add_motive(xhud::motive(&m_pCountDownWidget->tb.font.color, m_countdown_on_time,
+                                                            m_countdown_total_time, m_countdown_fade_time,
+                                                            m_countdown_color, m_pCountDownWidget->tb.font.color,
+                                                            xhud::blink_text_motive_update,
+                                                            xhud::blink_text_motive_reset));
+            }
+            m_flashing = bOn;
+        }
+    }
+
+    void DashMeter::setCountdownFlashingRed(bool bOn)
+    {
+        if (m_flashing_red != bOn) {
+            m_pCountDownWidget->clear_motives();
+
+            if (bOn) {
+                m_pCountDownWidget->add_motive(xhud::motive(&m_pCountDownWidget->tb.font.color, m_countdown_red_on_time,
+                                                            m_countdown_red_total_time, m_countdown_red_fade_time,
+                                                            m_countdown_red_color, m_pCountDownWidget->tb.font.color,
+                                                            xhud::blink_text_motive_update,
+                                                            xhud::blink_text_motive_reset));
+            }
+            m_flashing_red = bOn;
+        }
+    }
+#else
     void DashMeter::setCountdownFlashing(F32 fTime)
     {
         m_pCountDownWidget->clear_motives();
@@ -260,6 +295,7 @@ namespace zHud
                                                     m_pCountDownWidget->tb.font.color, true,
                                                     xhud::blink_text_motive_update, xhud::blink_text_motive_reset));
     }
+#endif
 #endif
 
     void DashMeter::destroy()
@@ -285,6 +321,17 @@ namespace zHud
 #if !IN_JUL19
         m_pImageWidget->set_layer_offset(CHECKPOINT_PREV, 0.0f, m_IconPos[CHECKPOINT_PREV].fCur);
 
+#if IN_AUG05 || IN_AUG10
+        setCountdownFlashing(globals.player.ControlOnTime > m_countdown_flash_start_time &&
+                             globals.player.ControlOnTime < m_countdown_flash_stop_time);
+
+        if (globals.player.ControlOnTime > m_mission_text_start_time &&
+            globals.player.ControlOnTime < m_mission_text_stop_time) {
+            m_pMissionTextWidget->enable();
+        } else {
+            m_pMissionTextWidget->disable();
+        }
+#else
         if (m_last_time < m_countdown_flash_start_time &&
             globals.player.ControlOnTime > m_countdown_flash_start_time) {
             setCountdownFlashing(m_countdown_flash_stop_time);
@@ -307,6 +354,7 @@ namespace zHud
         } else {
             m_pMissionTextWidget->disable();
         }
+#endif
 #endif
     }
 

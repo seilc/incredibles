@@ -104,6 +104,52 @@ struct motive
         , inverse(c.inverse)
     {}
 #else
+#if IN_AUG05 || IN_AUG10
+    union
+    {
+        F32* value;
+        xColor* value_color;
+    };
+    union
+    {
+        F32 delta;
+        F32 on_time;
+    };
+    union
+    {
+        F32 max_offset;
+        F32 total_time;
+        F32 begin_scale;
+    };
+    union
+    {
+        F32 accel;
+        F32 fade_time;
+        F32 final_scale;
+    };
+    union
+    {
+        void* context;
+        xColor on_color;
+        F32 begin_alpha;
+    };
+    union
+    {
+        F32 period;
+        xColor off_color;
+        F32 end_alpha;
+    };
+    union
+    {
+        F32 elapsed;
+        F32 orig_width;
+    };
+    union
+    {
+        F32 offset;
+        F32 current_scale;
+    };
+#else
     union
     {
         F32* value;
@@ -149,13 +195,16 @@ struct motive
         F32 current_scale;
         F32 current_blink_time;
     };
+#endif
     motive_update_callback fp_update;
     motive_finish_callback fp_finish;
     union
     {
         F32 start_delta;
         F32 orig_height;
+#if !IN_AUG05 && !IN_AUG10
         F32 period_blink_time;
+#endif
     };
     bool hold;
     bool inverse;
@@ -209,6 +258,24 @@ struct motive
         , inverse(false)
     {}
 
+#if IN_AUG05 || IN_AUG10
+    motive(xColor* value_color, F32 on_time, F32 total_time, F32 fade_time, xColor on_color, xColor off_color,
+           motive_update_callback fp_update, motive_finish_callback finish)
+        : value_color(value_color)
+        , on_time(on_time)
+        , total_time(total_time)
+        , fade_time(fade_time)
+        , on_color(on_color)
+        , off_color(off_color)
+        , elapsed(0.0f)
+        , offset(0.0f)
+        , fp_update(fp_update)
+        , fp_finish(finish)
+        , start_delta(0.0f)
+        , hold(false)
+        , inverse(false)
+    {}
+#else
     motive(F32 time_to_blink, F32 start_blink_period, F32 end_blink_period, F32 fade_blink_time,
            xColor on_blink_color, xColor off_blink_color, bool _hold, motive_update_callback fp_update,
            motive_finish_callback finish)
@@ -226,6 +293,7 @@ struct motive
         , hold(_hold)
         , inverse(false)
     {}
+#endif
 #endif
 
     bool update(widget& w, F32 dt)

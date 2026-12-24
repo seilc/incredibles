@@ -213,13 +213,40 @@ bool blink_text_motive_reset(widget& w, motive& m)
 {
     text_widget& textWid = (text_widget&)w;
 
+#if IN_AUG05 || IN_AUG10
+    textWid.tb.font.color = m.off_color;
+#else
     textWid.tb.font.color = m.off_blink_color;
+#endif
     textWid.tb.font.shadowColor.a = textWid.tb.font.color.a;
     return false;
 }
 
 bool blink_text_motive_update(widget& w, motive& m, F32 dt)
 {
+#if IN_AUG05 || IN_AUG10
+    m.offset += dt;
+
+    if (m.offset > m.total_time) {
+        m.offset = 0.0f;
+    }
+    if (m.offset > m.on_time + m.fade_time) {
+        *m.value_color = m.off_color;
+    } else {
+        if (m.offset > m.on_time) {
+            F32 fPot = (m.offset - m.on_time) / m.fade_time;
+            m.value_color->a = (U8)(0.5f + (fPot * m.off_color.a + (1.0f - fPot) * m.on_color.a));
+            m.value_color->r = (U8)(0.5f + (fPot * m.off_color.r + (1.0f - fPot) * m.on_color.r));
+            m.value_color->g = (U8)(0.5f + (fPot * m.off_color.g + (1.0f - fPot) * m.on_color.g));
+            m.value_color->b = (U8)(0.5f + (fPot * m.off_color.b + (1.0f - fPot) * m.on_color.b));
+        } else {
+            *m.value_color = m.on_color;
+        }
+    }
+
+    text_widget& textWid = (text_widget&)w;
+    textWid.tb.font.shadowColor.a = textWid.tb.font.color.a;
+#else
     xColor curr_color;
 
     if (m.current_blink_time > m.time_to_blink && !m.hold) {
@@ -257,6 +284,7 @@ bool blink_text_motive_update(widget& w, motive& m, F32 dt)
     text_widget& textWid = (text_widget&)w;
     textWid.tb.font.color = curr_color;
     textWid.tb.font.shadowColor.a = curr_color.a;
+#endif
     return true;
 }
 #endif
