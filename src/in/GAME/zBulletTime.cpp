@@ -158,10 +158,12 @@ F32 CONST_DEG_TO_RAD = (22.0f / 7.0f) / 180.0f;
 zCameraType zCAMERA_TYPE;
 F32 zSNAPSHOT_TIMER = 0.8f;
 bool bt_was_active = true;
+bool force_mode;
 } // namespace
 
 bool zBULLET_TIME_CAMERA = true;
 bool zBULLET_TIME = true;
+bool zSTATIC_CAMERA_ACTIVE;
 zBulletTimeObject btObj;
 zBulletTimeCamera* btCam;
 zSnapshots snapshotObj;
