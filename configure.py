@@ -680,7 +680,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xSurface.cpp"),
             GameObject(Matching, "in/Core/x/xTextAsset.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xTextureManager.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/Core/x/xTimer.cpp"),
+            GameObject(Matching, "in/Core/x/xTimer.cpp"),
             GameObject(Matching, "in/Core/x/xTransient.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xTRC.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xUpdateCull.cpp"),

@@ -59,9 +59,9 @@ static S32 xTimer_ObjIDIsPauseTimer(U32 id)
 
 void xTimerInit(xBase* b, xTimerAsset* tasset)
 {
-    xTimer* t = (xTimer*)b;
+    xBaseInit(b, tasset);
 
-    xBaseInit(t, tasset);
+    xTimer* t = (xTimer*)b;
 
     t->eventFunc = xTimerEventCB;
     t->tasset = tasset;
@@ -108,38 +108,27 @@ void xTimerEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*, U
 
     switch (toEvent) {
     case eEventRun:
-    {
         t->state = 1;
         break;
-    }
     case eEventStop:
-    {
         if (t->state == 1)
             t->state = 0;
 
         break;
-    }
     case eEventReset:
-    {
         xTimerReset(t);
         break;
-    }
     case eEventExpired:
-    {
         t->state = 0;
         break;
-    }
     case eEventTimerSet:
-    {
         t->secondsLeft = toParam[0];
         break;
-    }
     case eEventTimerAdd:
-    {
         t->secondsLeft += toParam[0];
         break;
     }
-    }
+    return;
 }
 
 void xTimerUpdate(xBase* to, xScene*, F32 dt)
@@ -147,11 +136,14 @@ void xTimerUpdate(xBase* to, xScene*, F32 dt)
     xTimer* t = (xTimer*)to;
 
     if (t->state == 1) {
-        if (!(t->flags & 0x1) || !globals.player.ControlOff || !ztalkbox::get_active()) {
-            t->secondsLeft -= dt;
-
-            if (t->secondsLeft <= 0.0f)
-                zEntEvent(t, t, eEventExpired);
+        if (t->flags & 0x1) {
+            if (globals.player.ControlOff && ztalkbox::get_active()) {
+                return;
+            }
         }
+
+        t->secondsLeft -= dt;
+        if (t->secondsLeft <= 0.0f)
+            zEntEvent(t, t, eEventExpired);
     }
 }
