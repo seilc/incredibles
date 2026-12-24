@@ -29,7 +29,6 @@ void Init(Screen* scr)
 void Allocate()
 {
     cam = iCameraCreate(FB_XRES, FB_YRES);
-
     light = RpLightCreate(rpLIGHTPOINT);
     frame = RwFrameCreate();
     RwBBox tmpbbox = { { 10.0f, 10.0f, 10.0f }, { -10.0f, -10.0f, -10.0f } };
@@ -45,10 +44,8 @@ void Allocate()
 
     RpWorldAddCamera(world, cam);
 
-    if (screen) {
+    if (screen)
         screen->Init();
-    }
-
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     zUIMgrEnableHDR(false);
 #endif
@@ -88,20 +85,17 @@ void* RenderThread(void*)
     iTime lastTime = iTimeGet();
 
     globals.inLoadingScreen = true;
-
     for (; !iAsyncIsDone();) {
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         bool diskError = false;
 #endif
-
         iAsyncBeginUpdate();
 
         {
             iTime curTime = iTimeGet();
             F32 dt = iTimeDiffSec(lastTime, curTime);
-            if (dt == 0.0f) {
+            if (dt == 0.0f)
                 dt = 0.0001f;
-            }
             lastTime = curTime;
 
             RwRGBA bg = { 0, 0, 0, 0 };
@@ -127,7 +121,6 @@ void* RenderThread(void*)
                     iAsyncSuspend();
                 }
 #endif
-
                 VIWaitForRetrace();
                 continue;
             }
