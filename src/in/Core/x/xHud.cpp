@@ -106,11 +106,14 @@ void render()
         widget::render_all();
 }
 
+struct motive_node
+{
+    motive m;
+    motive_node* next;
+};
+
 widget::widget(const asset& a)
-    : a(&a)
-    , _motive_top(NULL)
-    , _motive_temp(NULL)
-    , _motive_temp_tail(NULL)
+    : a(&a), _motive_top(NULL), _motive_temp(NULL), _motive_temp_tail(NULL)
 {
     flag.visible = true;
     flag.enabled = false;
@@ -122,12 +125,6 @@ widget::widget(const asset& a)
     rc.r = rc.g = rc.b = rc.a = 1.0f;
     start_rc = rc;
 }
-
-struct motive_node
-{
-    motive m;
-    motive_node* next;
-};
 
 void widget::init_base(xBase& data, const xBaseAsset& asset, size_t chunk_size)
 {
@@ -164,7 +161,7 @@ void widget::updater(F32 dt)
         }
         it = *itp;
     }
-    if (_motive_temp) {
+    if (_motive_temp != NULL) {
         *_motive_temp_tail = _motive_top;
         _motive_top = _motive_temp;
         _motive_temp = NULL;
@@ -403,7 +400,7 @@ void widget::add_motive(const motive& m)
         n->next = _motive_top;
         _motive_top = n;
     } else {
-        if (!_motive_temp) _motive_temp_tail = &n->next;
+        if (_motive_temp == NULL) _motive_temp_tail = &n->next;
         n->next = _motive_temp;
         _motive_temp = n;
     }
@@ -431,19 +428,18 @@ void widget::clear_motives(motive_update_callback fp_update, void* context)
         if (it->m.fp_update == fp_update && it->m.context == context) {
             *itp = it->next;
             motive_allocator.free(it);
-        } else {
+        } else
             itp = &it->next;
-        }
         it = *itp;
     }
-
     if (!_motive_top) activity = ACT_NONE;
 }
 
 bool widget::active()
 {
     for (motive_node** itp = &_motive_top, *it = *itp; it;) {
-        if (it->m.active()) return true;
+        if (it->m.active())
+            return true;
         *itp = it->next;
         it = *itp;
     }
@@ -466,10 +462,8 @@ xModelInstance* load_model(U32 id)
     if (minf) return zEntRecurseModelInfo(minf, NULL);
 
     RpAtomic* imodel = (RpAtomic*)xSTFindAsset(id, &bufsize);
-    if (!imodel)
-        imodel = (RpAtomic*)xSTFindAsset(xStrHashCat(id, ".dff"), &bufsize);
-    if (!imodel)
-        return NULL;
+    if (!imodel) imodel = (RpAtomic*)xSTFindAsset(xStrHashCat(id, ".dff"), &bufsize);
+    if (!imodel) return NULL;
     return xModelInstanceAlloc(imodel, NULL, 0);
 }
 

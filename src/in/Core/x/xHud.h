@@ -88,8 +88,7 @@ struct motive
         , period(_period)
         , hold(_hold)
         , inverse(_inverse)
-    {
-    }
+    {}
     motive(const motive& c)
         : value(c.value)
         , delta(c.delta)
@@ -103,8 +102,7 @@ struct motive
         , period(c.period)
         , hold(c.hold)
         , inverse(c.inverse)
-    {
-    }
+    {}
 #else
     union
     {
@@ -177,8 +175,7 @@ struct motive
         , start_delta(delta)
         , hold(_hold)
         , inverse(_inverse)
-    {
-    }
+    {}
     motive(const motive& c)
         : value(c.value)
         , delta(c.delta)
@@ -193,8 +190,7 @@ struct motive
         , start_delta(c.start_delta)
         , hold(c.hold)
         , inverse(c.inverse)
-    {
-    }
+    {}
 
     motive(F32* value, F32 delta, F32 begin_scale, F32 final_scale, F32 begin_alpha, F32 end_alpha,
            motive_update_callback fp_update, motive_finish_callback finish)
@@ -211,8 +207,7 @@ struct motive
         , start_delta(0.0f)
         , hold(false)
         , inverse(false)
-    {
-    }
+    {}
 
     motive(F32 time_to_blink, F32 start_blink_period, F32 end_blink_period, F32 fade_blink_time,
            xColor on_blink_color, xColor off_blink_color, bool _hold, motive_update_callback fp_update,
@@ -230,8 +225,7 @@ struct motive
         , period_blink_time(0.0f)
         , hold(_hold)
         , inverse(false)
-    {
-    }
+    {}
 #endif
 
     bool update(widget& w, F32 dt)
@@ -242,22 +236,19 @@ struct motive
 #if IN_JUL19
     void finish()
     {
-        if (value) {
+        if (value)
             *value += max_offset - offset;
-        }
         offset = max_offset;
     }
 #else
     void finish(widget& w)
     {
         bool finish = true;
-        if (fp_finish) {
+        if (fp_finish)
             finish = fp_finish(w, *this);
-        }
         if (finish) {
-            if (value) {
+            if (value)
                 *value += max_offset - offset;
-            }
             offset = max_offset;
         }
     }
@@ -312,7 +303,7 @@ public:
 
     widget(const asset& a);
 
-    // UNUSED: needed to match (speculative code)
+    // UNUSED (reconstruction)
     ~widget() {}
 
     static void init_base(xBase& data, const xBaseAsset& asset, size_t chunk_size);
