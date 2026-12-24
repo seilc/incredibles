@@ -633,7 +633,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xHudModel.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xHudUnitMeter.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xIni.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/Core/x/xJaw.cpp"),
+            GameObject(Matching, "in/Core/x/xJaw.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xJSP.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xLaserBolt.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xLightKit.cpp"),
