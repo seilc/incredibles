@@ -29,7 +29,9 @@
 
 namespace {
 
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
 bool hasAddedToCount;
+#endif
 
 inline void GetBonePos(xVec3& pos, S32 boneNumber, const xMat4x3* mats)
 {
@@ -601,6 +603,9 @@ void zCombat::CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphe
         hitEffect = false;
 #if IN_JUL19
     } else if (!zDestructibleGetFromEntity(target) && target->baseType != eBaseTypeNPCAdditionalObj) {
+#elif IN_AUG05
+    } else if (!zDestructibleGetFromEntity(target) && target->baseType != eBaseTypeNPCAdditionalObj &&
+               target->baseType != eBaseTypeOmnidroidal) {
 #else
     } else if (!zDestructibleGetFromEntity(target) && target->baseType != eBaseTypeNPCAdditionalObj &&
                target->baseType != eBaseTypeRubbleChunk && target->baseType != eBaseTypeOmnidroidal) {
