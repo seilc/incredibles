@@ -3,6 +3,8 @@
 
 #include "xEvent.h"
 
+U32 zcam_flyasset_current;
+
 void zCameraFly_Init(xBase& data, xDynAsset& asset, size_t)
 {
     zCameraFly_Init((zCameraFly*)&data, (CameraFly_asset*)&asset);
@@ -15,11 +17,10 @@ void zCameraFly_Init(zCameraFly* fly, CameraFly_asset* asset)
     fly->casset = asset;
     fly->eventFunc = zCameraFlyEventCB;
 
-    if (fly->linkCount) {
+    if (fly->linkCount > 0)
         fly->link = (xLinkAsset*)(asset + 1);
-    } else {
+    else
         fly->link = NULL;
-    }
 }
 
 void zCameraFly_Setup(zCameraFly* fly)
