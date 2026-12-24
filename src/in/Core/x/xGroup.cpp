@@ -12,43 +12,38 @@ void xGroupInit(void* b, void* asset)
 
 void xGroupInit(xBase* b, xGroupAsset* asset)
 {
-    xGroup* g = (xGroup*)b;
+    xGroup* t = (xGroup*)b;
 
-    xBaseInit(g, asset);
+    xBaseInit(b, asset);
 
-    g->eventFunc = xGroupEventCB;
-    g->asset = asset;
+    t->eventFunc = xGroupEventCB;
+    t->asset = asset;
 
-    if (g->linkCount)
-        g->link = (xLinkAsset*)((U8*)g->asset + asset->itemCount * sizeof(U32) +
-                                sizeof(xGroupAsset));
+    if (t->linkCount)
+        t->link = (xLinkAsset*)((U8*)t->asset + sizeof(xGroupAsset) + sizeof(U32) * asset->itemCount);
     else
-        g->link = NULL;
+        t->link = NULL;
 
-    U32 count = xGroupGetCount(g);
-    g->item = (count) ? (xBase**)xMEMALLOC(count * sizeof(xBase*), 0) : NULL;
-    g->last_index = 0;
-    g->flg_group = 0;
+    U32 count = xGroupGetCount(t);
+    t->item = (count > 0) ? (xBase**)xMEMALLOC(sizeof(xBase*) * count, 0) : NULL;
+    t->last_index = 0;
+    t->flg_group = 0;
 }
 
 void xGroupSetup(xGroup* g)
 {
     if (!(g->flg_group & 0x1)) {
         U32 count = xGroupGetCount(g);
-
         for (U32 i = 0; i < count; i++) {
 #if IN_JUL19
             g->item[i] = xGroupFindItemPtr(g, i);
 #else
-            U32 id = xGroupGetItem(g, i);
-
-            g->item[i] = zSceneFindObject(id);
-
+            U32 itemID = xGroupGetItem(g, i);
+            g->item[i] = zSceneFindObject(itemID);
             if (g->item[i]) {
                 g->flg_group |= XGRP_FLG_HASWIDGET;
             } else {
-                g->item[i] = (xBase*)xSTFindAsset(id);
-
+                g->item[i] = (xBase*)xSTFindAsset(itemID);
                 if (g->item[i])
                     g->flg_group |= XGRP_FLG_HASASSET;
             }
@@ -57,6 +52,7 @@ void xGroupSetup(xGroup* g)
 
         g->flg_group |= 0x1;
     }
+    return;
 }
 
 void xGroupSave(xGroup* ent, xSerial* s)
@@ -69,13 +65,12 @@ void xGroupLoad(xGroup* ent, xSerial* s)
     xBaseLoad(ent, s);
 }
 
-void xGroupReset(xGroup* g)
+void xGroupReset(xGroup* ent)
 {
-    xBaseReset(g, g->asset);
+    xBaseReset(ent, ent->asset);
 }
 
-void xGroupEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
-                   U32 toParamWidgetID)
+void xGroupEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID)
 {
     xGroup* g = (xGroup*)to;
 
@@ -89,7 +84,6 @@ void xGroupEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase* to
     }
 
     S32 rand = -1;
-
     if (g->asset->groupFlags & 0x1)
         rand = xrand_RandomChoice(g->asset->itemCount);
 
@@ -100,7 +94,6 @@ void xGroupEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase* to
     case eEventVisibilityCullOff:
     {
         void(*entVisEventHandler)(xEnt*);
-
         switch (toEvent) {
         case eEventFastVisible:
             entVisEventHandler = xEntShow;
@@ -115,11 +108,9 @@ void xGroupEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase* to
             entVisEventHandler = xEntVisibilityCullOff;
             break;
         }
-
         for (S32 i = 0; i < g->asset->itemCount; i++) {
             if (rand == -1 || rand == i) {
                 xBase* b = g->item[i];
-
                 if (b) {
                     if (b->baseFlags & k_XBASE_IS_ENTITY) {
                         if (xBaseIsEnabled(b))
@@ -130,21 +121,17 @@ void xGroupEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase* to
                 }
             }
         }
-
-        break;
+        return;
     }
     default:
-    {
         for (S32 i = 0; i < g->asset->itemCount; i++) {
             if (rand == -1 || rand == i) {
                 xBase* b = g->item[i];
-
                 if (b) {
                     zEntEvent(b, toEvent, toParam, toParamWidget, toParamWidgetID);
                 }
             }
         }
-    }
     }
     return;
 }
@@ -160,11 +147,7 @@ xBase* xGroupGetItemPtr(xGroup* g, U32 index)
         xGroupSetup(g);
     }
 
-    if (g->item) {
-        return g->item[index];
-    }
-
-    return NULL;
+    return g->item ? g->item[index] : NULL;
 }
 
 xBase* xGroupFindItemPtr(xGroup* g, U32 index)
@@ -174,18 +157,18 @@ xBase* xGroupFindItemPtr(xGroup* g, U32 index)
 
 U32 xGroupGetItem(xGroup* g, U32 index)
 {
-    return ((U32*)(g->asset + 1))[index];
+    U32* idx = (U32*)((U8*)g->asset + sizeof(xGroupAsset));
+    return idx[index];
 }
 
 U32 xGroup::get_any()
 {
-    if (!asset->itemCount) {
-        return 0;
-    }
+    if (asset->itemCount <= 0) return 0;
 
-    U32 id = ((U32*)(asset + 1))[last_index];
+    U32* ids = (U32*)((U8*)asset + sizeof(xGroupAsset));
+    U32 id = ids[last_index];
 
-    last_index = (last_index + 1) % asset->itemCount;
+    last_index = (last_index+1) % asset->itemCount;
 
     return id;
 }
