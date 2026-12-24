@@ -2,7 +2,6 @@
 #include "zHudDiskIndicator.h"
 
 #include "zScene.h"
-#include "xString.h"
 
 namespace zHud
 {
@@ -81,7 +80,7 @@ namespace zHud
                 m_fDisplayTimeLeft = 0.0f;
                 m_pImageWidget->hide(xhud::widget::RIGHT, true, false);
             }
-            m_fCircleValue = dt * m_fCircleSpeed + m_fCircleValue;
+            m_fCircleValue += dt * m_fCircleSpeed;
             while (m_fCircleValue > 1.0f)
                 m_fCircleValue -= 1.0f;
 
