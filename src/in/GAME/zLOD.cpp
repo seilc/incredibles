@@ -134,8 +134,6 @@ void zLOD_Setup(F32 fadeDistance)
 #endif
 {
     U32 tmpsize, i, j;
-    void* data = NULL;
-
 #if !IN_JUL19
     sLODFadeDistance = fadeDistance;
 #endif
@@ -143,6 +141,7 @@ void zLOD_Setup(F32 fadeDistance)
     sLODTableList = NULL;
     sManagerCount = 0;
 
+    void* data = NULL;
     U32 count = xSTAssetCountByType('LODT');
     if (!count) {
         return;
@@ -226,15 +225,13 @@ void zLOD_Update(U32 percent_update)
             distscale = 1.0f;
         else {
             distscale = xsqr(model->Mat->right.x) + xsqr(model->Mat->right.y) + xsqr(model->Mat->right.z);
-            if (distscale < 0.0001f) {
+            if (distscale < 0.0001f)
                 distscale = 1.0f;
-            }
         }
 
-        if (model->Mat) {
+        if (model->Mat)
             camdist2 = (xsqr(campos->x - model->Mat->pos.x) + xsqr(campos->y - model->Mat->pos.y) +
                         xsqr(campos->z - model->Mat->pos.z)) / distscale;
-        }
 
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
         if (camdist2 >= sManagerList[sManagerIndex].adjustNoRenderDist) {
