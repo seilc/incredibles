@@ -840,6 +840,11 @@ enum ForceEvent
 
 struct xBase;
 
+#define MAX_EVENT_LOG_LINES 20 // GUESSED NAME
+
+extern char zEventLogBuf[MAX_EVENT_LOG_LINES][256];
+extern S32 zEventLogBufInit;
+
 void zEntEvent(char* to, U32 toEvent);
 void zEntEvent(U32 toID, U32 toEvent);
 void zEntEvent(xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,

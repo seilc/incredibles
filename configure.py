@@ -615,7 +615,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/Core/x/xEntDrive.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xEntMotion.cpp"),
             GameObject(Matching, "in/Core/x/xEnv.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/Core/x/xEvent.cpp"),
+            GameObject(Matching, "in/Core/x/xEvent.cpp"),
             GameObject(Matching, "in/Core/x/xFactory.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xFFX.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xFMV.cpp"),
