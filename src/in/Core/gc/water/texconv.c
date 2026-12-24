@@ -56,14 +56,13 @@ static RwImage* ImageForwardDiff(RwImage* srcImage, F32 range_scale)
             src += uStep;
         }
     }
-#else
-    peak = 127;
-#endif
     src = RwImageGetPixels(srcImage) + uStep - 1;
     dst = (RwRGBA*)RwImageGetPixels(dstImage);
-#if IN_SEP12 || IN_SEP13
     scale = peak ? 0x7F00 / peak : 0;
 #else
+    peak = 127;
+    src = RwImageGetPixels(srcImage) + uStep - 1;
+    dst = (RwRGBA*)RwImageGetPixels(dstImage);
     scale = range_scale * (peak ? 0x7F00 / peak : 0);
 #endif
 
