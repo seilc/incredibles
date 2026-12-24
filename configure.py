@@ -604,7 +604,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/Core/x/xCM.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xCollide.cpp"),
             GameObject(Matching, "in/Core/x/xCollideFast.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/Core/x/xColor.cpp"),
+            GameObject(Matching, "in/Core/x/xColor.cpp"),
             GameObject(Matching, "in/Core/x/xCounter.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xCurveAsset.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xCutscene.cpp"),
