@@ -84,8 +84,7 @@ void sort_generators()
     qsort(generators, generators_used, sizeof(zParticleGenerator*), compare_generator_systems_function);
     zParticleSystem** sys = systems;
     zParticleSystem** end_sys = sys + zParticleAsset::MAX_SYSTEM;
-    zParticleGenerator** first_gen = generators;
-    zParticleGenerator** last_gen = first_gen + generators_used;
+    zParticleGenerator** first_gen = generators, **last_gen = first_gen + generators_used;
     for (; sys != end_sys; sys++) {
         if (first_gen == last_gen)
             break;
@@ -168,8 +167,7 @@ void zParticleSceneExit()
     zParticleGenerator** end_gen = gen + generators_used;
     for (; gen != end_gen; gen++)
         systems[(*gen)->asset->system_type]->destroy_generator(*gen);
-    zParticleSystem** set = system_handler_set[1];
-    zParticleSystem** end_set = set + system_handler_set_size[1];
+    zParticleSystem** set = system_handler_set[1], **end_set = set + system_handler_set_size[1];
     for (; set != end_set; set++)
         (*set)->scene_exit();
 }
@@ -184,9 +182,8 @@ void zParticleSetup()
 void zParticleReset()
 {
     zParticleSystem** set = system_handler_set[3], **end_set = set + system_handler_set_size[3];
-    for (; set != end_set; set++) {
+    for (; set != end_set; set++)
         (*set)->reset();
-    }
 }
 
 void zParticleUpdate(F32 dt)
@@ -217,7 +214,7 @@ void zParticleGenerator::create(zParticleSystem& system, zParticleAsset& asset)
     baseType = eBaseTypeParticleGenerator;
     flags = 0;
     eventFunc = event_handler;
-    if (linkCount) link = (xLinkAsset*)((U8*)&asset + system.get_asset_size());
+    if (linkCount > 0) link = (xLinkAsset*)((U8*)&asset + system.get_asset_size());
     zSceneObjHashtableAdd(id, this);
 }
 
@@ -271,17 +268,12 @@ xEnt* zParticleGenerator::get_attach_entity(const zParticleAsset& asset)
     }
 
     xEnt* ent = (xEnt*)xSTFindAsset(id);
-
-    if (!ent) {
+    if (!ent)
         return NULL;
-    }
-    if (!(ent->baseFlags & k_XBASE_IS_ENTITY)) {
+    if (!(ent->baseFlags & k_XBASE_IS_ENTITY))
         return NULL;
-    }
-
-    if (ent->model == NULL) {
+    if (ent->model == NULL)
         return NULL;
-    }
 
     return ent;
 }
