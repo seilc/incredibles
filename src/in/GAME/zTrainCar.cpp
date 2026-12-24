@@ -340,7 +340,7 @@ void zTrainCar::Init(zTrainCarAsset* asset)
     train_asset->ent_asset.baseType = train_asset->baseType;
     xEntInit(this, &train_asset->ent_asset);
 
-    if (linkCount) {
+    if (linkCount > 0) {
         link = (xLinkAsset*)(train_asset + 1);
     }
 

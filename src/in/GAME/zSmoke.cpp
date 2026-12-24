@@ -373,7 +373,7 @@ void zSmokeEmitter::load(const asset_type& a)
     xBaseInit(this, asset);
     baseType = eBaseTypeSmokeEmitter;
     eventFunc = cb_dispatch;
-    if (linkCount) link = (xLinkAsset*)(asset + 1);
+    if (linkCount > 0) link = (xLinkAsset*)(asset + 1);
 
     create_system();
     refresh_mat();

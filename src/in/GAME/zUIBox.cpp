@@ -12,7 +12,7 @@
 void zUIBox::DoInit()
 {
     zUI::DoInit();
-    if (linkCount)
+    if (linkCount > 0)
         link = (xLinkAsset*)(GetAsset() + 1);
     curRotation = 0.0f;
 }

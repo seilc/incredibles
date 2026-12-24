@@ -21,7 +21,7 @@
 void zUIModel::DoInit()
 {
     zUI::DoInit();
-    if (linkCount)
+    if (linkCount > 0)
         link = (xLinkAsset*)(GetAsset() + 1);
 
 #if IN_JUL19

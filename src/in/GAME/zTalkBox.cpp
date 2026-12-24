@@ -1188,7 +1188,7 @@ void ztalkbox::load(const asset_type& a)
     baseType = eBaseTypeTalkBox;
     asset = &a;
     eventFunc = cb_dispatch;
-    if (linkCount) link = (xLinkAsset*)(&a + 1);
+    if (linkCount > 0) link = (xLinkAsset*)(&a + 1);
     dialog_box = (ztextbox*)zSceneFindObject(a.dialog_box);
 
     if (!a.prompt_box) prompt_box = NULL;

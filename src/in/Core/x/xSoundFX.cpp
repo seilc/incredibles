@@ -107,7 +107,7 @@ void xSoundFXUpdateEnvironmentalStreamSounds(xSoundFX* pSoundFXList, U32 numSoun
 
 static bool xSoundFXWillSendDone(xSoundFX* sfx)
 {
-    if (sfx->linkCount) {
+    if (sfx->linkCount > 0) {
         xLinkAsset* l = sfx->link;
 
         for (S32 i = 0; i < sfx->linkCount; i++, l++) {

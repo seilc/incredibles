@@ -62,7 +62,7 @@ void zPlatform_Init(zPlatform* plat, xEntAsset* asset)
     plat->plat_asset = plat_asset;
     plat->subType = plat_asset->type;
 
-    if (plat->linkCount)
+    if (plat->linkCount > 0)
         plat->link = (xLinkAsset*)(ent_motion_asset + 1);
     else
         plat->link = NULL;

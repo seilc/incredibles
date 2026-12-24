@@ -50,7 +50,7 @@ void zFlameEmitter::load(const asset_type& a)
     baseType = eBaseTypeFlameEmitter;
     asset = &a;
     eventFunc = cb_dispatch;
-    if (linkCount) link = (xLinkAsset*)(&a + 1);
+    if (linkCount > 0) link = (xLinkAsset*)(&a + 1);
 
     refresh_mat();
     refresh_properties();

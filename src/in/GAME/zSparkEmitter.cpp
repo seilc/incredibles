@@ -40,7 +40,7 @@ void zSparkEmitter::Load(zSparkEmitterAsset* asset)
 
     eventFunc = Event;
 
-    if (linkCount)
+    if (linkCount > 0)
         link = (xLinkAsset*)(asset + 1);
 
     asset->yaw *= M_PI / 180.0f;

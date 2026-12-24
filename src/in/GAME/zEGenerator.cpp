@@ -31,7 +31,7 @@ void zEGenerator_Init(zEGenerator* egen, xEntAsset* asset)
     zEGenAsset* zasset = (zEGenAsset*)asset;
     egen->zasset = zasset;
 
-    if (egen->linkCount)
+    if (egen->linkCount > 0)
         egen->link = (xLinkAsset*)(zasset + 1);
     else
         egen->link = NULL;

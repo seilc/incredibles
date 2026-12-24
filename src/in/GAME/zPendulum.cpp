@@ -23,7 +23,7 @@ void zPendulum_Init(zPendulum* pend, xEntAsset* asset)
 
     xEntMotionAsset* motionAsset = (xEntMotionAsset*)(asset + 1);
 
-    if (pend->linkCount)
+    if (pend->linkCount > 0)
         pend->link = (xLinkAsset*)(motionAsset + 1);
     else
         pend->link = NULL;

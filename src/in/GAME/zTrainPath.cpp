@@ -63,7 +63,7 @@ void zTrainPathJunction::Init(zTrainPathJunctionAsset* asset)
 
     xBaseInit(this, asset);
 
-    if (linkCount) {
+    if (linkCount > 0) {
         link = (xLinkAsset*)(asset + 1);
     }
 
