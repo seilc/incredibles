@@ -192,7 +192,7 @@ inline void xCam::orient_to_local(xQuat& o, const xMat3x3& mat)
     xQuatFromMat(&o, &mat);
 }
 
-// UNUSED: needed to match (code from Rat GC)
+// UNUSED (code from Rat GC)
 inline void xCam::orient_to_local(xCamOrientEuler& o, const xMat3x3& mat)
 {
     xMat3x3GetEuler(&mat, (xVec3*)&o);
@@ -589,7 +589,7 @@ public:
     void set_fov(F32 fov);
     F32 world_to_screen(xVec3& screen_loc, const xVec3& world_loc) const;
 
-    static void create_frustum_planes(xVec4* frust_planes, const xMat4x3& ltm, const xVec2& view_offset, const xVec2& view_window, F32 near_plane, F32 far_plane); // UNUSED
+    static void create_frustum_planes(xVec4* frust_planes, const xMat4x3& ltm, const xVec2& view_offset, const xVec2& view_window, F32 near_plane, F32 far_plane);
 };
 
 #endif

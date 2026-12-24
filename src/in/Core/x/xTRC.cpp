@@ -35,7 +35,7 @@ void xTRCInitMessages()
     k_CONTROLLER_INVALID_MESSAGE = xTextFindString("TRC_CONTROLLER_INVALID");
 }
 
-// UNUSED: needed to match (code from Rat GC, TSSM GC)
+// UNUSED (code from Rat GC, TSSM GC)
 static U32 pad_message_valid()
 {
     if (gGameMode == eGameMode_Boot || gGameMode == eGameMode_Intro)
@@ -66,7 +66,6 @@ static char composed_message_text[256];
 static bool is_controller_message;
 #endif
 static const char* message_text;
-// UNUSED: needed to match (code from Incredibles PS2, TSSM GC)
 static U32 standalone;
 
 void xTRCClearPadMsg()
@@ -108,7 +107,6 @@ void xTRCReset()
     xglobals->dontShowPadMessageDuringLoadingOrCutScene = false;
 }
 
-// UNUSED: needed to match (code from Incredibles PS2, TSSM GC)
 static S32 DisplayMessage(TRCState state)
 {
     switch (state) {

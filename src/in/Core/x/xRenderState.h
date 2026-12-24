@@ -40,6 +40,6 @@ void xRenderFixUntexturedBegin(RpAtomic*);
 void xRenderFixUntexturedEnd(RpAtomic*);
 void xRenderFixIMBegin();
 void xRenderFixIMEnd();
-void xRenderTexCacheRestore(); // UNUSED
+void xRenderTexCacheRestore();
 
 #endif

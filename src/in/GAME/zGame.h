@@ -32,7 +32,7 @@ void zGameLoop();
 S32 zGameIsPaused();
 pause_ability zGameOkToPause();
 void zGamePause();
-void zGamePauseIfPossible(); // UNUSED
+void zGamePauseIfPossible();
 void zGameTakeSnapShot(RwCamera*);
 void zGameScreenTransitionBegin();
 void zGameScreenTransitionUpdate(F32 percentComplete, char* msg);

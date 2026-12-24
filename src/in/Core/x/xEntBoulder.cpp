@@ -156,7 +156,7 @@ void xEntBoulder_BUpdate(xEnt*, xVec3*)
 {
 }
 
-// UNUSED: needed to match (code from Rat GC, RotU GC, TSSM GC, BFBB GC)
+// UNUSED (code from Rat GC, RotU GC, TSSM GC, BFBB GC)
 void xEntBoulder_RealBUpdate(xEnt* ent, xVec3* pos)
 {
     xEntBoulder* boul = (xEntBoulder*)ent;

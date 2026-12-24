@@ -411,7 +411,7 @@ struct violet_invis
     F32 end_alpha;
 };
 
-static void zCinFX_Violet_Init(); // UNUSED
+static void zCinFX_Violet_Init();
 
 static void zCinFX_Violet_Update(const zCutsceneMgr*, NCINEntry* fxrec, S32 killit)
 {

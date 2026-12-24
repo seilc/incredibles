@@ -46,7 +46,7 @@ struct zVioletPlayer : zCommonPlayer
     void SetupInvisibility();
     void DestroyInvisibility();
     void UpdateInvisibility(F32);
-    void RenderInvisibility(); // UNUSED
+    void RenderInvisibility();
 
     virtual bool IsDead() const { return isDead; }
 

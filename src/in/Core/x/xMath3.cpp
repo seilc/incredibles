@@ -1007,7 +1007,7 @@ void xBoxInitBoundCapsule(xBox* b, const xCapsule* c)
     }
 }
 
-// UNUSED: needed to match (code from TSSM GC, BFBB GC)
+// UNUSED (code from TSSM GC, BFBB GC)
 void xBoxFromCone(xBox& box, const xVec3& center, const xVec3& dir, F32 dist, F32 r1, F32 r2)
 {
     xBox temp;

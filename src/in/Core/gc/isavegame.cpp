@@ -2019,7 +2019,7 @@ static S32 iSG_mcqa_fwrite(st_ISG_MEMCARD_DATA* mcdata, char* data, S32 n)
     return result;
 }
 
-static S32 iSG_is_MCOP_realerr(S32 mcop, S32 que_rc); // UNUSED
+static S32 iSG_is_MCOP_realerr(S32 mcop, S32 que_rc);
 
 S32 iSGCheckForWrongDevice()
 {

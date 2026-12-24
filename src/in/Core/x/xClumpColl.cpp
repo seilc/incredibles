@@ -691,4 +691,4 @@ xClumpCollBSPTree* xClumpColl_ForAllIntersections(xClumpCollBSPTree* tree, RpInt
     return NULL;
 }
 
-static S32 FastIntersectSphereTriangle(RwSphere* sphere, RwV3d* v0, RwV3d* v1, RwV3d* v2, RwV3d* normal, RwReal* distance, RwV3d* vc); // UNUSED
+static S32 FastIntersectSphereTriangle(RwSphere* sphere, RwV3d* v0, RwV3d* v1, RwV3d* v2, RwV3d* normal, RwReal* distance, RwV3d* vc);

@@ -206,7 +206,7 @@ void xQuatMul(xQuat* o, const xQuat* a, const xQuat* b);
 void xQuatDiff(xQuat* o, const xQuat* a, const xQuat* b);
 bool xVec3Rotate(xMat3x3* o, const xVec3* a, const xVec3* b, F32 l);
 bool xVec3Eq(const xVec3& a, const xVec3& b, F32 tol);
-bool xMat4x3Eq(const xMat4x3& a, const xMat4x3& b, F32 tol); // UNUSED
+bool xMat4x3Eq(const xMat4x3& a, const xMat4x3& b, F32 tol);
 
 inline void xBoxUnion(xBox& box, const xBox& a, const xBox& b)
 {
@@ -218,7 +218,7 @@ inline void xBoxUnion(xBox& box, const xBox& a, const xBox& b)
     box.lower.z = MIN(a.lower.z, b.lower.z);
 }
 
-// UNUSED: needed to match (code from BFBB GC)
+// UNUSED (code from BFBB GC)
 inline void xBoxFromCircle(xBox& box, const xVec3& center, const xVec3& dir, F32 radius)
 {
     xVec3 offset = { radius * xsqrt(1.0f - dir.x * dir.x), radius * xsqrt(1.0f - dir.y * dir.y),

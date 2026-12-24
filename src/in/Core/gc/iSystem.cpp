@@ -83,7 +83,7 @@ void iVSync()
 
 S32 spew_warnings;
 
-// UNUSED: needed to match (code from Rat GC)
+// UNUSED (code from Rat GC)
 static void myvcb(GXWarningLevel level, u32 id, const char* msg)
 {
     if (spew_warnings)

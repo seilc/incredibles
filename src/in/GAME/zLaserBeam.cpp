@@ -40,22 +40,14 @@ void add_tweaks()
 
 } // namespace tweak
 
-// UNUSED: needed to match (code from Rat GC)
-char* bm_labels[zLaserBeamAsset::MAX_BM] = { "Average", "Additive", "Opaque", "One-One" };
-// UNUSED: needed to match (code from Rat GC)
-char* mt_labels[zLaserBeamAsset::MAX_MT] = { "Loop", "Reverse", "Stop" };
-// UNUSED: needed to match (code from Rat GC)
-char* bv_labels[zLaserBeamAsset::MAX_BV] = { "Card", "Cone" };
-// UNUSED: needed to match (code from Rat GC)
-char* ro_labels[zLaserBeamAsset::MAX_RO] = { "Planar", "Tangent" };
-// UNUSED: needed to match (code from Rat GC)
-char* rc_labels[zLaserBeamAsset::MAX_RC] = { "Burn", "Fade" };
-// UNUSED: needed to match (code from Rat GC)
-char* ca_labels[zLaserBeamAsset::MAX_CA] = { "None", "Pulse", "Flicker" };
-// UNUSED: needed to match (code from Rat GC)
-char* fi_labels[zLaserBeamAsset::MAX_FI] = { "Immediate", "Linear", "Overshoot" };
-// UNUSED: needed to match (code from Rat GC)
-char* fo_labels[zLaserBeamAsset::MAX_FO] = { "Immediate", "Linear", "Blink" };
+char* bm_labels[zLaserBeamAsset::MAX_BM] = { "Average", "Additive", "Opaque", "One-One" }; // UNUSED (code from Rat GC)
+char* mt_labels[zLaserBeamAsset::MAX_MT] = { "Loop", "Reverse", "Stop" }; // UNUSED (code from Rat GC)
+char* bv_labels[zLaserBeamAsset::MAX_BV] = { "Card", "Cone" }; // UNUSED (code from Rat GC)
+char* ro_labels[zLaserBeamAsset::MAX_RO] = { "Planar", "Tangent" }; // UNUSED (code from Rat GC)
+char* rc_labels[zLaserBeamAsset::MAX_RC] = { "Burn", "Fade" }; // UNUSED (code from Rat GC)
+char* ca_labels[zLaserBeamAsset::MAX_CA] = { "None", "Pulse", "Flicker" }; // UNUSED (code from Rat GC)
+char* fi_labels[zLaserBeamAsset::MAX_FI] = { "Immediate", "Linear", "Overshoot" }; // UNUSED (code from Rat GC)
+char* fo_labels[zLaserBeamAsset::MAX_FO] = { "Immediate", "Linear", "Blink" }; // UNUSED (code from Rat GC)
 
 const U32 blend_modes[4][2] = {
     { 5, 6 },

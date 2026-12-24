@@ -238,7 +238,7 @@ bool zSurfaceOutOfBounds(const xSurface& s)
     return false;
 }
 
-// UNUSED: needed to match (code from TSSM GC, BFBB GC)
+// UNUSED (code from TSSM GC, BFBB GC)
 F32 zSurfaceGetSlideStartAngle(const xSurface* surf)
 {
     if (surf->moprops) {

@@ -17,7 +17,7 @@ void iSphereIsectVec(const xSphere* s, const xVec3* v, xIsect* isx);
 void iSphereIsectRay(const xSphere* s, const xRay3* r, xIsect* isx);
 void iSphereIsectSphere(const xSphere* s, const xSphere* p, xIsect* isx);
 void iSphereInitBoundVec(xSphere* s, const xVec3* v);
-void iSphereInitBoundBox(xSphere* s, const xBox* b); // UNUSED
+void iSphereInitBoundBox(xSphere* s, const xBox* b);
 void iSphereInitBoundOBB(xSphere* s, const xBox* b, const xMat4x3* m);
 void iSphereBoundVec(xSphere* o, const xSphere* s, const xVec3* v);
 void iSphereBoundSphere(xSphere* o, const xSphere* a, const xSphere* b);

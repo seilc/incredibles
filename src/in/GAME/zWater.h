@@ -26,23 +26,23 @@ private:
 
 public:
     static void load(xBase& data, xDynAsset& asset, size_t asset_size);
-    static void setup_all(); // UNUSED
-    static void reset_all(); // UNUSED
-    static void update_all(F32 dt); // UNUSED
+    static void setup_all();
+    static void reset_all();
+    static void update_all(F32 dt);
     void show();
     void hide();
     void load(const asset_type& a);
-    void setup(); // UNUSED
-    S32 count_ents(xBase* base, const char* type, S32 depth) const; // UNUSED
-    xEnt** load_ents(xEnt** ents, xBase* base) const; // UNUSED
-    xEnt** load_ents(S32& size, U32 id, const char* type) const; // UNUSED
+    void setup();
+    S32 count_ents(xBase* base, const char* type, S32 depth) const;
+    xEnt** load_ents(xEnt** ents, xBase* base) const;
+    xEnt** load_ents(S32& size, U32 id, const char* type) const;
     U32 get_bodyID();
-    void get_shading(xWaterShading& shading) const; // UNUSED
+    void get_shading(xWaterShading& shading) const;
     static void cb_dispatch(xBase*, xBase* to, U32 event, const F32*, xBase*, U32);
 };
 
-void zWaterStartup(); // UNUSED
-void zWaterSceneEnter(); // UNUSED
-void zWaterSceneExit(); // UNUSED
+void zWaterStartup();
+void zWaterSceneEnter();
+void zWaterSceneExit();
 
 #endif

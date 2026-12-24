@@ -125,7 +125,7 @@ void iScrFxCameraEndScene(RwCamera* pCamera)
     }
 }
 
-static void iScrFxMotionBlurCreateImmediateModeData(RwCamera* camera, RwRect* rect); // UNUSED
+static void iScrFxMotionBlurCreateImmediateModeData(RwCamera* camera, RwRect* rect);
 
 DECOMP_FORCEBLOCK((U32 u) {
     *(F32*)0 = u;

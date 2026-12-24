@@ -13,9 +13,9 @@ char* xUtil_idtag2string(U32 srctag, S32 bufidx = 0);
 U32 xUtil_crc_init();
 U32 xUtil_crc_update(U32 crc_accum, char* data, S32 datasize);
 void strtosjis(U8* string, U8* dest);
-U8 BCDtoi(U8 hex); // UNUSED
-U8 itoBCD(U8 dec); // UNUSED
-U8 itoBCD(U16 dec); // UNUSED
+U8 BCDtoi(U8 hex);
+U8 itoBCD(U8 dec);
+U8 itoBCD(U16 dec);
 S32 xUtil_yesno(F32 wt_yes);
 void quicksort_int(void* base, size_t num, size_t width, size_t key_offset);
 void quicksort_uint(void* base, size_t num, size_t width, size_t key_offset);

@@ -620,7 +620,7 @@ public:
         virtual void update(F32 dt);
 
         bool detect_player() const;
-        void refresh_decal(); // UNUSED
+        void refresh_decal();
         void create_rock();
         void start_fling();
         void stop_fling();

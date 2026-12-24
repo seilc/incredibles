@@ -501,7 +501,7 @@ U32 zSaveLoad_poll(S32 retValue)
 #endif
 }
 
-// UNUSED: needed to match (code from BFBB GC)
+// UNUSED (code from BFBB GC)
 void zSendEventToThumbIcon(U32 toEvent)
 {
     zEntEvent(zSceneFindObject(xStrHash(gGameMode == eGameMode_Load ? "MNU3 THUMBICON" : "MNU4 THUMBICON")), toEvent);

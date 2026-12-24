@@ -26,7 +26,7 @@ void zMainMemCardSpaceQuery();
 void zMainMemCardRenderText(const char* text, bool enabled);
 const char* zStealthDebugGetAssertionHeader(); // UNUSED
 const char* zStealthDebugGetAssertionInfo(); // UNUSED
-void zMainExitScreen(); // UNUSED
+void zMainExitScreen();
 void zMainShowProgressBar(S32 percentage);
 
 inline bool zMainIsPAL() { return gVidMode == eGameVidModePAL; }

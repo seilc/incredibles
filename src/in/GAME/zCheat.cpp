@@ -329,7 +329,7 @@ bool Violet()
     return ZPLAYER->brain_id == PLAYER_TYPE_VIOLET;
 }
 
-zCheatStatus Cheat_CarsTrailer(); // UNUSED
+zCheatStatus Cheat_CarsTrailer();
 
 zCheatStatus Cheat_BoaPlace()
 {
@@ -368,7 +368,7 @@ zCheatStatus Cheat_KonamiCode()
 }
 #endif
 
-zCheatStatus Cheat_NoDashDamage(); // UNUSED
+zCheatStatus Cheat_NoDashDamage();
 
 zCheatStatus Cheat_BouncyHenchmen()
 {
@@ -490,7 +490,7 @@ zCheatStatus Cheat_FlamingFeet()
     return zCheatStatus_Ok;
 }
 
-zCheatStatus Cheat_Blurry(); // UNUSED
+zCheatStatus Cheat_Blurry();
 
 zCheatStatus Cheat_Ethereal()
 {
@@ -518,7 +518,7 @@ zCheatStatus Cheat_Ethereal()
     return zCheatStatus_Ok;
 }
 
-zCheatStatus Cheat_GlowingSwimmer(); // UNUSED
+zCheatStatus Cheat_GlowingSwimmer();
 
 zCheatStatus Cheat_HILogo()
 {

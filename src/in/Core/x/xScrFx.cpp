@@ -1280,7 +1280,7 @@ static void xScrFxLensFlare_RenderElements(RwRaster*, RwFrame* frame, U8 vCol, v
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
 }
-static S32 lfcmp(const void* a, const void* b); // UNUSED
+static S32 lfcmp(const void* a, const void* b);
 static void dumpFlare(iScrFxLensFlare* flare)
 {
 }

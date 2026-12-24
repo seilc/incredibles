@@ -15,7 +15,7 @@ struct xSB
 U32 gFrameCount;
 U32 gSceneFrameCount;
 
-// UNUSED: needed to match (code from Rat GC)
+// UNUSED (code from Rat GC)
 void xSBRender(xSB* sb)
 {
     if (!RwCameraGetCurrentCamera())
@@ -93,7 +93,7 @@ void xDrawTextRender()
 {
 }
 
-// UNUSED: needed to match (code from Rat GC)
+// UNUSED (code from Rat GC)
 bool xDrawTextComputeScreenPt(xVec2& vUnitScreen, const xVec3& vWorldSpace)
 {
     RwCamera* pCam = RwCameraGetCurrentCamera();

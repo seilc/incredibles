@@ -814,9 +814,9 @@ static RwCamera* ShadowCameraSetSpherePersp(RwCamera* camera, RwV3d* center, F32
     return camera;
 }
 
-static U8 ShadowInsideBoxAdjust(xVec3* volume); // UNUSED
-static void DrawAlphaBox(xVec3* volume, S32 frontface, U8 alpha); // UNUSED
-static void xShadowSetVolume(RwCamera* shadowCamera, xVec3* pos, F32 depth); // UNUSED
+static U8 ShadowInsideBoxAdjust(xVec3* volume);
+static void DrawAlphaBox(xVec3* volume, S32 frontface, U8 alpha);
+static void xShadowSetVolume(RwCamera* shadowCamera, xVec3* pos, F32 depth);
 
 struct ShadowCacheContext
 {
@@ -1383,7 +1383,7 @@ void xShadowManager_Add(xEnt* ent)
     sMgrCount++;
 }
 
-// UNUSED: needed to match (code from TSSM GC, BFBB GC)
+// UNUSED (code from TSSM GC, BFBB GC)
 void xShadowManager_Remove(xEnt* ent)
 {
     S32 i;
