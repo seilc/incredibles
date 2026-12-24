@@ -84,12 +84,14 @@ public:
 
 static zQuat operator+(const zQuat& q1, const zQuat& q2)
 {
-    return zQuat(zQuat(q1.w + q2.w, q1.x + q2.x, q1.y + q2.y, q1.z + q2.z));
+    zQuat q(q1.w + q2.w, q1.x + q2.x, q1.y + q2.y, q1.z + q2.z);
+    return q;
 }
 
 static zQuat operator*(const zQuat& v, const F32& s)
 {
-    return zQuat(zQuat(v.w * s, v.x * s, v.y * s, v.z * s));
+    zQuat q(v.w * s, v.x * s, v.y * s, v.z * s);
+    return q;
 }
 
 static F32 DotQuat(const zQuat& q1, const zQuat& q2)
@@ -100,14 +102,19 @@ static F32 DotQuat(const zQuat& q1, const zQuat& q2)
 static zQuat CrossQuat(const zQuat& q1, const zQuat& q2)
 {
     zQuat q;
-    q.Set(q1.w * q2.w - q1.x * q2.x - q1.y * q2.y - q1.z * q2.z,
-          q1.w * q2.x + q1.x * q2.w + q1.z * q2.y - q1.y * q2.z, q1.w * q2.y + q1.y * q2.w + q1.x * q2.z - q1.z * q2.x, q1.w * q2.z + q1.z * q2.w + q1.y * q2.x - q1.x * q2.y);
+    q.Set(
+        q1.w * q2.w - q1.x * q2.x - q1.y * q2.y - q1.z * q2.z,
+        q1.w * q2.x + q1.x * q2.w + q1.z * q2.y - q1.y * q2.z,
+        q1.w * q2.y + q1.y * q2.w + q1.x * q2.z - q1.z * q2.x,
+        q1.w * q2.z + q1.z * q2.w + q1.y * q2.x - q1.x * q2.y);
     return q;
 }
 
 static void QRotationOperator(zQuat& q, const zQuat& v, const zQuat& q1)
 {
-    q = v * (2.0f * q1.w * q1.w - q1.LenSq()) + q1 * 2.0f * DotQuat(q1, v) + CrossQuat(q1, v) * 2.0f * q1.w;
+    q = v * (2.0f * q1.w * q1.w - q1.LenSq()) +
+        q1 * 2.0f * DotQuat(q1, v) +
+        CrossQuat(q1, v) * 2.0f * q1.w;
 }
 
 inline void QSlerp(zQuat* r, const zQuat* q1, const zQuat* q2, F32 t)
