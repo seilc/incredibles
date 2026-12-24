@@ -49,10 +49,13 @@ SECTIONS {
         _gp = . + 0x7FF0;
         * (.lit4)
         . = ALIGN(0x80);
+        # CodeWarrior's small globals start on 4-byte boundaries
+        ALIGNALL(0x4);
         * (.sdata)
         . = ALIGN(0x80);
         _fbss = .;
         * (.sbss)
+        ALIGNALL(0x1);
         __bss_start = .;
         . = ALIGN(0x80);
         * (.bss)
