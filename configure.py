@@ -694,7 +694,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/GAME/zBulletTime.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zCam.cpp"),
             GameObject(Matching, "in/GAME/zCameraFly.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/GAME/zCameraTweak.cpp"),
+            GameObject(Matching, "in/GAME/zCameraTweak.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zCamFP.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zCamMarker.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zCamPlayer.cpp"),

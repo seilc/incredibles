@@ -13,6 +13,7 @@ F32 zcam_near_pitch = DEG2RAD(10.0f);
 F32 zcam_far_d = 5.0f;
 F32 zcam_far_h = 3.0f;
 F32 zcam_far_pitch = DEG2RAD(15.0f);
+S32 zcam_near;
 
 struct zCamTweak
 {
@@ -31,6 +32,9 @@ static F32 sCamTweakPitch[2];
 static F32 sCamTweakDistMult[2];
 static F32 sCamTweakPitchCur = 0.0f;
 static F32 sCamTweakDistMultCur = 0.0f;
+static F32 sCamD;
+static F32 sCamH;
+static F32 sCamPitch;
 
 struct zCamTweakLook
 {
@@ -58,7 +62,6 @@ void zCameraTweakGlobal_Init()
 {
     zCameraTweak_LookPreCalc(&zcam_neartweak, zcam_near_d, zcam_near_h, zcam_near_pitch);
     zCameraTweak_LookPreCalc(&zcam_fartweak, zcam_far_d, zcam_far_h, zcam_far_pitch);
-
     zCameraTweakGlobal_Reset();
 }
 
@@ -77,7 +80,6 @@ void zCameraTweakGlobal_Add(U32 owner, F32 priority, F32 time, F32 pitch,
             for (j = sCamTweakCount; j >= i + 1; j--) {
                 sCamTweakList[j] = sCamTweakList[j - 1];
             }
-
             break;
         }
     }
@@ -87,14 +89,11 @@ void zCameraTweakGlobal_Add(U32 owner, F32 priority, F32 time, F32 pitch,
     sCamTweakList[i].time = MAX(time, 0.001f);
     sCamTweakList[i].pitch = DEG2RAD(pitch);
     sCamTweakList[i].distMult = MAX(distMult, 0.001f);
-
     sCamTweakCount++;
 
     if (i == 0) {
-        sCamTweakPitch[1] =
-            (sCamTweakPitch[1] * sCamTweakLerp) + (sCamTweakPitch[0] * (1.0f - sCamTweakLerp));
-        sCamTweakDistMult[1] = (sCamTweakDistMult[1] * sCamTweakLerp) +
-                               (sCamTweakDistMult[0] * (1.0f - sCamTweakLerp));
+        sCamTweakPitch[1] = (sCamTweakPitch[1] * sCamTweakLerp) + (sCamTweakPitch[0] * (1.0f - sCamTweakLerp));
+        sCamTweakDistMult[1] = (sCamTweakDistMult[1] * sCamTweakLerp) + (sCamTweakDistMult[0] * (1.0f - sCamTweakLerp));
         sCamTweakLerp = 1.0f;
         sCamTweakTime = sCamTweakList[0].time;
         sCamTweakPitch[0] = sCamTweakList[0].pitch;
@@ -109,10 +108,8 @@ void zCameraTweakGlobal_Remove(U32 owner)
     for (i = 0; i < sCamTweakCount; i++) {
         if (owner == sCamTweakList[i].owner) {
             if (i == 0) {
-                sCamTweakPitch[1] = (sCamTweakPitch[1] * sCamTweakLerp) +
-                                    (sCamTweakPitch[0] * (1.0f - sCamTweakLerp));
-                sCamTweakDistMult[1] = (sCamTweakDistMult[1] * sCamTweakLerp) +
-                                       (sCamTweakDistMult[0] * (1.0f - sCamTweakLerp));
+                sCamTweakPitch[1] = (sCamTweakPitch[1] * sCamTweakLerp) + (sCamTweakPitch[0] * (1.0f - sCamTweakLerp));
+                sCamTweakDistMult[1] = (sCamTweakDistMult[1] * sCamTweakLerp) + (sCamTweakDistMult[0] * (1.0f - sCamTweakLerp));
                 sCamTweakLerp = 1.0f;
                 sCamTweakTime = sCamTweakList[0].time;
 
@@ -128,10 +125,8 @@ void zCameraTweakGlobal_Remove(U32 owner)
             for (j = i; j < sCamTweakCount - 1; j++) {
                 sCamTweakList[j] = sCamTweakList[j + 1];
             }
-
             sCamTweakCount--;
-
-            break;
+            return;
         }
     }
 }
@@ -161,11 +156,10 @@ void zCameraTweak_Init(zCameraTweak* tweak, CameraTweak_asset* asset)
     tweak->casset = asset;
     tweak->eventFunc = zCameraTweak_EventCB;
 
-    if (tweak->linkCount) {
+    if (tweak->linkCount > 0)
         tweak->link = (xLinkAsset*)(asset + 1);
-    } else {
+    else
         tweak->link = NULL;
-    }
 }
 
 void zCameraTweak_Save(zCameraTweak* tweak, xSerial* s)
