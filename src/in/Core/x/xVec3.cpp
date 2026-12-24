@@ -19,17 +19,13 @@ F32 xVec3Normalize(xVec3* o, const xVec3* v)
     return len;
 }
 
-#ifndef NO_HACKS
-#pragma push
-#pragma force_active off
-// GUESSED NAME
-static void hack_unused_function()
+// UNUSED (code from TSSM GC, BFBB GC)
+F32 xVec3NormalizeFast(xVec3* o, const xVec3* v)
 {
-    F32 f;
-    xsqrtfast(f, 0.0f);
+    F32 len;
+    xVec3NormalizeFastMacro(o, v, &len);
+    return len;
 }
-#pragma pop
-#endif
 
 #if GAMECUBE
 asm void xVec3Copy(register xVec3* o, register const xVec3* v)

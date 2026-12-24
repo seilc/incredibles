@@ -24,16 +24,20 @@ void zEntEvent(U32 toID, U32 toEvent)
         zEntEvent(sendTo, toEvent);
 }
 
-#ifndef NO_HACKS
-#pragma push
-#pragma force_active off
-// GUESSED NAME
-static void hack_unused_function()
+// UNUSED (code from Rat GC, RotU GC, BFBB GC)
+void zEntEvent(U32 toID, U32 toEvent, F32 toParam0, F32 toParam1, F32 toParam2, F32 toParam3)
 {
-    zEntEvent((xBase*)NULL, 0, (const F32*)NULL);
+    xBase* sendTo;
+    F32 toParam[4];
+    toParam[0] = toParam0;
+    toParam[1] = toParam1;
+    toParam[2] = toParam2;
+    toParam[3] = toParam3;
+
+    sendTo = zSceneFindObject(toID);
+    if (sendTo)
+        zEntEvent(sendTo, toEvent, toParam);
 }
-#pragma pop
-#endif
 
 void zEntEvent(xBase* from, U32, xBase* to, U32 toEvent, const F32* toParam,
                xBase* toParamWidget, U32 toParamWidgetID, ForceEvent forceEvent)

@@ -4,6 +4,8 @@
 #include "xHud.h"
 #include "xHudAsset.h"
 
+xAnimTable* xHUDCreateAnimTable(); // UNUSED
+
 namespace xhud
 {
     class model_widget : public widget

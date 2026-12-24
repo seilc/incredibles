@@ -3,10 +3,10 @@
 
 #include "xDebugTweak.h"
 #include "xEvent.h"
-#include "xFont.h"
-#include "xScene.h"
+#include "xRand.h"
 #include "xserializer.h"
 #include "zBase.h"
+#include "zScene.h"
 
 namespace
 {
@@ -137,17 +137,32 @@ void xCounterEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam,
     return;
 }
 
-#ifndef NO_HACKS
-#pragma push
-#pragma force_active off
-static const char* unused_string_1 = "Counter"; // GUESSED NAME
-static const char* unused_string_2 = "%d"; // GUESSED NAME
-static const char* unused_string_3 = "%.*s"; // GUESSED NAME
-// GUESSED NAME
-static void hack_unused_function()
+static xtextbox::tag_type xCounterTag = { { "Counter", 7 }, xCounterParseTag, NULL, NULL };
+
+// UNUSED (code from TSSM GC)
+void xCounterParseTag(xtextbox::jot& j, const xtextbox&, const xtextbox&, const xtextbox::split_tag& splitTag)
 {
-    xtextbox::jot j;
     j.reset_flags();
+    j.flag.invisible = j.flag.ethereal = true;
+    if (splitTag.action.size != 1 || splitTag.action.text[0] != ':' || !splitTag.value.size)
+        return;
+
+    char buffer[64];
+    const char* c = splitTag.value.text;
+    while (c <= splitTag.value.text + splitTag.value.size && c) {
+        if (*c == '}') break;
+        c++;
+    }
+
+    U32 size = c - splitTag.value.text;
+    U32 id = xStrHash(splitTag.value.text, size);
+    if (!id) return;
+    xCounter* counter = (xCounter*)zSceneFindObject(id);
+    if (!counter) return;
+
+    j.flag.insert = j.flag.dynamic = true;
+    sprintf(buffer, "%d", counter->count);
+    char* text = (char*)j.context;
+    sprintf(text, "%.*s", 31, buffer);
+    j.context_size = 32;
 }
-#pragma pop
-#endif

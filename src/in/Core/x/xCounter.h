@@ -3,6 +3,7 @@
 
 #include "xBase.h"
 #include "xCounterAsset.h"
+#include "xFont.h"
 
 typedef struct _xCounter : xBase
 {
@@ -20,5 +21,6 @@ void xCounterSave(xCounter* ent, xSerial* s);
 void xCounterLoad(xCounter* ent, xSerial* s);
 void xCounterEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam,
                      xBase* toParamWidget, U32);
+void xCounterParseTag(xtextbox::jot& j, const xtextbox&, const xtextbox&, const xtextbox::split_tag& splitTag); // UNUSED
 
 #endif

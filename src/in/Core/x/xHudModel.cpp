@@ -1,16 +1,16 @@
 #include "xCommon.h"
 #include "xHudModel.h"
 
-#include "xString.h"
+// UNUSED (code from TSSM GC)
+xAnimTable* xHUDCreateAnimTable()
+{
+    xAnimTable* table = xAnimTableNew("xHUD");
+    F32 anspd = 1.0f;
 
-#ifndef NO_HACKS
-#pragma push
-#pragma force_active off
-// GUESSED NAMES
-static const char* unused_string_1 = "xHUD";
-static const char* unused_string_2 = "Idle01";
-#pragma pop
-#endif
+    xAnimTableNewState(table, "Idle01", 0x10, 1, anspd, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter);
+
+    return table;
+}
 
 namespace xhud
 {
