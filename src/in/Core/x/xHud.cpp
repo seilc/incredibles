@@ -518,16 +518,17 @@ bool linear_motive_update(widget& w, motive& m, F32 dt)
     if (!m.update_time(dt))
         return false;
     F32 diff = dt * m.delta;
+#if IN_JUL19 || IN_AUG05
+    F32 remaining = m.max_offset - m.offset;
+#else
     F32 remaining;
-
-#if !IN_JUL19
     if (!m.inverse) {
-#endif
         remaining = m.max_offset - m.offset;
+#endif
         if ((diff >= 0.0f && diff >= remaining) || (diff < 0.0f && diff <= remaining)) {
             *m.value += remaining;
             m.offset = m.max_offset;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
             if (m.fp_finish)
                 m.fp_finish(w, m);
 #endif
@@ -535,7 +536,7 @@ bool linear_motive_update(widget& w, motive& m, F32 dt)
         }
         *m.value += diff;
         m.offset += diff;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
     } else {
         remaining = m.max_offset - m.offset;
         if (remaining <= 0.0f) {
