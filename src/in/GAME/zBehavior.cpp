@@ -11,9 +11,7 @@ U32 ErrorCB(xAnimTransition*, xAnimSingle*, void*)
     return 0;
 }
 
-bool behavior_manager::system_event(xBase* from, xBase* to, U32 to_event,
-                                    const F32* to_param, xBase* to_param_widget,
-                                    U32 to_param_widget_id)
+bool behavior_manager::system_event(xBase* from, xBase* to, U32 to_event, const F32* to_param, xBase* to_param_widget, U32 to_param_widget_id)
 {
     if (current_behavior)
         if (current_behavior->system_event(from, to, to_event, to_param, to_param_widget, to_param_widget_id))

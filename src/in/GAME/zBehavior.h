@@ -23,8 +23,7 @@ public:
     virtual bool in_state(const char* state, F32 look_ahead, xModelInstance* model) const;
     virtual const char* getName() { return "behavior"; }
     virtual void set_owner(xEnt* new_owner) { owner = new_owner; }
-    virtual bool system_event(xBase* from, xBase* to, U32 to_event, const F32* to_param,
-                              xBase* to_param_widget, U32 to_param_widget_id) { return false; }
+    virtual bool system_event(xBase* from, xBase* to, U32 to_event, const F32* to_param, xBase* to_param_widget, U32 to_param_widget_id) { return false; }
     virtual bool damage(zCombatDamageInfo& damageInfo) { return false; }
     virtual void enter_state(const behavior* prev_behavior) {}
     virtual void add_states(xAnimTable* table) {}
@@ -41,13 +40,10 @@ public:
     virtual void render_extra() {}
     virtual bool exclusive() { return true; }
     virtual bool runnable(F32 dt) = 0;
-    virtual void before_anim_matrices(xAnimPlay* play, xQuat* quat, xVec3* tran,
-                                      S32 boneCount) {}
+    virtual void before_anim_matrices(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 boneCount) {}
     virtual bool grabbable(GrabType grabType) { return false; }
     virtual bool punchable() { return true; }
-    virtual bool collision_response(const xVec3& current_dir,
-                                    const SphereCollisionResults& scene_collide,
-                                    xVec3& response_dpos, bool collide_on) { return true; }
+    virtual bool collision_response(const xVec3& current_dir, const SphereCollisionResults& scene_collide, xVec3& response_dpos, bool collide_on);
     virtual void register_collision(const SphereCollisionResults& scene_collide) {}
     virtual F32 delay() { return 0.0f; }
     virtual void set_state(const char* new_state, F32 blend, xModelInstance* model);
@@ -56,24 +52,22 @@ public:
     U32 type;
 };
 
+inline bool behavior::collision_response(const xVec3& current_dir, const SphereCollisionResults& scene_collide, xVec3& response_dpos, bool collide_on)
+{
+    return true;
+}
+
 template <class T>
 class behavior_implementation : public behavior
 {
 public:
     T* owner;
 
-    virtual void set_owner(xEnt* new_owner)
-    {
-        owner = (T*)new_owner;
-        behavior::set_owner(new_owner);
+    virtual void enter_state(const behavior_implementation<T>* prev_behavior) {}
+    virtual void enter_state(const behavior* prev_behavior) {
+        enter_state((const behavior_implementation<T>*)prev_behavior);
     }
-
-    virtual void enter_state(const behavior_implementation*) {}
-
-    virtual void enter_state(const behavior* prev_behavior)
-    {
-        enter_state((const behavior_implementation*)prev_behavior);
-    }
+    virtual void set_owner(xEnt* new_owner) { owner = (T*)new_owner; behavior::set_owner(new_owner); }
 };
 
 struct behavior_node
@@ -116,13 +110,10 @@ public:
     virtual void render();
     virtual void render_extra();
     virtual void before_anim_matrices(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 boneCount);
-    virtual bool system_event(xBase* from, xBase* to, U32 to_event, const F32* to_param,
-                              xBase* to_param_widget, U32 to_param_widget_id);
+    virtual bool system_event(xBase* from, xBase* to, U32 to_event, const F32* to_param, xBase* to_param_widget, U32 to_param_widget_id);
     virtual void damage(zCombatDamageInfo& damageInfo);
     virtual void kill();
-    virtual bool collision_response(const xVec3& current_dir,
-                                    const SphereCollisionResults& scene_collide,
-                                    xVec3& response_dpos);
+    virtual bool collision_response(const xVec3& current_dir, const SphereCollisionResults& scene_collide, xVec3& response_dpos);
     virtual void register_collision(const SphereCollisionResults& scene_collide);
 
     void set_iteration_pointers();
