@@ -104,13 +104,13 @@ void zLoadingScreen::Update(F32 dt)
 
 void zLoadingScreen::Render()
 {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     zUIMgrHDRContext context;
     zUIMgrSetHDR(context);
 #endif
     for (S32 i = controlCount - 1; i >= 0; i--) {
         if (controls[i]->visible) {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             zUIMgrRenderElementHDR(context, controls[i]);
 #else
             controls[i]->Render();
@@ -118,7 +118,7 @@ void zLoadingScreen::Render()
         }
     }
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     zUIMgrFinishHDR(context);
 #endif
     xFontPrintTopText();
