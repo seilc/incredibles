@@ -490,6 +490,7 @@ cflags_incredibles_gc = [
 cflags_incredibles_ps2 = [
     *cflags_incredibles_base,
     "-O4,p",
+    "-char unsigned",
     "-sym on",
     "-nostdinc",
     "-inline auto,deferred,level=8",
