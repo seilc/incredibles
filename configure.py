@@ -676,7 +676,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/Core/x/xSpline.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xSplineAsset.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xstransvc.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/Core/x/xString.cpp"),
+            GameObject(Matching, "in/Core/x/xString.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xSubTitles.cpp"),
             GameObject(Matching, "in/Core/x/xSurface.cpp"),
             GameObject(Matching, "in/Core/x/xTextAsset.cpp"),

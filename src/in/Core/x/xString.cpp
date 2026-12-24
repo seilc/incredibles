@@ -58,13 +58,11 @@ char* xStrTok(char* string, const char* control, char** nextoken)
 
     string = (char*)str;
 
-    while (*str) {
+    for (; *str; ++str)
         if (map[*str >> 3] & (1 << (*str & 0x7))) {
             *str = '\0'; ++str;
             break;
         }
-        ++str;
-    }
 
     *nextoken = (char*)str;
 
@@ -177,7 +175,7 @@ S32 xStricmp(const char* string1, const char* string2)
     S32 result = 0;
 
     while (xToUpper(*string1) == xToUpper(*string2) && result == 0) {
-        if (*string1 == '\0' || *string2 == '\0') {
+        if (!*string1 || !*string2) {
             result = 1;
         } else {
             ++string1;
@@ -229,17 +227,13 @@ S32 xStrParseFloatList(F32* dest, const char* strbuf, S32 max)
         while (*str == '\t' ||
                *str == ' ' ||
                *str == '+' ||
-               *str == '[' ||
-               *str == ']' ||
-               *str == '{' ||
-               *str == '}' ||
-               *str == '(' ||
-               *str == ')' ||
+               *str == '[' || *str == ']' ||
+               *str == '{' || *str == '}' ||
+               *str == '(' || *str == ')' ||
                *str == ',' ||
                *str == ':' ||
-               *str == ';') {
+               *str == ';')
             ++str;
-        }
         if (*str == '\0') return index;
         S32 digits, negate;
         char tmpc;
@@ -322,8 +316,8 @@ U32 atox(const substr& s, size_t& read_size)
         char c = *p;
         U32 v;
         if (c >= '0' && c <= '9') v = c - '0';
-        else if (c >= 'a' && c <= 'f') v = c - ('a' - 10);
-        else if (c >= 'A' && c <= 'F') v = c - ('A' - 10);
+        else if (c >= 'a' && c <= 'f') v = (U32)(c - 'a') + 10;
+        else if (c >= 'A' && c <= 'F') v = (U32)(c - 'A') + 10;
         else break;
         total = (total << 4) + v;
     }
