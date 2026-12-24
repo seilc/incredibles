@@ -709,7 +709,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/GAME/zCombatSystem.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zCommonPlayer.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zConditional.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/GAME/zConfiguration.cpp"),
+            GameObject(Matching, "in/GAME/zConfiguration.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zCutsceneMgr.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zDashPlayer.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zDestructible.cpp"),
