@@ -39,8 +39,7 @@ void zEntEvent(U32 toID, U32 toEvent, F32 toParam0, F32 toParam1, F32 toParam2, 
         zEntEvent(sendTo, toEvent, toParam);
 }
 
-void zEntEvent(xBase* from, U32, xBase* to, U32 toEvent, const F32* toParam,
-               xBase* toParamWidget, U32 toParamWidgetID, ForceEvent forceEvent)
+void zEntEvent(xBase* from, U32 fromEvent, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID, ForceEvent forceEvent)
 {
     if (toEvent == eEventDisable)
         xBaseDisable(to);

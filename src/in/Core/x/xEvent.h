@@ -1,7 +1,7 @@
 #ifndef XEVENT_H
 #define XEVENT_H
 
-#include "types.h"
+#include "xBase.h"
 
 enum en_xEventTags
 {
@@ -832,8 +832,6 @@ enum ForceEvent
     FE_NO
 };
 
-struct xBase;
-
 #define MAX_EVENT_LOG_LINES 20 // GUESSED NAME
 
 extern char zEventLogBuf[MAX_EVENT_LOG_LINES][256];
@@ -842,14 +840,14 @@ extern S32 zEventLogBufInit;
 void zEntEvent(char* to, U32 toEvent);
 void zEntEvent(U32 toID, U32 toEvent);
 void zEntEvent(U32 toID, U32 toEvent, F32 toParam0, F32 toParam1 = 0.0f, F32 toParam2 = 0.0f, F32 toParam3 = 0.0f); // UNUSED
-void zEntEvent(xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget,
-               U32 toParamWidgetID);
 void zEntEvent(xBase* from, U32 fromEvent, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget = NULL, U32 toParamWidgetID = 0, ForceEvent forceEvent = FE_NO);
 
 inline void zEntEvent(xBase* to, U32 toEvent)
 {
     zEntEvent(NULL, 0, to, toEvent, NULL);
 }
+
+void zEntEvent(xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
 
 inline void zEntEvent(xBase* to, U32 toEvent, F32 toParam0, F32 toParam1 = 0.0f, F32 toParam2 = 0.0f, F32 toParam3 = 0.0f)
 {
