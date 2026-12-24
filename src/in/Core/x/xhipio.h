@@ -17,19 +17,19 @@ struct st_HIPLOADDATA;
 
 struct st_HIPLOADFUNCS
 {
-    st_HIPLOADDATA* (*create)(const char* filename, char* dblbuf, S32 bufsize, S32 fileflags);
-    void (*destroy)(st_HIPLOADDATA* lddata);
-    U32 (*basesector)(st_HIPLOADDATA* lddata);
-    U32 (*enter)(st_HIPLOADDATA* lddata);
-    void (*exit)(st_HIPLOADDATA* lddata);
-    S32 (*readBytes)(st_HIPLOADDATA* lddata, char* data, S32 cnt);
-    S32 (*readShorts)(st_HIPLOADDATA* lddata, S16* data, S32 cnt);
-    S32 (*readLongs)(st_HIPLOADDATA* lddata, S32* data, S32 cnt);
-    S32 (*readFloats)(st_HIPLOADDATA* lddata, F32* data, S32 cnt);
-    S32 (*readString)(st_HIPLOADDATA* lddata, char* buf);
-    S32 (*setBypass)(st_HIPLOADDATA* lddata, S32 enable, S32 use_async);
-    void (*setSpot)(st_HIPLOADDATA* lddata, S32 spot);
-    en_READ_ASYNC_STATUS (*pollRead)(st_HIPLOADDATA* lddata);
+    st_HIPLOADDATA*(*create)(const char*, char*, S32, S32);
+    void(*destroy)(st_HIPLOADDATA*);
+    U32(*basesector)(st_HIPLOADDATA*);
+    U32(*enter)(st_HIPLOADDATA*);
+    void(*exit)(st_HIPLOADDATA*);
+    S32(*readBytes)(st_HIPLOADDATA*, char*, S32);
+    S32(*readShorts)(st_HIPLOADDATA*, S16*, S32);
+    S32(*readLongs)(st_HIPLOADDATA*, S32*, S32);
+    S32(*readFloats)(st_HIPLOADDATA*, F32*, S32);
+    S32(*readString)(st_HIPLOADDATA*, char*);
+    S32(*setBypass)(st_HIPLOADDATA*, S32, S32);
+    void(*setSpot)(st_HIPLOADDATA*, S32);
+    en_READ_ASYNC_STATUS(*pollRead)(st_HIPLOADDATA*);
 };
 
 st_HIPLOADFUNCS* get_HIPLFuncs();

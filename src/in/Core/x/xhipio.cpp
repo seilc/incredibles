@@ -5,23 +5,6 @@
 
 #include <string.h>
 
-static st_HIPLOADDATA* HIPLCreate(const char* filename, char* dblbuf, S32 bufsize, S32 fileflags);
-static void HIPLDestroy(st_HIPLOADDATA* lddata);
-static U32 HIPLBaseSector(st_HIPLOADDATA* lddata);
-static S32 HIPLSetBypass(st_HIPLOADDATA* lddata, S32 enable, S32 use_async);
-static void HIPLSetSpot(st_HIPLOADDATA* lddata, S32 spot);
-static U32 HIPLBlockEnter(st_HIPLOADDATA* lddata);
-static void HIPLBlockExit(st_HIPLOADDATA* lddata);
-static S32 HIPLBlockRead(st_HIPLOADDATA* lddata, void* data, S32 cnt, S32 size);
-static S32 HIPLBypassRead(st_HIPLOADDATA* lddata, void* data, S32 cnt, S32 size);
-static S32 HIPLReadAsync(st_HIPLOADDATA* lddata, S32 pos, char* data, S32 cnt, S32 size);
-static en_READ_ASYNC_STATUS HIPLPollRead(st_HIPLOADDATA* lddata);
-static S32 HIPLReadBytes(st_HIPLOADDATA* lddata, char* data, S32 cnt);
-static S32 HIPLReadShorts(st_HIPLOADDATA* lddata, S16* data, S32 cnt);
-static S32 HIPLReadLongs(st_HIPLOADDATA* lddata, S32* data, S32 cnt);
-static S32 HIPLReadFloats(st_HIPLOADDATA* lddata, F32* data, S32 cnt);
-static S32 HIPLReadString(st_HIPLOADDATA* lddata, char* buf);
-
 #define MAX_OPENBLK 8
 #define MAX_LOADINST 8 // GUESSED NAME
 
@@ -51,9 +34,24 @@ struct st_HIPLOADDATA
 static U32 g_loadlock = 0;
 static st_HIPLOADDATA g_hiploadinst[MAX_LOADINST] = {};
 
-// clang-format off
-static st_HIPLOADFUNCS g_map_HIPL_funcmap =
-{
+static st_HIPLOADDATA* HIPLCreate(const char* filename, char* dblbuf, S32 bufsize, S32 fileflags);
+static void HIPLDestroy(st_HIPLOADDATA* lddata);
+static U32 HIPLBaseSector(st_HIPLOADDATA* lddata);
+static S32 HIPLSetBypass(st_HIPLOADDATA* lddata, S32 enable, S32 use_async);
+static void HIPLSetSpot(st_HIPLOADDATA* lddata, S32 spot);
+static U32 HIPLBlockEnter(st_HIPLOADDATA* lddata);
+static void HIPLBlockExit(st_HIPLOADDATA* lddata);
+static S32 HIPLBlockRead(st_HIPLOADDATA* lddata, void* data, S32 cnt, S32 size);
+static S32 HIPLBypassRead(st_HIPLOADDATA* lddata, void* data, S32 cnt, S32 size);
+static S32 HIPLReadAsync(st_HIPLOADDATA* lddata, S32 pos, char* data, S32 cnt, S32 elesize);
+static en_READ_ASYNC_STATUS HIPLPollRead(st_HIPLOADDATA* lddata);
+static S32 HIPLReadBytes(st_HIPLOADDATA* lddata, char* data, S32 cnt);
+static S32 HIPLReadShorts(st_HIPLOADDATA* lddata, S16* data, S32 cnt);
+static S32 HIPLReadLongs(st_HIPLOADDATA* lddata, S32* data, S32 cnt);
+static S32 HIPLReadFloats(st_HIPLOADDATA* lddata, F32* data, S32 cnt);
+static S32 HIPLReadString(st_HIPLOADDATA* lddata, char* buf);
+
+static st_HIPLOADFUNCS g_map_HIPL_funcmap = {
     HIPLCreate,
     HIPLDestroy,
     HIPLBaseSector,
@@ -68,7 +66,6 @@ static st_HIPLOADFUNCS g_map_HIPL_funcmap =
     HIPLSetSpot,
     HIPLPollRead
 };
-// clang-format on
 
 st_HIPLOADFUNCS* get_HIPLFuncs()
 {
@@ -78,23 +75,22 @@ st_HIPLOADFUNCS* get_HIPLFuncs()
 static st_HIPLOADDATA* HIPLCreate(const char* filename, char* dblbuf, S32 bufsize, S32 fileflags)
 {
     st_HIPLOADDATA* lddata = NULL;
-    st_FILELOADINFO* fli;
-    st_HIPLOADBLOCK* tmp_blk;
-    S32 i;
+    st_FILELOADINFO* fli = NULL;
+    st_HIPLOADBLOCK* tmp_blk = NULL;
+    S32 i = 0;
     S32 uselock = -1;
 
     for (i = 0; i < MAX_LOADINST; i++) {
         if (!(g_loadlock & (1 << i))) {
-            uselock = i;
             g_loadlock |= 1 << i;
             lddata = &g_hiploadinst[i];
+            uselock = i;
             break;
         }
     }
 
     if (lddata) {
         memset(lddata, 0, sizeof(st_HIPLOADDATA));
-
         lddata->lockid = uselock;
         lddata->top = -1;
         lddata->base_sector = 0;
@@ -113,11 +109,9 @@ static st_HIPLOADDATA* HIPLCreate(const char* filename, char* dblbuf, S32 bufsiz
         }
 
         fli = xBinioLoadCreate(filename, fileflags);
-
         if (fli) {
             lddata->fli = fli;
             lddata->base_sector = fli->basesector;
-
             if (dblbuf && bufsize > 0)
                 fli->setDoubleBuf(fli, dblbuf, bufsize);
         } else {
@@ -131,15 +125,13 @@ static st_HIPLOADDATA* HIPLCreate(const char* filename, char* dblbuf, S32 bufsiz
 
 static void HIPLDestroy(st_HIPLOADDATA* lddata)
 {
-    S32 lockid;
+    S32 lockid = -1;
 
     if (lddata) {
         if (lddata->fli) lddata->fli->destroy(lddata->fli);
 
         lockid = lddata->lockid;
-
         memset(lddata, 0, sizeof(st_HIPLOADDATA));
-
         g_loadlock &= ~(1 << lockid);
     }
 }
@@ -154,11 +146,9 @@ static S32 HIPLSetBypass(st_HIPLOADDATA* lddata, S32 enable, S32 use_async)
     lddata->fli->discardDblBuf(lddata->fli);
 
     if (enable && lddata->bypass) {
-        return FALSE;
-    }
-
-    if (!enable && !lddata->bypass) {
-        return FALSE;
+        return 0;
+    } else if (!enable && !lddata->bypass) {
+        return 0;
     }
 
     if (enable) {
@@ -172,22 +162,28 @@ static S32 HIPLSetBypass(st_HIPLOADDATA* lddata, S32 enable, S32 use_async)
         lddata->bypass_recover = -1;
     }
 
-    return TRUE;
+    return 1;
 }
 
 static void HIPLSetSpot(st_HIPLOADDATA* lddata, S32 spot)
 {
-    if (lddata->bypass) {
-        lddata->pos = spot;
-        lddata->fli->seekSpot(lddata->fli, spot);
+    S32 rc = 0;
+    if (!lddata->bypass) {
+        return;
     }
+
+    lddata->pos = spot;
+
+    rc = lddata->fli->seekSpot(lddata->fli, spot);
 }
 
 static U32 HIPLBlockEnter(st_HIPLOADDATA* lddata)
 {
-    st_HIPLOADBLOCK* top;
+    st_HIPLOADBLOCK* top = NULL;
     U32 cid = 0;
     S32 size = 0;
+    S32 cnt = 0;
+    S32 padit = 0;
 
     if (lddata->bypass) {
         return 0;
@@ -198,17 +194,20 @@ static U32 HIPLBlockEnter(st_HIPLOADDATA* lddata)
             return 0;
     }
 
-    if (!HIPLReadLongs(lddata, (S32*)&cid, -1)) cid = 0;
+    cnt = HIPLReadLongs(lddata, (S32*)&cid, -1);
+    if (cnt == 0) cid = 0;
     else {
-        HIPLReadLongs(lddata, &size, -1);
+        cnt = HIPLReadLongs(lddata, &size, -1);
 
         if (lddata->top >= 0)
             lddata->stk[lddata->top].blk_remain -= size;
 
         top = &lddata->stk[++lddata->top];
+
         top->blk_id = cid;
         top->blk_remain = size;
-        top->endpos = lddata->pos + top->blk_remain + (top->blk_remain & 1);
+        padit = top->blk_remain & 0x1;
+        top->endpos = lddata->pos + top->blk_remain + padit;
         top->flags = 0;
     }
 
@@ -217,19 +216,21 @@ static U32 HIPLBlockEnter(st_HIPLOADDATA* lddata)
 
 static void HIPLBlockExit(st_HIPLOADDATA* lddata)
 {
-    st_HIPLOADBLOCK* top;
+    st_HIPLOADBLOCK* top = NULL;
 
-    if (!lddata->bypass) {
-        top = &lddata->stk[lddata->top--];
-
-        lddata->fli->skipBytes(lddata->fli, top->endpos - lddata->pos);
-        lddata->pos = top->endpos;
+    if (lddata->bypass) {
+        return;
     }
+
+    top = &lddata->stk[lddata->top--];
+
+    lddata->fli->skipBytes(lddata->fli, top->endpos - lddata->pos);
+    lddata->pos = top->endpos;
 }
 
 static S32 HIPLBlockRead(st_HIPLOADDATA* lddata, void* data, S32 cnt, S32 size)
 {
-    st_HIPLOADBLOCK* top;
+    st_HIPLOADBLOCK* top = NULL;
     S32 got = 0;
     S32 left = 0;
     S32 head = FALSE;
@@ -247,7 +248,6 @@ static S32 HIPLBlockRead(st_HIPLOADDATA* lddata, void* data, S32 cnt, S32 size)
     if (cnt < 0) {
         cnt = -cnt;
         head = TRUE;
-
         if (top && cnt > left) cnt = left;
     }
 
@@ -261,22 +261,22 @@ static S32 HIPLBlockRead(st_HIPLOADDATA* lddata, void* data, S32 cnt, S32 size)
     else if (size == 4)
         got = lddata->fli->readMLongs(lddata->fli, (S32*)data, cnt);
 
-    got *= size;
+    lddata->pos += got * size;
+    if (top) top->blk_remain -= got * size;
 
-    lddata->pos += got;
-    if (top) top->blk_remain -= got;
-
-    return got;
+    return got * size;
 }
 
 static S32 HIPLBypassRead(st_HIPLOADDATA* lddata, void* data, S32 cnt, S32 size)
 {
     S32 got = 0;
+    S32 rc = 0;
 
     if (!lddata->bypass) return 0;
 
     if (lddata->use_async) {
-        return HIPLReadAsync(lddata, lddata->pos, (char*)data, cnt, size);
+        rc = HIPLReadAsync(lddata, lddata->pos, (char*)data, cnt, size);
+        return rc;
     }
 
     if (cnt == 0) return 0;
@@ -292,23 +292,22 @@ static S32 HIPLBypassRead(st_HIPLOADDATA* lddata, void* data, S32 cnt, S32 size)
     return got * size;
 }
 
-static S32 HIPLReadAsync(st_HIPLOADDATA* lddata, S32 pos, char* data, S32 cnt, S32 size)
+static S32 HIPLReadAsync(st_HIPLOADDATA* lddata, S32 pos, char* data, S32 cnt, S32 elesize)
 {
-    S32 got;
+    S32 regok = 0;
 
     lddata->asyn_stat = HIP_RDSTAT_NONE;
 
-    got = lddata->fli->asyncMRead(lddata->fli, pos, data, cnt, size);
+    regok = lddata->fli->asyncMRead(lddata->fli, pos, data, cnt, elesize);
 
     lddata->asyn_stat = HIP_RDSTAT_INPROG;
-
-    return got;
+    return regok;
 }
 
 static en_READ_ASYNC_STATUS HIPLPollRead(st_HIPLOADDATA* lddata)
 {
     en_READ_ASYNC_STATUS rdstat = HIP_RDSTAT_INPROG;
-    en_BIO_ASYNC_ERRCODES pollstat;
+    en_BIO_ASYNC_ERRCODES pollstat = BINIO_ASYNC_INPROG;
 
     if (!lddata->bypass) {
         return HIP_RDSTAT_NOBYPASS;
@@ -319,7 +318,6 @@ static en_READ_ASYNC_STATUS HIPLPollRead(st_HIPLOADDATA* lddata)
     }
 
     pollstat = lddata->fli->asyncReadStatus(lddata->fli);
-
     switch (pollstat) {
     case BINIO_ASYNC_INPROG:
         rdstat = HIP_RDSTAT_INPROG;
@@ -347,21 +345,21 @@ static S32 HIPLReadBytes(st_HIPLOADDATA* lddata, char* data, S32 cnt)
 }
 static S32 HIPLReadShorts(st_HIPLOADDATA* lddata, S16* data, S32 cnt)
 {
-    S32 got;
+    S32 got = 0;
     if (lddata->bypass) got = HIPLBypassRead(lddata, data, cnt, 2);
     else got = HIPLBlockRead(lddata, data, cnt, 2);
     return got / 2;
 }
 static S32 HIPLReadLongs(st_HIPLOADDATA* lddata, S32* data, S32 cnt)
 {
-    S32 got;
+    S32 got = 0;
     if (lddata->bypass) got = HIPLBypassRead(lddata, data, cnt, 4);
     else got = HIPLBlockRead(lddata, data, cnt, 4);
     return got / 4;
 }
 static S32 HIPLReadFloats(st_HIPLOADDATA* lddata, F32* data, S32 cnt)
 {
-    S32 got;
+    S32 got = 0;
     if (lddata->bypass) got = HIPLBypassRead(lddata, data, cnt, 4);
     else got = HIPLBlockRead(lddata, data, cnt, 4);
     return got / 4;
@@ -370,24 +368,22 @@ static S32 HIPLReadFloats(st_HIPLOADDATA* lddata, F32* data, S32 cnt)
 static S32 HIPLReadString(st_HIPLOADDATA* lddata, char* buf)
 {
     S32 n = 0;
-    char pad = '\0';
+    char pad = 0;
 
     if (lddata->bypass) {
-        while (HIPLBypassRead(lddata, &buf[n], 1, 1)) {
+        while (HIPLBypassRead(lddata, buf + n, 1, sizeof(char))) {
             if (buf[n] == '\0') {
-                if ((n & 1) == 0) HIPLBypassRead(lddata, &pad, 1, 1);
+                if (!(n & 1)) HIPLBypassRead(lddata, &pad, 1, sizeof(char));
                 break;
             }
-
             n++;
         }
     } else {
-        while (HIPLBlockRead(lddata, &buf[n], 1, 1)) {
+        while (HIPLBlockRead(lddata, buf + n, 1, sizeof(char))) {
             if (buf[n] == '\0') {
-                if ((n & 1) == 0) HIPLBlockRead(lddata, &pad, 1, 1);
+                if (!(n & 1)) HIPLBlockRead(lddata, &pad, 1, sizeof(char));
                 break;
             }
-
             n++;
         }
     }
