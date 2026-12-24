@@ -94,7 +94,7 @@ S32 genres_size;
 zReactiveAnimationData* activities;
 S32 activities_size;
 S32 activities_used;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
 zFire::property_set fire_props;
 #endif
 
@@ -228,13 +228,13 @@ void setup_entity(zEntSimpleObj& ent, zReactiveGenre* genre)
 #endif
     ent.collType = k_XENT_COLLTYPE_UNK_0x80;
     ent.chkby = k_XENT_COLLTYPE_NPC;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     ent.penby = k_XENT_COLLTYPE_NONE;
 #endif
     ent.collLev = k_XENT_COLLLEV_BOUND;
     ent.reactiveAnimationData = NULL;
     ent.reactGenre = genre;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     ent.baseFlags &= (U16)~k_XBASE_RECEIVES_SHADOWS;
     ent.asset->baseFlags &= (U16)~k_XBASE_RECEIVES_SHADOWS;
 #endif
@@ -546,14 +546,11 @@ void apply_fire_damage(zEntSimpleObj& ent, F32)
     ent.model->RedMultiplier = ent.model->GreenMultiplier = ent.model->BlueMultiplier = 1.0f;
     play_anim(ent, genre.anim_burn, 1.0f, false);
 
-#if IN_JUL19
+    zFire::spawn_data fire_spawn;
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     static zFire::property_set fire_props;
     fire_props.damage = tweak::fire::damage;
     fire_props.knockback = tweak::fire::knockback;
-#endif
-
-    zFire::spawn_data fire_spawn;
-#if IN_JUL19
     fire_spawn.flags = k_ZFIRE_GROUND | k_ZFIRE_SPAWN_BLAST;
 #else
     fire_spawn.flags = k_ZFIRE_GROUND | k_ZFIRE_SPAWN_BLAST | k_ZFIRE_PLAY_SOUND;
@@ -588,7 +585,7 @@ void animate_hit(zEntSimpleObj& ent)
 void zReactiveSceneEnter()
 {
     activities_size = activities_used = 0;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     fire_props.damage = tweak::fire::damage;
     fire_props.knockback = tweak::fire::knockback;
     fire_props.sound_group = xSndMgrGetSoundGroup(HASH_FIRE_SGRP);
