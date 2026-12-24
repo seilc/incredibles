@@ -74,7 +74,7 @@ S32 FxOpen()
 #endif
 
     for (U32 i = 0; i < NUM_EFFECTS; i++) {
-        Effects[i] =EffectOpenFunctions[i]();
+        Effects[i] = EffectOpenFunctions[i]();
         if (i == 0) {
             iWaterEMBM = Effects[i];
         }
