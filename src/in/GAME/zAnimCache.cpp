@@ -9,7 +9,7 @@
 
 #include <cmath>
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
 #define kMaxSamples 5120
 #else
 #define kMaxSamples 2560
