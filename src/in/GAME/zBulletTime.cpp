@@ -426,24 +426,26 @@ void zBulletTimeObject::init()
 
 void zBulletTimeObject::update(F32 dt)
 {
-    if (active) {
-        if (use_snapshots) {
-            snapshotObj.update(dt);
+    if (!active) {
+        return;
+    }
+    if (use_snapshots) {
+        snapshotObj.update(dt);
+    }
+    if (timer > 0.0f) {
+        timer -= dt / scale;
+        if (timer < asset->fadeout && temp_count == filters_count - 1) {
+            scale = 1.0f - (1.0f - asset->originalscale) * (timer / asset->fadeout);
         }
-        if (timer > 0.0f) {
-            timer -= dt / scale;
-            if (timer < asset->fadeout && temp_count == filters_count - 1) {
-                scale = 1.0f - (1.0f - asset->originalscale) * (timer / asset->fadeout);
-            }
-            if (timer <= 0.0f) {
-                if (++temp_count == filters_count) {
-                    scale = asset->originalscale;
-                    active = false;
-                    timer = 0.0f;
-                } else {
-                    btCam->activate(ezFILTER_TYPE_QUATERNION);
-                    zBulletTime_SetTimer(zBulletTime_GetOriginalTimer());
-                }
+        if (timer <= 0.0f) {
+            temp_count++;
+            if (temp_count == filters_count) {
+                scale = asset->originalscale;
+                active = false;
+                timer = 0.0f;
+            } else {
+                btCam->activate(ezFILTER_TYPE_QUATERNION);
+                zBulletTime_SetTimer(zBulletTime_GetOriginalTimer());
             }
         }
     }
@@ -489,13 +491,12 @@ void zBulletTimeCamera::update(xScene&, F32 dt)
             mat.up = _up;
             zOrthoNormalizeMatrix(mat);
             xVec3* p_pos;
-            if (cam_flags & en_BULLET_TIME_CAM_FOLLOW_PLAYER) {
+            if (cam_flags & en_BULLET_TIME_CAM_FOLLOW_PLAYER)
                 p_pos = &xEntGetFrame(ZPLAYER)->pos;
-            } else if (cam_flags & en_BULLET_TIME_CAM_FREEZE) {
+            else if (cam_flags & en_BULLET_TIME_CAM_FREEZE)
                 p_pos = &_pos;
-            } else {
+            else
                 return;
-            }
             coord.cart = *p_pos - _eye;
             coord.cart.y = p_pos->y + zBULLET_TIME_CAMERA_ORIGIN_OFFSET;
             mat.pos = coord.cart;
@@ -519,11 +520,9 @@ void zBulletTimeCamera::activate(zFilterType value)
     len = xVec3Length(_at.x - _eye.x, _at.y - _eye.y, _at.z - _eye.z);
     switch (type) {
     case ezFILTER_TYPE_QUATERNION:
-        qfilter.activate(_at.x - _eye.x, 0.0f, _at.z - _eye.z, &_up);
-        break;
+        qfilter.activate(_at.x - _eye.x, 0.0f, _at.z - _eye.z, &_up); break;
     case ezFILTER_TYPE_LINEAR:
-        lfilter.activate(_at.x - _eye.x, 0.0f, _at.z - _eye.z, &_up);
-        break;
+        lfilter.activate(_at.x - _eye.x, 0.0f, _at.z - _eye.z, &_up); break;
     }
 }
 
