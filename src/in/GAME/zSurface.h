@@ -6,7 +6,6 @@
 struct xBase;
 struct xCollis;
 struct xModelInstance;
-struct RwTexture;
 struct xSurface;
 struct xSweptSphere;
 struct xSerial;

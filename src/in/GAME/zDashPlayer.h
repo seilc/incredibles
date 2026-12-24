@@ -7,12 +7,7 @@
 #include "zHudDashMeter.h"
 #include "zUIIncredibles.h"
 
-struct xDynAsset;
 struct zTimedSplashAsset;
-struct RwTexture;
-struct RwTexCoords;
-struct RpAtomic;
-struct ptank_pool;
 struct zSurfaceProps;
 
 namespace x

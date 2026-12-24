@@ -9,7 +9,6 @@
 #include "xMath3.h"
 #include "xRand.h"
 
-struct RpAtomic;
 struct zGrassMeshAsset;
 struct zGrassMeshVertex;
 struct zGrassMeshFace;

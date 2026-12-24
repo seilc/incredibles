@@ -6,7 +6,6 @@
 #include "zLightWeight.h"
 
 struct ptank_pool;
-struct xEnt;
 struct xModelInstance;
 struct xSweptSphere;
 struct zShrapnelAsset;

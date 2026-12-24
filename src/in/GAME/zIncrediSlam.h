@@ -4,8 +4,6 @@
 #include "xDecal.h"
 #include "xSnd.h"
 
-struct xEnt;
-
 namespace xRumble {
 struct effect;
 }

@@ -7,8 +7,6 @@
 #include "zNPCMgr.h"
 #include "zNPCTypes.h"
 
-struct xFactory;
-
 namespace zNPC {
 struct base;
 }

@@ -5,11 +5,6 @@
 #include "zEntSimpleObj.h"
 #include "zHitParameters.h"
 
-struct xBound;
-struct xRay3;
-struct xSphere;
-struct zSimpleMgr;
-
 inline bool zReactiveIsReactive(zEntSimpleObj& ent)
 {
     return ent.sflags >> 9 & 1;

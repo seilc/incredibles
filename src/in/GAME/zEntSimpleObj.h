@@ -4,13 +4,10 @@
 #include "xSimpleObjAsset.h"
 #include "zEnt.h"
 
-struct xLightKit;
-struct xModelBucket;
 struct zDestructible;
 struct zEntSimpleObj;
 struct zReactiveAnimationData;
 struct zReactiveGenre;
-struct zScene;
 
 struct zSimpleMgr
 {

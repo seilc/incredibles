@@ -9,7 +9,6 @@
 #include "zWaterhoseAsset.h"
 
 struct xBound;
-struct xEnt;
 
 // GUESSED NAMES
 #define WATERHOSE_MAX_PARTICLES 500

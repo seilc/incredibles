@@ -5,8 +5,6 @@
 #include "zCamFP.h"
 #include "zCamSwing.h"
 
-struct zGrapplePoint;
-
 struct zElasticSection
 {
     xVec3 verts[6];

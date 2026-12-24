@@ -10,7 +10,6 @@
 
 struct xEnt;
 struct xModelInstance;
-struct xResponseCurve;
 
 namespace xDecal
 {

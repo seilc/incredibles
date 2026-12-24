@@ -2,14 +2,11 @@
 #define IMATH3_H
 
 struct xVec3;
-struct xVec4;
 struct xBox;
-struct xBBox;
 struct xSphere;
 struct xCylinder;
 struct xRay3;
 struct xIsect;
-struct xMat3x3;
 struct xMat4x3;
 
 void iMath3Init();

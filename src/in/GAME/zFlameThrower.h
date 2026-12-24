@@ -8,7 +8,6 @@
 #include "zFlameThrowerAsset.h"
 
 struct xBound;
-struct xEnt;
 
 #if IN_JUL19
 #define FLAMETHROWER_MAX_PARTICLES 400 // GUESSED NAME

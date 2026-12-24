@@ -8,9 +8,6 @@
 
 struct zAnimCacheEntry;
 struct zShrapnelAsset;
-struct xEnv;
-struct xSurface;
-struct xSweptSphere;
 
 // GUESSED NAMES
 #define MAX_HIT_BONES 4

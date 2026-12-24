@@ -32,7 +32,6 @@ struct zCutsceneHack
 };
 
 struct xScene;
-struct xSerial;
 
 S32 zCutsceneMgrGetHackTableSize();
 zCutsceneHack& zCutsceneMgrGetHackTableDataByIdx(S32 idx);

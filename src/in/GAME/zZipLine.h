@@ -5,7 +5,6 @@
 #include "xCam.h"
 #include "zZipLineAsset.h"
 
-struct xScene;
 struct zScene;
 
 struct zZipLine : xBase

@@ -7,7 +7,6 @@
 struct xJSPHeader;
 struct xClumpCollBSPTriangle;
 struct RpCollTree;
-struct xBound;
 struct xEnv;
 struct xScene;
 struct xSweptSphere;

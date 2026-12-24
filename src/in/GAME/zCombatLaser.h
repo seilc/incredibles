@@ -6,7 +6,6 @@
 #include "zLightWeight.h"
 
 struct xBase;
-struct xEnt;
 
 #define MAX_LASERS 40 // GUESSED NAME
 

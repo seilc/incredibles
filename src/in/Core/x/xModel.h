@@ -7,7 +7,6 @@
 
 struct xSurface;
 struct xModelPool;
-struct xSphere;
 struct xLightKit;
 template <class T> struct basic_rect;
 

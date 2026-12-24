@@ -8,8 +8,6 @@
 #include "zNPCSmoke.h"
 #include "zRocket.h"
 
-struct ptank_pool;
-
 namespace zNPC
 {
     class light_dust

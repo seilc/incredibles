@@ -7,7 +7,6 @@
 #include "xMath3.h"
 
 struct xDynAsset;
-struct RwTexture;
 
 struct zSmokeSphereVolume
 {

@@ -3,9 +3,6 @@
 
 #include "xEnt.h"
 
-struct xAnimSingle;
-struct xAnimTransition;
-
 namespace zSlideCallbacks
 {
     U32 zSlideDownCheck(xAnimTransition*, xAnimSingle*, void*);

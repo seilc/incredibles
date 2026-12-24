@@ -48,7 +48,6 @@ struct PKRAssetTOCInfo
     void* mempos;
 };
 
-struct st_HIPLOADDATA;
 struct st_PACKER_LTOC_NODE;
 struct st_PACKER_READ_DATA;
 

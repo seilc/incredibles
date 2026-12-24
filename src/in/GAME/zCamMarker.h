@@ -5,7 +5,6 @@
 #include "zStaticCameraAsset.h"
 
 struct xCamAsset;
-struct xSerial;
 
 struct zCamMarker : xBase
 {

@@ -9,8 +9,6 @@
 #include "zNPCBotLeap.h"
 #include "zRocket.h"
 
-struct zShrapnelAsset;
-
 #if IN_JUL19
 void bound_damage(xBound& bound, xEnt* fromEnt, S32 player_damage, S32 npc_damage, F32 awayKnockback, F32 upKnockback);
 #else

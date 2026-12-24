@@ -11,8 +11,6 @@
 #include "zShrapnelEmitter.h"
 #include "zSmashRing.h"
 
-struct xLightKit;
-
 #define MAX_RUBBLE_BOMBS 8 // GUESSED NAME
 #if IN_JUL19
 #define MAX_RUBBLE_CHUNKS 256 // GUESSED NAME

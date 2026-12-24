@@ -25,8 +25,6 @@ static S32 HIPLReadString(st_HIPLOADDATA* lddata, char* buf);
 #define MAX_OPENBLK 8
 #define MAX_LOADINST 8 // GUESSED NAME
 
-struct st_FILELOADINFO;
-
 struct st_HIPLOADBLOCK
 {
     S32 endpos;

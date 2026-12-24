@@ -4,8 +4,6 @@
 #include "zNPCBehaviorFX.h"
 #include "xBallPhysics.h"
 
-struct zShrapnelAsset;
-
 namespace zNPC
 {
 #if IN_JUL19

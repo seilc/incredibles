@@ -6,7 +6,6 @@
 
 struct pointer_asset;
 struct zParEmitter;
-struct xEnv;
 struct xHierarchyBoundInitData;
 struct zSurfAssetIN;
 class zKaboomMinigame;

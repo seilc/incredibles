@@ -6,8 +6,6 @@
 #include "xSndMgr.h"
 #include "containers.h"
 
-struct xBase;
-struct xEnt;
 struct xDecalEmitter;
 
 struct xLaserBoltEmitter

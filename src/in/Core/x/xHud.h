@@ -8,8 +8,6 @@
 
 namespace xhud {
 
-struct render_context;
-struct font_context;
 struct motive;
 struct motive_node;
 struct asset;

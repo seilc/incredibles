@@ -9,9 +9,7 @@
 #include "zFXEnergySystem.h"
 #include "zLightWeight.h"
 
-struct xEnt;
 struct xModelInstance;
-struct RwRaster;
 
 class zUberLaser : public xBase
 {

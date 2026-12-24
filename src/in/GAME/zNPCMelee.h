@@ -3,8 +3,6 @@
 
 #include "zNPCCommon.h"
 
-struct zShrapnelAsset;
-struct xFXRibbon;
 struct xMarkerAsset;
 struct pointer_asset;
 

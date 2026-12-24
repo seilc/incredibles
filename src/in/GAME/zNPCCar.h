@@ -3,10 +3,6 @@
 
 #include "zNPCVelocipod.h"
 
-#if IN_JUL19
-class xIm3DHelperQuadBuffer;
-#endif
-
 namespace zNPC
 {
     struct car;

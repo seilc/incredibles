@@ -6,8 +6,6 @@
 #include "zInteractionAsset.h"
 
 struct pointer_asset;
-struct xAnimTable;
-struct xEnt;
 struct zProgressScript;
 struct zScene;
 

@@ -3,9 +3,6 @@
 
 #include "zTurretAsset.h"
 
-struct xAnimState;
-struct xAnimTable;
-struct xEnt;
 struct pointer_asset;
 
 struct zTurret : xBase

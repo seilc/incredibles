@@ -4,8 +4,6 @@
 #include "zNPCCommon.h"
 #include "xSndMgr.h"
 
-struct zShrapnelAsset;
-
 namespace zNPC
 {
     class Armor : public behavior_implementation<common>

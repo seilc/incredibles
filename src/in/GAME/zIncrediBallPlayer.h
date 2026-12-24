@@ -7,7 +7,6 @@
 
 struct zParEmitter;
 struct zSurfAssetIN;
-struct zFootstepsData;
 
 namespace zHud
 {

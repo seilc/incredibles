@@ -6,9 +6,7 @@
 #include "zDestructible.h"
 #include "zEnt.h"
 
-struct xMovePoint;
 struct xPlatformAsset;
-struct xSerial;
 
 enum
 {

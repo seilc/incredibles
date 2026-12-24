@@ -4,7 +4,6 @@
 #include "xBase.h"
 #include "zSparkEmitterAsset.h"
 
-struct xDynAsset;
 struct xEnt;
 struct zScene;
 

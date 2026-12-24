@@ -7,10 +7,8 @@
 #include "zFlameThrower.h"
 #include "xDecal.h"
 
-struct zShrapnelAsset;
 struct zDestructible;
 struct zLaserBeam;
-struct ptank_pool;
 #if IN_JUL19
 class xIm3DHelperQuadBuffer;
 #endif

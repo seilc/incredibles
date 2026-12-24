@@ -11,12 +11,7 @@
 class xOneLinerManager;
 struct zPlayer;
 struct zSlideCam;
-struct xJSPHeader;
-struct xClumpCollBSPTriangle;
-struct xModelAssetParam;
 struct zTurret;
-struct zCombatDamageInfo;
-struct xSweptSphere;
 struct SphereCollisionResults;
 
 namespace zHud

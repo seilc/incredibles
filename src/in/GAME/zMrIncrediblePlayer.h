@@ -8,9 +8,7 @@
 #include "zSlide.h"
 #endif
 
-struct xNearFloorPoly;
 struct zHangableObject;
-struct zShrapnelAsset;
 struct zZipLine;
 struct zZipLineCam;
 

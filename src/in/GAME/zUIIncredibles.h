@@ -8,7 +8,6 @@
 
 class zUIImage;
 class zUIText;
-struct RwTexture;
 struct xIniFile;
 struct xSerial;
 struct zWireframeAsset;

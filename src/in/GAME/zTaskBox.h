@@ -3,9 +3,6 @@
 
 #include "zTalkBox.h"
 
-struct xDynAsset;
-struct xSerial;
-
 struct ztaskbox : xBase
 {
     struct asset_type;

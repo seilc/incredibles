@@ -6,8 +6,6 @@
 #include "xMath2.h"
 #include "xString.h"
 
-struct RwRaster;
-
 inline F32 NSCREENX(F32 v) { return 1.0f / SCREEN_WIDTH * v; }
 inline F32 NSCREENY(F32 v) { return 1.0f / SCREEN_HEIGHT * v; }
 

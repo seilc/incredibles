@@ -9,7 +9,6 @@
 struct xEnt;
 struct xMovePoint;
 struct xSpline3;
-struct RwRaster;
 
 struct zLaserBeamAsset : xDynAsset
 {

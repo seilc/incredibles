@@ -4,7 +4,6 @@
 #include "xBase.h"
 
 struct xIniFile;
-struct xSerial;
 struct zScene;
 
 struct st_ZDISPATCH_DATA : xBase

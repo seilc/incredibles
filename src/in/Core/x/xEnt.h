@@ -8,10 +8,7 @@
 #include "xShadowSimple.h"
 #include "xScene.h"
 
-struct xEnt;
-struct xScene;
 struct xEntCollis;
-struct xEntDriveInfo;
 
 struct xEntFrame
 {
@@ -150,7 +147,6 @@ struct xEntShadow
 };
 
 struct xFFX;
-struct xShadowSimpleCache;
 
 // GUESSED NAMES
 typedef void(*xEntVisUpdateCallback)(xEnt*);

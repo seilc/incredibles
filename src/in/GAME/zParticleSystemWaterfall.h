@@ -5,10 +5,6 @@
 #include "zParticleGenerator.h"
 #include "zParticleLocator.h"
 
-struct zParticleGeneratorWaterfall;
-struct zParticleGeneratorWaterfallMist;
-struct zParticleGeneratorWaterfallSplash;
-
 class zParticleSystemWaterfall : public zParticleSystem
 {
     xParticleBatchGroup batch_group;

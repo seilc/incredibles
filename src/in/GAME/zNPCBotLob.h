@@ -10,8 +10,6 @@ namespace z
     struct shell_type;
 }
 
-struct zShrapnelAsset;
-
 namespace zNPC
 {
     struct bot_lob : lob_generic<move>

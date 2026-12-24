@@ -10,9 +10,6 @@
 #include "zRubbleSystem.h"
 #include "zTransientModel.h"
 
-struct xSurface;
-struct zCombatDamageInfo;
-
 class zNPCBossOmnidroid : public zNPC::common
 {
 public:
