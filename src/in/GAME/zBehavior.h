@@ -120,9 +120,9 @@ public:
     void add_behavior(behavior* new_behavior, S8 priority);
 
     template <class T>
-    void add_behavior(behavior_implementation<T>* new_behavior, T* new_owner, S8 priority)
+    void add_behavior(behavior_implementation<T>* new_behavior, T* owner, S8 priority)
     {
-        new_behavior->set_owner(new_owner);
+        new_behavior->set_owner(owner);
         add_behavior(new_behavior, priority);
     }
 
