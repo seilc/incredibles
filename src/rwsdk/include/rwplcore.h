@@ -5,6 +5,9 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#if PS2
+#include <eetypes.h>
+#endif
 #include <math.h>
 
 typedef long RwFixed;
@@ -17,8 +20,15 @@ typedef signed char RwInt8;
 typedef char RwChar;
 typedef float RwReal;
 typedef RwInt32 RwBool;
+#if PS2
+typedef long RwInt64;
+typedef unsigned long RwUInt64;
+typedef long128 RwInt128;
+typedef u_long128 RwUInt128;
+#elif GAMECUBE
 typedef long long RwInt64;
 typedef unsigned long long RwUInt64;
+#endif
 
 #define RWFORCEENUMSIZEINT ((RwInt32)((~((RwUInt32)0)) >> 1))
 
@@ -63,11 +73,29 @@ typedef struct RwTexCoords RwTexCoords;
 typedef struct RwV2d RwV2d;
 typedef struct RwV3d RwV3d;
 typedef struct RwVideoMode RwVideoMode;
+#if PS2
+typedef struct RwSky2DVertex RwSky2DVertex;
+typedef union RwSky2DVertexAlignmentOverlay RwSky2DVertexAlignmentOverlay;
+typedef struct RwSky2DVertexFields RwSky2DVertexFields;
+#elif GAMECUBE
 typedef struct rwGameCube2DVertex rwGameCube2DVertex;
+#endif
 typedef struct rxReq rxReq;
 
-typedef struct RwMatrixTag RwMatrix;
+#if PS2
+#define rwMATRIXALIGNMENT 16
+#elif GAMECUBE
+#define rwMATRIXALIGNMENT sizeof(RwUInt32)
+#endif
+
+#define RWALIGN(type, x) type __attribute__ ((aligned(x)))
+
+typedef struct RwMatrixTag RWALIGN(RwMatrix, rwMATRIXALIGNMENT);
+#if PS2
+typedef RwSky2DVertex RwIm2DVertex;
+#elif GAMECUBE
 typedef rwGameCube2DVertex RwIm2DVertex;
+#endif
 typedef RwUInt16 RxVertexIndex;
 typedef RxVertexIndex RwImVertexIndex;
 
@@ -375,6 +403,31 @@ enum RwDebugType
 };
 typedef enum RwDebugType RwDebugType;
 
+#if PS2
+struct RwSky2DVertexFields
+{
+    RwV3d scrVertex;
+    RwReal camVertex_z;
+    RwReal u;
+    RwReal v;
+    RwReal recipZ;
+    RwReal pad1;
+    RwRGBAReal color;
+    RwV3d objNormal;
+    RwReal pad2;
+};
+
+union RwSky2DVertexAlignmentOverlay
+{
+    RwSky2DVertexFields els;
+    u_long128 qWords[4];
+};
+
+struct RwSky2DVertex
+{
+    RwSky2DVertexAlignmentOverlay u;
+};
+#elif GAMECUBE
 struct rwGameCube2DVertex
 {
     RwReal x;
@@ -387,6 +440,7 @@ struct rwGameCube2DVertex
     RwReal u;
     RwReal v;
 };
+#endif
 
 enum RwRenderState
 {
@@ -718,6 +772,25 @@ struct RwObject
 #define GETCOORD(vect,y) (*(RwReal *)(((RwUInt8 *)(&((vect).x)))+(RwInt32)(y)))
 #define RWRGBALONG(r,g,b,a) ((RwUInt32) (((a) << 24) | ((r) << 16) | ((g) << 8) | (b)))
 
+#if PS2
+#define RwIm2DVertexSetIntRGBA(vert, red_, green_, blue_, alpha_) \
+    MACRO_START                                                   \
+    {                                                             \
+        ((vert)->u.els.color.red = (RwReal)(red_));               \
+        ((vert)->u.els.color.green = (RwReal)(green_));           \
+        ((vert)->u.els.color.blue = (RwReal)(blue_));             \
+        ((vert)->u.els.color.alpha = (RwReal)(alpha_));           \
+    }                                                             \
+    MACRO_STOP
+
+#define RwIm2DVertexSetScreenX(vert, scrnx) ((vert)->u.els.scrVertex.x = (scrnx))
+#define RwIm2DVertexSetScreenY(vert, scrny) ((vert)->u.els.scrVertex.y = (scrny))
+#define RwIm2DVertexSetScreenZ(vert, scrnz) ((vert)->u.els.scrVertex.z = (scrnz))
+#define RwIm2DVertexSetCameraZ(vert, camz) ((vert)->u.els.camVertex_z = (camz))
+#define RwIm2DVertexSetRecipCameraZ(vert, recipz) ((vert)->u.els.recipZ = (recipz))
+#define RwIm2DVertexSetU(vert, texU, recipz) ((vert)->u.els.u = (texU))
+#define RwIm2DVertexSetV(vert, texV, recipz) ((vert)->u.els.v = (texV))
+#elif GAMECUBE
 #define RwIm2DVertexSetIntRGBA(vert, red, green, blue, alpha)  \
     MACRO_START                                                \
     {                                                          \
@@ -735,6 +808,7 @@ struct RwObject
 #define RwIm2DVertexSetRecipCameraZ(vert, recipz)
 #define RwIm2DVertexSetU(vert, texU, recipz) ((vert)->u = (texU))
 #define RwIm2DVertexSetV(vert, texV, recipz) ((vert)->v = (texV))
+#endif
 #define RwRealMax2(a,b) ((RwReal)( ((a) >= (b)) ? (a) : (b)))
 #define RwRealMin2(a,b) ((RwReal)( ((a) <= (b)) ? (a) : (b)))
 #define RWSRCGLOBAL(variable) (((RwGlobals *)RwEngineInstance)->variable)

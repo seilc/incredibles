@@ -493,6 +493,7 @@ cflags_incredibles_ps2 = [
     "-inline auto,deferred,level=8",
     "-i src/in/Core/p2",
     "-i src/rwsdk/include",
+    "-i src/sce/ee/include",
     "-i src/sce/ee/gcc/include",
 ]
 

@@ -4,10 +4,19 @@
 #include "iMath3.h"
 #include "xVec3.h"
 
+#if PS2
+#define xVEC4ALIGNMENT 16 // GUESSED NAME
+#define xQUATALIGNMENT 16 // GUESSED NAME
+#else
+#define xVEC4ALIGNMENT 4 // GUESSED NAME
+#define xQUATALIGNMENT 4 // GUESSED NAME
+#endif
+#define xMATALIGNMENT 16 // GUESSED NAME
+
 struct xVec4
 {
     F32 x, y, z, w;
-};
+} ALIGN(xVEC4ALIGNMENT);
 
 struct xFRect
 {
@@ -94,19 +103,19 @@ struct xMat3x3
     U32 pad1;
     xVec3 at;
     U32 pad2;
-} ALIGN(16);
+} ALIGN(xMATALIGNMENT);
 
 struct xMat4x3 : xMat3x3
 {
     xVec3 pos;
     U32 pad3;
-} ALIGN(16);
+} ALIGN(xMATALIGNMENT);
 
 struct xQuat
 {
     xVec3 v;
     F32 s;
-};
+} ALIGN(xQUATALIGNMENT);
 
 struct xRot
 {
@@ -293,7 +302,20 @@ inline void xBoxFromCapsule(xBox& box, const xCapsule& capsule)
 
 inline void xMat3x3Copy(xMat3x3* o, const xMat3x3* m)
 {
+#if PS2
+    __asm__ volatile(
+        "lq $8, 0(%1)\n"
+        "lq $9, 16(%1)\n"
+        "lq $10, 32(%1)\n"
+        "sq $8, 0(%0)\n"
+        "sq $9, 16(%0)\n"
+        "sq $10, 32(%0)\n"
+        :
+        : "r"(o), "r"(m)
+        : "$8", "$9", "$10", "memory");
+#else
     *o = *m;
+#endif
 }
 
 inline void xMat3x3SMul(xMat3x3* o, const xMat3x3* m, F32 s)
@@ -393,10 +415,38 @@ inline void xMat3x3Scale(xMat3x3* m, const xVec3* s)
 
 static inline void xMat3x3RMulVec(xVec3* o, const xMat3x3* m, const xVec3* v)
 {
+#if PS2
+    S32 x, y, z;
+    __asm__ volatile(
+        ".set noreorder\n"
+        "lw %0, 0(%5)\n"
+        "lw %1, 4(%5)\n"
+        "lw %2, 8(%5)\n"
+        "pextlw %0, %1, %0\n"
+        "pcpyld %0, %2, %0\n"
+        "qmtc2 %0, vf1\n"
+        "lqc2 vf2, 0(%4)\n"
+        "lqc2 vf3, 16(%4)\n"
+        "lqc2 vf4, 32(%4)\n"
+        "vmulax.xyz ACC, vf2, vf1x\n"
+        "vmadday.xyz ACC, vf3, vf1y\n"
+        "vmaddz.xyz vf5, vf4, vf1z\n"
+        "qmfc2 %0, vf5\n"
+        "sw %0, 0(%3)\n"
+        "prot3w %0, %0\n"
+        "sw %0, 4(%3)\n"
+        "prot3w %0, %0\n"
+        "sw %0, 8(%3)\n"
+        ".set reorder\n"
+        : "=&r"(x), "=&r"(y), "=&r"(z)
+        : "r"(o), "r"(m), "r"(v)
+        : "memory");
+#else
     F32 x = m->right.x * v->x + m->up.x * v->y + m->at.x * v->z;
     F32 y = m->right.y * v->x + m->up.y * v->y + m->at.y * v->z;
     F32 z = m->right.z * v->x + m->up.z * v->y + m->at.z * v->z;
     o->x = x, o->y = y, o->z = z;
+#endif
 }
 
 inline void xMat3x3MulScaleC(xMat3x3* o, const xMat3x3* m, F32 x, F32 y, F32 z)
@@ -420,7 +470,22 @@ inline void xMat3x3MulScale(xMat3x3* o, const xMat3x3* m, xVec3* s)
 
 inline void xMat4x3Copy(xMat4x3* o, const xMat4x3* m)
 {
+#if PS2
+    __asm__ volatile(
+        "lq $8, 0(%1)\n"
+        "lq $9, 16(%1)\n"
+        "lq $10, 32(%1)\n"
+        "lq $11, 48(%1)\n"
+        "sq $8, 0(%0)\n"
+        "sq $9, 16(%0)\n"
+        "sq $10, 32(%0)\n"
+        "sq $11, 48(%0)\n"
+        :
+        : "r"(o), "r"(m)
+        : "$8", "$9", "$10", "$11", "memory");
+#else
     *o = *m;
+#endif
 }
 
 void xMat4x3Rot(xMat4x3* m, const xVec3* a, F32 t, const xVec3* p);
@@ -464,8 +529,38 @@ inline void xMat4x3OrthoInv(xMat4x3* o, const xMat4x3* m)
 
 inline void xMat4x3Toworld(xVec3* o, const xMat4x3* m, const xVec3* v)
 {
+#if PS2
+    S32 x, y, z;
+    __asm__ volatile(
+        ".set noreorder\n"
+        "lw %0, 0(%5)\n"
+        "lw %1, 4(%5)\n"
+        "lw %2, 8(%5)\n"
+        "pextlw %0, %1, %0\n"
+        "pcpyld %0, %2, %0\n"
+        "qmtc2 %0, vf1\n"
+        "lqc2 vf2, 0(%4)\n"
+        "lqc2 vf3, 16(%4)\n"
+        "lqc2 vf4, 32(%4)\n"
+        "lqc2 vf5, 48(%4)\n"
+        "vmulax.xyz ACC, vf2, vf1x\n"
+        "vmadday.xyz ACC, vf3, vf1y\n"
+        "vmaddaz.xyz ACC, vf4, vf1z\n"
+        "vmaddw.xyz vf1, vf5, vf0w\n"
+        "qmfc2 %0, vf1\n"
+        "sw %0, 0(%3)\n"
+        "prot3w %0, %0\n"
+        "sw %0, 4(%3)\n"
+        "prot3w %0, %0\n"
+        "sw %0, 8(%3)\n"
+        ".set reorder\n"
+        : "=&r"(x), "=&r"(y), "=&r"(z)
+        : "r"(o), "r"(m), "r"(v)
+        : "memory");
+#else
     xMat3x3RMulVec(o, m, v);
     xVec3AddMacro(o, o, &m->pos);
+#endif
 }
 
 inline void xMat4x3Tolocal(xVec3* o, const xMat4x3* m, const xVec3* v)

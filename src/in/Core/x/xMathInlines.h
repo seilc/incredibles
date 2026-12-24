@@ -1,6 +1,14 @@
 #ifndef XMATHINLINES_H
 #define XMATHINLINES_H
 
+#if PS2
+inline F32 xsqrt(F32 x)
+{
+    F32 r;
+    __asm__ volatile("sqrt.s %0, %1" : "=f"(r) : "f"(x));
+    return r;
+}
+#elif GAMECUBE
 inline F32 xsqrt(register F32 x)
 {
     register F32 c_half = 0.5f;
@@ -25,6 +33,7 @@ inline F32 xsqrt(register F32 x)
     }
     return 100000.0f;
 }
+#endif
 
 inline F32 xlog(F32 x)
 {
@@ -71,6 +80,12 @@ inline F32 xasin(F32 x)
     return std::asinf(x);
 }
 
+#if PS2
+inline void xsqrtfast(F32& o, F32 fVal)
+{
+    o = xsqrt(fVal);
+}
+#elif GAMECUBE
 inline void xsqrtfast(F32& o, register F32 fVal)
 {
     register F32 fRetVal;
@@ -84,6 +99,7 @@ inline void xsqrtfast(F32& o, register F32 fVal)
         }
     o = fRetVal;
 }
+#endif
 
 inline F32 xatan2(F32 y, F32 x)
 {
@@ -106,6 +122,14 @@ inline void xsinfast(F32& fResult, F32 fAngle)
     fResult *= fAngle;
 }
 
+#if PS2
+inline F32 xinvsqrt(F32 fVal)
+{
+    F32 fRetVal;
+    __asm__ volatile("rsqrt.s %0, %1, %2" : "=f"(fRetVal) : "f"(1.0f), "f"(fVal));
+    return fRetVal;
+}
+#elif GAMECUBE
 inline F32 xinvsqrt(register F32 fVal)
 {
     register F32 fRetVal;
@@ -116,5 +140,6 @@ inline F32 xinvsqrt(register F32 fVal)
 
     return fRetVal;
 }
+#endif
 
 #endif

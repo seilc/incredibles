@@ -1,0 +1,12 @@
+#ifndef _CSTRING
+#define _CSTRING
+
+#include <string.h>
+
+namespace std {
+
+using ::strstr;
+
+}
+
+#endif

@@ -12,6 +12,23 @@ inline void xVec3Init(xVec3& v, F32 _x, F32 _y, F32 _z)
     v.z = _z;
 }
 
+#if PS2
+inline void xVec3Copy(xVec3* o, const xVec3* v)
+{
+    o->x = v->x, o->y = v->y, o->z = v->z;
+}
+
+inline F32 xVec3Dot(F32 ax, F32 ay, F32 az, F32 bx, F32 by, F32 bz)
+{
+    return ax * bx + ay * by + az * bz;
+}
+
+inline F32 xVec3Dot(const xVec3* a, const xVec3* b)
+{
+    return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+#endif
+
 inline U32 xVec3Equals(const xVec3* a, const xVec3* b)
 {
     return xeq(a->x, b->x, 0.0f) && xeq(a->y, b->y, 0.0f) && xeq(a->z, b->z, 0.0f);

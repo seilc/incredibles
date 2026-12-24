@@ -1,0 +1,28 @@
+#ifndef _CMATH
+#define _CMATH
+
+#include <math.h>
+
+namespace std {
+
+using ::acosf;
+using ::asinf;
+using ::atan2f;
+using ::ceil;
+using ::ceilf;
+using ::cos;
+using ::cosf;
+using ::expf;
+using ::fabs;
+using ::fabsf;
+using ::floorf;
+using ::fmodf;
+using ::logf;
+using ::powf;
+using ::sin;
+using ::sinf;
+using ::tanf;
+
+}
+
+#endif

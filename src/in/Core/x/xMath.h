@@ -6,7 +6,19 @@
 #include <stddef.h>
 #include <cmath>
 
+#if PS2
+inline F32 xabs(F32 x)
+{
+    __asm__ volatile(
+        "abs.s %0, %0\n"
+        : "+f"(x)
+    );
+
+    return x;
+}
+#else
 #define xabs(x) iabs(x)
+#endif
 #define xeq(a,b,e) (xabs((a) - (b)) <= (e))
 #define xfeq0(x) (((x) >= -EPSILON) && ((x) <= EPSILON))
 #define MIN(a,b) ((a) < (b) ? (a) : (b))

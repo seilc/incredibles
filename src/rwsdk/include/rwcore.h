@@ -17,6 +17,9 @@ typedef struct RwTexture RwTexture;
 typedef struct RxCluster RxCluster;
 typedef struct RxClusterDefinition RxClusterDefinition;
 typedef struct RxClusterRef RxClusterRef;
+#if PS2
+typedef union RxColorUnion RxColorUnion;
+#endif
 typedef struct RxHeap RxHeap;
 typedef struct RxIoSpec RxIoSpec;
 typedef struct RxNodeDefinition RxNodeDefinition;
@@ -334,6 +337,7 @@ struct RxPipeline
     RwUInt32 pluginData;
 };
 
+#if GAMECUBE
 struct RxObjSpace3DVertex
 {
     RwReal x;
@@ -349,6 +353,22 @@ struct RxObjSpace3DVertex
     RwReal u;
     RwReal v;
 };
+#elif PS2
+union RxColorUnion
+{
+    RwRGBA preLitColor;
+    RwRGBA color;
+};
+
+struct RxObjSpace3DVertex
+{
+    RwV3d objVertex;
+    RxColorUnion c;
+    RwV3d objNormal;
+    RwReal u;
+    RwReal v;
+};
+#endif
 
 enum RwRasterFormat
 {
@@ -545,6 +565,7 @@ typedef RwFrame* (*RwFrameCallBack)(RwFrame* frame, void* data);
 typedef RwTexture* (*RwTextureCallBack)(RwTexture* texture, void* pData);
 typedef RwTexture* (*RwTextureCallBackRead)(const RwChar* name, const RwChar* maskName);
 
+#if GAMECUBE
 #define RwIm3DVertexSetNormal(_vert, _imx, _imy, _imz)  \
     MACRO_START                                         \
     {                                                   \
@@ -607,6 +628,57 @@ typedef RwTexture* (*RwTextureCallBackRead)(const RwChar* name, const RwChar* ma
         (_vert)->v = _v;             \
     }                                \
     MACRO_STOP
+#elif PS2
+#define RwIm3DVertexSetNormal(_vert, _imx, _imy, _imz)  \
+    MACRO_START                                         \
+    {                                                   \
+        (_vert)->objNormal.x = _imx;                    \
+        (_vert)->objNormal.y = _imy;                    \
+        (_vert)->objNormal.z = _imz;                    \
+    }                                                   \
+    MACRO_STOP
+
+#define RwIm3DVertexSetPos(_vert, _imx, _imy, _imz)  \
+    MACRO_START                                      \
+    {                                                \
+        (_vert)->objVertex.x = _imx;                 \
+        (_vert)->objVertex.y = _imy;                 \
+        (_vert)->objVertex.z = _imz;                 \
+    }                                                \
+    MACRO_STOP
+
+#define RwIm3DVertexSetRGBA(_vert, _r, _g, _b, _a)  \
+    MACRO_START                                     \
+    {                                               \
+        (_vert)->c.preLitColor.red = _r;            \
+        (_vert)->c.preLitColor.green = _g;          \
+        (_vert)->c.preLitColor.blue = _b;           \
+        (_vert)->c.preLitColor.alpha = _a;          \
+    }                                               \
+    MACRO_STOP
+
+#define RwIm3DVertexSetU(_vert, _u)  \
+    MACRO_START                      \
+    {                                \
+        (_vert)->u = _u;             \
+    }                                \
+    MACRO_STOP
+
+#define RwIm3DVertexSetUV(_vert, _u, _v)  \
+    MACRO_START                           \
+    {                                     \
+        (_vert)->u = _u;                  \
+        (_vert)->v = _v;                  \
+    }                                     \
+    MACRO_STOP
+
+#define RwIm3DVertexSetV(_vert, _v)  \
+    MACRO_START                      \
+    {                                \
+        (_vert)->v = _v;             \
+    }                                \
+    MACRO_STOP
+#endif
 
 #define RxPipelineDestroy(_ppln) (_rxPipelineDestroy(_ppln), TRUE)
 #define _rwDlTokenGetCurrentMacro() (_RwDlTokenCurrent)
@@ -680,11 +752,13 @@ typedef RwTexture* (*RwTextureCallBackRead)(const RwChar* name, const RwChar* ma
 extern "C" {
 #endif
 
+#if GAMECUBE
 extern GXRenderModeObj* _RwDlRenderMode;
 
 #ifndef RWDEBUG
 extern volatile RwUInt16 _RwDlTokenCurrent;
 extern RwInt32 _RwGameCubeRasterExtOffset;
+#endif
 #endif
 
 RwCamera* RwCameraBeginUpdate(RwCamera* camera);
