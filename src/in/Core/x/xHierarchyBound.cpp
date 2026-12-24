@@ -9,16 +9,13 @@ void xHierarchyBoundInit(xHierarchyBound* bound, const xHierarchyBoundInitData* 
                          F32 masterRadius, U32 extraBounds, F32 scale)
 {
     U32 count = 0;
-
     while (init[count].bone >= -1)
         count++;
 
     bound->count = count;
     bound->nodes = (xHierarchyNode*)xMEMALLOC((count + extraBounds) * sizeof(xHierarchyNode), 0);
-
     for (U32 i = 0; i < count; i++) {
         xHierarchyNode& node = bound->nodes[i];
-
         node.bone = init[i].bone;
         memset(&node.sphere.center, 0, sizeof(xVec3));
         node.sphere.r = scale * init[i].radius;
@@ -39,27 +36,18 @@ bool xHierarchyBoundTest(const xHierarchyBound* bound, const xRay3* testRay, U16
     xIsect localIsect;
 
     iSphereIsectRay(&bound->master, testRay, &localIsect);
-
-    if (localIsect.penned > 0.0f) {
+    if (localIsect.penned > 0.0f)
         return false;
-    }
 
     for (U32 i = 0; i < bound->count; i++) {
         iSphereIsectRay(&bound->nodes[i].sphere, testRay, &localIsect);
-
         if (localIsect.penned <= 0.0f) {
-            if (boundUserData) {
+            if (boundUserData)
                 *boundUserData = bound->nodes[i].userData;
-            }
-
-            if (isect) {
+            if (isect)
                 *isect = localIsect;
-            }
-
-            if (subsphere) {
+            if (subsphere)
                 *subsphere = i;
-            }
-
             return true;
         }
     }
@@ -80,7 +68,6 @@ bool xHierarchyBoundTest(const xHierarchyBound* bound, xSweptSphere* sphere, U16
                 *boundUserData = bound->nodes[i].userData;
             if (subsphere)
                 *subsphere = i;
-
             return true;
         }
     }

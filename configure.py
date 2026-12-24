@@ -625,7 +625,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/Core/x/xFX.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xGrid.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xGroup.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/Core/x/xHierarchyBound.cpp"),
+            GameObject(Matching, "in/Core/x/xHierarchyBound.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xhipio.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xHud.cpp"),
             GameObject(Matching, "in/Core/x/xHudFontMeter.cpp"),
