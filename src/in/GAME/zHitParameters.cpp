@@ -64,9 +64,9 @@ S32 getSourceCCIdx(U32 value)
 {
     for (S32 i = 0; i < zHS_COUNT; i++) {
         char tag[4];
-        tag[0] = (zHitSourceCCs[i] >> 24) & 0xFF;
-        tag[1] = (zHitSourceCCs[i] >> 16) & 0xFF;
-        tag[2] = (zHitSourceCCs[i] >> 8) & 0xFF;
+        tag[0] = (zHitSourceCCs[i] & 0xFF000000) >> 24;
+        tag[1] = (zHitSourceCCs[i] & 0xFF0000) >> 16;
+        tag[2] = (zHitSourceCCs[i] & 0xFF00) >> 8;
         tag[3] = zHitSourceCCs[i] & 0xFF;
         if (value == xStrHash(tag))
             return i;
