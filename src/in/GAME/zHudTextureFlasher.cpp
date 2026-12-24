@@ -24,11 +24,10 @@ namespace zHud
 
     void TextureFlasher::update(F32 dt)
     {
-        if (m_callback && !m_callback(m_context, this)) {
+        if (m_callback && m_callback(m_context, this) == false) {
             m_timer = 0.0f;
         } else {
             m_timer += dt;
-
             if (m_timer >= m_onTime) {
                 m_timer = m_offTime;
             }
@@ -37,14 +36,13 @@ namespace zHud
         if (m_timer < 0.0f) {
             F32 timeoff = m_timer - m_offTime;
             F32 fPercentDecay = 1.0f;
-
             if (m_offDecayTime > 0.0f) {
-                timeoff /= m_offDecayTime;
-                fPercentDecay = MIN(fPercentDecay, timeoff);
+                fPercentDecay = timeoff / m_offDecayTime;
+                fPercentDecay = MIN(1.0f, fPercentDecay);
             }
-
             m_pImageWidget->set_layer_alpha(m_uFlashLayer, 1.0f - fPercentDecay);
-        } else if (m_timer > 0.0f) {
+        }
+        else if (m_timer > 0.0f) {
             m_pImageWidget->set_layer_alpha(m_uFlashLayer, 1.0f);
         } else {
             m_pImageWidget->set_layer_alpha(m_uFlashLayer, 0.0f);
@@ -55,10 +53,10 @@ namespace zHud
     {
         m_offTime = -offTime;
         m_onTime = onTime;
-
         if (m_timer >= m_onTime) {
             m_timer = m_offTime;
-        } else if (m_timer <= m_offTime) {
+        }
+        else if (m_timer <= m_offTime) {
             m_timer = m_offTime;
         }
     }
