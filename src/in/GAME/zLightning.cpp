@@ -17,6 +17,8 @@
 
 #include "decomp.h"
 
+struct zParEmitter;
+
 #define MAX_LIGHTNING 80 // GUESSED NAME
 #define MAX_LIGHTNING_POINTS 100
 #define LFUNC_PERIOD 10
@@ -65,6 +67,7 @@ static zLightning* sLightning[MAX_LIGHTNING];
 #else
 static zLightning* sLightning;
 #endif
+static zParEmitter* sSparkEmitter;
 static RwRaster* sLightningRaster;
 static RwRaster* sLightningRasterBranch;
 static RwTexture* sLightningParticleRaster;
@@ -81,6 +84,8 @@ static F32 sLFuncEnd[LFUNC_PERIOD];
 static F32 sLFuncJerkFreq = 20.0f;
 static F32 sLFuncJerkTime;
 static F32 sLFuncShift = 6.0f;
+static F32 sLFuncMaxPStep = 0.0625f;
+static F32 sLFuncMinPStep = 0.0625f;
 static F32 sLFuncMinScale = 0.1f;
 static F32 sLFuncMaxScale = 0.4f;
 static F32 sLFuncScalePerLength = 0.1f;
@@ -95,6 +100,7 @@ LightningAdd gLightningTweakAddInfo;
 static xVec3 sTweakStart;
 static xVec3 sTweakEnd;
 static tweak_callback sLightningStartCB;
+static tweak_callback sLightningChangeCB;
 CollisionInfo collisionInfo;
 
 #if IN_JUL19
@@ -454,7 +460,7 @@ zLightning* _zLightningAdd(LightningAdd* add)
 
 static void UpdateLightning(zLightning* l, F32 dt)
 {
-    if (l->followStart || l->followEnd) {
+    if (l->followStart != NULL || l->followEnd != NULL) {
         xVec3 start = l->func.endPoint[0];
         if (l->followStart && l->followStart->model)
             xVec3Add(&start, (xVec3*)&l->followStart->model->Mat->pos, &l->followStartOffset);
@@ -588,6 +594,9 @@ DECOMP_FORCEACTIVE("-")
 DECOMP_FORCEFLOAT(5.0f)
 #endif
 DECOMP_FORCEACTIVE("\n")
+
+static xVec3 sPoint[5];
+static F32 sSize[5];
 
 static void zLightningFunc_Render(zLightning* l)
 {
@@ -724,8 +733,8 @@ static void zLightningFunc_Render(zLightning* l)
         xVec3Sub(&drawPos, &currPos, &dir);
         RwIm3DVertexSetNormal(&verts0[numVerts + 1], drawPos.x, drawPos.y, drawPos.z);
 
-        u = 1 - u;
         numVerts += 2;
+        u = 1 - u;
         if (sNumStrips == 1) {
             xVec3Copy(&lastPos, &currPos);
         }
@@ -1035,7 +1044,8 @@ void zLightningCollide(const xBound& bound)
 #else
     bool hitIt = xSphereHitsBound(ZPLAYER->bound.sph, bound);
 
-    if ((xEntGetAnimFlags(ZPLAYER) >> 10) & 0x1) {
+    bool onLedge = xEntGetAnimFlags(ZPLAYER) & 0x400;
+    if (onLedge) {
         xSphere sphere = ZPLAYER->bound.sph;
         sphere.center = ZPLAYER->get_bone_world_position(5);
         hitIt = hitIt || xSphereHitsBound(sphere, bound);
@@ -1058,7 +1068,7 @@ bool zLightningCollisionCB(xEnt& ent)
     dir *= collisionInfo.knockBackSpeed;
     zCombatDamage(&ent, zCombatDamageInfo(NULL, collisionInfo.damage, zHS_MELEE_MID, zHT_GENERAL, dir, xVec3::m_Null, xVec3::m_Null));
 
-    if ((U8)xrand_RandomInt32() < 0x80) {
+    if ((xrand_RandomInt32() & 0xFF) < 0x80) {
         xSndMgrPlay(collisionInfo.soundHit1, 0, NULL);
     } else {
         xSndMgrPlay(collisionInfo.soundHit2, 0, NULL);
