@@ -10,6 +10,13 @@
 
 #define k_MAX_ZLIGHT_REGS 8 // GUESSED NAME
 
+// GUESSED NAME
+#define rwLinkListAddLastLLLink(list, linkvar)  \
+    ( (linkvar)->prev = (list)->link.prev,      \
+      (linkvar)->next = (&(list)->link),        \
+      ((list)->link.prev)->next = (linkvar),    \
+      (list)->link.prev = (linkvar) )
+
 static zLight* sLight[32];
 static S32 sLightTotal;
 static Partition sLightPart;
@@ -77,7 +84,6 @@ void zLightInit(void* b, void* tasset)
 {
     zLightInit((xBase*)b, (zLightAsset*)tasset);
 }
-
 void zLightInit(xBase* b, zLightAsset* tasset)
 {
     zLight* t = NULL;
@@ -88,11 +94,10 @@ void zLightInit(xBase* b, zLightAsset* tasset)
     t->eventFunc = zLightEventCB;
     t->tasset = tasset;
 
-    if (t->linkCount) {
+    if (t->linkCount)
         t->link = (xLinkAsset*)(t->tasset + 1);
-    } else {
+    else
         t->link = NULL;
-    }
 
     U32 itype = 1;
     switch (tasset->lightType) {
@@ -146,11 +151,10 @@ void zLightResolveLinks()
     for (S32 i = 0; i < sLightTotal; i++) {
         zLight* zl = sLight[i];
 
-        if (zl->tasset->attachID) {
+        if (zl->tasset->attachID)
             zl->attached_to = zSceneFindObject(zl->tasset->attachID);
-        } else {
+        else
             zl->attached_to = NULL;
-        }
     }
 }
 
@@ -213,12 +217,14 @@ void zLightUpdate(xBase* to, xScene*, F32 dt)
 {
     zLight* t = (zLight*)to;
 
-    if ((t->flags & f_ZLIGHT_ON) && t->attached_to) {
-        xVec3 pos = *xEntGetPos((xEnt*)t->attached_to);
-        pos.y += 1.0f;
-        iLightSetPos(&t->light, &pos);
-        t->light.sph.center = pos;
-        t->true_idx = xPartitionUpdate(&sLightPart, t, t->true_idx, &pos);
+    if (t->flags & f_ZLIGHT_ON) {
+        if (t->attached_to) {
+            xVec3 pos = *xEntGetPos((xEnt*)t->attached_to);
+            pos.y += 1.0f;
+            iLightSetPos(&t->light, &pos);
+            t->light.sph.center = pos;
+            t->true_idx = xPartitionUpdate(&sLightPart, t, t->true_idx, &pos);
+        }
     }
 
     if (sEffectFuncs[t->effect_idx]) {
@@ -236,11 +242,7 @@ void zLightAddLocalEnv()
                 iLight* light = &zlight->light;
                 iLightEnv(light, 1);
 
-                light->hw->inWorld.prev = gLightWorld->directionalLightList.link.prev;
-                light->hw->inWorld.next = &gLightWorld->directionalLightList.link;
-                gLightWorld->directionalLightList.link.prev->next = &light->hw->inWorld;
-                gLightWorld->directionalLightList.link.prev = &light->hw->inWorld;
-
+                rwLinkListAddLastLLLink(&gLightWorld->directionalLightList, &light->hw->inWorld);
                 gTemporaryLights[gNumTemporaryLights] = zlight;
                 gNumTemporaryLights++;
             }

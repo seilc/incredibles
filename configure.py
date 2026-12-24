@@ -742,7 +742,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/GAME/zIncrediBallPlayer.cpp"),
             GameObject(Matching, "in/GAME/zKaboomMinigame.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zLaserBeam.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/GAME/zLight.cpp"),
+            GameObject(MatchingExcept("PS2_AUG10"), "in/GAME/zLight.cpp"),
             GameObject(Matching, "in/GAME/zLightEffect.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zLightning.cpp"),
             GameObject(Matching, "in/GAME/zLightWeight.cpp"),
