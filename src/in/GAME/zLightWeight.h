@@ -101,18 +101,16 @@ namespace z
         {
             T::static_update(dt);
             for (S32 i = 0; i < size; i++) {
-                if (object[i].is_used()) {
+                if (object[i].is_used())
                     object[i].update(dt);
-                }
             }
         }
         void render() const
         {
             T::render_start();
             for (S32 i = 0; i < size; i++) {
-                if (object[i].is_used()) {
+                if (object[i].is_used())
                     object[i].render();
-                }
             }
             T::render_end();
         }
@@ -120,9 +118,8 @@ namespace z
         {
             T::post_render_start();
             for (S32 i = 0; i < size; i++) {
-                if (object[i].is_used()) {
+                if (object[i].is_used())
                     object[i].post_render_2d();
-                }
             }
             T::post_render_end();
         }
@@ -130,9 +127,8 @@ namespace z
         {
             T::post_render_start();
             for (S32 i = 0; i < size; i++) {
-                if (object[i].is_used()) {
+                if (object[i].is_used())
                     object[i].post_render_3d();
-                }
             }
             T::post_render_end();
         }

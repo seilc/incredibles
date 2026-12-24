@@ -32,11 +32,10 @@ namespace zNPC
         U32 lob_bomb(xAnimTransition*, xAnimSingle*);
         void lob_effect(S32 index);
 
-        BEHAVIOR_ANIM_CALLBACK(bot_lob, common, lob_bomb)
-        BEHAVIOR_ANIM_CALLBACK(bot_lob, common, start_attack)
-        BEHAVIOR_ANIM_CALLBACK(bot_lob, common, can_shoot_player)
-
         virtual const char* getName() { return "bot_lob"; }
+        BEHAVIOR_ANIM_CALLBACK(bot_lob, common, lob_bomb)
+        BEHAVIOR_ANIM_CALLBACK(bot_lob, common, can_shoot_player)
+        BEHAVIOR_ANIM_CALLBACK(bot_lob, common, start_attack)
         virtual void add_states(xAnimTable* table);
         virtual void add_transitions(xAnimTable* table);
         virtual void setup();
@@ -49,6 +48,15 @@ namespace zNPC
         virtual void launch();
     };
 
+    struct water_idle : behavior_implementation<common>
+    {
+        virtual bool runnable(F32) { return true; }
+        virtual const char* getName() { return "turret_idle"; }
+        virtual void add_states(xAnimTable* table);
+        virtual void add_transitions(xAnimTable* table);
+        virtual void enter_state(const behavior_implementation<common>* prev_behavior);
+    };
+
     struct water_lob : bot_lob
     {
         water_lob(array<flash_bone>* bones) : bot_lob(NULL, bones)
@@ -57,23 +65,13 @@ namespace zNPC
 
         U32 fire(xAnimTransition*, xAnimSingle*);
 
-        BEHAVIOR_ANIM_CALLBACK(water_lob, common, fire)
-
         virtual const char* getName() { return "water_lob"; }
+        BEHAVIOR_ANIM_CALLBACK(water_lob, common, fire)
         virtual void add_states(xAnimTable* table);
         virtual void add_transitions(xAnimTable* table);
         virtual void update(F32 dt);
         virtual void setup();
         virtual bool runnable(F32 dt);
-        virtual void enter_state(const behavior_implementation<common>* prev_behavior);
-    };
-
-    struct water_idle : behavior_implementation<common>
-    {
-        virtual bool runnable(F32) { return true; }
-        virtual const char* getName() { return "turret_idle"; }
-        virtual void add_states(xAnimTable* table);
-        virtual void add_transitions(xAnimTable* table);
         virtual void enter_state(const behavior_implementation<common>* prev_behavior);
     };
 
