@@ -1,7 +1,6 @@
 #ifndef ZCAM_H
 #define ZCAM_H
 
-#include "xCam.h"
 #include "zCamPlayer.h"
 
 enum zcam_mode_enum
@@ -22,11 +21,11 @@ void zCamPrepareRender();
 void zCamBeginRender();
 void zCamEndRender();
 void zCamSetMode(zcam_mode_enum mode);
+zCamPlayer* zCamGetDefault();
 void zCamAdd(xCam& cam, bool force_cut);
 void zCamRemove(xCam& cam, bool force_cut);
 void zCamSetStartOrientation(U32 pointer_id);
 void zCamSetStartOrientation(F32 yaw, F32 pitch, F32 roll);
 xMat4x3& zCamGetMatrix();
-zCamPlayer* zCamGetDefault();
 
 #endif

@@ -23,9 +23,6 @@ struct zEntTrigger : zEnt
     xEntDrive drive;
 };
 
-// zEntTrigger::entered
-#define ZENTTRIGGER_CAM 0x4 // GUESSED NAME
-
 inline xTriggerAsset& zEntTriggerAsset(const zEntTrigger& trig) { return *(xTriggerAsset*)(trig.asset + 1); }
 
 void zEntTriggerInit(void* ent, void* asset);
