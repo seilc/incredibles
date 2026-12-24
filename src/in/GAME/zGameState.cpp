@@ -243,7 +243,7 @@ void zGameModeSwitch(eGameMode modeNew)
 
     if ((modeOld == eGameMode_Game && modeNew == eGameMode_Pause) ||
         (modeOld == eGameMode_Game && modeNew == eGameMode_Save)) {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         xSndMgrPauseSounds(xSndCat_CUTSCENE, true);
 #endif
         xSndMgrPauseSounds(xSndCat_DIALOG, true, false);
@@ -257,14 +257,16 @@ void zGameModeSwitch(eGameMode modeNew)
         if (globals.sceneCur->sceneID != SCENE_ID_MNU_START) {
             xSndMgrStopSounds(xSndCat_DIALOG, true);
         }
-        if (!globals.sceneCur->pendingPortal) {
+#endif
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
+        if (globals.sceneCur->pendingPortal == NULL) {
             xSndMgrPauseSounds(xSndCat_CUTSCENE, false);
 #endif
             xSndMgrPauseSounds(xSndCat_DIALOG, false);
             xSndMgrPauseSounds(xSndCat_GAME_2D, false);
             xSndMgrPauseSounds(xSndCat_GAME_3D, false);
             xSndMgrPauseSounds(xSndCat_MUSIC, false);
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         }
 #endif
     }
