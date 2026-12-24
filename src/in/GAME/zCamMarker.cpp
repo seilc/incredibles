@@ -89,8 +89,7 @@ struct zCamWidget : xCam
             return;
         }
 
-        F32 t = time / end_time;
-        F32 s = xSCurve(t);
+        F32 s = xSCurve(time / end_time);
         blend(fov, start_fov, end_fov, s);
         blend(coord.cart, start_loc, end_mat.pos, s);
 
@@ -118,7 +117,7 @@ struct zCamWidget : xCam
 
     void refresh_end_mat()
     {
-        if (!target_ent) {
+        if (target_ent == NULL) {
             end_mat.right = asset->right;
             end_mat.up = asset->up;
             end_mat.at = asset->at;
