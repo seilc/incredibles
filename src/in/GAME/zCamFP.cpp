@@ -31,7 +31,7 @@ void zCamFP::create()
     xCam::create();
     coord_type = XCAM_COORD_CART;
     orient_type = XCAM_ORIENT_EULER;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     cfg_common.priority = 128;
 #else
     cfg_common.priority = 129;
@@ -44,7 +44,7 @@ void zCamFP::start()
     CopyPosFromPlayer(ZPLAYER);
     CopyYawFromPlayer(ZPLAYER);
     orient.euler.pitch = 0.0f;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     cfg_common.priority = 129;
 #endif
 }
