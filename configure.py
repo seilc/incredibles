@@ -732,7 +732,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/GAME/zGame.cpp"),
             GameObject(Matching, "in/GAME/zGameExtras.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zGameState.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/GAME/zGrapple.cpp"),
+            GameObject(Matching, "in/GAME/zGrapple.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zGrid.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zHangable.cpp"),
             GameObject(Matching, "in/GAME/zHitParameters.cpp"),

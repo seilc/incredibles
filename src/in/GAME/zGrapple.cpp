@@ -79,7 +79,6 @@ void zGrapple_SceneInit(zScene* zsc)
     S32 i, count, numGrapples = 0;
     zGrapple* grapple;
     zGrappleAsset* asset;
-
     count = zsc->baseCount[eBaseTypeGrapple];
     for (i = 0; i < count; i++) {
         grapple = &((zGrapple*)zsc->baseList[eBaseTypeGrapple])[i];
@@ -138,7 +137,6 @@ zGrapplePoint* zGrapple_GetGrapplePoint(S32 i)
 void zGrapple_GetPosition(zGrapplePoint* point, xVec3* pos)
 {
     xVec3Copy(pos, point->pos);
-
     if (point->offset && point->local) {
         xVec3AddScaled(pos, &point->local->right, point->offset->x);
         xVec3AddScaled(pos, &point->local->up, point->offset->y);
