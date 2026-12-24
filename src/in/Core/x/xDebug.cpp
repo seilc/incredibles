@@ -1,6 +1,12 @@
 #include "xCommon.h"
 #include "xDebug.h"
 
+#if PS2
+#include "iPad.h"
+
+S32 displayPadDebugInfo;
+#endif
+
 #include "xFont.h"
 #include "xGlobals.h"
 
@@ -52,6 +58,11 @@ void xDebugInit()
 
 void xDebugUpdate()
 {
+#if PS2
+    if (displayPadDebugInfo) {
+        iPadDebugRender();
+    }
+#endif
 }
 
 void xDebugExit()

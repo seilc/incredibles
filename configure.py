@@ -609,7 +609,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xCounter.cpp"),
             GameObject(Matching, "in/Core/x/xCurveAsset.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xCutscene.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/Core/x/xDebug.cpp"),
+            GameObject(Matching, "in/Core/x/xDebug.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xDecal.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xEnt.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xEntBoulder.cpp"),

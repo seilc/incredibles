@@ -19,6 +19,9 @@ bool xDrawTextComputeScreenPt(xVec2& vUnitScreen, const xVec3& vWorldSpace); // 
 
 extern U32 gFrameCount;
 extern U32 gSceneFrameCount;
+#if PS2
+extern S32 displayPadDebugInfo;
+#endif
 
 #define xTWEAKABLE const // GUESSED NAME
 
