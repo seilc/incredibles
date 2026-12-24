@@ -3,6 +3,7 @@
 
 #include "xEvent.h"
 #include "xMath.h"
+#include "xMovePoint.h"
 #include "xRand.h"
 #include "xstransvc.h"
 #include "zNPCCommon.h"

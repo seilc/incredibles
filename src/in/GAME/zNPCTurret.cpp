@@ -2,6 +2,7 @@
 #include "zNPCTurret.h"
 
 #include "xEvent.h"
+#include "xMovePoint.h"
 #include "xSpacePartitionTree.h"
 #include "zGlobals.h"
 #include "zScene.h"

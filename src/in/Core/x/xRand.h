@@ -30,7 +30,7 @@ F32 xrand_RandomFloat();
 
 inline U16 xrand_RandomInt16()
 {
-    return (U16)xrand_RandomInt32();
+    return xrand_RandomInt32() & 0xFFFF;
 }
 
 inline U32 xrand_RandomInt32()

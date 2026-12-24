@@ -3,12 +3,12 @@
 
 #include "xEnt.h"
 #include "xFactory.h"
-#include "xMovePoint.h"
 
 #include <stdio.h>
 
 struct xModelAssetInfo;
 struct xModelAssetParam;
+struct xMovePoint;
 
 struct xEntNPCAsset
 {
@@ -53,7 +53,6 @@ namespace zNPC
         F32 shadow_strength;
         F32 shadow_cache_fudge_factor;
 
-        // clang-format off
         base() {}
         virtual ~base() {}
         virtual void init_npc(xEntAsset* asset) {}
@@ -64,11 +63,10 @@ namespace zNPC
         virtual void render_extra() {}
         virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
                                   xBase* toParamWidget, U32 toParamWidgetID) { return true; }
-        virtual iSndHandle play_sound(zAnimFxSoundGroup* group);
+        virtual iSndHandle play_sound(zAnimFxSoundGroup* sound);
         virtual void destroy() {}
         virtual xAnimTable* CreateAnimTable(xAnimTable*) { return NULL; }
         virtual void change_bounds(F32 scale, xVec3 offset, bool use_bounding_box);
-        // clang-format on
 
         xVec3 bound_offset;
 

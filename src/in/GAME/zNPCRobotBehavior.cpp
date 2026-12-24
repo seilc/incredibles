@@ -2,6 +2,7 @@
 #include "zNPCRobotBehavior.h"
 
 #include "xModelBucket.h"
+#include "xMovePoint.h"
 #include "xGlobals.h"
 #include "zMain.h"
 #include "xEvent.h"

@@ -3,6 +3,7 @@
 
 #include "xEvent.h"
 #include "xGrid.h"
+#include "xMovePoint.h"
 #include "xString.h"
 #include "xstransvc.h"
 #include "zGrid.h"

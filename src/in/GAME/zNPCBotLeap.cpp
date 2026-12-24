@@ -9,6 +9,7 @@
 #include "xIM.h"
 #include "xMath.h"
 #include "xModelBucket.h"
+#include "xMovePoint.h"
 #include "xParticleBatch.h"
 #include "xPtankPool.h"
 #include "xRand.h"

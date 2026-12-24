@@ -13,6 +13,7 @@
 #include "zCam.h"
 #include "xstransvc.h"
 #include "xMath.h"
+#include "xMovePoint.h"
 
 #include "decomp.h"
 

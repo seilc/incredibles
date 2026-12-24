@@ -14,18 +14,15 @@
 
 namespace zNPC
 {
-    iSndHandle base::play_sound(zAnimFxSoundGroup* group)
+    iSndHandle base::play_sound(zAnimFxSoundGroup* sound)
     {
-        U32 soundID = group->ID;
-
-        if (group->count > 1) {
-            if (sound_id_offset == 0xFFFF) {
-                sound_id_offset = xrand_RandomChoice(group->count);
-            }
+        U32 soundID = sound->ID;
+        if (sound->count > 1) {
+            if (sound_id_offset == 0xFFFF)
+                sound_id_offset = xrand_RandomChoice(sound->count);
 
             soundID += sound_id_offset;
         }
-
         xSndGroupHandle GroupToPlay = xSndMgrGetSoundGroup(soundID);
 
         return xSndMgrPlay(GroupToPlay, xSnd_FOLLOW, NULL, NULL, this);
@@ -34,15 +31,12 @@ namespace zNPC
     void base::initialize_bounds(F32 modelScale)
     {
         sound_id_offset = 0xFFFF;
-
         bool use_bounding_box;
-
         get_parameter("UseBoundingBox", &use_bounding_box, false);
         get_parameter("BoundBone", &bound_bone, -1);
 
         xVec3 offset;
         F32 scale;
-
         if (!use_bounding_box && get_parameter("BoundCenter", &offset, g_O3) &&
             get_parameter("BoundRadius", &scale, 1.0f)) {
             bound.type = k_XBOUNDTYPE_SPHERE;
@@ -51,13 +45,10 @@ namespace zNPC
         } else {
             get_parameter("BoundOffset", &offset, g_O3);
             get_parameter("BoundScale", &scale, 1.0f);
-
             scale *= modelScale;
-
             change_bounds(scale, offset, use_bounding_box);
         }
     }
-
     void base::change_bounds(F32 scale, xVec3 offset, bool use_bounding_box)
     {
         xVec3Copy(&bound_offset, &offset);
@@ -78,14 +69,12 @@ namespace zNPC
             F32 width = bound.box.box.upper.x - bound.box.box.lower.x;
             F32 height = bound.box.box.upper.y - bound.box.box.lower.y;
             F32 length = bound.box.box.upper.z - bound.box.box.lower.z;
-
             bound.box.box.lower.x += (width - width * scale) / 2.0f;
             bound.box.box.lower.y += (height - height * scale) / 2.0f;
             bound.box.box.lower.z += (length - length * scale) / 2.0f;
             bound.box.box.upper.x -= (width - width * scale) / 2.0f;
             bound.box.box.upper.y -= (height - height * scale) / 2.0f;
             bound.box.box.upper.z -= (length - length * scale) / 2.0f;
-
             bound.box.box.lower += bound_offset;
             bound.box.box.upper += bound_offset;
 
@@ -93,9 +82,7 @@ namespace zNPC
             bound.box.center.y += (bound.box.box.upper.y - bound.box.box.lower.y) / 2.0f;
         } else {
             bound.type = k_XBOUNDTYPE_SPHERE;
-
             xSphereForModel(bound.sph, model, true);
-
             bound.sph.center = *(xVec3*)&model->Mat->pos;
             bound.sph.r *= scale;
 
@@ -110,7 +97,6 @@ namespace zNPC
     {
         switch (bound.type) {
         case k_XBOUNDTYPE_SPHERE:
-        {
             if (bound_bone != -1) {
                 bound.sph.center = get_bone_world_position(bound_bone);
             } else {
@@ -123,66 +109,50 @@ namespace zNPC
             xVec3AddScaled(&bound.sph.center, (xVec3*)&model->Mat->at, bound_offset.z);
 
             break;
-        }
         case k_XBOUNDTYPE_BOX:
-        {
             bound.box.box.lower += frame->mat.pos - frame->oldmat.pos;
             bound.box.box.upper += frame->mat.pos - frame->oldmat.pos;
-
             xVec3Copy(&bound.box.center, &frame->mat.pos);
-
             break;
-        }
         case k_XBOUNDTYPE_OBB:
-        {
             bound.mat = &frame->mat;
-
             xVec3Copy(&bound.box.center, &frame->mat.pos);
             xVec3AddScaled(&bound.box.center, &frame->mat.up,
                            0.5f * (bound.box.box.upper.y - bound.box.box.lower.y));
 
             break;
         }
-        }
 
-        if (bound.type != k_XBOUNDTYPE_NONE) {
+        if (bound.type != k_XBOUNDTYPE_NONE)
             xQuickCullForBound(&bound.qcd, &bound);
-        }
 
         zGridUpdateEnt(this);
     }
 
     void base::update_npc(F32 dt)
     {
-        if (pflags & 0x2) {
+        if (pflags & 0x2)
             xEntApplyPhysics(this, globals.sceneCur, dt);
-        }
 
-        if (pflags & 0x1) {
+        if (pflags & 0x1)
             xEntMove(this, globals.sceneCur, dt);
-        }
     }
 
     xVec3 base::get_bone_world_direction(S32 bone, const xVec3& bone_local_offset)
     {
         xVec3 direction;
-
         xMat3x3RMulVec(&direction, (xMat4x3*)&model->Mat[bone + 1], &bone_local_offset);
         xMat3x3RMulVec(&direction, (xMat4x3*)model->Mat, &direction);
-
         return direction;
     }
 
     xVec3 base::get_bone_world_position(S32 bone)
     {
-        if (bone == -1) {
+        if (bone == -1)
             return *(xVec3*)&model->Mat->pos;
-        }
 
         xVec3 position;
-
         xMat4x3Toworld(&position, (xMat4x3*)model->Mat, (xVec3*)&model->Mat[bone + 1].pos);
-
         return position;
     }
 
@@ -192,14 +162,12 @@ namespace zNPC
 
         xMat4x3Toworld(&position, (xMat4x3*)&model->Mat[bone + 1], &bone_local_offset);
         xMat4x3Toworld(&position, (xMat4x3*)model->Mat, &position);
-
         return position;
     }
 
     bool base::get_parameter(const char* name, U8* value, U8 default_value)
     {
         const char* text;
-
         if (get_parameter(name, &text, NULL)) {
             *value = atoi(text);
             return true;
@@ -212,7 +180,6 @@ namespace zNPC
     bool base::get_parameter(const char* name, S32* value, S32 default_value)
     {
         const char* text;
-
         if (get_parameter(name, &text, NULL)) {
             *value = atoi(text);
             return true;
@@ -225,7 +192,6 @@ namespace zNPC
     bool base::get_parameter(const char* name, S16* value, S16 default_value)
     {
         const char* text;
-
         if (get_parameter(name, &text, NULL)) {
             *value = atoi(text);
             return true;
@@ -238,7 +204,6 @@ namespace zNPC
     bool base::get_parameter(const char* name, bool* value, bool default_value)
     {
         const char* text;
-
         if (get_parameter(name, &text, NULL)) {
             *value = (stricmp(text, "true") == 0 || atoi(text) != 0);
             return true;
@@ -251,7 +216,6 @@ namespace zNPC
     bool base::get_parameter(const char* name, F32* value, F32 default_value)
     {
         const char* text;
-
         if (get_parameter(name, &text, NULL)) {
             *value = xatof(text);
             return true;
@@ -264,7 +228,6 @@ namespace zNPC
     bool base::get_parameter(const char* name, xVec3* value, const xVec3& default_value)
     {
         const char* text;
-
         if (get_parameter(name, &text, NULL)) {
             S32 size = xStrParseFloatList((F32*)value, text, 3);
 
@@ -283,15 +246,10 @@ namespace zNPC
     bool base::get_parameter(const char* name, const char** value, const char* default_value)
     {
         const char* text = NULL;
-
-        if (local_parameters) {
+        if (local_parameters)
             text = zParamGetString(local_parameters, local_parameters_size, name);
-        }
-
-        if (!text) {
+        if (!text)
             text = zParamGetString(global_parameters, global_parameters_size, name);
-        }
-
         if (!text) {
             *value = default_value;
             return false;

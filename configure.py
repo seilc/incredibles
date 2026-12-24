@@ -751,7 +751,7 @@ config.libs = [
             GameObject(Matching, "in/GAME/zMovePoint.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zMrIncrediblePlayer.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zMusic.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/GAME/zNPC.cpp"),
+            GameObject(Matching, "in/GAME/zNPC.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zNPCArmor.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zNPCBehavior.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zNPCBehaviorFX.cpp"),
