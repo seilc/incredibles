@@ -1,12 +1,12 @@
 #ifndef ZPLAYER_H
 #define ZPLAYER_H
 
+#include "xEntDrive.h"
+#include "xModelBlur.h"
 #include "xSndMgr.h"
+#include "zCombat.h"
 #include "zEnt.h"
 #include "zInteraction.h"
-#include "xEntDrive.h"
-#include "zCombat.h"
-#include "xModelBlur.h"
 
 class xOneLinerManager;
 struct zPlayer;
@@ -41,8 +41,6 @@ enum ReticleOrder
     ROR_Last,
     ROR_None
 };
-
-#define ZPLAYER_CUTSCENEREADY 0x8000 // GUESSED NAME
 
 enum jump_state
 {
@@ -102,11 +100,16 @@ struct TalkData
     F32 time;
 };
 
+// xAnimState::UserFlags
+#define PLAYERANIM_IDLE 0x2000000 // GUESSED NAME
+
 // zPlayer::collisionFlags
 static const U32 zPLAYER_COLLISION_ENV = 0x1;
 static const U32 zPLAYER_COLLISION_NPC = 0x2;
-static const U32 zPLAYER_COLLISION_STATDYN = 0x4; // GUESSED NAME
 static const U32 zPLAYER_COLLISION_DASH_TRACK = 0x10;
+// GUESSED NAMES
+static const U32 zPLAYER_COLLISION_STATDYN = 0x4;
+static const U32 zPLAYER_COLLISION_STAT = 0x8;
 
 struct zPlayer : zEnt
 {
@@ -120,19 +123,6 @@ struct zPlayer : zEnt
     bool wasRendered;
     bool wasUpdated;
 #endif
-
-    bool Get_cutsceneReady() const { return (zPlayerFlags >> 15) & 0x1; }
-
-    void Set_gravityDisabled() { zPlayerFlags |= (1 << 5); }
-
-    void Set_cutsceneReady()
-    {
-        zPlayerFlags |= ZPLAYER_CUTSCENEREADY;
-    }
-
-    void Clear_gravityDisabled() { zPlayerFlags &= ~(1 << 5); }
-
-    bool Get_gravityDisabled() const { return (zPlayerFlags >> 5) & 0x1; }
 
     zPlayer();
     virtual void Init(xEntAsset* asset);
@@ -157,8 +147,7 @@ struct zPlayer : zEnt
 #else
     virtual bool WasRendered() const { return Get_wasRendered(); }
 #endif
-    virtual void HandleEvent(xBase* from, U32 thisEvent, const F32* toParam,
-                             xBase* toParamWidget, U32 toParamWidgetID);
+    virtual void HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID);
     virtual void Reset();
     virtual bool IsDead() const;
     virtual zTurret* GetTurret() const { return NULL; }
@@ -166,6 +155,10 @@ struct zPlayer : zEnt
     virtual bool Damage(const zCombatDamageInfo& damageInfo);
 
     void SetLorezModelID(U32 id) { lorezModelID = id; }
+    xEntDrive* GetDrive()
+    {
+        return &drv;
+    }
 
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     virtual xEnt* GetCarriedEntity() { return NULL; }
@@ -178,11 +171,7 @@ struct zPlayer : zEnt
     virtual bool CanTakeDamage() const { return false; }
     virtual void LoadCheckPoint() {}
     virtual void StoreCheckPoint() {}
-
-    virtual void SetCamera()
-    {
-    }
-
+    virtual void SetCamera() {}
     virtual void RenderEffects() {}
     virtual void SetJump(jump* new_jump);
 #if IN_JUL19
@@ -216,13 +205,8 @@ struct zPlayer : zEnt
 
     virtual bool FindShortestCollision(xSweptSphere& sws, U32& collisionFlags, S32 penby);
     virtual void FindStaticCollisions(const xSphere& sphere);
-    virtual bool CollisionResponse(const xVec3& current_dir,
-                                   const SphereCollisionResults& scene_collide,
-                                   xVec3& response_dpos);
-    virtual void RegisterCollision(const SphereCollisionResults&)
-    {
-    }
-
+    virtual bool CollisionResponse(const xVec3& current_dir, const SphereCollisionResults& scene_collide, xVec3& response_dpos);
+    virtual void RegisterCollision(const SphereCollisionResults&) {}
     virtual bool StayOnGround();
     virtual F32 InitialDepenetrationVelocity();
     virtual void ReactiveAnimationCollided() {}
@@ -239,23 +223,9 @@ struct zPlayer : zEnt
     virtual bool IsInteractioning() { return false; }
 #endif
 
-    bool Get_floor_collision() const { return (zPlayerFlags >> 2) & 0x1; }
-    bool Get_floor_interior() const { return (zPlayerFlags >> 3) & 0x1; }
-    bool Get_floor_is_npc() const { return (zPlayerFlags >> 14) & 0x1; }
-
-    bool Get_collisionOn() const { return (zPlayerFlags >> 4) & 0x1; }
-    bool Get_wasRendered() const { return (zPlayerFlags >> 10) & 0x1; }
-
-    bool Get_started_death_screen_fade() const { return (zPlayerFlags >> 0) & 0x1; }
-
 #if !IN_JUL19
     virtual void SetEnemyIsNear(bool isit);
 #endif
-
-    xEntDrive* GetDrive()
-    {
-        return &drv;
-    }
 
     void SpeakStart(xSndGroupHandle hSoundGroup, S32 anim);
     void SpeakStop();
@@ -267,8 +237,10 @@ struct zPlayer : zEnt
     void Set_floor_collision() { zPlayerFlags |= (1 << 2); }
     void Set_floor_interior() { zPlayerFlags |= (1 << 3); }
     void Set_collisionOn() { zPlayerFlags |= (1 << 4); }
+    void Set_gravityDisabled() { zPlayerFlags |= (1 << 5); }
     void Set_collision_underneath() { zPlayerFlags |= (1 << 6); }
     void Set_floor_is_npc() { zPlayerFlags |= (1 << 14); }
+    void Set_cutsceneReady() { zPlayerFlags |= (1 << 15); }
 
     void Set_visible(bool bSet) { bSet ? (zPlayerFlags |= (1 << 7)) : (zPlayerFlags &= ~(1 << 7)); }
     void Set_refract(bool bSet) { bSet ? (zPlayerFlags |= (1 << 8)) : (zPlayerFlags &= ~(1 << 8)); }
@@ -278,25 +250,35 @@ struct zPlayer : zEnt
     void Set_nearEnemy(bool bSet) { bSet ? (zPlayerFlags |= (1 << 12)) : (zPlayerFlags &= ~(1 << 12)); }
     void Set_nearEnemyPrevious(bool bSet) { bSet ? (zPlayerFlags |= (1 << 13)) : (zPlayerFlags &= ~(1 << 13)); }
 
-    bool Get_collision_underneath() const { return (zPlayerFlags >> 6) & 0x1; }
-    bool Get_visible() const { return (zPlayerFlags >> 7) & 0x1; }
-    bool Get_wasUpdated() const { return (zPlayerFlags >> 11) & 0x1; }
-    bool Get_nearEnemy() const { return (zPlayerFlags >> 12) & 0x1; }
-    bool Get_nearEnemyPrevious() const { return (zPlayerFlags >> 13) & 0x1; }
+    bool Get_started_death_screen_fade() const { return (zPlayerFlags & (1 << 0)) != 0; }
+    bool Get_floor_collision() const { return (zPlayerFlags & (1 << 2)) != 0; }
+    bool Get_floor_interior() const { return (zPlayerFlags & (1 << 3)) != 0; }
+    bool Get_collisionOn() const { return (zPlayerFlags & (1 << 4)) != 0; }
+    bool Get_gravityDisabled() const { return (zPlayerFlags & (1 << 5)) != 0; }
+    bool Get_collision_underneath() const { return (zPlayerFlags & (1 << 6)) != 0; }
+    bool Get_visible() const { return (zPlayerFlags & (1 << 7)) != 0; }
+    bool Get_wasRendered() const { return (zPlayerFlags & (1 << 10)) != 0; }
+    bool Get_wasUpdated() const { return (zPlayerFlags & (1 << 11)) != 0; }
+    bool Get_nearEnemy() const { return (zPlayerFlags & (1 << 12)) != 0; }
+    bool Get_nearEnemyPrevious() const { return (zPlayerFlags & (1 << 13)) != 0; }
+    bool Get_floor_is_npc() const { return (zPlayerFlags & (1 << 14)) != 0; }
+    bool Get_cutsceneReady() const { return (zPlayerFlags & (1 << 15)) != 0; }
 
     void Clear_started_death_screen_fade() { zPlayerFlags &= ~(1 << 0); }
     void Clear_switch_to_slide() { zPlayerFlags &= ~(1 << 1); }
     void Clear_floor_collision() { zPlayerFlags &= ~(1 << 2); }
     void Clear_floor_interior() { zPlayerFlags &= ~(1 << 3); }
     void Clear_collisionOn() { zPlayerFlags &= ~(1 << 4); }
+    void Clear_gravityDisabled() { zPlayerFlags &= ~(1 << 5); }
     void Clear_collision_underneath() { zPlayerFlags &= ~(1 << 6); }
     void Clear_floor_is_npc() { zPlayerFlags &= ~(1 << 14); }
     void Clear_cutsceneReady() { zPlayerFlags &= ~(1 << 15); }
 
     bool IsFalling() const
     {
-        return !GetJump() && GetFloorSurface();
+        return GetJump() == NULL && GetFloorSurface() != NULL;
     }
+
     xModelInstance* GetLorezModel() const { return lorezModel; }
     xModelInstance* GetHirezModel() const { return hirezModel; }
     xEnt* GetFloorEntity() const { return floor_entity; }

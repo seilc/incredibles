@@ -1,38 +1,38 @@
 #include "xCommon.h"
 #include "zPlayer.h"
 
+#include "iDraw.h"
+#include "xCollideSweptSphere.h"
+#include "xJaw.h"
+#include "xMemory.h"
+#include "xModelAsset.h"
 #include "xOneLinerManager.h"
+#include "xPlatformAsset.h"
+#include "xScrFx.h"
 #include "xSurface.h"
-#include "zPlayerBase.h"
-#include "zEvent.h"
-#include "zGlobals.h"
+#include "zCam.h"
 #include "zCheat.h"
-#include "zMain.h"
-#include "zFXFireTrail.h"
-#include "zScene.h"
-#include "zHashes.h"
 #include "zDashPlayer.h"
+#include "zEntTrigger.h"
+#include "zEvent.h"
+#include "zFXFireTrail.h"
+#include "zGameState.h"
+#include "zGlobals.h"
+#include "zGrid.h"
+#include "zHashes.h"
 #include "zHud.h"
-#include "zHudIncredimeter.h"
 #include "zHudBossMeter.h"
 #include "zHudFamilyMeter.h"
-#include "xJaw.h"
-#include "zEntTrigger.h"
-#include "zTransient.h"
-#include "zCam.h"
-#include "iDraw.h"
-#include "xScrFx.h"
-#include "zGameState.h"
-#include "zPlatform.h"
-#include "xPlatformAsset.h"
-#include "zSurface.h"
+#include "zHudIncredimeter.h"
 #include "zIncrediSlam.h"
-#include "zTalkBox.h"
+#include "zMain.h"
+#include "zPlatform.h"
+#include "zPlayerBase.h"
 #include "zReactiveAnimation.h"
-#include "xModelAsset.h"
-#include "xCollideSweptSphere.h"
-#include "xMemory.h"
-#include "zGrid.h"
+#include "zScene.h"
+#include "zSurface.h"
+#include "zTalkBox.h"
+#include "zTransient.h"
 #if IN_JUL19
 #include "zSlideTrack.h"
 #else
@@ -144,7 +144,6 @@ void zPlayer::Init(xEntAsset* asset)
     chronos_effect_config = fire_trail::default_config;
 
     parameters = zEntGetModelParams(asset->modelInfoID, &parametersSize);
-
     zPlayerFlags = 0;
 
     ParseIni();
@@ -228,12 +227,10 @@ void zPlayer::Init(xEntAsset* asset)
 
     Clear_switch_to_slide();
     idleSoundTimer = 5.0f * xurand() + 5.0f;
-
     update_dt = SECS_PER_VBLANK;
     last_update_dt = SECS_PER_VBLANK;
 
     InitHitSoundsMap();
-
     pIncredimeter = new (eMemStaticType_0, 0) zHud::Incredimeter;
 
     reticleTarget = NULL;
@@ -265,13 +262,11 @@ void zPlayer::Init(xEntAsset* asset)
 void zPlayer::SpeakStart(xSndGroupHandle hSoundGroup, S32 anim)
 {
     SpeakStop();
-
     playerTalkData.data = xJaw_FindData(xSndMgrGetSoundId(hSoundGroup, 0));
-    if (playerTalkData.data) {
-        playerTalkData.anim = (anim == -1) ? (xrand_RandomInt32() >> 13) & 0x3 : anim;
-        playerTalkData.sndid = hSoundGroup;
-        playerTalkData.time = 0.0f;
-    }
+    if (!playerTalkData.data) return;
+    playerTalkData.anim = (anim == -1) ? (xrand_RandomInt32() >> 13) & 0x3 : anim;
+    playerTalkData.sndid = hSoundGroup;
+    playerTalkData.time = 0.0f;
 }
 
 #if !IN_JUL19
@@ -302,13 +297,13 @@ void zPlayer::SpeakUpdate(F32 dt)
 void zPlayer::UseLorezModel(bool useLorez)
 {
     xModelInstance* target = useLorez ? lorezModel : hirezModel;
-    if (model != target) {
-        target->LightKit = model->LightKit;
-        model = target;
-        target->Anim->ModelInst = target;
-        target->Scale = model->Scale;
-        iModelAnimBoundWorld(&target->animBound, &target->combinedAnimBound, target->Data, target->Mat, &target->Mat[1]);
-    }
+    if (model == target)
+        return;
+    target->LightKit = model->LightKit;
+    model = target;
+    target->Anim->ModelInst = target;
+    target->Scale = model->Scale;
+    iModelAnimBoundWorld(&target->animBound, &target->combinedAnimBound, target->Data, target->Mat, &target->Mat[1]);
 }
 
 void zPlayer::zPlayerEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam, xBase* toParamWidget, U32 toParamWidgetID)
@@ -352,6 +347,9 @@ bool zPlayer::Damage(const zCombatDamageInfo& damageInfo)
             pOneLinerSys->Inform(eOL_HIT, damage, -1.0f);
 #endif
             pOneLinerSys->Inform(eOL_HIT_BY_ENEMIES, damageInfo.from, -1.0f);
+            break;
+        case zHS_PROJECTILE:
+        case zHS_SURFACE:
             break;
         case zHS_LASER:
         case zHS_LASERBEAM:
@@ -504,8 +502,9 @@ namespace
         box.upper.x = spheres[0]->center.x + spheres[0]->r;
         box.upper.y = spheres[0]->center.y + spheres[0]->r;
         box.upper.z = spheres[0]->center.z + spheres[0]->r;
+        ++spheres;
 
-        for (++spheres; spheres != end_spheres; ++spheres) {
+        for (; spheres != end_spheres; ++spheres) {
             if (box.lower.x > (*spheres)->center.x - (*spheres)->r)
                 box.lower.x = (*spheres)->center.x - (*spheres)->r;
             else if (box.upper.x < (*spheres)->center.x + (*spheres)->r)
@@ -544,8 +543,12 @@ void zPlayer::Update_MiscDamage(F32)
         if (o == endo)
             continue;
         const xVec3& hitcenter = *xBoundCenter(&hit->bound);
-        xVec3 hitdir = { 0.0f, 0.0f, 0.0f };
-        xVec3SubMacro(&hitdir, &(*o)->center, &hitcenter);
+        xVec3 hitdir = {
+            (*o)->center.x - hitcenter.x,
+            (*o)->center.y - hitcenter.y,
+            (*o)->center.z - hitcenter.z
+        };
+
         hitdir.up_normalize();
 
         zCombatDamageInfo info;
@@ -594,7 +597,7 @@ void zPlayer::CollideTrigger(xScene* sc)
     for (S32 i = 0; i < sc->num_trigs; i++) {
         zEntTrigger* trig = (zEntTrigger*)sc->trigs[i];
 
-        if (!xBaseIsEnabled(trig))
+        if (xBaseIsEnabled(trig) == false)
             continue;
 
         xTriggerAsset* tasset = (xTriggerAsset*)(trig->asset + 1);
@@ -660,12 +663,11 @@ void zPlayer::CollideTrigger(xScene* sc)
 
 void jump::Init(zPlayer* p, const char* n)
 {
-    char temp[100];
-
     name = (char*)n;
     player = p;
     kButtonJump = k_XPAD_A;
 
+    char temp[100];
     sprintf(temp, "%sJumpHeight", name);
     player->GetParameter(temp, &height, 4.0f);
     sprintf(temp, "%sJumpTimeToApex", name);
@@ -709,7 +711,6 @@ void jump::StopInfluence()
 {
     stop_button = true;
 }
-
 void jump::Update(F32 dt)
 {
     stats::add("AirTime", dt);
@@ -728,43 +729,42 @@ void jump::Update(F32 dt)
 
         player->frame->setDpos() += gravity_velocity * dt;
         player->frame->mode |= k_XENT_SET_DPOS;
-    } else {
-        bool can_stop = time >= minimum_time && need_button;
-        bool finish_after_this_frame = false;
-
-        if ((can_stop && !(!globals.player.ControlOff && (globals.pad0->on & kButtonJump)) && time < time_to_apex) || stop_button) {
-            stop_button = false;
-            finish_after_this_frame = true;
-        }
-
-        F32 up_velocity = height / (time_to_apex - 0.5f * (accelerate_up_time + slow_time));
-
-        if (time < accelerate_up_time && time > 0.0f) {
-            velocity = time * (up_velocity / accelerate_up_time);
-        } else if (time > time_to_apex - slow_time) {
-            velocity = up_velocity - (up_velocity / slow_time) * (slow_time + (time - time_to_apex));
-        } else if (time > 0.0f) {
-            velocity = up_velocity;
-        } else {
-            velocity = 0.0f;
-        }
-
-        y += velocity * dt;
-
-        if (player->frame->mode & k_XENT_SET_DPOS) {
-            player->frame->setDpos() += direction * (y - last_y);
-        } else {
-            player->frame->setDpos() = direction * (y - last_y);
-            player->frame->mode |= k_XENT_SET_DPOS;
-        }
-
-        player->frame->vel.y = 0.0f;
-        player->frame->mode |= k_XENT_SET_VEL;
-
-        if (finish_after_this_frame) {
-            time = MAX(time, 0.0001f + time_to_apex - slow_time);
-        }
+        return;
     }
+
+    bool can_stop = time >= minimum_time && need_button;
+    bool finish_after_this_frame = false;
+    if ((can_stop && !(!globals.player.ControlOff && (globals.pad0->on & kButtonJump)) && time < time_to_apex) || stop_button) {
+        finish_after_this_frame = true;
+        stop_button = false;
+    }
+
+    F32 up_velocity = height / (time_to_apex - 0.5f * (accelerate_up_time + slow_time));
+
+    if (time < accelerate_up_time && time > 0.0f) {
+        velocity = time * (up_velocity / accelerate_up_time);
+    } else if (time > time_to_apex - slow_time) {
+        velocity = up_velocity - (up_velocity / slow_time) * (slow_time + (time - time_to_apex));
+    } else if (time > 0.0f) {
+        velocity = up_velocity;
+    } else {
+        velocity = 0.0f;
+    }
+
+    y += velocity * dt;
+
+    if (player->frame->mode & k_XENT_SET_DPOS) {
+        player->frame->setDpos() += direction * (y - last_y);
+    } else {
+        player->frame->setDpos() = direction * (y - last_y);
+        player->frame->mode |= k_XENT_SET_DPOS;
+    }
+
+    player->frame->vel.y = 0.0f;
+    player->frame->mode |= k_XENT_SET_VEL;
+
+    if (finish_after_this_frame)
+        time = MAX(time, 0.0001f + time_to_apex - slow_time);
 }
 
 jump_state jump::State()
@@ -772,15 +772,12 @@ jump_state jump::State()
     if (time < time_to_apex) {
         return UP;
     }
-
     if (time < time_to_apex) {
         return HOLD;
     }
-
     if (time < time_to_apex + fall_start_time) {
         return FALL_START;
     }
-
     return FALL;
 }
 
@@ -789,7 +786,6 @@ bool jump::Check()
     if (!globals.player.ControlOff && (globals.pad0->pressed & kButtonJump)) {
         return true;
     }
-
     return false;
 }
 
@@ -809,10 +805,11 @@ void jump::StartBlur()
         return;
     }
 
-    if (player->mblur_active() || player->mblur_activate(0.0f, 0.0f)) {
-        player->mblur_set_lifetime(blurLife, blurFadeInTime);
-        player->mblur_set_alpha(blurAlpha, blurFadeInTime);
-    }
+    if (!player->mblur_active() && !player->mblur_activate(0.0f, 0.0f))
+        return;
+
+    player->mblur_set_lifetime(blurLife, blurFadeInTime);
+    player->mblur_set_alpha(blurAlpha, blurFadeInTime);
 }
 
 void jump::StopBlur()
@@ -823,11 +820,8 @@ void jump::StopBlur()
     }
 }
 
-zPlayer::zPlayer()
+zPlayer::zPlayer() : loaded_assetid(0), lorezModelID(0)
 {
-    loaded_assetid = 0;
-
-    lorezModelID = 0;
     depenetration_velocity = -1.0f;
     fallingTime = 0.0f;
 }
@@ -844,23 +838,18 @@ xVec3 zPlayer::get_bone_world_position(S32 bone)
 
 void zPlayer::SetJump(jump* new_jump)
 {
-    if (!new_jump || !new_jump->camera_track) {
+    if (!new_jump || !new_jump->camera_track)
         zCamGetDefault()->track_ground();
-    } else {
+    else
         zCamGetDefault()->track_target();
-    }
 
-    if (currentJump) {
+    if (currentJump)
         currentJump->StopBlur();
-    }
-
-    if (new_jump) {
+    if (new_jump)
         new_jump->StartBlur();
-    }
 
-    if (new_jump && new_jump != currentJump) {
+    if (new_jump && new_jump != currentJump)
         new_jump->Begin();
-    }
 
     currentJump = new_jump;
 }
@@ -963,7 +952,6 @@ void zPlayer::Render()
     Set_wasRendered(true);
     Set_wasUpdated(false);
 #endif
-
     zEnt* ent = this;
 
     ReticleOrder order = GetReticleOrder(ent);
@@ -975,7 +963,6 @@ void zPlayer::Render()
     if (order == ROR_Last)
         Render_Reticle(ent);
 }
-
 void zPlayer::RenderTransparent(F32 alpha)
 {
     UseLorezModel(drawLorez);
@@ -985,7 +972,6 @@ void zPlayer::RenderTransparent(F32 alpha)
 
     S32 int_alpha = 255.0f * alpha;
     if (int_alpha < 0) int_alpha = 0; else if (int_alpha > 255) int_alpha = 255;
-
     U8 player_trans = int_alpha;
 
     iDrawSetFBMSK(0xFFFFFFFF, 0xFFFFFF);
@@ -1186,8 +1172,9 @@ void zPlayer::UpdatePlayerDrive(F32 dt)
 {
     xEntDrive* drv = GetDrive();
 
-    if (drv->old_driver && !(drv->old_driver->chkby & k_XENT_COLLTYPE_PC))
-        drv->os = 0.0f;
+    if (drv->old_driver)
+        if (!(drv->old_driver->chkby & k_XENT_COLLTYPE_PC))
+            drv->os = 0.0f;
 
     if (drv->old_driver) {
         if (drv->old_driver->baseType == eBaseTypeNPC || drv->old_driver->baseType == eBaseTypeBoulder ||
@@ -1228,47 +1215,48 @@ void zPlayer::UpdatePlayerDrive(F32 dt)
                 xEntDriveDismount(drv, 0.3f);
             }
         }
-    } else {
-        xSurface* surf = floor_entity->model ? floor_entity->model->Surf : NULL;
-        if (surf && surf->state == 0 && zSurfaceGetDamageType(surf) != 0)
+        return;
+    }
+
+    xSurface* surf = floor_entity->model ? floor_entity->model->Surf : NULL;
+    if (surf && surf->state == 0 && zSurfaceGetDamageType(surf) != 0)
+        return;
+
+    if (floor_entity != drv->driver) {
+        if (drv->driver) {
+            zEntEvent(drv->driver, eEventDismount);
+            xEntDriveDismount(drv, 0.3f);
+        }
+
+        if (floor_entity->baseType == eBaseTypeBoulder || (floor_entity->moreFlags & k_MORE_FLAGS_ANIM_COLL) ||
+            floor_entity->baseType == eBaseTypeTrainCar) {
+            xEntDriveMount(drv, floor_entity, 0.15f, NULL);
+            return;
+        }
+
+        if (floor_entity->baseType != eBaseTypePlatform)
             return;
 
-        if (floor_entity != drv->driver) {
-            if (drv->driver) {
-                zEntEvent(drv->driver, eEventDismount);
-                xEntDriveDismount(drv, 0.3f);
+        platform = (zPlatform*)floor_entity;
+        if (!(platform->plat_flags & 0x1))
+            return;
+
+        if (platform->subType != ePlatformTypeSpringboard) {
+            if (platform->subType == ePlatformTypeTeeter) {
+                xEntDriveMount(drv, platform, 0.5f, NULL);
+            } else {
+                xEntDriveMount(drv, platform, -0.01f, NULL);
             }
 
-            if (floor_entity->baseType == eBaseTypeBoulder || (floor_entity->moreFlags & k_MORE_FLAGS_ANIM_COLL) ||
-                floor_entity->baseType == eBaseTypeTrainCar) {
-                xEntDriveMount(drv, floor_entity, 0.15f, NULL);
-                return;
-            }
+            zEntEvent(platform, eEventMount);
 
-            if (floor_entity->baseType != eBaseTypePlatform)
-                return;
-
-            platform = (zPlatform*)floor_entity;
-            if (!(platform->plat_flags & 0x1))
-                return;
-
-            if (platform->subType != ePlatformTypeSpringboard) {
-                if (platform->subType == ePlatformTypeTeeter) {
-                    xEntDriveMount(drv, platform, 0.5f, NULL);
-                } else {
-                    xEntDriveMount(drv, platform, -0.01f, NULL);
-                }
-
-                zEntEvent(platform, eEventMount);
-
-                if (platform->subType == ePlatformTypeBreakaway)
-                    zPlatform_Mount(platform);
-                if (platform->plat_asset->flags & 0x1)
-                    zPlatform_Shake(platform, dt);
-            }
-        } else {
-            platform = (zPlatform*)drv->driver;
+            if (platform->subType == ePlatformTypeBreakaway)
+                zPlatform_Mount(platform);
+            if (platform->plat_asset->flags & 0x1)
+                zPlatform_Shake(platform, dt);
         }
+    } else {
+        platform = (zPlatform*)drv->driver;
     }
 }
 
@@ -1282,16 +1270,14 @@ void zPlayer::Update_Teeter(F32 dt)
     if (globals.player.Teeter) {
         globals.player.Teeter--;
     }
-
     if (!IsFalling()) {
         for (S32 i = 0; i < 4; i++) {
             if (floorDist[i] > 0.424264f) {
                 if (floorTimer[i] >= 0.2f) {
                     floorTimer[i] = 0.2f;
                     globals.player.Teeter = 1;
-                    return;
+                    break;
                 }
-
                 floorTimer[i] += dt;
             } else {
                 floorTimer[i] = 0.0f;
@@ -1331,7 +1317,7 @@ void zPlayer::Update_BaseTimers(F32 dt)
 void zPlayer::Update_PlaySoundInIdleAnim(F32 dt)
 {
     zEnt* ent = this;
-    if (ent->model->Anim->Single->State && (ent->model->Anim->Single->State->UserFlags & 0x2000000)) {
+    if (ent->model->Anim->Single->State && (ent->model->Anim->Single->State->UserFlags & PLAYERANIM_IDLE)) {
         if (ent->model->Anim->Single->State->ID == HASH_Idle01) {
             idleSoundTimer -= dt;
             if (idleSoundTimer < 0.0f) {
@@ -1421,7 +1407,7 @@ void zPlayer::Predict(xVec3* pos, F32 timeIntoFuture, F32 leadFactor, bool useTu
 
 void zPlayer::Update_Fall(F32 dt)
 {
-    if (!Get_floor_collision()) {
+    if (Get_floor_collision() == false) {
         fallingTime += dt;
     } else {
         fallingTime = 0.0f;
@@ -1430,7 +1416,7 @@ void zPlayer::Update_Fall(F32 dt)
 
 void zPlayer::Update_PlayerDeathState(F32 dt)
 {
-    if (!IsDead()) {
+    if (IsDead() == false) {
         deathTimer = 0.0f;
         Clear_started_death_screen_fade();
         globals.draw_player_after_fx = false;
@@ -1461,7 +1447,7 @@ void zPlayer::Update_PlayerDeathState(F32 dt)
     }
 #else
 #if IN_AUG05 || IN_AUG10
-    if (!Get_started_death_screen_fade()) {
+    if (Get_started_death_screen_fade() == false) {
         xScrFxFade(&g_CLEAR, &g_BLACK, 0.5f, 1);
 #else
     if (model->Anim->Single->Time > ZPLAYER->StartScreenFadeAt() && !Get_started_death_screen_fade()) {
@@ -1484,28 +1470,29 @@ void zPlayer::Update_PlayerDeathState(F32 dt)
         if (deathTimer >= single->State->Data->Duration) {
             zGameStateSwitch(eGameState_LoseChance);
         }
-    } else if (deathTimer > 3.0f) {
-        zGameStateSwitch(eGameState_LoseChance);
+    } else {
+        if (deathTimer > 3.0f) {
+            zGameStateSwitch(eGameState_LoseChance);
+        }
     }
 #endif
 }
 
 void zPlayer::Move(xScene*, F32 dt, xEntFrame*)
 {
+    if (!GetJump())
+        return;
 #if IN_JUL19
-    if (GetJump() && !(globals.player.SlideTrackSliding & 0x2)) {
-#else
-    if (GetJump()) {
+    if (globals.player.SlideTrackSliding & 0x2)
+        return;
 #endif
-        GetJump()->Update(dt);
-    }
+    GetJump()->Update(dt);
 }
 
 void zPlayer::Exit()
 {
     zIncrediSlamMgr::Remove();
 }
-
 #if IN_JUL19
 void zPlayer::CollisionOnOff(bool off)
 {
@@ -1517,7 +1504,6 @@ void zPlayer::CollisionOnOff(bool off)
     }
 }
 #endif
-
 xVec3 zPlayer::get_target()
 {
     return *xBoundCenter(&bound);
@@ -1537,23 +1523,21 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
         xScrFxLetterbox(TRUE);
 
         S32 gamestate = zGameStateGet();
-        if (gamestate != eGameState_Dead) {
+        if (gamestate == eGameState_Dead)
+            return;
+
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
-            zHud::hud_system::instance().hide();
+        zHud::hud_system::instance().hide();
 #else
-            if (bPlayerControlWasOn) {
-                zHud::hud_system::instance().hide();
-            }
-#endif
+        if (bPlayerControlWasOn) {
+            zHud::hud_system::instance().hide();
         }
+#endif
         break;
     }
     case eEventSetLightKit:
-    {
-        xLightKit* kit = (xLightKit*)toParamWidget;
-        xModelSetLightKit(model, kit);
+        xModelSetLightKit(model, (xLightKit*)toParamWidget);
         break;
-    }
     case eEventControlOn:
     {
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
@@ -1579,7 +1563,7 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
     case eEventHit:
     {
         S16 damage = toParam ? (0.0f != toParam[0] ? (S16)1 : (S16)toParam[0]) : (S16)1;
-        xVec3 direction = { 0.0f, 1.0f, 0.0f };
+        const xVec3 direction = { 0.0f, 1.0f, 0.0f };
 
         Damage(zCombatDamageInfo(from, damage, zHS_GENERAL, zHT_GENERAL, direction, xVec3::m_Null,
                                  xVec3::m_Null));
@@ -1595,7 +1579,7 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
             source = (zHitSource)(S32)toParam[1];
         }
 
-        xVec3 direction = { 0.0f, 1.0f, 0.0f };
+        const xVec3 direction = { 0.0f, 1.0f, 0.0f };
         Damage(zCombatDamageInfo(NULL, amount, source, zHT_GENERAL, direction, xVec3::m_Null,
                                  xVec3::m_Null));
         break;
@@ -1625,6 +1609,8 @@ void zPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xBase* t
 #endif
         break;
     }
+
+    return;
 }
 
 static F32 reactiveAnimSpeed;
@@ -1638,32 +1624,28 @@ void zPlayer::Update(F32 dt)
 
 #if IN_JUL19
     chronosTimer -= dt;
-    if (chronosTimer > 0.0f) {
+    if (chronosTimer > 0.0f)
 #else
-    if (gCheats.chronos) {
+    if (gCheats.chronos)
 #endif
         mblur_activate(1.0f, 0.05f);
-    }
 
 #if !IN_JUL19
     bool bNearEnemy = Get_nearEnemy();
     bool bNearEnemyPrevious = Get_nearEnemyPrevious();
     if (bNearEnemy != bNearEnemyPrevious) {
-        if (bNearEnemy) {
+        if (bNearEnemy)
             pOneLinerSys->Inform(eOL_ENEMY_IN_RANGE, (void*)NULL, -1.0f);
-        } else {
+        else
             pOneLinerSys->Inform(eOL_ENEMY_OUT_OF_RANGE, (void*)NULL, -1.0f);
-        }
-
         Set_nearEnemyPrevious(bNearEnemy);
     }
 
-    if (xEntGetAnimFlags(this) & 0x2000000) {
+    if (xEntGetAnimFlags(this) & PLAYERANIM_IDLE) {
         idleAnimationTimer += dt;
     } else {
         idleAnimationTimer = 0.0f;
     }
-
     pOneLinerSys->Inform(eOL_IDLE, idleAnimationTimer > 0.0f, -1.0f);
 #endif
 
@@ -1678,9 +1660,7 @@ void zPlayer::Update(F32 dt)
     Update_Fall(dt);
 
     SpeakUpdate(dt);
-
     Update_Entity(dt);
-
     Update_BaseTimers(dt);
 
     xVec3 dpos = frame->mat.pos - frame->oldmat.pos;
@@ -1694,7 +1674,6 @@ void zPlayer::Update(F32 dt)
             ReactiveAnimationCollision();
         }
     }
-
 #if IN_JUL19
     if (!xSndMgrIsDialogPlaying()) {
 #else
@@ -1813,12 +1792,12 @@ void zPlayer::Render_Reticle(xEnt*)
 
 void zPlayer::CalcAnimSpeed(F32 mag, F32* animspeeds)
 {
-    if (!animspeeds[0])
-        return;
-    mag /= animspeeds[0];
-    if (mag < animspeeds[1]) mag = animspeeds[1];
-    else if (mag > animspeeds[2]) mag = animspeeds[2];
-    model->Anim->Single->CurrentSpeed = mag * model->Anim->Single->State->Speed;
+    if (animspeeds[0]) {
+        mag /= animspeeds[0];
+        if (mag < animspeeds[1]) mag = animspeeds[1];
+        else if (mag > animspeeds[2]) mag = animspeeds[2];
+        model->Anim->Single->CurrentSpeed = mag * model->Anim->Single->State->Speed;
+    }
 }
 
 void zPlayer::InitHitSoundsMap()
@@ -1859,7 +1838,6 @@ S32 zPlayer::GetCollisionSpheres(const xSphere** sphereArray)
     for (S32 i = 0; i < numExtraSpheres; i++) {
         sphereArray[i + 1] = &extraSpheres[i];
     }
-
     return numExtraSpheres + 1;
 }
 
@@ -1932,9 +1910,8 @@ void zPlayer::Collide(xScene*, F32 dt, F32 settle_rate, F32 max_settle_amount, F
 
     if (Get_floor_collision()) {
         floor_collision_timer = 0.05f;
-        if (GetJump() && GetJump()->State()) {
+        if (GetJump() && GetJump()->State())
             SetJump(NULL);
-        }
     } else {
         floor_normal.assign(0.0f, 1.0f, 0.0f);
     }
@@ -1948,7 +1925,7 @@ void zPlayer::CollideSettle(bool on_ground_last_frame, F32 dt, F32 settle_rate, 
     xSweptSphere sws(start, end, bound.sph.r);
 
     U32 collide_flags;
-    if (!FindShortestCollision(sws, collide_flags, 0))
+    if (FindShortestCollision(sws, collide_flags, 0) == false)
         return;
 
     xSweptSphereGetResults(&sws);
@@ -1978,7 +1955,7 @@ void zPlayer::CollideSettle(bool on_ground_last_frame, F32 dt, F32 settle_rate, 
         }
     }
 
-    if (!on_ground_last_frame && sws.curdist < 0.001f) {
+    if (on_ground_last_frame == false && sws.curdist < 0.001f) {
         if (Get_collision_underneath()) {
             collision_underneath_time += dt;
 
@@ -1997,7 +1974,6 @@ void zPlayer::CollideSettle(bool on_ground_last_frame, F32 dt, F32 settle_rate, 
                     Clear_floor_is_npc();
                 }
 #endif
-
                 floor_oid = sws.oid;
                 floor_surface = zSurfaceGetSurface(&sws);
                 floor_jsp = sws.jsp;
@@ -2017,7 +1993,7 @@ void zPlayer::CollideSettle(bool on_ground_last_frame, F32 dt, F32 settle_rate, 
     }
 
     if ((on_ground_last_frame == true || sws.curdist < 0.001f) && StayOnGround() &&
-        (IsSwimming() == true || sws.worldNormal.dot(frame->mat.up) > ground_threshold) && (collide_flags & 0xd)) {
+        (IsSwimming() == true || sws.worldNormal.dot(frame->mat.up) > ground_threshold) && (collide_flags & (zPLAYER_COLLISION_STAT | zPLAYER_COLLISION_STATDYN | zPLAYER_COLLISION_ENV))) {
         F32 settle_amount = MIN(sws.curdist, max_settle_amount);
         frame->setDpos() -= frame->mat.up * settle_amount;
         floor_distance = sws.curdist - settle_amount;
@@ -2035,7 +2011,6 @@ void zPlayer::CollideSettle(bool on_ground_last_frame, F32 dt, F32 settle_rate, 
             Clear_floor_is_npc();
         }
 #endif
-
         floor_oid = sws.oid;
         floor_surface = zSurfaceGetSurface(&sws);
         floor_jsp = sws.jsp;
@@ -2046,7 +2021,7 @@ void zPlayer::CollideSettle(bool on_ground_last_frame, F32 dt, F32 settle_rate, 
 }
 bool zPlayer::StayOnGround()
 {
-    return !GetJump() && !(model->Anim->Single->State->Data->FileFlags & AnimFile_PhysicsKillVelY);
+    return GetJump() == NULL && !(model->Anim->Single->State->Data->FileFlags & AnimFile_PhysicsKillVelY);
 }
 
 F32 zPlayer::InitialDepenetrationVelocity()
@@ -2093,12 +2068,11 @@ void zPlayer::ComputeDepenetration(const xSphere** spheres, S32 num_spheres, con
 {
     xVec3Init(dpos, 0.0f, 0.0f, 0.0f);
 
-    S32 depth;
     xVec3 valid_dpen = { 0.0f, 0.0f, 0.0f };
     U32 done_env_depen[5];
     void* done_obj_depen[5];
 
-    for (depth = 0; depth < 5; depth++) {
+    for (S32 depth = 0; depth < 5; depth++) {
         collis->idx = 0;
         collis->env_sidx = collis->env_eidx = 0;
         collis->npc_sidx = collis->npc_eidx = 0;
@@ -2143,7 +2117,7 @@ void zPlayer::ComputeDepenetration(const xSphere** spheres, S32 num_spheres, con
             break;
         }
 
-        if (!tried_depenetrating)
+        if (tried_depenetrating == false)
             break;
     }
 
@@ -2204,12 +2178,11 @@ bool zPlayer::FindShortestCollision(const xSphere** spheres, S32 num_spheres, co
 
         U32 collisionFlags;
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
-        if (!FindShortestCollision(best_sws, collisionFlags, 0)) {
+        if (FindShortestCollision(best_sws, collisionFlags, 0) == false)
 #else
-        if (!FindShortestCollision(best_sws, collisionFlags, k_XENT_COLLTYPE_PC)) {
+        if (FindShortestCollision(best_sws, collisionFlags, k_XENT_COLLTYPE_PC) == false)
 #endif
             continue;
-        }
 
         results.sphere_index = i;
         results.colliding_sphere_raidus = spheres[i]->r;
@@ -2223,12 +2196,11 @@ bool zPlayer::FindShortestCollision(const xSphere** spheres, S32 num_spheres, co
 
             U32 new_collisionFlags;
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
-            if (!FindShortestCollision(new_sws, new_collisionFlags, 0)) {
+            if (FindShortestCollision(new_sws, new_collisionFlags, 0) == false)
 #else
-            if (!FindShortestCollision(new_sws, new_collisionFlags, k_XENT_COLLTYPE_PC)) {
+            if (FindShortestCollision(new_sws, new_collisionFlags, k_XENT_COLLTYPE_PC) == false)
 #endif
                 continue;
-            }
 
             xMemoryCopyUpA32(&best_sws, &new_sws, sizeof(xSweptSphere));
 
@@ -2343,7 +2315,7 @@ void zPlayer::SweptSphereCollideComputeResponse(S32 stuck_collisions, SphereColl
     xVec3 naive_response = remaining_dpos;
     S32 partner_offset;
     xVec3 combination;
-    if (!CollisionResponse(current_dir, scene_collide[depth], naive_response)) {
+    if (CollisionResponse(current_dir, scene_collide[depth], naive_response) == false) {
         Clear_collisionOn();
         return;
     }
@@ -2366,7 +2338,7 @@ void zPlayer::SweptSphereCollideComputeResponse(S32 stuck_collisions, SphereColl
     }
 
     for (partner_offset = 1; partner_offset < stuck_collisions; partner_offset++)
-        if (combine_two_normals(scene_collide[depth].normal, scene_collide[depth - partner_offset].normal, remaining_dpos, combination)) {
+        if (combine_two_normals(scene_collide[depth].normal, scene_collide[depth - partner_offset].normal, remaining_dpos, combination) != false) {
             if (CheckCombinationResponseWorks(stuck_collisions, scene_collide, depth, partner_offset, combination) == true) {
                 remaining_dpos = combination;
                 return;
@@ -2381,7 +2353,6 @@ void zPlayer::SweptSphereCollide(const xSphere** spheres, S32 num_spheres, const
     xVec3 valid_dpos = { 0.0f, 0.0f, 0.0f };
 
     xVec3 full_initial_disp = initial_disp;
-
     xVec3 originalDpos = dpos;
 
     xVec3 original_desired_dir = dpos;
@@ -2550,17 +2521,15 @@ bool zPlayer::IsNearLedgeNow() const
 #if IN_JUL19 || IN_AUG05
 void zPlayer::TranslateMovement()
 {
-    if (globals.pad0->on & k_XPAD_LEFT) {
+    if (globals.pad0->on & k_XPAD_LEFT)
         globals.pad0->analog1.x = -globals.player.g.AnalogMax;
-    } else if (globals.pad0->on & k_XPAD_RIGHT) {
+    else if (globals.pad0->on & k_XPAD_RIGHT)
         globals.pad0->analog1.x = globals.player.g.AnalogMax;
-    }
 
-    if (globals.pad0->on & k_XPAD_UP) {
+    if (globals.pad0->on & k_XPAD_UP)
         globals.pad0->analog1.y = -globals.player.g.AnalogMax;
-    } else if (globals.pad0->on & k_XPAD_DOWN) {
+    else if (globals.pad0->on & k_XPAD_DOWN)
         globals.pad0->analog1.y = globals.player.g.AnalogMax;
-    }
 }
 #endif
 
@@ -2599,26 +2568,27 @@ void zPlayer::mblur_deactivate()
 
 void zPlayer::mblur_update(F32)
 {
-    if (mblur->blur.active()) {
-        if (!mblur->blur.visible()) {
-            mblur->blur.deactivate();
-            return;
-        }
+    if (!mblur->blur.active())
+        return;
 
-        xVec3 center;
-        zCombat* combat = zCombatGetFrom(this);
-        if (combat)
-            center = combat->bounds.nodes[0].sphere.center;
-        else
-            center = *xEntGetCenter(this);
-
-        if (lorezModel && model != lorezModel) {
-            lorezModel->animBound = model->animBound;
-            lorezModel->combinedAnimBound = model->combinedAnimBound;
-        }
-
-        mblur->blur.move(center);
+    if (!mblur->blur.visible()) {
+        mblur->blur.deactivate();
+        return;
     }
+
+    xVec3 center;
+    zCombat* combat = zCombatGetFrom(this);
+    if (combat)
+        center = combat->bounds.nodes[0].sphere.center;
+    else
+        center = *xEntGetCenter(this);
+
+    if (lorezModel && model != lorezModel) {
+        lorezModel->animBound = model->animBound;
+        lorezModel->combinedAnimBound = model->combinedAnimBound;
+    }
+
+    mblur->blur.move(center);
 }
 
 void zPlayer::mblur_set_default_config()
