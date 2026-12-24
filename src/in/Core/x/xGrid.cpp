@@ -138,7 +138,6 @@ S32 xGridAdd(xGrid* grid, xEnt* ent)
     } else if (bound->type == k_XBOUNDTYPE_BOX) {
         xBBox* bbox = &bound->box;
         center = &bbox->center;
-
         F32 rx, rz;
         rx = bbox->box.upper.x - bbox->box.lower.x, rz = bbox->box.upper.z - bbox->box.lower.z;
         F32 len2 = xsqr(rx) + xsqr(rz);
@@ -431,10 +430,8 @@ void xGridCheckBoundSetup(xBox& box, S32& lower_x, S32& lower_z, S32& upper_x, S
     xBoundGetBox(box, bound);
 
     F32 ex = 0.25f * grid.csizex, ez = 0.25f * grid.csizez;
-    box.upper.x += ex;
-    box.upper.z += ez;
-    box.lower.x -= ex;
-    box.lower.z -= ez;
+    box.upper.x += ex; box.upper.z += ez;
+    box.lower.x -= ex; box.lower.z -= ez;
     get_grid_index(lower_x, lower_z, grid, box.lower.x, box.lower.z);
     get_grid_index(upper_x, upper_z, grid, box.upper.x, box.upper.z);
 
