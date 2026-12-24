@@ -5,6 +5,8 @@
 
 struct xScene;
 
+static S32 sMemDepthJustHIPStartPlayer = -1;
+
 void zPlayerUpdate(xEnt* ent, xScene* sc, F32 dt);
 void zPlayerRender(zEnt* ent);
 void zPlayerReset(zEnt* ent);
