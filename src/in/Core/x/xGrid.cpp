@@ -410,7 +410,7 @@ void xGridIterClose(xGridIterator& it)
 
 static inline void get_grid_index(S32& ox, S32& oz, const xGrid& grid, F32 x, F32 z)
 {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     x = grid.inv_csizex * (x - grid.minx);
     z = grid.inv_csizez * (z - grid.minz);
     ox = range_limit<F32>(x, 0.0f, grid.nx - 1);
