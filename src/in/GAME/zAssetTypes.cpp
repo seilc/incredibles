@@ -277,16 +277,18 @@ static void* Model_Read(void*, U32 assetid, void* indata, U32 insize, U32* outsi
 
 static void* Curve_Read(void*, U32, void* indata, U32 insize, U32* outsize)
 {
-    xCurveAsset* curve_asset = (xCurveAsset*)indata;
     *outsize = insize;
+
+    xCurveAsset* curve_asset = (xCurveAsset*)indata;
     curve_asset->points = (F32*)(curve_asset + 1);
     return curve_asset;
 }
 
 void* x::Spline_Read(void*, U32, void* indata, U32 insize, U32* outsize)
 {
-    NURBS* nurbs = (NURBS*)indata;
     *outsize = insize;
+
+    NURBS* nurbs = (NURBS*)indata;
     nurbs->control = (xVec3*)(nurbs + 1);
     nurbs->knot = (F32*)(nurbs->control + nurbs->n + 1);
     return nurbs;
@@ -339,8 +341,9 @@ static void* Navigation_Mesh_Read(void*, U32, void* indata, U32 insize, U32* out
 
 static void* Dash_Track_Read(void*, U32, void* indata, U32 insize, U32* outsize)
 {
-    zDash::track_asset* asset = (zDash::track_asset*)indata;
     *outsize = insize;
+
+    zDash::track_asset* asset = (zDash::track_asset*)indata;
 
     asset->vertex = (xVec3*)(asset + 1);
     asset->vertex = (xVec3*)(((U32)asset->vertex + 3) & ~3);
@@ -432,12 +435,11 @@ static void* JSP_Read(void*, U32 assetid, void* indata, U32 insize, U32* outsize
     *outsize = sizeof(xJSPHeader);
 
     xJSP_MultiStreamRead(indata, insize, &sTempJSP, assetid);
-    if (sTempJSP->jspNodeList) {
+    if (sTempJSP->jspNodeList != NULL) {
         retjsp = sTempJSP;
         sTempJSP = NULL;
         *outsize = sizeof(xJSPHeader*);
     }
-
     return retjsp;
 }
 
@@ -659,9 +661,8 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
             ZPLAYER->brain_id = brain_id;
             break;
         case PLAYER_TYPE_INCREDI_BALL:
-            if (!ZPLAYER) {
+            if (ZPLAYER == NULL)
                 ZPLAYER = new (eMemStaticType_0, 0) zIncrediBall::incrediball;
-            }
             table = create_anim_table((zIncrediBall::player*)ZPLAYER, eBaseTypePlayer);
             ZPLAYER->brain_id = brain_id;
             break;
@@ -676,11 +677,10 @@ static void* ATBL_Read(void*, U32 assetid, void* indata, U32, U32* outsize)
             npcmgr->FirstAllocMode(TRUE);
             zNPC::common* npc = (zNPC::common*)npcmgr->EarlyNPCInst(brain_id);
             npcmgr->FirstAllocMode(FALSE);
-            if (npc) {
+            if (npc)
                 table = create_anim_table(npc, eBaseTypeNPC);
-            } else {
+            else
                 return NULL;
-            }
         }
         }
     } else {
