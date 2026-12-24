@@ -559,9 +559,9 @@ void apply_fire_damage(zEntSimpleObj& ent, F32)
 
     zFire::spawn_data fire_spawn;
 #if IN_JUL19
-    fire_spawn.flags = 0x21;
+    fire_spawn.flags = k_ZFIRE_GROUND | k_ZFIRE_SPAWN_BLAST;
 #else
-    fire_spawn.flags = 0x221;
+    fire_spawn.flags = k_ZFIRE_GROUND | k_ZFIRE_SPAWN_BLAST | k_ZFIRE_PLAY_SOUND;
 #endif
     fire_spawn.up.assign(0.0f, 1.0f, 0.0f);
     fire_spawn.radius = genre.burn_flame_size;

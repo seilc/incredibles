@@ -11031,11 +11031,11 @@ void zNPCBossOmnidroid::beam_state_type::add_blast_effects(const xVec3& loc, F32
 
     zFire::spawn_data sd;
 #if IN_JUL19
-    sd.flags = 0x61;
+    sd.flags = k_ZFIRE_GROUND | k_ZFIRE_SPAWN_BLAST | k_ZFIRE_REFUEL_NEARBY;
 #else
-    sd.flags = 0x461;
+    sd.flags = k_ZFIRE_GROUND | k_ZFIRE_SPAWN_BLAST | k_ZFIRE_REFUEL_NEARBY | k_ZFIRE_OVERLAP_CIRCLE;
     if (blast_count >= 4) {
-        sd.flags |= 0x200;
+        sd.flags |= k_ZFIRE_PLAY_SOUND;
     }
 #endif
 
@@ -11059,7 +11059,7 @@ void zNPCBossOmnidroid::beam_state_type::add_blast_effects(const xVec3& loc, F32
     zFire::emit(sd, &success);
 
     if (success) {
-        if (sd.flags & 0x200) {
+        if (sd.flags & k_ZFIRE_PLAY_SOUND) {
             blast_count = 0;
         } else {
             blast_count++;
@@ -12522,7 +12522,7 @@ void hack_nj03_lava_damage_player(const xSurface& surface, const zCombatDamageIn
                       M_SQRT1_2, M_SQRT1_2);
 
     zFire::spawn_data sd;
-    sd.flags = 0x261;
+    sd.flags = k_ZFIRE_GROUND | k_ZFIRE_SPAWN_BLAST | k_ZFIRE_REFUEL_NEARBY | k_ZFIRE_PLAY_SOUND;
     sd.loc = player_loc;
     sd.up = g_Y3;
     sd.radius = 0.6f;

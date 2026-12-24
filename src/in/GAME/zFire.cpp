@@ -519,7 +519,7 @@ namespace zFire {
 #if !IN_JUL19
         if (gCheats.flamingFeet) {
             static const property_set debug_props = { 0.0f, 0.0f };
-            spawn_data sd = { 0x161, xEntGetFrame(ZPLAYER)->pos, { 0.0f, 1.0f, 0.0f }, tweak::flaming_feet::radius, tweak::flaming_feet::fuel, 0.0f, 0.0f, NULL, &debug_props };
+            spawn_data sd = { k_ZFIRE_GROUND | k_ZFIRE_SPAWN_BLAST | k_ZFIRE_REFUEL_NEARBY | k_ZFIRE_CHECK_DESTRUCTIBLES, xEntGetFrame(ZPLAYER)->pos, { 0.0f, 1.0f, 0.0f }, tweak::flaming_feet::radius, tweak::flaming_feet::fuel, 0.0f, 0.0f, NULL, &debug_props };
             emit(sd);
         }
 #endif
@@ -1158,9 +1158,9 @@ namespace zFire {
         spawn_data d = params;
 
 #if !IN_JUL19
-        if ((d.flags & 0x402) == 0x400) {
+        if ((d.flags & (k_ZFIRE_ALLOW_OVERLAP | k_ZFIRE_OVERLAP_CIRCLE)) == k_ZFIRE_OVERLAP_CIRCLE) {
             F32 overlap_radius = d.radius * tweak::overlap_max;
-            if (d.flags & 0x40) {
+            if (d.flags & k_ZFIRE_REFUEL_NEARBY) {
                 zFlame* nearbies[6];
                 S32 nearbies_size = find_in_circle(nearbies, 6, d.loc.x, d.loc.z, overlap_radius);
 
@@ -1178,7 +1178,7 @@ namespace zFire {
         }
 #endif
 
-        if (d.flags & 0x1) {
+        if (d.flags & k_ZFIRE_GROUND) {
             xVec3 start = d.loc;
             start.y += d.radius;
             xVec3 end = start;
@@ -1188,7 +1188,7 @@ namespace zFire {
 #if IN_JUL19
             xSweptSphereToNonMoving(&sws, globals.sceneCur, NULL, 0x10, 0);
 #else
-            collide_swept_sphere_statics(sws, params.flags & 0x100);
+            collide_swept_sphere_statics(sws, params.flags & k_ZFIRE_CHECK_DESTRUCTIBLES);
 #endif
             if (sws.curdist >= sws.dist)
                 return h;
@@ -1205,12 +1205,12 @@ namespace zFire {
             }
         }
 #if IN_JUL19
-        if (!(d.flags & 0x2)) {
+        if (!(d.flags & k_ZFIRE_ALLOW_OVERLAP)) {
 #else
-        if (!(d.flags & 0x402)) {
+        if (!(d.flags & (k_ZFIRE_ALLOW_OVERLAP | k_ZFIRE_OVERLAP_CIRCLE))) {
 #endif
             F32 overlap_radius = d.radius * tweak::overlap_max;
-            if (d.flags & 0x40) {
+            if (d.flags & k_ZFIRE_REFUEL_NEARBY) {
                 zFlame* nearbies[6];
                 S32 nearbies_size = find_in_sphere(nearbies, 6, d.loc, overlap_radius);
 
@@ -1239,7 +1239,7 @@ namespace zFire {
         }
 
 #if !IN_JUL19
-        if (d.flags & 0x200) {
+        if (d.flags & k_ZFIRE_PLAY_SOUND) {
             if (flame->props && flame->props->sound_group) {
                 flame->sound = xSndMgrPlay(flame->props->sound_group, 0, &d.loc);
             } else {
@@ -1253,7 +1253,7 @@ namespace zFire {
         xSpacePartitionTree2D::entry_data* node = xTransient::space_tree.insert(flame, k_ZTRANSIENT_TYPE_FLAME, flame->mat.pos.x, flame->mat.pos.z, flame->radius);
         flame->h.node = node;
 
-        if (d.flags & 0x20)
+        if (d.flags & k_ZFIRE_SPAWN_BLAST)
             emit_spawn_blast(flame->mat.pos, flame->radius);
 
 #if !IN_JUL19
@@ -1261,7 +1261,7 @@ namespace zFire {
             *success = true;
 #endif
 
-        return (d.flags & 0xc) ? flame->h : h;
+        return (d.flags & (k_ZFIRE_PERSISTENT | k_ZFIRE_INFINITE_FUEL)) ? flame->h : h;
     }
 
     void emit_sphere(const spawn_data& params, const xVec3& center, F32 radius)
@@ -1372,7 +1372,7 @@ namespace zFire {
 #if !IN_JUL19
 F32 zFlame::get_damage() const
 {
-    if (flags & 0x800) {
+    if (flags & k_ZFIRE_DYING) {
         F32 end_heat = heat + heat_nearby;
         if (end_heat < tweak::hot)
             return 0.0f;
@@ -1383,15 +1383,10 @@ F32 zFlame::get_damage() const
 
 void zFlame::refuel(F32 fuel, S32 flags)
 {
-    if (this->flags & 0x8) return;
+    if (this->flags & k_ZFIRE_INFINITE_FUEL) return;
     if (this->fuel > fuel) return;
-
-#if IN_JUL19
-    this->flags &= ~0x100;
-#else
-    this->flags &= ~0x800;
-#endif
-    if (flags & 0x20) {
+    this->flags &= ~k_ZFIRE_DYING;
+    if (flags & k_ZFIRE_SPAWN_BLAST) {
         F32 dfuel = fuel - this->fuel;
         if (dfuel >= tweak::reblast_delay)
             emit_spawn_blast(mat.pos, radius);
@@ -1404,23 +1399,15 @@ void zFlame::update(F32 dt, F32 heat_decay)
     F32 add_heat = heat_nearby;
     heat_nearby = 0.0f;
 
-    if (!(flags & 0x8)) {
+    if (!(flags & k_ZFIRE_INFINITE_FUEL)) {
         fuel -= dt;
         if (fuel <= 0.0f) {
             fuel = 0.0f;
-#if IN_JUL19
-            flags |= 0x100;
-#else
-            flags |= 0x800;
-#endif
+            flags |= k_ZFIRE_DYING;
         }
     }
 
-#if IN_JUL19
-    if (flags & 0x100) {
-#else
-    if (flags & 0x800) {
-#endif
+    if (flags & k_ZFIRE_DYING) {
         F32 dh = dt * tweak::heat_rate_death;
         heat_nearby -= dh;
         if (heat_nearby <= 0.0f) {
@@ -1521,7 +1508,7 @@ bool zFlame::create(const zFire::spawn_data& info)
     smoke_emitted = (1.0f / 0xFFFF0000) * (rval & 0xFFFF0000);
 #endif
 
-    if (info.flags & 0x80) {
+    if (info.flags & k_ZFIRE_NO_WARP) {
         warp = NULL;
     } else {
         xVec3 warp_loc = { mat.pos.x, mat.pos.y + radius, mat.pos.z };

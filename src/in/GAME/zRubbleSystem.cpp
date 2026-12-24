@@ -1579,7 +1579,7 @@ namespace z
 
         if (surfass->damage_type == zHS_FIRE) {
             zFire::spawn_data hellspawn;
-            hellspawn.flags = 0x261;
+            hellspawn.flags = k_ZFIRE_GROUND | k_ZFIRE_SPAWN_BLAST | k_ZFIRE_REFUEL_NEARBY | k_ZFIRE_PLAY_SOUND;
             hellspawn.loc = physics->get_impact_location();
             hellspawn.up = g_Y3;
             hellspawn.radius = 0.6f;

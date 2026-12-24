@@ -88,7 +88,7 @@ void zFlameEmitter::show()
 void zFlameEmitter::spawn()
 {
     if (!(flags & FLAG_ON)) {
-        create_flames(0x20);
+        create_flames(k_ZFIRE_SPAWN_BLAST);
         flags |= FLAG_ON;
     }
 }
@@ -258,14 +258,14 @@ void zFlameEmitter::create_flames(S32 flags)
 #endif
 
 #if IN_JUL19
-    zFire::spawn_data sd = { flags | 0xc, { 0.0f, 0.0f, 0.0f }, mat.up, radius, 0.0f, 0.0f, 0.0f, NULL, &props };
+    zFire::spawn_data sd = { k_ZFIRE_PERSISTENT | k_ZFIRE_INFINITE_FUEL | flags, { 0.0f, 0.0f, 0.0f }, mat.up, radius, 0.0f, 0.0f, 0.0f, NULL, &props };
 #else
-    zFire::spawn_data sd = { flags | 0x10c, { 0.0f, 0.0f, 0.0f }, mat.up, radius, 0.0f, 0.0f, 0.0f, NULL, &props };
+    zFire::spawn_data sd = { k_ZFIRE_PERSISTENT | k_ZFIRE_INFINITE_FUEL | k_ZFIRE_CHECK_DESTRUCTIBLES | flags, { 0.0f, 0.0f, 0.0f }, mat.up, radius, 0.0f, 0.0f, 0.0f, NULL, &props };
 #endif
-    sd.flags |= 0x80;
+    sd.flags |= k_ZFIRE_NO_WARP;
 
     if (asset->flags & asset_type::FLAG_GROUND)
-        sd.flags |= 0x1;
+        sd.flags |= k_ZFIRE_GROUND;
 
     const xVec3& center = asset->loc;
     xVec3 dx = { mat.right.x * width, mat.right.y * width, mat.right.z * width };
