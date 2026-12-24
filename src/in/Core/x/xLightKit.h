@@ -27,6 +27,9 @@ struct xLightKit
 extern xLightKit* gLastLightKit;
 
 xLightKit* xLightKit_Prepare(void* data);
+#if PS2
+extern "C" void xLightKit_ClonePS2AllDoApply();
+#endif
 void xLightKit_Enable(xLightKit* lkit, RpWorld* world);
 xLightKit* xLightKit_GetCurrent(RpWorld*);
 void xLightKit_Destroy(xLightKit* lkit);

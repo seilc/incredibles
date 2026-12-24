@@ -636,7 +636,7 @@ config.libs = [
             GameObject(Matching, "in/Core/x/xJaw.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xJSP.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xLaserBolt.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/Core/x/xLightKit.cpp"),
+            GameObject(Matching, "in/Core/x/xLightKit.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xMath.cpp"),
             GameObject(Matching, "in/Core/x/xMath2.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xMath3.cpp"),

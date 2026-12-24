@@ -902,6 +902,7 @@ struct RwObject
     MACRO_STOP
 
 #define RWPLUGINOFFSET(_type, _base, _offset) ((_type *)((RwUInt8 *)(_base) + (_offset)))
+#define rwObjectGetSubType(o) (((const RwObject *)(o))->subType)
 #define rwObjectGetFlags(o) (((const RwObject *)(o))->flags)
 #define rwObjectGetParent(object) (((const RwObject *)(object))->parent)
 #define rwObjectSetParent(c,p) (((RwObject *)(c))->parent) = (void *)(p)

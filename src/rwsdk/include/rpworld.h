@@ -442,8 +442,10 @@ typedef RpMeshHeader* (*RpTriStripMeshCallBack)(RpBuildMesh* buildMesh, void* da
 #define RpGeometryGetNumVerticesMacro(_geometry) ((_geometry)->numVertices)
 #define RpGeometryGetVertexTexCoordsMacro(_geometry, _uvIndex) ((_geometry)->texCoords[(_uvIndex) - 1])
 #define RpGeometrySetFlagsMacro(_geometry, _flags) (((_geometry)->flags = (_flags)), (_geometry))
+#define RpLightGetColorMacro(_light) (&((_light)->color))
 #define RpLightGetFrameMacro(_light) ((RwFrame *)rwObjectGetParent((_light)))
 #define RpLightGetRadiusMacro(_light) ((_light)->radius)
+#define RpLightGetTypeMacro(_light) ((RpLightType)rwObjectGetSubType((_light)))
 #define RpLightSetFlagsMacro(_light, _flags) ((rwObjectSetFlags((_light), (_flags))), (_light))
 #define RpLightSetFrameMacro(_light, _frame) (rwObjectHasFrameSetFrame((_light), (_frame)), (_light))
 #define RpMaterialGetColorMacro(_material) (&((_material)->color))
@@ -460,6 +462,11 @@ typedef RpMeshHeader* (*RpTriStripMeshCallBack)(RpBuildMesh* buildMesh, void* da
 #define RpWorldGetMaterialMacro(_world, _num) (((_world)->matList.materials)[(_num)])
 #define RpWorldGetNumMaterialsMacro(_world) ((_world)->matList.numMaterials)
 #define RpMaterialGetTextureMacro(_material) ((_material)->texture)
+
+#if PS2
+extern RwReal* _rwSkyLightFillPos;
+extern RwUInt32 _rwSkyLightQWordsWritten;
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -543,8 +550,10 @@ RwInt32 RpGeometryGetNumVertices(const RpGeometry* geometry);
 RpTriangle* RpGeometryGetTriangles(const RpGeometry* geometry);
 RwTexCoords* RpGeometryGetVertexTexCoords(const RpGeometry* geometry, RwTextureCoordinateIndex uvIndex);
 RpGeometry* RpGeometrySetFlags(RpGeometry* geometry, RwUInt32 flags);
+const RwRGBAReal* RpLightGetColor(const RpLight* light);
 RwFrame* RpLightGetFrame(const RpLight* light);
 RwReal RpLightGetRadius(const RpLight* light);
+RpLightType RpLightGetType(const RpLight* light);
 RpLight* RpLightSetFlags(RpLight* light, RwUInt32 flags);
 RpLight* RpLightSetFrame(RpLight* light, RwFrame* frame);
 const RwRGBA* RpMaterialGetColor(const RpMaterial* material);
@@ -591,8 +600,10 @@ RwInt32 RpWorldGetNumMaterials(const RpWorld* world);
     RpGeometryGetVertexTexCoordsMacro(_geometry, _uvIndex)
 
 #define RpGeometrySetFlags(_geometry, _flags) RpGeometrySetFlagsMacro(_geometry, _flags)
+#define RpLightGetColor(_light) RpLightGetColorMacro(_light)
 #define RpLightGetFrame(_light) RpLightGetFrameMacro(_light)
 #define RpLightGetRadius(_light) RpLightGetRadiusMacro(_light)
+#define RpLightGetType(_light) RpLightGetTypeMacro(_light)
 #define RpLightSetFlags(_light, _flags) RpLightSetFlagsMacro(_light, _flags)
 #define RpLightSetFrame(_light, _frame) RpLightSetFrameMacro(_light, _frame)
 #define RpMaterialGetColor(_material) RpMaterialGetColorMacro(_material)
