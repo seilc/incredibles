@@ -632,28 +632,33 @@ typedef RwTexture* (*RwTextureCallBackRead)(const RwChar* name, const RwChar* ma
 #define RwIm3DVertexSetNormal(_vert, _imx, _imy, _imz)  \
     MACRO_START                                         \
     {                                                   \
-        (_vert)->objNormal.x = _imx;                    \
-        (_vert)->objNormal.y = _imy;                    \
-        (_vert)->objNormal.z = _imz;                    \
+        RwV3d _packed;                                  \
+        _packed.x = _imx;                               \
+        _packed.y = _imy;                               \
+        _packed.z = _imz;                               \
+        (_vert)->objNormal = _packed;                   \
     }                                                   \
     MACRO_STOP
 
 #define RwIm3DVertexSetPos(_vert, _imx, _imy, _imz)  \
     MACRO_START                                      \
     {                                                \
-        (_vert)->objVertex.x = _imx;                 \
-        (_vert)->objVertex.y = _imy;                 \
-        (_vert)->objVertex.z = _imz;                 \
+        RwV3d _packed;                               \
+        _packed.x = _imx;                            \
+        _packed.y = _imy;                            \
+        _packed.z = _imz;                            \
+        (_vert)->objVertex = _packed;                \
     }                                                \
     MACRO_STOP
 
 #define RwIm3DVertexSetRGBA(_vert, _r, _g, _b, _a)  \
     MACRO_START                                     \
     {                                               \
-        (_vert)->c.preLitColor.red = _r;            \
-        (_vert)->c.preLitColor.green = _g;          \
-        (_vert)->c.preLitColor.blue = _b;           \
-        (_vert)->c.preLitColor.alpha = _a;          \
+        RwRGBA* const _col = &(_vert)->c.color;     \
+        _col->red = _r;                             \
+        _col->green = _g;                           \
+        _col->blue = _b;                            \
+        _col->alpha = _a;                           \
     }                                               \
     MACRO_STOP
 

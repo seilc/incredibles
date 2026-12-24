@@ -808,7 +808,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/GAME/zVioletPlayer.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zVolume.cpp"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zWaterhose.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/GAME/zActionLine.cpp", sym="on"),
+            GameObject(Matching, "in/GAME/zActionLine.cpp", sym="on"),
             GameObject(Matching, "in/Core/x/xCollideCache.cpp", sym="on"),
             GameObject(Matching, "in/Core/x/xCollideSpherePolygon.cpp", sym="on"),
             GameObject(MatchingExcept("PS2"), "in/GAME/zAsync.cpp", sym="on"),

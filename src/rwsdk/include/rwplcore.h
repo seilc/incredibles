@@ -936,7 +936,13 @@ struct RwObject
 extern "C" {
 #endif
 
+#if PS2
+#define RWGLOBALSIZE (16 * 1024)
+extern RwUInt32 ourGlobals[RWGLOBALSIZE / sizeof(RwUInt32)];
+#define RwEngineInstance ourGlobals
+#else
 extern void* RwEngineInstance;
+#endif
 #ifdef RWDEBUG
 extern const RwChar* _rwMemoryLastAllocFile;
 extern RwUInt32 _rwMemoryLastAllocLine;
