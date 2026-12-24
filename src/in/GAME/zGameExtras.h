@@ -1,12 +1,9 @@
 #ifndef ZGAMEEXTRAS_H
 #define ZGAMEEXTRAS_H
 
-#include "xserializer.h"
+#include "types.h"
 
-extern U32 sCheatTestCheats[16];
-extern U32 sCheatSwapCCLR[16];
-extern U32 sCheatSwapCCUD[16];
-extern U32 sCheatPressed[16];
+struct xSerial;
 
 void zGameExtras_SceneInit();
 void zGameExtras_SceneReset();
