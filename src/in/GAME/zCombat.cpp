@@ -104,19 +104,18 @@ bool zCombat::ShouldRunEffect()
 zAttackTableState* zCombat::FindAttackState(U32 id)
 {
     const zAttackTableState* result = NULL;
-    S32 low = 0, high = stateTableSize;
-
+    S32 low = 0;
+    S32 high = stateTableSize;
     while (low < high) {
         S32 mid = (low + high) / 2;
         if (id == stateTable[mid].state) {
             result = &stateTable[mid];
         }
 
-        if (id < stateTable[mid].state) {
+        if (id < stateTable[mid].state)
             high = mid;
-        } else {
+        else
             low = mid + 1;
-        }
     }
 
     return (zAttackTableState*)result;
@@ -127,7 +126,6 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
     zCombatEffects::update_hit_effects(dt);
 
     moveState = MS_NONE;
-
     for (S32 i = 0; i < bounds.count; i++) {
         xHierarchyNode& node = bounds.nodes[i];
         GetBonePos(node.sphere.center, node.bone, (xMat4x3*)ent->model->Mat);
@@ -142,7 +140,6 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
         if (runningAttack->rumbleEmitterID && runningAttackTimer < runningAttack->rumbleStartTime &&
             runningAttackTimer + dt >= runningAttack->rumbleStartTime) {
             xRumble::effect* rumble = (xRumble::effect*)zSceneFindObject(runningAttack->rumbleEmitterID);
-
             xRumble::Manager::Get().Add(xglobals->pad0, rumble);
         }
         if (runningAttack->shrapID && runningAttackTimer < runningAttack->shrapStartTime &&
@@ -157,24 +154,25 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
         }
     }
 
-    bool needToContinue = false, resetSphere = false;
+    bool needToContinue = false;
+    bool resetSphere = false;
     const xAnimState* curState = ent->model->Anim->Single->State;
     if (animationState != curState) {
         animationState = curState;
-        if (animationState->UserFlags & 0x08000000) {
-#if !IN_JUL19
-            if (!runningAttack)
-                resetSphere = true;
-#endif
-
-            const zAttackTableState* temp = FindAttackState(animationState->ID);
+        if (animationState->UserFlags & COMBATANIM_ATTACK_CONTINUE) {
 #if IN_JUL19
+            const zAttackTableState* temp = FindAttackState(animationState->ID);
             if (temp) {
 #else
+            if (!runningAttack)
+                resetSphere = true;
+
+            const zAttackTableState* temp = FindAttackState(animationState->ID);
             if (!runningAttack || temp) {
 #endif
                 runningAttackTimer = ent->model->Anim->Single->Time;
-                needToContinue = true; runningAttack = temp;
+                runningAttack = temp;
+                needToContinue = true;
                 currentDamage = runningAttack->damage;
             } else {
                 runningAttackTimer += dt;
@@ -198,7 +196,7 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
             runningBlur = false;
             lastNPCDamaged = NULL;
 
-            if (animationState->UserFlags & 0x04000000) {
+            if (animationState->UserFlags & COMBATANIM_ATTACK) {
                 runningAttackTimer = ent->model->Anim->Single->Time;
                 runningAttack = FindAttackState(animationState->ID);
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
@@ -218,7 +216,7 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
             resetSphere = true;
         }
     } else {
-        if ((animationState->UserFlags & 0x08000000) && runningAttack && animationState->ID != runningAttack->state) {
+        if ((animationState->UserFlags & COMBATANIM_ATTACK_CONTINUE) && runningAttack && animationState->ID != runningAttack->state) {
             runningAttackTimer += dt;
         } else {
             F32 newTime = ent->model->Anim->Single->Time;
@@ -233,24 +231,23 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
 
     if (runningAttackTimer < runningAttack->holdTime) {
         moveState = MS_HOLD;
-    } else if (runningAttackTimer >= runningAttack->holdTime &&
-               runningAttackTimer - runningAttack->holdTime < runningAttack->moveTime) {
-        if ((runningAttack->moveDistanceZ != 0.0f || runningAttack->moveDistanceY != 0.0f) && !disableMovement) {
-            F32 moveTime = runningAttack->moveTime - runningAttack->holdTime;
-            F32 velocityZ = runningAttack->moveDistanceZ / moveTime;
-            F32 velocityY = runningAttack->moveDistanceY / moveTime;
-            F32 timeLeft = runningAttackTimer - moveTime;
-
-            if (timeLeft < dt && timeLeft > 0.0f) {
-                F32 scale = timeLeft / dt;
-                velocityZ *= scale;
-                velocityY *= scale;
-            }
-
-            xVec3SMul(&moveStateVelocity, &ent->frame->mat.at, velocityZ);
-            moveStateVelocity.y += velocityY;
-            moveState = MS_SETVEL;
+    }
+    else if (runningAttackTimer >= runningAttack->holdTime &&
+             runningAttackTimer - runningAttack->holdTime < runningAttack->moveTime &&
+             (runningAttack->moveDistanceZ != 0.0f || runningAttack->moveDistanceY != 0.0f) && !disableMovement) {
+        F32 moveTime = runningAttack->moveTime - runningAttack->holdTime;
+        F32 velocityZ = runningAttack->moveDistanceZ / moveTime;
+        F32 velocityY = runningAttack->moveDistanceY / moveTime;
+        F32 timeLeft = runningAttackTimer - moveTime;
+        if (timeLeft < dt && timeLeft > 0.0f) {
+            F32 scale = timeLeft / dt;
+            velocityZ *= scale;
+            velocityY *= scale;
         }
+
+        xVec3SMul(&moveStateVelocity, &ent->frame->mat.at, velocityZ);
+        moveStateVelocity.y += velocityY;
+        moveState = MS_SETVEL;
     }
 
     for (S32 i = 0; i < MAX_HIT_BONES; i++) {
@@ -259,15 +256,11 @@ void zCombat::PostUpdate(xEnt* ent, F32 dt)
         location[i].previousSphere = location[i].sphere;
         location[i].sphere.r = runningAttack->attackRadius;
         xMat4x3* mat = (xMat4x3*)ent->model->Mat;
-        if (runningAttack->hitBone[i].atomic) {
+        if (runningAttack->hitBone[i].atomic != 0) {
             xModelInstance* model = ent->model;
-            for (S32 j = 0; j < runningAttack->hitBone[i].atomic; j++) {
-                model = model->Next;
-            }
-
+            for (S32 j = 0; j < runningAttack->hitBone[i].atomic; j++) model = model->Next;
             mat = (xMat4x3*)model->Mat;
         }
-
         UpdateSphere(&location[i].sphere, runningAttack->hitBone[i].bone, mat,
                      &runningAttack->hitBone[i].boneOffset);
 
@@ -359,13 +352,10 @@ void zCombatDamage(xEnt* ent, const zCombatDamageInfo& damageInfo)
         if (damageInfo.from == ZPLAYER) {
             stats::add("Damage Delt", damageInfo.damage);
         }
-
         ((zNPC::common*)ent)->damage(damageInfo);
 
-        if (damageInfo.from == ZPLAYER) {
-            if (zccombo.getEnabled()) {
-                zccombo.add(z_HIT_LIGHT);
-            }
+        if (damageInfo.from == ZPLAYER && zccombo.getEnabled()) {
+            zccombo.add(z_HIT_LIGHT);
         }
         break;
     case eBaseTypeButton:
@@ -381,7 +371,6 @@ void zCombatDamage(xEnt* ent, const zCombatDamageInfo& damageInfo)
         }
     default:
         F32 params[4] = { damageInfo.damage, damageInfo.source, damageInfo.knockback.x, damageInfo.knockback.z };
-
         zEntEvent(damageInfo.from, ent, eEventHit, params);
     }
 
@@ -502,7 +491,6 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
         if (runningAttack->flags & zASF_DAMAGE_FALLOFF)
             currentDamage -= (S16)(currentDamage / 3);
     }
-
     if (hitEffect) {
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
         zCombatEffects::hit_effect(runningAttack, surface, hit_loc, hit_norm, move_dir, target);
@@ -586,50 +574,49 @@ void zCombat::CheckForCollision(xEnt* attacker, xEnt* target, xSweptSphere* sphe
         }
     }
 
-    if (hitIt) {
-        xSweptSphereGetResults(sphere);
-        xVec3 direction, hitLoc, hitNorm;
-        hitLoc = sphere->worldContact;
-        hitNorm = sphere->worldNormal;
-        xVec3Sub(direction, sphere->worldContact, sphere->worldPos);
-        xVec3Normalize(&direction, &direction);
+    if (!hitIt)
+        return;
+    xSweptSphereGetResults(sphere);
+    xVec3 direction, hitLoc, hitNorm;
+    hitLoc = sphere->worldContact;
+    hitNorm = sphere->worldNormal;
+    xVec3Sub(direction, sphere->worldContact, sphere->worldPos);
+    xVec3Normalize(&direction, &direction);
 
-        if (target->baseType == eBaseTypeNPC || target->baseType == eBaseTypePlayer) {
-            disableMovement = true;
-        }
-
-        bool hitEffect = true;
-        if (target->baseType == eBaseTypeNPC) {
-            lastNPCDamaged = target;
+    if (target->baseType == eBaseTypeNPC || target->baseType == eBaseTypePlayer) {
+        disableMovement = true;
+    }
+    bool hitEffect = true;
+    if (target->baseType == eBaseTypeNPC) {
+        lastNPCDamaged = target;
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
-        } else if (target->baseType == eBaseTypeStatic && ((zEntSimpleObj*)target)->reactiveAnimationData) {
+    } else if (target->baseType == eBaseTypeStatic && ((zEntSimpleObj*)target)->reactiveAnimationData) {
 #else
-        } else if (!(target->penby & k_XENT_COLLTYPE_PC)) {
+    } else if (!(target->penby & k_XENT_COLLTYPE_PC)) {
 #endif
-            hitEffect = false;
+        hitEffect = false;
 #if IN_JUL19
-        } else if (!zDestructibleGetFromEntity(target) && target->baseType != eBaseTypeNPCAdditionalObj) {
+    } else if (!zDestructibleGetFromEntity(target) && target->baseType != eBaseTypeNPCAdditionalObj) {
 #else
-        } else if (!zDestructibleGetFromEntity(target) && target->baseType != eBaseTypeNPCAdditionalObj &&
-                   target->baseType != eBaseTypeRubbleChunk && target->baseType != eBaseTypeOmnidroidal) {
+    } else if (!zDestructibleGetFromEntity(target) && target->baseType != eBaseTypeNPCAdditionalObj &&
+               target->baseType != eBaseTypeRubbleChunk && target->baseType != eBaseTypeOmnidroidal) {
 #endif
-            hitEnv = true;
-            disableMovement = true;
-        }
-        if (hitEffect && isPlayer) {
+        hitEnv = true;
+        disableMovement = true;
+    }
+    if (hitEffect && isPlayer) {
 #if IN_JUL19
-            ZPLAYER->AttackHit();
+        ZPLAYER->AttackHit();
 #else
-            ZPLAYER->AttackHit(false);
+        ZPLAYER->AttackHit(false);
 #endif
-        }
+    }
 
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
-        hitObject = true;
+    hitObject = true;
 #endif
 
-        SendObjectHit(attacker, target, target->model->Surf, hitTarget, &direction, &hitLoc, &hitNorm, hitDirection, hitEffect);
-    }
+    SendObjectHit(attacker, target, target->model->Surf, hitTarget, &direction, &hitLoc, &hitNorm, hitDirection, hitEffect);
 }
 
 void zCombat::CheckForCollisionEnv(xEnt* attacker, xEnv* env, xSweptSphere* sphere, const xVec3* hitDirection)
@@ -659,7 +646,6 @@ void zCombat::CheckForCollisionEnv(xEnt* attacker, xEnv* env, xSweptSphere* sphe
             ZPLAYER->AttackHit(true);
 #endif
         }
-
 #if !IN_JUL19
         bool oldHitEnv = hitEnv;
 #endif
@@ -681,7 +667,6 @@ void zCombat::CheckForCollisionEnv(xEnt* attacker, xEnv* env, xSweptSphere* sphe
             }
         }
 #endif
-
         xSweptSphereResetCollision(sphere);
     }
 }
@@ -819,7 +804,7 @@ void zCombat::ContinueEffect()
         punchEffect.Continue(runningAttack);
 }
 
-void zCombat::StartBlur(xEnt*)
+void zCombat::StartBlur(xEnt* attacker)
 {
     if (!ZPLAYER->mblur_active()) {
         if (!ZPLAYER->mblur_activate(0.0f, 0.0f))

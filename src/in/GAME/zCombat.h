@@ -13,6 +13,11 @@ struct zShrapnelAsset;
 #define MAX_HIT_BONES 4
 #define MAX_EFFECT_BONES 2
 
+// xAnimState::UserFlags
+// GUESSED NAMES
+#define COMBATANIM_ATTACK 0x4000000
+#define COMBATANIM_ATTACK_CONTINUE 0x8000000
+
 enum zAttackTableInput
 {
     zATI_NONE,
