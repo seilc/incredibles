@@ -17,14 +17,12 @@ public:
     {
         m_fDuration = fDuration;
     }
-
     bool Age(F32 fHowLong)
     {
         m_fDuration -= fHowLong;
         m_fDuration = MAX(m_fDuration, 0.0f);
         return m_fDuration > 0.0f;
     }
-
     bool Test(testerPlayer&)
     {
         return true;
@@ -47,24 +45,20 @@ public:
             m_fTruthStartTime = 0.0f;
         }
     }
-
     bool Age(F32)
     {
-        if (m_Uniqueness) {
+        if (m_Uniqueness)
             return true;
-        }
         return false;
     }
-
     bool Test(testerPlayer& data)
     {
         F32 fTrueForSeconds = 0.0f;
         if (m_Uniqueness && m_fTruthStartTime > 0.0f) {
             fTrueForSeconds = iTimeGetGame() - m_fTruthStartTime;
         }
-        if (fTrueForSeconds > data.secondParam) {
+        if (fTrueForSeconds > data.secondParam)
             return true;
-        }
         return false;
     }
 
@@ -80,14 +74,12 @@ public:
         m_fDuration = fDuration;
         m_nUniqueAmount = (S32)uniqueness;
     }
-
     bool Age(F32 fHowLong)
     {
         m_fDuration -= fHowLong;
         m_fDuration = MAX(m_fDuration, 0.0f);
         return m_fDuration > 0.0f;
     }
-
     bool Test(testerPlayer& data)
     {
         return m_nUniqueAmount < data.firstParam;
@@ -97,13 +89,35 @@ public:
     S32 m_nUniqueAmount;
 };
 
+#if !IN_JUL19
+class CUniqueAmountGreaterThanX : public BasicInform
+{
+public:
+    void Inform(testerPlayer&, F32 fDuration, void* uniqueness)
+    {
+        m_fDuration = fDuration;
+        m_nUniqueAmount = (S32)uniqueness;
+    }
+    bool Age(F32 fHowLong)
+    {
+        m_fDuration -= fHowLong;
+        m_fDuration = MAX(m_fDuration, 0.0f);
+        return m_fDuration > 0.0f;
+    }
+    bool Test(testerPlayer& data)
+    {
+        return m_nUniqueAmount > data.firstParam;
+    }
+
+    F32 m_fDuration;
+    S32 m_nUniqueAmount;
+};
+#endif
+
 class CXNumUniqueWithinY : public BasicInform
 {
 public:
-    CXNumUniqueWithinY()
-    {
-        m_nUniqueCount = 0;
-    }
+    CXNumUniqueWithinY() { m_nUniqueCount = 0; }
 
     void Inform(testerPlayer& data, F32, void* uniqueness)
     {
@@ -124,10 +138,11 @@ public:
 #endif
             }
             if (m_Uniqueness[i] == NULL) {
-                leastTimeLeft = 0.0f;
                 replaceIndex = i;
+                leastTimeLeft = 0.0f;
                 i = MAX_TRACKED;
-            } else if (m_fHitTimeCountdown[i] < leastTimeLeft) {
+            }
+            else if (m_fHitTimeCountdown[i] < leastTimeLeft) {
                 leastTimeLeft = m_fHitTimeCountdown[i];
                 replaceIndex = i;
             }
@@ -147,7 +162,6 @@ public:
         m_nUniqueCount++;
 #endif
     }
-
     bool Age(F32 fHowLong)
     {
         for (S32 i = 0; i < MAX_TRACKED; i++) {
@@ -181,7 +195,6 @@ public:
         m_nHappenedCount = 0;
         memset(m_fHappenTimeCountdown, 0, sizeof(m_fHappenTimeCountdown));
     }
-
     void Inform(testerPlayer& data, F32, void*)
     {
         S32 replaceIndex = -1;
@@ -198,7 +211,6 @@ public:
             m_nHappenedCount = MAX_TRACKED;
         }
     }
-
     bool Age(F32 fHowLong)
     {
         for (S32 i = 0; i < MAX_TRACKED; i++) {
@@ -226,38 +238,11 @@ public:
     S32 m_nHappenedCount;
 };
 
-#if !IN_JUL19
-class CUniqueAmountGreaterThanX : public BasicInform
-{
-public:
-    void Inform(testerPlayer&, F32 fDuration, void* uniqueness)
-    {
-        m_fDuration = fDuration;
-        m_nUniqueAmount = (S32)uniqueness;
-    }
-
-    bool Age(F32 fHowLong)
-    {
-        m_fDuration -= fHowLong;
-        m_fDuration = MAX(m_fDuration, 0.0f);
-        return m_fDuration > 0.0f;
-    }
-
-    bool Test(testerPlayer& data)
-    {
-        return m_nUniqueAmount > data.firstParam;
-    }
-
-    F32 m_fDuration;
-    S32 m_nUniqueAmount;
-};
-#endif
-
 bool xOneLiner::Init()
 {
     switch (m_eventType) {
     case eOL_DIED:
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
     case eOL_DIED_FALLING:
 #endif
     case eOL_ZIPLINE:
@@ -325,23 +310,21 @@ bool xOneLiner::Init()
     case eOL_BALL_SPEED:
     case eOL_DASH_SPEED:
     case eOL_DASH_FRICTION:
+#if !IN_AUG05 && !IN_AUG10
     case eOL_STOP_RUNNING:
+#endif
         m_pData = new (eMemStaticType_0, 0) CUniqueAmountGreaterThanX;
         return true;
 #endif
     }
 }
-
 bool xOneLiner::UpdatePlaySound(F32 currentTime, F32 fRollsPerSecond)
 {
-    if (m_uMaxPlays != 0 && m_uNumPlays >= m_uMaxPlays) {
+    if (m_uMaxPlays != 0 && m_uNumPlays >= m_uMaxPlays)
         return false;
-    }
 
-    if (currentTime - m_fTimeLastPlayed < m_fDelayBetweenPlays) {
+    if (currentTime - m_fTimeLastPlayed < m_fDelayBetweenPlays)
         return false;
-    }
-
     bool play = true;
     if (m_playerType == eTESTER) {
         play = m_pData->Test(m_testerData);
@@ -353,7 +336,6 @@ bool xOneLiner::UpdatePlaySound(F32 currentTime, F32 fRollsPerSecond)
     } else {
         roll = xrand_RandomChance(m_fProbability);
     }
-
     if (play && roll) {
         return true;
     }

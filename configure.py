@@ -646,7 +646,7 @@ config.libs = [
             GameObject(MatchingExcept("PS2"), "in/Core/x/xMovePoint.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xNavigationMeshAsset.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xOneLinerManager.cpp"),
-            GameObject(MatchingExcept("PS2"), "in/Core/x/xOneLinerPlayer.cpp"),
+            GameObject(Matching, "in/Core/x/xOneLinerPlayer.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xordarray.cpp"),
             GameObject(MatchingExcept("PS2"), "in/Core/x/xPad.cpp"),
             GameObject(Matching, "in/Core/x/xParEmitter.cpp"),
