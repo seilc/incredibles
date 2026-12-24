@@ -1170,6 +1170,7 @@ void cb_dispatch(xBase*, xBase* to, U32 event, const F32* argf, xBase*, U32)
     }
 
     shared.delay_events = false;
+    return;
 }
 
 const char* load_text(U32 id)

@@ -195,4 +195,5 @@ void zPendulumEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*
         xModelSetLightKit(pend->model, (xLightKit*)toParamWidget);
         break;
     }
+    return;
 }

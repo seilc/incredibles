@@ -211,6 +211,7 @@ void xSoundFXEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBase*,
 
         break;
     }
+    return;
 }
 
 static void xSoundFXPlay(xSoundFX* sfx)

@@ -367,6 +367,7 @@ void zHangable_EventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
         }
         break;
     }
+    return;
 }
 
 S32 zHangable_NumHangableObjects()

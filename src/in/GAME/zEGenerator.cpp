@@ -364,4 +364,5 @@ void zEGeneratorEventCB(xBase*, xBase* to, U32 toEvent, const F32* toParam, xBas
         xModelSetLightKit(egen->model, (xLightKit*)toParamWidget);
         break;
     }
+    return;
 }

@@ -848,6 +848,7 @@ void zEntSimpleObjEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toPara
     default:
         break;
     }
+    return;
 }
 
 void zEntSimpleObj_MoveUpdate(zEntSimpleObj* object)

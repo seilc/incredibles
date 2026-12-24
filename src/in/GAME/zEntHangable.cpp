@@ -152,6 +152,7 @@ void zEntHangableEventCB(xBase* from, xBase* to, U32 toEvent, const F32* toParam
         ent->endpos.y = ent->pivot.y - ent->hangInfo->leverArm;
         ent->endpos.z = ent->pivot.z;
     }
+    return;
 }
 
 void zEntHangable_Save(zEntHangable* ent, xSerial* s)

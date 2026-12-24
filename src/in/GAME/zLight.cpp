@@ -211,6 +211,7 @@ void zLightEventCB(xBase*, xBase* to, U32 toEvent, const F32*, xBase*, U32)
         zLightReset(t);
         break;
     }
+    return;
 }
 
 void zLightUpdate(xBase* to, xScene*, F32 dt)
