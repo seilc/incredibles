@@ -454,7 +454,11 @@ void zCombat::SendObjectHit(xEnt* attacker, xEnt* target, xSurface* surface, zHi
 
 #if !IN_JUL19
                 if (((zCommonPlayer*)ZPLAYER)->Get_usingPower()) {
+#if IN_AUG05 || IN_AUG10
+                    zBulletTime_Activate(true);
+#else
                     zBulletTime_Activate(true, false);
+#endif
                     zBulletTime_SetTimer(zBulletTime_GetOriginalTimer());
                 }
 #endif

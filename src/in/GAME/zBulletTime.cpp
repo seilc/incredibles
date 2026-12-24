@@ -114,7 +114,7 @@ public:
     F32 timer;
     F32 scale;
     U32 counter;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     F32 elapsed; // GUESSED NAME
 #endif
     bool active;
@@ -222,13 +222,13 @@ void zBulletTime_SetCameraFlags(en_BULLET_TIME_CAMERA_FLAGS flags)
 }
 #endif
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
 void zBulletTime_Activate(bool use_camera)
 #else
 void zBulletTime_Activate(bool use_camera, bool force_mode)
 #endif
 {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     if (globals.sceneCur->sceneID == IDTAG('B','M','0','1')) {
         return;
     }
@@ -236,26 +236,7 @@ void zBulletTime_Activate(bool use_camera, bool force_mode)
     if (xCameraFXAnyActive()) {
         return;
     }
-#if IN_JUL19
-    if (btObj.active) {
-        return;
-    }
-    btObj.counter++;
-    if (btObj.asset->frequency && btObj.asset->frequency < 1.0f) {
-        U32 interval = 1.0f / btObj.asset->frequency;
-        if (btObj.counter != 1) {
-            if (btObj.counter >= interval) {
-                btObj.counter = 0;
-            }
-            return;
-        }
-    } else {
-        if (!btObj.asset->frequency) {
-            return;
-        }
-        btObj.counter = 0;
-    }
-#else
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     if (!force_mode) {
         if (btObj.elapsed < 60.0f) {
             return;
@@ -264,17 +245,33 @@ void zBulletTime_Activate(bool use_camera, bool force_mode)
             return;
         }
     }
-    if (btObj.active) {
-        return;
-    }
-    btObj.elapsed = 0.0f;
-    btObj.counter++;
 #endif
-    btObj.active = true;
-    zBULLET_TIME_CAMERA = use_camera;
-    zFilterAnglesSet(zBULLET_TIME_ACTIVE_ANGLE);
-    if (btObj.use_snapshots) {
-        snapshotObj.init();
+    if (!btObj.active) {
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
+        btObj.elapsed = 0.0f;
+#endif
+        btObj.counter++;
+#if IN_JUL19
+        if (btObj.asset->frequency && btObj.asset->frequency < 1.0f) {
+            U32 interval = 1.0f / btObj.asset->frequency;
+            if (btObj.counter != 1) {
+                if (btObj.counter >= interval) {
+                    btObj.counter = 0;
+                }
+                return;
+            }
+        } else {
+            if (!btObj.asset->frequency) {
+                return;
+            }
+            btObj.counter = 0;
+        }
+#endif
+        btObj.active = true;
+        zBULLET_TIME_CAMERA = use_camera;
+        zFilterAnglesSet(zBULLET_TIME_ACTIVE_ANGLE);
+        if (btObj.use_snapshots)
+            snapshotObj.init();
     }
 }
 
@@ -305,7 +302,7 @@ void zBulletTime_Stop()
 
 F32 zBulletTime_Update(F32 dt)
 {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     if (globals.sceneCur->sceneID == IDTAG('B','M','0','1')) {
         return dt;
     }
@@ -422,7 +419,7 @@ void zBulletTimeObject::init()
     scale = asset->originalscale;
     counter = 0;
     use_snapshots = false;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     elapsed = 0.0f;
 #endif
 }

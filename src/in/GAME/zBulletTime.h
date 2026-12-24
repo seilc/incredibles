@@ -25,6 +25,8 @@ F32 zBulletTime_GetOriginalTimer();
 void zBulletTime_SetTimer(F32 value);
 #if IN_JUL19
 void zBulletTime_SetCameraFlags(en_BULLET_TIME_CAMERA_FLAGS flags);
+#endif
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
 void zBulletTime_Activate(bool use_camera);
 #else
 void zBulletTime_Activate(bool use_camera, bool force_mode);
