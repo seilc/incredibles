@@ -12,7 +12,9 @@ typedef enum _tagGameVidMode
 extern U32 FB_XRES;
 extern U32 FB_YRES;
 extern U32 SCENE_ID_MNU_START;
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
 extern S32 GCN_DEMO_PARAM;
+#endif
 extern eGameVidMode gVidMode;
 extern F32 SECS_PER_VBLANK;
 extern F32 VBLANKS_PER_SEC;
@@ -27,7 +29,9 @@ void zMainMemCardRenderText(const char* text, bool enabled);
 const char* zStealthDebugGetAssertionHeader(); // UNUSED
 const char* zStealthDebugGetAssertionInfo(); // UNUSED
 void zMainExitScreen();
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
 void zMainShowProgressBar(S32 percentage);
+#endif
 
 inline bool zMainIsPAL() { return gVidMode == eGameVidModePAL; }
 

@@ -1,22 +1,21 @@
 #include "xCommon.h"
 #include "zMain.h"
 
-#if IN_JUL19
-#include "zGlobals.h"
-#endif
-
-// UNUSED: needed to match (speculative code)
-static char* ISG_GC_GAMENAME = "GICE";
-
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
 #include "iAsync.h"
 #endif
 #include "iCamera.h"
 #include "iFile.h"
 #include "iFMV.h"
+#if PS2
+#include "isavegame.h"
+#endif
 #include "iSystem.h"
 #include "xBehaveMgr.h"
 #include "xCam.h"
+#if PS2
+#include "xDebug.h"
+#endif
 #include "xEntBoulder.h"
 #include "xEntMotion.h"
 #include "xFont.h"
@@ -55,17 +54,30 @@ static char* ISG_GC_GAMENAME = "GICE";
 #include "zTalkBox.h"
 #include "zUIIncredibles.h"
 #include "zVar.h"
+#if PS2
+#include "zWater.h"
+#endif
 
 #include <ctype.h>
+
+#if PS2
+static char* ISG_GC_GAMENAME = "????";
+#else
+static char* ISG_GC_GAMENAME = "GICE";
+#endif
 
 F32 VBLANKS_PER_SEC = 60.0f;
 F32 SECS_PER_VBLANK = 1.0f / VBLANKS_PER_SEC;
 U32 FB_XRES = SCREEN_WIDTH;
 U32 FB_YRES = SCREEN_HEIGHT;
+#if PS2
+U32 FB_DEPTH = 32;
+#else
 U32 FB_DEPTH = 24;
+#endif
 U32 SCENE_ID_MNU_INGAME;
 U32 SCENE_ID_MNU_START;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
 S32 GCN_DEMO_PARAM;
 #endif
 eGameVidMode gVidMode;
@@ -81,7 +93,7 @@ enum eStartupErrors
     eWrongDevice,
     eNoCards,
     eCorruptFile,
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     eMaxSaveFiles,
 #endif
     eNoController
@@ -181,6 +193,8 @@ void zMainLanguageSelection()
     F32 flagHeight = 0.6f * flagWidth;
     F32 flagStartX = 0.5f * (FB_XRES - 2.0f * (flagWidth + flagSpacingX));
     F32 flagStartY = FB_YRES / 2.0f - (flagHeight + flagSpacingY);
+#endif
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     bool pressedXAfterRemove = true;
     bool ignoreNextRelease = false;
 #endif
@@ -202,7 +216,7 @@ void zMainLanguageSelection()
     xSndGroupHandle soundGroups[gMaxCountryCodes];
 #endif
     S32 highlighted = 0;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     const char* defaultRegion = apszRegionCode[xSTGetLocalizationEnum()];
 #else
     const char* defaultRegion = xRegionCode(xSTGetLocalizationEnum());
@@ -224,7 +238,7 @@ void zMainLanguageSelection()
         background = RwTextureGetRaster(texture);
 
     RwRaster* noController = NULL;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     texture = (RwTexture*)xSTFindAsset(xStrHash("nocontroller"));
 #else
     if (xSTGetLocalizationEnum() == eRegionFR) {
@@ -260,7 +274,7 @@ void zMainLanguageSelection()
         bounds.h = FB_YRES;
         render_rect(bounds);
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         if (gTrcPad[0].state != TRC_PadInserted) {
             xTRCPad(gTrcPad[0].id, TRC_PadMissing);
             flashTimer -= dt;
@@ -279,6 +293,7 @@ void zMainLanguageSelection()
             }
         } else {
             flashTimer = -0.258f;
+#if IN_JUL19
             if ((globals.pad0->pressed & k_XPAD_LEFT) || (globals.pad0->pressed & k_XPAD_RIGHT)) {
                 xSndMgrStop(hSound);
                 if (globals.pad0->pressed & k_XPAD_LEFT) {
@@ -290,6 +305,15 @@ void zMainLanguageSelection()
                     hSound = xSndMgrPlay(soundGroups[highlighted], xSnd_LOOP, NULL);
                 }
             }
+#else
+            if (globals.pad0->pressed & (k_XPAD_LEFT | k_XPAD_RIGHT)) {
+                if ((highlighted ^ 1) < gCountryCodeCount)
+                    highlighted ^= 1;
+            } else if (globals.pad0->pressed & (k_XPAD_UP | k_XPAD_DOWN)) {
+                if ((highlighted ^ 2) < gCountryCodeCount)
+                    highlighted ^= 2;
+            }
+#endif
         }
 #else
         if (gTrcPad[0].state == TRC_PadInserted && !pressedXAfterRemove && (globals.pad0->pressed & k_XPAD_A)) {
@@ -330,7 +354,7 @@ void zMainLanguageSelection()
             render_rect(bounds);
         }
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         if (gTrcPad[0].state != TRC_PadInserted || !pressedXAfterRemove) {
             if (pressedXAfterRemove) {
                 pressedXAfterRemove = false;
@@ -360,7 +384,7 @@ void zMainLanguageSelection()
         prevTime = time;
         xPadUpdate(0, dt);
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         if (globals.pad0->released && ignoreNextRelease) {
             ignoreNextRelease = false;
             globals.pad0->released = 0;
@@ -383,7 +407,6 @@ void zMainLanguageSelection()
 void main(S32 argc, char** argv)
 {
     U32 options;
-    const char* ini;
 
     zMainInitGlobals();
 #if !IN_JUL19
@@ -391,14 +414,35 @@ void main(S32 argc, char** argv)
 #endif
 
     globals.firstStartPressed = true;
+#if PS2
+    globals.profile = 3;
+#endif
     ZPLAYER = NULL;
 
     options = 0;
-    ini = "IN.INI";
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     options = 4;
 #endif
+#if PS2
+    options |= 2;
 
+    for (S32 i = 1; i < argc; i++) {
+        if (stricmp(argv[i], "-hostio") == 0)
+            options |= 1;
+        else if (stricmp(argv[i], "-cdrom") == 0)
+            options &= ~1;
+        else if (stricmp(argv[i], "-rebootiop") == 0)
+            options |= 2;
+        else if (stricmp(argv[i], "-norebootiop") == 0)
+            options &= ~2;
+        else if (stricmp(argv[i], "-exceptions") == 0)
+            options |= 4;
+        else if (stricmp(argv[i], "-noexceptions") == 0)
+            options &= ~4;
+    }
+#endif
+
+    const char* ini = "IN.INI";
     for (S32 i = 1; i < argc; i++) {
         if (xMemicmp(argv[i], "-launcher=", 10) == 0) {
             globals.fromLauncher = true;
@@ -410,6 +454,12 @@ void main(S32 argc, char** argv)
     }
 
     xrand_RandomInit();
+
+#if PS2
+    iSystemDemoDiskInit(options, argc, argv);
+    if (IsPS2Demo())
+        options &= ~4;
+#endif
 
     iSystemInit(options);
 
@@ -431,7 +481,7 @@ void main(S32 argc, char** argv)
 
     xSerialStartup(128, g_xser_sizeinfo);
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     globals.pad1 = NULL;
 
     if (IsPS2Demo()) {
@@ -444,9 +494,11 @@ void main(S32 argc, char** argv)
     zAssetStartup();
 
     globals.pad0 = xPadEnable(globals.currentActivePad);
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     globals.pad1 = NULL;
+#if IN_JUL19
     gDebugPad = NULL;
+#endif
 
     if (IsPS2Demo())
         globals.option_vibration = 0;
@@ -459,13 +511,14 @@ void main(S32 argc, char** argv)
     zMainLoadFontHIP();
     xfont::init();
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     iTime startFirstScreen = iTimeGet();
 
     zMainFirstScreen(1);
 
     xPadRumbleEnable(globals.currentActivePad, globals.option_vibration);
-
+#endif
+#if !IN_JUL19 && !IN_AUG05
     xSubTitlesInit();
     xSubTitlesSetSize(xScrFxLetterBoxGetSizeInScreenPercent());
 #endif
@@ -476,6 +529,9 @@ void main(S32 argc, char** argv)
 
     zSplashStartup();
     xProjectedTextureStartup();
+#if PS2
+    zWaterStartup();
+#endif
 
     xRenderBufferInit();
 
@@ -490,7 +546,7 @@ void main(S32 argc, char** argv)
 
     zHud::hud_system::instance().startup();
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     zMainFirstScreen(1);
 #endif
 
@@ -511,16 +567,20 @@ void main(S32 argc, char** argv)
 
     xModelInitOnce();
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     while (iTimeDiffSec(startFirstScreen, iTimeGet()) < 5.0f) {}
 #endif
 
+#if PS2
+    if (IsPS2Demo() && (xglobals->PS2demo->play_mode == 1 || xglobals->PS2demo->play_mode == 3)) {
+#else
     if (IsPS2Demo() && (xglobals->PS2demo->play_mode == 1 || xglobals->PS2demo->play_mode == 2)) {
+#endif
         xCamScreen local_screen;
         globals.screen = &local_screen;
         globals.screen->create(FB_XRES, FB_YRES);
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         zFMVPlay(zFMVFileGetName(eFMVFile_AttractMode), -1, 0.1f);
 #else
         zFMVPlay(zFMVFileGetName(eFMVFile_AttractMode), -1, 0.1f, 0, true, false, true);
@@ -561,6 +621,11 @@ shutdown:
     xUtilShutdown();
 
     iSystemExit();
+
+#if PS2
+    if (IsPS2Demo())
+        iSystemDemoDiskExit();
+#endif
 }
 
 static void zMainOutputMgrSetup()
@@ -591,11 +656,23 @@ static void zMainParseINIGlobals(xIniFile* ini)
 
     globals.noMovies = xIniGetInt(ini, "NoMovies", 0);
 
+#if PS2
+    displayPadDebugInfo = xIniGetInt(ini, "displayPadDebugInfo", 0);
+#endif
+
     globals.option_vibration = xIniGetInt(ini, "option_vibration", 1);
 
     globals.option_subtitles = xIniGetInt(ini, "option_subtitles", 0);
 
-#if IN_JUL19
+#if PS2
+    if (IsPS2Demo()) {
+        S32 timeout = xIniGetInt(ini, "DemoGameplayTimeout", 0);
+        if (timeout)
+            globals.PS2demo->gameplay_timeout = timeout;
+    }
+#endif
+
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     SCENE_ID_MNU_INGAME = IDTAG(xIniGetString(ini, "MNUI", "MNUI")[0], xIniGetString(ini, "MNUI", "MNUI")[1],
                                 xIniGetString(ini, "MNUI", "MNUI")[2], xIniGetString(ini, "MNUI", "MNUI")[3]);
 #else
@@ -613,19 +690,35 @@ static void zMainParseINIGlobals(xIniFile* ini)
                                SCENE_ID_MNU_START_TEXT[2], SCENE_ID_MNU_START_TEXT[3]);
 
     const char* videosys = "";
-    videosys = xIniGetString(ini, "VideoSystem", "");
+#if PS2
+    if (IsPS2Demo()) {
+        if (xglobals->PS2demo->vmode == 2)
+            videosys = "PAL";
+        else
+            videosys = "NTSC";
+    } else
+#endif
+        videosys = xIniGetString(ini, "VideoSystem", "");
 
     if (strcmp(videosys, "PAL") == 0) {
         zMainSetPAL();
         iSystemGetWidthHeight(FB_XRES, FB_YRES, true);
+#if PS2
+        FB_DEPTH = 32;
+#else
         FB_DEPTH = 24;
+#endif
         VBLANKS_PER_SEC = 50.0f;
     } else {
         if (strcmp(videosys, "NTSC") != 0) {
         }
         zMainSetNTSC();
         iSystemGetWidthHeight(FB_XRES, FB_YRES, false);
+#if PS2
+        FB_DEPTH = 32;
+#else
         FB_DEPTH = 24;
+#endif
         VBLANKS_PER_SEC = 60.0f;
     }
 
@@ -640,10 +733,12 @@ static void zMainParseINIGlobals(xIniFile* ini)
 
     xSTSetLocalizationCode(defaultregion);
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
     xtextbox::set_japanese_word_breaking(xSTGetLocalizationEnum() == eRegionJP);
+#endif
 
-#if IN_SEP12 || IN_SEP13
+#if !IN_JUL19
+#if !IN_RETAIL
     if (xSTGetLocalizationEnum() == eRegionKR || xSTGetLocalizationEnum() == eRegionNL || xSTGetLocalizationEnum() == eRegionJP) {
 #else
     if (xSTGetLocalizationEnum() == eRegionKR || xSTGetLocalizationEnum() == eRegionJP) {
@@ -685,16 +780,16 @@ static void zMainParseINIGlobals(xIniFile* ini)
     globals.asyncLoadingScreen = xIniGetInt(ini, "AsyncLoadingScreen", 1);
     globals.asyncLoadingFlags = xIniGetInt(ini, "AsyncLoadingFlags", 0);
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     globals.bAllowMasterCheats = xIniGetInt(ini, "AllowMasterCheats", 1) != 0;
-#elif !IN_AUG05 && !IN_AUG10
+#else
     globals.skipAsserts = xIniGetInt(ini, "SkipAsserts", 0) != 0;
     if (globals.fromLauncher)
         globals.skipAsserts = false;
 #endif
     globals.demoType = (zGlobalDemoType)xIniGetInt(ini, "DemoType", 0);
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     globals.bAllowMasterCheats = xIniGetInt(ini, "AllowMasterCheats", 0) != 0;
 #endif
 
@@ -712,16 +807,18 @@ static void zMainMemLvlChkCB()
 
 static void zMainLoop()
 {
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     zMainShowProgressBar(10);
+#endif
 
+#if !IN_JUL19
     zVarInit(zVarEntryTable);
 #endif
 
     xMemPushBase();
     zSceneLoadPackFile(IDTAG('B','O','O','T'), XST_OPTS_HIP, false);
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     zMainShowProgressBar(20);
 #endif
 
@@ -732,13 +829,13 @@ static void zMainLoop()
 
     xShadowSimple_Init();
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     zMainShowProgressBar(30);
 #endif
 
     xMemPushBase();
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     zMainShowProgressBar(40);
 #endif
 
@@ -757,15 +854,22 @@ static void zMainLoop()
 
     xMemPushBase();
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     zMainShowProgressBar(50);
+#endif
+
+#if PS2
+    U32 iconDataSize = 0;
+    void* iconData = xSTFindAsset(xStrHash("IncredibleIcon"), &iconDataSize);
+    if (iconData)
+        iSGIconInit(iconData, iconDataSize);
 #endif
 
     for (bool stop = false; !stop;) {
         xSerialWipeMainBuffer();
 
         if (sShowMenuOnBoot) {
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             zMenuInit(menuModeID);
 #else
             extern S32 sFirstBoot;
@@ -800,7 +904,7 @@ static void zMainLoop()
 #endif
             zMenuSetup();
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
             newGameSceneID = zMenuLoop();
 #else
             S32 force_draw_black = FALSE;
@@ -914,7 +1018,7 @@ static void zMainReadINI(const char* iniName)
         globals.NoCutscenes = xIniGetInt(ini, "NoCutscenes", 0) != 0;
         globals.NoPadCheck = xIniGetInt(ini, "NoPadCheck", 0) != 0;
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         enableSuperSoaker = xIniGetInt(ini, "SuperSoaker", 0);
 #endif
 
@@ -974,7 +1078,7 @@ void zMainFirstScreen(S32 mode)
     RwCameraShowRaster(cam, NULL, 1);
 
     iTime startTime = iTimeGet();
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     while (iTimeDiffSec(startTime, iTimeGet()) < 5.0f) {
         iTRC_CHECK();
     }
@@ -996,7 +1100,7 @@ void zMainMemCardSpaceQuery()
     eStartupErrors startupError;
     S32 activeCard;
     char* workArea;
-    s32 resultCode;
+    S32 resultCode;
     S32 i;
     S32 formatStartBytes;
     if (globals.demoType == zDT_NONE) {
@@ -1008,9 +1112,11 @@ void zMainMemCardSpaceQuery()
         formatInProgress = false;
         formatFailed = false;
         startupError = eNoError;
+#if GAMECUBE
         activeCard = -1;
         formatStartBytes = 0;
         workArea = (char*)RwMalloc(CARD_WORKAREA_SIZE, rwMEMHINTDUR_NADURATION);
+#endif
 
         while (true) {
 #if IN_JUL19
@@ -1024,6 +1130,7 @@ void zMainMemCardSpaceQuery()
                 fullCard = zMenuCardCheckStartup(&bytesNeeded, &availOnDisk, &neededFiles);
             }
 
+#if GAMECUBE
             if (bytesNeeded == -1 && availOnDisk == -1 && neededFiles == -1) {
                 startupError = eNoFormat;
                 activeCard = zMenuGetBadCard() - 1;
@@ -1093,6 +1200,7 @@ void zMainMemCardSpaceQuery()
                     break;
                 }
             }
+#endif
 
             if (!fullCard && startupError == eNoError) {
                 break;
@@ -1122,7 +1230,7 @@ void zMainMemCardSpaceQuery()
                 case eCorruptFile:
                     zMainMemCardRenderText("{i:text_mem_card_corrupt_file}", true);
                     break;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
                 case eNoController:
                     zMainMemCardRenderText("{i:text_no_controller}", true);
                     break;
@@ -1143,7 +1251,11 @@ void zMainMemCardSpaceQuery()
 
             xPadUpdate(globals.currentActivePad, SECS_PER_VBLANK);
 
+#if PS2
+            if (globals.pad0->pressed & k_XPAD_C) {
+#else
             if (globals.pad0->pressed & k_XPAD_D) {
+#endif
                 do_chk = TRUE;
                 startupError = eNoError;
                 formatInProgress = false;
@@ -1162,6 +1274,7 @@ void zMainMemCardSpaceQuery()
                 continue;
             }
 
+#if GAMECUBE
             if (globals.pad0->pressed & k_XPAD_B) {
                 switch (startupError) {
                 case eNoFormat:
@@ -1253,12 +1366,15 @@ void zMainMemCardSpaceQuery()
                     break;
                 }
             }
+#endif
         }
 
         zMainMemCardQueryPost(0, 0, 0, FALSE);
+#if GAMECUBE
         if (workArea) {
             RwFree(workArea);
         }
+#endif
     }
 }
 
@@ -1326,7 +1442,7 @@ const char* zStealthDebugGetAssertionHeader()
 
 static void DisplayExitCard(U32 assetID, F32 min_time, F32 max_time);
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
 S32 percentageDone;
 
 void zMainShowProgressBar(S32 percentage)
