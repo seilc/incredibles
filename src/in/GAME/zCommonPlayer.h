@@ -253,7 +253,7 @@ private:
 
 public:
     zInteraction* currAction;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     F32 walkToActionTimer;
 #endif
     F32 autoMoveSpeed;
@@ -662,16 +662,6 @@ public:
     ANIM_CALLBACK(zCommonPlayer, AnyMoveCheck)
     ANIM_CALLBACK(zCommonPlayer, JumpSpringCheck)
 
-    void Set_upCloseAndPersonal() { uCommonPlayerFlags |= (1 << 0); }
-    void Set_turning() { uCommonPlayerFlags |= (1 << 1); }
-    void Set_comboFirst() { uCommonPlayerFlags |= (1 << 3); }
-    void Set_stopping() { uCommonPlayerFlags |= (1 << 4); }
-    void Set_stopAiming() { uCommonPlayerFlags |= (1 << 5); }
-#if !IN_JUL19
-    void Set_buttonHolding() { uCommonPlayerFlags |= (1 << 6); }
-    void Set_chargeStarted() { uCommonPlayerFlags |= (1 << 7); }
-#endif
-    void Set_usingPower() { uCommonPlayerFlags |= (1 << 8); }
 #if IN_JUL19
     void Set_upCloseAndPersonal(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 0)) : (uCommonPlayerFlags &= ~(1 << 0)); }
     void Set_turning(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 1)) : (uCommonPlayerFlags &= ~(1 << 1)); }
@@ -687,12 +677,20 @@ public:
     void Set_turretTime(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 11)) : (uCommonPlayerFlags &= ~(1 << 11)); }
     void Set_needStandUpSpeed(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 12)) : (uCommonPlayerFlags &= ~(1 << 12)); }
 #else
+    void Set_upCloseAndPersonal() { uCommonPlayerFlags |= (1 << 0); }
+    void Set_turning() { uCommonPlayerFlags |= (1 << 1); }
+    void Set_comboFirst() { uCommonPlayerFlags |= (1 << 3); }
+    void Set_stopping() { uCommonPlayerFlags |= (1 << 4); }
+#if IN_AUG05 || IN_AUG10
+    void Set_stopping(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 4)) : (uCommonPlayerFlags &= ~(1 << 4)); }
+#endif
+    void Set_stopAiming() { uCommonPlayerFlags |= (1 << 5); }
+    void Set_buttonHolding() { uCommonPlayerFlags |= (1 << 6); }
+    void Set_chargeStarted() { uCommonPlayerFlags |= (1 << 7); }
+    void Set_usingPower() { uCommonPlayerFlags |= (1 << 8); }
     void Set_turretTime() { uCommonPlayerFlags |= (1 << 9); }
-#endif
     void Set_needStandUpSpeed() { uCommonPlayerFlags |= (1 << 10); }
-#if !IN_JUL19
     void Set_ForceDeltaPos() { uCommonPlayerFlags |= (1 << 11); }
-#endif
 
     void Clear_upCloseAndPersonal() { uCommonPlayerFlags &= ~(1 << 0); }
     void Clear_turning() { uCommonPlayerFlags &= ~(1 << 1); }
@@ -703,11 +701,8 @@ public:
     void Clear_buttonHolding() { uCommonPlayerFlags &= ~(1 << 6); }
     void Clear_chargeStarted() { uCommonPlayerFlags &= ~(1 << 7); }
     void Clear_usingPower() { uCommonPlayerFlags &= ~(1 << 8); }
-#if !IN_JUL19
     void Clear_turretTime() { uCommonPlayerFlags &= ~(1 << 9); }
-#endif
     void Clear_needStandUpSpeed() { uCommonPlayerFlags &= ~(1 << 10); }
-#if !IN_JUL19
     void Clear_ForceDeltaPos() { uCommonPlayerFlags &= ~(1 << 11); }
 #endif
 
