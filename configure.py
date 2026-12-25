@@ -1474,7 +1474,7 @@ config.libs = [
         cflags_rpworld,
         [
             Object(NonMatching, "rwsdk/world/babinwor.c"),
-            Object(NonMatching, "rwsdk/world/baclump.c"),
+            Object(Matching, "rwsdk/world/baclump.c"),
             Object(NonMatching, "rwsdk/world/bageomet.c"),
             Object(NonMatching, "rwsdk/world/balight.c"),
             Object(NonMatching, "rwsdk/world/bamateri.c"),
