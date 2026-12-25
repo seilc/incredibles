@@ -41,8 +41,10 @@ namespace zDash
 
         bool dead;
         bool cheating;
-#if !IN_JUL19
+#if IN_AUG10
         bool upside_down_air;
+#endif
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         iSndHandle wind_sound; // GUESSED NAME
 #endif
         F32 DASH_SETTLE_RATE;
@@ -59,7 +61,7 @@ namespace zDash
         behavior_manager manager;
         xSndGroupHandle dash_dead_soundgroup;
         blur_data* blur;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         bool arrived; // GUESSED NAME
 #endif
         track_cast track_cast_clamp;
@@ -137,6 +139,7 @@ namespace zDash
             speed = new_velocity.length();
         }
 
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         void enable_cheat()
         {
             cheating = true;
@@ -148,6 +151,7 @@ namespace zDash
             cheating = false;
             get_camera().disable_cheat();
         }
+#endif
     };
 } // namespace zDash
 
@@ -172,6 +176,7 @@ xVec3 calculate_normal(xVec3* vertex, xVec3* normal, const xVec3& point);
 
 namespace zDash
 {
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     struct uv_animated_model
     {
         RpAtomic* model;
@@ -250,6 +255,7 @@ namespace zDash
             RpGeometryUnlock(geom);
         }
     };
+#endif
 
     class water;
     class boost;
@@ -439,7 +445,7 @@ namespace zDash
     class friction_effects : public behavior_implementation<player>
     {
     public:
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         bool enabled; // GUESSED NAME
 #endif
         U8 flash_alpha;
@@ -450,7 +456,7 @@ namespace zDash
         xSndGroupHandle dash_cool_down_soundgroup;
 
         virtual const char* getName() { return "friction_effects"; }
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         virtual void exit_state();
 #endif
         virtual void setup();
@@ -459,7 +465,7 @@ namespace zDash
         virtual bool runnable(F32 dt);
         virtual void update(F32 dt);
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         void disable() { enabled = false; }
 #endif
     };
@@ -469,7 +475,7 @@ namespace zDash
     public:
         bool use_velocipod;
         bool dead;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         bool out_of_time; // GUESSED NAME
 #endif
         F32 outer_radius;
@@ -485,7 +491,9 @@ namespace zDash
         F32 last_time;
 #else
         F32 last_time;
+#if !IN_AUG05 && !IN_AUG10
         iSndHandle dash_low_on_time_sound; // GUESSED NAME
+#endif
         x::NURBS* spline;
 #endif
         F32 time;
@@ -495,6 +503,8 @@ namespace zDash
         xSndGroupHandle dash_low_on_time_soundgroup;
 #if !IN_JUL19
         boost& boost_state;
+#endif
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         // GUESSED NAMES
         friction_effects& friction_effects_state;
         friction_death& friction_death_state;
@@ -511,7 +521,9 @@ namespace zDash
             CHECKPOINT_BACKWARD
         } checkpoint_direction;
 
-#if !IN_JUL19
+#if IN_AUG05 || IN_AUG10
+        timer(boost& b) : boost_state(b) {}
+#elif !IN_JUL19
         timer(boost& b, friction_effects& f, friction_death& d)
             : boost_state(b), friction_effects_state(f), friction_death_state(d)
         {
@@ -527,7 +539,7 @@ namespace zDash
         virtual bool system_event(xBase* from, xBase* to, U32 to_event, const F32* to_param,
                                   xBase* to_param_widget, U32 to_param_widget_id);
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         void set_checkpoint();
 #endif
         void set_offset(zHud::DashMeter::eDashMeterLayer layer, F32 offset);
@@ -538,8 +550,10 @@ namespace zDash
     public:
         bool hit;
         bool last_collision_trip;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         bool object_collision; // GUESSED NAME
+#endif
+#if !IN_JUL19
         F32 splash_time;
         S32 dash_splash;
         xSndGroupHandle splash_soundgroup;
@@ -565,7 +579,7 @@ namespace zDash
         virtual bool damage(zCombatDamageInfo& damageInfo);
         virtual void enter_state(const behavior* prev_behavior);
         virtual void add_states(xAnimTable* table);
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
         virtual void exit_state();
 #endif
         virtual void update(F32 dt);
@@ -607,7 +621,7 @@ namespace zDash
     class friction_death : public dash_move
     {
     public:
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         bool out_of_time; // GUESSED NAME
 #endif
         F32 speed;
@@ -617,19 +631,19 @@ namespace zDash
         virtual void enter_state(const behavior* prev_behavior);
         virtual void add_states(xAnimTable* table);
         virtual void update(F32 dt);
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         virtual void setup();
         virtual void reset();
 #endif
         virtual bool runnable(F32 dt);
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         F32 start_fade_time();
         void set_out_of_time() { out_of_time = true; }
 #endif
     };
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     class fall : public behavior_implementation<player>
 #else
     class fall : public dash_move
@@ -739,7 +753,7 @@ namespace zDash
 
         bool should_flash(zHud::TextureFlasher* pFlasher);
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
         xSndGroupHandle flash_sound_loop;
         iSndHandle flash_sound_loop_handle;
 #endif
@@ -754,14 +768,18 @@ namespace zDash
         F32 distance;
         F32 residual_cool_time;
         xEnt* last_entity;
-#if !IN_JUL19
-        // GUESSED NAMES, except water_run_soundgroup, water_run_sound
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
+        // GUESSED NAMES
         xModelInstance* feet_model;
         xModelInstance* hand_model;
         uv_animated_model feet_uv;
         uv_animated_model hand_uv;
+#endif
+#if !IN_JUL19
         xSndGroupHandle water_run_soundgroup;
         iSndHandle water_run_sound;
+#endif
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         F32 unk_BC;
         F32 unk_C0;
 #endif
@@ -776,11 +794,11 @@ namespace zDash
 #endif
         virtual void update(F32 dt);
         virtual void setup();
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         virtual void exit();
 #endif
         virtual void reset();
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         virtual void render();
 #endif
         virtual bool runnable(F32 dt);
@@ -819,7 +837,7 @@ namespace zDash
         F32 next_burst_time;
         F32 next_shot_time;
         S32 shots_left;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05
         S32 explosion[3];
         S32 rockets_left;
         xVec3 rocket_point[5];
@@ -839,7 +857,7 @@ namespace zDash
         xVec3 get_random_offset(F32 t);
     };
 
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     class cheat : public behavior_implementation<player>
     {
     public:
@@ -862,7 +880,7 @@ namespace zDash
     {
     public:
         boost boost_state;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         bool updated; // GUESSED NAME
 #endif
         F32 emit_remaining;
@@ -872,6 +890,9 @@ namespace zDash
         F32 footstep_time;
         F32 footstep_delay[4];
         xSndGroupHandle footstep_soundgroup;
+#endif
+#if IN_AUG10
+        xSndGroupHandle checkpoint_soundgroup;
 #endif
         friction_effects friction_effects_state;
         run run_state;
@@ -889,7 +910,7 @@ namespace zDash
         airborne airborne_state;
         dust dust_state;
         chase_lasers chase_lasers_state;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         cheat cheat_state; // GUESSED NAME
 #endif
 
