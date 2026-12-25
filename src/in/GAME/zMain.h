@@ -11,13 +11,13 @@ typedef enum _tagGameVidMode
 
 extern U32 FB_XRES;
 extern U32 FB_YRES;
-extern U32 SCENE_ID_MNU_START;
+extern F32 SECS_PER_VBLANK;
+extern F32 VBLANKS_PER_SEC;
+extern eGameVidMode gVidMode;
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
 extern S32 GCN_DEMO_PARAM;
 #endif
-extern eGameVidMode gVidMode;
-extern F32 SECS_PER_VBLANK;
-extern F32 VBLANKS_PER_SEC;
+extern U32 SCENE_ID_MNU_START;
 
 #define ZPLAYER (xglobals->___player_ent_dont_use_directly) // GUESSED NAME
 

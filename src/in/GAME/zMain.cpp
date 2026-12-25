@@ -84,6 +84,8 @@ eGameVidMode gVidMode;
 zGlobals globals;
 xGlobals* xglobals = &globals;
 F32 ShortbreadCookieJar;
+S32 gBuildNumber = BUILDNUM;
+U32 gEE2BuildNumber = 0x000A000F;
 
 enum eStartupErrors
 {
@@ -252,7 +254,8 @@ void zMainLanguageSelection()
     }
 
     iTime prevTime = iTimeGet();
-    F32 dt = 0.0f, flashTimer = -0.258f;
+    F32 dt = 0.0f;
+    F32 flashTimer = -0.258f;
     xPadUpdate(0, dt);
 
     RwCamera* cam = iCameraCreate(FB_XRES, FB_YRES);
@@ -287,7 +290,6 @@ void zMainLanguageSelection()
                 bounds.y = 0.05f * flagXRES;
                 bounds.w = 128.0f;
                 bounds.h = 128.0f;
-
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, noController);
                 render_rect(bounds);
             }
@@ -339,21 +341,18 @@ void zMainLanguageSelection()
             RwRaster* raster = RwTextureGetRaster(textures[i][i == highlighted]);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
 
-#if IN_JUL19
-            F32 flagX = flagStartX + i * (flagSpacingX + flagWidth);
-            F32 flayY = flagStartY;
-#else
-            F32 flagX = flagStartX + (i % 2) * (flagSpacingX + flagWidth);
-            F32 flayY = flagStartY + (i / 2) * (flagSpacingY + flagHeight);
-#endif
             basic_rect<F32> bounds;
-            bounds.x = flagX;
-            bounds.y = flayY;
+#if IN_JUL19
+            bounds.x = flagStartX + i * (flagSpacingX + flagWidth);
+            bounds.y = flagStartY;
+#else
+            bounds.x = flagStartX + (i % 2) * (flagSpacingX + flagWidth);
+            bounds.y = flagStartY + (i / 2) * (flagSpacingY + flagHeight);
+#endif
             bounds.w = flagWidth;
             bounds.h = flagHeight;
             render_rect(bounds);
         }
-
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         if (gTrcPad[0].state != TRC_PadInserted || !pressedXAfterRemove) {
             if (pressedXAfterRemove) {
@@ -374,7 +373,6 @@ void zMainLanguageSelection()
             render_rect(bounds);
         }
 #endif
-
         RwIm3DEnd();
         RwCameraEndUpdate(cam);
         RwCameraShowRaster(cam, NULL, 1);
@@ -383,7 +381,6 @@ void zMainLanguageSelection()
         dt = iTimeDiffSec(prevTime, time);
         prevTime = time;
         xPadUpdate(0, dt);
-
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         if (globals.pad0->released && ignoreNextRelease) {
             ignoreNextRelease = false;
@@ -391,7 +388,6 @@ void zMainLanguageSelection()
         }
 #endif
     } while (!(globals.pad0->released & k_XPAD_START) && !(globals.pad0->released & k_XPAD_A));
-
 #if IN_JUL19
     xSndMgrStop(hSound);
 #endif
@@ -448,9 +444,8 @@ void main(S32 argc, char** argv)
             globals.fromLauncher = true;
             strcpy(globals.fromLauncherUser, argv[i] + 10);
             printf("Launcher detected; user=%s\n", argv[i] + 10);
-        } else if (xMemicmp(argv[i], "-ini=", 5) == 0) {
+        } else if (xMemicmp(argv[i], "-ini=", 5) == 0)
             ini = argv[i] + 5;
-        }
     }
 
     xrand_RandomInit();
@@ -510,7 +505,6 @@ void main(S32 argc, char** argv)
 
     zMainLoadFontHIP();
     xfont::init();
-
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     iTime startFirstScreen = iTimeGet();
 
@@ -522,6 +516,7 @@ void main(S32 argc, char** argv)
     xSubTitlesInit();
     xSubTitlesSetSize(xScrFxLetterBoxGetSizeInScreenPercent());
 #endif
+
     xScrFxInit();
     xFXHighDynamicRangeInit();
 
@@ -562,7 +557,6 @@ void main(S32 argc, char** argv)
 
     zNPCMgr_Startup();
     zNPCCombatInit();
-
     zCombatSystemInit();
 
     xModelInitOnce();
@@ -661,7 +655,6 @@ static void zMainParseINIGlobals(xIniFile* ini)
 #endif
 
     globals.option_vibration = xIniGetInt(ini, "option_vibration", 1);
-
     globals.option_subtitles = xIniGetInt(ini, "option_subtitles", 0);
 
 #if PS2
@@ -722,9 +715,10 @@ static void zMainParseINIGlobals(xIniFile* ini)
         VBLANKS_PER_SEC = 60.0f;
     }
 
-    char DEFAULT_REGION_NTSC[3] = "US", DEFAULT_REGION_PAL[3] = "UK";
+    char DEFAULT_REGION_NTSC[3] = "US";
+    char DEFAULT_REGION_PAL[3] = "UK";
     const char* defaultregion = xIniGetString(ini, "DefaultRegion", "");
-    if (!xRegionCodeIsValid(defaultregion)) {
+    if (xRegionCodeIsValid(defaultregion) == false) {
         if (strcmp(videosys, "PAL") == 0)
             defaultregion = DEFAULT_REGION_PAL;
         else
@@ -788,11 +782,9 @@ static void zMainParseINIGlobals(xIniFile* ini)
         globals.skipAsserts = false;
 #endif
     globals.demoType = (zGlobalDemoType)xIniGetInt(ini, "DemoType", 0);
-
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     globals.bAllowMasterCheats = xIniGetInt(ini, "AllowMasterCheats", 0) != 0;
 #endif
-
     globals.FlashWIP = xIniGetInt(ini, "FlashWIP", 0) != 0;
 
     ShortbreadCookieJar = xIniGetFloat(ini, "ShortbreadCookieJar", 0.0f);
@@ -938,15 +930,12 @@ static void zMainLoop()
             break;
 
         zGameInit(gameSceneID);
-
 #if !IN_JUL19
         iTRC_CHECK();
 #endif
-
         zGameSetup();
 
         iProfileClear(gameSceneID);
-
 #if IN_JUL19
         zUICustomStatBox::collect_data();
 #endif
@@ -959,6 +948,8 @@ static void zMainLoop()
     }
 
     xMemPopBase(-1);
+
+    return;
 }
 
 static void zMainReadINI(const char* iniName)
@@ -1017,7 +1008,6 @@ static void zMainReadINI(const char* iniName)
             xSndSetMode(xSndMode_Mono);
         globals.NoCutscenes = xIniGetInt(ini, "NoCutscenes", 0) != 0;
         globals.NoPadCheck = xIniGetInt(ini, "NoPadCheck", 0) != 0;
-
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         enableSuperSoaker = xIniGetInt(ini, "SuperSoaker", 0);
 #endif
@@ -1211,7 +1201,8 @@ void zMainMemCardSpaceQuery()
             if (!formatInProgress && !formatFailed && startupError == eNoError) {
                 zSceneCardCheckStartup_set(bytesNeeded, availOnDisk, neededFiles);
                 zMainMemCardQueryPost(bytesNeeded, availOnDisk, neededFiles, TRUE);
-            } else if (!formatInProgress) {
+            }
+            else if (!formatInProgress) {
                 switch (startupError) {
                 case eNoFormat:
                     if (!formatFailed) {
@@ -1266,9 +1257,8 @@ void zMainMemCardSpaceQuery()
             }
 
             if (globals.pad0->pressed & k_XPAD_A) {
-                if (startupError != eNoController) {
+                if (startupError != eNoController)
                     break;
-                }
                 do_chk = TRUE;
                 startupError = eNoError;
                 continue;
