@@ -1571,8 +1571,7 @@ config.libs = [
         "rtfsyst",
         cflags_rtfsyst,
         [
-            # Release seems to have a different (older?) version of rtfsyst for some reason.
-            Object(NonMatching, "rwsdk/tool/fsyst/release/rtfsmgr.c"),
+            Object(Matching, "rwsdk/tool/fsyst/rtfsmgr.c"),
         ],
     ),
     RenderWareLib(

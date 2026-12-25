@@ -3258,7 +3258,7 @@ rwsdk/tool/anim/rtanim.c:
 	.sbss       start:0x803D1E20 end:0x803D1E28
 	.sdata2     start:0x803D8060 end:0x803D8068
 
-rwsdk/tool/fsyst/release/rtfsmgr.c:
+rwsdk/tool/fsyst/rtfsmgr.c:
 	.text       start:0x80286274 end:0x80286934
 	.bss        start:0x803C76F8 end:0x803C7710
 	.sdata      start:0x803CEDE0 end:0x803CEDF8
