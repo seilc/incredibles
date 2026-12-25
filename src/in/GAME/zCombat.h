@@ -187,6 +187,9 @@ struct zAttackStateRunTimeData
     ProcEffectData bonePosVel[2];
 };
 
+// zCombatDamageInfo::flags
+#define k_ZCOMBATDAMAGEINFO_FORCE_KNOCKBACK 0x1 // GUESSED NAME
+
 struct zCombatDamageInfo
 {
 #if IN_JUL19
