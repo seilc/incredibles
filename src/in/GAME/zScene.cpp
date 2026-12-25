@@ -2435,7 +2435,7 @@ void zSceneSetup()
             U32 currMover = 0;
             U32 allocsize = numPrimeMovers * sizeof(xGroup) + numPrimeMovers * sizeof(xGroupAsset) +
                             (numPrimeMovers + numDriven) * sizeof(xBase*);
-            driveGroupList = (xGroup*)RwMallocL(allocsize, rwMEMHINTDUR_NADURATION, 4442);
+            driveGroupList = (xGroup*)RwMalloc_L(allocsize, rwMEMHINTDUR_NADURATION, 4442);
             memset(driveGroupList, 0, allocsize);
             xGroupAsset* grpAssetList = (xGroupAsset*)&driveGroupList[numPrimeMovers];
             xBase** grpBaseList = (xBase**)&grpAssetList[numPrimeMovers];
@@ -2482,7 +2482,7 @@ void zSceneSetup()
 
         xGroup** tempGrpList = NULL;
         if (numGroups) {
-            tempGrpList = (xGroup**)RwMallocL(numGroups * sizeof(xGroup*), rwMEMHINTDUR_NADURATION, 4508);
+            tempGrpList = (xGroup**)RwMalloc_L(numGroups * sizeof(xGroup*), rwMEMHINTDUR_NADURATION, 4508);
             xGroup** tempGrpCurr = tempGrpList;
             for (i = 0; i < s->num_base; i++) {
                 if (s->base[i] && s->base[i]->baseType == eBaseTypeGroup) {

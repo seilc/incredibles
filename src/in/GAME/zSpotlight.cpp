@@ -376,7 +376,7 @@ void zSpotlight::setup_all()
     for (spot = spots; spot != end_spot; spot++)
         spot->setup();
 
-    cone_attrib* cone_buffer = (cone_attrib*)RwMallocL(spots_size * sizeof(cone_attrib), rwMEMHINTDUR_NADURATION, 914);
+    cone_attrib* cone_buffer = (cone_attrib*)RwMalloc_L(spots_size * sizeof(cone_attrib), rwMEMHINTDUR_NADURATION, 914);
     cone_attrib* cone, * end_cone = cone_buffer + spots_size;
     for (spot = spots, cone = cone_buffer; spot != end_spot; ++spot, ++cone) {
         cone->radius = spot->asset->radius;

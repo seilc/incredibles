@@ -633,7 +633,7 @@ namespace
         if (!mem) return;
         ini = xIniParse((char*)mem, memsize);
         if (ini) {
-            sections = (xIniSection*)RwMallocL(ini->NumSections * sizeof(xIniSection), rwMEMHINTDUR_NADURATION, 774);
+            sections = (xIniSection*)RwMalloc_L(ini->NumSections * sizeof(xIniSection), rwMEMHINTDUR_NADURATION, 774);
 
             quicksort_istr(ini->Sections, ini->NumSections, sizeof(xIniSection));
 

@@ -761,12 +761,13 @@ struct RwObject
 };
 
 #ifdef RWDEBUG
-#define RwMallocL(size, hint, line) \
+// GUESSED NAME
+#define RwMalloc_L(size, hint, line) \
     (_rwMemoryLastAllocFile = __FILE__, _rwMemoryLastAllocLine = line, (RWSRCGLOBAL(memoryFuncs).rwmalloc)((size), (hint)))
 #define RwMalloc(size, hint) \
     (_rwMemoryLastAllocFile = __FILE__, _rwMemoryLastAllocLine = __LINE__, (RWSRCGLOBAL(memoryFuncs).rwmalloc)((size), (hint)))
 #else
-#define RwMallocL(size, hint, line) ((RWSRCGLOBAL(memoryFuncs).rwmalloc)((size), (hint)))
+#define RwMalloc_L(size, hint, line) ((RWSRCGLOBAL(memoryFuncs).rwmalloc)((size), (hint))) // GUESSED NAME
 #define RwMalloc(size, hint) ((RWSRCGLOBAL(memoryFuncs).rwmalloc)((size), (hint)))
 #endif
 #define RwFree(p) ((RWSRCGLOBAL(memoryFuncs).rwfree)((p)))
