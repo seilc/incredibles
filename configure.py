@@ -1482,7 +1482,7 @@ config.libs = [
             Object(NonMatching, "rwsdk/world/bamesh.c"),
             Object(NonMatching, "rwsdk/world/bameshop.c"),
             Object(NonMatching, "rwsdk/world/basector.c"),
-            Object(NonMatching, "rwsdk/world/baworld.c"),
+            Object(Matching, "rwsdk/world/baworld.c"),
             Object(NonMatching, "rwsdk/world/baworobj.c"),
             Object(NonMatching, "rwsdk/world/pipe/p2/bapipew.c"),
             Object(NonMatching, "rwsdk/world/pipe/p2/gcn/gcpipe.c"),
