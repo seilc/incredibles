@@ -240,9 +240,9 @@ public:
         xVec3 animPos;
 
         U16 allowedToMove;
-        U8 inLedgeAnim;
-        U8 landingValid; // GUESSED NAME
-        U8 foundValidLedge;
+        bool inLedgeAnim;
+        bool landingValid; // GUESSED NAME
+        bool foundValidLedge;
     } ledge;
     F32 ledgeAwayJumpHorizontalSpeed; // GUESSED NAME
     xEnt* ledge_grab_entity;
@@ -706,31 +706,37 @@ public:
     void Clear_ForceDeltaPos() { uCommonPlayerFlags &= ~(1 << 11); }
 #endif
 
-    bool Get_upCloseAndPersonal() const { return (uCommonPlayerFlags >> 0) & 0x1; }
-    bool Get_turning() const { return (uCommonPlayerFlags >> 1) & 0x1; }
+    bool Get_upCloseAndPersonal() const { return (uCommonPlayerFlags & (1 << 0)) != NULL; }
+    bool Get_turning() const { return (uCommonPlayerFlags & (1 << 1)) != NULL; }
 #if IN_JUL19
-    bool Get_nearEnemy() const { return (uCommonPlayerFlags >> 2) & 0x1; }
-    bool Get_nearEnemyPrevious() const { return (uCommonPlayerFlags >> 3) & 0x1; }
-    bool Get_comboFirst() const { return (uCommonPlayerFlags >> 5) & 0x1; }
-    bool Get_stopping() const { return (uCommonPlayerFlags >> 6) & 0x1; }
-    bool Get_stopAiming() const { return (uCommonPlayerFlags >> 7) & 0x1; }
-    bool Get_buttonHolding() const { return (uCommonPlayerFlags >> 8) & 0x1; }
-    bool Get_chargeStarted() const { return (uCommonPlayerFlags >> 9) & 0x1; }
-    bool Get_usingPower() const { return (uCommonPlayerFlags >> 10) & 0x1; }
-    bool Get_turretTime() const { return (uCommonPlayerFlags >> 11) & 0x1; }
-    bool Get_needStandUpSpeed() const { return (uCommonPlayerFlags >> 12) & 0x1; }
+    bool Get_nearEnemy() const { return (uCommonPlayerFlags & (1 << 2)) != NULL; }
+    bool Get_nearEnemyPrevious() const { return (uCommonPlayerFlags & (1 << 3)) != NULL; }
+    bool Get_comboFirst() const { return (uCommonPlayerFlags & (1 << 5)) != NULL; }
+    bool Get_stopping() const { return (uCommonPlayerFlags & (1 << 6)) != NULL; }
+    bool Get_stopAiming() const { return (uCommonPlayerFlags & (1 << 7)) != NULL; }
+    bool Get_buttonHolding() const { return (uCommonPlayerFlags & (1 << 8)) != NULL; }
+    bool Get_chargeStarted() const { return (uCommonPlayerFlags & (1 << 9)) != NULL; }
+    bool Get_usingPower() const { return (uCommonPlayerFlags & (1 << 10)) != NULL; }
+    bool Get_turretTime() const { return (uCommonPlayerFlags & (1 << 11)) != NULL; }
+    bool Get_needStandUpSpeed() const { return (uCommonPlayerFlags & (1 << 12)) != NULL; }
 #else
-    bool Get_comboFirst() const { return (uCommonPlayerFlags >> 3) & 0x1; }
-    bool Get_stopping() const { return (uCommonPlayerFlags >> 4) & 0x1; }
-    bool Get_stopAiming() const { return (uCommonPlayerFlags >> 5) & 0x1; }
-    bool Get_buttonHolding() const { return (uCommonPlayerFlags >> 6) & 0x1; }
-    bool Get_chargeStarted() const { return (uCommonPlayerFlags >> 7) & 0x1; }
-    bool Get_usingPower() const { return (uCommonPlayerFlags >> 8) & 0x1; }
-    bool Get_turretTime() const { return (uCommonPlayerFlags >> 9) & 0x1; }
-    bool Get_needStandUpSpeed() const { return (uCommonPlayerFlags >> 10) & 0x1; }
-    bool Get_ForceDeltaPos() const { return (uCommonPlayerFlags >> 11) & 0x1; }
+    bool Get_comboFirst() const { return (uCommonPlayerFlags & (1 << 3)) != NULL; }
+    bool Get_stopping() const { return (uCommonPlayerFlags & (1 << 4)) != NULL; }
+    bool Get_stopAiming() const { return (uCommonPlayerFlags & (1 << 5)) != NULL; }
+    bool Get_buttonHolding() const { return (uCommonPlayerFlags & (1 << 6)) != NULL; }
+    bool Get_chargeStarted() const { return (uCommonPlayerFlags & (1 << 7)) != NULL; }
+    bool Get_usingPower() const { return (uCommonPlayerFlags & (1 << 8)) != NULL; }
+    bool Get_turretTime() const { return (uCommonPlayerFlags & (1 << 9)) != NULL; }
+    bool Get_needStandUpSpeed() const { return (uCommonPlayerFlags & (1 << 10)) != NULL; }
+    bool Get_ForceDeltaPos() const { return (uCommonPlayerFlags & (1 << 11)) != NULL; }
 #endif
 };
+
+// zCommonPlayer::speed
+// GUESSED NAMES
+#define k_ZPLAYER_SPEED_IDLE 0
+#define k_ZPLAYER_SPEED_WALK 1
+#define k_ZPLAYER_SPEED_RUN 2
 
 extern F32 CENTER_OF_MASS_HEIGHT;
 #if IN_JUL19

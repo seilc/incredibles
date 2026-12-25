@@ -574,6 +574,7 @@
 #define HASH_plant_shrubrectangle_hs043         0xFD281B5A // xStrHash("plant_shrubrectangle_hs043")
 #define HASH_plant_tropical_test_ft             0x83AE8D5C // xStrHash("plant_tropical_test_ft")
 #define HASH_Plasma                             0xD8354BEA // xStrHash("Plasma")
+#define HASH_player_attack_table                0x34112821 // xStrHash("player_attack_table")
 #define HASH_PowerEffect                        0xB707871E // xStrHash("PowerEffect")
 #define HASH_procedural_flame                   0x99BCC461 // xStrHash("procedural_flame")
 #define HASH_PROMO1_subtitle                    0xF5B911C5 // xStrHash("PROMO1_subtitle")

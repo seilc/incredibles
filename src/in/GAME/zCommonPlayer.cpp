@@ -89,7 +89,6 @@ const RumbleParams attackRumbleParameters[] = {
     { HASH_HEAVY_PLAYER_ATTACK, 30 },
 };
 
-// UNUSED: needed to match (speculative code)
 static char* INPUT_NAMES[10] = { "NONE", "T1", "T2", "T3", "T4", "R1", "R2", "R3", "R4", "END" };
 
 xTWEAKABLE S16 INSTANT_KILL_DAMAGE = 1000;
@@ -119,6 +118,9 @@ struct zDamageResponse
     xVec3 impulse_dir;
 };
 
+zDamageResponse damageResponseMelee = { 20.0f, { 0.0f, 1.0f, 0.0f } };
+zDamageResponse damageResponseEnergy = { 10.0f, { 0.0f, 1.0f, 0.0f } };
+zDamageResponse damageResponseFire = { 20.0f, { 0.0f, 1.0f, 0.0f } };
 zDamageResponse damageResponseSurface = { 25.0f, { 0.0f, 1.0f, 0.0f } };
 
 xRumble::effect** SetupRumbleEffects(const RumbleParams* params, S32 count)
@@ -200,7 +202,8 @@ DECOMP_FORCEBLOCK((zCommonPlayer* pPlayer) {
 
 S32 envCollisionCB(xEnt* ent, xSweptSphere* sphere, xEnv* env)
 {
-    return ((zCommonPlayer*)ent)->EnvCollision(sphere, env);
+    zCommonPlayer* player = (zCommonPlayer*)ent;
+    return player->EnvCollision(sphere, env);
 }
 } // namespace
 
@@ -223,9 +226,7 @@ bool jump_ledge::ShouldCheckLedge()
 {
     return time > check_delay;
 }
-#endif
 
-#if IN_JUL19
 bool gInfinitePower;
 static zNPC::light_dust::config ledge_dirt_config;
 #endif
@@ -322,7 +323,6 @@ void zCommonPlayer::Init(xEntAsset* asset)
 
     pIncredimeter->m_DotFlasher.setCallback(lowHealth, this);
     pIncredimeter->m_HealthFlasher.setCallback(lowHealth, this);
-
     turret = NULL;
     uCommonPlayerFlags = 0;
 
@@ -343,7 +343,6 @@ void zCommonPlayer::Init(xEntAsset* asset)
 #if IN_JUL19
     Init_Ledge();
 #endif
-
     stepfx.Init_StepFX();
 
     collisionMasterRadius = 0.55f;
@@ -358,8 +357,8 @@ void zCommonPlayer::SceneSetup()
 {
     zPlayer::SceneSetup();
     zThrowableSystemAddBasicTypes();
-    damageRumbles = SetupRumbleEffects(damageRumbleParameters, 3);
-    attackRumbles = SetupRumbleEffects(attackRumbleParameters, 3);
+    damageRumbles = SetupRumbleEffects(damageRumbleParameters, ARRAY_LENGTH(damageRumbleParameters));
+    attackRumbles = SetupRumbleEffects(attackRumbleParameters, ARRAY_LENGTH(attackRumbleParameters));
 }
 
 void zCommonPlayer::Reset()
@@ -378,7 +377,6 @@ void zCommonPlayer::Reset()
     smoke_offset = 1.6f;
 
     zPlayer::Reset();
-
     if (turret) {
         zTurret_Dismount(turret);
     }
@@ -388,7 +386,7 @@ void zCommonPlayer::Reset()
 
     incrediPower = 0;
     powerToTake = 0.0f;
-    comboWorkingInput = (zAttackTableInput)0;
+    comboWorkingInput = zATI_NONE;
 #if IN_JUL19
     Set_comboDispatched(false);
     Set_comboFirst(true);
@@ -407,7 +405,7 @@ void zCommonPlayer::Reset()
     hitTimer = 0.0f;
     hitJuggleCount = 0;
 
-    speed = 0;
+    speed = k_ZPLAYER_SPEED_IDLE;
     Set_nearEnemy(false);
     extraIdleTimer = 0.0f;
 #if IN_JUL19
@@ -471,7 +469,7 @@ void zCommonPlayer::Reset()
 #else
     Clear_stopAiming();
 #endif
-    triggeredAnimIndex = 4;
+    triggeredAnimIndex = numTriggeredAnims;
 
     currAction = NULL;
 
@@ -483,24 +481,21 @@ void zCommonPlayer::Reset()
 #endif
     has_grabbed_zipline = false;
 }
-
 #if IN_JUL19
 void zCommonPlayer::AttackHit()
 {
     RumbleForDamage(GetCombat()->runningAttack->damage);
 }
 #endif
-
 void zCommonPlayer::RumbleForDamage(S32 damage)
 {
-    for (S32 i = 2; i >= 0; i--) {
+    for (S32 i = ARRAY_LENGTH(attackRumbleParameters) - 1; i >= 0; i--) {
         if (damage >= attackRumbleParameters[i].startDamage) {
             xRumble::Manager::Get().Add(globals.pad0, attackRumbles[i]);
             break;
         }
     }
 }
-
 #if !IN_JUL19
 void zCommonPlayer::AttackHit(bool)
 {
@@ -571,8 +566,8 @@ void zCommonPlayer::Update(F32 dt)
         Clear_usingPower();
 #endif
     } else if ((combat->runningAttack &&
-                (combat->runningAttack->drainRate > 0.00001f || (combat->runningAttack->flags & 0x40))) ||
-               (attack && (attack->drainRate > 0.00001f || (attack->flags & 0x40)))) {
+                (combat->runningAttack->drainRate > EPSILON || (combat->runningAttack->flags & 0x40))) ||
+               (attack && (attack->drainRate > EPSILON || (attack->flags & 0x40)))) {
 #if IN_JUL19
         Set_usingPower(true);
 #else
@@ -587,9 +582,8 @@ void zCommonPlayer::Update(F32 dt)
     }
 #endif
 
-    if (!IsBadlyHurt()) {
+    if (!IsBadlyHurt())
         extraIdleTimer += dt;
-    }
 
 #if IN_JUL19
     if (xEntGetAnimFlags(this) & PLAYERANIM_IDLE) {
@@ -656,10 +650,10 @@ bool HackSurfDamageCheck(const xSurface& surface, const zCombatDamageInfo& info)
 
 #if IN_JUL19
 inline void SurfDamageCheckSurface(zCommonPlayer* player, xSurface* surface, S32& max_damage, zHitSource& max_damage_type,
-                            S32& max_damage_entity, S32 entity)
+                                   S32& max_damage_entity, S32 entity)
 #else
 inline bool SurfDamageCheckSurface(zCommonPlayer* player, xSurface* surface, S32& max_damage, zHitSource& max_damage_type,
-                            S32& max_damage_entity, S32 entity)
+                                   S32& max_damage_entity, S32 entity)
 #endif
 {
 #if IN_JUL19
@@ -706,8 +700,8 @@ void zCommonPlayer::SurfDamageCheck(F32)
     SurfDamageCheckSurface(this, floor_surface, max_damage, max_damage_type, max_damage_entity, 0);
     if (max_damage > 0) {
 #if IN_JUL19
-        zCombatDamage(this, zCombatDamageInfo(floor_surface, max_damage, max_damage_type, (zHitTarget)0, xVec3::m_Null,
-                                              frame->mat.pos, xVec3::m_Null));
+        zCombatDamage(this,
+                      zCombatDamageInfo(floor_surface, max_damage, max_damage_type, zHT_GENERAL, xVec3::m_Null, frame->mat.pos, xVec3::m_Null));
         hitTimer = 0.0f;
 #else
         zCombatDamageInfo dam(floor_surface, max_damage, max_damage_type, zHT_GENERAL, xVec3::m_Null, frame->mat.pos, xVec3::m_Null);
@@ -781,27 +775,22 @@ void zCommonPlayer::SurfDamageCheck(F32)
 #endif
     }
 }
-
 void zCommonPlayer::Update_UpVector(F32 dt)
 {
     xVec3 delta;
     xVec3Cross(&delta, &currUp, &targUp);
     F32 delLen = xVec3Length(&delta);
     upDist = xasin(delLen);
-
     F32 dot = xVec3Dot(&targUp, &currUp);
-    if (dot < 0.0f) {
+    if (dot < 0.0f)
         upDist = M_PI - upDist;
-    }
-
-    if (upDist > M_PI) {
+    if (upDist > M_PI)
         upDist -= 2.0f * M_PI;
-    }
 
     if (upDist < upSpeed * dt && upDist > -upSpeed * dt) {
         xVec3Copy(&currUp, &targUp);
     } else {
-        if (delLen > 0.00001f) {
+        if (delLen > EPSILON) {
             xVec3SMulBy(&delta, 1.0f / delLen);
         } else {
             delta.x = currUp.y - currUp.z;
@@ -809,13 +798,11 @@ void zCommonPlayer::Update_UpVector(F32 dt)
             delta.z = currUp.x - currUp.y;
             xVec3Normalize(&delta, &delta);
         }
-
         xMat3x3 rotCurr;
-        if (upDist > 0.0f) {
+        if (upDist > 0.0f)
             xMat3x3Rot(&rotCurr, &delta, upSpeed * dt);
-        } else {
+        else
             xMat3x3Rot(&rotCurr, &delta, -upSpeed * dt);
-        }
         xMat3x3RMulVec(&currUp, &rotCurr, &currUp);
     }
 
@@ -825,23 +812,22 @@ void zCommonPlayer::Update_UpVector(F32 dt)
     } else {
         xVec3 cross;
         xVec3Cross(&cross, &rootMat.up, &currUp);
-        F32 dot = xVec3Dot(&rootMat.up, &currUp);
-        F32 len = xVec3Normalize(&cross, &cross);
+        F32 len, dot = xVec3Dot(&rootMat.up, &currUp);
+        len = xVec3Normalize(&cross, &cross);
         lastAng = xasin(len);
-        if (dot < 0.0f) {
-            lastAng = M_PI - lastAng;
-        }
+        if (dot < 0.0f) lastAng = M_PI - lastAng;
         xVec3Copy(&lastAxis, &cross);
     }
-
     xMat3x3 trans;
     xMat3x3Rot(&trans, &lastAxis, lastAng);
     xMat3x3Mul((xMat3x3*)model->Mat, &rootMat, &trans);
     model->Mat->pos.y += CENTER_OF_MASS_HEIGHT;
     xVec3AddScaled((xVec3*)&model->Mat->pos, (xVec3*)&model->Mat->up, -CENTER_OF_MASS_HEIGHT);
 
-    for (xModelInstance* minst = model; minst; minst = minst->Next) {
+    xModelInstance* minst = model;
+    while (minst) {
         xMat4x3Copy((xMat4x3*)minst->Mat, (xMat4x3*)model->Mat);
+        minst = minst->Next;
     }
 }
 
@@ -865,7 +851,6 @@ void zCommonPlayer::Render()
     if (combat)
         combat->RenderEffectModel(this);
 }
-
 void zCommonPlayer::RenderCustomUI()
 {
 #if IN_JUL19
@@ -885,11 +870,15 @@ void zCommonPlayer::PostRenderCleanup()
 namespace {
 inline xEnt* GetEnemyStandingOn(xEnt* ent)
 {
-    if (!ent) {
+    if (ent == NULL) {
         return NULL;
     }
 
-    return ent->baseType == eBaseTypeNPC ? ent : NULL;
+    if (ent->baseType == eBaseTypeNPC) {
+        return ent;
+    }
+
+    return NULL;
 }
 
 inline void AddDposOffStandingOn(F32 dt, const xVec3& enemy_pos, const xVec3& player_pos, const xVec3& player_facing, xVec3& dpos)
@@ -940,10 +929,10 @@ void zCommonPlayer::Move(xScene* s, F32 dt, xEntFrame* frame)
     }
 
 #if IN_JUL19
-    if (!globals.player.bCheatMode && !Get_gravityDisabled() && (!Get_floor_collision() || floor_normal.y < 0.85f) &&
+    if (!globals.player.bCheatMode && !Get_gravityDisabled() && (Get_floor_collision() == false || floor_normal.y < 0.85f) &&
         !(globals.player.SlideTrackSliding & 0x2) && !(xEntGetAnimFlags(this) & 0x400) && !GetJump() &&
 #else
-    if (!globals.player.bCheatMode && !Get_gravityDisabled() && (!Get_floor_collision() || floor_normal.y < 0.85f) &&
+    if (!globals.player.bCheatMode && !Get_gravityDisabled() && (Get_floor_collision() == false || floor_normal.y < 0.85f) &&
         !(xEntGetAnimFlags(this) & 0x400) && !GetJump() &&
 #endif
         !(model->Anim->Single->State->Data->FileFlags & AnimFile_PhysicsKillVelY)) {
@@ -951,7 +940,7 @@ void zCommonPlayer::Move(xScene* s, F32 dt, xEntFrame* frame)
         frame->vel.y += globals.sceneCur->gravity * dt;
     }
 
-    if (!(model->Anim->Single->State->UserFlags & 0x4000000) || !IsNearLedge())
+    if (!(model->Anim->Single->State->UserFlags & COMBATANIM_ATTACK) || !IsNearLedge())
         ApplyAnimPhysics(dt);
 
 #if IN_JUL19
@@ -966,10 +955,7 @@ void zCommonPlayer::Move(xScene* s, F32 dt, xEntFrame* frame)
     static bool pushed_player_last_frame = false;
     static xVec3 pushed_player_enemy_pos;
 
-    bool shouldPushThisFrame = false;
-    if (Get_floor_collision() == true && enemy) {
-        shouldPushThisFrame = true;
-    }
+    bool shouldPushThisFrame = Get_floor_collision() == true && enemy;
 
     if (shouldPushThisFrame == true)
         pushed_player_enemy_pos = *xEntGetPos(enemy);
@@ -1040,8 +1026,7 @@ struct AttackAimCheckCB
     xVec3* pos;
     xVec3* dir;
     xEnt* result;
-    F32 maxDist;
-    F32 bestUtil;
+    F32 maxDist, bestUtil;
 
     AttackAimCheckCB(xVec3* pos, xVec3* dir, F32 maxDist)
     {
@@ -1113,61 +1098,62 @@ struct AttackAimCheckCB
 void zCommonPlayer::FindAttackAimTarget()
 {
     const zAttackTableState* attack = GetCombat()->runningAttack;
-    F32 currTime = model->Anim->Single->Time;
+    xAnimSingle* single = model->Anim->Single;
+    F32 currTime = single->Time;
     F32 endAttack = attack->attackEnd;
-
     F32 timeToClimax = attack->climaxTime - currTime;
-    if (timeToClimax < 0.0f) {
-        timeToClimax = 0.0f;
-    }
+    if (timeToClimax < 0.0f) timeToClimax = 0.0f;
 
     F32 distLeft = attack->climaxOffset.z + 5.0f * timeToClimax;
 
-    if (model->Anim->Single->State->Data->PhysicsData) {
-        F32 interp;
-        S32 index = (S32)(30.0f * endAttack);
-        if (index >= model->Anim->Single->State->Data->PhysicsData->tranCount - 1 || endAttack < 0.0f) {
-            index = model->Anim->Single->State->Data->PhysicsData->tranCount - 1;
-            distLeft += model->Anim->Single->State->Data->PhysicsData->tranTable[index].z;
+    if (single->State->Data->PhysicsData) {
+        F32 interp = 30.0f * endAttack;
+        S32 index = (S32)interp;
+        if (index >= single->State->Data->PhysicsData->tranCount - 1 || endAttack < 0.0f) {
+            index = single->State->Data->PhysicsData->tranCount - 1;
+            distLeft += single->State->Data->PhysicsData->tranTable[index].z;
         } else {
-            interp = 30.0f * endAttack - index;
-            distLeft += interp * model->Anim->Single->State->Data->PhysicsData->tranTable[index + 1].z;
-            distLeft += (1.0f - interp) * model->Anim->Single->State->Data->PhysicsData->tranTable[index].z;
+            interp -= index;
+            distLeft += interp * single->State->Data->PhysicsData->tranTable[index + 1].z;
+            distLeft += (1.0f - interp) * single->State->Data->PhysicsData->tranTable[index].z;
         }
 
-        index = (S32)(30.0f * currTime);
-        if (index >= model->Anim->Single->State->Data->PhysicsData->tranCount - 1) {
-            index = model->Anim->Single->State->Data->PhysicsData->tranCount - 1;
-            distLeft -= model->Anim->Single->State->Data->PhysicsData->tranTable[index].z;
+        interp = 30.0f * currTime;
+        index = (S32)interp;
+        if (index >= single->State->Data->PhysicsData->tranCount - 1) {
+            index = single->State->Data->PhysicsData->tranCount - 1;
+            distLeft -= single->State->Data->PhysicsData->tranTable[index].z;
         } else {
-            interp = 30.0f * currTime - index;
-            distLeft -= interp * model->Anim->Single->State->Data->PhysicsData->tranTable[index + 1].z;
-            distLeft -= (1.0f - interp) * model->Anim->Single->State->Data->PhysicsData->tranTable[index].z;
+            interp -= index;
+            distLeft -= interp * single->State->Data->PhysicsData->tranTable[index + 1].z;
+            distLeft -= (1.0f - interp) * single->State->Data->PhysicsData->tranTable[index].z;
         }
     }
 
-    if (attack->moveDistanceZ > EPSILON && attack->moveTime > EPSILON && currTime >= attack->holdTime &&
-        currTime <= attack->moveTime) {
+    if (attack->moveDistanceZ > EPSILON && attack->moveTime > EPSILON) {
         F32 startMove = attack->holdTime;
         F32 endMove = attack->moveTime;
-        F32 velZ = attack->moveDistanceZ / (endMove - startMove);
-        if (endAttack >= 0.0f && endMove > endAttack) {
-            distLeft += velZ * (endAttack - currTime);
-        } else {
-            distLeft += velZ * (endMove - currTime);
+        if (currTime >= startMove && currTime <= endMove) {
+            F32 velZ = attack->moveDistanceZ / (endMove - startMove);
+
+            if (endAttack >= 0.0f && endMove > endAttack) {
+                distLeft += velZ * (endAttack - currTime);
+            } else {
+                distLeft += velZ * (endMove - currTime);
+            }
         }
     }
 
     AttackAimCheckCB checkCB((xVec3*)&model->Mat->pos, (xVec3*)&model->Mat->at, distLeft);
+
+    xBound bound;
+    xBoundFromSphere(bound, *(xVec3*)&model->Mat->pos, distLeft);
 #if !IN_AUG05 && !IN_AUG10
     // FAKEMATCH: unused reference
     if (0) {
         checkCB.AimUtility(NULL);
     }
 #endif
-
-    xBound bound;
-    xBoundFromSphere(bound, *(xVec3*)&model->Mat->pos, distLeft);
     xGridCheckBound(npcs_grid, bound, bound.qcd, checkCB);
 #if !IN_JUL19 && !IN_AUG05
     xGridCheckBound(colls_grid, bound, bound.qcd, checkCB);
@@ -1223,7 +1209,6 @@ void zCommonPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xB
             if (autoMoveSpeed < 1.0f)
                 autoMoveSpeed = 1.0f;
             autoMoveMode = eAutoMoveMoving;
-
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
             walkToActionTimer = -1.0f;
 #endif
@@ -1239,11 +1224,9 @@ void zCommonPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xB
         xVec3 throwVelocity = { 0.0f, 30.0f, 0.0f };
         xVec3AddScaled(&throwVelocity, (xVec3*)&model->Mat->at, -3.0f);
         frame->mat.pos.y += 0.5f;
-
         Damage(zCombatDamageInfo(this, GetCurrentHitPoints(), zHS_GENERAL, zHT_GENERAL, throwVelocity, xVec3::m_Null, xVec3::m_Null));
         return;
     }
-
     case eEventNPCPatrolOff:
         autoMoveSpeed = 0.0f;
         autoMoveMode = eAutoMoveOff;
@@ -1267,7 +1250,6 @@ void zCommonPlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toParam, xB
     case eEventFirstZipLine:
         has_grabbed_zipline = true;
         return;
-
 #if IN_JUL19
     case eEventFirstLedgeGrab:
         has_grabbed_ledge = true;
@@ -1290,7 +1272,6 @@ void zCommonPlayer::LoadCheckPoint()
     incrediPower = checkpoint.incrediPower;
     powerToTake = 0.0f;
 }
-
 S32 zCommonPlayer::EnvCollision(xSweptSphere* sphere, xEnv*)
 {
     if (IsEnemyNear())
@@ -1357,7 +1338,7 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     if (damageInfo.source != zHS_INFINITE_FALL) {
 #endif
-        for (S32 i = 2; i >= 0; i--) {
+        for (S32 i = ARRAY_LENGTH(damageRumbleParameters) - 1; i >= 0; i--) {
             if (damage >= damageRumbleParameters[i].startDamage) {
                 xRumble::Manager::Get().Add(globals.pad0, damageRumbles[i]);
                 break;
@@ -1481,43 +1462,45 @@ bool zCommonPlayer::Damage(const zCombatDamageInfo& damageInfo)
     }
 #endif
 
+    if (globals.player.ControlOffTimer <= 0.0f) {
 #if IN_JUL19
-    if (globals.player.ControlOffTimer <= 0.0f && !turret) {
-        if (damageInfo.source != zHS_KNOCKBACK && damageInfo.from && xBaseIsEntity(damageInfo.from)) {
+        if (!turret) {
+            if (damageInfo.source != zHS_KNOCKBACK && damageInfo.from && xBaseIsEntity(damageInfo.from)) {
 #else
-    if (globals.player.ControlOffTimer <= 0.0f && !turret && hitSource != zHS_INFINITE_FALL) {
-        if (!force_knockback && damageInfo.from && xBaseIsEntity(damageInfo.from)) {
+        if (!turret && hitSource != zHS_INFINITE_FALL) {
+            if (!force_knockback && damageInfo.from && xBaseIsEntity(damageInfo.from)) {
 #endif
-            xVec3Sub(&damageVec, (xVec3*)&model->Mat->pos, (xVec3*)&((xEnt*)damageInfo.from)->model->Mat->pos);
-        } else {
-            xVec3Copy(&damageVec, &damageInfo.knockback);
-        }
-        if (isLightHit) {
-            if (xVec3Dot(&damageVec, (xVec3*)&model->Mat->at) < 0.0f) {
-                currentHitType = eHitType_FrontGround;
+                xVec3Sub(&damageVec, (xVec3*)&model->Mat->pos, (xVec3*)&((xEnt*)damageInfo.from)->model->Mat->pos);
             } else {
-                currentHitType = eHitType_BackGround;
+                xVec3Copy(&damageVec, &damageInfo.knockback);
             }
-        } else {
-            if (xVec3Dot(&damageVec, (xVec3*)&model->Mat->at) < 0.0f) {
-                currentHitType = eHitType_FrontAir;
-            } else {
-                currentHitType = eHitType_BackAir;
-            }
-            xVec3Copy(&frame->vel, &damageVec);
-#if IN_JUL19
-            if (damageInfo.source != zHS_KNOCKBACK) {
-#else
-            if (!force_knockback) {
-#endif
-                frame->vel.y = 0.0f;
-                F32 horiz = xVec3Length(&frame->vel);
-                if (horiz > EPSILON) {
-                    xVec3SMulBy(&frame->vel, KNOCKBACK_HORIZ / horiz);
+            if (isLightHit) {
+                if (xVec3Dot(&damageVec, (xVec3*)&model->Mat->at) < 0.0f) {
+                    currentHitType = eHitType_FrontGround;
                 } else {
-                    xVec3SMul(&frame->vel, (xVec3*)&model->Mat->at, -KNOCKBACK_HORIZ);
+                    currentHitType = eHitType_BackGround;
                 }
-                frame->vel.y = KNOCKBACK_VERT;
+            } else {
+                if (xVec3Dot(&damageVec, (xVec3*)&model->Mat->at) < 0.0f) {
+                    currentHitType = eHitType_FrontAir;
+                } else {
+                    currentHitType = eHitType_BackAir;
+                }
+                xVec3Copy(&frame->vel, &damageVec);
+#if IN_JUL19
+                if (damageInfo.source != zHS_KNOCKBACK) {
+#else
+                if (!force_knockback) {
+#endif
+                    frame->vel.y = 0.0f;
+                    F32 horiz = xVec3Length(&frame->vel);
+                    if (horiz > EPSILON) {
+                        xVec3SMulBy(&frame->vel, KNOCKBACK_HORIZ / horiz);
+                    } else {
+                        xVec3SMul(&frame->vel, (xVec3*)&model->Mat->at, -KNOCKBACK_HORIZ);
+                    }
+                    frame->vel.y = KNOCKBACK_VERT;
+                }
             }
         }
     }
@@ -1546,8 +1529,7 @@ void zCommonPlayer::GiveHealth(S32 hitPoints, bool from_pickup)
 #if IN_JUL19
         return true;
 #endif
-    }
-    else if (combat->currentHitPoints < combat->maximumHitPoints) {
+    } else if (combat->currentHitPoints < combat->maximumHitPoints) {
         combat->currentHitPoints = combat->maximumHitPoints;
 #if IN_JUL19
         return true;
@@ -1605,11 +1587,10 @@ F32 zCommonPlayer::GetCurrentCharge()
     }
 
     const zAttackTableState* attack = GetCombat()->runningAttack;
-    if (attack && (attack->drainRate > EPSILON || attack->drainRate < -EPSILON) && (state->Flags & AnimState_EndTransition)) {
+    if (attack && (attack->drainRate > EPSILON || attack->drainRate < -EPSILON) && (state->Flags & AnimState_EndTransition))
         return single->Time / state->Data->Duration;
-    }
-
-    return 0.0f;
+    else
+        return 0.0f;
 }
 
 void zCommonPlayer::GiveIncrediPower(S16 amount, bool from_pickup)
@@ -1617,12 +1598,10 @@ void zCommonPlayer::GiveIncrediPower(S16 amount, bool from_pickup)
     stats::add("IncrediPoints", MIN(amount, 100 - incrediPower));
 
     incrediPower = incrediPower + amount;
-    if (incrediPower > 100) {
+    if (incrediPower > 100)
         incrediPower = 100;
-    }
-    if (incrediPower < 0) {
+    if (incrediPower < 0)
         incrediPower = 0;
-    }
 
     if (from_pickup == true && !has_picked_up_incredimeter && amount > 0) {
         zEntEvent(this, eEventFirstIncredimeterPickup);
@@ -1725,9 +1704,8 @@ bool zCommonPlayer::AdjustIncredimeter(F32 dt)
     const zAttackTableState* attack = GetCombat()->runningAttack;
     xAnimState* state = model->Anim->Single->State;
     bool continuous = true;
-    if (attack && (state->Flags & AnimState_EndTransition)) {
+    if (attack && (state->Flags & AnimState_EndTransition))
         continuous = false;
-    }
 
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
     if (!zCombo_GetPowerMult()) {
@@ -1752,11 +1730,10 @@ bool zCommonPlayer::AdjustIncredimeter(F32 dt)
         gCheats.incredipower) {
         if (gCheats.incredipower) {
 #endif
-            if (powerToTake < 0.0f) {
+            if (powerToTake < 0.0f)
                 powerToTake = 0.0f;
-            }
-            continuous = true;
             powerToTake += 15.0f * dt;
+            continuous = true;
         } else {
             powerToTake -= attack->drainRate * dt;
         }
@@ -1775,11 +1752,10 @@ bool zCommonPlayer::AdjustIncredimeter(F32 dt)
     if (powerToTake > 0.5f || powerToTake < -0.5f) {
         S32 toChange = (S16)std::floorf(0.5f + powerToTake);
         S32 newPower = incrediPower + toChange;
-        if (continuous) {
+        if (continuous)
             powerToTake -= toChange;
-        } else {
+        else
             powerToTake = 0.0f;
-        }
 
         if (newPower < 0) {
             incrediPower = 0;
@@ -1795,9 +1771,8 @@ bool zCommonPlayer::AdjustIncredimeter(F32 dt)
         return false;
     }
 
-    if (!continuous) {
+    if (!continuous)
         powerToTake = 0.0f;
-    }
 
     return false;
 }
@@ -1830,7 +1805,7 @@ void zCommonPlayer::Update_Combo(F32 dt)
     }
 
     xAnimState* astate = model->Anim->Single->State;
-    U32 sectionID = (astate->UserFlags >> 14) & 0x7;
+    U32 sectionID = (astate->UserFlags & 0x1C000) >> 14;
     bool comboRunDelayFinished = false;
     if (sectionID == 2) {
         if (comboRunDelayTimer > 0.0f) {
@@ -1848,11 +1823,12 @@ void zCommonPlayer::Update_Combo(F32 dt)
 #endif
         }
     }
-
-    if ((sectionID == 3 || sectionID == 6) && jumpAttackDelayTimer > 0.0f) {
-        jumpAttackDelayTimer -= dt;
-        if (jumpAttackDelayTimer <= 0.0f) {
-            jumpAttackDelayTimer = 0.0f;
+    if (sectionID == 3 || sectionID == 6) {
+        if (jumpAttackDelayTimer > 0.0f) {
+            jumpAttackDelayTimer -= dt;
+            if (jumpAttackDelayTimer <= 0.0f) {
+                jumpAttackDelayTimer = 0.0f;
+            }
         }
     }
 
@@ -1882,16 +1858,14 @@ void zCommonPlayer::Update_Combo(F32 dt)
                 comboRunDelayTimer = 0.0f;
             }
         }
-
         if (sectionID != 3 && sectionID != 6) {
             jumpAttackDelayTimer = 0.25f;
         }
-
         if (sectionID != 2 || comboRunDelayTimer <= 0.0f) {
             zAttackTableSection* section = comboSections[sectionID];
-            if (!section) {
+            if (!section)
                 comboSectionStart = comboSectionCount = 0;
-            } else {
+            else {
                 comboSectionStart = section->start;
                 comboSectionCount = section->count;
             }
@@ -1910,7 +1884,8 @@ void zCommonPlayer::Update_Combo(F32 dt)
 
     if (!comboWaitAnimation) {
         comboWorkingInput = zATI_NONE;
-        if (AdjustIncredimeter(dt)) {
+        bool shouldExit = AdjustIncredimeter(dt);
+        if (shouldExit) {
             TryDispatchAttack(zATI_NOPOWER);
         }
 
@@ -1930,7 +1905,6 @@ void zCommonPlayer::Update_Combo(F32 dt)
             comboWorkingInput = zATI_TAP4;
             TryDispatchAttack(comboWorkingInput);
         }
-
         if (comboWorkingInput == zATI_NONE) {
 #if IN_JUL19
             Set_comboFirst(false);
@@ -1951,12 +1925,14 @@ void zCommonPlayer::Update_Combo(F32 dt)
         if (!(globals.pad0->on & k_XPAD_R1)) {
             TryDispatchAttack(zATI_REL4);
         }
-    } else if (comboWaitTransition) {
+    }
+    else if (comboWaitTransition) {
         if (model->Anim->Single->Time >= comboWaitTransition->sourceTime) {
             RunAttack(comboWaitAnimation, comboWaitTransition);
             comboWaitAnimation = NULL;
         }
-    } else if (jumpAttackDelayTimer <= 0.0f) {
+    }
+    else if (jumpAttackDelayTimer <= 0.0f) {
         RunAttack(comboWaitAnimation, NULL);
         comboWaitAnimation = NULL;
     }
@@ -1978,7 +1954,6 @@ void zCommonPlayer::Update_CriticalCollisionCheck(F32)
 
         xBox bbox = *xEnvGetBBox(globals.sceneCur->env);
         bbox.upper.y += globals.sceneCur->zen->easset->loldHeight;
-
         xSphereHitsBox(&bound.sph, &bbox, &bbc);
         if (!(bbc.flags & 0x11)) {
             zEntEvent(this, eEventOutOfBounds);
@@ -2007,7 +1982,7 @@ void zCommonPlayer::Update_CriticalCollisionCheck(F32)
                         xRayHitsModel(&ctr, cent->model, &ctc);
                         if (ctc.flags & k_HIT_IT) {
                             frame->mat.pos = frame->oldmat.pos;
-                            return;
+                            break;
                         }
                     }
                 }
@@ -2066,7 +2041,7 @@ void zCommonPlayer::Update_Ledge(F32 dt)
     }
 
     ledge.allowedToMove = 0;
-    ledge.landingValid = 0;
+    ledge.landingValid = false;
     if (xEntGetAnimFlags(this) & 0x400) {
         ledge.landingValid = LedgeTestLandingPosition(dt);
         if (!ledge.shimmyDir) {
@@ -2105,7 +2080,7 @@ void zCommonPlayer::Update_Ledge(F32 dt)
     nfpoly.facingVec = frame->mat.at;
     xVec3Lerp(&nfpoly.center, &nfpoly.box.upper, &nfpoly.box.lower, 0.5f);
 
-    if (xSceneNearestFloorPoly(sc, &nfpoly, 0x10, 0x26)) {
+    if (xSceneNearestFloorPoly(sc, &nfpoly, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV)) {
         if (!Update_LedgeHandleDetect(nfpoly, centerPos, horizontalDirection)) {
             nfpoly.box.upper.x += 0.2f * frame->mat.at.x - 0.2f;
             nfpoly.box.upper.z += 0.2f * frame->mat.at.z - 0.2f;
@@ -2114,7 +2089,7 @@ void zCommonPlayer::Update_Ledge(F32 dt)
             nfpoly.center.x += 0.2f * frame->mat.at.x;
             nfpoly.center.z += 0.2f * frame->mat.at.z;
 
-            if (xSceneNearestFloorPoly(sc, &nfpoly, 0x10, 0x26)) {
+            if (xSceneNearestFloorPoly(sc, &nfpoly, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV)) {
                 Update_LedgeHandleDetect(nfpoly, centerPos, horizontalDirection);
             }
         }
@@ -2163,7 +2138,7 @@ void zCommonPlayer::Update_LedgeFlipUp(F32 dt)
 
         xVec3 dir;
         xVec3Sub(dir, ledge.grab_position, ledge.startPos);
-        F32 len = xsqrt(dir.x * dir.x + dir.z * dir.z);
+        F32 len = xsqrt(xsqr(dir.x) + xsqr(dir.z));
         dir.x /= len;
         dir.z /= len;
 
@@ -2251,7 +2226,7 @@ bool zCommonPlayer::Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3& cent
             groundcoll.optr = NULL;
             groundcoll.mptr = NULL;
 
-            xRayHitsSceneFlags(sc, &groundray, &groundcoll, 0x10, 0x26);
+            xRayHitsSceneFlags(sc, &groundray, &groundcoll, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV);
 
             if (groundcoll.dist < HUGE) {
                 failed = true;
@@ -2275,7 +2250,7 @@ bool zCommonPlayer::Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3& cent
         nfpoly.facingVec = frame->mat.at;
         xVec3Lerp(&nfpoly.center, &nfpoly.box.upper, &nfpoly.box.lower, 0.5f);
 
-        if (!xSceneNearestFloorPoly(sc, &nfpoly, 0x10, 0x26)) {
+        if (!xSceneNearestFloorPoly(sc, &nfpoly, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV)) {
             return true;
         }
 
@@ -2291,7 +2266,7 @@ bool zCommonPlayer::Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3& cent
         nfpoly.facingVec = frame->mat.at;
         xVec3Lerp(&nfpoly.center, &nfpoly.box.upper, &nfpoly.box.lower, 0.5f);
 
-        if (!xSceneNearestFloorPoly(sc, &nfpoly, 0x10, 0x26)) {
+        if (!xSceneNearestFloorPoly(sc, &nfpoly, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV)) {
             return true;
         }
 
@@ -2322,7 +2297,7 @@ bool zCommonPlayer::Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3& cent
             xVec3Sub(&ledge.playerToLedge, &g_O3, &ledge.playerToLedge);
         }
 
-        ledge.foundValidLedge = 1;
+        ledge.foundValidLedge = true;
         ledge.allowedToMove = ledge.shimmyDir != 0;
         if (ledge.shimmyDir) {
             frame->mode |= k_XENT_SET_POS;
@@ -2532,15 +2507,14 @@ void zCommonPlayer::Update_MiscDamage(F32)
 
 void zCommonPlayer::ApplyAnimPhysics(F32 dt)
 {
-    xVec3 newLeftFoot;
-    xVec3 newRightFoot;
-    xVec3 disp;
+    xVec3 newLeftFoot, newRightFoot, disp;
     GetBonePos(&newLeftFoot, leftFoot.bone, &leftFoot.offset, (xMat4x3*)model->Mat);
     GetBonePos(&newRightFoot, rightFoot.bone, &rightFoot.offset, (xMat4x3*)model->Mat);
 
-    if (model->Anim->Single->Tran) {
-        bool lockLeft = model->Anim->Single->Tran->Flags & 0x100;
-        bool lockRight = model->Anim->Single->Tran->Flags & 0x200;
+    xAnimSingle* single = model->Anim->Single;
+    if (single->Tran) {
+        bool lockLeft = (single->Tran->Flags & 0x100) != 0;
+        bool lockRight = (single->Tran->Flags & 0x200) != 0;
         if (lockLeft) {
             xVec3Sub(&disp, &leftFoot.lockPos, &newLeftFoot);
             xVec3AddTo(frame->setDpos(), disp);
@@ -2560,11 +2534,9 @@ void zCommonPlayer::ApplyAnimPhysics(F32 dt)
 #if IN_JUL19
         SetJump(NULL);
 #else
-        if (GetJump()) {
+        if (GetJump())
             SetJump(NULL);
-        }
 #endif
-
         frame->vel.y = 0.0f;
     }
 
@@ -2585,7 +2557,6 @@ void zCommonPlayer::ApplyAnimPhysics(F32 dt)
         model->Anim->Single->SingleFlags &= ~AnimSingle_PhysDisp;
 
         if (DRAW_ANIM_PHYSICS) {
-            xAnimSingle* single = model->Anim->Single;
             xAnimState* state = single->State;
             F32 time = 0.0f;
             xVec3 initPos, currPos, lastPos;
@@ -2626,14 +2597,14 @@ void zCommonPlayer::ApplyAnimPhysics(F32 dt)
         }
     }
 
-    if (extraAttackVel > 0.00001f) {
+    if (extraAttackVel > EPSILON) {
         xVec3AddScaled(&frame->dpos, &frame->mat.at, extraAttackVel * dt);
     }
 }
 
 void zCommonPlayer::RemoveEntryADEFs(zAttackTableEntry* entry, zAttackTableEntry* entryTable, xAnimState* fromState)
 {
-    if (!entry->count) {
+    if (entry->count == 0) {
         return;
     }
 
@@ -2655,8 +2626,7 @@ void zCommonPlayer::RemoveEntryADEFs(zAttackTableEntry* entry, zAttackTableEntry
 
         U32 tFlags = AnimTransition_HoldSpeed | AnimTransition_Default;
         U32 userFlags = (startEntry << 16) | i;
-        F32 destTime = 0.0f;
-        F32 blendTime;
+        F32 destTime = 0.0f, blendTime;
 
         zAttackTableTransition* transition = NULL;
         for (S32 j = 0; j < currEntry->animationCount; j++) {
@@ -2681,17 +2651,16 @@ void zCommonPlayer::RemoveEntryADEFs(zAttackTableEntry* entry, zAttackTableEntry
                 tFlags |= 0x200;
             }
 
-            if (transition->flags & 0x8) {
+            if (transition->flags & 0x8)
                 tFlags |= AnimTransition_TimeKeep;
-            } else if (transition->flags & 0x10) {
+            else if (transition->flags & 0x10)
                 tFlags |= AnimTransition_TimeScale;
-            } else if (transition->flags & 0x20) {
+            else if (transition->flags & 0x20)
                 tFlags |= AnimTransition_TimeReverse;
-            }
         }
 
-        xAnimTableNewTransition(model->Anim->Table, fromState->Name, toState->Name, anAttackTableCheck,
-                                anAttackTableCB, tFlags, userFlags, 0.0f, destTime, priority, 0, blendTime);
+        xAnimTableNewTransition(model->Anim->Table, fromState->Name, toState->Name,
+                                anAttackTableCheck, anAttackTableCB, tFlags, userFlags, 0.0f, destTime, priority, 0, blendTime);
         RemoveEntryADEFs(currEntry, entryTable, toState);
         priority++;
         i--;
@@ -2710,8 +2679,7 @@ void zCommonPlayer::RemoveSectionADEFs(zAttackTableSection* section, zAttackTabl
 
 void zCommonPlayer::Init_AttackTable()
 {
-    U16 entryCount = 0;
-    U16 sectionCount = 0;
+    U16 entryCount = 0, sectionCount = 0;
     zAttackTableSection* sections = NULL;
 
 #if IN_JUL19
@@ -2723,13 +2691,12 @@ void zCommonPlayer::Init_AttackTable()
     comboTransitions = NULL;
     attackTableStates = NULL;
     attackTableStateCount = 0;
-
-    zAttackTableAsset* attackAsset = (zAttackTableAsset*)xSTFindAsset(0x34112821); // xStrHash("player_attack_table")
+    zAttackTableAsset* attackAsset = (zAttackTableAsset*)xSTFindAsset(HASH_player_attack_table);
     if (attackAsset) {
         sectionCount = attackAsset->sectionCount;
-        sections = (zAttackTableSection*)(attackAsset + 1);
         entryCount = attackAsset->entryCount;
         attackTableStateCount = attackAsset->stateCount;
+        sections = (zAttackTableSection*)(attackAsset + 1);
         comboEntries = (zAttackTableEntry*)(sections + sectionCount);
         comboTransitions = (zAttackTableTransition*)(comboEntries + entryCount);
         attackTableStates = (zAttackTableState*)(comboTransitions + attackAsset->transitionCount);
@@ -2776,10 +2743,8 @@ void zCommonPlayer::Init_AttackTable()
                     break;
                 }
             }
-
-            if (!found) {
+            if (!found)
                 printf("WARNING: combo section %s not found in file\n", sectionName);
-            }
         }
     }
 
@@ -2833,7 +2798,7 @@ void zCommonPlayer::Init_Ledge()
     xVec3Init(ledge.startPos, 0.0f, 0.0f, 0.0f);
     xVec3Init(ledge.landPos, 0.0f, 0.0f, 0.0f);
     ledge.shimmyDir = 0;
-    ledge.allowedToMove = false;
+    ledge.allowedToMove = 0;
     ledge.inLedgeAnim = false;
 }
 #endif
@@ -2841,18 +2806,14 @@ void zCommonPlayer::Init_Ledge()
 const char* zCommonPlayer::GetComboSection(S32 section) const
 {
     const char* SECTIONS[5] = { NULL, "Basic", "Run", "Jump", NULL };
-    if (section < 5) {
-        return SECTIONS[section];
-    }
-
-    return NULL;
+    return section < (S32)ARRAY_LENGTH(SECTIONS) ? SECTIONS[section] : NULL;
 }
 
 bool zCommonPlayer::TryDispatchAttack(zAttackTableInput input)
 {
     U16 flags = GetAttackFlags();
     xAnimSingle* single = model->Anim->Single;
-    U32 sectionID = (single->State->UserFlags >> 14) & 0x7;
+    U32 sectionID = (single->State->UserFlags & 0x1C000) >> 14;
 
     for (S32 i = 0; i < comboSectionCount; i++) {
         zAttackTableEntry* entry = comboEntries + comboSectionStart + i;
@@ -2901,10 +2862,10 @@ void zCommonPlayer::RunAttack(zAttackTableEntry* entry, const zAttackTableTransi
 {
 #if IN_JUL19
     if (!gInfinitePower) {
-        incrediPower -= entry->power;
+        incrediPower = incrediPower - entry->power;
     }
 
-    if (entry->power) {
+    if (entry->power > 0) {
         Set_usingPower(true);
     } else {
         Set_usingPower(false);
@@ -2923,16 +2884,12 @@ void zCommonPlayer::RunAttack(zAttackTableEntry* entry, const zAttackTableTransi
 
     xAnimTransition* transition = xAnimTempTransitionAlloc();
     transition->Dest = entry->animationState;
-
-    if (transitionInfo && transitionInfo->blendTime != 0.0f) {
+    if (transitionInfo && transitionInfo->blendTime != 0.0f)
         transition->BlendRecip = 1.0f / transitionInfo->blendTime;
-    } else if (!transitionInfo) {
+    else if (!transitionInfo)
         transition->BlendRecip = 20.0f;
-    }
-
-    if (transitionInfo) {
+    if (transitionInfo)
         transition->DestTime = transitionInfo->destinationTime;
-    }
 
     transition->Flags |= AnimTransition_HoldSpeed;
 
@@ -2942,7 +2899,6 @@ void zCommonPlayer::RunAttack(zAttackTableEntry* entry, const zAttackTableTransi
         } else if (transitionInfo->flags & 0x4) {
             transition->Flags |= 0x200;
         }
-
         if (transitionInfo->flags & 0x8) {
             transition->Flags |= AnimTransition_TimeKeep;
         } else if (transitionInfo->flags & 0x10) {
@@ -2958,7 +2914,6 @@ void zCommonPlayer::RunAttack(zAttackTableEntry* entry, const zAttackTableTransi
         } else if (transitionInfo->flags & 0x4) {
             transition->Flags |= 0x200;
         }
-
         if (transitionInfo->flags & 0x8) {
             transition->Flags |= AnimTransition_TimeKeep;
         } else if (transitionInfo->flags & 0x10) {
@@ -2971,15 +2926,14 @@ void zCommonPlayer::RunAttack(zAttackTableEntry* entry, const zAttackTableTransi
     xAnimPlayStartTransition(model->Anim, transition);
     RunAttackFinish(entry);
 }
-
 void zCommonPlayer::RunAttackFinish(zAttackTableEntry* entry)
 {
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     if (!gCheats.incredipower) {
-        incrediPower -= entry->power;
+        incrediPower = incrediPower - entry->power;
     }
 
-    if (entry->power) {
+    if (entry->power > 0) {
         Set_usingPower();
     } else {
         Clear_usingPower();
@@ -2987,19 +2941,16 @@ void zCommonPlayer::RunAttackFinish(zAttackTableEntry* entry)
 
     stats::add("Calories", 3.0f + entry->power);
 #endif
-
     comboSectionStart = entry->start;
     comboSectionCount = entry->count;
     comboCurrentState = entry->animationState;
 
-    PadAnalog* pad = &globals.pad0->analog1;
-    if (!(entry->animationState->UserFlags & 0x2000) && !Get_comboFirst()) {
-        if (pad->x < -globals.player.g.AnalogMin || pad->x > globals.player.g.AnalogMin ||
-            pad->y < -globals.player.g.AnalogMin || pad->y > globals.player.g.AnalogMin) {
-            F32 angle = xatan2(-globals.pad0->analog1.x, -globals.pad0->analog1.y);
-            SetTurnToFace(xClampAngle0_2PI(xatan2(zCamGetMatrix().right.x, -zCamGetMatrix().right.z) - angle), 15.0f,
-                          false);
-        }
+    const PadAnalog* pad = &globals.pad0->analog1;
+    if (!(entry->animationState->UserFlags & 0x2000) && !Get_comboFirst() &&
+        (pad->x < -globals.player.g.AnalogMin || pad->x > globals.player.g.AnalogMin ||
+         pad->y < -globals.player.g.AnalogMin || pad->y > globals.player.g.AnalogMin)) {
+        F32 angle = xatan2(-globals.pad0->analog1.x, -globals.pad0->analog1.y);
+        SetTurnToFace(xClampAngle0_2PI(xatan2(zCamGetMatrix().right.x, -zCamGetMatrix().right.z) - angle), 15.0f, false);
     }
 
     comboCount++;
@@ -3017,7 +2968,7 @@ DECOMP_FORCEACTIVE("%s|%d", "|Power Required", "|Minimum Time Offset", "|Input",
 
 U16 zCommonPlayer::GetAttackFlags() const
 {
-    return GetCombat()->hitObjectCount ? 1 : 0;
+    return GetCombat()->hitObjectCount > 0 ? 1 : 0;
 }
 
 #if IN_JUL19
@@ -3047,7 +2998,7 @@ bool zCommonPlayer::LedgeMove(F32 dt)
         frame->mat.pos = dest;
     }
     frame->mode |= k_XENT_SET_POS;
-    return len > 0.00001f;
+    return len > EPSILON;
 }
 
 void zCommonPlayer::LedgeTestEnemyAboveNone()
@@ -3197,8 +3148,7 @@ void zCommonPlayer::Update_Velocity(F32 dt)
 
         coll = &colls[2];
         i = 2;
-    }
-    else if (!(globals.player.SlideTimer > 0.0f)) {
+    } else if (!(globals.player.SlideTimer > 0.0f)) {
         F32 sft = globals.player.SlipFadeTimer;
         if (sft > 0.0f) {
             F32 s = sft / (sft + dt);
@@ -3242,34 +3192,28 @@ void zCommonPlayer::Update_Velocity(F32 dt)
         }
     }
 }
-
 bool zCommonPlayer::StayOnGround()
 {
-    return (!GetJump() && !(model->Anim->Single->State->Data->FileFlags & AnimFile_PhysicsKillVelY)) &&
+    return (GetJump() == NULL && !(model->Anim->Single->State->Data->FileFlags & AnimFile_PhysicsKillVelY)) &&
            (currentHitType != eHitType_FrontAir && currentHitType != eHitType_BackAir);
 }
-
 void zCommonPlayer::RegisterCollision(const SphereCollisionResults& scene_collide)
 {
-    if (scene_collide.collisionFlags & 0x4) {
+    if (scene_collide.collisionFlags & zPLAYER_COLLISION_STATDYN) {
         xEnt* ent = (xEnt*)scene_collide.optr;
         if (ent->baseType == eBaseTypeBoulder) {
             xEntBoulder* boul = (xEntBoulder*)ent;
-
             xVec3 force;
             xVec3SMul(&force, &scene_collide.normal, -5.0f);
-
             xEntDrive* drive = ZPLAYER->GetDrive();
             if ((boul == drive->old_driver || boul == drive->driver) && scene_collide.normal.y > 0.5f) {
                 force.x = -force.x;
                 force.z = -force.z;
             }
-
             xEntBoulder_AddForce(boul, &force);
-
             if (boul->basset->flags & 0x2) {
-                ZPLAYER->Damage(
-                    zCombatDamageInfo(boul, 1, zHS_PROJECTILE, zHT_GENERAL, force, xVec3::m_Null, xVec3::m_Null));
+                ZPLAYER->Damage(zCombatDamageInfo(boul, 1, zHS_PROJECTILE, zHT_GENERAL, force,
+                                                  xVec3::m_Null, xVec3::m_Null));
             }
         }
     }
@@ -3318,7 +3262,6 @@ F32 zCommonPlayer::GetFacingAngle() const
         facingAngle = xatan2(frame->mat.at.x, frame->mat.at.z);
         facingAngleValid = true;
     }
-
     return facingAngle;
 }
 
@@ -3368,14 +3311,11 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
     bool allowFastTurn = false;
     if ((animUserFlag & 0xF) == 6) {
         turnfactor = 3.0f;
-    }
-    else if ((animUserFlag & 0xF) == 8 || (animUserFlag & 0xF) == 9) {
+    } else if ((animUserFlag & 0xF) == 8 || (animUserFlag & 0xF) == 9) {
         turnfactor = lockTurnTimer / 0.5f * (15.0f - attackTurnFactor) + attackTurnFactor;
-    }
-    else if ((animUserFlag & 0xF) == 4) {
+    } else if ((animUserFlag & 0xF) == 4) {
         turnfactor = airTurnFactor;
-    }
-    else if ((animUserFlag & 0xF) == 5) {
+    } else if ((animUserFlag & 0xF) == 5) {
         turnfactor = swimTurnFactor;
     } else {
         allowFastTurn = true;
@@ -3435,7 +3375,6 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
         if (lastMag != mag) {
             if (lastMag > mag) {
                 F32 maxDecel, decellerp;
-
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
                 Set_stopping(mag <= 0.001f);
 #else
@@ -3444,13 +3383,11 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
                 else
                     Clear_stopping();
 #endif
-
                 if ((animUserFlag & 0xF) == 10) {
                     F32 animTime = model->Anim->Single->Time;
                     if (animTime < skidStopDecelTime) {
                         decellerp = 0.0f;
-                    }
-                    else if (animTime < skidStopDecelTime + skidStopLerpTime && skidStopLerpTime > 0.000001f) {
+                    } else if (animTime < skidStopDecelTime + skidStopLerpTime && skidStopLerpTime > 0.000001f) {
                         decellerp = (animTime - skidStopDecelTime) / skidStopLerpTime;
                     } else {
                         decellerp = 1.0f;
@@ -3487,7 +3424,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
     S32 lastSpeed = speed;
     bool largeTurn = false;
     dir_dp = 0.0f;
-    speed = 0;
+    speed = k_ZPLAYER_SPEED_IDLE;
 #if IN_JUL19
     Set_turning(false);
 #else
@@ -3497,8 +3434,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
     if (absmag < 0.2f) {
         stickFlickMinTimer = 0.0f;
         stickFlickMaxTimer += dt;
-    }
-    else if (absmag > 0.8f) {
+    } else if (absmag > 0.8f) {
         if (0.0f != stickFlickMaxTimer) {
             stickFlickAngle = angle;
             stickFlickUnit[0] = isin(stickFlickAngle);
@@ -3522,16 +3458,14 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
 
     if (attack) {
         if (combat->runningAttackTimer > attack->turnLockStart && combat->runningAttackTimer < attack->turnLockStop) {
-            lockTurnTimer = 0.5f;
             disableTurning = true;
-            if (attack->flags & 0x8) {
-                if (attack->attackEnd < 0.0f || combat->runningAttackTimer < attack->attackEnd) {
-                    turnForAiming = true;
-                    move = true;
-                }
+            lockTurnTimer = 0.5f;
+            if ((attack->flags & 0x8) &&
+                (attack->attackEnd < 0.0f || combat->runningAttackTimer < attack->attackEnd)) {
+                turnForAiming = true;
+                move = true;
             }
         }
-
         if (attack->flags & 0x8) {
             xMat3x3RMulVec(&climaxPos, &frame->mat, &attack->climaxOffset);
             xVec3AddTo(&climaxPos, &frame->mat.pos);
@@ -3578,9 +3512,11 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
     }
 
     if (move) {
-        if (attack && (attack->flags & 0x8)) {
-            xMat3x3RMulVec(&climaxPos, &frame->mat, &attack->climaxOffset);
-            xVec3AddTo(&climaxPos, &frame->mat.pos);
+        if (attack) {
+            if (attack->flags & 0x8) {
+                xMat3x3RMulVec(&climaxPos, &frame->mat, &attack->climaxOffset);
+                xVec3AddTo(&climaxPos, &frame->mat.pos);
+            }
         }
 
         if (autoMoveMode == eAutoMoveInterp) {
@@ -3620,8 +3556,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
                 HandleArrive(autoMoveSender);
 
             return;
-        }
-        if (!disableTurning) {
+        } else if (!disableTurning) {
             diffAngle = xClampAnglePI_PI(angle - frame->rot.angle);
 
             if (diffAngle < -MIN_MOVEMENT_ANGLE || diffAngle > MIN_MOVEMENT_ANGLE) {
@@ -3645,7 +3580,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
                 frame->drot.angle = absmag * (dt * (diffAngle * turnfactor));
             }
 
-            if (lastSpeed == 0 && largeTurn && allowFastTurn)
+            if (lastSpeed == k_ZPLAYER_SPEED_IDLE && largeTurn && allowFastTurn)
                 frame->drot.angle *= stoppedTurnSpeedUp;
             frame->mode |= k_XENT_SET_DROT;
 
@@ -3655,7 +3590,6 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
             if (!attackAimTarget && !Get_stopAiming()) {
                 FindAttackAimTarget();
             }
-
             if (attackAimTarget && combat->lastNPCDamaged == attackAimTarget) {
                 attackAimTarget = NULL;
 #if IN_JUL19
@@ -3664,21 +3598,17 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
                 Set_stopAiming();
 #endif
             }
-
             if (attackAimTarget) {
-                xVec3 toClimax;
-                xVec3 toTarget;
+                xVec3 toClimax, toTarget;
                 xVec3Sub(&toClimax, &climaxPos, (xVec3*)&model->Mat->pos);
                 xVec3Sub(&toTarget, (xVec3*)&attackAimTarget->model->Mat->pos, (xVec3*)&model->Mat->pos);
                 F32 yaw = xatan2(toClimax.x, toClimax.z);
                 F32 targYaw = xatan2(toTarget.x, toTarget.z);
-
                 yaw = targYaw - yaw;
                 if (yaw < -M_PI)
                     yaw += 2.0f * M_PI;
                 else if (yaw > M_PI)
                     yaw -= 2.0f * M_PI;
-
                 if (yaw > 0.0f) {
                     frame->drot.angle = THROW_TURN_SPEED * dt;
                     if (frame->drot.angle > yaw)
@@ -3688,7 +3618,6 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
                     if (frame->drot.angle < yaw)
                         frame->drot.angle = yaw;
                 }
-
                 frame->mode |= k_XENT_SET_DROT;
             }
         }
@@ -3696,7 +3625,6 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
         if (animUserFlag & 0x100) {
             dir_dp = 1.0f;
         }
-
         static F32 noMove[6] = { 0.0f, 0.0f, 0.0f, 0.1f, 0.5f, 1.0f };
         F32* moveSpeed = moveSpeedNormal;
         switch (model->Anim->Single->State->UserFlags & 0xF) {
@@ -3721,19 +3649,19 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
             break;
         }
 
-        if (mag > moveSpeed[3] && (!largeTurn || lastSpeed != 0)) {
+        if (mag > moveSpeed[3] && (!largeTurn || lastSpeed != k_ZPLAYER_SPEED_IDLE)) {
             F32 desiredWalkLerp;
 
             if (mag <= moveSpeed[4]) {
                 extraIdleTimer = 0.0f;
-                speed = 1;
+                speed = k_ZPLAYER_SPEED_WALK;
 
                 maxVelmag = moveSpeed[1];
                 scalemag = mag * moveSpeed[1] / moveSpeed[4];
                 desiredWalkLerp = 0.5f * (mag - moveSpeed[3]) / (moveSpeed[4] - moveSpeed[3]);
             } else {
                 extraIdleTimer = 0.0f;
-                speed = 2;
+                speed = k_ZPLAYER_SPEED_RUN;
                 maxVelmag = moveSpeed[2];
 
                 if ((1.0f - moveSpeed[4]) && (moveSpeed[5] - moveSpeed[4])) {
@@ -3766,14 +3694,14 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
     if (!largeTurn)
         turnInPlaceTimer = 0.0f;
 
-    if (speed >= 2)
+    if (speed >= k_ZPLAYER_SPEED_RUN)
         runTimer += dt;
     else if (!Get_stopping())
         runTimer = 0.0f;
     if (animUserFlag & 0x1000)
         runTimer = 0.0f;
     if (Get_stopping()) {
-        speed = 0;
+        speed = k_ZPLAYER_SPEED_IDLE;
         dir_dp = 1.0f;
     }
 
@@ -3783,14 +3711,12 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
         Set_gravityDisabled();
         return;
     }
-
     Clear_gravityDisabled();
 
     if ((animUserFlag & 0xF) || (blendUserFlag & 0xF)) {
         U32 moveFlag = animUserFlag & 0xF;
         if (!moveFlag)
             moveFlag = blendUserFlag & 0xF;
-
         switch (moveFlag) {
         case 6:
             mag = 0.0f;
@@ -3817,8 +3743,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
                 angle = frame->rot.angle;
             }
 
-            if (!mag)
-                goto lean;
+            if (!mag) goto lean;
             mag = scalemag;
             break;
         case 4:
@@ -3846,8 +3771,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
 
         if (surfSlickRatio && !globals.player.ControlOff) {
             if (mag) {
-                F32 accelMag;
-                F32 peakLerp;
+                F32 accelMag, peakLerp;
                 F32 slickLerp = 1.3333334f * surfSlipTimer;
                 slickLerp = (1.0f - slickLerp) * surfSlickRatio + 20.0f * slickLerp * surfSlickRatio;
                 if (moveFlag == 2 || moveFlag == 11 || moveFlag == 1) {
@@ -3893,8 +3817,7 @@ void zCommonPlayer::AbsControl(F32 x, F32 z, F32 dt)
                     frame->setDpos().z = actualDisp.z;
                     autoMoveSpeed = 0.0f;
                     autoMoveMode = eAutoMoveInterp;
-                }
-                else if (actualDist2 < xsqr(autoMoveDist)) {
+                } else if (actualDist2 < xsqr(autoMoveDist)) {
                     autoMoveSpeed = 0.0f;
                     autoMoveMode = eAutoMoveInterp;
                 }
@@ -3936,9 +3859,11 @@ F32 zCommonPlayer::LerpTableEval(F32 phase, const F32* lerpTable, S32 numLerp)
         i += 2;
     }
 
-    F32 ti = (phase - lerpTable[i]) / (lerpTable[i + 2] - lerpTable[i]);
-    F32 vi = ti * (lerpTable[i + 3] - lerpTable[i + 1]) + lerpTable[i + 1];
-    return vi;
+    F32 ti = lerpTable[i];
+    F32 vi = lerpTable[i + 1];
+
+    ti = (phase - ti) / (lerpTable[i + 2] - ti);
+    return vi + ti * (lerpTable[i + 3] - vi);
 }
 
 void zCommonPlayer::HandleArrive(xBase* sender)
@@ -4041,44 +3966,38 @@ bool zCommonPlayer::DampenControls(F32* angle, F32* mag, F32 x, F32 y, F32)
     if (x > -globals.player.g.AnalogMin && x < globals.player.g.AnalogMin) {
         x = 0.0f;
     }
-
     if (y > -globals.player.g.AnalogMin && y < globals.player.g.AnalogMin) {
         y = 0.0f;
     }
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
     }
 #endif
-
     if (!x && !y) {
         *angle = 0.0f;
         *mag = 0.0f;
         return false;
     }
 
-    if (xabs(x) > xabs(y)) {
+    if (xabs(x) > xabs(y))
         *mag = xabs(x);
-    } else {
+    else
         *mag = xabs(y);
-    }
+
     *mag = (*mag - globals.player.g.AnalogMin) / (globals.player.g.AnalogMax - globals.player.g.AnalogMin);
     if (*mag < 0.0f) {
         *mag = 0.0f;
         *angle = 0.0f;
         return false;
     }
-
     if (*mag > 1.0f) {
         *mag = 1.0f;
     }
-
     return true;
 }
 
 void zCommonPlayer::InitMoveSupression(U32 num_segments)
 {
-    if (num_segments > 2) {
-        num_segments = 2;
-    }
+    if (num_segments > 2) num_segments = 2;
 
     move_supress.num_segments = num_segments;
     for (U32 i = 0; i < num_segments; i++) {
@@ -4087,22 +4006,17 @@ void zCommonPlayer::InitMoveSupression(U32 num_segments)
 
     move_supress.cur_time = 0.0f;
 }
-
 void zCommonPlayer::InitMoveSupression(U32 point_num, F32 time, F32 value)
 {
     if (point_num > move_supress.num_segments) {
         return;
     }
 
-    if (point_num != 0 && time < move_supress.points[point_num - 1].time) {
-        time = move_supress.points[point_num - 1].time;
+    if (point_num != 0) {
+        if (time < move_supress.points[point_num - 1].time) time = move_supress.points[point_num - 1].time;
     }
 
-    if (value < 0.0f) {
-        value = 0.0f;
-    } else if (value > 1.0f) {
-        value = 1.0f;
-    }
+    if (value < 0.0f) value = 0.0f; else if (value > 1.0f) value = 1.0f;
 
     move_supress.points[point_num].time = time;
     move_supress.points[point_num].value = value;
@@ -4278,7 +4192,7 @@ void zCommonPlayer::StepFX::Update_StepFXLeaveCurrentSurface()
 
 zSurfAssetIN* zCommonPlayer::StepFX::Update_StepFXGetNewSurface(zCommonPlayer* player)
 {
-    if (!player->Get_floor_collision())
+    if (player->Get_floor_collision() == false)
         return NULL;
 
     xSurface* floor = player->GetFloorSurface();
@@ -4350,10 +4264,10 @@ void zCommonPlayer::StepFX::Update_StepFX(F32 dt, U32 leftAnkleIndex, U32 leftTo
     emit_left = Update_StepFXDetect(dt, footsteps[0], leftAnklePos, leftToePos, player);
     emit_right = Update_StepFXDetect(dt, footsteps[1], rightAnklePos, rightToePos, player);
 
-    if (!player->Get_floor_collision())
+    if (player->Get_floor_collision() == false)
         return;
 
-    if (!emit_left && !emit_right)
+    if (emit_left == false && emit_right == false)
         return;
 
     player->HandleFootstepCustom(currentSurface);
@@ -4430,7 +4344,7 @@ void zCommonPlayer::StepFX::Update_StepFXEmit(F32, const xVec3& unprojAnklePos, 
         xVec3Add(mat.pos, anklePos, toePos);
         xVec3ScaleC(mat.pos, 0.5f);
         mat.pos -= mat.at * 0.1f;
-        xDecal::emit(decal->ec, mat, 0x26);
+        xDecal::emit(decal->ec, mat, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV);
     }
 }
 
@@ -4559,7 +4473,6 @@ void zCommonPlayer::SetJump(jump* new_jump)
         stepfx.footsteps[1].last_emit_position = xVec3::m_Null;
     }
 }
-
 U32 zCommonPlayer::LandCB(xAnimTransition*, xAnimSingle*)
 {
     dust_time = dust_emit_time;
@@ -4603,7 +4516,7 @@ U32 zCommonPlayer::HitAnyCheck(xAnimTransition*, xAnimSingle*)
 
 U32 zCommonPlayer::JumpFallCheck(xAnimTransition*, xAnimSingle*)
 {
-    return !GetJump() || GetJump()->State() == FALL_START || GetJump()->State() == FALL;
+    return GetJump() == NULL || GetJump()->State() == FALL_START || GetJump()->State() == FALL;
 }
 
 U32 zCommonPlayer::HitRunCheck(xAnimTransition*, xAnimSingle*)
@@ -4644,9 +4557,9 @@ U32 zCommonPlayer::InfiniteFallDeathCheck(xAnimTransition*, xAnimSingle*)
     zCombat* combat = GetCombat();
     if (combat == NULL) {
         return false;
-    } else {
-        return IsDead() == true && combat->lastHitSource == zHS_INFINITE_FALL;
     }
+
+    return IsDead() == true && combat->lastHitSource == zHS_INFINITE_FALL;
 }
 #endif
 
@@ -4879,7 +4792,7 @@ U32 zCommonPlayer::LedgeThrowDoneCB(xAnimTransition*, xAnimSingle*)
 
 U32 zCommonPlayer::LedgeGrabUpCB(xAnimTransition*, xAnimSingle*)
 {
-    ledge.delay = 0.00001f;
+    ledge.delay = EPSILON;
     pOneLinerSys->Inform(eOL_LEDGE_FLIP, (void*)NULL, -1.0f);
     ledge.startYaw = frame->rot.angle;
     if (ledge.startYaw > ledge.endYaw + M_PI) {
@@ -4961,29 +4874,29 @@ void zCommonPlayer::IdleBeforeHandler(xAnimPlay*, xAnimState* state, xAnimFile**
 
 U32 zCommonPlayer::IdleAnyCheck(xAnimTransition*, xAnimSingle*)
 {
-    return !GetJump() && speed == 0;
+    return GetJump() == NULL && speed == k_ZPLAYER_SPEED_IDLE;
 }
 
 U32 zCommonPlayer::IdleNormalCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return (IdleAnyCheck(tran, anim) && !Get_nearEnemy()) &&
-           ((!Get_stopping() || runTimer <= minimumRunTime) || minimumRunTime < 0.0f);
+    return IdleAnyCheck(tran, anim) && !Get_nearEnemy() &&
+           (!Get_stopping() || runTimer <= minimumRunTime || minimumRunTime < 0.0f);
 }
 
 U32 zCommonPlayer::IdleEnemyCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return (IdleAnyCheck(tran, anim) && Get_nearEnemy()) &&
-           ((!Get_stopping() || runTimer <= minimumRunTime) || minimumRunTime < 0.0f);
+    return IdleAnyCheck(tran, anim) && Get_nearEnemy() &&
+           (!Get_stopping() || runTimer <= minimumRunTime || minimumRunTime < 0.0f);
 }
 
 U32 zCommonPlayer::IdleNormalStopCheck(xAnimTransition*, xAnimSingle*)
 {
-    return ((Get_stopping() && !Get_nearEnemy()) && minimumRunTime >= 0.0f) && runTimer > minimumRunTime;
+    return Get_stopping() && !Get_nearEnemy() && minimumRunTime >= 0.0f && runTimer > minimumRunTime;
 }
 
 U32 zCommonPlayer::IdleEnemyStopCheck(xAnimTransition*, xAnimSingle*)
 {
-    return ((Get_stopping() && Get_nearEnemy()) && minimumRunTime >= 0.0f) && runTimer > minimumRunTime;
+    return Get_stopping() && Get_nearEnemy() && minimumRunTime >= 0.0f && runTimer > minimumRunTime;
 }
 
 U32 zCommonPlayer::IdleCB(xAnimTransition*, xAnimSingle*)
@@ -5011,12 +4924,12 @@ U32 zCommonPlayer::InactiveCB(xAnimTransition*, xAnimSingle*)
 
 U32 zCommonPlayer::MoveAnyCheck(xAnimTransition*, xAnimSingle*)
 {
-    return !GetJump() && speed != 0;
+    return GetJump() == NULL && speed > k_ZPLAYER_SPEED_IDLE;
 }
 
 U32 zCommonPlayer::WalkAnyCheck(xAnimTransition*, xAnimSingle*)
 {
-    return !GetJump() && speed == 1;
+    return GetJump() == NULL && speed == k_ZPLAYER_SPEED_WALK;
 }
 
 U32 zCommonPlayer::WalkNormalCheck(xAnimTransition* tran, xAnimSingle* anim)
@@ -5042,7 +4955,7 @@ U32 zCommonPlayer::WalkEnemyCheck(xAnimTransition*, xAnimSingle*)
 
 U32 zCommonPlayer::RunAnyCheck(xAnimTransition*, xAnimSingle*)
 {
-    return !GetJump() && speed == 2;
+    return GetJump() == NULL && speed == k_ZPLAYER_SPEED_RUN;
 }
 
 U32 zCommonPlayer::RunNormalCheck(xAnimTransition* tran, xAnimSingle* anim)
@@ -5068,17 +4981,17 @@ U32 zCommonPlayer::RunEnemyCheck(xAnimTransition*, xAnimSingle*)
 
 U32 zCommonPlayer::SlipCheck(xAnimTransition*, xAnimSingle*)
 {
-    return !GetJump() && speed != 0 && surfSlickRatio != 0.0f;
+    return GetJump() == NULL && speed > k_ZPLAYER_SPEED_IDLE && surfSlickRatio != 0.0f;
 }
 
 U32 zCommonPlayer::AnyMoveCheck(xAnimTransition*, xAnimSingle*)
 {
-    return speed != 0;
+    return speed != k_ZPLAYER_SPEED_IDLE;
 }
 
 U32 zCommonPlayer::AnyStopCheck(xAnimTransition*, xAnimSingle*)
 {
-    return speed == 0;
+    return speed == k_ZPLAYER_SPEED_IDLE;
 }
 
 U32 zCommonPlayer::JumpCheck(xAnimTransition*, xAnimSingle*)
@@ -5086,7 +4999,7 @@ U32 zCommonPlayer::JumpCheck(xAnimTransition*, xAnimSingle*)
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
     return GetJump() == NULL && normal_jump.Check();
 #else
-    return !GetJump() && normal_jump.Check() &&
+    return GetJump() == NULL && normal_jump.Check() &&
            (Get_floor_collision() || (fallingTime < 0.2f && !Get_floor_is_npc())) &&
            (!GetFloorEntity() || GetFloorEntity()->baseType != eBaseTypeNPC);
 #endif
@@ -5107,7 +5020,6 @@ U32 zCommonPlayer::JumpCB(xAnimTransition*, xAnimSingle*)
     if (globals.player.bCheatMode) {
         return 0;
     }
-
     SetJump(&normal_jump);
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     stats::add("Calories", 2.5f);
@@ -5117,12 +5029,12 @@ U32 zCommonPlayer::JumpCB(xAnimTransition*, xAnimSingle*)
 
 U32 zCommonPlayer::LandWalkCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return LandCheck(tran, anim) && GetSpeed() < 2;
+    return LandCheck(tran, anim) && GetSpeed() < k_ZPLAYER_SPEED_RUN;
 }
 
 U32 zCommonPlayer::LandRunCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return LandCheck(tran, anim) && GetSpeed() >= 2;
+    return LandCheck(tran, anim) && GetSpeed() >= k_ZPLAYER_SPEED_RUN;
 }
 
 U32 zCommonPlayer::LandDeadCheck(xAnimTransition* tran, xAnimSingle* anim)
@@ -5132,7 +5044,7 @@ U32 zCommonPlayer::LandDeadCheck(xAnimTransition* tran, xAnimSingle* anim)
 
 U32 zCommonPlayer::LandCheck(xAnimTransition*, xAnimSingle*)
 {
-    if (GetJump() && !GetJump()->State())
+    if (GetJump() != NULL && GetJump()->State() == UP)
         return 0;
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
     return Get_floor_collision();
@@ -5173,7 +5085,7 @@ U32 zCommonPlayer::JumpSpringCheck(xAnimTransition*, xAnimSingle*)
 
 U32 zCommonPlayer::AttackTableCheck(xAnimTransition* tran, xAnimSingle*)
 {
-    if ((tran->UserFlags >> 16) != comboSectionStart) {
+    if ((U16)(tran->UserFlags >> 16) != comboSectionStart) {
         return 0;
     }
 
