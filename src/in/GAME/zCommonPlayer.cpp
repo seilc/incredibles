@@ -592,7 +592,7 @@ void zCommonPlayer::Update(F32 dt)
     }
 
 #if IN_JUL19
-    if (xEntGetAnimFlags(this) & 0x2000000) {
+    if (xEntGetAnimFlags(this) & PLAYERANIM_IDLE) {
         idleAnimationTimer += dt;
     } else {
         idleAnimationTimer = 0.0f;
@@ -1663,7 +1663,7 @@ void zCommonPlayer::SetEnemyIsNear(bool isNear)
 bool zCommonPlayer::IsSneaking() const
 {
     xAnimState* astate = model->Anim->Single->State;
-    if ((astate->UserFlags & 0x2000000) || (astate->UserFlags & 0xF) == 1 || (astate->UserFlags & 0xF) == 2)
+    if ((astate->UserFlags & PLAYERANIM_IDLE) || (astate->UserFlags & 0xF) == 1 || (astate->UserFlags & 0xF) == 2)
         return true;
     return false;
 }
@@ -1673,15 +1673,15 @@ U32 zCommonPlayer::MoveInfo() const
     U32 animflags, infoflags = 0;
     animflags = model->Anim->Single->State->UserFlags;
 
-    if (!(animflags & 0xF) || (animflags & 0x2000000))
-        infoflags |= 0x1;
+    if (!(animflags & 0xF) || (animflags & PLAYERANIM_IDLE))
+        infoflags |= k_MOVEINFO_IDLE;
     if ((animflags & 0xF) == 2 || (animflags & 0xF) == 11)
-        infoflags |= 0x2;
+        infoflags |= k_MOVEINFO_WALK;
     if ((animflags & 0xF) == 3 || (animflags & 0xF) == 12)
-        infoflags |= 0x4;
+        infoflags |= k_MOVEINFO_RUN;
 
-    if ((animflags & 0xF) == 1 || (infoflags & 0x2))
-        infoflags |= 0x8;
+    if ((animflags & 0xF) == 1 || (infoflags & k_MOVEINFO_WALK))
+        infoflags |= k_MOVEINFO_SNEAK;
 
     return infoflags;
 }
@@ -3868,7 +3868,7 @@ lean:
     if (animUserFlag & 0x20) {
         if (model->Anim->Single->State->Data->NumAnims[1] == 2)
             model->Anim->Single->BilinearLerp[1] = walkLerp;
-        if (animUserFlag & 0x2000000)
+        if (animUserFlag & PLAYERANIM_IDLE)
             model->Anim->Single->BilinearLerp[0] = x < 0.0f ? 0.0f : 2.0f;
         else
             model->Anim->Single->BilinearLerp[0] = leanLerp;
@@ -3877,7 +3877,7 @@ lean:
     if (blendUserFlag & 0x20) {
         if (model->Anim->Single->Blend->State->Data->NumAnims[1] == 2)
             model->Anim->Single->Blend->BilinearLerp[1] = walkLerp;
-        if (blendUserFlag & 0x2000000)
+        if (blendUserFlag & PLAYERANIM_IDLE)
             model->Anim->Single->Blend->BilinearLerp[0] = x < 0.0f ? 0.0f : 2.0f;
         else
             model->Anim->Single->Blend->BilinearLerp[0] = leanLerp;
@@ -4413,9 +4413,9 @@ void zCommonPlayer::AddStates(xAnimTable* table)
 {
     zPlayer::AddStates(table);
 
-    xAnimTableNewStateMany(table, "Idle01", 2, AnimState_EndTranToSelf, 0x2004000, 1.0f, NULL, NULL, 0.0f, NULL, NULL, anIdleBeforeHandler12);
-    xAnimTableNewState(table, "Idle03", AnimState_EndTransition, 0x2004000, 1.0f, NULL, NULL, 0.0f, NULL, NULL, anIdleBeforeHandler3);
-    xAnimTableNewState(table, "Idle04", AnimState_EndTransition, 0x2004000, 1.0f, NULL, NULL, 0.0f, NULL, NULL, anIdleBeforeHandler4);
+    xAnimTableNewStateMany(table, "Idle01", 2, AnimState_EndTranToSelf, PLAYERANIM_IDLE | 0x4000, 1.0f, NULL, NULL, 0.0f, NULL, NULL, anIdleBeforeHandler12);
+    xAnimTableNewState(table, "Idle03", AnimState_EndTransition, PLAYERANIM_IDLE | 0x4000, 1.0f, NULL, NULL, 0.0f, NULL, NULL, anIdleBeforeHandler3);
+    xAnimTableNewState(table, "Idle04", AnimState_EndTransition, PLAYERANIM_IDLE | 0x4000, 1.0f, NULL, NULL, 0.0f, NULL, NULL, anIdleBeforeHandler4);
     xAnimTableNewStateMany(table, "Idle05", 2, AnimState_EndTransition, 0x400A, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter);
     xAnimTableNewStateMany(table, "Walk01", 2, AnimState_EndLoop, 0x4022, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter);
     xAnimTableNewState(table, "Move01", AnimState_EndLoop, 0x4002, 1.0f, NULL, NULL, 0.0f, NULL, NULL, xAnimDefaultBeforeEnter);

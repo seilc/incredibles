@@ -29,6 +29,13 @@ struct jump_ledge : jump
 };
 #endif
 
+// zCommonPlayer::MoveInfo
+// GUESSED NAMES
+#define k_MOVEINFO_IDLE 0x1
+#define k_MOVEINFO_WALK 0x2
+#define k_MOVEINFO_RUN 0x4
+#define k_MOVEINFO_SNEAK 0x8
+
 struct zCommonPlayer : zPlayer
 {
     enum HitType
