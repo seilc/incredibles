@@ -3,6 +3,10 @@
 
 #include "rwplcore.h"
 
+#if GAMECUBE
+#include <dolphin/gx.h>
+#endif
+
 typedef struct RwBBox RwBBox;
 typedef struct RwCamera RWALIGN(RwCamera, rwMATRIXALIGNMENT);
 typedef struct RwFrame RWALIGN(RwFrame, rwFRAMEALIGNMENT);
@@ -34,6 +38,8 @@ typedef struct RxPipelineNodeParam RxPipelineNodeParam;
 typedef struct RxPipelineNodeTopSortData RxPipelineNodeTopSortData;
 typedef struct RxPipelineRequiresCluster RxPipelineRequiresCluster;
 typedef struct RxRenderStateVector RxRenderStateVector;
+typedef struct rwFrameList rwFrameList;
+typedef struct rwPipeGlobals rwPipeGlobals;
 typedef struct rxHeapBlockHeader rxHeapBlockHeader;
 typedef struct rxHeapFreeBlock rxHeapFreeBlock;
 typedef struct rxHeapSuperBlockDescriptor rxHeapSuperBlockDescriptor;
@@ -561,6 +567,30 @@ struct RwGameCubeDeviceConfig
     RwUInt32 fifoSize;
 };
 
+struct rwPipeGlobals
+{
+    RwFreeList* pipesFreeList;
+    RxRenderStateVector defaultRenderState;
+    RwLinkList allPipelines;
+    RwUInt32 maxNodesPerPipe;
+    RxPipeline* currentAtomicPipeline;
+    RxPipeline* currentWorldSectorPipeline;
+    RxPipeline* currentMaterialPipeline;
+    RxPipeline* genericAtomicPipeline;
+    RxPipeline* genericWorldSectorPipeline;
+    RxPipeline* genericMaterialPipeline;
+    RxPipeline* platformAtomicPipeline;
+    RxPipeline* platformWorldSectorPipeline;
+    RxPipeline* platformMaterialPipeline;
+};
+
+struct rwFrameList
+{
+    RwFrame** frames;
+    RwInt32 numFrames;
+};
+
+typedef RwCamera* (*RwCameraCallBack)(RwCamera* camera, void* data);
 typedef RwFrame* (*RwFrameCallBack)(RwFrame* frame, void* data);
 typedef RwTexture* (*RwTextureCallBack)(RwTexture* texture, void* pData);
 typedef RwTexture* (*RwTextureCallBackRead)(const RwChar* name, const RwChar* maskName);
@@ -732,7 +762,9 @@ typedef RwTexture* (*RwTextureCallBackRead)(const RwChar* name, const RwChar* ma
 #define RwGameCubeRasterGetExtensionMacro(_raster) ((RwGameCubeRasterExtension*)(((RwUInt8*)(_raster)) + _RwGameCubeRasterExtOffset)) // GUESSED NAME
 #define RwImageGetDepthMacro(_image) ((_image)->depth)
 #define RwImageGetHeightMacro(_image) ((_image)->height)
+#define RwImageGetPaletteMacro(_image) ((_image)->palette)
 #define RwImageGetPixelsMacro(_image) ((_image)->cpPixels)
+#define RwImageGetStrideMacro(_image) ((_image)->stride)
 #define RwImageGetWidthMacro(_image) ((_image)->width)
 #define RwRasterGetFormatMacro(_raster) ((((_raster)->cFormat) & (rwRASTERFORMATMASK >> 8)) << 8)
 #define RwRasterGetHeightMacro(_raster) ((_raster)->height)
@@ -755,11 +787,27 @@ typedef RwTexture* (*RwTextureCallBackRead)(const RwChar* name, const RwChar* ma
 #define RwTextureSetFilterModeMacro(_tex, _filtering) \
     (((_tex)->filterAddressing = ((_tex)->filterAddressing & ~rwTEXTUREFILTERMODEMASK) | (((RwUInt32)(_filtering)) & rwTEXTUREFILTERMODEMASK)), (_tex))
 
+#define rwFRAME 0
+#define rwCAMERA 4
+
+#define RXPIPELINEGLOBAL(var) (RWPLUGINOFFSET(rwPipeGlobals, RwEngineInstance, _rxPipelineGlobalsOffset)->var)
+
+#define rwObjectHasFrameInitialize(o, type, subtype, syncFunc)  \
+    MACRO_START                                                 \
+    {                                                           \
+        rwObjectInitialize(o, type, subtype);                   \
+        ((RwObjectHasFrame *)o)->sync = syncFunc;               \
+    }                                                           \
+    MACRO_STOP
+
+#define rwObjectHasFrameReleaseFrame(object) _rwObjectHasFrameReleaseFrame(object)
 #define rwObjectHasFrameSetFrame(object, frame) _rwObjectHasFrameSetFrame(object, frame)
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+extern RwInt32 _rxPipelineGlobalsOffset;
 
 #if GAMECUBE
 extern GXRenderModeObj* _RwDlRenderMode;
@@ -778,15 +826,20 @@ RwBool RwCameraDestroy(RwCamera* camera);
 RwCamera* RwCameraEndUpdate(RwCamera* camera);
 RwFrustumTestResult RwCameraFrustumTestSphere(const RwCamera* camera, const RwSphere* sphere);
 RwInt32 RwCameraGetPluginOffset(RwUInt32 pluginID);
+RwInt32 RwCameraRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB, RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
 RwCamera* RwCameraSetFarClipPlane(RwCamera* camera, RwReal farClip);
 RwCamera* RwCameraSetNearClipPlane(RwCamera* camera, RwReal nearClip);
 RwCamera* RwCameraSetProjection(RwCamera* camera, RwCameraProjection projection);
 RwCamera* RwCameraSetViewOffset(RwCamera* camera, const RwV2d* offset);
 RwCamera* RwCameraSetViewWindow(RwCamera* camera, const RwV2d* viewWindow);
 RwCamera* RwCameraShowRaster(RwCamera* camera, void* dev, RwUInt32 flags);
+RwUInt32 RwCameraStreamGetSize(const RwCamera* camera);
+RwCamera* RwCameraStreamRead(RwStream* stream);
+const RwCamera* RwCameraStreamWrite(const RwCamera* camera, RwStream* stream);
 RwFrame* RwFrameCreate(void);
 RwBool RwFrameDestroy(RwFrame* frame);
 RwBool RwFrameDestroyHierarchy(RwFrame* frame);
+RwBool RwFrameDirty(const RwFrame* frame);
 RwFrame* RwFrameForAllChildren(RwFrame* frame, RwFrameCallBack callBack, void* data);
 RwMatrix* RwFrameGetLTM(RwFrame* frame);
 RwFrame* RwFrameGetRoot(const RwFrame* frame);
@@ -816,6 +869,7 @@ RwRaster* RwRasterPopContext(void);
 RwRaster* RwRasterPushContext(RwRaster* raster);
 RwRaster* RwRasterRenderFast(RwRaster* raster, RwInt32 x, RwInt32 y);
 RwRaster* RwRasterSetFromImage(RwRaster* raster, RwImage* image);
+RwRaster* RwRasterSubRaster(RwRaster* subRaster, RwRaster* raster, RwRect* rect);
 RwRaster* RwRasterUnlock(RwRaster* raster);
 RwBool RwTexDictionaryDestroy(RwTexDictionary* dict);
 const RwTexDictionary* RwTexDictionaryForAllTextures(const RwTexDictionary* dict, RwTextureCallBack fpCallBack, void* pData);
@@ -830,6 +884,7 @@ RwBool RwTextureSetReadCallBack(RwTextureCallBackRead callBack);
 RxLockedPipe* RxLockedPipeAddFragment(RxLockedPipe* pipeline, RwUInt32* firstIndex, RxNodeDefinition* nodeDef0, ...);
 RxPipeline* RxLockedPipeUnlock(RxLockedPipe* pipeline);
 RxPipeline* RxPipelineCreate(void);
+RxPipeline* RxPipelineExecute(RxPipeline* pipeline, void* data, RwBool heapReset);
 RxPipelineNode* RxPipelineFindNodeByName(RxPipeline* pipeline, const RwChar* name, RxPipelineNode* start, RwInt32* nodeIndex);
 RxLockedPipe* RxPipelineLock(RxPipeline* pipeline);
 RxRenderStateVector* RxRenderStateVectorLoadDriverState(RxRenderStateVector* rsvp);
@@ -837,7 +892,14 @@ void _rwDlRenderStateSetZCompLoc(RwBool zBeforeTex);
 void _rwDlTextureSet(RwTexture* texture, RwInt32 index);
 RwBool _rwDlTokenQueryDone(RwUInt16 token);
 void _rwDlTransformSetup(RwMatrix* ltm, RwBool normals);
+rwFrameList* _rwFrameListDeinitialize(rwFrameList* frameList);
+RwBool _rwFrameListFindFrame(const rwFrameList* frameList, const RwFrame* frame, RwInt32* npIndex);
+rwFrameList* _rwFrameListInitialize(rwFrameList* frameList, RwFrame* frame);
+RwUInt32 _rwFrameListStreamGetSize(const rwFrameList* frameList);
+rwFrameList* _rwFrameListStreamRead(RwStream* stream, rwFrameList* frameList);
+const rwFrameList* _rwFrameListStreamWrite(const rwFrameList* frameList, RwStream* stream);
 RwBool _rwFrameSyncDirty(void);
+void _rwObjectHasFrameReleaseFrame(void* object);
 void _rwObjectHasFrameSetFrame(void* object, RwFrame* frame);
 void _rxPipelineDestroy(RxPipeline* Pipeline);
 
@@ -861,7 +923,9 @@ RwMatrix* RwFrameGetMatrix(RwFrame* frame);
 RwGameCubeRasterExtension* RwGameCubeRasterGetExtension(RwRaster* raster);
 RwInt32 RwImageGetDepth(const RwImage* image);
 RwInt32 RwImageGetHeight(const RwImage* image);
+RwRGBA* RwImageGetPalette(const RwImage* image);
 RwUInt8* RwImageGetPixels(const RwImage* image);
+RwInt32 RwImageGetStride(const RwImage* image);
 RwInt32 RwImageGetWidth(const RwImage* image);
 RwInt32 RwRasterGetFormat(const RwRaster* raster);
 RwInt32 RwRasterGetHeight(const RwRaster* raster);
@@ -903,7 +967,9 @@ void _rwDlTokenWaitDone(RwUInt16 token);
 #define RwGameCubeRasterGetExtension(_raster) RwGameCubeRasterGetExtensionMacro(_raster)
 #define RwImageGetDepth(_image) RwImageGetDepthMacro(_image)
 #define RwImageGetHeight(_image) RwImageGetHeightMacro(_image)
+#define RwImageGetPalette(_image) RwImageGetPaletteMacro(_image)
 #define RwImageGetPixels(_image) RwImageGetPixelsMacro(_image)
+#define RwImageGetStride(_image) RwImageGetStrideMacro(_image)
 #define RwImageGetWidth(_image) RwImageGetWidthMacro(_image)
 #define RwRasterGetFormat(_raster) RwRasterGetFormatMacro(_raster)
 #define RwRasterGetHeight(_raster) RwRasterGetHeightMacro(_raster)

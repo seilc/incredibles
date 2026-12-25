@@ -40,6 +40,9 @@ inline double fabs(double x) { return __fabs(x); }
 
 extern float cosf(float);
 extern float sinf(float);
+extern float atan2f(float, float);
+extern float expf(float);
+extern float logf(float);
 extern float fabsf(float);
 extern float powf(float, float);
 extern float sqrtf(float);
