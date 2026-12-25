@@ -443,15 +443,16 @@ public:
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     virtual F32 get_invincibility_time();
 #endif
-    virtual S16 GetCurrentIncrediPower() const { return incrediPower; }
-    virtual S16 GetMaximumIncrediPower() const { return 100; }
-    virtual S32 EnvCollision(xSweptSphere* sphere, xEnv*);
-    virtual bool Damage(const zCombatDamageInfo& damageInfo);
 #if IN_JUL19
     virtual bool CanTakeDamage() const;
 #else
     virtual bool CanTakeDamage() const { return globals.player.g.TakeDamage != 0; }
 #endif
+    virtual S16 GetCurrentIncrediPower() const { return incrediPower; }
+    virtual S16 GetMaximumIncrediPower() const { return 100; }
+    virtual void TakeIncrediPower(F32 points) { powerToTake -= points; }
+    virtual S32 EnvCollision(xSweptSphere* sphere, xEnv*);
+    virtual bool Damage(const zCombatDamageInfo& damageInfo);
     bool IsBadlyHurt() const { return GetCombat()->currentHitPoints <= GetCombat()->maximumHitPoints / 4; }
 #if IN_JUL19
     virtual bool GiveHealth(S32 hitPoints);
@@ -463,7 +464,6 @@ public:
     virtual bool NeedsIncrediPower() const;
     F32 GetCurrentCharge();
     virtual void GiveIncrediPower(S16 amount, bool from_pickup);
-    virtual void TakeIncrediPower(F32 points) { powerToTake -= points; }
     virtual bool IsVisible() const { return true; }
     virtual void BreakGrab() {}
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
@@ -472,6 +472,126 @@ public:
     virtual zTurret* GetTurret() const { return turret; }
     S32 GetSpeed() const { return speed; }
     void DisableGravity(bool gravityDisabled) { if (gravityDisabled) Set_gravityDisabled(); else Clear_gravityDisabled(); }
+
+    U32 HitFrontCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitBackCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LaunchFrontCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LaunchBackCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitEitherFrontCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitEitherBackCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitRunCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitDoneCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitLandCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 HitCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 DeathCheck(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19
+    U32 InfiniteFallDeathCheck(xAnimTransition* tran, xAnimSingle* anim);
+#endif
+    U32 DeathCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 ControlOffCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 JumpFallCheck(xAnimTransition* tran, xAnimSingle* anim);
+    void IdleBeforeHandler12(xAnimPlay* play, xAnimState* state);
+    void IdleBeforeHandler3(xAnimPlay* play, xAnimState* state);
+    void IdleBeforeHandler4(xAnimPlay* play, xAnimState* state);
+    void IdleBeforeHandler(xAnimPlay* play, xAnimState* state, xAnimFile** extras, U32 extraCount);
+    U32 IdleAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 IdleNormalCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 IdleEnemyCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 IdleNormalStopCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 IdleEnemyStopCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 IdleCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 IdleStopCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 InactiveCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 InactiveCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 MoveAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 WalkAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 WalkNormalCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 WalkEnemyCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 RunAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 RunNormalCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 RunEnemyCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 SlipCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 AnyMoveCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 AnyStopCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 JumpCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 JumpCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LandWalkCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LandRunCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LandDeadCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LandCheck(xAnimTransition* tran, xAnimSingle* anim);
+    void LandBeforeEnter(xAnimPlay* play, xAnimState* state);
+    U32 FallCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 JumpSpringCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 TriggeredAnimCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 TriggeredAnimDoneCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 LandCB(xAnimTransition* tran, xAnimSingle* anim);
+    U32 TurretStartCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 TurretEndCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 AttackTableCheck(xAnimTransition* tran, xAnimSingle* anim);
+    U32 AttackTableCB(xAnimTransition* tran, xAnimSingle* anim);
+
+    ANIM_CALLBACK(zCommonPlayer, HitFrontCheck)
+    ANIM_CALLBACK(zCommonPlayer, HitBackCheck)
+    ANIM_CALLBACK(zCommonPlayer, LaunchFrontCheck)
+    ANIM_CALLBACK(zCommonPlayer, LaunchBackCheck)
+    ANIM_CALLBACK(zCommonPlayer, HitEitherFrontCheck)
+    ANIM_CALLBACK(zCommonPlayer, HitEitherBackCheck)
+    ANIM_CALLBACK(zCommonPlayer, HitAnyCheck)
+    ANIM_CALLBACK(zCommonPlayer, HitRunCheck)
+    ANIM_CALLBACK(zCommonPlayer, HitDoneCheck)
+    ANIM_CALLBACK(zCommonPlayer, HitLandCB)
+    ANIM_CALLBACK(zCommonPlayer, HitCB)
+    ANIM_CALLBACK(zCommonPlayer, DeathCheck)
+#if !IN_JUL19
+    ANIM_CALLBACK(zCommonPlayer, InfiniteFallDeathCheck)
+#endif
+    ANIM_CALLBACK(zCommonPlayer, DeathCB)
+    ANIM_CALLBACK(zCommonPlayer, ControlOffCheck)
+    ANIM_CALLBACK(zCommonPlayer, JumpFallCheck)
+    ANIM_BEFORE_ENTER(zCommonPlayer, IdleBeforeHandler12)
+    ANIM_BEFORE_ENTER(zCommonPlayer, IdleBeforeHandler3)
+    ANIM_BEFORE_ENTER(zCommonPlayer, IdleBeforeHandler4)
+    ANIM_CALLBACK(zCommonPlayer, IdleAnyCheck)
+    ANIM_CALLBACK(zCommonPlayer, IdleNormalCheck)
+    ANIM_CALLBACK(zCommonPlayer, IdleEnemyCheck)
+    ANIM_CALLBACK(zCommonPlayer, IdleNormalStopCheck)
+    ANIM_CALLBACK(zCommonPlayer, IdleEnemyStopCheck)
+    ANIM_CALLBACK(zCommonPlayer, IdleCB)
+    ANIM_CALLBACK(zCommonPlayer, IdleStopCB)
+    ANIM_CALLBACK(zCommonPlayer, InactiveCheck)
+    ANIM_CALLBACK(zCommonPlayer, InactiveCB)
+    ANIM_CALLBACK(zCommonPlayer, MoveAnyCheck)
+    ANIM_CALLBACK(zCommonPlayer, WalkNormalCheck)
+    ANIM_CALLBACK(zCommonPlayer, WalkEnemyCheck)
+    ANIM_CALLBACK(zCommonPlayer, RunNormalCheck)
+    ANIM_CALLBACK(zCommonPlayer, RunEnemyCheck)
+    ANIM_CALLBACK(zCommonPlayer, SlipCheck)
+    ANIM_CALLBACK(zCommonPlayer, AnyMoveCheck)
+    ANIM_CALLBACK(zCommonPlayer, AnyStopCheck)
+    ANIM_CALLBACK(zCommonPlayer, JumpCheck)
+    ANIM_CALLBACK(zCommonPlayer, JumpCB)
+    ANIM_CALLBACK(zCommonPlayer, LandWalkCheck)
+    ANIM_CALLBACK(zCommonPlayer, LandRunCheck)
+    ANIM_CALLBACK(zCommonPlayer, LandDeadCheck)
+    ANIM_CALLBACK(zCommonPlayer, LandCheck)
+    ANIM_BEFORE_ENTER(zCommonPlayer, LandBeforeEnter)
+    ANIM_CALLBACK(zCommonPlayer, FallCheck)
+    ANIM_CALLBACK(zCommonPlayer, JumpSpringCheck)
+#if IN_JUL19
+    ANIM_CALLBACK(zCommonPlayer, LedgeGrabCheck)
+    ANIM_CALLBACK(zCommonPlayer, LedgeGrabCB)
+    ANIM_CALLBACK(zCommonPlayer, LedgeFinishCB)
+    ANIM_CALLBACK(zCommonPlayer, LedgeJumpAwayDoneCB)
+#endif
+    ANIM_CALLBACK(zCommonPlayer, TriggeredAnimCheck)
+    ANIM_CALLBACK(zCommonPlayer, TriggeredAnimDoneCB)
+    ANIM_CALLBACK(zCommonPlayer, LandCB)
+    ANIM_CALLBACK(zCommonPlayer, TurretStartCheck)
+    ANIM_CALLBACK(zCommonPlayer, TurretEndCheck)
+    ANIM_CALLBACK(zCommonPlayer, AttackTableCheck)
+    ANIM_CALLBACK(zCommonPlayer, AttackTableCB)
+
     virtual void ParseIni();
     bool IsSneaking() const;
     U32 MoveInfo() const;
@@ -542,125 +662,6 @@ public:
 #endif
     virtual bool AllowInteraction(zInteraction*) { return true; }
     bool IsEnemyNear() const { return Get_nearEnemy(); }
-
-    U32 LandCB(xAnimTransition* tran, xAnimSingle* anim);
-    U32 HitFrontCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 HitBackCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 LaunchFrontCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 LaunchBackCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 HitEitherFrontCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 HitEitherBackCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 HitAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 JumpFallCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 HitRunCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 HitDoneCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 HitLandCB(xAnimTransition* tran, xAnimSingle* anim);
-    U32 HitCB(xAnimTransition* tran, xAnimSingle* anim);
-    U32 DeathCheck(xAnimTransition* tran, xAnimSingle* anim);
-#if !IN_JUL19
-    U32 InfiniteFallDeathCheck(xAnimTransition* tran, xAnimSingle* anim);
-#endif
-    U32 DeathCB(xAnimTransition* tran, xAnimSingle* anim);
-    U32 ControlOffCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 TriggeredAnimCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 TriggeredAnimDoneCB(xAnimTransition* tran, xAnimSingle* anim);
-    U32 TurretStartCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 TurretEndCheck(xAnimTransition* tran, xAnimSingle* anim);
-    void IdleBeforeHandler12(xAnimPlay* play, xAnimState* state);
-    void IdleBeforeHandler3(xAnimPlay* play, xAnimState* state);
-    void IdleBeforeHandler4(xAnimPlay* play, xAnimState* state);
-    void IdleBeforeHandler(xAnimPlay* play, xAnimState* state, xAnimFile** extras, U32 extraCount);
-    U32 IdleAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 IdleNormalCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 IdleEnemyCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 IdleNormalStopCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 IdleEnemyStopCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 IdleCB(xAnimTransition* tran, xAnimSingle* anim);
-    U32 IdleStopCB(xAnimTransition* tran, xAnimSingle* anim);
-    U32 InactiveCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 InactiveCB(xAnimTransition* tran, xAnimSingle* anim);
-    U32 MoveAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 WalkAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 WalkNormalCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 WalkEnemyCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 RunAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 RunNormalCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 RunEnemyCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 SlipCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 AnyMoveCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 AnyStopCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 JumpCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 JumpCB(xAnimTransition* tran, xAnimSingle* anim);
-    U32 LandWalkCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 LandRunCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 LandDeadCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 LandCheck(xAnimTransition* tran, xAnimSingle* anim);
-    void LandBeforeEnter(xAnimPlay* play, xAnimState* state);
-    U32 FallCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 JumpSpringCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 AttackTableCheck(xAnimTransition* tran, xAnimSingle* anim);
-    U32 AttackTableCB(xAnimTransition* tran, xAnimSingle* anim);
-
-    ANIM_CALLBACK(zCommonPlayer, AttackTableCB)
-    ANIM_CALLBACK(zCommonPlayer, AttackTableCheck)
-    ANIM_CALLBACK(zCommonPlayer, HitLandCB)
-    ANIM_CALLBACK(zCommonPlayer, LandDeadCheck)
-    ANIM_CALLBACK(zCommonPlayer, HitEitherBackCheck)
-    ANIM_CALLBACK(zCommonPlayer, HitEitherFrontCheck)
-    ANIM_CALLBACK(zCommonPlayer, LaunchBackCheck)
-    ANIM_CALLBACK(zCommonPlayer, LaunchFrontCheck)
-#if !IN_JUL19
-    ANIM_CALLBACK(zCommonPlayer, InfiniteFallDeathCheck)
-#endif
-    ANIM_CALLBACK(zCommonPlayer, DeathCB)
-    ANIM_CALLBACK(zCommonPlayer, DeathCheck)
-    ANIM_CALLBACK(zCommonPlayer, HitBackCheck)
-    ANIM_CALLBACK(zCommonPlayer, HitFrontCheck)
-    ANIM_CALLBACK(zCommonPlayer, HitCB)
-    ANIM_CALLBACK(zCommonPlayer, FallCheck)
-    ANIM_CALLBACK(zCommonPlayer, LandCheck)
-    ANIM_CALLBACK(zCommonPlayer, LandRunCheck)
-    ANIM_CALLBACK(zCommonPlayer, LandCB)
-    ANIM_CALLBACK(zCommonPlayer, LandWalkCheck)
-    ANIM_CALLBACK(zCommonPlayer, ControlOffCheck)
-    ANIM_CALLBACK(zCommonPlayer, JumpCB)
-    ANIM_CALLBACK(zCommonPlayer, JumpCheck)
-    ANIM_BEFORE_ENTER(zCommonPlayer, LandBeforeEnter)
-    ANIM_BEFORE_ENTER(zCommonPlayer, IdleBeforeHandler4)
-    ANIM_BEFORE_ENTER(zCommonPlayer, IdleBeforeHandler3)
-    ANIM_BEFORE_ENTER(zCommonPlayer, IdleBeforeHandler12)
-    ANIM_CALLBACK(zCommonPlayer, TurretEndCheck)
-    ANIM_CALLBACK(zCommonPlayer, TurretStartCheck)
-    ANIM_CALLBACK(zCommonPlayer, TriggeredAnimDoneCB)
-    ANIM_CALLBACK(zCommonPlayer, TriggeredAnimCheck)
-    ANIM_CALLBACK(zCommonPlayer, RunEnemyCheck)
-    ANIM_CALLBACK(zCommonPlayer, RunNormalCheck)
-    ANIM_CALLBACK(zCommonPlayer, SlipCheck)
-    ANIM_CALLBACK(zCommonPlayer, WalkEnemyCheck)
-    ANIM_CALLBACK(zCommonPlayer, WalkNormalCheck)
-    ANIM_CALLBACK(zCommonPlayer, IdleEnemyStopCheck)
-    ANIM_CALLBACK(zCommonPlayer, IdleStopCB)
-    ANIM_CALLBACK(zCommonPlayer, IdleNormalStopCheck)
-    ANIM_CALLBACK(zCommonPlayer, IdleEnemyCheck)
-    ANIM_CALLBACK(zCommonPlayer, IdleCB)
-    ANIM_CALLBACK(zCommonPlayer, IdleNormalCheck)
-    ANIM_CALLBACK(zCommonPlayer, InactiveCB)
-    ANIM_CALLBACK(zCommonPlayer, InactiveCheck)
-    ANIM_CALLBACK(zCommonPlayer, HitAnyCheck)
-    ANIM_CALLBACK(zCommonPlayer, HitRunCheck)
-#if IN_JUL19
-    ANIM_CALLBACK(zCommonPlayer, LedgeGrabCheck)
-    ANIM_CALLBACK(zCommonPlayer, LedgeGrabCB)
-    ANIM_CALLBACK(zCommonPlayer, LedgeFinishCB)
-    ANIM_CALLBACK(zCommonPlayer, LedgeJumpAwayDoneCB)
-#endif
-    ANIM_CALLBACK(zCommonPlayer, IdleAnyCheck)
-    ANIM_CALLBACK(zCommonPlayer, MoveAnyCheck)
-    ANIM_CALLBACK(zCommonPlayer, JumpFallCheck)
-    ANIM_CALLBACK(zCommonPlayer, HitDoneCheck)
-    ANIM_CALLBACK(zCommonPlayer, AnyStopCheck)
-    ANIM_CALLBACK(zCommonPlayer, AnyMoveCheck)
-    ANIM_CALLBACK(zCommonPlayer, JumpSpringCheck)
 
 #if IN_JUL19
     void Set_upCloseAndPersonal(bool bSet) { bSet ? (uCommonPlayerFlags |= (1 << 0)) : (uCommonPlayerFlags &= ~(1 << 0)); }
