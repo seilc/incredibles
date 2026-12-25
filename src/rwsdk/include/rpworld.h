@@ -30,7 +30,7 @@ typedef struct RxGameCubeVertexBuffer RxGameCubeVertexBuffer;
 typedef struct RpGameCubeVtxFmt RpGameCubeVtxFmt;
 
 typedef void* (*RxGameCubeAllInOneCallBack)(void* object, RxGameCubePipeData* pipeData);
-typedef void (*RxGameCubeMatFunc)(RwRGBAReal* ambientColor, RwRGBA* materialColor, RwReal ambientCoef);
+typedef void (*RxGameCubeMatFunc)(RwRGBAReal* ambientColor, RwRGBA* materialColor, RwReal ambientCoef); // GUESSED NAME
 
 enum RpMeshHeaderFlags
 {
@@ -404,9 +404,11 @@ typedef RpMeshHeader* (*RpTriStripMeshCallBack)(RpBuildMesh* buildMesh, void* da
 #define RpGeometryGetTrianglesMacro(_geometry) ((_geometry)->triangles)
 #define rpATOMIC 1
 
+// GUESSED NAME
 #define RpGameCubeGeometryGetVtxFmtMacro(_geometry) \
     (*RWPLUGINOFFSET(RpGameCubeVtxFmt *, (_geometry), _rpDlGeomVtxFmtOffset))
 
+// GUESSED NAME
 #define RpGameCubeWorldGetVtxFmtMacro(_world) \
     (*RWPLUGINOFFSET(RpGameCubeVtxFmt *, (_world), _rpDlWorldVtxFmtOffset))
 
