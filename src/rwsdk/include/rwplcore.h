@@ -145,6 +145,24 @@ enum RwEngineInitFlag
 };
 typedef enum RwEngineInitFlag RwEngineInitFlag;
 
+#define MAKECHUNKID(vendorID, chunkID) (((vendorID & 0xFFFFFF) << 8) | (chunkID & 0xFF))
+
+enum RwPluginVendor
+{
+    rwVENDORID_CORE = 0x0,
+    rwVENDORID_CRITERIONTK = 0x1,
+    rwVENDORID_REDLINERACER = 0x2,
+    rwVENDORID_CSLRD = 0x3,
+    rwVENDORID_CRITERIONINT = 0x4,
+    rwVENDORID_CRITERIONWORLD = 0x5,
+    rwVENDORID_BETA = 0x6,
+    rwVENDORID_CRITERIONRM = 0x7,
+    rwVENDORID_CRITERIONRWA = 0x8,
+    rwVENDORID_CRITERIONRWP = 0x9,
+    rwPLUGINVENDORFORCEENUMSIZEINT = RWFORCEENUMSIZEINT,
+};
+typedef enum RwPluginVendor RwPluginVendor;
+
 enum RwCorePluginID
 {
     rwID_NAOBJECT = 0x0,
@@ -969,6 +987,8 @@ struct RwPluginRegistry
 #define RwRenderStateGetMacro(_state, _value) (RWSRCGLOBAL(dOpenDevice).fpRenderStateGet(_state, _value))
 #define RwRenderStateSetMacro(_state, _value) (RWSRCGLOBAL(dOpenDevice).fpRenderStateSet(_state, _value))
 
+#define RwV2dAssignMacro(_target, _source) ( *(_target) = *(_source) )
+
 #define RwV3dAddMacro(o, a, b)            \
     MACRO_START                           \
     {                                     \
@@ -989,6 +1009,15 @@ struct RwPluginRegistry
 
 #define RwV3dDotProductMacro(a, b) \
     ((((( (((a)->x) * ((b)->x))) + ( (((a)->y) * ((b)->y))))) + ( (((a)->z) * ((b)->z)))))
+
+#define RwV3dNegateMacro(o, a)  \
+    MACRO_START                 \
+    {                           \
+        (o)->x = -(a)->x;       \
+        (o)->y = -(a)->y;       \
+        (o)->z = -(a)->z;       \
+    }                           \
+    MACRO_STOP
 
 #define RwV3dSubMacro(o, a, b)            \
     MACRO_START                           \
@@ -1053,8 +1082,27 @@ struct RwPluginRegistry
 
 #define rwsprintf RWSRCGLOBAL(stringFuncs).vecSprintf
 #define rwstrcmp RWSRCGLOBAL(stringFuncs).vecStrcmp
+#define rwstrcpy RWSRCGLOBAL(stringFuncs).vecStrcpy
 #define rwstricmp RWSRCGLOBAL(stringFuncs).vecStricmp
 #define rwstrlen RWSRCGLOBAL(stringFuncs).vecStrlen
+
+// GUESSED NAME
+#define rwstrdup_L(_result, _string, _line)                                                                                    \
+    MACRO_START                                                                                                                \
+    {                                                                                                                          \
+        _result = ((RwChar*)NULL);                                                                                             \
+        if (((RwChar*)NULL) != (_string))                                                                                      \
+        {                                                                                                                      \
+            _result = (RwChar*)RwMalloc_L((rwstrlen(_string) + 1) * sizeof(RwChar), rwID_STRING | rwMEMHINTDUR_EVENT, _line);  \
+            if (((RwChar*)NULL) != (_result))                                                                                  \
+            {                                                                                                                  \
+                rwstrcpy(_result, _string);                                                                                    \
+            }                                                                                                                  \
+        }                                                                                                                      \
+    }                                                                                                                          \
+    MACRO_STOP
+
+#define rwstrdup(_result, _string) rwstrdup_L(_result, _string, __LINE__)
 
 #define RwObjectGetType(o) (((const RwObject *)(o))->type)
 #define RwIm2DGetFarScreenZMacro() (RWSRCGLOBAL(dOpenDevice).zBufferFar)
@@ -1356,11 +1404,13 @@ RwV3d* RwMatrixGetUp(RwMatrix* matrix);
 void RwMatrixSetIdentity(RwMatrix* matrix);
 RwBool RwRenderStateGet(RwRenderState state, void* value);
 RwBool RwRenderStateSet(RwRenderState state, void* value);
+void RwV2dAssign(RwV2d* out, const RwV2d* ina);
 void RwV3dAdd(RwV3d* out, const RwV3d* ina, const RwV3d* inb);
 void RwV3dAssign(RwV3d* target, const RwV3d* source);
 void RwV3dCrossProduct(RwV3d* out, const RwV3d* ina, const RwV3d* inb);
 RwReal RwV3dDotProduct(const RwV3d* ina, const RwV3d* inb);
 void RwV3dIncrementScaled(RwV3d* out, const RwV3d* in, RwReal scalar);
+void RwV3dNegate(RwV3d* out, const RwV3d* in);
 void RwV3dScale(RwV3d* out, const RwV3d* in, RwReal scalar);
 void RwV3dSub(RwV3d* out, const RwV3d* ina, const RwV3d* inb);
 #endif
@@ -1387,11 +1437,13 @@ void RwV3dSub(RwV3d* out, const RwV3d* ina, const RwV3d* inb);
 #define RwMatrixSetIdentity(m) RwMatrixSetIdentityMacro(m)
 #define RwRenderStateGet(_state, _value) RwRenderStateGetMacro(_state, _value)
 #define RwRenderStateSet(_state, _value) RwRenderStateSetMacro(_state, _value)
+#define RwV2dAssign(o, a) RwV2dAssignMacro(o, a)
 #define RwV3dAdd(o, a, b) RwV3dAddMacro(o, a, b)
 #define RwV3dAssign(o, a) RwV3dAssignMacro(o, a)
 #define RwV3dCrossProduct(o, a, b) RwV3dCrossProductMacro(o, a, b)
 #define RwV3dDotProduct(a, b) RwV3dDotProductMacro(a, b)
 #define RwV3dIncrementScaled(o, a, s) RwV3dIncrementScaledMacro(o, a, s)
+#define RwV3dNegate(o, a) RwV3dNegateMacro(o, a)
 #define RwV3dScale(o, a, s) RwV3dScaleMacro(o, a, s)
 #define RwV3dSub(o, a, b) RwV3dSubMacro(o, a, b)
 #endif

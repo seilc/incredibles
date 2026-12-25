@@ -537,6 +537,7 @@ typedef RpMeshHeader* (*RpTriStripMeshCallBack)(RpBuildMesh* buildMesh, void* da
 #define RpLightGetTypeMacro(_light) ((RpLightType)rwObjectGetSubType((_light)))
 #define RpLightSetFlagsMacro(_light, _flags) ((rwObjectSetFlags((_light), (_flags))), (_light))
 #define RpLightSetFrameMacro(_light, _frame) (rwObjectHasFrameSetFrame((_light), (_frame)), (_light))
+#define RpMaterialAddRefMacro(_material) (((_material)->refCount++), (_material))
 #define RpMaterialGetColorMacro(_material) (&((_material)->color))
 
 #define RpMaterialSetColorMacro(_material, _color) \
@@ -554,6 +555,7 @@ typedef RpMeshHeader* (*RpTriStripMeshCallBack)(RpBuildMesh* buildMesh, void* da
 #define RpWorldGetNumMaterialsMacro(_world) ((_world)->matList.numMaterials)
 #define RpMaterialGetTextureMacro(_material) ((_material)->texture)
 #define RpMaterialGetPipelineMacro(_material, _pipeline) ( (*(_pipeline) = (_material)->pipeline), _material )
+#define RpMaterialSetPipelineMacro(_material, _pipeline) ( ((_material)->pipeline = _pipeline), _material )
 #define RpWorldSetFlagsMacro(_world, _flags) (((_world)->flags = (_flags)), (_world))
 #define RpWorldSetRenderOrderMacro(_world, _renderOrder) (((_world)->renderOrder = _renderOrder), (_world))
 
@@ -580,6 +582,10 @@ RwBool RpAtomicDestroy(RpAtomic* atomic);
 RwInt32 RpAtomicGetPluginOffset(RwUInt32 pluginID);
 RpWorld* RpAtomicGetWorld(const RpAtomic* atomic);
 const RwSphere* RpAtomicGetWorldBoundingSphere(RpAtomic* atomic);
+RwInt32 RpAtomicRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB, RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
+RwInt32 RpAtomicRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB, RwPluginDataChunkWriteCallBack writeCB, RwPluginDataChunkGetSizeCallBack getSizeCB);
+RwInt32 RpAtomicSetStreamAlwaysCallBack(RwUInt32 pluginID, RwPluginDataChunkAlwaysCallBack alwaysCB);
+RwInt32 RpAtomicSetStreamRightsCallBack(RwUInt32 pluginID, RwPluginDataChunkRightsCallBack rightsCB);
 RpAtomic* RpAtomicSetFrame(RpAtomic* atomic, RwFrame* frame);
 RpAtomic* RpAtomicSetGeometry(RpAtomic* atomic, RpGeometry* geometry, RwUInt32 flags);
 RwUInt32 RpAtomicStreamGetSize(RpAtomic* atomic);
@@ -596,6 +602,7 @@ RpClump* RpClumpForAllLights(RpClump* clump, RpLightCallBack callback, void* pDa
 RwInt32 RpClumpGetNumAtomics(RpClump* clump);
 RwInt32 RpClumpGetNumCameras(RpClump* clump);
 RwInt32 RpClumpGetNumLights(RpClump* clump);
+RwInt32 RpClumpRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB, RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
 RpClump* RpClumpRemoveAtomic(RpClump* clump, RpAtomic* atomic);
 RpClump* RpClumpRemoveCamera(RpClump* clump, RwCamera* camera);
 RpClump* RpClumpRemoveLight(RpClump* clump, RpLight* light);
@@ -609,6 +616,8 @@ RwBool RpGeometryDestroy(RpGeometry* geometry);
 RpGeometry* RpGeometryForAllMaterials(RpGeometry* geometry, RpMaterialCallBack fpCallBack, void* pData);
 const RpGeometry* RpGeometryForAllMeshes(const RpGeometry* geometry, RpMeshCallBack fpCallBack, void* pData);
 RpGeometry* RpGeometryLock(RpGeometry* geometry, RwInt32 lockMode);
+RwInt32 RpGeometryRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB, RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
+RwInt32 RpGeometryRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB, RwPluginDataChunkWriteCallBack writeCB, RwPluginDataChunkGetSizeCallBack getSizeCB);
 RwUInt32 RpGeometryStreamGetSize(const RpGeometry* geometry);
 RpGeometry* RpGeometryStreamRead(RwStream* stream);
 const RpGeometry* RpGeometryStreamWrite(const RpGeometry* geometry, RwStream* stream);
@@ -617,6 +626,7 @@ RpGeometry* RpGeometryUnlock(RpGeometry* geometry);
 RpLight* RpLightCreate(RwInt32 type);
 RwBool RpLightDestroy(RpLight* light);
 RwInt32 RpLightRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB, RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
+RwInt32 RpLightRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB, RwPluginDataChunkWriteCallBack writeCB, RwPluginDataChunkGetSizeCallBack getSizeCB);
 RpLight* RpLightSetColor(RpLight* light, const RwRGBAReal* color);
 RpLight* RpLightSetConeAngle(RpLight* light, RwReal angle);
 RpLight* RpLightSetRadius(RpLight* light, RwReal radius);
@@ -626,6 +636,8 @@ const RpLight* RpLightStreamWrite(const RpLight* light, RwStream* stream);
 RpMaterial* RpMaterialClone(RpMaterial* material);
 RpMaterial* RpMaterialCreate(void);
 RwBool RpMaterialDestroy(RpMaterial* material);
+RwInt32 RpMaterialRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB, RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
+RwInt32 RpMaterialRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB, RwPluginDataChunkWriteCallBack writeCB, RwPluginDataChunkGetSizeCallBack getSizeCB);
 RpMaterial* RpMaterialSetTexture(RpMaterial* material, RwTexture* texture);
 RwBool RpMeshGetTriStripMethod(RpTriStripMeshCallBack* callback, void** data);
 RwBool RpMeshSetTriStripMethod(RpTriStripMeshCallBack callback, void* data);
@@ -639,10 +651,15 @@ RpWorld* RpWorldForAllLights(RpWorld* world, RpLightCallBack fpCallBack, void* p
 RpWorld* RpWorldForAllWorldSectors(RpWorld* world, RpWorldSectorCallBack fpCallBack, void* pData);
 RpWorld* RpWorldLock(RpWorld* world);
 RwBool RpWorldPluginAttach(void);
+RwInt32 RpWorldRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB, RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
+RwInt32 RpWorldRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB, RwPluginDataChunkWriteCallBack writeCB, RwPluginDataChunkGetSizeCallBack getSizeCB);
 RpWorld* RpWorldRemoveCamera(RpWorld* world, RwCamera* camera);
 RpWorld* RpWorldRemoveClump(RpWorld* world, RpClump* clump);
 RpWorld* RpWorldRemoveLight(RpWorld* world, RpLight* light);
 RpWorld* RpWorldRender(RpWorld* world);
+RpWorld* RpWorldSectorGetWorld(const RpWorldSector* sector);
+RwInt32 RpWorldSectorRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB, RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
+RwInt32 RpWorldSectorRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB, RwPluginDataChunkWriteCallBack writeCB, RwPluginDataChunkGetSizeCallBack getSizeCB);
 RpWorldSector* RpWorldSectorRender(RpWorldSector* sector);
 RpWorld* RpWorldSetSectorRenderCallBack(RpWorld* world, RpWorldSectorCallBackRender fpCallBack);
 RpWorld* RpWorldStreamRead(RwStream* stream);
@@ -706,10 +723,12 @@ RwReal RpLightGetRadius(const RpLight* light);
 RpLightType RpLightGetType(const RpLight* light);
 RpLight* RpLightSetFlags(RpLight* light, RwUInt32 flags);
 RpLight* RpLightSetFrame(RpLight* light, RwFrame* frame);
+RpMaterial* RpMaterialAddRef(RpMaterial* material);
 const RwRGBA* RpMaterialGetColor(const RpMaterial* material);
 RpMaterial* RpMaterialGetPipeline(RpMaterial* material, RxPipeline** pipeline);
 RwTexture* RpMaterialGetTexture(const RpMaterial* material);
 RpMaterial* RpMaterialSetColor(RpMaterial* material, const RwRGBA* color);
+RpMaterial* RpMaterialSetPipeline(RpMaterial* material, RxPipeline* pipeline);
 RwV3d* RpMorphTargetGetVertexNormals(const RpMorphTarget* morphTarget);
 RwV3d* RpMorphTargetGetVertices(const RpMorphTarget* morphTarget);
 RpMorphTarget* RpMorphTargetSetBoundingSphere(RpMorphTarget* morphTarget, const RwSphere* boundingSphere);
@@ -762,10 +781,12 @@ RpWorld* RpWorldSetRenderOrder(RpWorld* world, RpWorldRenderOrder renderOrder);
 #define RpLightGetType(_light) RpLightGetTypeMacro(_light)
 #define RpLightSetFlags(_light, _flags) RpLightSetFlagsMacro(_light, _flags)
 #define RpLightSetFrame(_light, _frame) RpLightSetFrameMacro(_light, _frame)
+#define RpMaterialAddRef(_material) RpMaterialAddRefMacro(_material)
 #define RpMaterialGetColor(_material) RpMaterialGetColorMacro(_material)
 #define RpMaterialGetPipeline(_material, _pipeline) RpMaterialGetPipelineMacro(_material, _pipeline)
 #define RpMaterialGetTexture(_material) RpMaterialGetTextureMacro(_material)
 #define RpMaterialSetColor(_material, _color) RpMaterialSetColorMacro(_material, _color)
+#define RpMaterialSetPipeline(_material, _pipeline) RpMaterialSetPipelineMacro(_material, _pipeline)
 #define RpMorphTargetGetVertexNormals(_mt) RpMorphTargetGetVertexNormalsMacro(_mt)
 #define RpMorphTargetGetVertices(_mt) RpMorphTargetGetVerticesMacro(_mt)
 
