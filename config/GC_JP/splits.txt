@@ -3100,7 +3100,7 @@ rwsdk/plugin/skin2/gcn/skinmatfxgcn.c:
 rwsdk/plugin/skin2/gcn/skingcnm.c:
 	.text       start:0x80267E68 end:0x80268050
 
-rwsdk/plugin/userdata/release/rpusrdat.c:
+rwsdk/plugin/userdata/rpusrdat.c:
 	.text       start:0x80268050 end:0x802692A0
 	.sbss       start:0x803D1FA8 end:0x803D1FE8
 

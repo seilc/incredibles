@@ -1465,8 +1465,7 @@ config.libs = [
         "rpusrdat",
         cflags_rpusrdat,
         [
-            # Release seems to have an older version of rpusrdat for some reason.
-            Object(NonMatching, "rwsdk/plugin/userdata/release/rpusrdat.c"),
+            Object(Matching, "rwsdk/plugin/userdata/rpusrdat.c"),
         ],
     ),
     RenderWareLib(

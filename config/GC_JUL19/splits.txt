@@ -3686,7 +3686,7 @@ rwsdk/plugin/skin2/gcn/skingcnasm.c:
 rwsdk/plugin/skin2/gcn/skingcng.c:
 	.text       start:0x8028C868 end:0x8028C964
 
-rwsdk/plugin/userdata/release/rpusrdat.c:
+rwsdk/plugin/userdata/rpusrdat.c:
 	.text       start:0x8028C964 end:0x8028DBB4
 	.sbss       start:0x8042C1F8 end:0x8042C238
 
