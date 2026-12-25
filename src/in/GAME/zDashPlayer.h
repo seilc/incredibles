@@ -10,11 +10,6 @@
 struct zTimedSplashAsset;
 struct zSurfaceProps;
 
-namespace x
-{
-    struct NURBS;
-}
-
 namespace xRumble
 {
     struct effect;
@@ -188,12 +183,10 @@ namespace zDash
         bool init(RpAtomic* m)
         {
             model = m;
-            if (!m) {
+            if (!m)
                 return false;
-            }
-            if (!clone_uv(uv, uvsize, m)) {
+            if (!clone_uv(uv, uvsize, m))
                 return false;
-            }
             offset.assign(0.0f, 0.0f);
             offset_vel.assign(0.0f, 0.0f);
             return true;
@@ -202,13 +195,11 @@ namespace zDash
         bool clone_uv(RwTexCoords*& coords, S32& size, RpAtomic* m) const
         {
             RwTexCoords* src;
-            if (!get_uv(src, size, m)) {
+            if (!get_uv(src, size, m))
                 return false;
-            }
             coords = (RwTexCoords*)xMEMALLOC(size * sizeof(RwTexCoords), 0);
-            if (!coords) {
+            if (!coords)
                 return false;
-            }
             memcpy(coords, src, size * sizeof(RwTexCoords));
             return true;
         }
@@ -218,13 +209,11 @@ namespace zDash
             coords = NULL;
             size = 0;
             RpGeometry* geom = m->geometry;
-            if (!geom) {
+            if (!geom)
                 return false;
-            }
             size = geom->numVertices;
-            if (size <= 0) {
+            if (size <= 0)
                 return false;
-            }
             coords = geom->texCoords[0];
             return coords != NULL;
         }
@@ -302,25 +291,14 @@ namespace zDash
         void set(F32 fall_gravity, F32 fall_gravity_blend_time, F32 height);
     };
 
-// GUESSED NAME
-#define DASH_BEHAVIOR_CALLBACK(type, owner_type, method)                                          \
-    static U32 an##method(xAnimTransition* tran, xAnimSingle* anim, void* object)                 \
-    {                                                                                             \
-        owner_type* p = (owner_type*)object;                                                      \
-        if (p->get_current_behavior() == NULL) {                                                  \
-            return 0;                                                                             \
-        }                                                                                         \
-        return ((type*)p->get_current_behavior())->method(tran, anim);                            \
-    }
-
     class jump : public dash_move
     {
     public:
         dash_jump normal_jump;
 
         virtual const char* getName() { return "jump"; }
-        virtual bool system_event(xBase* from, xBase* to, U32 to_event, const F32* to_param,
-                                  xBase* to_param_widget, U32 to_param_widget_id);
+        virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
+                                  xBase* toParamWidget, U32 toParamWidgetID);
         virtual void enter_state(const behavior* prev_behavior);
         virtual void add_states(xAnimTable* table);
         virtual void add_transitions(xAnimTable* table);
@@ -331,7 +309,7 @@ namespace zDash
 #endif
         virtual bool runnable(F32 dt);
 
-        DASH_BEHAVIOR_CALLBACK(jump, player, landed)
+        BEHAVIOR_ANIM_CALLBACK(jump, player, landed)
 
         U32 landed(xAnimTransition* tran, xAnimSingle* anim);
     };
@@ -513,13 +491,7 @@ namespace zDash
         {
             FORWARD,
             BACKWARD
-        } direction;
-        enum
-        {
-            // GUESSED NAMES
-            CHECKPOINT_FORWARD,
-            CHECKPOINT_BACKWARD
-        } checkpoint_direction;
+        } direction, checkpoint_direction;
 
 #if IN_AUG05 || IN_AUG10
         timer(boost& b) : boost_state(b) {}
@@ -536,8 +508,8 @@ namespace zDash
         virtual void reset();
         virtual bool runnable(F32) { return true; }
         virtual bool exclusive() { return false; }
-        virtual bool system_event(xBase* from, xBase* to, U32 to_event, const F32* to_param,
-                                  xBase* to_param_widget, U32 to_param_widget_id);
+        virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
+                                  xBase* toParamWidget, U32 toParamWidgetID);
 
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         void set_checkpoint();
@@ -609,9 +581,9 @@ namespace zDash
         virtual bool runnable(F32 dt);
         virtual void register_collision(const SphereCollisionResults& scene_collide);
 
-        DASH_BEHAVIOR_CALLBACK(trip, player, death)
-        DASH_BEHAVIOR_CALLBACK(trip, player, recover)
-        DASH_BEHAVIOR_CALLBACK(trip, player, no_recover_cb)
+        BEHAVIOR_ANIM_CALLBACK(trip, player, death)
+        BEHAVIOR_ANIM_CALLBACK(trip, player, recover)
+        BEHAVIOR_ANIM_CALLBACK(trip, player, no_recover_cb)
 
         U32 death(xAnimTransition* tran, xAnimSingle* anim);
         U32 recover(xAnimTransition* tran, xAnimSingle* anim);
@@ -814,7 +786,6 @@ namespace zDash
         xBound bound;
 
         virtual const char* getName() { return "proximity"; }
-        virtual void update(F32 dt); // UNUSED
     };
 
     class car_check : public behavior_implementation<player>
@@ -846,8 +817,8 @@ namespace zDash
         xVec3 random_end_offset;
 
         virtual const char* getName() { return "chase_lasers"; }
-        virtual bool system_event(xBase* from, xBase* to, U32 to_event, const F32* to_param,
-                                  xBase* to_param_widget, U32 to_param_widget_id);
+        virtual bool system_event(xBase* from, xBase* to, U32 toEvent, const F32* toParam,
+                                  xBase* toParamWidget, U32 toParamWidgetID);
         virtual void update(F32 dt);
         virtual void setup();
         virtual void reset();
@@ -862,7 +833,6 @@ namespace zDash
     {
     public:
         bool active; // GUESSED NAME
-        F32 unk_14;
 
         virtual const char* getName() { return "cheat"; }
         virtual void enter_state(const behavior* prev_behavior);
