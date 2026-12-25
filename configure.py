@@ -1586,7 +1586,7 @@ config.libs = [
         cflags_rtskinsp,
         [
             Object(Matching, "rwsdk/tool/sknsplit/skinsplit.c"),
-            Object(NonMatching, "rwsdk/tool/sknsplit/rtskinsp.c"),
+            Object(Matching, "rwsdk/tool/sknsplit/rtskinsp.c"),
         ],
     ),
     RenderWareLib(
