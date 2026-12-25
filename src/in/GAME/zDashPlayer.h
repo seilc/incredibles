@@ -76,27 +76,22 @@ namespace zDash
         virtual bool IsDead() const;
         virtual void Exit();
         virtual bool Damage(const zCombatDamageInfo& damageInfo);
-#if !IN_JUL19
-        virtual S32* GetHeadBones();
-#endif
         virtual bool CanTakeDamage() const;
         virtual void SetCamera();
-#if !IN_JUL19
-        virtual void GiveHealth(S32 hitpoints, bool);
-        virtual bool NeedsHealth() const { return true; }
-#endif
         virtual const xVec3* GetFloorPosition() const { return &floor_position; }
-#if !IN_JUL19
-        virtual bool NeedsIncrediPower() const { return true; }
-        virtual void GiveIncrediPower(S16 amount, bool);
-#endif
         virtual bool FindShortestCollision(xSweptSphere& sws, U32& collisionFlags, S32 penby);
         virtual void FindStaticCollisions(const xSphere& sphere);
-        virtual bool CollisionResponse(const xVec3& current_dir, const SphereCollisionResults& scene_collide,
-                                       xVec3& response_dpos);
+        virtual bool CollisionResponse(const xVec3& current_dir, const SphereCollisionResults& scene_collide, xVec3& response_dpos);
         virtual void RegisterCollision(const SphereCollisionResults& scene_collide);
         virtual void add_states(xAnimTable* table);
         virtual void add_transitions(xAnimTable* table);
+#if !IN_JUL19
+        virtual bool NeedsHealth() const { return true; }
+        virtual bool NeedsIncrediPower() const { return true; }
+        virtual void GiveHealth(S32 hitpoints, bool);
+        virtual void GiveIncrediPower(S16 amount, bool);
+        virtual S32* GetHeadBones();
+#endif
 
         void reset_blur();
         void refresh_blur();
@@ -177,52 +172,6 @@ xVec3 calculate_normal(xVec3* vertex, xVec3* normal, const xVec3& point);
 
 namespace zDash
 {
-    class water_spray
-    {
-    public:
-        struct config
-        {
-            F32 min_life;
-            F32 max_life;
-            F32 min_size;
-            F32 radius;
-            F32 max_size;
-            F32 velocity;
-            F32 emit_rate;
-            F32 fade_start;
-            F32 gravity;
-            U8 r;
-            U8 g;
-            U8 b;
-            F32 glow;
-            F32 min_rot;
-            F32 max_rot;
-            F32 size_delta;
-            xVec3 start_velocity;
-        };
-
-        struct particle
-        {
-            xVec3 pos;
-            F32 size;
-            xVec3 vel;
-            F32 life;
-            F32 rot;
-            F32 rot_delta;
-            xMat4x3* mat;
-            config* cfg;
-        };
-
-        static void setup();
-        static void scene_setup();
-        static void emit(xVec3 position, xVec3 normal, F32& emit_remaining, F32 dt, xMat4x3* mat, config* cfg);
-        static S32 update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*);
-
-        static S32 system_id;
-        static bool need_setup;
-        static config default_config;
-    };
-
     struct uv_animated_model
     {
         RpAtomic* model;
@@ -302,17 +251,9 @@ namespace zDash
         }
     };
 
-    struct dust_particle
-    {
-        xVec3 pos;
-        F32 size;
-        xVec3 vel;
-        F32 rot;
-        F32 a;
-        F32 c;
-        F32 rot_change;
-        F32 vel_change;
-    };
+    class water;
+    class boost;
+    class friction_death;
 
     class dash_move : public behavior_implementation<player>
     {
@@ -335,34 +276,6 @@ namespace zDash
         xVec3 get_desired_direction(F32& controller_magnitude);
         void apply_gravity(F32 dt);
         void calculate_velocity(F32 dt);
-    };
-
-    class friction_effects : public behavior_implementation<player>
-    {
-    public:
-#if !IN_JUL19
-        bool enabled; // GUESSED NAME
-#endif
-        U8 flash_alpha;
-        F32 near_death_threshold;
-        F32 smoke_emit_remaining;
-        F32 ahead_smoke_emit;
-        xSndGroupHandle dash_too_hot_soundgroup;
-        xSndGroupHandle dash_cool_down_soundgroup;
-
-        virtual const char* getName() { return "friction_effects"; }
-#if !IN_JUL19
-        virtual void exit_state();
-#endif
-        virtual void update(F32 dt);
-        virtual void setup();
-        virtual void reset();
-        virtual bool exclusive() { return false; }
-        virtual bool runnable(F32 dt);
-
-#if !IN_JUL19
-        void disable() { enabled = false; }
-#endif
     };
 
     class dash_jump : public ::jump
@@ -417,6 +330,41 @@ namespace zDash
         U32 landed(xAnimTransition* tran, xAnimSingle* anim);
     };
 
+    struct dust_particle
+    {
+        xVec3 pos;
+        F32 size;
+        xVec3 vel;
+        F32 rot;
+        F32 a;
+        F32 c;
+        F32 rot_change;
+        F32 vel_change;
+    };
+
+    class dust : public behavior_implementation<player>
+    {
+    public:
+        dust_particle* particle;
+        const water& water_behavior;
+        RwTexture* texture;
+        xVec3 last_position;
+        F32 emit_remaining;
+
+        dust(const water& w) : water_behavior(w) {}
+
+        virtual const char* getName() { return "dust"; }
+        virtual void enter_state(const behavior* prev_behavior);
+        virtual void update(F32 dt);
+        virtual void setup();
+        virtual bool exclusive() { return false; }
+        virtual bool runnable(F32 dt);
+
+        void update_particles(F32 dt);
+        void emit_particles(F32 dt);
+        void add_particles_to_ptank();
+    };
+
     class run : public dash_move
     {
     public:
@@ -442,231 +390,77 @@ namespace zDash
         F32 get_target_y_lean();
     };
 
-    class sink : public behavior_implementation<player>
+    class water_spray
     {
     public:
-        bool sinking;
+        struct config
+        {
+            F32 min_life;
+            F32 max_life;
+            F32 min_size;
+            F32 radius;
+            F32 max_size;
+            F32 velocity;
+            F32 emit_rate;
+            F32 fade_start;
+            F32 gravity;
+            U8 r;
+            U8 g;
+            U8 b;
+            F32 glow;
+            F32 min_rot;
+            F32 max_rot;
+            F32 size_delta;
+            xVec3 start_velocity;
+        };
 
-        virtual const char* getName() { return "sink"; }
-        virtual void enter_state(const behavior* prev_behavior);
-        virtual void add_states(xAnimTable* table);
-        virtual void update(F32 dt);
-        virtual void setup();
-        virtual void reset();
-        virtual bool runnable(F32 dt);
+        struct particle
+        {
+            xVec3 pos;
+            F32 size;
+            xVec3 vel;
+            F32 life;
+            F32 rot;
+            F32 rot_delta;
+            xMat4x3* mat;
+            config* cfg;
+        };
 
-        void start();
+        static void setup();
+        static void scene_setup();
+        static void emit(xVec3 position, xVec3 normal, F32& emit_remaining, F32 dt, xMat4x3* mat, config* cfg);
+        static S32 update(U8* mem, S32 count, ptank_pool& pool_, F32 dt, void*);
+
+        static S32 system_id;
+        static bool need_setup;
+        static config default_config;
     };
 
-    class water : public dash_move
+    class friction_effects : public behavior_implementation<player>
     {
     public:
-        bool in_water;
-        xBound bound;
-        sink& sink_behavior;
-        F32 distance;
-        F32 residual_cool_time;
-        xEnt* last_entity;
 #if !IN_JUL19
-        // GUESSED NAMES, except water_run_soundgroup, water_run_sound
-        xModelInstance* feet_model;
-        xModelInstance* hand_model;
-        uv_animated_model feet_uv;
-        uv_animated_model hand_uv;
-        xSndGroupHandle water_run_soundgroup;
-        iSndHandle water_run_sound;
-        F32 unk_BC;
-        F32 unk_C0;
+        bool enabled; // GUESSED NAME
 #endif
+        U8 flash_alpha;
+        F32 near_death_threshold;
+        F32 smoke_emit_remaining;
+        F32 ahead_smoke_emit;
+        xSndGroupHandle dash_too_hot_soundgroup;
+        xSndGroupHandle dash_cool_down_soundgroup;
 
-        water(sink& s) : sink_behavior(s) {}
-
-        virtual const char* getName() { return "water"; }
-        virtual void enter_state(const behavior* prev_behavior);
-        virtual void add_states(xAnimTable* table);
+        virtual const char* getName() { return "friction_effects"; }
 #if !IN_JUL19
         virtual void exit_state();
 #endif
-        virtual void update(F32 dt);
-        virtual void setup();
-#if !IN_JUL19
-        virtual void exit();
-#endif
-        virtual void reset();
-#if !IN_JUL19
-        virtual void render();
-#endif
-        virtual bool runnable(F32 dt);
-
-        bool check_for_water(xEnt* ent, zSurfaceProps* props);
-        bool operator()(xEnt& ent);
-        bool active() const;
-    };
-
-    class trip : public dash_move
-    {
-    public:
-        bool tripping;
-        S32 button_count;
-        F32 time;
-        F32 speed;
-        F32 slow;
-        F32 time_ignore_button;
-
-        virtual const char* getName() { return "trip"; }
-        virtual void enter_state(const behavior* prev_behavior);
-        virtual void add_states(xAnimTable* table);
-        virtual void add_transitions(xAnimTable* table);
-        virtual void update(F32 dt);
-        virtual void setup();
-        virtual void reset();
-        virtual bool runnable(F32 dt);
-        virtual void register_collision(const SphereCollisionResults& scene_collide);
-
-        DASH_BEHAVIOR_CALLBACK(trip, player, death)
-        DASH_BEHAVIOR_CALLBACK(trip, player, recover)
-        DASH_BEHAVIOR_CALLBACK(trip, player, no_recover_cb)
-
-        U32 death(xAnimTransition* tran, xAnimSingle* anim);
-        U32 recover(xAnimTransition* tran, xAnimSingle* anim);
-        U32 no_recover_cb(xAnimTransition* tran, xAnimSingle* anim);
-    };
-
-#if IN_JUL19
-    class fall : public behavior_implementation<player>
-#else
-    class fall : public dash_move
-#endif
-    {
-    public:
-        virtual const char* getName() { return "fall"; }
-        virtual void enter_state(const behavior* prev_behavior);
-        virtual void add_states(xAnimTable* table);
-#if !IN_JUL19
-        virtual void update(F32 dt);
-#endif
-        virtual bool runnable(F32 dt);
-        virtual bool collision_response(const xVec3& current_dir, const SphereCollisionResults& scene_collide,
-                                        xVec3& response_dpos, bool collide_on);
-    };
-
-    class wall_hit : public dash_move
-    {
-    public:
-        bool hit;
-        bool last_collision_trip;
-#if !IN_JUL19
-        bool object_collision; // GUESSED NAME
-        F32 splash_time;
-        S32 dash_splash;
-        xSndGroupHandle splash_soundgroup;
-#endif
-        xSndGroupHandle dash_impact_soundgroup;
-        F32 speed;
-        F32 slow;
-        xVec3 impact_point;
-        xVec3 impact_normal;
-        F32 dust_emit_time;
-        F32 time;
-        F32 dust_emit_remaining;
-#if !IN_JUL19
-        F32 damage_wait_time;
-#endif
-        xVec3 last_position;
-        xRumble::effect* rumble_effect;
-        const water& water_state;
-
-        wall_hit(const water& w) : water_state(w) {}
-
-        virtual const char* getName() { return "wall_hit"; }
-        virtual bool damage(zCombatDamageInfo& damageInfo);
-        virtual void enter_state(const behavior* prev_behavior);
-        virtual void add_states(xAnimTable* table);
-#if !IN_JUL19
-        virtual void exit_state();
-#endif
-        virtual void update(F32 dt);
-        virtual void setup();
-        virtual void reset();
-        virtual bool runnable(F32 dt);
-        virtual void register_collision(const SphereCollisionResults& scene_collide);
-    };
-
-    class loop : public run
-    {
-    public:
-        bool right_loop;
-
-        virtual const char* getName() { return "loop"; }
-        virtual void enter_state(const behavior* prev_behavior);
-        virtual void add_states(xAnimTable* table);
-        virtual void add_transitions(xAnimTable* table);
-        virtual void exit_state();
-        virtual void update(F32 dt);
-        virtual bool runnable(F32 dt);
-        virtual void adjust_desired_direction(xVec3& desired_direction, F32 dt);
-    };
-
-    class boost : public behavior_implementation<player>
-    {
-    public:
-        F32 WARP_INTENSITY;
-        F32 WARP_DURATION;
-        F32 WARP_RADIUS;
-        F32 BOOST_SPEED;
-        F32 BOOST_FRICTION_RATE;
-        F32 BOOST_FRICTION_CONSTANT;
-        F32 BOOST_LEVEL_TIME;
-        F32 BOOST_START_SPEED;
-        F32 BOOST_WAIT_TIME;
-        F32 boost_blur;
-        F32 fire_emit_remaining;
-        bool playing_loop_sound;
-        iSndHandle start_sound;
-        iSndHandle loop_sound;
-        iSndHandle end_sound;
-        xSndGroupHandle boost_start_soundgroup;
-        xSndGroupHandle boost_loop_soundgroup;
-        xSndGroupHandle boost_end_soundgroup;
-        const water& water_state;
-        const run& run_state;
-        F32 time;
-        F32 wait_time;
-
-        boost(const water& w, const run& r) : water_state(w), run_state(r) {}
-
-        virtual const char* getName() { return "boost"; }
-        virtual void enter_state(const behavior* prev_behavior);
-        virtual void exit_state();
-        virtual void update(F32 dt);
         virtual void setup();
         virtual void reset();
         virtual bool exclusive() { return false; }
         virtual bool runnable(F32 dt);
-    };
-
-    class friction_death : public dash_move
-    {
-    public:
-#if !IN_JUL19
-        bool out_of_time; // GUESSED NAME
-#endif
-        F32 speed;
-        F32 slow;
-
-        virtual const char* getName() { return "friction_death"; }
-        virtual void enter_state(const behavior* prev_behavior);
-        virtual void add_states(xAnimTable* table);
         virtual void update(F32 dt);
-#if !IN_JUL19
-        virtual void setup();
-        virtual void reset();
-#endif
-        virtual bool runnable(F32 dt);
 
 #if !IN_JUL19
-        F32 start_fade_time();
-        void set_out_of_time() { out_of_time = true; }
+        void disable() { enabled = false; }
 #endif
     };
 
@@ -725,18 +519,284 @@ namespace zDash
 #endif
 
         virtual const char* getName() { return "timer"; }
-        virtual bool system_event(xBase* from, xBase* to, U32 to_event, const F32* to_param,
-                                  xBase* to_param_widget, U32 to_param_widget_id);
         virtual void update(F32 dt);
         virtual void setup();
         virtual void reset();
         virtual bool runnable(F32) { return true; }
         virtual bool exclusive() { return false; }
+        virtual bool system_event(xBase* from, xBase* to, U32 to_event, const F32* to_param,
+                                  xBase* to_param_widget, U32 to_param_widget_id);
 
 #if !IN_JUL19
         void set_checkpoint();
 #endif
         void set_offset(zHud::DashMeter::eDashMeterLayer layer, F32 offset);
+    };
+
+    class wall_hit : public dash_move
+    {
+    public:
+        bool hit;
+        bool last_collision_trip;
+#if !IN_JUL19
+        bool object_collision; // GUESSED NAME
+        F32 splash_time;
+        S32 dash_splash;
+        xSndGroupHandle splash_soundgroup;
+#endif
+        xSndGroupHandle dash_impact_soundgroup;
+        F32 speed;
+        F32 slow;
+        xVec3 impact_point;
+        xVec3 impact_normal;
+        F32 dust_emit_time;
+        F32 time;
+        F32 dust_emit_remaining;
+#if !IN_JUL19
+        F32 damage_wait_time;
+#endif
+        xVec3 last_position;
+        xRumble::effect* rumble_effect;
+        const water& water_state;
+
+        wall_hit(const water& w) : water_state(w) {}
+
+        virtual const char* getName() { return "wall_hit"; }
+        virtual bool damage(zCombatDamageInfo& damageInfo);
+        virtual void enter_state(const behavior* prev_behavior);
+        virtual void add_states(xAnimTable* table);
+#if !IN_JUL19
+        virtual void exit_state();
+#endif
+        virtual void update(F32 dt);
+        virtual void setup();
+        virtual void reset();
+        virtual bool runnable(F32 dt);
+        virtual void register_collision(const SphereCollisionResults& scene_collide);
+    };
+
+    class trip : public dash_move
+    {
+    public:
+        bool tripping;
+        S32 button_count;
+        F32 time;
+        F32 speed;
+        F32 slow;
+        F32 time_ignore_button;
+
+        virtual const char* getName() { return "trip"; }
+        virtual void enter_state(const behavior* prev_behavior);
+        virtual void add_states(xAnimTable* table);
+        virtual void add_transitions(xAnimTable* table);
+        virtual void update(F32 dt);
+        virtual void setup();
+        virtual void reset();
+        virtual bool runnable(F32 dt);
+        virtual void register_collision(const SphereCollisionResults& scene_collide);
+
+        DASH_BEHAVIOR_CALLBACK(trip, player, death)
+        DASH_BEHAVIOR_CALLBACK(trip, player, recover)
+        DASH_BEHAVIOR_CALLBACK(trip, player, no_recover_cb)
+
+        U32 death(xAnimTransition* tran, xAnimSingle* anim);
+        U32 recover(xAnimTransition* tran, xAnimSingle* anim);
+        U32 no_recover_cb(xAnimTransition* tran, xAnimSingle* anim);
+    };
+
+    class friction_death : public dash_move
+    {
+    public:
+#if !IN_JUL19
+        bool out_of_time; // GUESSED NAME
+#endif
+        F32 speed;
+        F32 slow;
+
+        virtual const char* getName() { return "friction_death"; }
+        virtual void enter_state(const behavior* prev_behavior);
+        virtual void add_states(xAnimTable* table);
+        virtual void update(F32 dt);
+#if !IN_JUL19
+        virtual void setup();
+        virtual void reset();
+#endif
+        virtual bool runnable(F32 dt);
+
+#if !IN_JUL19
+        F32 start_fade_time();
+        void set_out_of_time() { out_of_time = true; }
+#endif
+    };
+
+#if IN_JUL19
+    class fall : public behavior_implementation<player>
+#else
+    class fall : public dash_move
+#endif
+    {
+    public:
+        virtual const char* getName() { return "fall"; }
+        virtual void enter_state(const behavior* prev_behavior);
+        virtual void add_states(xAnimTable* table);
+#if !IN_JUL19
+        virtual void update(F32 dt);
+#endif
+        virtual bool runnable(F32 dt);
+        virtual bool collision_response(const xVec3& current_dir, const SphereCollisionResults& scene_collide,
+                                        xVec3& response_dpos, bool collide_on);
+    };
+
+    class loop : public run
+    {
+    public:
+        bool right_loop;
+
+        virtual const char* getName() { return "loop"; }
+        virtual void enter_state(const behavior* prev_behavior);
+        virtual void add_states(xAnimTable* table);
+        virtual void add_transitions(xAnimTable* table);
+        virtual void exit_state();
+        virtual void update(F32 dt);
+        virtual bool runnable(F32 dt);
+        virtual void adjust_desired_direction(xVec3& desired_direction, F32 dt);
+    };
+
+    class boost : public behavior_implementation<player>
+    {
+    public:
+        F32 WARP_INTENSITY;
+        F32 WARP_DURATION;
+        F32 WARP_RADIUS;
+        F32 BOOST_SPEED;
+        F32 BOOST_FRICTION_RATE;
+        F32 BOOST_FRICTION_CONSTANT;
+        F32 BOOST_LEVEL_TIME;
+        F32 BOOST_START_SPEED;
+        F32 BOOST_WAIT_TIME;
+        F32 boost_blur;
+        F32 fire_emit_remaining;
+        bool playing_loop_sound;
+        iSndHandle start_sound;
+        iSndHandle loop_sound;
+        iSndHandle end_sound;
+        xSndGroupHandle boost_start_soundgroup;
+        xSndGroupHandle boost_loop_soundgroup;
+        xSndGroupHandle boost_end_soundgroup;
+        const water& water_state;
+        const run& run_state;
+        F32 time;
+        F32 wait_time;
+
+        boost(const water& w, const run& r) : water_state(w), run_state(r) {}
+
+        virtual const char* getName() { return "boost"; }
+        virtual void enter_state(const behavior* prev_behavior);
+        virtual void exit_state();
+        virtual void update(F32 dt);
+        virtual void setup();
+        virtual void reset();
+        virtual bool exclusive() { return false; }
+        virtual bool runnable(F32 dt);
+    };
+
+    class sink : public behavior_implementation<player>
+    {
+    public:
+        bool sinking;
+
+        virtual const char* getName() { return "sink"; }
+        virtual void enter_state(const behavior* prev_behavior);
+        virtual void add_states(xAnimTable* table);
+        virtual void update(F32 dt);
+        virtual void setup();
+        virtual void reset();
+        virtual bool runnable(F32 dt);
+
+        void start();
+    };
+
+    class airborne : public dash_move
+    {
+    public:
+        virtual const char* getName() { return "airborne"; }
+        virtual void enter_state(const behavior* prev_behavior);
+        virtual void add_states(xAnimTable* table);
+        virtual void update(F32 dt);
+        virtual bool runnable(F32 dt);
+    };
+
+    class incredimeter_hud : public behavior_implementation<player>
+    {
+    public:
+        static bool should_flash_static(void* context, zHud::TextureFlasher* pFlasher);
+
+        virtual const char* getName() { return "incredimeter"; }
+        virtual void update(F32 dt);
+        virtual void setup();
+        virtual bool exclusive() { return false; }
+        virtual bool runnable(F32) { return true; }
+
+        bool should_flash(zHud::TextureFlasher* pFlasher);
+
+#if !IN_JUL19
+        xSndGroupHandle flash_sound_loop;
+        iSndHandle flash_sound_loop_handle;
+#endif
+    };
+
+    class water : public dash_move
+    {
+    public:
+        bool in_water;
+        xBound bound;
+        sink& sink_behavior;
+        F32 distance;
+        F32 residual_cool_time;
+        xEnt* last_entity;
+#if !IN_JUL19
+        // GUESSED NAMES, except water_run_soundgroup, water_run_sound
+        xModelInstance* feet_model;
+        xModelInstance* hand_model;
+        uv_animated_model feet_uv;
+        uv_animated_model hand_uv;
+        xSndGroupHandle water_run_soundgroup;
+        iSndHandle water_run_sound;
+        F32 unk_BC;
+        F32 unk_C0;
+#endif
+
+        water(sink& s) : sink_behavior(s) {}
+
+        virtual const char* getName() { return "water"; }
+        virtual void enter_state(const behavior* prev_behavior);
+        virtual void add_states(xAnimTable* table);
+#if !IN_JUL19
+        virtual void exit_state();
+#endif
+        virtual void update(F32 dt);
+        virtual void setup();
+#if !IN_JUL19
+        virtual void exit();
+#endif
+        virtual void reset();
+#if !IN_JUL19
+        virtual void render();
+#endif
+        virtual bool runnable(F32 dt);
+
+        bool check_for_water(xEnt* ent, zSurfaceProps* props);
+        bool operator()(xEnt& ent);
+        bool active() const;
+    };
+
+    class proximity : public behavior_implementation<player>
+    {
+    public:
+        xBound bound;
+
+        virtual const char* getName() { return "proximity"; }
+        virtual void update(F32 dt); // UNUSED
     };
 
     class car_check : public behavior_implementation<player>
@@ -750,67 +810,6 @@ namespace zDash
         virtual bool exclusive() { return false; }
 
         bool operator()(xEnt& ent);
-    };
-
-    class proximity : public behavior_implementation<player>
-    {
-    public:
-        xBound bound;
-
-        virtual const char* getName() { return "proximity"; }
-        virtual void update(F32 dt); // UNUSED
-    };
-
-    class incredimeter_hud : public behavior_implementation<player>
-    {
-    public:
-#if !IN_JUL19
-        xSndGroupHandle flash_sound_loop;
-        iSndHandle flash_sound_loop_handle;
-#endif
-
-        static bool should_flash_static(void* context, zHud::TextureFlasher* pFlasher);
-
-        virtual const char* getName() { return "incredimeter"; }
-        virtual void update(F32 dt);
-        virtual void setup();
-        virtual bool exclusive() { return false; }
-        virtual bool runnable(F32) { return true; }
-
-        bool should_flash(zHud::TextureFlasher* pFlasher);
-    };
-
-    class airborne : public dash_move
-    {
-    public:
-        virtual const char* getName() { return "airborne"; }
-        virtual void enter_state(const behavior* prev_behavior);
-        virtual void add_states(xAnimTable* table);
-        virtual void update(F32 dt);
-        virtual bool runnable(F32 dt);
-    };
-
-    class dust : public behavior_implementation<player>
-    {
-    public:
-        dust_particle* particle;
-        const water& water_behavior;
-        RwTexture* texture;
-        xVec3 last_position;
-        F32 emit_remaining;
-
-        dust(const water& w) : water_behavior(w) {}
-
-        virtual const char* getName() { return "dust"; }
-        virtual void enter_state(const behavior* prev_behavior);
-        virtual void update(F32 dt);
-        virtual void setup();
-        virtual bool exclusive() { return false; }
-        virtual bool runnable(F32 dt);
-
-        void update_particles(F32 dt);
-        void emit_particles(F32 dt);
-        void add_particles_to_ptank();
     };
 
     class chase_lasers : public behavior_implementation<player>
