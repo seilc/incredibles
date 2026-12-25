@@ -156,6 +156,16 @@ struct RpPTankAtomicExtPrv
     RpPTankData publicData;
 };
 
+#define RPPTANKSIZEPOSITION 0
+#define RPPTANKSIZEMATRIX 1
+#define RPPTANKSIZENORMAL 2
+#define RPPTANKSIZESIZE 3
+#define RPPTANKSIZECOLOR 4
+#define RPPTANKSIZEVTXCOLOR 5
+#define RPPTANKSIZE2DROTATE 6
+#define RPPTANKSIZEVTX2TEXCOORDS 7
+#define RPPTANKSIZEVTX4TEXCOORDS 8
+
 #define RPATOMICPTANKPLUGINDATA(atomic) \
     (*RWPLUGINOFFSET(RpPTankAtomicExtPrv *, (atomic), _rpPTankAtomicDataOffset))
 
@@ -209,18 +219,41 @@ extern "C" {
 
 extern RwInt32 _rpPTankAtomicDataOffset;
 
+RwBool RpAtomicIsPTank(RpAtomic* atomic);
 RpAtomic* RpPTankAtomicCreate(RwInt32 maxParticleNum, RwUInt32 dataFlags, RwUInt32 platFlags);
 void RpPTankAtomicDestroy(RpAtomic* ptank);
+const RpPTankFormatDescriptor* RpPTankAtomicGetDataFormat(RpAtomic* atomic);
 RwBool RpPTankAtomicLock(RpAtomic* atomic, RpPTankLockStruct* dst, RwUInt32 dataFlags, RpPTankLockFlags lockFlag);
+RpAtomic* RpPTankAtomicSetMaterial(RpAtomic* atomic, RpMaterial* material);
 RpAtomic* RpPTankAtomicUnlock(RpAtomic* atomic);
 RwBool RpPTankPluginAttach(void);
+RpAtomic* _rpPTankAtomicCreateCustom(RwInt32 maxParticleNum, RwUInt32 dataFlags, RwUInt32 platFlags, RpPTankCallBacks* callbacks);
 
 #if (defined(RWDEBUG) || defined(RWSUPPRESSINLINE))
 RwInt32 RpPTankAtomicGetActiveParticlesCount(RpAtomic* atomic);
+void RpPTankAtomicGetBlendModes(RpAtomic* atomic, RwBlendFunction* srcBlendMode, RwBlendFunction* dstBlendMode);
+const RwV2d* RpPTankAtomicGetConstantCenter(RpAtomic* atomic);
+const RwRGBA* RpPTankAtomicGetConstantColor(RpAtomic* atomic);
+const RwMatrix* RpPTankAtomicGetConstantMatrix(RpAtomic* atomic);
+RwReal RpPTankAtomicGetConstantRotate(RpAtomic* atomic);
+const RwV2d* RpPTankAtomicGetConstantSize(RpAtomic* atomic);
+const RwTexCoords* RpPTankAtomicGetConstantVtx2TexCoords(RpAtomic* atomic);
+const RwTexCoords* RpPTankAtomicGetConstantVtx4TexCoords(RpAtomic* atomic);
+const RwRGBA* RpPTankAtomicGetConstantVtxColor(RpAtomic* atomic);
+RpMaterial* RpPTankAtomicGetMaterial(RpAtomic* atomic);
+RwInt32 RpPTankAtomicGetMaximumParticlesCount(RpAtomic* atomic);
 RwTexture* RpPTankAtomicGetTexture(RpAtomic* atomic);
+RwBool RpPTankAtomicGetVertexAlpha(RpAtomic* atomic);
 void RpPTankAtomicSetActiveParticlesCount(RpAtomic* atomic, RwInt32 count);
 void RpPTankAtomicSetBlendModes(RpAtomic* atomic, RwBlendFunction srcBlendMode, RwBlendFunction dstBlendMode);
+void RpPTankAtomicSetConstantCenter(RpAtomic* atomic, RwV2d* center);
+void RpPTankAtomicSetConstantColor(RpAtomic* atomic, RwRGBA* color);
+void RpPTankAtomicSetConstantMatrix(RpAtomic* atomic, RwMatrix* matrix);
+void RpPTankAtomicSetConstantRotate(RpAtomic* atomic, RwReal rotate);
+void RpPTankAtomicSetConstantSize(RpAtomic* atomic, RwV2d* size);
 void RpPTankAtomicSetConstantVtx2TexCoords(RpAtomic* atomic, RwTexCoords* UVs);
+void RpPTankAtomicSetConstantVtx4TexCoords(RpAtomic* atomic, RwTexCoords* UVs);
+void RpPTankAtomicSetConstantVtxColor(RpAtomic* atomic, RwRGBA* color);
 void RpPTankAtomicSetTexture(RpAtomic* atomic, RwTexture* texture);
 void RpPTankAtomicSetVertexAlpha(RpAtomic* atomic, RwBool vtxAlphaState);
 #endif
