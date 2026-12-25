@@ -1509,7 +1509,7 @@ config.libs = [
         "rtanim",
         cflags_rtanim,
         [
-            Object(NonMatching, "rwsdk/tool/anim/rtanim.c"),
+            Object(Matching, "rwsdk/tool/anim/rtanim.c"),
         ],
     ),
     RenderWareLib(
