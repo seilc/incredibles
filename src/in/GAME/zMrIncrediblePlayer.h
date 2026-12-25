@@ -76,12 +76,15 @@ struct zMrIncrediblePlayer : zCommonPlayer
     ANIM_CALLBACK(zMrIncrediblePlayer, NoSlideCheck)
 #endif
     ANIM_CALLBACK(zMrIncrediblePlayer, MrIJumpCombatCheck)
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     ANIM_CALLBACK(zMrIncrediblePlayer, MrICrouchJumpCombatCheck)
+#endif
     ANIM_CALLBACK(zMrIncrediblePlayer, MrICrouchCombatCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchFrontCombatCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchLeftCombatCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchBackCombatCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchRightCombatCheck)
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     ANIM_CALLBACK(zMrIncrediblePlayer, MrIJumpCarryCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, MrICrouchJumpCarryCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, MrICrouchCarryCheck)
@@ -89,6 +92,7 @@ struct zMrIncrediblePlayer : zCommonPlayer
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchLeftCarryCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchBackCarryCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchRightCarryCheck)
+#endif
 
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDownCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchUpCheck)
@@ -97,11 +101,15 @@ struct zMrIncrediblePlayer : zCommonPlayer
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchRunEnemyCheck)
     ANIM_STATE_CALLBACK(zMrIncrediblePlayer, CrouchRunCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchJumpCheck)
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchJumpFromAttackCheck)
+#endif
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchJumpCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchLandCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, ZipBuddyCheck)
+#if !IN_JUL19
     ANIM_CALLBACK(zMrIncrediblePlayer, ZipBuddyHitCB)
+#endif
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDodgeFrontCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDodgeLeftCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, CrouchDodgeBackCheck)
@@ -137,9 +145,11 @@ struct zMrIncrediblePlayer : zCommonPlayer
     ANIM_CALLBACK(zMrIncrediblePlayer, HandHurtCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, CarryDropCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, CarryDeathCB)
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     ANIM_CALLBACK(zMrIncrediblePlayer, CarriedObjectDestroyed)
     ANIM_CALLBACK(zMrIncrediblePlayer, CarryHitAnyCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, CarryHitRunCheck)
+#endif
     ANIM_CALLBACK(zMrIncrediblePlayer, GrabKillWalkNormalCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, GrabKillWalkEnemyCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, GrabKillRunNormalCheck)
@@ -147,27 +157,31 @@ struct zMrIncrediblePlayer : zCommonPlayer
     ANIM_CALLBACK(zMrIncrediblePlayer, GrabKillIdleNormalCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, GrabKillIdleEnemyCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, GrabKillCB)
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     ANIM_CALLBACK(zMrIncrediblePlayer, GrabDestroyCB)
     ANIM_BEFORE_ENTER(zMrIncrediblePlayer, GrabBeforeEnter)
+#else
     ANIM_BEFORE_ENTER(zMrIncrediblePlayer, GrabCarryBeforeEnter)
+#endif
     ANIM_CALLBACK(zMrIncrediblePlayer, GrabUnconsciousCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, GrabUnconsciousCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, GroundTossCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, GroundTossEndCB)
+#if !IN_JUL19
     ANIM_CALLBACK(zMrIncrediblePlayer, LedgeUpCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, LedgeThrowCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, LedgeThrowGrabCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, LedgeDownCheck)
-#if !IN_JUL19
     ANIM_CALLBACK(zMrIncrediblePlayer, LedgeGrabCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, LedgeGrabCB)
-#endif
     ANIM_CALLBACK(zMrIncrediblePlayer, LedgeThrowCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, LedgeGrabUpCB)
-#if !IN_JUL19
     ANIM_CALLBACK(zMrIncrediblePlayer, LedgeFinishCB)
 #endif
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     ANIM_CALLBACK(zMrIncrediblePlayer, LedgeDownFinishCB)
+#endif
+#if !IN_JUL19
     ANIM_CALLBACK(zMrIncrediblePlayer, LedgeLeftCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, LedgeRightCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, LedgeLeftCB)
@@ -180,6 +194,7 @@ struct zMrIncrediblePlayer : zCommonPlayer
     ANIM_CALLBACK(zMrIncrediblePlayer, LedgeThrowDoneCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, LedgeJumpUpCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, LedgeDownCB)
+#endif
 
     ANIM_BEFORE_ENTER(zMrIncrediblePlayer, ChargeBefore)
     ANIM_STATE_CALLBACK(zMrIncrediblePlayer, ChargeStandCB)
@@ -188,7 +203,7 @@ struct zMrIncrediblePlayer : zCommonPlayer
     ANIM_CALLBACK(zMrIncrediblePlayer, StartSlamEffectCB)
     ANIM_BEFORE_ENTER(zMrIncrediblePlayer, SlamFallBefore)
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     ANIM_CALLBACK(zMrIncrediblePlayer, SwimEnterCB)
 #endif
     ANIM_CALLBACK(zMrIncrediblePlayer, SwimFallEnterCB)
@@ -196,7 +211,9 @@ struct zMrIncrediblePlayer : zCommonPlayer
     ANIM_CALLBACK(zMrIncrediblePlayer, SwimReachCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, SwimPullCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, SwimPullDoneCB)
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     ANIM_CALLBACK(zMrIncrediblePlayer, SwimGrabDestroyCB)
+#endif
 
     static void anZipLineMatrixManipulator(xAnimPlay* play, xQuat* quat, xVec3* tran, S32 boneCount) { ((zMrIncrediblePlayer*)play->Object)->ZipLineMatrixManipulator(play, quat, tran, boneCount); }
     ANIM_CALLBACK(zMrIncrediblePlayer, ZipLineGrabCheck)
@@ -204,13 +221,21 @@ struct zMrIncrediblePlayer : zCommonPlayer
     ANIM_CALLBACK(zMrIncrediblePlayer, ZipLineHitDoneCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, ZipLineExitFlipCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, ZipLineExitDropCheck)
+#if !IN_JUL19
     ANIM_CALLBACK(zMrIncrediblePlayer, ZipLineLaunchCheck)
+#endif
     ANIM_CALLBACK(zMrIncrediblePlayer, ZipSwitchLeft)
+#if !IN_JUL19
     ANIM_CALLBACK(zMrIncrediblePlayer, ZipSwitchLeftCB)
+#endif
     ANIM_CALLBACK(zMrIncrediblePlayer, ZipSwitchRight)
+#if !IN_JUL19
     ANIM_CALLBACK(zMrIncrediblePlayer, ZipSwitchRightCB)
+#endif
     ANIM_CALLBACK(zMrIncrediblePlayer, ZipSwitchLand)
+#if !IN_JUL19
     ANIM_CALLBACK(zMrIncrediblePlayer, ZipSwitchLandedCB)
+#endif
     ANIM_CALLBACK(zMrIncrediblePlayer, ZipDeathCheck)
 #if IN_JUL19
     ANIM_CALLBACK(zMrIncrediblePlayer, ZipDeathPauseCheck)
@@ -225,7 +250,9 @@ struct zMrIncrediblePlayer : zCommonPlayer
 
     ANIM_BEFORE_ENTER(zMrIncrediblePlayer, BulletTimeBefore)
 
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     ANIM_CALLBACK(zMrIncrediblePlayer, ActionIsNullCheck)
+#endif
     ANIM_CALLBACK(zMrIncrediblePlayer, ActionTurnGrabCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, ActionTurnReadyCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, ActionTurnIdleCheck)
@@ -249,28 +276,36 @@ struct zMrIncrediblePlayer : zCommonPlayer
     ANIM_CALLBACK(zMrIncrediblePlayer, ActionLiftStruggleCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, ActionLiftTossCheck)
     ANIM_CALLBACK(zMrIncrediblePlayer, ActionLiftDropCheck)
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     ANIM_CALLBACK(zMrIncrediblePlayer, ActionLiftSuccessCB)
+#endif
     ANIM_CALLBACK(zMrIncrediblePlayer, ActionLiftDoneCB)
 
     ANIM_CALLBACK(zMrIncrediblePlayer, MrITakeDamageCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, MrILaunchDamageCB)
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     ANIM_CALLBACK(zMrIncrediblePlayer, MrIDeathCB)
     ANIM_CALLBACK(zMrIncrediblePlayer, MrILandCB)
+#endif
 
+#if !IN_JUL19
     ANIM_CALLBACK(zMrIncrediblePlayer, TurretStartCB)
+#endif
 
 #if !IN_JUL19 && !IN_AUG05
     virtual void RunAttackFinish(zAttackTableEntry* entry);
 #endif
 
+#if !IN_JUL19
     void Init_Ledge();
+#endif
     void InitAtomicRenderOrder();
+#if !IN_JUL19
     bool LedgeMove(F32);
     void LedgeTestEnemyAboveNone();
     void LedgeTestEnemyAbove(xEnt*);
     void Update_LedgeTestEnemyAbove(F32);
     bool LedgeTestLandingPosition();
-#if !IN_JUL19
     void LedgeThrowHandPos(xVec3&);
 #endif
     void HangEndUpdate(F32);
@@ -279,7 +314,9 @@ struct zMrIncrediblePlayer : zCommonPlayer
     void Update_Crouch(F32);
     void Update_PlayerColors();
     void Update_SwimAdjust(F32);
+#if !IN_JUL19
     bool SuperSlamming() const;
+#endif
     void Update_Swim(F32);
 #if IN_JUL19
     void Update_Slide(F32);
@@ -311,12 +348,16 @@ struct zMrIncrediblePlayer : zCommonPlayer
     void Update_ZipLineStateExiting(F32);
     void CheckForHangables(F32);
     F32 CalcSwingLerp(F32);
+#if !IN_JUL19
     void Update_Ledge(F32);
     bool Update_LedgeHandleDetect(xNearFloorPoly&, xVec3&, xVec3&);
+#endif
     bool IsCollisionSwimmable() const;
     void TryWhifGrab();
     void TryGrab();
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     void UpdateCarryAnimCode();
+#endif
     void DoDrop();
     void DoThrow();
     void DoDestroyGrab();
@@ -344,12 +385,15 @@ struct zMrIncrediblePlayer : zCommonPlayer
     U32 NoSlideCheck(xAnimTransition* tran, xAnimSingle* anim);
 #endif
     U32 MrIJumpCombatCheck(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     U32 MrICrouchJumpCombatCheck(xAnimTransition* tran, xAnimSingle* anim);
+#endif
     U32 MrICrouchCombatCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 CrouchFrontCombatCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 CrouchLeftCombatCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 CrouchBackCombatCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 CrouchRightCombatCheck(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     U32 MrIJumpCarryCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 MrICrouchJumpCarryCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 MrICrouchCarryCheck(xAnimTransition* tran, xAnimSingle* anim);
@@ -357,6 +401,7 @@ struct zMrIncrediblePlayer : zCommonPlayer
     U32 CrouchLeftCarryCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 CrouchBackCarryCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 CrouchRightCarryCheck(xAnimTransition* tran, xAnimSingle* anim);
+#endif
 
     U32 CrouchDownCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 CrouchUpCheck(xAnimTransition* tran, xAnimSingle* anim);
@@ -365,11 +410,15 @@ struct zMrIncrediblePlayer : zCommonPlayer
     U32 CrouchRunEnemyCheck(xAnimTransition* tran, xAnimSingle* anim);
     void CrouchRunCB(xAnimState*, xAnimSingle*);
     U32 CrouchJumpCheck(xAnimTransition* tran, xAnimSingle* anim);
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     U32 CrouchJumpFromAttackCheck(xAnimTransition* tran, xAnimSingle* anim);
+#endif
     U32 CrouchJumpCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 CrouchLandCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 ZipBuddyCheck(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19
     U32 ZipBuddyHitCB(xAnimTransition* tran, xAnimSingle* anim);
+#endif
     U32 CrouchDodgeFrontCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 CrouchDodgeLeftCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 CrouchDodgeBackCheck(xAnimTransition* tran, xAnimSingle* anim);
@@ -405,9 +454,11 @@ struct zMrIncrediblePlayer : zCommonPlayer
     U32 HandHurtCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 CarryDropCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 CarryDeathCB(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     U32 CarriedObjectDestroyed(xAnimTransition* tran, xAnimSingle* anim);
     U32 CarryHitAnyCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 CarryHitRunCheck(xAnimTransition* tran, xAnimSingle* anim);
+#endif
     U32 GrabKillWalkNormalCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 GrabKillWalkEnemyCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 GrabKillRunNormalCheck(xAnimTransition* tran, xAnimSingle* anim);
@@ -416,12 +467,16 @@ struct zMrIncrediblePlayer : zCommonPlayer
     U32 GrabKillIdleEnemyCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 GrabKillCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 GrabDestroyCB(xAnimTransition* tran, xAnimSingle* anim);
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     void GrabBeforeEnter(xAnimPlay* play, xAnimState* state);
+#else
     void GrabCarryBeforeEnter(xAnimPlay* play, xAnimState* state);
+#endif
     U32 GrabUnconsciousCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 GrabUnconsciousCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 GroundTossCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 GroundTossEndCB(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19
     U32 LedgeUpCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 LedgeThrowCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 LedgeThrowGrabCheck(xAnimTransition* tran, xAnimSingle* anim);
@@ -431,7 +486,11 @@ struct zMrIncrediblePlayer : zCommonPlayer
     U32 LedgeThrowCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 LedgeGrabUpCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 LedgeFinishCB(xAnimTransition* tran, xAnimSingle* anim);
+#endif
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     U32 LedgeDownFinishCB(xAnimTransition* tran, xAnimSingle* anim);
+#endif
+#if !IN_JUL19
     U32 LedgeLeftCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 LedgeRightCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 LedgeLeftCB(xAnimTransition* tran, xAnimSingle* anim);
@@ -444,6 +503,7 @@ struct zMrIncrediblePlayer : zCommonPlayer
     U32 LedgeThrowDoneCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 LedgeJumpUpCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 LedgeDownCB(xAnimTransition* tran, xAnimSingle* anim);
+#endif
 
     void ChargeBefore(xAnimPlay* play, xAnimState* state);
     void ChargeStandCB(xAnimState*, xAnimSingle*);
@@ -452,7 +512,7 @@ struct zMrIncrediblePlayer : zCommonPlayer
     U32 StartSlamEffectCB(xAnimTransition* tran, xAnimSingle* anim);
     void SlamFallBefore(xAnimPlay* play, xAnimState* state);
 
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
     U32 SwimEnterCB(xAnimTransition* tran, xAnimSingle* anim);
 #endif
     U32 SwimFallEnterCB(xAnimTransition* tran, xAnimSingle* anim);
@@ -460,7 +520,9 @@ struct zMrIncrediblePlayer : zCommonPlayer
     U32 SwimReachCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 SwimPullCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 SwimPullDoneCB(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     U32 SwimGrabDestroyCB(xAnimTransition* tran, xAnimSingle* anim);
+#endif
 
     void ZipLineMatrixManipulator(xAnimPlay*, xQuat*, xVec3*, S32);
     U32 ZipLineGrabCheck(xAnimTransition* tran, xAnimSingle* anim);
@@ -468,13 +530,21 @@ struct zMrIncrediblePlayer : zCommonPlayer
     U32 ZipLineHitDoneCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 ZipLineExitFlipCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 ZipLineExitDropCheck(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19
     U32 ZipLineLaunchCheck(xAnimTransition* tran, xAnimSingle* anim);
+#endif
     U32 ZipSwitchLeft(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19
     U32 ZipSwitchLeftCB(xAnimTransition* tran, xAnimSingle* anim);
+#endif
     U32 ZipSwitchRight(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19
     U32 ZipSwitchRightCB(xAnimTransition* tran, xAnimSingle* anim);
+#endif
     U32 ZipSwitchLand(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19
     U32 ZipSwitchLandedCB(xAnimTransition* tran, xAnimSingle* anim);
+#endif
     U32 ZipDeathCheck(xAnimTransition* tran, xAnimSingle* anim);
 #if IN_JUL19
     U32 ZipDeathPauseCheck(xAnimTransition* tran, xAnimSingle* anim);
@@ -489,7 +559,9 @@ struct zMrIncrediblePlayer : zCommonPlayer
 
     void BulletTimeBefore(xAnimPlay* play, xAnimState* state);
 
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     U32 ActionIsNullCheck(xAnimTransition* tran, xAnimSingle* anim);
+#endif
     U32 ActionTurnGrabCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 ActionTurnReadyCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 ActionTurnIdleCheck(xAnimTransition* tran, xAnimSingle* anim);
@@ -513,15 +585,21 @@ struct zMrIncrediblePlayer : zCommonPlayer
     U32 ActionLiftStruggleCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 ActionLiftTossCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 ActionLiftDropCheck(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     U32 ActionLiftSuccessCB(xAnimTransition* tran, xAnimSingle* anim);
+#endif
     U32 ActionLiftDoneCB(xAnimTransition* tran, xAnimSingle* anim);
 
     U32 MrITakeDamageCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 MrILaunchDamageCB(xAnimTransition* tran, xAnimSingle* anim);
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     U32 MrIDeathCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 MrILandCB(xAnimTransition* tran, xAnimSingle* anim);
+#endif
 
+#if !IN_JUL19
     U32 TurretStartCB(xAnimTransition* tran, xAnimSingle* anim);
+#endif
 
     enum LedgeState
     {
@@ -559,7 +637,7 @@ struct zMrIncrediblePlayer : zCommonPlayer
     {
         xEnt* grabbed;
         U32 grabbedModelID;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         U32 animCode;
 #endif
         xEnt* throwTarget;
@@ -567,21 +645,23 @@ struct zMrIncrediblePlayer : zCommonPlayer
         U32 lerpedIn;
         xMat4x3 spin;
         xQuat startQuat;
-#if IN_JUL19
+#if !IN_JUL19
+        xQuat endQuat;
+#endif
+#if IN_JUL19 || IN_AUG05 || IN_AUG10
         bool orientToPlayer;
 #else
-        xQuat endQuat;
         xVec3 objScale;
 #endif
         xVec3 physicsTranslation;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         F32 radius;
 #endif
         xVec3* currentTarget;
         xVec3 targetLastPosition;
         bool dontTarget;
         bool lobAtMe;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         bool orientToPlayer;
         bool destroyed;
         bool staticCarry; // GUESSED NAME
@@ -668,7 +748,7 @@ struct zMrIncrediblePlayer : zCommonPlayer
     F32 unk1168;
 #endif
     U32 surfSticky;
-#if IN_JUL19
+#if IN_JUL19 || IN_AUG05
     xSndGroupHandle hGroupSwimSplash;
     xSndGroupHandle hGroupSwimSplashBig;
 #endif
@@ -687,18 +767,21 @@ struct zMrIncrediblePlayer : zCommonPlayer
     // GUESSED NAMES
     zSlide slide;
     zActor actor;
-#else
-    // GUESSED NAMES, except ledge, ledge_grab_entity
+#endif
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
+    // GUESSED NAMES
     xSndGroupHandle swingGrabRelease;
     xSndGroupHandle swingForward;
     xSndGroupHandle swingBack;
+#endif
+#if !IN_JUL19
     LedgeGrabParams ledge;
     xEnt* ledge_grab_entity;
 #endif
     U32 crouchMove;
     F32 crouchDRot;
     jump crouch_jump;
-#if !IN_JUL19
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     // GUESSED NAMES
     F32 lastSwingPhase;
     F32 swingPhase;
