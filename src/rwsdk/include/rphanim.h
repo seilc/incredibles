@@ -10,10 +10,18 @@
 #include "rtquat.h"
 #include "rtanim.h"
 
+typedef struct RpHAnimAtomicGlobalVars RpHAnimAtomicGlobalVars;
+typedef struct RpHAnimFrameExtension RpHAnimFrameExtension;
 typedef struct RpHAnimHierarchy RpHAnimHierarchy;
 typedef struct RpHAnimInterpFrame RpHAnimInterpFrame;
 typedef struct RpHAnimKeyFrame RpHAnimKeyFrame;
 typedef struct RpHAnimNodeInfo RpHAnimNodeInfo;
+
+struct RpHAnimAtomicGlobalVars
+{
+    RwInt32 engineOffset;
+    RwFreeList* HAnimFreeList;
+};
 
 struct RpHAnimKeyFrame
 {
@@ -63,9 +71,19 @@ struct RpHAnimHierarchy
     RtAnimInterpolator* currentAnim;
 };
 
+struct RpHAnimFrameExtension
+{
+    RwInt32 id;
+    RpHAnimHierarchy* hierarchy;
+};
+
 #define rpHANIMPOPPARENTMATRIX 0x01
 #define rpHANIMPUSHPARENTMATRIX 0x02
 #define rpHANIMSTDKEYFRAMESIZE sizeof(RpHAnimKeyFrame)
+#define rpHANIMSTDKEYFRAMETYPEID 0x1
+#define rpHANIMSTREAMCURRENTVERSION 0x100
+#define RpHAnimHierarchyGetFlagsMacro(hierarchy) ((hierarchy)->flags)
+#define RpHAnimHierarchySetFlagsMacro(hierarchy, _flags) (((hierarchy)->flags = _flags), (hierarchy))
 
 #define RpV3dInterpolate(o, a, s, b)                          \
     MACRO_START                                               \
@@ -92,9 +110,24 @@ struct RpHAnimHierarchy
 extern "C" {
 #endif
 
+extern RpHAnimAtomicGlobalVars RpHAnimAtomicGlobals;
+
 RpHAnimHierarchy* RpHAnimFrameGetHierarchy(RwFrame* frame);
+RwInt32 RpHAnimFrameGetID(RwFrame* frame);
 RwBool RpHAnimFrameSetHierarchy(RwFrame* frame, RpHAnimHierarchy* hierarchy);
+RwBool RpHAnimFrameSetID(RwFrame* frame, RwInt32 id);
+RpHAnimHierarchy* RpHAnimHierarchyAttach(RpHAnimHierarchy* hierarchy);
+RpHAnimHierarchy* RpHAnimHierarchyAttachFrameIndex(RpHAnimHierarchy* hierarchy, RwInt32 nodeIndex);
 RpHAnimHierarchy* RpHAnimHierarchyCreate(RwInt32 numNodes, RwUInt32* nodeFlags, RwInt32* nodeIDs, RpHAnimHierarchyFlag flags, RwInt32 maxInterpKeyFrameSize);
+RpHAnimHierarchy* RpHAnimHierarchyCreateFromHierarchy(RpHAnimHierarchy* hierarchy, RpHAnimHierarchyFlag flags, RwInt32 maxInterpKeyFrameSize);
+RpHAnimHierarchy* RpHAnimHierarchyCreateSubHierarchy(RpHAnimHierarchy* parentHierarchy, RwInt32 startNode, RpHAnimHierarchyFlag flags, RwInt32 maxInterpKeyFrameSize);
+RpHAnimHierarchy* RpHAnimHierarchyDestroy(RpHAnimHierarchy* hierarchy);
+RpHAnimHierarchy* RpHAnimHierarchyDetach(RpHAnimHierarchy* hierarchy);
+RpHAnimHierarchy* RpHAnimHierarchyDetachFrameIndex(RpHAnimHierarchy* hierarchy, RwInt32 nodeIndex);
+RwMatrix* RpHAnimHierarchyGetMatrixArray(RpHAnimHierarchy* hierarchy);
+void RpHAnimHierarchySetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc);
+RwBool RpHAnimHierarchyUpdateMatrices(RpHAnimHierarchy* hierarchy);
+RwInt32 RpHAnimIDGetIndex(RpHAnimHierarchy* hierarchy, RwInt32 ID);
 void RpHAnimKeyFrameAdd(void* pVoidOut, void* pVoidIn1, void* pVoidIn2);
 void RpHAnimKeyFrameApply(void* pMatrix, void* pVoidIFrame);
 void RpHAnimKeyFrameBlend(void* pVoidOut, void* pVoidIn1, void* pVoidIn2, RwReal fAlpha);
@@ -104,6 +137,24 @@ RwInt32 RpHAnimKeyFrameStreamGetSize(const RtAnimAnimation* animation);
 RtAnimAnimation* RpHAnimKeyFrameStreamRead(RwStream* stream, RtAnimAnimation* pAnimation);
 RwBool RpHAnimKeyFrameStreamWrite(const RtAnimAnimation* pAnimation, RwStream* stream);
 RwBool RpHAnimPluginAttach(void);
+
+#ifdef RWDEBUG
+RwBool RpHAnimHierarchyAddAnimTime(RpHAnimHierarchy* hierarchy, RwReal time);
+RwBool RpHAnimHierarchyAddSubHierarchy(RpHAnimHierarchy* outHierarchy, RpHAnimHierarchy* mainHierarchy, RpHAnimHierarchy* subHierarchy);
+RwBool RpHAnimHierarchyAddTogether(RpHAnimHierarchy* outHierarchy, RpHAnimHierarchy* inHierarchy1, RpHAnimHierarchy* inHierarchy2);
+RwBool RpHAnimHierarchyBlend(RpHAnimHierarchy* outHierarchy, RpHAnimHierarchy* inHierarchy1, RpHAnimHierarchy* inHierarchy2, RwReal alpha);
+RwBool RpHAnimHierarchyBlendSubHierarchy(RpHAnimHierarchy* outHierarchy, RpHAnimHierarchy* inHierarchy1, RpHAnimHierarchy* inHierarchy2, RwReal alpha);
+RwBool RpHAnimHierarchyCopy(RpHAnimHierarchy* outHierarchy, RpHAnimHierarchy* inHierarchy);
+RtAnimAnimation* RpHAnimHierarchyGetCurrentAnim(RpHAnimHierarchy* hierarchy);
+RpHAnimHierarchyFlag RpHAnimHierarchyGetFlags(RpHAnimHierarchy* hierarchy);
+void RpHAnimHierarchySetAnimCallBack(RpHAnimHierarchy* hierarchy, RtAnimCallBack callBack, RwReal time, void* data);
+void RpHAnimHierarchySetAnimLoopCallBack(RpHAnimHierarchy* hierarchy, RtAnimCallBack callBack, void* data);
+RwBool RpHAnimHierarchySetCurrentAnim(RpHAnimHierarchy* hierarchy, RtAnimAnimation* anim);
+RwBool RpHAnimHierarchySetCurrentAnimTime(RpHAnimHierarchy* hierarchy, RwReal time);
+RpHAnimHierarchy* RpHAnimHierarchySetFlags(RpHAnimHierarchy* hierarchy, RpHAnimHierarchyFlag flags);
+RwBool RpHAnimHierarchySetKeyFrameCallBacks(RpHAnimHierarchy* hierarchy, RwInt32 keyFrameTypeID);
+RwBool RpHAnimHierarchySubAnimTime(RpHAnimHierarchy* hierarchy, RwReal time);
+#endif
 
 #ifdef __cplusplus
 }
