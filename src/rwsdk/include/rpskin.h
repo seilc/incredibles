@@ -44,6 +44,13 @@ const RwMatrix* RpSkinGetSkinToBoneMatrices(RpSkin* skin);
 const RwUInt32* RpSkinGetVertexBoneIndices(RpSkin* skin);
 const RwMatrixWeights* RpSkinGetVertexBoneWeights(RpSkin* skin);
 RwBool RpSkinPluginAttach(void);
+RpGeometry* _rpSkinDeinitialize(RpGeometry* geometry);
+RwUInt8* _rpSkinGetMeshBoneRemapIndices(RpSkin* skin);
+RwUInt8* _rpSkinGetMeshBoneRLE(RpSkin* skin);
+RwUInt8* _rpSkinGetMeshBoneRLECount(RpSkin* skin);
+RpGeometry* _rpSkinInitialize(RpGeometry* geometry);
+RpSkin* _rpSkinSplitDataCreate(RpSkin* skin, RwUInt32 boneLimit, RwUInt32 numMatrices, RwUInt32 numMeshes, RwUInt32 numRLE);
+RwBool _rpSkinSplitDataDestroy(RpSkin* skin);
 
 #ifdef __cplusplus
 }
