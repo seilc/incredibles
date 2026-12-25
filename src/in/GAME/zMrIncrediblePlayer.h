@@ -301,56 +301,56 @@ struct zMrIncrediblePlayer : zCommonPlayer
 #endif
     void InitAtomicRenderOrder();
 #if !IN_JUL19
-    bool LedgeMove(F32);
+    bool LedgeMove(F32 dt);
     void LedgeTestEnemyAboveNone();
-    void LedgeTestEnemyAbove(xEnt*);
-    void Update_LedgeTestEnemyAbove(F32);
+    void LedgeTestEnemyAbove(xEnt* ent);
+    void Update_LedgeTestEnemyAbove(F32 dt);
     bool LedgeTestLandingPosition();
-    void LedgeThrowHandPos(xVec3&);
+    void LedgeThrowHandPos(xVec3& pos);
 #endif
-    void HangEndUpdate(F32);
-    void Update_Particles(F32);
-    void Update_FX(F32);
-    void Update_Crouch(F32);
+    void HangEndUpdate(F32 dt);
+    void Update_Particles(F32 dt);
+    void Update_FX(F32 dt);
+    void Update_Crouch(F32 dt);
     void Update_PlayerColors();
-    void Update_SwimAdjust(F32);
+    void Update_SwimAdjust(F32 dt);
 #if !IN_JUL19
     bool SuperSlamming() const;
 #endif
-    void Update_Swim(F32);
+    void Update_Swim(F32 dt);
 #if IN_JUL19
-    void Update_Slide(F32);
+    void Update_Slide(F32 dt);
 #endif
     void Start_DrippingWaterEffect(F32);
-    void Update_DrippingWaterEffect(F32);
-    bool FindPotentialLedgeOutDist(F32&, const xVec3&, const xVec3&, F32);
-    bool FindLowestColumnPoint(xVec3&, F32&, const xVec3&, F32);
-    bool CheckSwimJumpEnv(xVec3&);
+    void Update_DrippingWaterEffect(F32 dt);
+    bool FindPotentialLedgeOutDist(F32& dist, const xVec3& start, const xVec3& dir, F32 radius);
+    bool FindLowestColumnPoint(xVec3& point, F32& normal_y, const xVec3& pos, F32 radius);
+    bool CheckSwimJumpEnv(xVec3& water_exit_grab_point);
     void RemoveCarriedObject();
-    void Update_GrabObject(F32);
-    void Update_GrabUnconsciousObject(F32);
-    void Update_ZipLine(F32);
+    void Update_GrabObject(F32 dt);
+    void Update_GrabUnconsciousObject(F32 dt);
+    void Update_ZipLine(F32 dt);
     void ZipLineCheckForSwitch();
-    bool SwitchZipLine(const xVec3&, const xVec3&);
+    bool SwitchZipLine(const xVec3&, const xVec3& direction);
     zZipLine* ZipLineCheck();
-    void ZipLineAttach(bool);
-    void ZipLineAdvance(F32);
+    void ZipLineAttach(bool use_frame_direction);
+    void ZipLineAdvance(F32 dist);
     void SetupZipline();
     void Update_ZipLineStateNone(F32);
-    void Update_ZipLineStateInitial(F32);
-    void Update_ZipLineStateDeath(F32);
-    void Update_ZipLineStateInitDeath(F32);
-    void Update_ZipLinePosition(F32, bool, bool);
-    void Update_ZipLineStateGrabbing(F32);
+    void Update_ZipLineStateInitial(F32 dt);
+    void Update_ZipLineStateDeath(F32 dt);
+    void Update_ZipLineStateInitDeath(F32 dt);
+    void Update_ZipLinePosition(F32 dt, bool movePlayer, bool leanAllowed);
+    void Update_ZipLineStateGrabbing(F32 dt);
     void Update_ZipLineCollisions();
-    void Update_ZipLineStateMoving(F32);
-    bool Update_ZipLineBlendToCharacter(F32);
-    void Update_ZipLineStateExiting(F32);
-    void CheckForHangables(F32);
-    F32 CalcSwingLerp(F32);
+    void Update_ZipLineStateMoving(F32 dt);
+    bool Update_ZipLineBlendToCharacter(F32 dt);
+    void Update_ZipLineStateExiting(F32 dt);
+    void CheckForHangables(F32 blendSpeed);
+    F32 CalcSwingLerp(F32 mag);
 #if !IN_JUL19
-    void Update_Ledge(F32);
-    bool Update_LedgeHandleDetect(xNearFloorPoly&, xVec3&, xVec3&);
+    void Update_Ledge(F32 dt);
+    bool Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3& centerPos, xVec3& horizontalDirection);
 #endif
     bool IsCollisionSwimmable() const;
     void TryWhifGrab();
@@ -365,7 +365,7 @@ struct zMrIncrediblePlayer : zCommonPlayer
     void SurfDamageUpdate(F32);
     void StartDodgeBlur();
     void StopDodgeBlur();
-    void Move_Crouch(F32);
+    void Move_Crouch(F32 dt);
 
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
     virtual xEnt* GetGrabbed() { return carry.grabbed; }
@@ -408,7 +408,7 @@ struct zMrIncrediblePlayer : zCommonPlayer
     U32 CrouchRunCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 CrouchRunNormalCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 CrouchRunEnemyCheck(xAnimTransition* tran, xAnimSingle* anim);
-    void CrouchRunCB(xAnimState*, xAnimSingle*);
+    void CrouchRunCB(xAnimState* state, xAnimSingle* anim);
     U32 CrouchJumpCheck(xAnimTransition* tran, xAnimSingle* anim);
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
     U32 CrouchJumpFromAttackCheck(xAnimTransition* tran, xAnimSingle* anim);
@@ -438,7 +438,7 @@ struct zMrIncrediblePlayer : zCommonPlayer
 
     U32 GrabThrowCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 ThrowNPCLoopCheck(xAnimTransition* tran, xAnimSingle* anim);
-    void ThrowNPCLoopState(xAnimState*, xAnimSingle*);
+    void ThrowNPCLoopState(xAnimState* state, xAnimSingle* anim);
     U32 ThrowNPCLoopCB(xAnimTransition* tran, xAnimSingle* anim);
     U32 ThrowNPCEndCheck(xAnimTransition* tran, xAnimSingle* anim);
     U32 ThrowNPCEndCB(xAnimTransition* tran, xAnimSingle* anim);
@@ -506,8 +506,8 @@ struct zMrIncrediblePlayer : zCommonPlayer
 #endif
 
     void ChargeBefore(xAnimPlay* play, xAnimState* state);
-    void ChargeStandCB(xAnimState*, xAnimSingle*);
-    void ChargeCrouchCB(xAnimState*, xAnimSingle*);
+    void ChargeStandCB(xAnimState* state, xAnimSingle* anim);
+    void ChargeCrouchCB(xAnimState* state, xAnimSingle* anim);
 
     U32 StartSlamEffectCB(xAnimTransition* tran, xAnimSingle* anim);
     void SlamFallBefore(xAnimPlay* play, xAnimState* state);
@@ -657,7 +657,7 @@ struct zMrIncrediblePlayer : zCommonPlayer
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         F32 radius;
 #endif
-        xVec3* currentTarget;
+        const xVec3* currentTarget;
         xVec3 targetLastPosition;
         bool dontTarget;
         bool lobAtMe;

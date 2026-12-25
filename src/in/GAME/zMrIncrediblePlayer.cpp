@@ -36,8 +36,15 @@
 #include "zSlideTrack.h"
 #endif
 
+#define MAX_MULTIATOMICS_COUNT 12
+
 namespace
 {
+#if !IN_JUL19
+    bool drawLedgeTests;
+    bool drawLedgeGroundRays;
+    bool drawLedgeLand;
+#endif
     F32 ZIPLINE_DETECT_RADIUS = 3.0f;
     F32 ZIPLINE_ANIMATION_MOVE_SPEED = 5.0f;
     F32 ZIPLINE_MOVE_TO_POINT_SPEED = 12.0f;
@@ -121,7 +128,6 @@ void zMrIncrediblePlayer::Init(xEntAsset* asset)
     zipline_smoke_settings.VELOCITY_RANDOM = 3.0f;
 
     zNPC::light_dust::setup();
-
     grab_dust_config = zNPC::light_dust::default_config;
     grab_dust_config.b = 105;
     grab_dust_config.g = 105;
@@ -166,7 +172,6 @@ void zMrIncrediblePlayer::Init(xEntAsset* asset)
     reflect = false;
 #else
     Init_Ledge();
-
     left_hand_bone_index = 28;
     npc_to_grab = NULL;
 
@@ -197,12 +202,12 @@ void zMrIncrediblePlayer::Init(xEntAsset* asset)
     slideCam->create();
     slideCam->add_tweaks("Camera|Slide|");
 #endif
-
     prev_at = frame->mat.at;
     prev_bi_normal.x = prev_bi_normal.z = 0.0f;
     prev_bi_normal.y = 1.0f;
     x_lean = y_lean = 1.0f;
     last_sign = 0.0f;
+
     swimExitFeedback = 0;
 
 #if IN_JUL19
@@ -222,6 +227,7 @@ void zMrIncrediblePlayer::Init(xEntAsset* asset)
     swingCam.create();
     swingCam.yawSpeed = 2.0f;
     swingCam.unlockedLag = 1.0f;
+
     swingCam.pref[0].dist = 5.0f;
     swingCam.pref[0].height = 3.0f;
     swingCam.pref[0].pitchCorrect = 0.2f;
@@ -238,6 +244,7 @@ void zMrIncrediblePlayer::Init(xEntAsset* asset)
     swingCam.heightSpeed = 1.0f;
     swingCam.lockFactorSpeed = 3.0f;
     swingCam.unlockFactorSpeed = 1.0f;
+
     swingCam.cfg_common.blend_time = 0.5f;
     swingCam.camSwingFlags = k_ZCAMSWING_UNLOCKED;
 #endif
@@ -245,6 +252,7 @@ void zMrIncrediblePlayer::Init(xEntAsset* asset)
     xVec3Init(&leftFoot.offset, 0.0f, -0.005f, 0.0f);
     leftFoot.bone = 58;
     xVec3Init(&leftFoot.lockPos, 0.0f, 0.0f, 0.0f);
+
     xVec3Init(&rightFoot.offset, 0.0f, -0.005f, 0.0f);
     rightFoot.bone = 62;
     xVec3Init(&rightFoot.lockPos, 0.0f, 0.0f, 0.0f);
@@ -260,6 +268,7 @@ void zMrIncrediblePlayer::Init(xEntAsset* asset)
     hSwimAround = ISNDHANDLE_INVALID;
     hSwimIdle = ISNDHANDLE_INVALID;
 #endif
+
     pickupSmall = xSndMgrGetSoundGroup(xStrHash("PickupSmall"));
     throwSmall = xSndMgrGetSoundGroup(xStrHash("ThrowSmall"));
     pickupMed = xSndMgrGetSoundGroup(xStrHash("PickupMedium"));
@@ -275,15 +284,19 @@ void zMrIncrediblePlayer::Init(xEntAsset* asset)
     swimRingsEmitted = 0.0f;
     swimPlumesEmitted1 = 0.0f;
     swimPlumesEmitted2 = 0.0f;
+
     splashTimerLeft = 0.0f;
     splashBonePosLeftZ0 = 0.0f;
     splashBonePosLeftZ1 = 0.0f;
     splashBonePosLeftZ2 = 0.0f;
+
     splashTimerRight = 0.0f;
     splashBonePosRightZ0 = 0.0f;
     splashBonePosRightZ1 = 0.0f;
     splashBonePosRightZ2 = 0.0f;
+
     outOfWaterTimer = 0.0f;
+
     outOfWaterPlumesEmitted1 = 0.0f;
     outOfWaterPlumesEmitted2 = 0.0f;
     outOfWaterPlumesEmitted3 = 0.0f;
@@ -296,7 +309,7 @@ void zMrIncrediblePlayer::Init(xEntAsset* asset)
     outOfWaterEmitter.radius = 0.1f;
     outOfWaterEmitter.vel_min = 3.2f;
     outOfWaterEmitter.vel_delta = 2.0f;
-    outOfWaterEmitter.vel_angle = 0.27925268f;
+    outOfWaterEmitter.vel_angle = DEG2RAD(16.0f);
     outOfWaterEmitter.age_rate_min = 0.3333f;
     outOfWaterEmitter.age_rate_delta = 0.6666f;
     outOfWaterEmitter.y_accel = -14.0f;
@@ -314,7 +327,7 @@ void zMrIncrediblePlayer::Init(xEntAsset* asset)
     swimEmitter.radius = 0.1f;
     swimEmitter.vel_min = 4.0f;
     swimEmitter.vel_delta = 2.0f;
-    swimEmitter.vel_angle = 0.27925268f;
+    swimEmitter.vel_angle = DEG2RAD(16.0f);
     swimEmitter.age_rate_min = 0.3333f;
     swimEmitter.age_rate_delta = 0.6666f;
     swimEmitter.y_accel = -14.0f;
@@ -355,15 +368,16 @@ void zMrIncrediblePlayer::InitAtomicRenderOrder()
     atomics_count = 0;
     atomics_order = NULL;
     U32 assetID = asset->modelInfoID;
-    atomics_order = (U32*)xMEMALLOC(12 * sizeof(U32), 0);
-    for (U32 i = 0; i < 12; i++) {
+    atomics_order = (U32*)xMEMALLOC(MAX_MULTIATOMICS_COUNT * sizeof(U32), 0);
+
+    for (U32 i = 0; i < MAX_MULTIATOMICS_COUNT; i++)
         atomics_order[i] = i;
-    }
 
     U16 size;
     xModelAssetParam* param = zEntGetModelParams(assetID, &size);
-    char buffer[256];
     while (param) {
+        char buffer[256];
+
         sprintf(buffer, "Atomic%d", atomics_count);
         if (param->HashID == xStrHash(buffer)) {
             buffer[0] = '\0';
@@ -402,8 +416,8 @@ void zMrIncrediblePlayer::Reset()
     lastSlickness = 1;
     surfSticky = 0;
 #if IN_JUL19
-    unk1164 = 0.34906584f;
-    unk1168 = 0.17453292f;
+    unk1164 = DEG2RAD(20.0f);
+    unk1168 = DEG2RAD(10.0f);
 #endif
     surfSticky = 0;
     swimming = false;
@@ -448,12 +462,14 @@ void zMrIncrediblePlayer::Reset()
 void zMrIncrediblePlayer::BeginUpdate(F32 dt)
 {
     S32 num_bones = model->Anim->BoneCount;
-    for (xModelInstance* m = model; m; m = m->Next) {
+    xModelInstance* m = model;
+    while (m) {
         for (S32 i = 0; i < num_bones; i++) {
             m->Mat[i + 1].pos.x -= bone_adjust.x;
             m->Mat[i + 1].pos.y -= bone_adjust.y;
             m->Mat[i + 1].pos.z -= bone_adjust.z;
         }
+        m = m->Next;
     }
 
     zCommonPlayer::BeginUpdate(dt);
@@ -469,25 +485,24 @@ void zMrIncrediblePlayer::EndUpdate(F32 dt)
     zCommonPlayer::EndUpdate(dt);
     Update_SwimAdjust(dt);
     HangEndUpdate(dt);
-    if (carry.grabbed) {
+    if (carry.grabbed != NULL)
         Update_GrabObject(dt);
-    } else if (tossObject) {
+    else if (tossObject)
         Update_GrabUnconsciousObject(dt);
-    }
 }
 
 void zMrIncrediblePlayer::Update(F32 dt)
 {
     zCommonPlayer::Update(dt);
+#if !IN_JUL19
+    Update_Ledge(dt);
+#endif
+
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
     U32 animCode = 0;
-    if (carry.grabbed && carry.grabbedModelID) {
+    if (carry.grabbed && carry.grabbedModelID)
         animCode = zThrowableSystemGetAnimCode(carry.grabbedModelID);
-    }
-    {
 #else
-    Update_Ledge(dt);
-
     if (carry.grabbed && carry.grabbedModelID) {
         U32 animCode = carry.animCode;
 #endif
@@ -507,13 +522,14 @@ void zMrIncrediblePlayer::Update(F32 dt)
             pOneLinerSys->Inform(eOL_CARRY_MEDIUM, false, -1.0f);
             break;
         }
+#if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     }
+#endif
 
-    if (!turret) {
+    if (!turret)
         zccombo.update(dt);
-    } else {
+    else
         zccombo.clear();
-    }
 
     stepfx.Update_StepFX(dt, 57, 58, 61, 62, this);
     Update_Particles(dt);
@@ -531,13 +547,11 @@ void zMrIncrediblePlayer::Update(F32 dt)
 
     if (Get_floor_collision() && !hangObj) {
 #if IN_JUL19
-        if (swingCam->started()) {
+        if (swingCam->started())
             zCamRemove(*swingCam, false);
-        }
 #else
-        if (swingCam.started()) {
+        if (swingCam.started())
             zCamRemove(swingCam, false);
-        }
 #endif
         if (Get_needStandUpSpeed()) {
             upSpeed = 2 * M_PI;
@@ -548,7 +562,6 @@ void zMrIncrediblePlayer::Update(F32 dt)
 #endif
         }
     }
-
 #if IN_JUL19
     if (hangObj && !swingCam->started()) {
         zCamAdd(*swingCam, false);
@@ -585,16 +598,15 @@ bool zMrIncrediblePlayer::LedgeMove(F32 dt)
 
     xVec3 dest = ledge.grab_position;
     dest.y -= 2.71f;
-    xVec3 diff = ledge.playerToLedge * 0.22f;
-    dest -= diff;
+    xVec3 working = ledge.playerToLedge * 0.22f;
+    dest -= working;
 
-    xVec3 working = dest - frame->mat.pos;
+    xVec3 diff = dest - frame->mat.pos;
 
     if (ledge.state == LedgeState_JumpInterp) {
         GetJump();
-        if (update_motion.y < 0.0f && frame->mat.pos.y <= dest.y + 0.5f) {
+        if (update_motion.y < 0.0f && frame->mat.pos.y <= dest.y + 0.5f)
             ledge.state = LedgeState_Grab;
-        }
     }
 
     if (ledge.state == LedgeState_JumpInterp) {
@@ -604,29 +616,27 @@ bool zMrIncrediblePlayer::LedgeMove(F32 dt)
         frame->dvel.z = 0.0f;
         frame->vel.x = 0.0f;
         frame->vel.z = 0.0f;
-        working.y = 0.0f;
+        diff.y = 0.0f;
     } else {
         frame->setDpos().assign(0.0f);
         frame->dvel.assign(0.0f);
         frame->vel.assign(0.0f);
     }
 
-    F32 len = xsqrt(working.length2());
+    F32 length = xsqrt(diff.length2());
     F32 maxSpeed = 10.0f * dt;
-    if (len > maxSpeed) {
-        working *= maxSpeed / len;
-        frame->mat.pos += working;
+    if (length > maxSpeed) {
+        diff *= maxSpeed / length;
+        frame->mat.pos += diff;
     } else {
         frame->mat.pos.x = dest.x;
         frame->mat.pos.z = dest.z;
-        if (ledge.state != LedgeState_JumpInterp) {
+        if (ledge.state != LedgeState_JumpInterp)
             frame->mat.pos.y = dest.y;
-        }
     }
 
     frame->mode |= k_XENT_SET_POS;
-
-    return len > EPSILON;
+    return length > EPSILON;
 }
 
 void zMrIncrediblePlayer::LedgeTestEnemyAboveNone()
@@ -710,9 +720,8 @@ bool SphereCollideCheck(const xSphere* sphere)
     xCollis collis;
     collis.flags = 0;
     xSphereHitsEnv(sphere, globals.sceneCur->env, &collis);
-    if (collis.flags & k_HIT_IT) {
+    if (collis.flags & k_HIT_IT)
         return true;
-    }
 
     xBound tempBound;
     tempBound.type = k_XBOUNDTYPE_SPHERE;
@@ -722,12 +731,10 @@ bool SphereCollideCheck(const xSphere* sphere)
     bool hitIt = false;
     BoundHitsObject callback(sphere, &hitIt);
     xGridCheckBound(npcs_grid, tempBound, tempBound.qcd, callback);
-    if (!hitIt) {
+    if (!hitIt)
         xGridCheckBound(colls_grid, tempBound, tempBound.qcd, callback);
-    }
-    if (!hitIt) {
+    if (!hitIt)
         xGridCheckBound(colls_oso_grid, tempBound, tempBound.qcd, callback);
-    }
 
     return hitIt;
 }
@@ -748,49 +755,49 @@ bool zMrIncrediblePlayer::LedgeTestLandingPosition()
 
 void zMrIncrediblePlayer::HangEndUpdate(F32 dt)
 {
-    if (hangObj) {
-        xVec3 touchPoint, offset;
+    if (!hangObj)
+        return;
+
+    zHangableAsset* asset = hangObj->hangable->hangableAsset;
+    xVec3 touchPoint, offset;
 #if IN_JUL19
-        xVec3Init(&offset, 0.075f, 0.0f, 0.0f);
-
-        xMat4x3 tmpMat;
-        xMat4x3Mul(&tmpMat, (xMat4x3*)&model->Mat[29], (xMat4x3*)model->Mat);
+    xVec3Init(&offset, 0.075f, 0.0f, 0.0f);
+    xMat4x3 tmpMat;
+    xMat4x3Mul(&tmpMat, (xMat4x3*)&model->Mat[29], (xMat4x3*)model->Mat);
 #else
-        xVec3Init(&offset, 0.0f, 0.0f, 0.0f);
-
-        xMat4x3 tmpMat;
-        xMat4x3Mul(&tmpMat, (xMat4x3*)&model->Mat[32], (xMat4x3*)model->Mat);
+    xVec3Init(&offset, 0.0f, 0.0f, 0.0f);
+    xMat4x3 tmpMat;
+    xMat4x3Mul(&tmpMat, (xMat4x3*)&model->Mat[32], (xMat4x3*)model->Mat);
 #endif
 
-        xMat3x3RMulVec(&touchPoint, &tmpMat, &offset);
-        xVec3AddTo(&touchPoint, &tmpMat.pos);
-        xVec3Sub(&touchPoint, &hangObj->handle, &touchPoint);
+    xMat3x3RMulVec(&touchPoint, &tmpMat, &offset);
+    xVec3AddTo(&touchPoint, &tmpMat.pos);
 
-        xVec3 hangTargPos;
-        xVec3Add(&hangTargPos, (xVec3*)&model->Mat->pos, &touchPoint);
+    xVec3Sub(&touchPoint, &hangObj->handle, &touchPoint);
+    xVec3 hangTargPos;
+    xVec3Add(&hangTargPos, (xVec3*)&model->Mat->pos, &touchPoint);
 
-        if (hangBlendPercent < 1.0f) {
-            xMat4x3* hObjMat = (xMat4x3*)hangObj->object->model->Mat;
-
-            xVec3 delta, initPos;
-            xMat3x3RMulVec(&initPos, hObjMat, &hangInitPos);
-            xVec3AddTo(&initPos, &hObjMat->pos);
-
-            xVec3Sub(&delta, &hangTargPos, &initPos);
-            xVec3SMulBy(&delta, hangBlendPercent);
-            xVec3Add((xVec3*)&model->Mat->pos, &initPos, &delta);
-        } else {
-            xVec3Copy((xVec3*)&model->Mat->pos, &hangTargPos);
-        }
-
-        for (xModelInstance* minst = model; minst; minst = minst->Next) {
-            xVec3Copy((xVec3*)&minst->Mat->pos, (xVec3*)&model->Mat->pos);
-        }
-
-        xVec3Copy((xVec3*)&rootMat.pos, (xVec3*)&model->Mat->pos);
-        xVec3AddScaled((xVec3*)&rootMat.pos, (xVec3*)&model->Mat->up, CENTER_OF_MASS_HEIGHT);
-        rootMat.pos.y -= CENTER_OF_MASS_HEIGHT;
+    if (hangBlendPercent < 1.0f) {
+        xVec3 delta, initPos; // FAKEMATCH: declaration order
+        xMat4x3* hObjMat = (xMat4x3*)hangObj->object->model->Mat;
+        xMat3x3RMulVec(&initPos, hObjMat, &hangInitPos);
+        xVec3AddTo(&initPos, &hObjMat->pos);
+        xVec3Sub(&delta, &hangTargPos, &initPos);
+        xVec3SMulBy(&delta, hangBlendPercent);
+        xVec3Add((xVec3*)&model->Mat->pos, &initPos, &delta);
+    } else {
+        xVec3Copy((xVec3*)&model->Mat->pos, &hangTargPos);
     }
+
+    xModelInstance* minst = model;
+    while (minst) {
+        xVec3Copy((xVec3*)&minst->Mat->pos, (xVec3*)&model->Mat->pos);
+        minst = minst->Next;
+    }
+
+    xVec3Copy((xVec3*)&rootMat.pos, (xVec3*)&model->Mat->pos);
+    xVec3AddScaled((xVec3*)&rootMat.pos, (xVec3*)&model->Mat->up, CENTER_OF_MASS_HEIGHT);
+    rootMat.pos.y -= CENTER_OF_MASS_HEIGHT;
 }
 
 void zMrIncrediblePlayer::Move(xScene* s, F32 dt, xEntFrame* frame)
@@ -807,21 +814,20 @@ void zMrIncrediblePlayer::Move(xScene* s, F32 dt, xEntFrame* frame)
     frame->mode &= ~k_XENT_LOCAL_DPOS;
 
     if (!IsDead() && !isHanging) {
-        F32 px = -globals.pad0->analog1.x, pz = -globals.pad0->analog1.y;
+        F32 px = -globals.pad0->analog1.x;
+        F32 pz = -globals.pad0->analog1.y;
         AbsControl(px, pz, dt);
 #if IN_JUL19
         if (globals.player.SlideTrackSliding & 0x2) {
-            if (SLIDE_CAM) {
+            if (SLIDE_CAM)
                 slideCam->prev_tgt_pos = this->frame->mat.pos;
-            }
 
             F32 angle, mag;
             DampenControls(&angle, &mag, px, pz, dt);
             F32 velx = 0.0f, velz = 0.0f;
 
-            if (SLIDE_TRACK && actor.state != 2) {
+            if (SLIDE_TRACK && actor.state != 2)
                 slidetrack.Move(this, dt, angle, mag, 0, px, pz, &velx, &velz);
-            }
             actor.impulse.x += 0.01f * velx;
             actor.impulse.z += 0.01f * velz;
             slide.Update(this, px, pz, dt, &actor);
@@ -835,12 +841,10 @@ void zMrIncrediblePlayer::Move(xScene* s, F32 dt, xEntFrame* frame)
     if (animFlags & 0x100000) {
         xVec3 dpos = frame->getDpos();
         zCommonPlayer::Move(s, dt, frame);
-        if (zipLineState != ZIPLINE_GRABBING && zipLineState != ZIPLINE_DEATH) {
+        if (zipLineState != ZIPLINE_GRABBING && zipLineState != ZIPLINE_DEATH)
             Update_ZipLineCollisions();
-        }
-        if (zipLineState != ZIPLINE_INIT_DEATH) {
+        if (zipLineState != ZIPLINE_INIT_DEATH)
             frame->setDpos() = dpos;
-        }
     } else {
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
         if (animFlags & 0x400000) {
@@ -849,27 +853,23 @@ void zMrIncrediblePlayer::Move(xScene* s, F32 dt, xEntFrame* frame)
 #endif
             xVec3 dpos;
             xVec3Sub(&dpos, &currAction->playerMat.pos, &frame->mat.pos);
-            if (!(animFlags & 0x800000)) {
+            if (!(animFlags & 0x800000))
                 dpos.y = 0.0f;
-            }
             frame->setDpos() = dpos;
             frame->mode |= k_XENT_SET_DPOS;
             xMat3x3Copy(&frame->mat, &currAction->playerMat);
         }
-
         if (hangObj) {
             xVec3 dpos;
             zHangable_PlayerDPos(&dpos);
             frame->setDpos() = dpos;
         }
-
         zCommonPlayer::Move(s, dt, frame);
 
 #if !IN_JUL19
         bool bLedgeMoving = false;
-        if (ledge.state != LedgeState_None) {
+        if (ledge.state != LedgeState_None)
             bLedgeMoving = LedgeMove(dt);
-        }
         if (bLedgeMoving) {
             pOneLinerSys->Inform(eOL_LEDGE_MOVE, true, -1.0f);
         } else {
@@ -889,25 +889,26 @@ void zMrIncrediblePlayer::AbsControl(F32 x, F32 z, F32 dt)
     xAnimSingle* single = model->Anim->Single;
     xAnimState* state = single->State;
 
-    if (carry.grabTarget) {
+    if (carry.grabTarget != NULL) {
         if (state->ID != HASH_CarryPickup01 && state->ID != HASH_CarryThrow01 && state->ID != HASH_CarryThrow02 &&
             state->ID != xStrHash("CarryThrowBegin02") && state->ID != xStrHash("CarryThrowLoop02")) {
             carry.grabTarget = 0;
         } else {
             frame->mode &= ~k_XENT_SET_DPOS;
-
             F32 diffAngle = carry.targetRot - frame->rot.angle;
-            if (diffAngle > M_PI) {
+            if (diffAngle > M_PI)
                 diffAngle -= 2 * M_PI;
-            } else if (diffAngle < -M_PI) {
+            else if (diffAngle < -M_PI)
                 diffAngle = 2 * M_PI + diffAngle;
-            }
 
             frame->drot.angle = 4.0f * diffAngle * dt;
             frame->mode |= k_XENT_SET_DROT;
             if (xabs(frame->drot.angle) < 0.006f) {
                 if (xabs(diffAngle) > 0.006f) {
-                    diffAngle = diffAngle > 0.0f ? 0.006f : -0.006f;
+                    if (diffAngle > 0.0f)
+                        diffAngle = 0.006f;
+                    else
+                        diffAngle = -0.006f;
                 }
                 frame->drot.angle = diffAngle;
             }
@@ -933,7 +934,6 @@ void zMrIncrediblePlayer::AbsControl(F32 x, F32 z, F32 dt)
     }
 
     zCommonPlayer::AbsControl(x, z, dt);
-
 #if IN_JUL19
     if (globals.player.SlideTrackSliding & 0x2) {
         S32 unused = 0;
@@ -966,15 +966,12 @@ void zMrIncrediblePlayer::ParseIni()
     GetParameter("ZipLine.TURN_MAX", &ZIPLINE_TURN_MAX, ZIPLINE_TURN_MAX);
     GetParameter("ZipLine.CAMERA_FOLLOW_DISTANCE", &ZIPLINE_CAMERA_FOLLOW_DISTANCE, ZIPLINE_CAMERA_FOLLOW_DISTANCE);
     GetParameter("ZipLine.CAMERA_BELOW_PLAYER", &ZIPLINE_CAMERA_BELOW_PLAYER, ZIPLINE_CAMERA_BELOW_PLAYER);
-    GetParameter("ZipLine.CAMERA_TURN_SPEED_INITIAL", &ZIPLINE_CAMERA_TURN_SPEED_INITIAL,
-                 ZIPLINE_CAMERA_TURN_SPEED_INITIAL);
+    GetParameter("ZipLine.CAMERA_TURN_SPEED_INITIAL", &ZIPLINE_CAMERA_TURN_SPEED_INITIAL, ZIPLINE_CAMERA_TURN_SPEED_INITIAL);
     GetParameter("ZipLine.CAMERA_TURN_SPEED_MOVE", &ZIPLINE_CAMERA_TURN_SPEED_MOVING, ZIPLINE_CAMERA_TURN_SPEED_MOVING);
-
     GetParameter("ZipLine.Offset", &zip.offset, -1.8f);
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
-    if (globals.sceneCur->sceneID == IDTAG('O','M','0','1')) {
+    if (globals.sceneCur->sceneID == IDTAG('O','M','0','1'))
         zip.offset = -2.1f;
-    }
 #endif
 
     GetParameter("Carry.GrabLerpMin", &carry.grabLerpMin, 0.0f);
@@ -987,14 +984,14 @@ void zMrIncrediblePlayer::ParseIni()
 void zMrIncrediblePlayer::BoundUpdate(xVec3* pos)
 {
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
-    xVec3 animOffset = frame->mat.pos - *(xVec3*)&model->Mat->pos;
-    xVec3 rootPos = get_bone_world_position(0);
-    animOffset += *(xVec3*)&model->Mat->pos;
+    xVec3 offset = frame->mat.pos - *(xVec3*)&model->Mat->pos;
+    xVec3 group_pos = get_bone_world_position(0);
+    offset += *(xVec3*)&model->Mat->pos;
 #else
-    xVec3 animOffset = frame->mat.pos;
-    xVec3 rootPos = get_bone_world_position(0);
+    xVec3 offset = frame->mat.pos;
+    xVec3 group_pos = get_bone_world_position(0);
 #endif
-    animOffset -= rootPos;
+    offset -= group_pos;
 
     if (zipLineState == ZIPLINE_NONE) {
         xVec3Copy(&bound.sph.center, &frame->mat.pos);
@@ -1002,8 +999,8 @@ void zMrIncrediblePlayer::BoundUpdate(xVec3* pos)
         xVec3AddScaled(&bound.sph.center, (xVec3*)&model->Mat->up, bound.sph.r);
     } else {
         bound.sph.r = 0.65f;
-        xVec3 boneSum = get_bone_world_position(55) + get_bone_world_position(55);
-        bound.sph.center = boneSum * 0.5f + animOffset;
+        xVec3 position = get_bone_world_position(55) + get_bone_world_position(55);
+        bound.sph.center = position * 0.5f + offset;
     }
 
     numExtraSpheres = 0;
@@ -1012,36 +1009,33 @@ void zMrIncrediblePlayer::BoundUpdate(xVec3* pos)
     U32 playerMove = animFlags & 0xF;
     if (!(animFlags & 0x100200) && playerMove != 6 && numExtraSpheres + 1 <= MAX_EXTRA_SPHERES) {
         numExtraSpheres++;
-        xSphere* sph = &extraSpheres[numExtraSpheres - 1];
-        sph->center = get_bone_world_position(5);
-        sph->center += animOffset;
-        sph->r = 0.58f;
+        xSphere* midSphere = &extraSpheres[numExtraSpheres - 1];
+        midSphere->center = get_bone_world_position(5);
+        midSphere->center += offset;
+        midSphere->r = 0.58f;
         if (IsSwimming() == true) {
-            sph->center.y = bound.sph.center.y;
-#if IN_JUL19
-        }
-#else
-        } else if (sph->center.y - sph->r < bound.sph.center.y - bound.sph.r) {
-            sph->center.y = sph->r + (bound.sph.center.y - bound.sph.r);
-        }
+            midSphere->center.y = bound.sph.center.y;
+#if !IN_JUL19
+        } else if (midSphere->center.y - midSphere->r < bound.sph.center.y - bound.sph.r) {
+            midSphere->center.y = midSphere->r + (bound.sph.center.y - bound.sph.r);
 #endif
+        }
     }
 
-    bool isJumpStart = false;
-    if (strcmp(model->Anim->Single->State->Name, "JumpStart03") == 0) {
-        isJumpStart = true;
-    }
+    bool collision_hands = false;
+    if (strcmp(model->Anim->Single->State->Name, "JumpStart03") == 0)
+        collision_hands = true;
 
-    if (isJumpStart == true && numExtraSpheres + 2 <= MAX_EXTRA_SPHERES) {
+    if (collision_hands == true && numExtraSpheres + 2 <= MAX_EXTRA_SPHERES) {
         numExtraSpheres += 2;
-        xSphere* sph = &extraSpheres[numExtraSpheres - 2];
-        sph->center = get_bone_world_position(27);
-        sph->center += animOffset;
-        sph->r = 0.4f;
-        sph = &extraSpheres[numExtraSpheres - 1];
-        sph->center = get_bone_world_position(41);
-        sph->center += animOffset;
-        sph->r = 0.4f;
+        xSphere* leftelbow = &extraSpheres[numExtraSpheres - 2];
+        leftelbow->center = get_bone_world_position(27);
+        leftelbow->center += offset;
+        leftelbow->r = 0.4f;
+        xSphere* rightelbow = &extraSpheres[numExtraSpheres - 1];
+        rightelbow->center = get_bone_world_position(41);
+        rightelbow->center += offset;
+        rightelbow->r = 0.4f;
     }
 
 #if IN_JUL19
@@ -1050,15 +1044,15 @@ void zMrIncrediblePlayer::BoundUpdate(xVec3* pos)
     if (carry.grabbed && IsStaticCarry(carry.grabbed) && numExtraSpheres + 1 <= MAX_EXTRA_SPHERES) {
 #endif
         numExtraSpheres++;
-        xSphere* sph = &extraSpheres[numExtraSpheres - 1];
-        sph->center = get_bone_world_position(7);
-        sph->center += animOffset;
+        xSphere* head = &extraSpheres[numExtraSpheres - 1];
+        head->center = get_bone_world_position(7);
+        head->center += offset;
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
-        sph->center.y += 1.5f * 0.6f;
-        sph->r = 0.6f;
+        head->center.y += 1.5f * 0.6f;
+        head->r = 0.6f;
 #else
-        sph->center.y += 1.5f * carry.radius;
-        sph->r = carry.radius;
+        head->center.y += 1.5f * carry.radius;
+        head->r = carry.radius;
 #endif
     }
 
@@ -1085,38 +1079,34 @@ void zMrIncrediblePlayer::Update_FX(F32 dt)
 {
     if (globals.player.ShockRadius) {
         globals.player.ShockRadius += 6.0f * dt;
-        if (globals.player.ShockRadius > 4.0f) {
+        if (globals.player.ShockRadius > 4.0f)
             globals.player.ShockRadius = 4.0f;
-        }
 
         for (U32 i = 0; i < sc->num_npcs; i++) {
+            // FAKEMATCH: dead store
             sc->gravity = sc->gravity;
             globals.player.ShockRadiusOld = globals.player.ShockRadiusOld;
             floorDist[i] = floorDist[i];
         }
 
-        if (globals.player.ShockRadius == 4.0f) {
+        if (globals.player.ShockRadius == 4.0f)
             globals.player.ShockRadius = 0.0f;
-        } else {
+        else
             globals.player.ShockRadiusOld = globals.player.ShockRadius;
-        }
     }
 }
 
 void zMrIncrediblePlayer::Update_Crouch(F32 dt)
 {
     F32 angle = xClampAngle0_2PI(GetStickCameraAngle() - GetFacingAngle());
-
-    bool pressed = false;
-    if (!globals.player.ControlOff && (globals.pad0->pressed & k_XPAD_A)) {
-        pressed = true;
-    }
+    bool pressed = !globals.player.ControlOff && (globals.pad0->pressed & k_XPAD_A);
 
     if (globals.player.ControlOff || !(globals.pad0->on & k_XPAD_R1)) {
         crouchDRot = 0.0f;
         crouchMove = 0;
         zCamGetDefault()->set_strafe(false);
-    } else if (!globals.player.ControlOff && (globals.pad0->on & k_XPAD_A) && GetStickMagnitude() > 0.5f) {
+    }
+    else if (!globals.player.ControlOff && (globals.pad0->on & k_XPAD_A) && GetStickMagnitude() > 0.5f) {
         zCamGetDefault()->set_strafe(true);
         if (angle <= M_PI / 4 || angle > 7 * M_PI / 4) {
             if (pressed) {
@@ -1149,11 +1139,10 @@ void zMrIncrediblePlayer::Update_Crouch(F32 dt)
         }
     } else {
         crouchDRot = 0.0f;
-        if (!GetJump() && crouch_jump.Check()) {
+        if (GetJump() == NULL && crouch_jump.Check())
             crouchMove = 9;
-        } else {
+        else
             crouchMove = 0;
-        }
     }
 }
 
@@ -1165,19 +1154,15 @@ bool zMrIncrediblePlayer::IsSwimming() const
 bool zMrIncrediblePlayer::AcceptInput(zAttackTableInput input)
 {
     U32 animFlags = model->Anim->Single->State->UserFlags;
-
     switch (input) {
     case zATI_TAP1:
-    case zATI_TAP2: {
+    case zATI_TAP2:
         U32 playerMove = animFlags & 0xF;
         if (playerMove != 4 && playerMove != 7 && playerMove != 6 && !globals.player.ControlOff &&
-            (globals.pad0->on & k_XPAD_R1)) {
+            (globals.pad0->on & k_XPAD_R1))
             return false;
-        }
         break;
     }
-    }
-
     return true;
 }
 
@@ -1194,9 +1179,8 @@ void zMrIncrediblePlayer::RunAttackFinish(zAttackTableEntry* entry)
 
 void zMrIncrediblePlayer::Update_PlayerColors()
 {
-    for (xModelInstance* minst = model; minst; minst = minst->Next) {
+    for (xModelInstance* minst = model; minst; minst = minst->Next)
         minst->Flags &= (U16)~ModelInstance_ExternalColor;
-    }
 }
 
 void zMrIncrediblePlayer::Update_SwimAdjust(F32 dt)
@@ -1205,12 +1189,9 @@ void zMrIncrediblePlayer::Update_SwimAdjust(F32 dt)
     F32 last_desired_down = desired_down;
     desired_down = 0.0f;
 
-    if (IsSwimming()) {
-        if ((swimExitState == SES_REACHING && strcmp(model->Anim->Single->State->Name, "SwimReach01")) ||
-            (swimExitState == SES_PULLING && strcmp(model->Anim->Single->State->Name, "SwimPullUp01"))) {
-            swimExitState = SES_PULL_DONE;
-        }
-    }
+    if (IsSwimming() && ((swimExitState == SES_REACHING && strcmp(model->Anim->Single->State->Name, "SwimReach01")) ||
+                         (swimExitState == SES_PULLING && strcmp(model->Anim->Single->State->Name, "SwimPullUp01"))))
+        swimExitState = SES_PULL_DONE;
 
     F32 this_frame_adjust_down = 0.0f;
     xVec3 next_frame_displacement;
@@ -1219,58 +1200,56 @@ void zMrIncrediblePlayer::Update_SwimAdjust(F32 dt)
     if (IsSwimming() && swimExitState != SES_NONE) {
         if (swimExitState == SES_WANT_REACH) {
             this_frame_adjust_down = swimExitStartAdjust;
-        } else if (swimExitState == SES_REACHING || swimExitState == SES_PULLING) {
-            xVec3 bone_pos;
-            xMat4x3Toworld(&bone_pos, (xMat4x3*)model->Mat, (xVec3*)&model->Mat[43].pos);
+        }
+        else if (swimExitState == SES_REACHING || swimExitState == SES_PULLING) {
+            xVec3 hand_pos;
+            xMat4x3Toworld(&hand_pos, (xMat4x3*)model->Mat, (xVec3*)&model->Mat[43].pos);
 
-            xVec3 hand_pos = bone_pos;
-            hand_pos.y -= swimExitLastAdjust;
+            xVec3 drawn_hand = hand_pos;
+            drawn_hand.y -= swimExitLastAdjust;
 
-            xVec3 drawn_hand;
-            xVec3Sub(&drawn_hand, &swimExitGrabPos, &hand_pos);
+            xVec3 disp;
+            xVec3Sub(&disp, &swimExitGrabPos, &drawn_hand);
 
             if (swimExitState == SES_REACHING) {
                 F32 time_remain = model->Anim->Single->State->Data->Duration - swimExitTime;
-                if (time_remain < 0.001f) {
-                    time_remain = 0.001f;
-                }
-                xVec3SMulBy(&drawn_hand, dt >= time_remain ? 1.0f : dt / time_remain);
+                if (time_remain < 0.001f) time_remain = 0.001f;
+                F32 scale = dt >= time_remain ? 1.0f : dt / time_remain;
+                xVec3SMulBy(&disp, scale);
             }
 
             have_next_frame_disp = true;
-            xVec3Init(&next_frame_displacement, drawn_hand.x, 0.0f, drawn_hand.z);
+            xVec3Init(&next_frame_displacement, disp.x, 0.0f, disp.z);
 
-            if (drawn_hand.y > 0.0f) {
+            if (disp.y > 0.0f) {
                 if (swimExitLastAdjust > 0.0f) {
-                    if (swimExitLastAdjust > drawn_hand.y) {
-                        this_frame_adjust_down = swimExitLastAdjust - drawn_hand.y;
+                    if (swimExitLastAdjust > disp.y) {
+                        this_frame_adjust_down = swimExitLastAdjust - disp.y;
                     } else {
-                        next_frame_displacement.y = drawn_hand.y - swimExitLastAdjust;
+                        next_frame_displacement.y = disp.y - swimExitLastAdjust;
                         this_frame_adjust_down = 0.0f;
                     }
                 } else {
-                    next_frame_displacement.y = drawn_hand.y;
+                    next_frame_displacement.y = disp.y;
                 }
             } else {
-                this_frame_adjust_down = swimExitLastAdjust - drawn_hand.y;
+                this_frame_adjust_down = swimExitLastAdjust - disp.y;
             }
 
             swimExitTime += dt;
-        } else if (swimExitState == SES_PULL_DONE) {
+        }
+        else if (swimExitState == SES_PULL_DONE) {
             swimming = false;
             swimExitState = SES_NONE;
         }
     } else {
         this_frame_adjust_down = swimLevel;
-        if (this_frame_adjust_down > 1.4f) {
-            this_frame_adjust_down = 1.4f;
-        }
+        if (this_frame_adjust_down > 1.4f) this_frame_adjust_down = 1.4f;
     }
 
     static bool no_down = false;
-    if (no_down == true) {
+    if (no_down == true)
         this_frame_adjust_down = 0.0f;
-    }
 
     if (have_next_frame_disp == true) {
         swimExitFeedback = 1;
@@ -1284,46 +1263,41 @@ void zMrIncrediblePlayer::Update_SwimAdjust(F32 dt)
     bone_adjust.y -= this_frame_adjust_down;
 
     S32 num_bones = model->Anim->BoneCount;
-    for (xModelInstance* m = model; m; m = m->Next) {
+    xModelInstance* m = model;
+    while (m) {
         for (S32 i = 0; i < num_bones; i++) {
             m->Mat[i + 1].pos.x += bone_adjust.x;
             m->Mat[i + 1].pos.y += bone_adjust.y;
             m->Mat[i + 1].pos.z += bone_adjust.z;
         }
+        m = m->Next;
     }
 }
 
 bool zMrIncrediblePlayer::AllowInteraction(zInteraction* interaction)
 {
 #if !IN_JUL19 && !IN_AUG05
-    if (currAction) {
+    if (currAction)
         return false;
-    }
-    if (currentHitType != eHitType_None) {
+    if (currentHitType != eHitType_None)
         return false;
-    }
 #endif
-    if (carry.grabbed) {
+    if (carry.grabbed)
         return false;
-    }
-    if (IsSwimming()) {
+    if (IsSwimming())
         return false;
-    }
-    if (GetCombat()->runningAttack) {
+    if (GetCombat()->runningAttack != NULL)
         return false;
-    }
 #if IN_JUL19
     return hangObj == NULL;
 #else
-    if (hangObj) {
+    if (hangObj)
         return false;
-    }
 
     U32 id = model->Anim->Single->State->ID;
     if (id == xStrHash("CrouchDodgeFront01") || id == xStrHash("CrouchDodgeBack01") ||
-        id == xStrHash("CrouchDodgeLeft01") || id == xStrHash("CrouchDodgeRight01")) {
+        id == xStrHash("CrouchDodgeLeft01") || id == xStrHash("CrouchDodgeRight01"))
         return false;
-    }
 
 #if !IN_AUG05 && !IN_AUG10
     crouchMove = 0;
@@ -1335,18 +1309,16 @@ bool zMrIncrediblePlayer::AllowInteraction(zInteraction* interaction)
 #if !IN_JUL19
 bool zMrIncrediblePlayer::SuperSlamming() const
 {
-    static const U32 slam_state_id[8] = {
+    static const U32 slam_state_id[] = {
         HASH_AttackSlamFall02, HASH_AttackSlamFall03, HASH_AttackSlamFall04, HASH_AttackSlamFall05,
         HASH_AttackSlamLand02, HASH_AttackSlamLand03, HASH_AttackSlamLand04, HASH_AttackSlamLand05,
     };
 
     U32 state_id = model->Anim->Single->State->ID;
-    const U32* id = slam_state_id;
-    const U32* end_id = slam_state_id + 8;
+    const U32 *id = slam_state_id, *end_id = slam_state_id + ARRAY_LENGTH(slam_state_id);
     for (; id != end_id; id++) {
-        if (state_id == *id) {
+        if (state_id == *id)
             return true;
-        }
     }
 
     return false;
@@ -1383,7 +1355,6 @@ bool zMrIncrediblePlayer::CollisionResponse(const xVec3&, const SphereCollisionR
                                      xVec3::m_Null));
         }
 #endif
-
         zNPC::common* npc = (zNPC::common*)scene_collide.optr;
         if (base->baseType == eBaseTypeNPC && npc->navigation_behavior && npc->navigation_behavior->on_mesh()) {
             xVec3 normal_part_response_dpos = scene_collide.normal * response_dpos.dot(scene_collide.normal);
@@ -1396,9 +1367,7 @@ bool zMrIncrediblePlayer::CollisionResponse(const xVec3&, const SphereCollisionR
             npc->bupdate(npc, &npc->frame->mat.pos);
             response_dpos = response_dpos - normal_part_response_dpos + npc_dpos;
             return true;
-        }
-
-        if (base->baseType == eBaseTypeNPCShield) {
+        } else if (base->baseType == eBaseTypeNPCShield) {
             ((zNPC::shield*)base)->player_collide();
         }
     }
@@ -1406,32 +1375,29 @@ bool zMrIncrediblePlayer::CollisionResponse(const xVec3&, const SphereCollisionR
     xVec3AddScaled(response_dpos, scene_collide.normal, -response_dpos.dot(scene_collide.normal));
 
     bool clear_vertical_response = false;
-    if (IsSwimming() && scene_collide.normal.y > 0.0f && scene_collide.normal.y < 0.7f) {
-        clear_vertical_response = true;
+    if (IsSwimming()) {
+        if (scene_collide.normal.y > 0.0f && scene_collide.normal.y < 0.7f)
+            clear_vertical_response = true;
     }
-    if (clear_vertical_response == true) {
+    if (clear_vertical_response == true)
         response_dpos.y = 0.0f;
-    }
 
     return true;
 }
 
 void zMrIncrediblePlayer::Update_Swim(F32 dt)
 {
-    if (swimExitState == SES_REACHING) {
+    if (swimExitState == SES_REACHING)
         Start_DrippingWaterEffect(dt);
-    }
 
     if (IsSwimming()) {
         flags |= k_XENT_NO_SHADOW;
 
-        if (hSwimAround == XSNDMGR_INVALID_SND_HANDLE) {
+        if (hSwimAround == XSNDMGR_INVALID_SND_HANDLE)
             hSwimAround = xSndMgrPlay(hGroupSwimAround, xSnd_FOLLOW, NULL, NULL, this);
-        }
-        if (hSwimIdle == XSNDMGR_INVALID_SND_HANDLE) {
+        if (hSwimIdle == XSNDMGR_INVALID_SND_HANDLE)
             hSwimIdle = xSndMgrPlay(hGroupSwimIdle, xSnd_FOLLOW, NULL, NULL, this);
-        }
-        if (xEntGetAnimFlags(this) & 0x2000000) {
+        if (xEntGetAnimFlags(this) & PLAYERANIM_IDLE) {
 #if IN_JUL19
             xSndMgrSetVolume(hSwimIdle, 1.0f);
             xSndMgrSetVolume(hSwimAround, 0.0f);
@@ -1488,7 +1454,8 @@ void zMrIncrediblePlayer::Update_Swim(F32 dt)
 #endif
                     zEmitSwimSplashes(swimEmitter, swimPlumesEmitted1, pos, 1.0f, dt);
                     splashTimerLeft -= dt;
-                } else if (splashBonePosLeftZ0 < splashBonePosLeftZ1 && splashBonePosLeftZ1 > splashBonePosLeftZ2) {
+                }
+                else if (splashBonePosLeftZ0 < splashBonePosLeftZ1 && splashBonePosLeftZ1 > splashBonePosLeftZ2) {
                     splashTimerLeft = 3.0f * speed + 0.08f;
                 }
 
@@ -1512,13 +1479,11 @@ void zMrIncrediblePlayer::Update_Swim(F32 dt)
             }
         }
 
-        if (hSwimAround == XSNDMGR_INVALID_SND_HANDLE) {
+        if (hSwimAround == XSNDMGR_INVALID_SND_HANDLE)
             hSwimAround = xSndMgrPlay(hGroupSwimAround, xSnd_FOLLOW, NULL, NULL, this);
-        }
-        if (hSwimIdle == XSNDMGR_INVALID_SND_HANDLE) {
+        if (hSwimIdle == XSNDMGR_INVALID_SND_HANDLE)
             hSwimIdle = xSndMgrPlay(hGroupSwimIdle, xSnd_FOLLOW, NULL, NULL, this);
-        }
-        if (xEntGetAnimFlags(this) & 0x2000000) {
+        if (xEntGetAnimFlags(this) & PLAYERANIM_IDLE) {
 #if IN_JUL19
             xSndMgrSetVolume(hSwimIdle, 1.0f);
             xSndMgrSetVolume(hSwimAround, 0.0f);
@@ -1536,29 +1501,25 @@ void zMrIncrediblePlayer::Update_Swim(F32 dt)
 #endif
         }
     } else {
-        if (hSwimIdle != XSNDMGR_INVALID_SND_HANDLE) {
+        if (hSwimIdle != XSNDMGR_INVALID_SND_HANDLE)
             xSndMgrStop(hSwimIdle);
-        }
-        if (hSwimAround != XSNDMGR_INVALID_SND_HANDLE) {
+        if (hSwimAround != XSNDMGR_INVALID_SND_HANDLE)
             xSndMgrStop(hSwimAround);
-        }
         flags &= (U8)~k_XENT_NO_SHADOW;
     }
-
     if (cameraInSwimMode != swimming) {
         cameraInSwimMode = swimming;
         zCamGetDefault();
-        F32 pitch = swimming ? DEG2RAD(-15.0f) : 0.0f;
-        zCamGetDefault()->set_pitch_offset(pitch, 5.0f);
+        zCamGetDefault()->set_pitch_offset(swimming ? DEG2RAD(-15.0f) : 0.0f, 5.0f);
     }
 
-    if (swimming == true && swimExitState != SES_NONE) {
+    if (swimming == true && swimExitState != SES_NONE)
         return;
-    }
 
     bool over_water = IsCollisionSwimmable();
-    if (!over_water && swimLevel > 5.0f * dt && Get_floor_collision() == 1 && floor_normal.y < 0.7f) {
-        over_water = true;
+    if (over_water == false && swimLevel > 5.0f * dt) {
+        if (Get_floor_collision() == 1 && floor_normal.y < 0.7f)
+            over_water = true;
     }
 
     if (!over_water) {
@@ -1571,13 +1532,11 @@ void zMrIncrediblePlayer::Update_Swim(F32 dt)
         groundray.min_t = 0.0f;
         groundray.max_t = 10.0f;
         groundray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;
-
         xCollis groundcoll;
         groundcoll.flags = 0;
         groundcoll.dist = 10.0f;
         groundcoll.optr = NULL;
         groundcoll.mptr = NULL;
-
         xRayHitsSceneFlags(sc, &groundray, &groundcoll, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_ENV);
         swimLevel = groundcoll.dist;
         if (swimming == true) {
@@ -1588,15 +1547,16 @@ void zMrIncrediblePlayer::Update_Swim(F32 dt)
     }
 
     F32 desiredAdjust = swimLevel;
-    if (desiredAdjust > 1.4f) {
-        desiredAdjust = 1.4f;
-    }
+    if (desiredAdjust > 1.4f) desiredAdjust = 1.4f;
 
-    if (swimming == true && swimExitState == SES_NONE && swim_jump.Check() == true &&
-        CheckSwimJumpEnv(swimExitGrabPos) == true) {
-        swimExitState = SES_WANT_REACH;
-        swimExitStartAdjust = desiredAdjust;
-        swimExitLastAdjust = desiredAdjust;
+    if (swimming == true && swimExitState == SES_NONE) {
+        if (swim_jump.Check() == true) {
+            if (CheckSwimJumpEnv(swimExitGrabPos) == true) {
+                swimExitState = SES_WANT_REACH;
+                swimExitStartAdjust = desiredAdjust;
+                swimExitLastAdjust = desiredAdjust;
+            }
+        }
     }
 
     if (delayBeforeWalkingDiveSplash > 0.0f) {
@@ -1632,35 +1592,29 @@ void zMrIncrediblePlayer::Update_DrippingWaterEffect(F32 dt)
     if (outOfWaterTimer > 0.0f) {
         xModelInstance* playerModel = ZPLAYER->model;
         model->Flags |= ModelInstance_ExternalColor;
-        F32 color = 0.3f + 0.7f * (1.0f - outOfWaterTimer / outOfWaterStartTime);
+        model->RedMultiplier = model->BlueMultiplier = model->GreenMultiplier = 0.3f + 0.7f * (1.0f - outOfWaterTimer / outOfWaterStartTime);
 #else
     xModelInstance* playerModel = ZPLAYER->model;
     GetLorezModel();
 
     if (IsSwimming()) {
         model->Flags |= ModelInstance_ExternalColor;
-        model->GreenMultiplier = 0.3f;
-        model->BlueMultiplier = 0.3f;
-        model->RedMultiplier = 0.3f;
+        model->RedMultiplier = model->BlueMultiplier = model->GreenMultiplier = 0.3f;
     } else {
         model->Flags |= ModelInstance_ExternalColor;
-        model->GreenMultiplier = 1.0f;
-        model->BlueMultiplier = 1.0f;
-        model->RedMultiplier = 1.0f;
+        model->RedMultiplier = model->BlueMultiplier = model->GreenMultiplier = 1.0f;
     }
 
     if (outOfWaterTimer > 0.0f) {
         model->Flags |= ModelInstance_ExternalColor;
-        F32 color = IsSwimming() ? 0.3f : 0.3f + 0.7f * (1.0f - outOfWaterTimer / outOfWaterStartTime);
+        model->RedMultiplier = model->BlueMultiplier = model->GreenMultiplier =
+            IsSwimming() ? 0.3f : 0.3f + 0.7f * (1.0f - outOfWaterTimer / outOfWaterStartTime);
 #endif
-        model->GreenMultiplier = color;
-        model->BlueMultiplier = color;
-        model->RedMultiplier = color;
 
         if (outOfWaterTimer >= 2.0f) {
-            F32 rateAdjust = 0.65f * ((outOfWaterTimer - 2.0f) / (outOfWaterStartTime - 2.0f));
-            xMat4x3 matBone;
             xVec3 pos;
+            xMat4x3 matBone;
+            F32 rateAdjust = 0.65f * ((outOfWaterTimer - 2.0f) / (outOfWaterStartTime - 2.0f));
 
             outOfWaterEmitter.vel_min = 2.0f;
             outOfWaterEmitter.rate = 50.0f * rateAdjust;
@@ -1707,9 +1661,8 @@ bool zMrIncrediblePlayer::FindPotentialLedgeOutDist(F32& dist, const xVec3& star
     xSweptSpherePrepare(&sws, &start, &end, radius);
 
     U32 collisionFlags = 0;
-    if (!FindShortestCollision(sws, collisionFlags, 0)) {
+    if (FindShortestCollision(sws, collisionFlags, 0) == false)
         return false;
-    }
 
     dist = sws.curdist;
     return true;
@@ -1724,7 +1677,7 @@ bool zMrIncrediblePlayer::FindLowestColumnPoint(xVec3& point, F32& normal_y, con
     xSweptSpherePrepare(&sws, &start, &end, radius);
 
     U32 collisionFlags;
-    if (!FindShortestCollision(sws, collisionFlags, 0) || sws.dist - sws.curdist < 0.01f) {
+    if (FindShortestCollision(sws, collisionFlags, 0) == false || sws.dist - sws.curdist < 0.01f) {
         point = pos;
         return false;
     }
@@ -1737,45 +1690,39 @@ bool zMrIncrediblePlayer::FindLowestColumnPoint(xVec3& point, F32& normal_y, con
 
 F32 zMrIncrediblePlayer::InitialDepenetrationVelocity()
 {
-    if (IsSwimming() == true && swimExitState == SES_NONE) {
+    if (IsSwimming() == true && swimExitState == SES_NONE)
         return 10.0f;
-    }
-    if (xEntGetAnimFlags(this) & 0x4000000) {
+    if (((xEntGetAnimFlags(this) & COMBATANIM_ATTACK) != 0) == true)
         return 20.0f;
-    }
     return zPlayer::InitialDepenetrationVelocity();
 }
 
 bool zMrIncrediblePlayer::CheckSwimJumpEnv(xVec3& water_exit_grab_point)
 {
-    F32 height0, height1, height2;
+    F32 height0, height1, height2; // FAKEMATCH: declaration order
     xVec3* cur_pos = (xVec3*)&model->Mat->pos;
     xVec3* facing = &frame->mat.at;
     F32 sphere_radius = collisionMasterRadius;
 
     F32 dist;
-    if (!FindPotentialLedgeOutDist(dist, *cur_pos, *facing, sphere_radius)) {
+    if (FindPotentialLedgeOutDist(dist, *cur_pos, *facing, sphere_radius) == false)
         return false;
-    }
 
     xVec3 column_bottom;
     column_bottom = *cur_pos;
     xVec3 obstruction_point;
-    F32 normal_y;
-    if (FindLowestColumnPoint(obstruction_point, normal_y, column_bottom, sphere_radius) == true) {
+    F32 obs_point_slope;
+    if (FindLowestColumnPoint(obstruction_point, obs_point_slope, column_bottom, sphere_radius) == true)
         return false;
-    }
 
     U32 first_blocked_column;
     for (first_blocked_column = 1; first_blocked_column < 3; first_blocked_column++) {
         xVec3AddScaled(column_bottom, *cur_pos, *facing, sphere_radius * first_blocked_column);
-        if (FindLowestColumnPoint(obstruction_point, normal_y, column_bottom, sphere_radius)) {
+        if (FindLowestColumnPoint(obstruction_point, obs_point_slope, column_bottom, sphere_radius) != false)
             break;
-        }
     }
-    if (first_blocked_column >= 3) {
+    if (first_blocked_column >= 3)
         return false;
-    }
 
     xVec3 offset;
     xVec3Sub(offset, obstruction_point, *cur_pos);
@@ -1784,62 +1731,53 @@ bool zMrIncrediblePlayer::CheckSwimJumpEnv(xVec3& water_exit_grab_point)
 
     xVec3AddScaled(column_bottom, *cur_pos, *facing, sphere_radius * (first_blocked_column + 1));
     xVec3 obstruction_point2;
-    if (!FindLowestColumnPoint(obstruction_point2, normal_y, column_bottom, sphere_radius)) {
+    if (FindLowestColumnPoint(obstruction_point2, obs_point_slope, column_bottom, sphere_radius) == false)
         return false;
-    }
     xVec3Sub(offset, obstruction_point2, *cur_pos);
     F32 dist1 = offset.dot(*facing);
     height1 = offset.y;
 
     xVec3AddScaled(column_bottom, *cur_pos, *facing, sphere_radius * (first_blocked_column + 2));
     xVec3 obstruction_point3;
-    if (!FindLowestColumnPoint(obstruction_point3, normal_y, column_bottom, sphere_radius)) {
+    if (FindLowestColumnPoint(obstruction_point3, obs_point_slope, column_bottom, sphere_radius) == false)
         return false;
-    }
     xVec3Sub(offset, obstruction_point3, *cur_pos);
     F32 dist2 = offset.dot(*facing);
     height2 = offset.y;
 
-    if (normal_y < 0.9f) {
+    if (obs_point_slope < 0.9f)
         return false;
-    }
 
     if (0.05f + dist0 > dist1) {
-        if (0.05f + dist1 > dist2) {
+        if (0.05f + dist1 > dist2)
             return false;
-        }
-        if (xabs((height2 - height1) / (dist2 - dist1)) > 0.36f) {
+        if (xabs((height2 - height1) / (dist2 - dist1)) > 0.36f)
             return false;
-        }
         water_exit_grab_point = obstruction_point2;
 #if IN_JUL19
         return true;
 #endif
     } else if (0.05f + dist1 > dist2) {
-        if (xabs((height1 - height0) / (dist1 - dist0)) > 0.36f) {
+        if (xabs((height1 - height0) / (dist1 - dist0)) > 0.36f)
             return false;
-        }
         water_exit_grab_point = obstruction_point;
 #if IN_JUL19
         return true;
 #endif
     } else {
-        F32 obs_point_slope = xabs((height1 - height0) / (dist1 - dist0));
-        if (obs_point_slope > 7.0f) {
-            if (xabs((height2 - height1) / (dist2 - dist1)) > 0.36f) {
+        F32 slope = xabs((height1 - height0) / (dist1 - dist0));
+        if (slope > 7.0f) {
+            if (xabs((height2 - height1) / (dist2 - dist1)) > 0.36f)
                 return false;
-            }
             water_exit_grab_point = obstruction_point2;
 #if IN_JUL19
             return true;
 #endif
         } else {
-            if (obs_point_slope > 0.36f) {
+            if (slope > 0.36f)
                 return false;
-            }
-            if (xabs((height2 - height0) / (dist2 - dist0)) > 0.36f) {
+            if (xabs((height2 - height0) / (dist2 - dist0)) > 0.36f)
                 return false;
-            }
             water_exit_grab_point = obstruction_point;
 #if IN_JUL19
             return true;
@@ -1866,9 +1804,8 @@ void zMrIncrediblePlayer::RemoveCarriedObject()
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         carry.staticCarry = IsStaticCarry(carry.grabbed);
 #endif
-        if (carry.grabbed->baseType != eBaseTypeNPC) {
+        if (carry.grabbed->baseType != eBaseTypeNPC)
             xBaseEnable(carry.grabbed);
-        }
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
         carry.grabbed->chkby |= k_XENT_COLLTYPE_PC;
         carry.grabbed->penby |= k_XENT_COLLTYPE_PC;
@@ -1908,7 +1845,6 @@ void zMrIncrediblePlayer::Update_GrabObject(F32 dt)
         return;
     }
 #endif
-
     grab_dust_time -= dt;
     if (grab_dust_time > 0.0f && grab_dust_time < 0.3f) {
         zNPC::light_dust::emit(xEntGetFrame(carry.grabbed)->pos, g_Y3, grab_emit_remaining, g_O3, dt,
@@ -1924,9 +1860,8 @@ void zMrIncrediblePlayer::Update_GrabObject(F32 dt)
 
     strcpy(tmpStateName, playerAnim->State->Name);
     strcat(tmpStateName, "X");
-    zNPC::common* npc;
+    zNPC::common* npc; // FAKEMATCH: declaration order
     xAnimState* itemAnim = xAnimTableGetState(model->Anim->Table, tmpStateName);
-
     if (!IsStaticCarry(carry.grabbed)) {
         npc = (zNPC::common*)carry.grabbed;
         if (!npc->model) {
@@ -1942,10 +1877,9 @@ void zMrIncrediblePlayer::Update_GrabObject(F32 dt)
         }
 
         F32 currLerp = pcSingle->Time / carry.grabLerpMax;
-        S32 rightState = strcmp(npcSingle->State->Name, "CA_T_CarryPickup01") == 0;
-        if (!rightState && !carry.lerpedIn) {
+        S32 rightState = !strcmp(npcSingle->State->Name, "CA_T_CarryPickup01");
+        if (!rightState && !carry.lerpedIn)
             currLerp = 0.0f;
-        }
 
         if ((rightState || !carry.lerpedIn) && currLerp < 1.0f) {
             F32 currRot = carry.startRot + currLerp * (carry.targetRot - carry.startRot);
@@ -1960,9 +1894,8 @@ void zMrIncrediblePlayer::Update_GrabObject(F32 dt)
             xVec3Copy((xVec3*)&npc->model->Mat->pos, (xVec3*)&model->Mat->pos);
         }
 
-        if (npc->frame) {
+        if (npc->frame)
             xMat4x3Copy(&npc->frame->mat, (xMat4x3*)npc->model->Mat);
-        }
     } else {
         if (carry.grabbed->baseType == eBaseTypeBoulder) {
             xEntBoulder* boul = (xEntBoulder*)carry.grabbed;
@@ -1971,24 +1904,21 @@ void zMrIncrediblePlayer::Update_GrabObject(F32 dt)
         }
 
         if (itemAnim) {
-            if (itemAnim->BeforeEnter) {
+            if (itemAnim->BeforeEnter)
                 itemAnim->BeforeEnter(model->Anim, itemAnim, this);
-            }
 
             xVec3 tmptran;
             xQuat tmpquat;
             F32 time = 0.03336667f + model->Anim->Single->Time;
             xAnimFileEval(itemAnim->Data, time, model->Anim->Single->BilinearLerp, 1, &tmptran, &tmpquat);
-
             xAnimSingle* single = model->Anim->Single;
             if (single->Blend && single->Blend->State) {
                 strcpy(tmpStateName, single->Blend->State->Name);
                 strcat(tmpStateName, "X");
                 xAnimState* blendState = xAnimTableGetState(model->Anim->Table, tmpStateName);
                 if (blendState) {
-                    if (blendState->BeforeEnter) {
+                    if (blendState->BeforeEnter)
                         blendState->BeforeEnter(model->Anim, blendState, this);
-                    }
 
                     xQuat blendquat;
                     xVec3 blendtran;
@@ -2006,18 +1936,18 @@ void zMrIncrediblePlayer::Update_GrabObject(F32 dt)
 
             finishedAnimation = time >= itemAnim->Data->Duration * itemAnim->Speed;
 
-            xEntBoulder* boul = NULL;
             xVec3 rotatedLC;
+            xEntBoulder* boul = NULL;
             F32 restHeight;
             if (carry.grabbed->baseType == eBaseTypeBoulder) {
                 boul = (xEntBoulder*)carry.grabbed;
                 xMat3x3RMulVec(&rotatedLC, (xMat3x3*)boul->model->Mat, &boul->localCenter);
-                restHeight = xsqr(boul->bound.sph.r) - 0.3f;
-                if (restHeight > 0.0f) {
+                F32 rsqr = xsqr(boul->bound.sph.r);
+                restHeight = rsqr - 0.3f;
+                if (restHeight > 0.0f)
                     restHeight = xsqrt(restHeight);
-                } else {
+                else
                     restHeight = 0.0f;
-                }
             }
 
             if (carry.grabTarget) {
@@ -2035,7 +1965,6 @@ void zMrIncrediblePlayer::Update_GrabObject(F32 dt)
                         objMat.pos.z -= carry.grabOffset.z * (1.0f - lerp);
                     }
                 }
-
 #if IN_JUL19 || IN_AUG05
 #if IN_JUL19
                 if (!carry.grabYclear) {
@@ -2049,12 +1978,9 @@ void zMrIncrediblePlayer::Update_GrabObject(F32 dt)
 
                     F32 bottom = carry.grabbed->model->Mat->pos.y;
                     if (bottom > objMat.pos.y) {
-                        if (carry.grabbed->baseType == eBaseTypeBoulder) {
-                            bottom = boul->model->Mat->pos.y + rotatedLC.y - restHeight;
-                        }
-                        if (bottom > objMat.pos.y) {
+                        if (carry.grabbed->baseType == eBaseTypeBoulder) bottom = boul->model->Mat->pos.y + rotatedLC.y - restHeight;
+                        if (bottom > objMat.pos.y)
                             objMat.pos.y = bottom;
-                        }
                     } else {
                         carry.grabYclear = 1;
                     }
@@ -2063,10 +1989,8 @@ void zMrIncrediblePlayer::Update_GrabObject(F32 dt)
             } else {
                 xMat4x3Mul(&objMat, &objMat, &frame->mat);
             }
-
-            if (model->Anim->Single->State->Data->FileFlags & (AnimFile_PhysicsX | AnimFile_PhysicsY | AnimFile_PhysicsZ | AnimFile_PhysicsYaw)) {
+            if (model->Anim->Single->State->Data->FileFlags & (AnimFile_PhysicsX | AnimFile_PhysicsY | AnimFile_PhysicsZ | AnimFile_PhysicsYaw))
                 carry.physicsTranslation += frame->mat.pos - frame->oldmat.pos;
-            }
             objMat.pos -= carry.physicsTranslation;
 
             if (carry.orientToPlayer) {
@@ -2133,9 +2057,8 @@ void zMrIncrediblePlayer::Update_GrabObject(F32 dt)
             if (carry.grabbed->model) {
 #if IN_JUL19
                 *carry.grabbed->model->Mat = *(RwMatrix*)&objMat;
-                if (carry.grabbed->frame) {
+                if (carry.grabbed->frame)
                     carry.grabbed->frame->mat = objMat;
-                }
                 carry.grabbed->bupdate(carry.grabbed, &objMat.pos);
 #else
 #if IN_AUG05 || IN_AUG10
@@ -2152,12 +2075,10 @@ void zMrIncrediblePlayer::Update_GrabObject(F32 dt)
 #else
                 model_mat = objMat;
 #endif
-                if (carry.grabbed->frame) {
+                if (carry.grabbed->frame)
                     carry.grabbed->frame->mat = model_mat;
-                }
                 carry.grabbed->bupdate(carry.grabbed, &objMat.pos);
 #endif
-
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
                 if (IsStaticCarry(carry.grabbed) && (xEntGetAnimFlags(this) & 0x80000)) {
                     xVec3 newCenter;
@@ -2171,20 +2092,17 @@ void zMrIncrediblePlayer::Update_GrabObject(F32 dt)
                         xVec3 vel;
                         xVec3Sub(vel, sws.end, sws.start);
                         xVec3ScaleC(vel, 1.0f / dt);
-                        if (prop->collideCB(ent, (xEnt*)sws.optr, &sws.worldContact, &vel, prop->collideCBData) & 1) {
+                        if (prop->collideCB(ent, (xEnt*)sws.optr, &sws.worldContact, &vel, prop->collideCBData) & 1)
                             prop->destroyCB(ent, prop->destroyCBData, true);
-                        }
                         carry.destroyed = true;
                         return;
                     }
                 }
 #endif
-
                 xModelEval(carry.grabbed->model);
                 RwMatrixUpdate(carry.grabbed->model->Mat);
-                if (carry.grabbed->baseType == eBaseTypeStatic) {
+                if (carry.grabbed->baseType == eBaseTypeStatic)
                     zEntSimpleObj_MoveUpdate((zEntSimpleObj*)carry.grabbed);
-                }
             } else {
                 RemoveCarriedObject();
             }
@@ -2202,23 +2120,20 @@ void zMrIncrediblePlayer::Update_GrabObject(F32 dt)
         if (!in_throwing_anim) {
 #else
         if (in_throwing_anim) {
-            if (carry.currentTarget) {
+            if (carry.currentTarget)
                 zReticle_MoveActive(carry.currentTarget, 1.5f);
-            }
         } else {
 #endif
             xEnt* oldTargetEnt = carry.throwTarget;
             GetThrowTargets();
             if (oldTargetEnt) {
-                if (carry.throwTarget == oldTargetEnt) {
+                if (carry.throwTarget == oldTargetEnt)
                     carry.targetVelocity = (*carry.currentTarget - carry.targetLastPosition) / dt;
-                } else {
+                else
                     carry.targetVelocity = g_O3;
-                }
             }
-            if (carry.currentTarget) {
+            if (carry.currentTarget)
                 carry.targetLastPosition = *carry.currentTarget;
-            }
         }
     }
 
@@ -2264,9 +2179,8 @@ void zMrIncrediblePlayer::Update_GrabUnconsciousObject(F32 dt)
                 ang = xsqrt(len2);
                 xVec3SMulBy(&axis, 1.0f / ang);
                 ang = xasin(ang);
-                if (xVec3Dot(&disp, (xVec3*)&tossObject->model->Mat->up) < 0.0f) {
+                if (xVec3Dot(&disp, (xVec3*)&tossObject->model->Mat->up) < 0.0f)
                     ang = M_PI - ang;
-                }
             }
 
             ang -= M_PI / 2;
@@ -2293,12 +2207,11 @@ void zMrIncrediblePlayer::Update_GrabUnconsciousObject(F32 dt)
 void zMrIncrediblePlayer::Update_ZipLine(F32 dt)
 {
 #if IN_JUL19
-    if (zipLineState != ZIPLINE_NONE) {
+    if (zipLineState != ZIPLINE_NONE)
 #else
-    if (zipLineState != ZIPLINE_NONE && zipLineState != ZIPLINE_DEATH) {
+    if (zipLineState != ZIPLINE_NONE && zipLineState != ZIPLINE_DEATH)
 #endif
         Set_gravityDisabled();
-    }
 
     switch (zipLineState) {
     case ZIPLINE_NONE:
@@ -2336,18 +2249,15 @@ void zMrIncrediblePlayer::Update_ZipLine(F32 dt)
 void zMrIncrediblePlayer::ZipLineCheckForSwitch()
 {
     zip.switch_type = SWITCH_NONE;
-    if (globals.player.ControlOff) {
+    if (globals.player.ControlOff)
         return;
-    }
-    if (!(globals.pad0->pressed & k_XPAD_A)) {
+    if (!(globals.pad0->pressed & k_XPAD_A))
         return;
-    }
 
-    if (globals.pad0->analog1.x > globals.player.g.AnalogMin) {
+    if (globals.pad0->analog1.x > globals.player.g.AnalogMin)
         zip.switch_type = SWITCH_RIGHT;
-    } else if (globals.pad0->analog1.x < -globals.player.g.AnalogMin) {
+    else if (globals.pad0->analog1.x < -globals.player.g.AnalogMin)
         zip.switch_type = SWITCH_LEFT;
-    }
 }
 
 bool zMrIncrediblePlayer::SwitchZipLine(const xVec3&, const xVec3& direction)
@@ -2360,9 +2270,8 @@ bool zMrIncrediblePlayer::SwitchZipLine(const xVec3&, const xVec3& direction)
     for (S32 i = 0; i < globals.sceneCur->baseCount[eBaseTypeZipLine]; i++) {
         zZipLine* zipline = &((zZipLine*)globals.sceneCur->baseList[eBaseTypeZipLine])[i];
 #if IN_JUL19
-        if (!zipline->enabled || zipline == zipLine || !zipline->asset->startSplineID) {
+        if (!zipline->enabled || zipline == zipLine || !zipline->asset->startSplineID)
             continue;
-        }
 
         F32 distance;
         U32 size;
@@ -2401,9 +2310,8 @@ bool zMrIncrediblePlayer::SwitchZipLine(const xVec3&, const xVec3& direction)
 
 zZipLine* zMrIncrediblePlayer::ZipLineCheck()
 {
-    if (!GetJump() || GetCombat()->runningAttack) {
+    if (GetJump() == NULL || GetCombat()->runningAttack)
         return NULL;
-    }
 
 #if IN_JUL19
     zScene* zsc = (zScene*)sc;
@@ -2416,9 +2324,8 @@ zZipLine* zMrIncrediblePlayer::ZipLineCheck()
 #endif
     for (S32 i = 0; i < zsc->baseCount[eBaseTypeZipLine]; i++) {
         zZipLine* zipline = &((zZipLine*)zsc->baseList[eBaseTypeZipLine])[i];
-        if (!zipline->enabled) {
+        if (!zipline->enabled)
             continue;
-        }
 
         xVec3 diff;
 #if IN_JUL19
@@ -2458,7 +2365,6 @@ void zMrIncrediblePlayer::ZipLineAttach(bool use_frame_direction)
     zip.spline = asset.spline;
 #endif
     zip.vel = asset.speed;
-
     if (!use_frame_direction) {
         F32 start_dist2 = (zip.spline->evaluate(zip.spline->start()) - frame->mat.pos).length2();
         if (start_dist2 > (zip.spline->evaluate(zip.spline->end()) - frame->mat.pos).length2()) {
@@ -2473,7 +2379,8 @@ void zMrIncrediblePlayer::ZipLineAttach(bool use_frame_direction)
             zip.direction = zip_data::FORWARD;
         }
         zip.position = zip.spline->evaluate(zip.u);
-    } else if (zip.spline->evaluate(zip.u, 1).dot(frame->mat.at) < 0.0f) {
+    }
+    else if (zip.spline->evaluate(zip.u, 1).dot(frame->mat.at) < 0.0f) {
         zip.direction = zip_data::BACKWARD;
     } else {
         zip.direction = zip_data::FORWARD;
@@ -2487,30 +2394,29 @@ void zMrIncrediblePlayer::ZipLineAttach(bool use_frame_direction)
     zip.entity = asset.boundEntity;
 #endif
     zip.buddy = NULL;
-
     zNPC::common* npc = (zNPC::common*)zip.entity;
-    if (npc && npc->baseType == eBaseTypeNPC && npc->get_type() == NPC_TYPE_FRIENDLY) {
-        zip.buddy = (zNPC::friendly*)npc;
-        zipLineState = ZIPLINE_MOVING;
-        zipLineCam->set_target(frame->mat);
-        zCamAdd(*zipLineCam, false);
-        zip.lean = 1.0f;
-        zip.swing_time = HUGE;
+    if (npc && npc->baseType == eBaseTypeNPC) {
+        if (npc->get_type() == NPC_TYPE_FRIENDLY) {
+            zip.buddy = (zNPC::friendly*)npc;
+            zipLineState = ZIPLINE_MOVING;
+            zipLineCam->set_target(frame->mat);
+            zCamAdd(*zipLineCam, false);
+            zip.lean = 1.0f;
+            zip.swing_time = HUGE;
 #if !IN_JUL19
-        zip.switch_type = SWITCH_NONE;
-        zip.switching = SWITCH_NONE;
-        Set_collisionOn();
+            zip.switch_type = SWITCH_NONE;
+            zip.switching = SWITCH_NONE;
+            Set_collisionOn();
 #endif
+        }
     }
-
     pOneLinerSys->Inform(eOL_ZIPLINE, (void*)NULL, -1.0f);
 }
 
 void zMrIncrediblePlayer::ZipLineAdvance(F32 dist)
 {
-    if (xfeq0(dist)) {
+    if (xfeq0(dist))
         return;
-    }
 
     F32 begin_u, end_u;
     if (zip.direction == zip_data::FORWARD) {
@@ -2524,9 +2430,8 @@ void zMrIncrediblePlayer::ZipLineAdvance(F32 dist)
     }
     zip.forward.safe_normalize(frame->mat.at);
 
-    if (!zip.spline->circle_intersect(zip.u, zip.position, begin_u, end_u, zip.position, dist)) {
+    if (!zip.spline->circle_intersect(zip.u, zip.position, begin_u, end_u, zip.position, dist))
         zEntEvent(zipLine, this, eEventZipLineDismount);
-    }
 }
 
 void zMrIncrediblePlayer::SetupZipline()
@@ -2547,9 +2452,8 @@ void zMrIncrediblePlayer::SetupZipline()
 void zMrIncrediblePlayer::Update_ZipLineStateNone(F32)
 {
     zipLine = ZipLineCheck();
-    if (zipLine) {
+    if (zipLine)
         SetupZipline();
-    }
 }
 
 #if IN_JUL19
@@ -2576,33 +2480,30 @@ void zMrIncrediblePlayer::Update_Slide(F32 dt)
             slideCam->setPrevTgtPos(slideCam->target->pos, slideCam->target->up);
             slideCam->cam_pos = slideCam->curr_tgt_pos;
             use_slide_cam = true;
-            if (SLIDE_CAM) {
+            if (SLIDE_CAM)
                 zCamAdd(*slideCam, false);
-            }
             actor.vel = frame->vel;
             actor.state = 1;
         }
 
         F32 x = 1.0f + globals.pad0->analog1.x / 128.0f;
-        x_lean += dt * (4.0f * (MAX(0.0f, MIN(x, 2.0f)) - x_lean));
+        x_lean += dt * (4.0f * (CLAMP(x, 0.0f, 2.0f) - x_lean));
         F32 y = 1.0f + globals.pad0->analog1.y / 128.0f;
-        y_lean += dt * (4.0f * (MAX(0.0f, MIN(y, 1.0f)) - y_lean));
+        y_lean += dt * (4.0f * (CLAMP(y, 0.0f, 1.0f) - y_lean));
 
-        if (std::fabsf(y_lean) < 0.9f) {
+        if (std::fabsf(y_lean) < 0.9f)
             model->Anim->Single->BilinearLerp[0] = y_lean;
-        } else {
+        else
             model->Anim->Single->BilinearLerp[0] = x_lean;
-        }
     } else {
         actor.Init();
         actor.active = false;
         CollisionOnOff(false);
 
-        if (use_slide_cam && !GetJump()) {
+        if (use_slide_cam && GetJump() == NULL) {
             use_slide_cam = false;
-            if (SLIDE_CAM) {
+            if (SLIDE_CAM)
                 zCamRemove(*slideCam, false);
-            }
             actor.state = 1;
         }
     }
@@ -2621,9 +2522,8 @@ void zMrIncrediblePlayer::Update_ZipLineStateInitial(F32 dt)
 
     if (zipLineAnimationOffset > 0.0f) {
         zipLineAnimationOffset -= ZIPLINE_ANIMATION_MOVE_SPEED * dt;
-        if (zipLineAnimationOffset < 0.0f) {
+        if (zipLineAnimationOffset < 0.0f)
             zipLineAnimationOffset = 0.0f;
-        }
     }
 
     xVec3 diff = zip.position + frame->mat.up * zip.offset - frame->mat.pos;
@@ -2650,9 +2550,8 @@ void zMrIncrediblePlayer::Update_ZipLineStateInitial(F32 dt)
         zip.lean = 1.0f;
         zip.swing_time = HUGE;
         zipLineState = ZIPLINE_GRABBING;
-        if (!has_grabbed_zipline) {
+        if (!has_grabbed_zipline)
             zEntEvent(this, eEventFirstZipLine);
-        }
     }
 
     frame->mode = k_XENT_SET_POS;
@@ -2670,7 +2569,7 @@ void zMrIncrediblePlayer::Update_ZipLineStateDeath(F32 dt)
         frame->vel = 0.0f;
         if (zip.swing_time + dt > ZIPLINE_DEATH_DELAY) {
             frame->setDpos().assign(0.0f);
-            pflags = 2;
+            pflags = k_XENT_HAS_VELOCITY;
             Clear_gravityDisabled();
             frame->mode = k_XENT_SET_VEL;
             collis->pen = zipLineOldPen;
@@ -2679,9 +2578,8 @@ void zMrIncrediblePlayer::Update_ZipLineStateDeath(F32 dt)
     }
 #endif
 
-    if (zip.entity) {
+    if (zip.entity)
         Update_ZipLinePosition(dt, false, true);
-    }
 
 #if IN_JUL19
     zip.swing_time += dt;
@@ -2695,9 +2593,8 @@ void zMrIncrediblePlayer::Update_ZipLineStateInitDeath(F32 dt)
     frame->mat.at = zip.forward;
     xVec3Cross(&frame->mat.right, &frame->mat.at, &frame->mat.up);
 
-    if (zip.entity) {
+    if (zip.entity)
         Update_ZipLinePosition(dt, false, true);
-    }
 
 #if IN_JUL19
     if (zip.buddy) {
@@ -2743,7 +2640,6 @@ void zMrIncrediblePlayer::Update_ZipLinePosition(F32 dt, bool movePlayer, bool l
         } else {
             newPlayerPos = zip.position + frame->mat.up * zip.offset;
         }
-
         xVec3 forward = -zip.forward;
         xMat3x3LookVec(&frame->mat, &forward);
         frame->mat.pos = newPlayerPos;
@@ -2762,13 +2658,14 @@ void zMrIncrediblePlayer::Update_ZipLinePosition(F32 dt, bool movePlayer, bool l
         lean_center = direction.dot(frame->mat.right);
 
         if ((xEntGetAnimFlags(this) & 0x1000000) && !(zipLine->asset->flags & 0x1) && movePlayer) {
-            S32 trySwing = 0;
+            F32 swing;
+            S32 trySwing;
             F32 mag = globals.pad0->analog1.x / 128.0f;
-            if (mag > ZIPLINE_SWING_CENTER) {
+            trySwing = 0;
+            if (mag > ZIPLINE_SWING_CENTER)
                 trySwing = 1;
-            } else if (mag < -ZIPLINE_SWING_CENTER) {
+            else if (mag < -ZIPLINE_SWING_CENTER)
                 trySwing = -1;
-            }
 
             if (zip.swing_side == 0 && trySwing != 0) {
                 zip.swing_side = trySwing;
@@ -2783,19 +2680,19 @@ void zMrIncrediblePlayer::Update_ZipLinePosition(F32 dt, bool movePlayer, bool l
             }
 
             zip.swing_time += dt;
-            S32 side = zip.swing_side;
-            if (side != 0) {
+            if (zip.swing_side != 0) {
                 if (zip.swing_time < ZIPLINE_SWING_TIME) {
                     if (zip.swing_time < ZIPLINE_SWING_BLEND_TIME) {
-                        F32 mag = side - zip.swing_begin;
+                        F32 mag = zip.swing_side - zip.swing_begin;
                         F32 param = M_PI / 2 * zip.swing_time / ZIPLINE_SWING_BLEND_TIME;
                         zip.swing = zip.swing_begin + mag * isin(param);
                     } else {
-                        zip.swing = side;
+                        zip.swing = zip.swing_side;
                     }
                 } else if (zip.swing_time < ZIPLINE_RECOVER_TIME) {
+                    swing = 0.5f * zip.swing_side;
                     F32 param = M_PI * (zip.swing_time - ZIPLINE_SWING_TIME) / (ZIPLINE_RECOVER_TIME - ZIPLINE_SWING_TIME);
-                    zip.swing = 0.5f * side * (1.0f + icos(param));
+                    zip.swing = swing * (1.0f + icos(param));
                 } else {
                     zip.swing = 0.0f;
                 }
@@ -2832,26 +2729,27 @@ void zMrIncrediblePlayer::Update_ZipLinePosition(F32 dt, bool movePlayer, bool l
         xModelInstance* buddyModel = zip.buddy->model;
         buddyMat.pos = zip.position;
         while (buddyModel) {
-            if (buddyModel->Anim) {
+            if (buddyModel->Anim)
                 buddyModel->Anim->Single->BilinearLerp[0] = zip.lean;
-            }
             xMat4x3Copy((xMat4x3*)buddyModel->Mat, &buddyMat);
             buddyModel = buddyModel->Next;
         }
     } else if (zip.entity) {
-        xMat3x3 mat;
-        mat.at = zip.forward;
+        xMat3x3 direction;
+        direction.at = zip.forward;
         if (zipLine->asset->flags & 0x4) {
             F32 lean = M_PI / 2 * (1.0f + zip.lean_center);
-            mat.up = -frame->mat.right * icos(lean) + frame->mat.up * isin(lean);
+            direction.up = -frame->mat.right * icos(lean) + frame->mat.up * isin(lean);
         } else {
-            mat.up = upVector;
+            direction.up = upVector;
         }
-        xVec3Cross(&mat.right, &mat.at, &mat.up);
+        xVec3Cross(&direction.right, &direction.at, &direction.up);
 
-        for (xModelInstance* entModel = zip.entity->model; entModel; entModel = entModel->Next) {
+        xModelInstance* entModel = zip.entity->model;
+        while (entModel) {
             entModel->Mat->pos = zip.position.m_RwV3d;
-            xMat3x3Copy((xMat3x3*)entModel->Mat, &mat);
+            xMat3x3Copy((xMat3x3*)entModel->Mat, &direction);
+            entModel = entModel->Next;
         }
     }
 
@@ -2876,28 +2774,23 @@ void zMrIncrediblePlayer::Update_ZipLineCollisions()
         Damage(zCombatDamageInfo(NULL, ZIPLINE_HIT_DAMAGE_DYN, zHS_GENERAL, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null,
                                  xVec3::m_Null));
     }
-    if (collisionFlags & 0x8) {
+    if (collisionFlags & zPLAYER_COLLISION_STAT) {
         Damage(zCombatDamageInfo(NULL, ZIPLINE_HIT_DAMAGE_STAT, zHS_GENERAL, zHT_GENERAL, xVec3::m_Null, xVec3::m_Null,
                                  xVec3::m_Null));
     }
 #else
     if (zip.timer >= 0.2f && zip.switching == SWITCH_NONE) {
         S32 damage = 0;
-        if (zip.env_damage && (collisionFlags & zPLAYER_COLLISION_ENV)) {
-            damage = ZIPLINE_HIT_DAMAGE_ENV;
-        }
-        if (collisionFlags & zPLAYER_COLLISION_STATDYN) {
+        if (zip.env_damage && (collisionFlags & zPLAYER_COLLISION_ENV))
+            damage += ZIPLINE_HIT_DAMAGE_ENV;
+        if (collisionFlags & zPLAYER_COLLISION_STATDYN)
             damage += ZIPLINE_HIT_DAMAGE_DYN;
-        }
-        if (collisionFlags & 0x8) {
+        if (collisionFlags & zPLAYER_COLLISION_STAT)
             damage += ZIPLINE_HIT_DAMAGE_STAT;
-        }
         if (damage) {
-            Damage(zCombatDamageInfo(NULL, ZIPLINE_HIT_DAMAGE_ENV, zHS_GENERAL, zHT_GENERAL, -frame->mat.at,
-                                     xVec3::m_Null, xVec3::m_Null));
-            if (zip.dismount_when_hit) {
+            Damage(zCombatDamageInfo(NULL, ZIPLINE_HIT_DAMAGE_ENV, zHS_GENERAL, zHT_GENERAL, -frame->mat.at, xVec3::m_Null, xVec3::m_Null));
+            if (zip.dismount_when_hit)
                 HandleEvent(this, eEventZipLineDismount, NULL, NULL, 0);
-            }
         }
     }
 #endif
@@ -2906,9 +2799,8 @@ void zMrIncrediblePlayer::Update_ZipLineCollisions()
         zipLineState = ZIPLINE_INIT_DEATH;
         zip.swing_time = 0.0f;
         xRumble::effect* rumbleEffect = (xRumble::effect*)zSceneFindObject(xStrHash("MRI_HIT_ENV"));
-        if (rumbleEffect) {
+        if (rumbleEffect)
             xRumble::Manager::Get().Add(xglobals->pad0, rumbleEffect);
-        }
     }
 }
 
@@ -2918,9 +2810,8 @@ void zMrIncrediblePlayer::Update_ZipLineStateMoving(F32 dt)
     if (!zip.buddy) {
 #else
     zip.timer += dt;
-    if (zip.timer > 0.2f) {
+    if (zip.timer > 0.2f)
         ZipLineCheckForSwitch();
-    }
 
     if (!zip.buddy && zip.switching == SWITCH_NONE) {
 #endif
@@ -2939,9 +2830,8 @@ bool zMrIncrediblePlayer::Update_ZipLineBlendToCharacter(F32 dt)
 {
     if (zipLineAnimationOffset < ZIPLINE_DISTANCE_CORRECT) {
         F32 delta = ZIPLINE_EXIT_SPEED * dt;
-        if (zipLineAnimationOffset + delta >= ZIPLINE_DISTANCE_CORRECT) {
+        if (zipLineAnimationOffset + delta >= ZIPLINE_DISTANCE_CORRECT)
             delta = ZIPLINE_DISTANCE_CORRECT - zipLineAnimationOffset;
-        }
         zipLineAnimationOffset += delta;
         return true;
     }
@@ -2978,32 +2868,26 @@ void zMrIncrediblePlayer::Update_ZipLineStateExiting(F32 dt)
         zip.buddy = NULL;
 #endif
         zipLineState = ZIPLINE_NONE;
-        pflags = 2;
+        pflags = k_XENT_HAS_VELOCITY;
     }
 }
 
 void zMrIncrediblePlayer::CheckForHangables(F32 blendSpeed)
 {
-    if (hangObj) {
-        return;
-    }
-
+    if (hangObj) return;
     S32 numHangers = zHangable_NumHangableObjects();
     for (S32 i = 0; i < numHangers; i++) {
         zHangableObject* hang = zHangable_GetHangableObject(i);
-        if (lastHangTimer > 0.0f && hang == lastHang) {
+        if (lastHangTimer > 0.0f && hang == lastHang)
             continue;
-        }
-        if (!(hang->hangable->flags & 0x1)) {
+        if (!(hang->hangable->flags & 0x1))
             continue;
-        }
 
         xVec3 disp;
         xVec3Sub(&disp, &hang->handle, &frame->mat.pos);
         xVec3AddScaled(&disp, &frame->mat.up, -1.5f);
-        if (xVec3Length2(&disp) >= xsqr(2.0f)) {
+        if (xVec3Length2(&disp) >= xsqr(2.0f))
             continue;
-        }
 
         hangObj = hang;
         upSpeed = 100.0f;
@@ -3025,19 +2909,17 @@ void zMrIncrediblePlayer::CheckForHangables(F32 blendSpeed)
             xMat3x3Copy(&hangObj->centerMat, &newCenterMat);
         } else if ((hangObj->hangable->flags & 0x2) && !(hangObj->hangable->flags & 0x4)) {
             xVec3 axis;
-            if (xVec3Dot(&hangObj->centerMat.right, (xVec3*)&model->Mat->at) < 0.0f) {
+            if (xVec3Dot(&hangObj->centerMat.right, (xVec3*)&model->Mat->at) < 0.0f)
                 xVec3Inv(&axis, &hangObj->centerMat.right);
-            } else {
+            else
                 xVec3Copy(&axis, &hangObj->centerMat.right);
-            }
             hangChangeYaw = xatan2(axis.x, axis.z);
         } else if ((hangObj->hangable->flags & 0x4) && !(hangObj->hangable->flags & 0x2)) {
             xVec3 axis;
-            if (xVec3Dot(&hangObj->centerMat.at, (xVec3*)&model->Mat->at) < 0.0f) {
+            if (xVec3Dot(&hangObj->centerMat.at, (xVec3*)&model->Mat->at) < 0.0f)
                 xVec3Inv(&axis, &hangObj->centerMat.at);
-            } else {
+            else
                 xVec3Copy(&axis, &hangObj->centerMat.at);
-            }
             hangChangeYaw = xatan2(axis.x, axis.z);
         }
 
@@ -3071,55 +2953,47 @@ F32 zMrIncrediblePlayer::CalcSwingLerp(F32 mag)
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
     F32 phase;
 #endif
-    zHangableAsset* hAsset = hangObj->hangable->hangableAsset;
+    F32 driveMult, reactMult;
     xVec3 pivot;
-    xMat3x3RMulVec(&pivot, (xMat3x3*)hangObj->object->model->Mat, &hAsset->pivot);
+    xMat3x3RMulVec(&pivot, (xMat3x3*)hangObj->object->model->Mat, &hangObj->hangable->hangableAsset->pivot);
     xVec3AddTo(&pivot, (xVec3*)&hangObj->object->model->Mat->pos);
 
     xVec3 disp;
     xVec3Sub(&disp, &hangObj->handle, &pivot);
     F32 height = hangObj->radius + disp.y;
-
     xVec3 vel;
     xVec3Sub(&vel, &hangObj->vel, &hangObj->objVel);
     xVec3AddScaled(&vel, (xVec3*)&model->Mat->right, -xVec3Dot(&vel, (xVec3*)&model->Mat->right));
     F32 len2 = xVec3Length2(&vel);
-
-    F32 kinMult;
     F32 kinetic = 0.5f * len2;
-    F32 potMult = height * hangObj->hangable->hangableAsset->onGravity;
-    F32 total = kinetic + potMult;
+    F32 potential = height * hangObj->hangable->hangableAsset->onGravity;
+    F32 total = kinetic + potential;
     if (total != 0.0f) {
-        kinMult = kinetic / total;
-        potMult /= total;
+        kinetic /= total;
+        potential /= total;
     } else {
-        kinMult = 1.0f;
-        potMult = 0.0f;
+        kinetic = 1.0f;
+        potential = 0.0f;
     }
 
-    F32 driveMult = -hangObj->lastDisp.x * model->Mat->at.x - -hangObj->lastDisp.z * model->Mat->at.z;
+    F32 potMult = -hangObj->lastDisp.x * model->Mat->at.x - -hangObj->lastDisp.z * model->Mat->at.z;
     F32 len = xsqrt(xsqr(hangObj->lastDisp.x) + xsqr(hangObj->lastDisp.z));
-    if (len > EPSILON) {
-        driveMult /= len;
-    } else {
-        driveMult = 0.0f;
-    }
-    if (driveMult < 0.0f) {
-        driveMult = -driveMult;
-    }
-
-    F32 reactMult;
+    if (len > EPSILON)
+        potMult /= len;
+    else
+        potMult = 0.0f;
+    if (potMult < 0.0f)
+        potMult = -potMult;
+    F32 kinMult;
     F32 dot = xVec3Dot((xVec3*)&model->Mat->at, &vel);
-    if (len2 > EPSILON) {
-        reactMult = dot / xsqrt(len2);
-    } else {
-        reactMult = 0.0f;
-    }
-    if (reactMult < 0.0f) {
-        reactMult = -reactMult;
-    }
+    if (len2 > EPSILON)
+        kinMult = dot / xsqrt(len2);
+    else
+        kinMult = 0.0f;
+    if (kinMult < 0.0f)
+        kinMult = -kinMult;
 
-    driveMult = reactMult = driveMult * potMult + reactMult * kinMult;
+    driveMult = reactMult = potMult * potential + kinMult * kinetic;
     if (total < 20.0f) {
         F32 fade = total / 20.0f;
         reactMult *= fade * fade * fade;
@@ -3128,33 +3002,30 @@ F32 zMrIncrediblePlayer::CalcSwingLerp(F32 mag)
     F32 factor, lowLim, highLim;
     if (xVec3Dot(&vel, (xVec3*)&model->Mat->at) > 0.0f) {
         if (vel.y < 0.0f) {
-            factor = kinMult;
+            factor = kinetic;
             lowLim = 1.5f * M_PI;
             highLim = 2 * M_PI;
         } else {
-            factor = potMult;
+            factor = potential;
             lowLim = 0.0f;
             highLim = M_PI / 2;
         }
     } else {
         if (vel.y < 0.0f) {
-            factor = kinMult;
+            factor = kinetic;
             lowLim = M_PI / 2;
             highLim = M_PI;
         } else {
-            factor = potMult;
+            factor = potential;
             lowLim = M_PI;
             highLim = 1.5f * M_PI;
         }
     }
-
     factor = 1.05f * (factor - 0.05f) / 0.95f;
-    if (factor < 0.0f) {
+    if (factor < 0.0f)
         factor = 0.0f;
-    } else if (factor > 1.0f) {
+    else if (factor > 1.0f)
         factor = 1.0f;
-    }
-
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
     phase = lowLim + factor * (highLim - lowLim);
 
@@ -3175,23 +3046,19 @@ F32 zMrIncrediblePlayer::CalcSwingLerp(F32 mag)
 S32 zMrIncrediblePlayer::SwingUpdate(F32 mag, F32 angle, F32 dt)
 {
     if (!hangObj) {
-        if (lastHangTimer > 0.0f) {
+        if (lastHangTimer > 0.0f)
             lastHangTimer -= dt;
-        }
 #if !IN_JUL19
         swingCam.smooth_pref_factor(0.0f, dt);
 #endif
         return 0;
     }
-
     lastHangTimer = -1.0f;
 
-    zHangableAsset* hAsset = hangObj->hangable->hangableAsset;
-    xVec3 pivot;
-    xMat3x3RMulVec(&pivot, (xMat3x3*)hangObj->object->model->Mat, &hAsset->pivot);
+    zHangableAsset* hAsset;
+    xVec3 pivot, disp;
+    xMat3x3RMulVec(&pivot, (xMat3x3*)hangObj->object->model->Mat, &hangObj->hangable->hangableAsset->pivot);
     xVec3AddTo(&pivot, (xVec3*)&hangObj->object->model->Mat->pos);
-
-    xVec3 disp;
     xVec3Sub(&disp, &hangObj->handle, &pivot);
     xVec3Normalize(&disp, &disp);
     xVec3Inv(&targUp, &disp);
@@ -3215,24 +3082,21 @@ S32 zMrIncrediblePlayer::SwingUpdate(F32 mag, F32 angle, F32 dt)
 
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     if (lastSwingPhase <= 0.575f * M_PI && lastSwingPhase > 0.575f * M_PI - M_PI / 2 && swingPhase > 0.575f * M_PI &&
-        swingPhase < 0.575f * M_PI + M_PI / 2) {
+        swingPhase < 0.575f * M_PI + M_PI / 2)
         xSndMgrPlay(swingBack, xSnd_FOLLOW, NULL, NULL, hangObj->object);
-    } else if (lastSwingPhase <= 1.575f * M_PI && lastSwingPhase > 1.575f * M_PI - M_PI / 2 && swingPhase > 1.575f * M_PI &&
-               swingPhase < 1.575f * M_PI + M_PI / 2) {
+    else if (lastSwingPhase <= 1.575f * M_PI && lastSwingPhase > 1.575f * M_PI - M_PI / 2 && swingPhase > 1.575f * M_PI &&
+             swingPhase < 1.575f * M_PI + M_PI / 2)
         xSndMgrPlay(swingForward, xSnd_FOLLOW, NULL, NULL, hangObj->object);
-    }
 #endif
 
     if (hangBlendPercent < 1.0f) {
         hangBlendPercent += hangBlendSpeed * dt;
-        if (hangBlendPercent > 1.0f) {
-            hangBlendPercent = 1.0f;
-        }
+        if (hangBlendPercent > 1.0f) hangBlendPercent = 1.0f;
     }
 
-    if (!(hangObj->hangable->hangableAsset->hangFlags & 0x8)) {
+    hAsset = hangObj->hangable->hangableAsset;
+    if (!(hAsset->hangFlags & 0x8))
         xMat3x3RotY((xMat3x3*)&frame->mat, hangInitYaw + hangBlendPercent * hangChangeYaw);
-    }
 
     return 1;
 }
@@ -3263,17 +3127,15 @@ void zMrIncrediblePlayer::Update_Ledge(F32 dt)
     if (ledge.state == LedgeState_None) {
         if (ledge.delay > 0.0f) {
             ledge.delay -= dt;
-            if (ledge.delay <= 0.0f) {
+            if (ledge.delay <= 0.0f)
                 ledge.delay = 0.0f;
-            } else {
+            else
                 return;
-            }
         }
 
         U32 animFlags = xEntGetAnimFlags(this);
-        if ((animFlags & 0xF) != 4 && (animFlags & 0xF) != 7) {
+        if ((animFlags & 0xF) != 4 && (animFlags & 0xF) != 7)
             return;
-        }
     }
 
     Update_LedgeTestEnemyAbove(dt);
@@ -3281,19 +3143,17 @@ void zMrIncrediblePlayer::Update_Ledge(F32 dt)
     ledge.flags.tryingLeft = 0;
     ledge.flags.tryingRight = 0;
     if (ledge.state == LedgeState_Idle) {
-        if (globals.pad0->analog[0].offset.x < -0.5f) {
+        if (globals.pad0->analog[0].offset.x < -0.5f)
             ledge.flags.tryingLeft = 1;
-        } else if (globals.pad0->analog[0].offset.x > 0.5f) {
+        else if (globals.pad0->analog[0].offset.x > 0.5f)
             ledge.flags.tryingRight = 1;
-        }
     }
 
     bool movingLeft = ledge.state == LedgeState_Left || ledge.flags.tryingLeft;
     bool movingRight = ledge.state == LedgeState_Right || ledge.flags.tryingRight;
     bool moving = movingLeft || movingRight;
-    if ((xEntGetAnimFlags(this) & 0x400) && !moving) {
+    if ((xEntGetAnimFlags(this) & 0x400) && !moving)
         return;
-    }
 
     xVec3 centerPos;
     xVec3Copy(&centerPos, &frame->mat.pos);
@@ -3327,8 +3187,8 @@ void zMrIncrediblePlayer::Update_Ledge(F32 dt)
     nfpoly.facingVec = frame->mat.at;
     xVec3Lerp(&nfpoly.center, &nfpoly.box.upper, &nfpoly.box.lower, 0.5f);
 
-    if (xSceneNearestFloorPoly(sc, &nfpoly, 0x10, 0x26)) {
-        if (!Update_LedgeHandleDetect(nfpoly, centerPos, horizontalDirection)) {
+    if (xSceneNearestFloorPoly(sc, &nfpoly, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV)) {
+        if (Update_LedgeHandleDetect(nfpoly, centerPos, horizontalDirection) == false) {
             nfpoly.box.upper.x += 0.2f * frame->mat.at.x - 0.2f;
             nfpoly.box.upper.z += 0.2f * frame->mat.at.z - 0.2f;
             nfpoly.box.lower.x += 0.2f * frame->mat.at.x + 0.2f;
@@ -3336,20 +3196,17 @@ void zMrIncrediblePlayer::Update_Ledge(F32 dt)
             nfpoly.center.x += 0.2f * frame->mat.at.x;
             nfpoly.center.z += 0.2f * frame->mat.at.z;
 
-            if (xSceneNearestFloorPoly(sc, &nfpoly, 0x10, 0x26)) {
+            if (xSceneNearestFloorPoly(sc, &nfpoly, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV))
                 Update_LedgeHandleDetect(nfpoly, centerPos, horizontalDirection);
-            }
         }
     }
 
-    if (ledge.state == LedgeState_JumpInterp && !ledge.flags.foundValidLedge) {
+    if (ledge.state == LedgeState_JumpInterp && !ledge.flags.foundValidLedge)
         ledge.state = LedgeState_None;
-    }
 
     if (ledge_dirt_time > 0.0f) {
-        if (ledge_dirt_time - dt <= 0.0f && ledge_dirt_wait < 0.0f) {
+        if (ledge_dirt_time - dt <= 0.0f && ledge_dirt_wait < 0.0f)
             ledge_dirt_wait = ledge_dirt_wait_time;
-        }
 
         ledge_dirt_wait -= dt;
         if (ledge_dirt_wait < 0.0f) {
@@ -3370,9 +3227,8 @@ void zMrIncrediblePlayer::Update_Ledge(F32 dt)
 bool zMrIncrediblePlayer::Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3& centerPos, xVec3& horizontalDirection)
 {
     xSurface* surface = nfpoly.optr ? nfpoly.mptr->Surf : zSurfaceGetSurface(nfpoly.oid);
-    if (!surface || !(((zSurfaceProps*)surface->moprops)->asset->phys_flags & k_ZSURFASSETBASE_GRABBABLE)) {
+    if (!surface || !(((zSurfaceProps*)surface->moprops)->asset->phys_flags & k_ZSURFASSETBASE_GRABBABLE))
         return false;
-    }
 
     S32 firstPoint, secondPoint, thirdPoint;
     xVec3 closestEdge;
@@ -3417,22 +3273,21 @@ bool zMrIncrediblePlayer::Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3
     xVec3Cross(&ledge.playerToLedge, &closestEdge, &g_Y3);
     ledge.playerToLedge.safe_normalize(frame->mat.at);
 
-    F32 neardx = nfpoly.nearpt.x - centerPos.x, neardz = nfpoly.nearpt.z - centerPos.z;
+    F32 neardx = nfpoly.nearpt.x - centerPos.x;
+    F32 neardz = nfpoly.nearpt.z - centerPos.z;
     F32 nearmag = xsqrt(xsqr(neardx) + xsqr(neardz));
     F32 nearDotFacing = neardx * nfpoly.facingVec.x + neardz * nfpoly.facingVec.z;
-    if (nearmag < EPSILON || nearDotFacing / nearmag < 0.2588f) {
+    if (nearmag < EPSILON || nearDotFacing / nearmag < 0.2588f)
         return false;
-    }
 
     bool movingLeft = ledge.state == LedgeState_Left || ledge.flags.tryingLeft;
     bool movingRight = ledge.state == LedgeState_Right || ledge.flags.tryingRight;
 
     S32 start = 0, end = 3;
-    if (movingLeft) {
+    if (movingLeft)
         start = 1;
-    } else if (movingRight) {
+    else if (movingRight)
         end = 2;
-    }
 
     xVec3 right_offset;
     xVec3Cross(&right_offset, &g_Y3, &ledge.playerToLedge);
@@ -3460,22 +3315,19 @@ bool zMrIncrediblePlayer::Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3
         groundray.max_t = 0.05f + (3.0f + 1.0f);
 #endif
         groundray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;
-
         groundcoll.flags = 0;
         groundcoll.dist = HUGE;
         groundcoll.optr = NULL;
         groundcoll.mptr = NULL;
 
-        xRayHitsSceneFlags(sc, &groundray, &groundcoll, 0x10, 0x26);
+        xRayHitsSceneFlags(sc, &groundray, &groundcoll, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV);
 
-        if (groundcoll.dist < HUGE) {
+        if (groundcoll.dist < HUGE)
             failed = true;
-        }
     }
 
-    if (failed) {
+    if (failed)
         return true;
-    }
 
     xVec3 point = nfpoly.nearpt;
     xVec3 rightDirGuess = g_O3;
@@ -3484,7 +3336,6 @@ bool zMrIncrediblePlayer::Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3
     if (xVec3Dot(&right_offset, &frame->mat.right) < 0.0f)
         xVec3Inv(&right_offset, &right_offset);
     right_offset *= 0.56f;
-
     xVec3 box_width = { 0.3f, 0.3f, 0.3f };
     xVec3 hand_box_fudge;
     xVec3SMul(&hand_box_fudge, &frame->mat.at, -0.02f);
@@ -3499,14 +3350,12 @@ bool zMrIncrediblePlayer::Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3
         nfpoly.facingVec = frame->mat.at;
         xVec3Add(&nfpoly.center, &point, &right_offset);
 
-        if (!xSceneNearestFloorPoly(sc, &nfpoly, 0x10, 0x26)) {
+        if (!xSceneNearestFloorPoly(sc, &nfpoly, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV))
             return true;
-        }
 
         surface = nfpoly.optr ? nfpoly.mptr->Surf : zSurfaceGetSurface(nfpoly.oid);
-        if (!surface || !(((zSurfaceProps*)surface->moprops)->asset->phys_flags & k_ZSURFASSETBASE_GRABBABLE)) {
+        if (!surface || !(((zSurfaceProps*)surface->moprops)->asset->phys_flags & k_ZSURFASSETBASE_GRABBABLE))
             return true;
-        }
 
         xVec3AddTo(&rightDirGuess, &point);
         xVec3SubFrom(&rightDirGuess, &nfpoly.nearpt);
@@ -3521,14 +3370,12 @@ bool zMrIncrediblePlayer::Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3
         nfpoly.facingVec = frame->mat.at;
         xVec3Sub(&nfpoly.center, &point, &right_offset);
 
-        if (!xSceneNearestFloorPoly(sc, &nfpoly, 0x10, 0x26)) {
+        if (!xSceneNearestFloorPoly(sc, &nfpoly, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV))
             return true;
-        }
 
         surface = nfpoly.optr ? nfpoly.mptr->Surf : zSurfaceGetSurface(nfpoly.oid);
-        if (!surface || !(((zSurfaceProps*)surface->moprops)->asset->phys_flags & k_ZSURFASSETBASE_GRABBABLE)) {
+        if (!surface || !(((zSurfaceProps*)surface->moprops)->asset->phys_flags & k_ZSURFASSETBASE_GRABBABLE))
             return true;
-        }
 
         xVec3SubFrom(&rightDirGuess, &point);
         xVec3AddTo(&rightDirGuess, &nfpoly.nearpt);
@@ -3549,17 +3396,14 @@ bool zMrIncrediblePlayer::Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3
                 (xsignbit(xVec3Dot(&toSecond, &ledge.playerToLedge))) +
                 (xsignbit(xVec3Dot(&toThird, &ledge.playerToLedge)));
 
-    if (count != 0 && count != 3) {
+    if (count != 0 && count != 3)
         return true;
-    }
 
-    if (count > 0) {
+    if (count > 0)
         xVec3Sub(&ledge.playerToLedge, &g_O3, &ledge.playerToLedge);
-    }
 
-    if (ledge.state == LedgeState_None) {
+    if (ledge.state == LedgeState_None)
         ledge.state = LedgeState_JumpInterp;
-    }
 
     ledge.flags.foundValidLedge = 1;
 
@@ -3568,9 +3412,8 @@ bool zMrIncrediblePlayer::Update_LedgeHandleDetect(xNearFloorPoly& nfpoly, xVec3
         frame->mode |= k_XENT_SET_POS;
         frame->mat.pos += horizontalDirection;
         ledge.flags.allowedToMove = 1;
-        if (ledge_dirt_time <= 0.0f) {
+        if (ledge_dirt_time <= 0.0f)
             ledge_dirt_time = ledge_dirt_drop_time;
-        }
     }
 
     return true;
@@ -3582,9 +3425,8 @@ bool zMrIncrediblePlayer::IsCollisionSwimmable() const
     xSurface* surface = GetFloorSurface();
     if (surface) {
         zSurfAssetIN* asset = ((zSurfaceProps*)surface->moprops)->asset;
-        if (asset) {
+        if (asset)
             return asset->swimmable_surface != 0;
-        }
         return false;
     }
     return false;
@@ -3602,9 +3444,8 @@ public:
 
     bool operator()(xEnt& ent)
     {
-        if (!(ent.chkby & k_XENT_COLLTYPE_PC)) {
+        if (!(ent.chkby & k_XENT_COLLTYPE_PC))
             return true;
-        }
 
         if (ent.moreFlags & k_MORE_FLAGS_THROWABLE) {
             if (m_zscNumEnts < MAX_CARRY_OBJECTS - 1) {
@@ -3626,10 +3467,8 @@ public:
 void zMrIncrediblePlayer::TryWhifGrab()
 {
     const zAttackTableState* attack = GetCombat()->runningAttack;
-    F32 time = model->Anim->Single->Time;
-    if (time < attack->attackStart || (attack->attackEnd > attack->attackStart && time > attack->attackEnd)) {
+    if (model->Anim->Single->Time < attack->attackStart || (attack->attackEnd > attack->attackStart && model->Anim->Single->Time > attack->attackEnd))
         return;
-    }
 
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     for (S32 j = 0; j < 3; j++) {
@@ -3646,21 +3485,22 @@ void zMrIncrediblePlayer::TryWhifGrab()
         xBound grabBound;
         xBoundFromSphere(grabBound, grabSphere);
         U32 zscNumEnts = 0;
-        xQuickCullForBound(&grabBound.qcd, &grabBound);
         xEnt* zscEnts[MAX_CARRY_OBJECTS];
+        xQuickCullForBound(&grabBound.qcd, &grabBound);
         grab_collide_callback cb(this, zscNumEnts, zscEnts);
         xGridCheckBound(npcs_grid, grabBound, grabBound.qcd, cb);
 
         for (U32 i = 0; i < zscNumEnts; i++) {
             xEnt* grabent = zscEnts[i];
-            if (!grabent->model || !xEntIsVisible(grabent) || grabent->baseType != eBaseTypeNPC || IsStaticCarry(grabent)) {
+            if (!grabent->model || !xEntIsVisible(grabent) || grabent->baseType != eBaseTypeNPC)
                 continue;
-            }
+
+            if (IsStaticCarry(grabent))
+                continue;
 
             zNPC::common* npc = (zNPC::common*)grabent;
-            if (!npc->grabbable(eGrabTypeMrIStanding)) {
+            if (!npc->grabbable(eGrabTypeMrIStanding))
                 continue;
-            }
 
             xVec3 disp;
             xVec3Sub(&disp, &grabent->bound.sph.center, &grabSphere.center);
@@ -3716,40 +3556,28 @@ void zMrIncrediblePlayer::TryGrab()
 
     for (U32 i = 0; i < zscNumEnts; i++) {
         xEnt* grabent = zscEnts[i];
-        zNPC::common* npc = (zNPC::common*)grabent;
 
-        if (!IsStaticCarry(grabent) && npc->grabbable(eGrabTypeMrIGroundToss)) {
-            if (!xBoundHitsBound(lowBound, grabent->bound)) {
+        if (!IsStaticCarry(grabent) && ((zNPC::common*)grabent)->grabbable(eGrabTypeMrIGroundToss)) {
+            if (!xBoundHitsBound(lowBound, grabent->bound))
                 continue;
-            }
-        } else {
-            if (!xBoundHitsBound(normBound, grabent->bound)) {
-                continue;
-            }
+        } else if (!xBoundHitsBound(normBound, grabent->bound)) {
+            continue;
         }
 
         xVec3 center;
         xBoundGetCenter(&grabent->bound, &center);
 
-        if (grabent->baseType != eBaseTypeNPC && center.y < frame->mat.pos.y - 0.2f) {
+        if (grabent->baseType != eBaseTypeNPC && center.y < frame->mat.pos.y - 0.2f)
             continue;
-        }
-
-        if (!grabent->model || !xEntIsVisible(grabent) || !(grabent->moreFlags & k_MORE_FLAGS_THROWABLE) || grabent->driving_count) {
+        zNPC::common* npc = (zNPC::common*)grabent;
+        if (!grabent->model || !xEntIsVisible(grabent) || !(grabent->moreFlags & k_MORE_FLAGS_THROWABLE) || grabent->driving_count > 0)
             continue;
-        }
 
         if (!IsStaticCarry(grabent)) {
-            if (!npc->grabbable(eGrabTypeMrIGroundToss)) {
-                continue;
-            }
-
+            if (!npc->grabbable(eGrabTypeMrIGroundToss)) continue;
             xVec3 offset;
             S32 bone = npc->grabOffset(&offset);
-            if (bone < 0) {
-                continue;
-            }
-
+            if (bone < 0) continue;
             xVec3 grabPos;
             GetBonePos(&grabPos, bone, &offset, (xMat4x3*)grabent->model->Mat);
 
@@ -3762,55 +3590,52 @@ void zMrIncrediblePlayer::TryGrab()
                 xVec3Copy(&grabNPCOffset, &offset);
                 break;
             }
-        } else {
-            if (grabent->baseType == eBaseTypeNPC && !npc->grabbable(eGrabTypeMrIGroundToss)) {
-                continue;
-            }
+            continue;
+        }
 
-            if (!grabent->model) {
+        if (grabent->baseType == eBaseTypeNPC) {
+            if (!npc->grabbable(eGrabTypeMrIGroundToss))
                 continue;
-            }
+        }
 
-            if (grabent->driving_count) {
-                continue;
-            }
+        if (!grabent->model)
+            continue;
 
-            xVec3 disp;
-            xVec3Sub(&disp, xBoundCenter(&grabent->bound), xBoundCenter(&ZPLAYER->bound));
-            F32 dist = xVec3Length(&disp);
+        if (grabent->driving_count > 0)
+            continue;
+
+        xVec3 disp;
+        xVec3Sub(&disp, xBoundCenter(&grabent->bound), xBoundCenter(&ZPLAYER->bound));
+        F32 dist = xVec3Length(&disp);
 #if !IN_JUL19
-            if (dist > 2.5f) {
-                continue;
-            }
+        if (dist > 2.5f)
+            continue;
 #endif
 
-            if (dist > EPSILON) {
-                xVec3SMulBy(&disp, 1.0f / dist);
+        if (dist > EPSILON) {
+            xVec3SMulBy(&disp, 1.0f / dist);
 
-                xRay3 ray;
-                xCollis rayCollis;
-                rayCollis.flags = 0;
-                xVec3Copy(&ray.origin, xBoundCenter(&ZPLAYER->bound));
-                xVec3Copy(&ray.dir, &disp);
-                ray.min_t = 0.0f;
-                ray.max_t = dist;
-                ray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;
+            xRay3 ray;
+            xCollis rayCollis;
+            rayCollis.flags = 0;
+            xVec3Copy(&ray.origin, xBoundCenter(&ZPLAYER->bound));
+            xVec3Copy(&ray.dir, &disp);
+            ray.min_t = 0.0f;
+            ray.max_t = dist;
+            ray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;
+            xRayHitsSceneFlags(globals.sceneCur, &ray, &rayCollis, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV);
 
-                xRayHitsSceneFlags(globals.sceneCur, &ray, &rayCollis, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_DYN | k_XENT_COLLTYPE_ENV);
-
-                if (rayCollis.flags & k_HIT_IT) {
-                    if (rayCollis.optr != grabent) {
-                        continue;
-                    }
-                }
+            if (rayCollis.flags & k_HIT_IT) {
+                if (rayCollis.optr != grabent)
+                    continue;
             }
+        }
 
-            F32 newDot = xVec3Dot(&disp, (xVec3*)&model->Mat->at);
-            // BUG: bestDot is never updated
-            if (bestDot < newDot) {
-                bestEnt = grabent;
-                grabUnconscious = false;
-            }
+        F32 newDot = xVec3Dot(&disp, (xVec3*)&model->Mat->at);
+        // BUG: bestDot is never updated
+        if (bestDot < newDot) {
+            bestEnt = grabent;
+            grabUnconscious = false;
         }
     }
 
@@ -3821,9 +3646,8 @@ void zMrIncrediblePlayer::TryGrab()
         grabFound->driver = NULL;
     }
 
-    if (!grabFound) {
+    if (!grabFound)
         grabFailed = true;
-    }
 }
 
 void zMrIncrediblePlayer::DoDrop()
@@ -3831,13 +3655,12 @@ void zMrIncrediblePlayer::DoDrop()
 #if IN_JUL19
     zReticle_ActiveOff();
     if (carry.grabbed) {
-        if (IsStaticCarry(carry.grabbed)) {
+        if (IsStaticCarry(carry.grabbed))
             zThrowableSystemDrop(carry.grabbed, (xVec3*)&model->Mat->at);
-        } else {
+        else
             zEntEvent(this, carry.grabbed, eEventThrown);
-        }
 #else
-    if (carry.grabbed) {
+    if (carry.grabbed != NULL) {
         zReticle_ActiveOff();
 #if IN_AUG05 || IN_AUG10
         if (IsStaticCarry(carry.grabbed) &&
@@ -3892,25 +3715,21 @@ void zMrIncrediblePlayer::DoThrow()
         switch (animCode) {
         case HASH_Small:
             pOneLinerSys->Inform(eOL_THROW_LIGHT, (void*)NULL, -1.0f);
-            if (throwSmall != ISND_INVALID_SND_GROUP_HANDLE) {
+            if (throwSmall != ISND_INVALID_SND_GROUP_HANDLE)
                 xSndMgrPlay(throwSmall, 0, NULL);
-            }
             break;
         case HASH_Large:
             pOneLinerSys->Inform(eOL_THROW_HEAVY, (void*)NULL, -1.0f);
-            if (throwLarge != ISND_INVALID_SND_GROUP_HANDLE) {
+            if (throwLarge != ISND_INVALID_SND_GROUP_HANDLE)
                 xSndMgrPlay(throwLarge, 0, NULL);
-            }
             break;
         case HASH_Medium:
         default:
             pOneLinerSys->Inform(eOL_THROW_MEDIUM, (void*)NULL, -1.0f);
-            if (throwMed != ISND_INVALID_SND_GROUP_HANDLE) {
+            if (throwMed != ISND_INVALID_SND_GROUP_HANDLE)
                 xSndMgrPlay(throwMed, 0, NULL);
-            }
             break;
         }
-
         RemoveCarriedObject();
         carry.throwTarget = NULL;
         carry.currentTarget = NULL;
@@ -3933,7 +3752,7 @@ void zMrIncrediblePlayer::DoDestroyGrab()
 
 void zMrIncrediblePlayer::GetThrowTargets()
 {
-    xVec3* newTarget = NULL;
+    const xVec3* newTarget = NULL;
     xEnt* newTargetEnt = NULL;
     bool lobAtMe = false;
 
@@ -3946,14 +3765,12 @@ void zMrIncrediblePlayer::GetThrowTargets()
             xVec3Copy(&ray.origin, &frame->mat.pos);
             ray.origin.y += 1.5f;
             ray.min_t = 0.0f;
-
             for (S32 i = 0; i < 6 && currentTarget < numTargets; i++) {
                 if (!targets[currentTarget].ent) {
-                    newTarget = (xVec3*)targets[currentTarget].target;
+                    newTarget = targets[currentTarget].target;
                     lobAtMe = targets[currentTarget].lobAtMe;
                     break;
                 }
-
                 xVec3Sub(ray.dir, *targets[currentTarget].target, ray.origin);
                 ray.max_t = xVec3Normalize(&ray.dir, &ray.dir);
                 ray.flags = XRAY3_USE_MIN | XRAY3_USE_MAX;
@@ -3964,11 +3781,10 @@ void zMrIncrediblePlayer::GetThrowTargets()
                 collisionRecord.optr = NULL;
                 collisionRecord.mptr = NULL;
                 xRayHitsSceneFlags(globals.sceneCur, &ray, &collisionRecord, k_XENT_COLLTYPE_PC, k_XENT_COLLTYPE_STAT | k_XENT_COLLTYPE_NPC | k_XENT_COLLTYPE_ENV);
-
                 xEnt* hitEnt = (xEnt*)collisionRecord.optr;
                 if (!(collisionRecord.flags & k_HIT_IT) || hitEnt == targets[currentTarget].ent ||
                     (hitEnt && hitEnt->baseType == eBaseTypeNPCShield && ((zNPC::shield*)hitEnt)->get_owner() == targets[currentTarget].ent)) {
-                    newTarget = (xVec3*)targets[currentTarget].target;
+                    newTarget = targets[currentTarget].target;
                     newTargetEnt = (xEnt*)targets[currentTarget].ent;
                     lobAtMe = targets[currentTarget].lobAtMe;
                     break;
@@ -3980,9 +3796,8 @@ void zMrIncrediblePlayer::GetThrowTargets()
     }
 
     if (!newTarget) {
-        if (carry.currentTarget) {
+        if (carry.currentTarget)
             zReticle_ActiveOff();
-        }
     } else {
         xVec3 reticle_pos = *newTarget;
         if (newTargetEnt) {
@@ -3994,12 +3809,10 @@ void zMrIncrediblePlayer::GetThrowTargets()
             dir.y = 0.0f;
             xVec3AddScaled(&reticle_pos, &dir, s.r);
         }
-
-        if (carry.currentTarget != newTarget) {
+        if (carry.currentTarget != newTarget)
             zReticle_NewActive(&reticle_pos, 1.5f);
-        } else {
+        else
             zReticle_MoveActive(&reticle_pos, 1.5f);
-        }
     }
 
     carry.currentTarget = newTarget;
@@ -4019,19 +3832,18 @@ void zMrIncrediblePlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toPar
 #else
         Set_collisionOn();
 #endif
-        break;
+        return;
     case eEventZipLineMount:
         zipLineState = ZIPLINE_INITIAL;
         zipLine = (zZipLine*)toParamWidget;
         SetupZipline();
-        break;
+        return;
     case eEventZipLineEnvDamage:
         zip.env_damage = true;
 #if !IN_JUL19
-        if (!xfeq0(toParam[0])) {
+        if (!xfeq0(toParam[0]))
             zip.dismount_when_hit = true;
-        }
-        break;
+        return;
 #if IN_AUG05 || IN_AUG10
     case eEventDrop:
         DoDrop();
@@ -4040,36 +3852,30 @@ void zMrIncrediblePlayer::HandleEvent(xBase* from, U32 toEvent, const F32* toPar
     case eEventFirstLedgeGrab:
         has_grabbed_ledge = true;
 #endif
-        break;
-    default:
-        zCommonPlayer::HandleEvent(from, toEvent, toParam, toParamWidget, toParamWidgetID);
-        break;
+        return;
     }
+
+    zCommonPlayer::HandleEvent(from, toEvent, toParam, toParamWidget, toParamWidgetID);
 }
 
 void zMrIncrediblePlayer::SurfDamageUpdate(F32)
 {
-    if (!CanTakeDamage()) {
+    if (!CanTakeDamage())
         return;
-    }
 
     xCollis* coll = &collis->colls[0];
     xCollis* cend = coll + collis->idx;
     for (; coll < cend; coll++) {
-        if (!(coll->flags & k_HIT_IT)) {
+        if (!(coll->flags & k_HIT_IT))
             continue;
-        }
-
         xSurface* surf = zSurfaceGetSurface(coll);
-        if (!surf || surf->state != 0) {
+        if (!surf || surf->state != 0)
             continue;
-        }
 
         S32 damaged = 0;
         zSurfaceProps* prop = (zSurfaceProps*)surf->moprops;
-        if (!prop || !prop->asset) {
+        if (!prop || !prop->asset)
             continue;
-        }
 
         switch (prop->asset->game_damage_type) {
         case 4:
@@ -4079,8 +3885,11 @@ void zMrIncrediblePlayer::SurfDamageUpdate(F32)
             break;
         case 1: {
             xEnt* cent = (xEnt*)coll->optr;
-            if (cent && cent->baseType == eBaseTypeEGenerator && !(((zEGenerator*)coll->optr)->flags & 0x1)) {
-                break;
+            if (cent) {
+                if (cent->baseType == eBaseTypeEGenerator) {
+                    if (!(((zEGenerator*)coll->optr)->flags & 0x1))
+                        break;
+                }
             }
         }
         case 2:
@@ -4097,19 +3906,18 @@ void zMrIncrediblePlayer::SurfDamageUpdate(F32)
             break;
         }
 
-        if (damaged) {
+        if (damaged)
             break;
-        }
     }
 }
 
 void zMrIncrediblePlayer::StartDodgeBlur()
 {
-    if (mblur_active() || mblur_activate(0.0f, 0.0f)) {
-        dodgeBlurring = true;
-        mblur_set_lifetime(0.07f, 0.1f);
-        mblur_set_alpha(0.2f, 0.1f);
-    }
+    if (!mblur_active() && !mblur_activate(0.0f, 0.0f))
+        return;
+    dodgeBlurring = true;
+    mblur_set_lifetime(0.07f, 0.1f);
+    mblur_set_alpha(0.2f, 0.1f);
 }
 
 void zMrIncrediblePlayer::StopDodgeBlur()
@@ -4988,9 +4796,8 @@ U32 zMrIncrediblePlayer::BeachedRunNormalCheck(xAnimTransition* tran, xAnimSingl
 #if IN_JUL19
 U32 zMrIncrediblePlayer::WasSlidingJumpCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    if (SLIDE_JUMP_ON_TRACK) {
-        return !GetJump() && slide_jump.Check();
-    }
+    if (SLIDE_JUMP_ON_TRACK)
+        return GetJump() == NULL && slide_jump.Check();
     return 0;
 }
 
@@ -5018,7 +4825,7 @@ U32 zMrIncrediblePlayer::CrouchDownCheck(xAnimTransition* tran, xAnimSingle* ani
 
 U32 zMrIncrediblePlayer::CrouchUpCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return globals.player.ControlOff || !(globals.pad0->on & k_XPAD_R1);
+    return !(!globals.player.ControlOff && (globals.pad0->on & k_XPAD_R1));
 }
 
 U32 zMrIncrediblePlayer::CrouchRunCheck(xAnimTransition* tran, xAnimSingle* anim)
@@ -5157,10 +4964,9 @@ U32 zMrIncrediblePlayer::CrouchJumpCheck(xAnimTransition* tran, xAnimSingle* ani
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
 U32 zMrIncrediblePlayer::CrouchJumpFromAttackCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    if (anim->Time < 0.5f * anim->State->Data->Duration) {
+    if (anim->Time < 0.5f * anim->State->Data->Duration)
         return 0;
-    }
-    return !GetJump() && crouch_jump.Check();
+    return GetJump() == NULL && crouch_jump.Check();
 }
 #endif
 
@@ -5172,69 +4978,69 @@ U32 zMrIncrediblePlayer::CrouchJumpCB(xAnimTransition* tran, xAnimSingle* anim)
 
 U32 zMrIncrediblePlayer::CrouchLandCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return LandCheck(tran, anim) && !globals.player.ControlOff && (globals.pad0->on & k_XPAD_R1);
+    return LandCheck(tran, anim) && (!globals.player.ControlOff && (globals.pad0->on & k_XPAD_R1));
 }
 
 U32 zMrIncrediblePlayer::MrIJumpCombatCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return !GetJump() && normal_jump.Check() && (globals.player.ControlOff || !(globals.pad0->on & k_XPAD_R1)) &&
-           (!GetCombat()->runningAttack || anim->Time >= GetCombat()->runningAttack->jumpBreakTime);
+    return GetJump() == NULL && normal_jump.Check() && !(!globals.player.ControlOff && (globals.pad0->on & k_XPAD_R1)) &&
+           (GetCombat()->runningAttack == NULL || anim->Time >= GetCombat()->runningAttack->jumpBreakTime);
 }
 
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
 U32 zMrIncrediblePlayer::MrICrouchJumpCombatCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return !GetJump() && crouch_jump.Check() && !globals.player.ControlOff && (globals.pad0->on & k_XPAD_R1) &&
-           (!GetCombat()->runningAttack || anim->Time >= GetCombat()->runningAttack->jumpBreakTime);
+    return GetJump() == NULL && crouch_jump.Check() && !globals.player.ControlOff && (globals.pad0->on & k_XPAD_R1) &&
+           (GetCombat()->runningAttack == NULL || anim->Time >= GetCombat()->runningAttack->jumpBreakTime);
 }
 #endif
 
 U32 zMrIncrediblePlayer::MrICrouchCombatCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return !GetJump() && !globals.player.ControlOff && (globals.pad0->on & k_XPAD_R1) &&
-           (!GetCombat()->runningAttack || anim->Time >= GetCombat()->runningAttack->crouchBreakTime);
+    return GetJump() == NULL && (!globals.player.ControlOff && (globals.pad0->on & k_XPAD_R1)) &&
+           (GetCombat()->runningAttack == NULL || anim->Time >= GetCombat()->runningAttack->crouchBreakTime);
 }
 
 U32 zMrIncrediblePlayer::CrouchFrontCombatCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
     return crouchMove == 1 &&
-           (!GetCombat()->runningAttack || anim->Time >= GetCombat()->runningAttack->jumpBreakTime);
+           (GetCombat()->runningAttack == NULL || anim->Time >= GetCombat()->runningAttack->jumpBreakTime);
 }
 
 U32 zMrIncrediblePlayer::CrouchLeftCombatCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
     return crouchMove == 3 &&
-           (!GetCombat()->runningAttack || anim->Time >= GetCombat()->runningAttack->jumpBreakTime);
+           (GetCombat()->runningAttack == NULL || anim->Time >= GetCombat()->runningAttack->jumpBreakTime);
 }
 
 U32 zMrIncrediblePlayer::CrouchBackCombatCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
     return crouchMove == 5 &&
-           (!GetCombat()->runningAttack || anim->Time >= GetCombat()->runningAttack->jumpBreakTime);
+           (GetCombat()->runningAttack == NULL || anim->Time >= GetCombat()->runningAttack->jumpBreakTime);
 }
 
 U32 zMrIncrediblePlayer::CrouchRightCombatCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
     return crouchMove == 7 &&
-           (!GetCombat()->runningAttack || anim->Time >= GetCombat()->runningAttack->jumpBreakTime);
+           (GetCombat()->runningAttack == NULL || anim->Time >= GetCombat()->runningAttack->jumpBreakTime);
 }
 
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
 U32 zMrIncrediblePlayer::MrIJumpCarryCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return !GetJump() && normal_jump.Check() && (globals.player.ControlOff || !(globals.pad0->on & k_XPAD_R1)) &&
+    return GetJump() == NULL && normal_jump.Check() && (globals.player.ControlOff || !(globals.pad0->on & k_XPAD_R1)) &&
            !carry.grabbed && carry.staticCarry;
 }
 
 U32 zMrIncrediblePlayer::MrICrouchJumpCarryCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return !GetJump() && crouch_jump.Check() && !globals.player.ControlOff && (globals.pad0->on & k_XPAD_R1) &&
+    return GetJump() == NULL && crouch_jump.Check() && !globals.player.ControlOff && (globals.pad0->on & k_XPAD_R1) &&
            !carry.grabbed && carry.staticCarry;
 }
 
 U32 zMrIncrediblePlayer::MrICrouchCarryCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return !GetJump() && !globals.player.ControlOff && (globals.pad0->on & k_XPAD_R1) && !carry.grabbed &&
+    return GetJump() == NULL && !globals.player.ControlOff && (globals.pad0->on & k_XPAD_R1) && !carry.grabbed &&
            carry.staticCarry;
 }
 
@@ -5321,12 +5127,10 @@ U32 zMrIncrediblePlayer::CrouchDodgeDelayedCB(xAnimTransition* tran, xAnimSingle
 
 U32 zMrIncrediblePlayer::CrouchDodgeJumpCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    if (!globals.player.ControlOff && (globals.pad0->on & k_XPAD_R1)) {
+    if (!globals.player.ControlOff && (globals.pad0->on & k_XPAD_R1))
         return 0;
-    }
-    if (anim->Time < *(F32*)anim->State->CallbackData) {
+    if (anim->Time < *(F32*)anim->State->CallbackData)
         return 0;
-    }
     return JumpCheck(tran, anim);
 }
 
@@ -5363,9 +5167,8 @@ U32 zMrIncrediblePlayer::GrabDoneCB(xAnimTransition* tran, xAnimSingle* anim)
 
 U32 zMrIncrediblePlayer::ThrowNPCLoopCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    if (!GetCurrentIncrediPower() || globals.player.ControlOff || !(globals.pad0->on & k_XPAD_C)) {
+    if (GetCurrentIncrediPower() == 0 || globals.player.ControlOff || !(globals.pad0->on & k_XPAD_C))
         return 0;
-    }
     return 1;
 }
 
@@ -5392,9 +5195,8 @@ U32 zMrIncrediblePlayer::ThrowNPCLoopCB(xAnimTransition* tran, xAnimSingle* anim
 
 U32 zMrIncrediblePlayer::ThrowNPCEndCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    if (!GetCurrentIncrediPower() || !Get_buttonHolding()) {
+    if (GetCurrentIncrediPower() == 0 || !Get_buttonHolding())
         return 1;
-    }
     return 0;
 }
 
@@ -5406,9 +5208,8 @@ U32 zMrIncrediblePlayer::ThrowNPCEndCB(xAnimTransition* tran, xAnimSingle* anim)
 
 U32 zMrIncrediblePlayer::GrabCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    if (!carry.grabbed && !tossObject && !globals.player.ControlOff && (globals.pad0->pressed & k_XPAD_B)) {
+    if (!carry.grabbed && !tossObject && !globals.player.ControlOff && (globals.pad0->pressed & k_XPAD_B))
         TryGrab();
-    }
     return grabFound && !grabUnconscious;
 }
 
@@ -5494,9 +5295,8 @@ U32 zMrIncrediblePlayer::PickedUpCB(xAnimTransition* tran, xAnimSingle* anim)
     zEntEvent(this, carry.grabbed, eEventCarried);
 #else
     xVec3Init(&carry.objScale, 1.0f, 1.0f, 1.0f);
-    if (carry.grabbed) {
+    if (carry.grabbed)
         zEntEvent(this, carry.grabbed, eEventCarried);
-    }
 #endif
     pOneLinerSys->Inform(eOL_CARRY_SMALL, (void*)NULL, -1.0f);
     return 0;
@@ -5505,7 +5305,6 @@ U32 zMrIncrediblePlayer::PickedUpCB(xAnimTransition* tran, xAnimSingle* anim)
 U32 zMrIncrediblePlayer::GrabCB(xAnimTransition* tran, xAnimSingle* anim)
 {
     carry.grabbed = grabFound;
-
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     switch (carry.grabbed->bound.type) {
     case k_XBOUNDTYPE_SPHERE:
@@ -5523,7 +5322,6 @@ U32 zMrIncrediblePlayer::GrabCB(xAnimTransition* tran, xAnimSingle* anim)
     }
     }
 #endif
-
     carry.currentTarget = NULL;
     carry.throwTarget = NULL;
     carry.grabbedModelID = grabFound->asset->modelInfoID;
@@ -5533,9 +5331,8 @@ U32 zMrIncrediblePlayer::GrabCB(xAnimTransition* tran, xAnimSingle* anim)
     carry.lerpedIn = FALSE;
     zEntEvent(grabFound, eEventPickup);
 
-    if (carry.grabbed->baseType != eBaseTypeNPC) {
+    if (carry.grabbed->baseType != eBaseTypeNPC)
         xBaseDisable(carry.grabbed);
-    }
 
 #if IN_JUL19
     switch (zThrowableSystemGetAnimCode(carry.grabbedModelID)) {
@@ -5546,29 +5343,25 @@ U32 zMrIncrediblePlayer::GrabCB(xAnimTransition* tran, xAnimSingle* anim)
     U32 animCode = zThrowableSystemGetAnimCode(carry.grabbedModelID);
     switch (animCode) {
 #else
-
     UpdateCarryAnimCode();
     switch (carry.animCode) {
 #endif
 #endif
     case HASH_Small:
         pOneLinerSys->Inform(eOL_LIFT_LIGHT, (void*)NULL, -1.0f);
-        if (pickupSmall != ISND_INVALID_SND_GROUP_HANDLE) {
+        if (pickupSmall != ISND_INVALID_SND_GROUP_HANDLE)
             xSndMgrPlay(pickupSmall, 0, NULL);
-        }
         break;
     case HASH_Large:
         pOneLinerSys->Inform(eOL_LIFT_HEAVY, (void*)NULL, -1.0f);
-        if (pickupLarge != ISND_INVALID_SND_GROUP_HANDLE) {
+        if (pickupLarge != ISND_INVALID_SND_GROUP_HANDLE)
             xSndMgrPlay(pickupLarge, 0, NULL);
-        }
         break;
     case HASH_Medium:
     default:
         pOneLinerSys->Inform(eOL_LIFT_MEDIUM, (void*)NULL, -1.0f);
-        if (pickupMed != ISND_INVALID_SND_GROUP_HANDLE) {
+        if (pickupMed != ISND_INVALID_SND_GROUP_HANDLE)
             xSndMgrPlay(pickupMed, 0, NULL);
-        }
     }
 
     if (grabFound->baseType == eBaseTypeBoulder) {
@@ -5578,7 +5371,6 @@ U32 zMrIncrediblePlayer::GrabCB(xAnimTransition* tran, xAnimSingle* anim)
         carry.targetRot = xatan2(grabFound->model->Mat->pos.x - frame->mat.pos.x,
                                  grabFound->model->Mat->pos.z - frame->mat.pos.z);
     }
-
     if (grabFound->baseType == eBaseTypeNPC) {
         grabFound->chkby &= (U8)~k_XENT_COLLTYPE_PC;
         grab_dust_time = 0.0f;
@@ -5586,7 +5378,6 @@ U32 zMrIncrediblePlayer::GrabCB(xAnimTransition* tran, xAnimSingle* anim)
     } else {
         grab_dust_time = total_grab_dust_time;
     }
-
     carry.grabLerpLast = 0.0f;
 
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
@@ -5609,18 +5400,17 @@ U32 zMrIncrediblePlayer::GrabCB(xAnimTransition* tran, xAnimSingle* anim)
             carry.startRot = xDangleClamp(carry.startRot);
             if (carry.startRot > carry.targetRot + M_PI) {
                 carry.startRot -= 2.0f * M_PI;
-            } else if (carry.startRot < carry.targetRot - M_PI) {
+            }
+            else if (carry.startRot < carry.targetRot - M_PI) {
                 carry.startRot += 2.0f * M_PI;
             }
-
             carry.orientToPlayer = npc->player_orient_carry();
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
             xVec3Init(&carry.objScale, 1.0f, 1.0f, 1.0f);
 #endif
         } else {
-            if (stat->BeforeEnter) {
+            if (stat->BeforeEnter)
                 stat->BeforeEnter(model->Anim, stat, this);
-            }
 
             xVec3 tmptran;
             xQuat tmpquat;
@@ -5639,11 +5429,10 @@ U32 zMrIncrediblePlayer::GrabCB(xAnimTransition* tran, xAnimSingle* anim)
                 F32 rsqr = xsqr(boul->bound.sph.r);
                 F32 restHeight = rsqr - 0.3f;
 #endif
-                if (restHeight > 0.0f) {
+                if (restHeight > 0.0f)
                     restHeight = xsqrt(restHeight);
-                } else {
+                else
                     restHeight = 0.0f;
-                }
 
 #if IN_JUL19
                 carry.grabOffset.x = objMat.pos.x - grabFound->bound.sph.center.x;
@@ -5681,7 +5470,6 @@ U32 zMrIncrediblePlayer::GrabCB(xAnimTransition* tran, xAnimSingle* anim)
         carry.spin.pos = xVec3::m_Null;
 #endif
     }
-
     xQuatFromMat(&carry.startQuat, &carry.spin);
 
 #if !IN_JUL19
@@ -5698,7 +5486,6 @@ U32 zMrIncrediblePlayer::GrabCB(xAnimTransition* tran, xAnimSingle* anim)
             xQuatIdent(&carry.endQuat);
             carry.spin.pos.y = -grabFound->bound.box.box.lower.y;
         }
-
 #if !IN_AUG05 && !IN_AUG10
         carry.spin.pos.y *= xVec3Length(&grabFound->bound.mat->at);
 #endif
@@ -5706,7 +5493,8 @@ U32 zMrIncrediblePlayer::GrabCB(xAnimTransition* tran, xAnimSingle* anim)
 #if !IN_AUG05 && !IN_AUG10
         xMat3x3GetScale(&model_mat, &carry.objScale);
 #endif
-    } else if (throwFlags & 0x2) {
+    }
+    else if (throwFlags & 0x2) {
         xMat4x3& model_mat = *(xMat4x3*)grabFound->model->Mat;
         xVec3 cross, prefer_up;
         xMat3x3RMulVec(&prefer_up, &model_mat, &props->preferUp);
@@ -5721,10 +5509,8 @@ U32 zMrIncrediblePlayer::GrabCB(xAnimTransition* tran, xAnimSingle* anim)
             len = xsqrt(len);
             F32 turnAng = xrmod(M_PI + xatan2(len, prefer_up.y)) - M_PI;
             cross /= len;
-
-            xMat3x3 rot_mat;
+            xMat3x3 rot_mat, end_mat;
             xMat3x3Rot(&rot_mat, &cross, turnAng);
-            xMat3x3 end_mat;
             xMat3x3Mul(&end_mat, &model_mat, &rot_mat);
             xQuatFromMat(&carry.endQuat, &end_mat);
         }
@@ -5759,32 +5545,32 @@ U32 zMrIncrediblePlayer::NotZipDuckCheck(xAnimTransition* tran, xAnimSingle* ani
 
 U32 zMrIncrediblePlayer::GrabKillIdleNormalCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return IdleNormalCheck(tran, anim) && (!carry.grabbed || !xEntIsVisible(carry.grabbed));
+    return IdleNormalCheck(tran, anim) && (carry.grabbed == NULL || !xEntIsVisible(carry.grabbed));
 }
 
 U32 zMrIncrediblePlayer::GrabKillIdleEnemyCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return IdleEnemyCheck(tran, anim) && (!carry.grabbed || !xEntIsVisible(carry.grabbed));
+    return IdleEnemyCheck(tran, anim) && (carry.grabbed == NULL || !xEntIsVisible(carry.grabbed));
 }
 
 U32 zMrIncrediblePlayer::GrabKillWalkNormalCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return WalkNormalCheck(tran, anim) && (!carry.grabbed || !xEntIsVisible(carry.grabbed));
+    return WalkNormalCheck(tran, anim) && (carry.grabbed == NULL || !xEntIsVisible(carry.grabbed));
 }
 
 U32 zMrIncrediblePlayer::GrabKillWalkEnemyCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return WalkEnemyCheck(tran, anim) && (!carry.grabbed || !xEntIsVisible(carry.grabbed));
+    return WalkEnemyCheck(tran, anim) && (carry.grabbed == NULL || !xEntIsVisible(carry.grabbed));
 }
 
 U32 zMrIncrediblePlayer::GrabKillRunNormalCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return RunNormalCheck(tran, anim) && (!carry.grabbed || !xEntIsVisible(carry.grabbed));
+    return RunNormalCheck(tran, anim) && (carry.grabbed == NULL || !xEntIsVisible(carry.grabbed));
 }
 
 U32 zMrIncrediblePlayer::GrabKillRunEnemyCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return RunEnemyCheck(tran, anim) && (!carry.grabbed || !xEntIsVisible(carry.grabbed));
+    return RunEnemyCheck(tran, anim) && (carry.grabbed == NULL || !xEntIsVisible(carry.grabbed));
 }
 
 U32 zMrIncrediblePlayer::GrabKillCB(xAnimTransition* tran, xAnimSingle* anim)
@@ -5809,13 +5595,13 @@ U32 zMrIncrediblePlayer::GrabUnconsciousCB(xAnimTransition* tran, xAnimSingle* a
     GetBonePos(&grabHandle, grabNPCBone, &grabNPCOffset, (xMat4x3*)tossObject->model->Mat);
     xVec3 grabDir;
     GetBoneDir(&grabDir, 0, &GRABOFFSET, (xMat4x3*)model->Mat);
-    xVec3 grabDirXZ;
+    xVec3 grabDirXZ, dispXZ;
     xVec3Init(&grabDirXZ, grabDir.x, 0.0f, grabDir.z);
-    xVec3 dispXZ;
     xVec3Sub(&dispXZ, (xVec3*)&tossObject->model->Mat->pos, (xVec3*)&model->Mat->pos);
     dispXZ.y = 0.0f;
-    xVec3SMulBy(&grabDirXZ, 1.0f / xVec3Length(&grabDirXZ));
-    F32 len = xVec3Length(&dispXZ);
+    F32 len = xVec3Length(&grabDirXZ);
+    xVec3SMulBy(&grabDirXZ, 1.0f / len);
+    len = xVec3Length(&dispXZ);
     if (len > EPSILON) {
         xVec3SMulBy(&dispXZ, 1.0f / len);
         xVec3 cross;
@@ -5881,21 +5667,18 @@ U32 zMrIncrediblePlayer::GroundTossEndCB(xAnimTransition* tran, xAnimSingle* ani
 #if !IN_JUL19
 U32 zMrIncrediblePlayer::LedgeUpCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    if (!LedgeTestLandingPosition()) {
+    if (!LedgeTestLandingPosition())
         return 0;
-    }
-    if (globals.pad0->analog[0].offset.y >= -0.5f) {
+    if (globals.pad0->analog[0].offset.y >= -0.5f)
         return 0;
-    }
-    if (globals.player.ControlOff || !(globals.pad0->pressed & k_XPAD_A)) {
+    if (globals.player.ControlOff || !(globals.pad0->pressed & k_XPAD_A))
         return 0;
-    }
     return 1;
 }
 
 U32 zMrIncrediblePlayer::LedgeDownCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return globals.pad0->analog1.y > 64 && !globals.player.ControlOff && (globals.pad0->pressed & k_XPAD_A);
+    return globals.pad0->analog1.y > 64 && (!globals.player.ControlOff && (globals.pad0->pressed & k_XPAD_A));
 }
 
 U32 zMrIncrediblePlayer::LedgeGrabCheck(xAnimTransition* tran, xAnimSingle* anim)
@@ -5906,9 +5689,8 @@ U32 zMrIncrediblePlayer::LedgeGrabCheck(xAnimTransition* tran, xAnimSingle* anim
 U32 zMrIncrediblePlayer::LedgeGrabCB(xAnimTransition* tran, xAnimSingle* anim)
 {
     SetJump(NULL);
-    if (!has_grabbed_ledge) {
+    if (!has_grabbed_ledge)
         zEntEvent(this, eEventFirstLedgeGrab);
-    }
     pOneLinerSys->Inform(eOL_LEDGE_GRAB, (void*)NULL, -1.0f);
     return 0;
 }
@@ -6073,27 +5855,24 @@ U32 zMrIncrediblePlayer::HandHurtCheck(xAnimTransition* tran, xAnimSingle* anim)
 void zMrIncrediblePlayer::GrabBeforeEnter(xAnimPlay* play, xAnimState* state)
 {
     U32 animCode;
-    if (IsStaticCarry(carry.grabbed)) {
+    if (IsStaticCarry(carry.grabbed))
         animCode = zThrowableSystemGetAnimCode(carry.grabbedModelID);
-    } else {
+    else
         animCode = ((zNPC::common*)carry.grabbed)->get_throw_anim_code();
-    }
 
-    for (U32 i = 0; i < state->MultiFile->Count; i++) {
+    for (U32 i = 0; i < state->MultiFile->Count; i++)
         if (state->MultiFile->Files[i].ID == animCode) {
             state->Data = state->MultiFile->Files[i].File;
             return;
         }
-    }
 }
 #else
 void zMrIncrediblePlayer::UpdateCarryAnimCode()
 {
-    if (IsStaticCarry(carry.grabbed)) {
+    if (IsStaticCarry(carry.grabbed))
         carry.animCode = zThrowableSystemGetAnimCode(carry.grabbedModelID);
-    } else {
+    else
         carry.animCode = ((zNPC::common*)carry.grabbed)->get_throw_anim_code();
-    }
 }
 
 void zMrIncrediblePlayer::GrabCarryBeforeEnter(xAnimPlay* play, xAnimState* state)
@@ -6109,18 +5888,15 @@ void zMrIncrediblePlayer::GrabCarryBeforeEnter(xAnimPlay* play, xAnimState* stat
 
 void zMrIncrediblePlayer::ChargeStandCB(xAnimState* state, xAnimSingle* anim)
 {
-    if (!Get_chargeStarted()) {
+    if (!Get_chargeStarted())
         return;
-    }
 
     zCombat* combat = GetCombat();
     const zAttackTableState* attack = combat->runningAttack;
-    if (!attack || attack->state != anim->State->ID) {
+    if (!attack || attack->state != anim->State->ID)
         attack = combat->FindAttackState(anim->State->ID);
-    }
-    if (!attack || anim->Time < attack->climaxTime) {
+    if (!attack || anim->Time < attack->climaxTime)
         return;
-    }
 
 #if IN_JUL19
     Set_chargeStarted(false);
@@ -6149,18 +5925,15 @@ void zMrIncrediblePlayer::ChargeStandCB(xAnimState* state, xAnimSingle* anim)
 
 void zMrIncrediblePlayer::ChargeCrouchCB(xAnimState* state, xAnimSingle* anim)
 {
-    if (!Get_chargeStarted()) {
+    if (!Get_chargeStarted())
         return;
-    }
 
     zCombat* combat = GetCombat();
     const zAttackTableState* attack = combat->runningAttack;
-    if (!attack || attack->state != anim->State->ID) {
+    if (!attack || attack->state != anim->State->ID)
         attack = combat->FindAttackState(anim->State->ID);
-    }
-    if (!attack || anim->Time < attack->climaxTime) {
+    if (!attack || anim->Time < attack->climaxTime)
         return;
-    }
 
 #if IN_JUL19
     Set_chargeStarted(false);
@@ -6218,13 +5991,13 @@ U32 zMrIncrediblePlayer::ZipLineCycleCB(xAnimTransition* tran, xAnimSingle* anim
 
 U32 zMrIncrediblePlayer::ZipLineExitFlipCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return !zipLine || !zipLine->asset ||
+    return zipLine == NULL || zipLine->asset == NULL ||
            (zipLineState == ZIPLINE_EXITING && zipLine->asset->dismount_type == 1);
 }
 
 U32 zMrIncrediblePlayer::ZipLineExitDropCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    return !zipLine || !zipLine->asset ||
+    return zipLine == NULL || zipLine->asset == NULL ||
            (zipLineState == ZIPLINE_EXITING && zipLine->asset->dismount_type == 0);
 }
 
@@ -6282,11 +6055,10 @@ U32 zMrIncrediblePlayer::HangCheck(xAnimTransition* tran, xAnimSingle* anim)
 
 U32 zMrIncrediblePlayer::HangCB(xAnimTransition* tran, xAnimSingle* anim)
 {
-    if (hangObj->hangable->hangableAsset->hangFlags & 0x8) {
+    if (hangObj->hangable->hangableAsset->hangFlags & 0x8)
         anim->State->UserFlags &= ~0x40;
-    } else {
+    else
         anim->State->UserFlags |= 0x40;
-    }
 
     if (currAction) {
         zEntEvent(currAction, eEventStop);
@@ -6296,14 +6068,12 @@ U32 zMrIncrediblePlayer::HangCB(xAnimTransition* tran, xAnimSingle* anim)
     }
 
 #if IN_JUL19
-    if (!swingCam->started()) {
+    if (!swingCam->started())
         zCamAdd(*swingCam, false);
-    }
     swingCam->camSwingFlags &= ~k_ZCAMSWING_UNLOCKED;
 #else
-    if (!swingCam.started()) {
+    if (!swingCam.started())
         zCamAdd(swingCam, false);
-    }
     swingCam.camSwingFlags &= ~k_ZCAMSWING_UNLOCKED;
 #endif
 
@@ -6326,20 +6096,18 @@ U32 zMrIncrediblePlayer::HangDoneCB(xAnimTransition* tran, xAnimSingle* anim)
     zHangableAsset* asset = hangObj->hangable->hangableAsset;
     zHangable_AttachPlayer(NULL);
 
-    xVec3 pivot;
+    xMat3x3 rotMat;
+    xVec3 pivot, disp;
     xMat3x3RMulVec(&pivot, (xMat3x3*)hangObj->object->model->Mat, &asset->pivot);
     xVec3AddTo(&pivot, (xVec3*)&hangObj->object->model->Mat->pos);
-    xVec3 disp;
     xVec3Sub(&disp, &hangObj->handle, &pivot);
     xVec3Normalize(&disp, &disp);
     xVec3 cross;
     xVec3Init(&cross, disp.z, 0.0f, -disp.x);
     F32 len = xVec3Normalize(&cross, &cross);
     F32 ang = xasin(len);
-    if (disp.y > 0.0f) {
+    if (disp.y > 0.0f)
         ang = M_PI - ang;
-    }
-    xMat3x3 rotMat;
     xMat3x3Rot(&rotMat, &cross, ang);
     xMat3x3Mul(&hangObj->centerMat, (xMat3x3*)hangObj->object->model->Mat, &rotMat);
 
@@ -6351,7 +6119,6 @@ U32 zMrIncrediblePlayer::HangDoneCB(xAnimTransition* tran, xAnimSingle* anim)
     xSndMgrPlay(swingGrabRelease, xSnd_FOLLOW, NULL, NULL, hangObj->object);
 #endif
     hangObj = NULL;
-
     xVec3Init(&targUp, 0.0f, 1.0f, 0.0f);
     upSpeed = M_PI_4;
 #if IN_JUL19
@@ -6379,12 +6146,10 @@ U32 zMrIncrediblePlayer::ActionIsNullCheck(xAnimTransition* tran, xAnimSingle* a
 
 U32 zMrIncrediblePlayer::ActionTurnGrabCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    if (!currAction) {
+    if (!currAction)
         return 0;
-    }
-    if (currAction->type != eInteractionTypeTurn) {
+    if (currAction->type != eInteractionTypeTurn)
         return 0;
-    }
     return autoMoveSpeed < 0.5f;
 }
 
@@ -6394,9 +6159,8 @@ U32 zMrIncrediblePlayer::ActionTurnReadyCB(xAnimTransition* tran, xAnimSingle* a
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
     zInteraction_Ready(currAction);
 #else
-    if (currAction) {
+    if (currAction)
         zInteraction_Ready(currAction);
-    }
 #endif
     return 0;
 }
@@ -6446,9 +6210,8 @@ U32 zMrIncrediblePlayer::ActionTurnReleaseCB(xAnimTransition* tran, xAnimSingle*
 void zMrIncrediblePlayer::LaunchBeforeEnter(xAnimPlay* play, xAnimState* state)
 {
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
-    if (!currAction) {
+    if (!currAction)
         return;
-    }
 #endif
 
     U32 launchType = ((zLaunch*)currAction)->launchAsset->launchType;
@@ -6462,12 +6225,10 @@ void zMrIncrediblePlayer::LaunchBeforeEnter(xAnimPlay* play, xAnimState* state)
 
 U32 zMrIncrediblePlayer::ActionLaunchIntroCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    if (!currAction) {
+    if (!currAction)
         return 0;
-    }
-    if (currAction->type != eInteractionTypeLaunch) {
+    if (currAction->type != eInteractionTypeLaunch)
         return 0;
-    }
 #if !IN_JUL19 && !IN_AUG05 && !IN_AUG10
     if (!currAction)
         return 0;
@@ -6557,12 +6318,10 @@ U32 zMrIncrediblePlayer::ActionLaunchDoneCB(xAnimTransition* tran, xAnimSingle* 
 
 U32 zMrIncrediblePlayer::ActionLiftGrabCheck(xAnimTransition* tran, xAnimSingle* anim)
 {
-    if (!currAction) {
+    if (!currAction)
         return 0;
-    }
-    if (currAction->type != eInteractionTypeLift) {
+    if (currAction->type != eInteractionTypeLift)
         return 0;
-    }
     return autoMoveSpeed < 0.5f;
 }
 
@@ -6572,9 +6331,8 @@ U32 zMrIncrediblePlayer::ActionLiftStruggleCB(xAnimTransition* tran, xAnimSingle
 #if IN_JUL19 || IN_AUG05 || IN_AUG10
     zInteraction_Ready(currAction);
 #else
-    if (currAction) {
+    if (currAction)
         zInteraction_Ready(currAction);
-    }
 #endif
     anim->CurrentSpeed = 0.0f;
     return 0;
@@ -6620,9 +6378,8 @@ U32 zMrIncrediblePlayer::ActionLiftDoneCB(xAnimTransition* tran, xAnimSingle* an
 
 U32 zMrIncrediblePlayer::MrITakeDamageCB(xAnimTransition* tran, xAnimSingle* anim)
 {
-    if (hangObj) {
+    if (hangObj)
         HangDoneCB(tran, anim);
-    }
 
     if (currAction) {
         zEntEvent(currAction, eEventStop);
@@ -6663,11 +6420,10 @@ U32 zMrIncrediblePlayer::MrIDeathCB(xAnimTransition* tran, xAnimSingle* anim)
 
 U32 zMrIncrediblePlayer::MrILaunchDamageCB(xAnimTransition* tran, xAnimSingle* anim)
 {
-    if (currentHitType == eHitType_FrontGround) {
+    if (currentHitType == eHitType_FrontGround)
         currentHitType = eHitType_FrontAir;
-    } else if (currentHitType == eHitType_BackGround) {
+    else if (currentHitType == eHitType_BackGround)
         currentHitType = eHitType_BackAir;
-    }
     MrITakeDamageCB(tran, anim);
     xVec3Copy(&damageVec, &frame->vel);
     return 0;
@@ -6698,9 +6454,8 @@ U32 zMrIncrediblePlayer::StartSlamEffectCB(xAnimTransition* tran, xAnimSingle* a
 void zMrIncrediblePlayer::SlamFallBefore(xAnimPlay* play, xAnimState* state)
 {
 #if IN_JUL19
-    if (!gInfinitePower) {
+    if (!gInfinitePower)
         GiveIncrediPower(-GetCurrentIncrediPower(), false);
-    }
 #endif
     BulletTimeBefore(play, state);
 }
