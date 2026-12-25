@@ -1,6 +1,6 @@
 # The Incredibles
 
-[![Build Status]][actions] [![GC_US Progress]][treemap] [![GC_FR Progress]][treemap] [![GC_EU Progress]][treemap] [![GC_DE Progress]][treemap] [![GC_JP Progress]][treemap] [![GC_SEP13 Progress]][treemap] [![GC_SEP12 Progress]][treemap] [![GC_JUL19 Progress]][treemap] [![PS2_AUG10 Progress]][treemap] [![PS2_AUG05 Progress]][treemap] <!--[![Code Progress]][progress] [![Data Progress]][progress]--> [![Discord Badge]][discord]
+[![Build Status]][actions] [![GC_US Progress]][treemap] [![GC_FR Progress]][treemap] [![GC_EU Progress]][treemap] [![GC_DE Progress]][treemap] [![GC_JP Progress]][treemap] [![GC_SEP13 Progress]][treemap] [![GC_SEP12 Progress]][treemap] [![GC_JUL19 Progress]][treemap] [![PS2_AUG10 Progress]][treemap] [![PS2_AUG05 Progress]][treemap] [![RenderWare Progress]][treemap] [![Dolphin Progress]][treemap] <!--[![Code Progress]][progress] [![Data Progress]][progress]--> [![Discord Badge]][discord]
 
 [Build Status]: https://github.com/seilc/incredibles/actions/workflows/build.yml/badge.svg
 [actions]: https://github.com/seilc/incredibles/actions/workflows/build.yml
@@ -14,6 +14,8 @@
 [GC_JUL19 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FGC_JUL19.json
 [PS2_AUG10 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FPS2_AUG10.json
 [PS2_AUG05 Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FPS2_AUG05.json
+[RenderWare Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FRenderWare.json
+[Dolphin Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fseilc.github.io%2Fincredibles%2FDolphin.json
 [treemap]: https://seilc.github.io/incredibles/treemap.png
 <!--
 decomp.dev progress badges (hidden until the project is registered on decomp.dev)

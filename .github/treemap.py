@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw a treemap of the Game units as a PNG, for the Discord progress post and the README.
+"""Draw a treemap of the Game and SDK units as a PNG, for the Discord progress post and the README.
 This file is the same in every game's repo. The game's own facts are in progress.json beside it.
 
 Usage:
@@ -9,12 +9,14 @@ Each directory holds <VERSION>_report/report.json, as for progress.py.
 
 There is one panel per version with a report, in VERSIONS order.
 The panels go in the fewest rows of at most MAX_ROW, split evenly, so 17 panels make rows of 5, 4, 4, and 4.
-Each is headed by the version's name and, smaller on a second line, its code's match as progress.py computes it.
+Each is headed by the version's name and, smaller on a second line, its game's match as progress.py computes it.
 With PREV_DIR, the match's change follows when it moved, and a 🎉 when it passed a multiple of 10%.
 The 🎉 comes from the system's Noto Color Emoji font, and is left out where that isn't installed.
 A panel holds its version's files, its folders in order of size overall, each under a label.
+The SDK libraries of progress.LIBRARIES are the last folders, labeled with their match too where it fits.
 With one row the folders are stacked.
 With more, the rows are shorter, so each top folder gets a column instead, its folders stacked, Core on the right.
+The libraries then lie side by side below the columns.
 Files without code are left out, and so is a version without any.
 Where wadmap.json lists a unity Wad's files, the Wad shows as those files (progress.split_wads).
 
@@ -41,7 +43,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 import progress
-from progress import CATEGORY, VERSIONS, pct_change, split_wads
+from progress import CATEGORY, LIBRARIES, VERSIONS, part_of, pct, pct_change, percent_text, split_wads
 
 WIDTH, HEIGHT = 1000, 420  # HEIGHT with one row of panels
 ROW_HEIGHT, ROWS_EXTRA = 200, 60  # the height with more rows: 460 for two, 860 for four
@@ -71,13 +73,14 @@ CHANGED = (0xff, 0xd3, 0x3d)
 
 
 def load(d, ver):
-    """{unit path without the build's prefix: its measures and metadata} of the Game units, or None without a report."""
+    """{unit path without the build's prefix: its measures and metadata} of the Game and SDK units.
+    None without a report."""
     path = Path(d) / f"{ver}_report" / "report.json"
     if not path.exists():
         return None
     units = {}
     for unit in split_wads(json.loads(path.read_text())["units"]):
-        if CATEGORY in unit.get("metadata", {}).get("progress_categories", []):
+        if part_of(unit):
             units[unit["name"].split("/", 1)[-1]] = unit
     return units
 
@@ -85,8 +88,10 @@ def load(d, ver):
 def match_state(unit):
     """What progress.py's list of changed units compares."""
     if unit is None:
-        return "0.00", False
-    return f"{float(unit.get('measures', {}).get('fuzzy_match_percent', 0.0)):.2f}", bool(unit["metadata"].get("complete"))
+        return percent_text(0), False
+    complete = bool(unit["metadata"].get("complete"))
+    fuzzy = 100.0 if complete else float(unit.get("measures", {}).get("fuzzy_match_percent", 0.0))
+    return percent_text(fuzzy), complete
 
 
 def squarify(values, x0, y0, x1, y1):
@@ -176,11 +181,26 @@ def split_rows(panels):
 
 
 def columns(folders, side):
-    """A panel's columns as [{folder: bytes}], every folder in one, or with side, one per top folder, Core last."""
+    """A panel's (columns, strip), as [{folder: bytes}] and {library: bytes}.
+    Every folder is in one column, or with side, there is one per top folder, Core last, and the libraries' strip."""
+    sizes = {name: sum(u[0] for u in units) for name, units in folders.items()}
+    if not side:
+        return [sizes], {}
+    strip = {name: size for name, size in sizes.items() if name in LIBRARIES.values()}
     found = {}
-    for name, units in folders.items():
-        found.setdefault(name.split("/")[0] if side else "", {})[name] = sum(u[0] for u in units)
-    return [column for _, column in sorted(found.items(), key=lambda c: c[0] == "Core")]  # Core on the right
+    for name, size in sizes.items():
+        if name not in strip:
+            found.setdefault(name.split("/")[0], {})[name] = size
+    return [column for _, column in sorted(found.items(), key=lambda c: c[0] == "Core")], strip  # Core on the right
+
+
+def strip_height(panel_columns, strip, height):
+    """The strip's part of a panel's height, its label and FOLDER_MIN plus its code's share of the rest."""
+    if not strip:
+        return 0
+    code = sum(strip.values())
+    rest = height - 2 * (LABEL + FOLDER_MIN)
+    return LABEL + FOLDER_MIN + rest * code / (code + sum(sum(column.values()) for column in panel_columns))
 
 
 def column_weight(column, height):
@@ -188,20 +208,31 @@ def column_weight(column, height):
     return sum(column.values()) / (height - len(column) * (LABEL + FOLDER_MIN))
 
 
-def folder_boxes(panel_columns, x0, y0, x1, y1, after):
-    """{folder: (rectangle, its label's room)} of a panel, its columns left to right, each column's folders stacked.
+def folder_boxes(panel_columns, strip, x0, y0, x1, y1, after):
+    """{folder: (rectangle, its label's room)} of a panel, its columns left to right, each column's folders stacked,
+    the strip's libraries side by side below them.
     A folder is LABEL and FOLDER_MIN tall plus its share of the rest. after is the room past the panel for labels."""
-    widths = split_width([column_weight(c, y1 - y0) for c in panel_columns],
-                         x1 - x0 - (len(panel_columns) - 1) * COLUMN_GAP)
-    boxes, x = {}, x0
-    for i, (column, width) in enumerate(zip(panel_columns, widths)):
-        room = width + (COLUMN_GAP if i < len(panel_columns) - 1 else after) - 2 * GAP
-        y, rest = y0, y1 - y0 - len(column) * (LABEL + FOLDER_MIN)
+    boxes = {}
+
+    def side_by_side(weights):
+        """(left edge, width, label's room) of each weight's part of the panel's width."""
+        x = x0
+        widths = split_width(weights, x1 - x0 - (len(weights) - 1) * COLUMN_GAP)
+        for i, width in enumerate(widths):
+            yield x, width, width + (COLUMN_GAP if i < len(widths) - 1 else after) - 2 * GAP
+            x += width + COLUMN_GAP
+
+    bottom = y1 - strip_height(panel_columns, strip, y1 - y0)
+    for name, (x, width, room) in zip(strip, side_by_side(list(strip.values()))):
+        boxes[name] = ((x, bottom, x + width, y1), room)
+    height = bottom - y0
+    weights = [column_weight(column, height) for column in panel_columns]
+    for column, (x, width, room) in zip(panel_columns, side_by_side(weights)):
+        y, rest = y0, height - len(column) * (LABEL + FOLDER_MIN)
         for name, size in column.items():
-            bottom = y + LABEL + FOLDER_MIN + rest * size / sum(column.values())
-            boxes[name] = ((x, y, x + width, bottom), room)
-            y = bottom
-        x += width + COLUMN_GAP
+            end = y + LABEL + FOLDER_MIN + rest * size / sum(column.values())
+            boxes[name] = ((x, y, x + width, end), room)
+            y = end
     return boxes
 
 
@@ -232,32 +263,37 @@ def fit_size(draw, size, lines):
 
 def main():
     cur_dir, out, prev_dir = sys.argv[1], sys.argv[2], (sys.argv[3] if len(sys.argv) > 3 else None)
-    panels = []  # (version, its percentage and change, whether it gets a 🎉, {folder: [(bytes, unit, changed)]})
+    # (version, its percentage and change, whether it gets a 🎉, {library: its percentage},
+    # {folder: [(bytes, unit, changed)]})
+    panels = []
     size = {}
     for ver in VERSIONS:
-        units = load(cur_dir, ver)
-        if units is None:
+        cur = progress.load(cur_dir, ver)
+        if cur is None:
             continue
-        prev = (load(prev_dir, ver) if prev_dir else None)
+        prev = progress.load(prev_dir, ver) if prev_dir else None
+        prev_units = load(prev_dir, ver) if prev else {}
         folders = {}
-        for key, unit in units.items():
+        for key, unit in load(cur_dir, ver).items():
             code = int(unit.get("measures", {}).get("total_code", 0))
             if not code:
                 continue
-            parts = key.split("/")[1:]  # without the game's source folder
-            folder = "/".join([p for p in parts[:-1] if p != "Engine"][:2]) or "(top)"
-            changed = prev is not None and match_state(unit) != match_state(prev.get(key))
+            folder = part_of(unit)
+            if folder == CATEGORY:
+                parts = key.split("/")[1:]  # without the game's source folder
+                folder = "/".join([p for p in parts[:-1] if p != "Engine"][:2]) or "(top)"
+            changed = prev is not None and match_state(unit) != match_state(prev_units.get(key))
             folders.setdefault(folder, []).append((code, unit, changed))
             size[folder] = size.get(folder, 0) + code
         if not folders:
             continue
-        cur_pct, moved, _, party = pct_change(progress.load(cur_dir, ver)[0],
-                                              progress.load(prev_dir, ver)[0] if prev else None)
+        cur_pct, moved, _, party = pct_change(cur[0][CATEGORY], prev[0][CATEGORY] if prev else None)
         percent = f"{cur_pct:.2f}%" + (f" ({moved:+.2f}%)" if moved is not None else "")
-        panels.append((ver, percent, bool(party), folders))
-    order = sorted(size, key=lambda f: -size[f])
-    panels = [(ver, percent, party, {f: folders[f] for f in order if f in folders})
-              for ver, percent, party, folders in panels]
+        libraries = {name: f"{pct(cur[0][name]):.2f}%" for name in LIBRARIES.values() if name in cur[0]}
+        panels.append((ver, percent, bool(party), libraries, folders))
+    order = sorted(size, key=lambda f: (f in LIBRARIES.values(), -size[f]))  # the libraries last
+    panels = [(ver, percent, party, libraries, {f: folders[f] for f in order if f in folders})
+              for ver, percent, party, libraries, folders in panels]
 
     rows = split_rows(panels)
     side = len(rows) > 1
@@ -269,13 +305,14 @@ def main():
         top = MARGIN + r * (row_height + PANEL_GAP)
         height = row_height - HEADING
         row_columns = [columns(folders, side) for *_, folders in row]
-        widths = split_width([sum(column_weight(c, height) for c in panel_columns) for panel_columns in row_columns],
+        widths = split_width([sum(column_weight(c, height - strip_height(panel_columns, strip, height))
+                                  for c in panel_columns) for panel_columns, strip in row_columns],
                              WIDTH - 2 * MARGIN - (len(row) - 1) * PANEL_GAP)
         x = MARGIN
-        for i, ((ver, percent, party, _), panel_columns, width) in enumerate(zip(row, row_columns, widths)):
+        for i, ((ver, percent, party, *_), row_column, width) in enumerate(zip(row, row_columns, widths)):
             after = PANEL_GAP if i < len(row) - 1 else MARGIN
             titles.append((x, top + TITLE_FONT, ver, percent, party, width + after - 2 * GAP))
-            folder_rows.append(folder_boxes(panel_columns, x, top + HEADING, x + width, top + row_height, after))
+            folder_rows.append(folder_boxes(*row_column, x, top + HEADING, x + width, top + row_height, after))
             x += width + PANEL_GAP
 
     image = Image.new("RGB", (WIDTH, image_height), SURFACE)
@@ -286,16 +323,21 @@ def main():
     label_size = fit_size(draw, LABEL_FONT, [(folder, 1.0, room)
                                              for boxes in folder_rows for folder, (_, room) in boxes.items()])
 
+    def label(folder, room, libraries):
+        """The folder's name, with its percentage when it is a library and there is room for both."""
+        text = f"{folder} {libraries[folder]}" if folder in libraries else folder
+        return text if draw.textlength(text, font=font(label_size)) <= room else folder
+
     outlines = []
-    for (x, baseline, ver, percent, party, _), (*_, folders), boxes in zip(titles, panels, folder_rows):
+    for (x, baseline, ver, percent, party, _), (*_, libraries, folders), boxes in zip(titles, panels, folder_rows):
         draw.text((x, baseline), ver, font=font(title_size), fill=INK, anchor="ls")
         baseline += PCT_LINE
         draw.text((x, baseline), percent, font=font(title_size, PCT_SCALE), fill=INK, anchor="ls")
         if party and emoji:
             x += draw.textlength(percent + " ", font=font(title_size, PCT_SCALE))
             image.paste(emoji, (round(x), round(baseline) - emoji.height + GAP), emoji)
-        for folder, ((x0, y0, x1, y1), _) in boxes.items():
-            draw.text((x0, y0), folder, font=font(label_size), fill=INK)
+        for folder, ((x0, y0, x1, y1), room) in boxes.items():
+            draw.text((x0, y0), label(folder, room, libraries), font=font(label_size), fill=INK)
             units = sorted(folders[folder], key=lambda u: -u[0])
             for (_, unit, changed), box in zip(units, unit_boxes([u[0] for u in units], x0, y0 + LABEL, x1 + GAP, y1)):
                 draw.rectangle(box, fill=color(unit))
