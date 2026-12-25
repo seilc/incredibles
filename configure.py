@@ -1406,7 +1406,7 @@ config.libs = [
         "rphanim",
         cflags_rphanim,
         [
-            Object(NonMatching, "rwsdk/plugin/hanim/stdkey.c"),
+            Object(Matching, "rwsdk/plugin/hanim/stdkey.c"),
             Object(NonMatching, "rwsdk/plugin/hanim/rphanim.c"),
         ],
     ),
